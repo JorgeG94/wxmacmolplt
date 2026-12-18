@@ -1,7 +1,11 @@
 /*
- * SurfaceGLCache: keeps surface triangle meshes in OpenGL vertex buffers so
- * they are uploaded once instead of being re-sent vertex by vertex with
- * glBegin/glEnd on every frame.
+ * GLRenderCache: per-window OpenGL resources that would otherwise be rebuilt
+ * on every frame.
+ *
+ * - Surface triangle meshes live in vertex buffers, uploaded once instead of
+ *   being re-sent vertex by vertex with glBegin/glEnd.
+ * - Unit cylinders (one display list per tessellation quality) replace
+ *   per-bond gluCylinder calls; they never depend on molecule data.
  *
  * One cache belongs to each MolDisplayWin (each window has its own GL
  * context). Entries are dropped by Invalidate(), which MolDisplayWin calls
@@ -10,8 +14,8 @@
  * BeginFrame() so GL calls only happen while the window's context is current.
  */
 
-#ifndef SURFACEGLCACHE_H
-#define SURFACEGLCACHE_H
+#ifndef GLRENDERCACHE_H
+#define GLRENDERCACHE_H
 
 #include <functional>
 #include <map>
@@ -26,7 +30,7 @@ struct SurfaceVertex {
 	float r, g, b, a;
 };
 
-class SurfaceGLCache {
+class GLRenderCache {
 public:
 	/// Identifies one CreateSolidSurface call's mesh: the data it reads plus
 	/// every parameter that affects the generated vertices.
@@ -44,8 +48,8 @@ public:
 
 	typedef std::function<void(std::vector<SurfaceVertex> &)> Builder;
 
-	SurfaceGLCache();
-	~SurfaceGLCache();	// makes no GL calls; buffers die with the context
+	GLRenderCache();
+	~GLRenderCache();	// makes no GL calls; buffers die with the context
 
 	/// Call at the start of drawing, with this window's context current.
 	void BeginFrame();
@@ -61,19 +65,24 @@ public:
 	/// Draw transparent triangles in the given back-to-front order.
 	void DrawTransparent(const myGLTriangle * tris, const long * order, long count);
 
+	/// Display list of a gluCylinder of radius 1 and length 1 along +z with
+	/// the given tessellation. Built on first use; not affected by
+	/// Invalidate(). Scale it non-uniformly, so GL_NORMALIZE must be on.
+	unsigned int UnitCylinderList(int slices, int stacks);
+
 	/// Draw vertices straight from client memory (no caching).
 	static void DrawVertices(const SurfaceVertex * verts, long count);
 
 	/// The cache of the window currently drawing, or NULL.
-	static SurfaceGLCache * Current();
+	static GLRenderCache * Current();
 
 	/// Makes a cache current for the lifetime of the scope.
 	class Scope {
 	public:
-		explicit Scope(SurfaceGLCache * cache);
+		explicit Scope(GLRenderCache * cache);
 		~Scope();
 	private:
-		SurfaceGLCache * previous;
+		GLRenderCache * previous;
 	};
 
 private:
@@ -86,6 +95,7 @@ private:
 	bool HaveBuffers() const;
 
 	std::map<Key, Mesh> meshes;
+	std::map<std::pair<int, int>, unsigned int> cylinderLists;
 	std::vector<unsigned int> pendingDeletes;
 
 	const myGLTriangle * transparentSource;
@@ -96,8 +106,8 @@ private:
 	std::vector<SurfaceVertex> transparentVertices;	// used only without VBOs
 	std::vector<unsigned int> transparentIndices;
 
-	SurfaceGLCache(const SurfaceGLCache &);
-	SurfaceGLCache & operator=(const SurfaceGLCache &);
+	GLRenderCache(const GLRenderCache &);
+	GLRenderCache & operator=(const GLRenderCache &);
 };
 
 #endif

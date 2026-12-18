@@ -25,6 +25,7 @@ set(MMP_SOURCES
     GaussHermite.cpp
     Geometries.cpp
     glf.cpp
+    GLRenderCache.cpp
     Gradient.cpp
     inputbuilder.cpp
     InputData.cpp
@@ -53,7 +54,6 @@ set(MMP_SOURCES
     setPreference.cpp
     setscreenplane.cpp
     SurfaceBase.cpp
-    SurfaceGLCache.cpp
     surfaceDlg.cpp
     surfaceswindow.cpp
     SurfWin.cpp

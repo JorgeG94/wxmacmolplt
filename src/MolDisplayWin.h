@@ -46,7 +46,7 @@ typedef class MolStatusBar MolStatusBar;
 typedef class UndoSnapShot UndoSnapShot;
 //typedef class ExportOptionsDialog ExportOptionsDialog;
 class ExportOptionsDialog;
-class SurfaceGLCache;
+class GLRenderCache;
 
 //#define ID_LOCAL_PREFERENCES 501
 /** MMP_EventID contains a series of ids used mostly for menu items within the
@@ -319,7 +319,7 @@ class MolDisplayWin : public wxFrame {
 		float *transpSortVertex;	///< The rotated screen Z coordinate to sort on.
 		long *transpIndex;		///< The sorted triangle list
 		long triangleCount;		///< The number of transparent triangles
-		std::unique_ptr<SurfaceGLCache> surfaceCache;	///< GPU buffers for surface meshes
+		std::unique_ptr<GLRenderCache> renderCache;	///< GPU buffers for surface meshes
 		
 		GLuint MainDisplayList;	///< id for a main display list
 		GLuint SurfaceDisplayList;

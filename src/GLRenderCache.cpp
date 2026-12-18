@@ -1,13 +1,13 @@
 #include "Globals.h"
 #include "mmp_gl.h"
 #include "MyTypes.h"
-#include "SurfaceGLCache.h"
+#include "GLRenderCache.h"
 
 #include <cstddef>
 
 namespace {
 
-SurfaceGLCache * current_cache = NULL;
+GLRenderCache * current_cache = NULL;
 
 void SetPointers(const char * base) {
 	glVertexPointer(3, GL_FLOAT, sizeof(SurfaceVertex), base + offsetof(SurfaceVertex, px));
@@ -46,20 +46,20 @@ void FillTransparentVertices(const myGLTriangle * tris, long count,
 
 }  // namespace
 
-SurfaceGLCache::SurfaceGLCache()
+GLRenderCache::GLRenderCache()
 	: transparentSource(NULL), transparentCount(0), transparentOrderDirty(true),
 	  transparentVertexBuffer(0), transparentIndexBuffer(0) {
 }
 
-SurfaceGLCache::~SurfaceGLCache() {
+GLRenderCache::~GLRenderCache() {
 	if (current_cache == this) current_cache = NULL;
 }
 
-bool SurfaceGLCache::HaveBuffers() const {
+bool GLRenderCache::HaveBuffers() const {
 	return GLEW_VERSION_1_5 != 0;
 }
 
-void SurfaceGLCache::BeginFrame() {
+void GLRenderCache::BeginFrame() {
 	if (!pendingDeletes.empty()) {
 		if (HaveBuffers())
 			glDeleteBuffers((GLsizei) pendingDeletes.size(), &pendingDeletes[0]);
@@ -67,7 +67,7 @@ void SurfaceGLCache::BeginFrame() {
 	}
 }
 
-void SurfaceGLCache::Invalidate() {
+void GLRenderCache::Invalidate() {
 	for (std::map<Key, Mesh>::iterator it = meshes.begin(); it != meshes.end(); ++it) {
 		if (it->second.buffer) pendingDeletes.push_back(it->second.buffer);
 	}
@@ -83,14 +83,14 @@ void SurfaceGLCache::Invalidate() {
 	transparentIndices.clear();
 }
 
-void SurfaceGLCache::DrawVertices(const SurfaceVertex * verts, long count) {
+void GLRenderCache::DrawVertices(const SurfaceVertex * verts, long count) {
 	if (count <= 0) return;
 	ArrayState state;
 	SetPointers(reinterpret_cast<const char *>(verts));
 	glDrawArrays(GL_TRIANGLES, 0, (GLsizei) count);
 }
 
-void SurfaceGLCache::DrawTriangles(const Key & key, const Builder & build) {
+void GLRenderCache::DrawTriangles(const Key & key, const Builder & build) {
 	std::map<Key, Mesh>::iterator it = meshes.find(key);
 	if (it == meshes.end()) {
 		Mesh mesh;
@@ -123,7 +123,7 @@ void SurfaceGLCache::DrawTriangles(const Key & key, const Builder & build) {
 	}
 }
 
-void SurfaceGLCache::DrawTransparent(const myGLTriangle * tris, const long * order, long count) {
+void GLRenderCache::DrawTransparent(const myGLTriangle * tris, const long * order, long count) {
 	if (count <= 0 || !tris || !order) return;
 	const bool buffers = HaveBuffers();
 
@@ -181,14 +181,31 @@ void SurfaceGLCache::DrawTransparent(const myGLTriangle * tris, const long * ord
 	}
 }
 
-SurfaceGLCache * SurfaceGLCache::Current() {
+unsigned int GLRenderCache::UnitCylinderList(int slices, int stacks) {
+	const std::pair<int, int> key(slices, stacks);
+	std::map<std::pair<int, int>, unsigned int>::const_iterator it = cylinderLists.find(key);
+	if (it != cylinderLists.end()) return it->second;
+
+	GLuint list = glGenLists(1);
+	if (list) {
+		GLUquadric * quadric = gluNewQuadric();
+		glNewList(list, GL_COMPILE);
+		gluCylinder(quadric, 1.0, 1.0, 1.0, slices, stacks);
+		glEndList();
+		gluDeleteQuadric(quadric);
+	}
+	cylinderLists[key] = list;
+	return list;
+}
+
+GLRenderCache * GLRenderCache::Current() {
 	return current_cache;
 }
 
-SurfaceGLCache::Scope::Scope(SurfaceGLCache * cache) : previous(current_cache) {
+GLRenderCache::Scope::Scope(GLRenderCache * cache) : previous(current_cache) {
 	current_cache = cache;
 }
 
-SurfaceGLCache::Scope::~Scope() {
+GLRenderCache::Scope::~Scope() {
 	current_cache = previous;
 }

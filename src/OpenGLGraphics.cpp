@@ -29,7 +29,7 @@
 #include "patterns.h"
 #include "Files.h"
 #include "Gradient.h"
-#include "SurfaceGLCache.h"
+#include "GLRenderCache.h"
 
 static unsigned long long PackColor(const RGBColor * c) {
 	return ((unsigned long long) c->red << 32) | ((unsigned long long) c->green << 16) | c->blue;
@@ -117,7 +117,7 @@ void MolDisplayWin::ReleaseLists() {
 	transpSortVertex = NULL;
 	delete[] transpIndex;
 	transpIndex = NULL;
-	if (surfaceCache) surfaceCache->Invalidate();
+	if (renderCache) renderCache->Invalidate();
 
 	if (MainListActive) {
 		glDeleteLists(MainDisplayList, 1);
@@ -198,8 +198,8 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
 void MolDisplayWin::DrawGL(int do_shader) {
 	if (GLUpdateInProgress) return;	//a previous call in the stack is already updating this window. Do not repeat.
 	// Callers make this window's GL context current before drawing.
-	SurfaceGLCache::Scope surfaceCacheScope(surfaceCache.get());
-	surfaceCache->BeginFrame();
+	GLRenderCache::Scope renderCacheScope(renderCache.get());
+	renderCache->BeginFrame();
 	
 	GLUpdateInProgress = true;	//set the flag to prevent calls from updating at the same time.
 
@@ -910,11 +910,11 @@ void MolDisplayWin::SortTransparentTriangles(void) {
 	const float * depth = transpSortVertex;
 	std::stable_sort(transpIndex, transpIndex + triangleCount,
 		[depth](long a, long b) { return depth[a] < depth[b]; });
-	if (surfaceCache) surfaceCache->TransparentOrderChanged();
+	if (renderCache) renderCache->TransparentOrderChanged();
 }
 
 void MolDisplayWin::DrawTransparentTriangles(void) {
-	surfaceCache->DrawTransparent(transpTriList, transpIndex, triangleCount);
+	renderCache->DrawTransparent(transpTriList, transpIndex, triangleCount);
 }
 
 void MolDisplayWin::DrawMoleculeCoreGL(void) {
@@ -1056,6 +1056,9 @@ void MolDisplayWin::DrawMoleculeCoreGL(void) {
 	// disk closes off the cylinder
 	glLoadName(MMP_BOND);
 	glPushName(0);
+	// Bond cylinders are drawn by scaling a unit cylinder non-uniformly,
+	// which GL_RESCALE_NORMAL can't correct for.
+	glEnable(GL_NORMALIZE);
 	for (long ibond = 0; ibond < NumBonds; ibond++) {
 
 		if (!InSymmetryEditMode() ||
@@ -1081,6 +1084,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(void) {
 
 	}
 	glPopName();
+	glDisable(GL_NORMALIZE);
 	glDisable(GL_RESCALE_NORMAL);
 
 	glLoadName(0);  //only atoms and bonds are selectable
@@ -2083,7 +2087,7 @@ long Surf3DBase::CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, lon
 
 	// Expand the indexed surface into one vertex per triangle corner. Without
 	// surface normals, all three corners get the flat triangle normal.
-	const SurfaceGLCache::Builder build = [&](std::vector<SurfaceVertex> & out) {
+	const GLRenderCache::Builder build = [&](std::vector<SurfaceVertex> & out) {
 		out.resize(3 * NumTriangles);
 		float r = red, g = green, b = blue;
 		for (long itri=0; itri<NumTriangles; itri++) {
@@ -2151,17 +2155,17 @@ long Surf3DBase::CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, lon
 		return result;
 	}
 
-	SurfaceGLCache * cache = SurfaceGLCache::Current();
+	GLRenderCache * cache = GLRenderCache::Current();
 	if (cache) {
 		const unsigned long long noColor = ~0ULL;
-		const SurfaceGLCache::Key key(this, Vertices, Normals, vList, SurfaceValue,
+		const GLRenderCache::Key key(this, Vertices, Normals, vList, SurfaceValue,
 			NumTriangles, PackColor(SurfaceColor), NColor ? PackColor(NColor) : noColor,
 			MaxSurfaceValue, alpha);
 		cache->DrawTriangles(key, build);
 	} else {
 		std::vector<SurfaceVertex> verts;
 		build(verts);
-		SurfaceGLCache::DrawVertices(verts.empty() ? NULL : &verts[0], (long) verts.size());
+		GLRenderCache::DrawVertices(verts.empty() ? NULL : &verts[0], (long) verts.size());
 	}
 	return result;
 }
@@ -4006,8 +4010,21 @@ void DrawPipeSpheres(const WinPrefs& Prefs, float length, float scale_factor,
 void DrawPipeCylinder(float length, GLUquadric *quadric, unsigned int ncaps,
 					  GLuint sphere_list, float radius, long quality) {
 
-	gluCylinder(quadric, radius, radius, length, (GLint) quality,
-				(GLint) (0.5f * quality));
+	// In the main window, reuse a prebuilt unit cylinder (same tessellation
+	// as gluCylinder) instead of re-tessellating on every frame. The caller
+	// has GL_NORMALIZE on to handle the non-uniform scale.
+	GLRenderCache * cache = GLRenderCache::Current();
+	GLuint cylinder = cache ? cache->UnitCylinderList((GLint) quality,
+										(GLint) (0.5f * quality)) : 0;
+	if (cylinder) {
+		glPushMatrix(); // scaled cylinder
+		glScalef(radius, radius, length);
+		glCallList(cylinder);
+		glPopMatrix(); // scaled cylinder
+	} else {
+		gluCylinder(quadric, radius, radius, length, (GLint) quality,
+					(GLint) (0.5f * quality));
+	}
 
 	// Draw sphere at end0 if requested.
 	if (ncaps & 1) {
