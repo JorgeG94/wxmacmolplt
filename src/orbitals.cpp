@@ -2230,12 +2230,12 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	BasisSet * Basis = lData->GetBasisSet();
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
 	if (lFrame->Orbs.size() <= 0) return;	//safety check
-	if (OrbSet > lFrame->Orbs.size()) return;	//Invalid choice of an orbital set
-	if (OrbSet < 0) {	//pick a default set
-		long i=0;
-		std::vector<OrbitalRec *>::const_iterator Set = lFrame->Orbs.begin();
-		while (Set != lFrame->Orbs.end()) {
-			if ((*Set)->getNumOccupiedAlphaOrbitals() > 0) {
+	//Invalid choice of an orbital set. Compare as signed: the default of -1
+	//must not convert to a huge unsigned value.
+	if (OrbSet >= (long) lFrame->Orbs.size()) return;
+	if (OrbSet < 0) {	//pick a default set: the first one with occupied orbitals
+		for (long i=0; i<(long) lFrame->Orbs.size(); i++) {
+			if (lFrame->Orbs[i]->getNumOccupiedAlphaOrbitals() > 0) {
 				OrbSet = i;
 				break;
 			}
@@ -2384,12 +2384,12 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 	BasisSet * Basis = lData->GetBasisSet();
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
 	if (lFrame->Orbs.size() <= 0) return;	//safety check
-	if (OrbSet > lFrame->Orbs.size()) return;	//Invalid choice of an orbital set
-	if (OrbSet < 0) {	//pick a default set
-		long i=0;
-		std::vector<OrbitalRec *>::const_iterator Set = lFrame->Orbs.begin();
-		while (Set != lFrame->Orbs.end()) {
-			if ((*Set)->getNumOccupiedAlphaOrbitals() > 0) {
+	//Invalid choice of an orbital set. Compare as signed: the default of -1
+	//must not convert to a huge unsigned value.
+	if (OrbSet >= (long) lFrame->Orbs.size()) return;
+	if (OrbSet < 0) {	//pick a default set: the first one with occupied orbitals
+		for (long i=0; i<(long) lFrame->Orbs.size(); i++) {
+			if (lFrame->Orbs[i]->getNumOccupiedAlphaOrbitals() > 0) {
 				OrbSet = i;
 				break;
 			}
@@ -3663,12 +3663,12 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	Frame *	lFrame = lData->GetCurrentFramePtr();
 	if (lFrame->Orbs.size() <= 0) return;
-	if (OrbSet > lFrame->Orbs.size()) return;	//Invalid choice of an orbital set
-	if (OrbSet < 0) {	//pick a default set
-		long i=0;
-		std::vector<OrbitalRec *>::const_iterator Set = lFrame->Orbs.begin();
-		while (Set != lFrame->Orbs.end()) {
-			if ((*Set)->getNumOccupiedAlphaOrbitals() > 0) {
+	//Invalid choice of an orbital set. Compare as signed: the default of -1
+	//must not convert to a huge unsigned value.
+	if (OrbSet >= (long) lFrame->Orbs.size()) return;
+	if (OrbSet < 0) {	//pick a default set: the first one with occupied orbitals
+		for (long i=0; i<(long) lFrame->Orbs.size(); i++) {
+			if (lFrame->Orbs[i]->getNumOccupiedAlphaOrbitals() > 0) {
 				OrbSet = i;
 				break;
 			}
