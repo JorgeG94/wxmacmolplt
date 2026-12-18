@@ -25,6 +25,7 @@ wxmacmolplt_SOURCES =                                  \
     fmofragmentationdialog.cpp fmofragmentationdialog.h \
     GaussHermite.cpp           GaussHermite.h          \
     Geometries.cpp             Geometries.h            \
+    GoldenDump.cpp             GoldenDump.h            \
     glf.cpp                    glf.h                   \
                                GlobalExceptions.h      \
                                Globals.h               \

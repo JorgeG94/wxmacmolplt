@@ -25,6 +25,7 @@ set(MMP_SOURCES
     GaussHermite.cpp
     Geometries.cpp
     glf.cpp
+    GoldenDump.cpp
     GLRenderCache.cpp
     Gradient.cpp
     inputbuilder.cpp

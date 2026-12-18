@@ -82,6 +82,12 @@ class MpApp : public wxApp {
         bool OnInit();
 
         /**
+         * In --golden-dump mode the work is done in OnInit, so skip the event
+         * loop and return the dump's exit code. Otherwise runs normally.
+         */
+        int OnRun();
+
+        /**
          * Overloads OnExit defined in the wxApp class.  This function is
          * called just before the program exits.  From the wxWidgets
          * documentation:  OnExit is called after destroying all application
@@ -144,6 +150,9 @@ class MpAppNoGUI : public wxAppConsole {
 #endif
 
 DECLARE_APP(MpApp)
+
+/// True when running headless as "wxMacMolPlt --golden-dump <input> <output>".
+extern bool gGoldenDumpMode;
 
 #endif /* #ifndef MAIN_H */
 

@@ -1,0 +1,252 @@
+#include "Globals.h"
+#include "GoldenDump.h"
+#include "MoleculeData.h"
+#include "Frame.h"
+#include "BasisSet.h"
+#include "Gradient.h"
+#include "SurfaceTypes.h"
+#include "Progress.h"
+#include "Prefs.h"
+#include "InputData.h"
+#include "MolDisplayWin.h"
+
+#include <wx/filename.h>
+
+#include <memory>
+
+namespace {
+
+// Grids are only computed for small basis sets so the test suite stays fast.
+const long kMaxGridBasisFunctions = 300;
+const long kGridPoints = 12;
+
+void PrintFloats(FILE * out, const char * key, const float * v, long n) {
+	fprintf(out, "%s: %ld", key, n);
+	for (long i = 0; i < n; i++) fprintf(out, "%s%.9g", (i % 8) ? " " : "\n  ", v[i]);
+	fprintf(out, "\n");
+}
+
+template <class T>
+void PrintFloatVector(FILE * out, const char * key, const std::vector<T> & v) {
+	fprintf(out, "%s: %ld", key, (long) v.size());
+	for (size_t i = 0; i < v.size(); i++) fprintf(out, "%s%.9g", (i % 8) ? " " : "\n  ", (double) v[i]);
+	fprintf(out, "\n");
+}
+
+void PrintChars(FILE * out, const char * key, const char * s, long n) {
+	// Symmetry labels are stored as fixed-width (5 char) blocks.
+	fprintf(out, "%s:", key);
+	if (!s) { fprintf(out, " none\n"); return; }
+	for (long i = 0; i < n; i++) {
+		fprintf(out, " ");
+		for (int c = 0; c < 5 && s[5*i + c]; c++) {
+			char ch = s[5*i + c];
+			fputc(ch == ' ' ? '_' : ch, out);
+		}
+	}
+	fprintf(out, "\n");
+}
+
+void DumpBasis(FILE * out, BasisSet * basis) {
+	if (!basis) {
+		fprintf(out, "basis: none\n");
+		return;
+	}
+	fprintf(out, "basis: shells %ld funcs_cartesian %ld funcs_spherical %ld\n",
+			basis->GetNumShells(), basis->GetNumBasisFuncs(false), basis->GetNumBasisFuncs(true));
+	for (size_t i = 0; i < basis->Shells.size(); i++) {
+		const BasisShell & s = basis->Shells[i];
+		fprintf(out, "shell %ld: type %d prims %d\n", (long) i, s.ShellType, s.NumPrims);
+		PrintFloatVector(out, "  exponents", s.Exponent);
+		PrintFloatVector(out, "  norm_coefs", s.NormCoef);
+		PrintFloatVector(out, "  input_coefs", s.InputCoef);
+	}
+	fprintf(out, "basis_map: %ld", (long) basis->BasisMap.size());
+	for (size_t i = 0; i < basis->BasisMap.size(); i++) fprintf(out, " %ld", basis->BasisMap[i]);
+	fprintf(out, "\n");
+	fprintf(out, "nuclear_charge: %ld", (long) basis->NuclearCharge.size());
+	for (size_t i = 0; i < basis->NuclearCharge.size(); i++) fprintf(out, " %ld", basis->NuclearCharge[i]);
+	fprintf(out, "\n");
+}
+
+void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
+	fprintf(out, "orbital_set %ld: label \"%s\" wavefunction %d type %d\n", index,
+			o->Label ? o->Label : "", (int) o->BaseWavefunction, (int) o->OrbitalType);
+	fprintf(out, "  counts: alpha %ld beta %ld occ_alpha %ld occ_beta %ld basis %ld offset %ld\n",
+			o->NumAlphaOrbs, o->NumBetaOrbs, o->NumOccupiedAlphaOrbs, o->NumOccupiedBetaOrbs,
+			o->NumBasisFunctions, o->StartingOffset);
+	if (o->Energy) PrintFloats(out, "  energy_alpha", o->Energy, o->NumAlphaOrbs);
+	if (o->EnergyB) PrintFloats(out, "  energy_beta", o->EnergyB, o->NumBetaOrbs);
+	if (o->OrbOccupation) PrintFloats(out, "  occupation_alpha", o->OrbOccupation, o->NumAlphaOrbs);
+	if (o->OrbOccupationB) PrintFloats(out, "  occupation_beta", o->OrbOccupationB, o->NumBetaOrbs);
+	PrintChars(out, "  symmetry_alpha", o->SymType, o->NumAlphaOrbs);
+	if (o->SymTypeB) PrintChars(out, "  symmetry_beta", o->SymTypeB, o->NumBetaOrbs);
+	if (o->Vectors) PrintFloats(out, "  vectors_alpha", o->Vectors, o->NumAlphaOrbs * o->NumBasisFunctions);
+	if (o->VectorsB) PrintFloats(out, "  vectors_beta", o->VectorsB, o->NumBetaOrbs * o->NumBasisFunctions);
+}
+
+}  // namespace
+
+void GoldenDump::DumpGrid(FILE * out, const char * name, Surf3DBase * surf) {
+	fprintf(out, "grid %s:", name);
+	if (!surf->Grid) {
+		fprintf(out, " none\n");
+		return;
+	}
+	fprintf(out, " points %ld %ld %ld\n", surf->NumXGridPoints, surf->NumYGridPoints, surf->NumZGridPoints);
+	fprintf(out, "  origin: %.9g %.9g %.9g\n", surf->Origin.x, surf->Origin.y, surf->Origin.z);
+	fprintf(out, "  increments: %.9g %.9g %.9g\n", surf->XGridInc, surf->YGridInc, surf->ZGridInc);
+	fprintf(out, "  range: %.9g %.9g\n", surf->GridMin, surf->GridMax);
+	PrintFloats(out, "  values", surf->Grid,
+				surf->NumXGridPoints * surf->NumYGridPoints * surf->NumZGridPoints);
+
+	std::unique_ptr<Progress> progress(new Progress);
+	surf->Contour3DGrid(progress.get());
+	fprintf(out, "  contour: value %.9g vertices %ld triangles_pos %ld triangles_neg %ld\n",
+			surf->ContourValue, surf->NumVertices, surf->NumPosContourTriangles,
+			surf->NumNegContourTriangles);
+}
+
+void GoldenDump::DumpGrids(FILE * out, MoleculeData * data, WinPrefs * prefs) {
+	Frame * frame = data->GetCurrentFramePtr();
+	BasisSet * basis = data->GetBasisSet();
+	if (!basis || frame->Orbs.empty()) {
+		fprintf(out, "grids: none\n");
+		return;
+	}
+	if (basis->GetNumBasisFuncs(false) > kMaxGridBasisFunctions) {
+		fprintf(out, "grids: skipped (more than %ld basis functions)\n", kMaxGridBasisFunctions);
+		return;
+	}
+
+	// HOMO and LUMO of the first orbital set.
+	const OrbitalRec * orbs = frame->Orbs[0];
+	const long homo = orbs->NumOccupiedAlphaOrbs - 1;
+	const long targets[2] = {homo, homo + 1};
+	const char * names[2] = {"homo", "lumo"};
+	for (int i = 0; i < 2; i++) {
+		if (targets[i] < 0 || targets[i] >= orbs->NumAlphaOrbs || !orbs->Vectors) continue;
+		Orb3DSurface surf(prefs);
+		surf.SetNumGridPoints(kGridPoints);
+		surf.SetTargetSet(0);
+		surf.SetTargetOrb(targets[i]);
+		std::unique_ptr<Progress> progress(new Progress);
+		surf.CalculateMOGrid(data, progress.get());
+		DumpGrid(out, names[i], &surf);
+	}
+
+	if (data->TotalDensityPossible()) {
+		TEDensity3DSurface surf(prefs);
+		surf.SetNumGridPoints(kGridPoints);
+		std::unique_ptr<Progress> progress(new Progress);
+		surf.CalculateMOGrid(data, progress.get());
+		DumpGrid(out, "total_density", &surf);
+	}
+
+	if (data->MEPCalculationPossible()) {
+		MEP3DSurface surf(prefs);
+		surf.SetNumGridPoints(kGridPoints);
+		std::unique_ptr<Progress> progress(new Progress);
+		surf.CalculateMEPGrid(data, progress.get());
+		DumpGrid(out, "mep", &surf);
+	}
+}
+
+void GoldenDump::DumpGAMESSInput(FILE * out, MolDisplayWin * win) {
+	MoleculeData * data = win->GetData();
+	if (!data->InputOptions) {
+		fprintf(out, "gamess_input: none\n");
+		return;
+	}
+	wxString path = wxFileName::CreateTempFileName(wxT("mmp_golden"));
+	if (path.empty() || !data->InputOptions->WriteInputFile(path, data, win)) {
+		fprintf(out, "gamess_input: failed\n");
+		return;
+	}
+	fprintf(out, "gamess_input:\n");
+	FILE * in = fopen(path.mb_str(wxConvUTF8), "rb");
+	if (in) {
+		char line[1024];
+		bool first = true;
+		while (fgets(line, sizeof(line), in)) {
+			// The first line names the program version; leave it out.
+			if (first) { first = false; continue; }
+			fprintf(out, "  | %s", line);
+		}
+		fclose(in);
+	}
+	wxRemoveFile(path);
+}
+
+void GoldenDump::Write(FILE * out, long openResult, MolDisplayWin * win) {
+	fprintf(out, "golden_dump_version: %d\n", kGoldenDumpVersion);
+	fprintf(out, "open_result: %ld\n", openResult);
+	MoleculeData * data = win ? win->GetData() : NULL;
+	WinPrefs * prefs = win ? win->GetPrefs() : NULL;
+	if (openResult <= 0 || !data) return;
+
+	fprintf(out, "num_frames: %ld\n", data->NumFrames);
+	DumpBasis(out, data->GetBasisSet());
+
+	Frame * frame = data->Frames;
+	for (long iframe = 0; frame; iframe++, frame = frame->NextFrame) {
+		fprintf(out, "\nframe %ld:\n", iframe);
+		fprintf(out, "energy: %.15g\n", frame->Energy);
+		for (size_t i = 0; i < frame->Energies.size(); i++) {
+			fprintf(out, "energy_value: type %d value %.15g\n",
+					(int) frame->Energies[i].type, frame->Energies[i].value);
+		}
+		fprintf(out, "time: %.9g irc_point: %ld\n", frame->time, frame->IRCPt);
+
+		fprintf(out, "atoms: %ld\n", frame->NumAtoms);
+		for (long i = 0; i < frame->NumAtoms; i++) {
+			const mpAtom & a = frame->Atoms[i];
+			fprintf(out, "  %d %.9g %.9g %.9g\n", (int) a.GetType(),
+					a.Position.x, a.Position.y, a.Position.z);
+		}
+		fprintf(out, "bonds: %ld\n", frame->NumBonds);
+		for (long i = 0; i < frame->NumBonds; i++) {
+			const Bond & b = frame->Bonds[i];
+			fprintf(out, "  %ld %ld %d\n", b.Atom1, b.Atom2, (int) b.Order);
+		}
+
+		if (frame->Gradient) {
+			fprintf(out, "gradient: rms %.9g max %.9g\n",
+					frame->Gradient->GetRMS(), frame->Gradient->GetMaximum());
+			if (frame->Gradient->GradientVectorAvailable(frame->NumAtoms)) {
+				for (long i = 0; i < frame->NumAtoms; i++) {
+					CPoint3D g;
+					frame->Gradient->RetrieveAtomGradient(i, g);
+					fprintf(out, "  %.9g %.9g %.9g\n", g.x, g.y, g.z);
+				}
+			}
+		}
+
+		if (frame->Vibs) {
+			const VibRec * v = frame->Vibs;
+			fprintf(out, "vibrations: modes %ld\n", v->NumModes);
+			fprintf(out, "  frequencies:");
+			for (size_t i = 0; i < v->Frequencies.size(); i++)
+				fprintf(out, " %s", v->Frequencies[i].empty() ? "-" : v->Frequencies[i].c_str());
+			fprintf(out, "\n  symmetry:");
+			for (size_t i = 0; i < v->Symmetry.size(); i++)
+				fprintf(out, " %s", v->Symmetry[i].empty() ? "-" : v->Symmetry[i].c_str());
+			fprintf(out, "\n");
+			PrintFloatVector(out, "  intensities", v->Intensities);
+			PrintFloatVector(out, "  reduced_mass", v->ReducedMass);
+			PrintFloatVector(out, "  raman_intensity", v->RamanIntensity);
+			PrintFloatVector(out, "  depolarization", v->Depolarization);
+			fprintf(out, "  normal_modes: %ld\n", (long) v->NormMode.size());
+			for (size_t i = 0; i < v->NormMode.size(); i++)
+				fprintf(out, "    %.9g %.9g %.9g\n", v->NormMode[i].x, v->NormMode[i].y, v->NormMode[i].z);
+		}
+
+		fprintf(out, "orbital_sets: %ld\n", (long) frame->Orbs.size());
+		for (size_t i = 0; i < frame->Orbs.size(); i++) DumpOrbitals(out, frame->Orbs[i], (long) i);
+	}
+
+	fprintf(out, "\ncurrent_frame: %ld\n", data->CurrentFrame);
+	DumpGrids(out, data, prefs);
+	// Last: writing the deck prunes unused fragments from the data.
+	DumpGAMESSInput(out, win);
+}

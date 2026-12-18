@@ -24,6 +24,7 @@
 
 #include "glf.h"
 #include "build_palette.h"
+#include "GoldenDump.h"
 
 //The global preferences settings
 WinPrefs *  gPreferences=NULL, * gPrefDefaults=NULL;
@@ -32,6 +33,33 @@ WindowData	gWindowDefault;
 BuilderInterface * BuilderTool;
 
 int glf_initialized = 0;
+
+bool gGoldenDumpMode = false;
+static wxString gGoldenInput, gGoldenOutput;
+static int gGoldenExitCode = 1;
+
+/**
+ * Opens gGoldenInput through the normal OpenFile path in a window that is
+ * never shown, and writes a GoldenDump of the result to gGoldenOutput.
+ * Messages go to stderr instead of dialogs. Uses default preferences only,
+ * so results don't depend on the user's settings.
+ */
+static int RunGoldenDump(std::list<MolDisplayWin *> & windows) {
+	wxLog::SetActiveTarget(new wxLogStderr);
+	MolDisplayWin * win = new MolDisplayWin(gGoldenInput);
+	windows.push_back(win);
+	long result = win->OpenFile(gGoldenInput);
+
+	FILE * out = fopen(gGoldenOutput.mb_str(wxConvUTF8), "w");
+	if (!out) {
+		fprintf(stderr, "golden-dump: cannot write %s\n",
+				(const char *) gGoldenOutput.mb_str(wxConvUTF8));
+		return 3;
+	}
+	GoldenDump::Write(out, result, win);
+	fclose(out);
+	return (result > 0) ? 0 : 2;
+}
 
 #if wxCHECK_VERSION(2, 9, 0)
 static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
@@ -114,7 +142,7 @@ bool MpApp::OnInit() {
 	gPrefDefaults->ReadDefaultPrefs();
 	*gPreferences = *gPrefDefaults;
 	//attempt to read new xml pref file
-	gPreferences->ReadUserPrefs();
+	if (!gGoldenDumpMode) gPreferences->ReadUserPrefs();
 
 	BuilderTool = new BuilderInterface;
 
@@ -183,6 +211,11 @@ bool MpApp::OnInit() {
 	
     // Initialize image handlers so we can save the PNG format and such.
     wxInitAllImageHandlers();
+
+	if (gGoldenDumpMode) {
+		gGoldenExitCode = RunGoldenDump(MolWinList);
+		return true;	// OnRun returns the exit code without entering the event loop
+	}
 	
 	// Check for a project filename 
 	if (cmdParser.GetParamCount() > 0) {
@@ -254,6 +287,11 @@ bool MpApp::OnInit() {
 	}
 
     return true;
+}
+
+int MpApp::OnRun() {
+	if (gGoldenDumpMode) return gGoldenExitCode;
+	return wxApp::OnRun();
 }
 
 int MpApp::OnExit() {
@@ -408,6 +446,8 @@ void MpApp::menuFileOpen(wxCommandEvent &/*event*/) {
 }
 #ifdef __WXMAC__
 void MpApp::MacOpenFile(const wxString & filename) {
+	// Cocoa may forward command-line paths as open-file events.
+	if (gGoldenDumpMode) return;
 
 	if (filename.length() > 0) {
         createMainFrame(filename);
@@ -499,6 +539,15 @@ int main(int argc, char **argv) {
 	}
 #endif
 	
+	if (argc == 4 && !strcmp(argv[1], "--golden-dump")) {
+		gGoldenDumpMode = true;
+		gGoldenInput = wxString::FromUTF8(argv[2]);
+		gGoldenOutput = wxString::FromUTF8(argv[3]);
+		argc = 1;
+		new MpApp;
+		return wxEntry(argc, argv);
+	}
+
 	//Since flags should come first just test the first character of the first argument
 	if (argc >= 2 && (argv[1][0] == '-')) {
 		/*MpAppNoGUI *guiless_app = */ new MpAppNoGUI;

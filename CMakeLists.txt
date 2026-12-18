@@ -33,6 +33,30 @@ endif()
 
 add_subdirectory(src)
 
+# --- Tests ------------------------------------------------------------------
+
+option(MMP_BUILD_TESTS "Register the golden-output regression tests with CTest" ON)
+if(MMP_BUILD_TESTS)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_FOUND)
+        enable_testing()
+        file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/manifest.txt MMP_GOLDEN_LINES)
+        foreach(line IN LISTS MMP_GOLDEN_LINES)
+            string(REGEX REPLACE "#.*" "" line "${line}")
+            string(STRIP "${line}" input)
+            if(input)
+                get_filename_component(name "${input}" NAME)
+                add_test(NAME golden/${name}
+                    COMMAND Python3::Interpreter
+                        ${PROJECT_SOURCE_DIR}/tests/golden/run_goldens.py
+                        --app $<TARGET_FILE:wxmacmolplt> ${input})
+            endif()
+        endforeach()
+    else()
+        message(STATUS "Python 3 not found; golden tests disabled")
+    endif()
+endif()
+
 # --- Summary ----------------------------------------------------------------
 
 message(STATUS "")

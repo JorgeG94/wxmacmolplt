@@ -1,0 +1,45 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 3
+basis: none
+
+frame 0:
+energy: -91.567309705
+time: 0.29993999 irc_point: 1
+atoms: 3
+  7 0.00342154223 0.0104036536 0
+  6 1.22856736 -0.0110116806 0
+  1 0.720121443 1.13428617 0
+bonds: 3
+  1 0 2
+  2 1 1
+  2 0 0
+orbital_sets: 0
+
+frame 1:
+energy: -91.5735346463
+time: 0.599860013 irc_point: 2
+atoms: 3
+  7 0.00807430968 0.0204691291 0
+  6 1.23537099 -0.0216926113 0
+  1 0.57446456 1.12160909 0
+bonds: 2
+  1 0 2
+  2 0 0
+orbital_sets: 0
+
+frame 2:
+energy: -91.5814775166
+time: 0.899680018 irc_point: 3
+atoms: 3
+  7 0.0133555103 0.0302090198 0
+  6 1.241485 -0.0326883644 0
+  1 0.428288192 1.11720407 0
+bonds: 2
+  1 0 2
+  2 0 1
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input: none

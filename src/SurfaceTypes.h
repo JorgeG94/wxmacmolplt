@@ -194,6 +194,7 @@ class Surf2DBase : public Surface {
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
 };
 class Surf3DBase : public Surface {
+		friend class GoldenDump;
 	protected:
 		CPoint3D *	ContourHndl;	//Actual vertex
 		long *		VertexList;	//Triangle vertex list

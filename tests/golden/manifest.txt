@@ -1,0 +1,11 @@
+# Inputs for the golden-output tests, relative to the repository root.
+# Expected dumps live in expected/<file name>.dump (file names must be unique).
+# After an intended change in output, regenerate with:
+#   python3 tests/golden/run_goldens.py --app <wxMacMolPlt executable> --update
+
+samples/water.log                       # GAMESS RHF/STO-3G Hessian: orbitals, vibrations, grids
+samples/sample.irc                      # GAMESS IRC file: multiple frames
+tests/golden/inputs/water_rhf.inp       # GAMESS input deck
+tests/golden/inputs/ethanol_2frames.xyz # multi-frame XYZ
+tests/golden/inputs/ethanol.mol         # MDL molfile V2000
+tests/golden/inputs/ethanol.pdb         # PDB with CONECT records

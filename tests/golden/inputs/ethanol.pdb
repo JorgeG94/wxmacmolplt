@@ -1,0 +1,19 @@
+HEADER    ETHANOL TEST STRUCTURE
+HETATM    1 C1   EOH A   1       1.188  -0.383   0.000  1.00  0.00           C
+HETATM    2 C2   EOH A   1       0.000   0.553   0.000  1.00  0.00           C
+HETATM    3 O1   EOH A   1      -1.187  -0.247   0.000  1.00  0.00           O
+HETATM    4 H1   EOH A   1       2.098   0.207   0.000  1.00  0.00           H
+HETATM    5 H2   EOH A   1       1.180  -1.009   0.883  1.00  0.00           H
+HETATM    6 H3   EOH A   1       1.180  -1.009  -0.883  1.00  0.00           H
+HETATM    7 H4   EOH A   1       0.000   1.196   0.880  1.00  0.00           H
+HETATM    8 H5   EOH A   1       0.000   1.196  -0.880  1.00  0.00           H
+HETATM    9 H6   EOH A   1      -1.946   0.323   0.000  1.00  0.00           H
+CONECT    1    2
+CONECT    2    3
+CONECT    1    4
+CONECT    1    5
+CONECT    1    6
+CONECT    2    7
+CONECT    2    8
+CONECT    3    9
+END

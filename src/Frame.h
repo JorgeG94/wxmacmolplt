@@ -38,6 +38,7 @@ typedef class OBMol OBMol;
 typedef class Frame Frame;
 class Frame {
 		friend class MolDisplayWin;
+		friend class GoldenDump;
 		friend class SetPlaneDlg;
 		friend class ModeOffsetDlg;
 		friend class LLMDlg;

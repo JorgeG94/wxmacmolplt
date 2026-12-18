@@ -243,7 +243,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 //	SetClientSize(wxSize(400, 400));
 	SetSize(winData.GetMolWinRect());
 
-	Show();
+	if (!gGoldenDumpMode) Show();
 }
 
 MolDisplayWin::~MolDisplayWin() {
@@ -3560,7 +3560,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 				//unicode test
 				else if ((header[0]<9)||(header[0] > 126))
 					wxLogMessage(_("This file appears to be a binary or unicode file. MacMolPlt requires all input files to be in the plain text format."));
-				else {
+				else if (!gGoldenDumpMode) {	// no dialogs when running headless
 					SelectFileType lSelector(this);
 					
 					lSelector.LoadFile(fileName);
