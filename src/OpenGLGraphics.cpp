@@ -29,6 +29,11 @@
 #include "patterns.h"
 #include "Files.h"
 #include "Gradient.h"
+#include "SurfaceGLCache.h"
+
+static unsigned long long PackColor(const RGBColor * c) {
+	return ((unsigned long long) c->red << 32) | ((unsigned long long) c->green << 16) | c->blue;
+}
 
 // ----------------------------------------------------------------------------
 // FUNCTION PROTOTYPES
@@ -112,6 +117,7 @@ void MolDisplayWin::ReleaseLists() {
 	transpSortVertex = NULL;
 	delete[] transpIndex;
 	transpIndex = NULL;
+	if (surfaceCache) surfaceCache->Invalidate();
 
 	if (MainListActive) {
 		glDeleteLists(MainDisplayList, 1);
@@ -191,6 +197,9 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
  */
 void MolDisplayWin::DrawGL(int do_shader) {
 	if (GLUpdateInProgress) return;	//a previous call in the stack is already updating this window. Do not repeat.
+	// Callers make this window's GL context current before drawing.
+	SurfaceGLCache::Scope surfaceCacheScope(surfaceCache.get());
+	surfaceCache->BeginFrame();
 	
 	GLUpdateInProgress = true;	//set the flag to prevent calls from updating at the same time.
 
@@ -901,35 +910,11 @@ void MolDisplayWin::SortTransparentTriangles(void) {
 	const float * depth = transpSortVertex;
 	std::stable_sort(transpIndex, transpIndex + triangleCount,
 		[depth](long a, long b) { return depth[a] < depth[b]; });
+	if (surfaceCache) surfaceCache->TransparentOrderChanged();
 }
 
 void MolDisplayWin::DrawTransparentTriangles(void) {
-	glBegin(GL_TRIANGLES);
-	for (long itri=0; itri<triangleCount; itri++) {
-		long itriIndex = transpIndex[itri];
-
-		glColor4f(transpTriList[itriIndex].r1, transpTriList[itriIndex].g1,
-				  transpTriList[itriIndex].b1, transpTriList[itriIndex].a1);
-		glNormal3f(transpTriList[itriIndex].n1.x, 
-				   transpTriList[itriIndex].n1.y, transpTriList[itriIndex].n1.z);
-		glVertex3d(transpTriList[itriIndex].v1.x, transpTriList[itriIndex].v1.y,
-			transpTriList[itriIndex].v1.z);
-		
-		glColor4f(transpTriList[itriIndex].r2, transpTriList[itriIndex].g2,
-				  transpTriList[itriIndex].b2, transpTriList[itriIndex].a2);
-		glNormal3f(transpTriList[itriIndex].n2.x, 
-				   transpTriList[itriIndex].n2.y, transpTriList[itriIndex].n2.z);
-		glVertex3d(transpTriList[itriIndex].v2.x, transpTriList[itriIndex].v2.y,
-				   transpTriList[itriIndex].v2.z);
-
-		glColor4f(transpTriList[itriIndex].r3, transpTriList[itriIndex].g3,
-				  transpTriList[itriIndex].b3, transpTriList[itriIndex].a3);
-		glNormal3f(transpTriList[itriIndex].n3.x, 
-				   transpTriList[itriIndex].n3.y, transpTriList[itriIndex].n3.z);
-		glVertex3d(transpTriList[itriIndex].v3.x, transpTriList[itriIndex].v3.y,
-				   transpTriList[itriIndex].v3.z);
-	}
-	glEnd();	//End of triangle creation
+	surfaceCache->DrawTransparent(transpTriList, transpIndex, triangleCount);
 }
 
 void MolDisplayWin::DrawMoleculeCoreGL(void) {
@@ -2078,8 +2063,8 @@ long Surf3DBase::CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, lon
 		long NumTriangles, RGBColor * SurfaceColor, float * SurfaceValue,
 		RGBColor * NColor, float MaxSurfaceValue, MoleculeData * , myGLTriangle * transpTri)
 {
-	long				v1, v2, v3, result=0;
-	GLfloat				alpha=1.0, red, green, blue, xnorm, ynorm, znorm;
+	long				result=0;
+	GLfloat				alpha=1.0, red, green, blue;
 
 	red = (float) SurfaceColor->red/65536.0;
 	green = (float) SurfaceColor->green/65536.0;
@@ -2090,121 +2075,94 @@ long Surf3DBase::CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, lon
 	red = MAX(red, 0.0);
 	blue = MAX(blue, 0.0);
 	green = MAX(green, 0.0);
-	long * lVertexList = vList;
 	if (isTransparent()) {
 		alpha = (100 - Transparency) / 100.0f;
 		if (!transpTri) return 0;	//transparncy requires a different draw method
 		result = NumTriangles;
 	}
 
-	if (!SurfaceValue) {	//If we are not using surface coloring setup the color once for all the triangles
-		glColor4f(red, green, blue, alpha);
+	// Expand the indexed surface into one vertex per triangle corner. Without
+	// surface normals, all three corners get the flat triangle normal.
+	const SurfaceGLCache::Builder build = [&](std::vector<SurfaceVertex> & out) {
+		out.resize(3 * NumTriangles);
+		float r = red, g = green, b = blue;
+		for (long itri=0; itri<NumTriangles; itri++) {
+			const long v[3] = {vList[3*itri], vList[3*itri+1], vList[3*itri+2]};
+			float xnorm = 0, ynorm = 0, znorm = 0;
+			if (!Normals) {
+				float qx = Vertices[v[1]].x - Vertices[v[0]].x;
+				float qy = Vertices[v[1]].y - Vertices[v[0]].y;
+				float qz = Vertices[v[1]].z - Vertices[v[0]].z;
+				float px = Vertices[v[2]].x - Vertices[v[0]].x;
+				float py = Vertices[v[2]].y - Vertices[v[0]].y;
+				float pz = Vertices[v[2]].z - Vertices[v[0]].z;
+				xnorm = -(py*qz - pz*qy);
+				ynorm = -(pz*qx - px*qz);
+				znorm = -(px*qy - py*qx);
+
+				float len = 1.0/sqrt( xnorm*xnorm + ynorm*ynorm + znorm*znorm );
+				xnorm *= len;
+				ynorm *= len;
+				znorm *= len;
+			}
+			for (int corner=0; corner<3; corner++) {
+				const long vi = v[corner];
+				if (Normals) {
+					xnorm = Normals[vi].x;
+					ynorm = Normals[vi].y;
+					znorm = Normals[vi].z;
+				}
+				if (SurfaceValue) {
+					float temp = SurfaceValue[vi];
+					temp /= MaxSurfaceValue;
+					SetSurfaceColor(temp, SurfaceColor, NColor, r, g, b);
+				}
+				SurfaceVertex & sv = out[3*itri + corner];
+				sv.px = Vertices[vi].x;
+				sv.py = Vertices[vi].y;
+				sv.pz = Vertices[vi].z;
+				sv.nx = xnorm;
+				sv.ny = ynorm;
+				sv.nz = znorm;
+				sv.r = r;
+				sv.g = g;
+				sv.b = b;
+				sv.a = alpha;
+			}
+		}
+	};
+
+	if (transpTri) {
+		std::vector<SurfaceVertex> verts;
+		build(verts);
+		for (long itri=0; itri<NumTriangles; itri++) {
+			const SurfaceVertex * sv = &verts[3*itri];
+			myGLTriangle & t = transpTri[itri];
+			t.v1 = CPoint3D(sv[0].px, sv[0].py, sv[0].pz);
+			t.n1 = CPoint3D(sv[0].nx, sv[0].ny, sv[0].nz);
+			t.r1 = sv[0].r; t.g1 = sv[0].g; t.b1 = sv[0].b; t.a1 = sv[0].a;
+			t.v2 = CPoint3D(sv[1].px, sv[1].py, sv[1].pz);
+			t.n2 = CPoint3D(sv[1].nx, sv[1].ny, sv[1].nz);
+			t.r2 = sv[1].r; t.g2 = sv[1].g; t.b2 = sv[1].b; t.a2 = sv[1].a;
+			t.v3 = CPoint3D(sv[2].px, sv[2].py, sv[2].pz);
+			t.n3 = CPoint3D(sv[2].nx, sv[2].ny, sv[2].nz);
+			t.r3 = sv[2].r; t.g3 = sv[2].g; t.b3 = sv[2].b; t.a3 = sv[2].a;
+		}
+		return result;
 	}
 
-
-	if (!transpTri)
-		glBegin(GL_TRIANGLES);
-	for (long itri=0; itri<NumTriangles; itri++) {
-		v1 = lVertexList[3*itri];
-		v2 = lVertexList[3*itri+1];
-		v3 = lVertexList[3*itri+2];
-		
-		if (Normals) {
-			xnorm = Normals[v1].x;
-			ynorm = Normals[v1].y;
-			znorm = Normals[v1].z;
-		} else {	//compute a simple triangle normal for all three vertices
-			float qx = Vertices[v2].x - Vertices[v1].x;
-			float qy = Vertices[v2].y - Vertices[v1].y;
-			float qz = Vertices[v2].z - Vertices[v1].z;
-			float px = Vertices[v3].x - Vertices[v1].x;
-			float py = Vertices[v3].y - Vertices[v1].y;
-			float pz = Vertices[v3].z - Vertices[v1].z;
-			xnorm = -(py*qz - pz*qy);
-			ynorm = -(pz*qx - px*qz);
-			znorm = -(px*qy - py*qx);
-
-			float len = 1.0/sqrt( xnorm*xnorm + ynorm*ynorm + znorm*znorm );
-			xnorm *= len;
-			ynorm *= len;
-			znorm *= len;
-		}
-		if (SurfaceValue) {
-			float temp = SurfaceValue[v1];
-			temp /= MaxSurfaceValue;
-			SetSurfaceColor(temp, SurfaceColor, NColor, red, green, blue);
-			if (!transpTri)
-				glColor4f(red, green, blue, alpha);
-		}
-
-		if (!transpTri) {
-			glNormal3f(xnorm, ynorm, znorm);
-			glVertex3d(Vertices[v1].x, Vertices[v1].y, Vertices[v1].z);
-		} else {
-			transpTri[itri].v1 = Vertices[v1];
-			transpTri[itri].n1.x = xnorm;
-			transpTri[itri].n1.y = ynorm;
-			transpTri[itri].n1.z = znorm;
-			transpTri[itri].r1 = red;
-			transpTri[itri].g1 = green;
-			transpTri[itri].b1 = blue;
-			transpTri[itri].a1 = alpha;
-		}
-
-		if (Normals) {
-			xnorm = Normals[v2].x;
-			ynorm = Normals[v2].y;
-			znorm = Normals[v2].z;
-		}
-		if (SurfaceValue) {
-			float temp = SurfaceValue[v2];
-			temp /= MaxSurfaceValue;
-			SetSurfaceColor(temp, SurfaceColor, NColor, red, green, blue);
-			if (!transpTri)
-				glColor4f(red, green, blue, alpha);
-		}
-		if (!transpTri) {
-			glNormal3f(xnorm, ynorm, znorm);
-			glVertex3d(Vertices[v2].x, Vertices[v2].y, Vertices[v2].z);
-		} else {
-			transpTri[itri].v2 = Vertices[v2];
-			transpTri[itri].n2.x = xnorm;
-			transpTri[itri].n2.y = ynorm;
-			transpTri[itri].n2.z = znorm;
-			transpTri[itri].r2 = red;
-			transpTri[itri].g2 = green;
-			transpTri[itri].b2 = blue;
-			transpTri[itri].a2 = alpha;
-		}
-		
-		if (Normals) {
-			xnorm = Normals[v3].x;
-			ynorm = Normals[v3].y;
-			znorm = Normals[v3].z;
-		}
-		if (SurfaceValue) {
-			float temp = SurfaceValue[v3];
-			temp /= MaxSurfaceValue;
-			SetSurfaceColor(temp, SurfaceColor, NColor, red, green, blue);
-			if (!transpTri)
-				glColor4f(red, green, blue, alpha);
-		}
-		if (!transpTri) {
-			glNormal3f(xnorm, ynorm, znorm);
-			glVertex3d(Vertices[v3].x, Vertices[v3].y, Vertices[v3].z);
-		} else {
-			transpTri[itri].v3 = Vertices[v3];
-			transpTri[itri].n3.x = xnorm;
-			transpTri[itri].n3.y = ynorm;
-			transpTri[itri].n3.z = znorm;
-			transpTri[itri].r3 = red;
-			transpTri[itri].g3 = green;
-			transpTri[itri].b3 = blue;
-			transpTri[itri].a3 = alpha;
-		}
+	SurfaceGLCache * cache = SurfaceGLCache::Current();
+	if (cache) {
+		const unsigned long long noColor = ~0ULL;
+		const SurfaceGLCache::Key key(this, Vertices, Normals, vList, SurfaceValue,
+			NumTriangles, PackColor(SurfaceColor), NColor ? PackColor(NColor) : noColor,
+			MaxSurfaceValue, alpha);
+		cache->DrawTriangles(key, build);
+	} else {
+		std::vector<SurfaceVertex> verts;
+		build(verts);
+		SurfaceGLCache::DrawVertices(verts.empty() ? NULL : &verts[0], (long) verts.size());
 	}
-	if (!transpTri)
-		glEnd();	//End of triangle creation
 	return result;
 }
 long Surf3DBase::CreateWireFrameSurfaceWithLines(CPoint3D * Vertices, long * vList,

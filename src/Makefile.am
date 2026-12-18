@@ -60,6 +60,7 @@ wxmacmolplt_SOURCES =                                  \
     setPreference.cpp          setPreference.h         \
     setscreenplane.cpp         setscreenplane.h        \
     SurfaceBase.cpp                                    \
+    SurfaceGLCache.cpp         SurfaceGLCache.h        \
     surfaceDlg.cpp             surfaceDlg.h            \
     surfaceswindow.cpp         surfaceswindow.h        \
                                SurfaceTypes.h          \

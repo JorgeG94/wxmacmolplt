@@ -29,6 +29,7 @@
 #include "Prefs.h"
 #include "Progress.h"
 #include <deque>
+#include <memory>
 #include "MyTypes.h"
 
 typedef class BondsDlg BondsDlg;
@@ -45,6 +46,7 @@ typedef class MolStatusBar MolStatusBar;
 typedef class UndoSnapShot UndoSnapShot;
 //typedef class ExportOptionsDialog ExportOptionsDialog;
 class ExportOptionsDialog;
+class SurfaceGLCache;
 
 //#define ID_LOCAL_PREFERENCES 501
 /** MMP_EventID contains a series of ids used mostly for menu items within the
@@ -317,6 +319,7 @@ class MolDisplayWin : public wxFrame {
 		float *transpSortVertex;	///< The rotated screen Z coordinate to sort on.
 		long *transpIndex;		///< The sorted triangle list
 		long triangleCount;		///< The number of transparent triangles
+		std::unique_ptr<SurfaceGLCache> surfaceCache;	///< GPU buffers for surface meshes
 		
 		GLuint MainDisplayList;	///< id for a main display list
 		GLuint SurfaceDisplayList;

@@ -53,6 +53,7 @@ set(MMP_SOURCES
     setPreference.cpp
     setscreenplane.cpp
     SurfaceBase.cpp
+    SurfaceGLCache.cpp
     surfaceDlg.cpp
     surfaceswindow.cpp
     SurfWin.cpp

@@ -10,6 +10,7 @@
 #include "Globals.h"
 #include "GlobalExceptions.h"
 #include "MolDisplayWin.h"
+#include "SurfaceGLCache.h"
 #include "Prefs.h"
 #include "main.h"
 #include "Frame.h"
@@ -181,6 +182,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	transpSortVertex = NULL;
 	transpIndex = NULL;
 	triangleCount = 0;
+	surfaceCache.reset(new SurfaceGLCache);
 	sphere_list = 0;
 	shader_program = 0;
 	depth_fbo = 0;
