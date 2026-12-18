@@ -24,6 +24,9 @@
 
 #include <iostream>
 #include <sstream>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 
 #include "main.h"
 #include "build_palette.h"
@@ -578,6 +581,11 @@ void MpGLCanvas::Draw() {
 		return;
 	}
 
+	// Set MMP_FRAME_TIMING=1 to print average/max frame times to stderr.
+	// Timing forces a glFinish() so the GPU work is included.
+	static const bool frame_timing = getenv("MMP_FRAME_TIMING") != NULL;
+	const auto frame_start = std::chrono::steady_clock::now();
+
 #if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
 #else
@@ -732,7 +740,23 @@ void MpGLCanvas::Draw() {
 		glTranslatef(-r.x, -r.y, -r.z);
 		MolWin->DrawGL();
 	}
-	
+
+	if (frame_timing) {
+		glFinish();
+		static int frames = 0;
+		static double total_ms = 0, max_ms = 0;
+		const double ms = std::chrono::duration<double, std::milli>(
+			std::chrono::steady_clock::now() - frame_start).count();
+		total_ms += ms;
+		if (ms > max_ms) max_ms = ms;
+		if (++frames == 30) {
+			fprintf(stderr, "frame time: avg %.2f ms, max %.2f ms (30 frames)\n",
+					total_ms / frames, max_ms);
+			frames = 0;
+			total_ms = max_ms = 0;
+		}
+	}
+
 	SwapBuffers();
 
 }
