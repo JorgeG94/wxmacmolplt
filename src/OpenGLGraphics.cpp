@@ -896,21 +896,11 @@ void MolDisplayWin::SortTransparentTriangles(void) {
 			&(tempV));
 		transpSortVertex[i] = tempV.z;	//We only need to save the z coordinate to sort
 	}
-	bool done = false;
-	long maxcount = triangleCount-1;
-	while (!done) {
-		done = true;
-		for (int i=0; i<maxcount; i++) {
-			long tempi = transpIndex[i];
-			long tempj = transpIndex[i+1];
-			if (transpSortVertex[tempi] > transpSortVertex[tempj]) {
-				transpIndex[i] = tempj;
-				transpIndex[i+1] = tempi;
-				done = false;
-			}
-		}
-		maxcount--;
-	}
+	// Back-to-front by rotated z. Stable so that equal-depth triangles keep
+	// their order from the previous frame and don't flicker while rotating.
+	const float * depth = transpSortVertex;
+	std::stable_sort(transpIndex, transpIndex + triangleCount,
+		[depth](long a, long b) { return depth[a] < depth[b]; });
 }
 
 void MolDisplayWin::DrawTransparentTriangles(void) {
