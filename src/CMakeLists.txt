@@ -6,6 +6,7 @@
 
 add_library(macmolplt_core STATIC
     core/api/MacMolPlt.cpp
+    core/model/Camera.cpp
     core/model/AtomTypeList.cpp
     core/model/Frame.cpp
     core/model/Geometries.cpp
@@ -162,6 +163,25 @@ target_compile_definitions(wxmacmolplt PRIVATE
     $<$<PLATFORM_ID:Darwin>:GL_SILENCE_DEPRECATION>)
 target_include_directories(wxmacmolplt SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
 target_compile_options(wxmacmolplt PRIVATE ${wxWidgets_CXX_FLAGS})
+option(MMP_WERROR_CHANGED_FILES "Treat warnings in Stage 0 implementation files as errors" ON)
+if(MMP_WERROR_CHANGED_FILES)
+    if(MSVC)
+        set(MMP_WERROR_OPTION /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        set(MMP_WERROR_OPTION -Werror)
+    endif()
+    if(MMP_WERROR_OPTION)
+        set_source_files_properties(
+            core/model/Camera.cpp
+            app/main.cpp
+            app/main.h
+            app/MolDisplayWin.cpp
+            app/MolDisplayWin.h
+            app/mpGLCanvas.cpp
+            app/mpGLCanvas.h
+            PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
+    endif()
+endif()
 target_link_libraries(wxmacmolplt PRIVATE
     macmolplt_core ${wxWidgets_LIBRARIES} OpenGL::GL OpenGL::GLU GLEW::GLEW)
 

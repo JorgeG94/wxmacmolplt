@@ -44,6 +44,14 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/readers
         COMMAND core_reader_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+    add_executable(core_camera_test tests/core/core_camera_test.cpp)
+    target_link_libraries(core_camera_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_camera_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_camera_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/camera COMMAND core_camera_test)
 
     # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
@@ -60,6 +68,25 @@ if(MMP_BUILD_TESTS)
                     COMMAND Python3::Interpreter
                         ${PROJECT_SOURCE_DIR}/tests/golden/run_goldens.py
                         --app $<TARGET_FILE:wxmacmolplt> ${input})
+            endif()
+        endforeach()
+        file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/render_manifest.txt MMP_RENDER_GOLDEN_LINES)
+        foreach(line IN LISTS MMP_RENDER_GOLDEN_LINES)
+            string(REGEX REPLACE "#.*" "" line "${line}")
+            string(STRIP "${line}" entry)
+            if(entry)
+                string(REPLACE "|" ";" fields "${entry}")
+                list(GET fields 0 input)
+                list(GET fields 1 style)
+                list(GET fields 2 name)
+                add_test(NAME render/${name}
+                    COMMAND Python3::Interpreter
+                        ${PROJECT_SOURCE_DIR}/tests/golden/run_render_goldens.py
+                        --app $<TARGET_FILE:wxmacmolplt>
+                        --check
+                        ${input}
+                        ${style}
+                        ${name})
             endif()
         endforeach()
     else()

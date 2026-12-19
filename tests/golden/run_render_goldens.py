@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Generate and compare legacy OpenGL PNG baselines."""
+
+import argparse
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+MANIFEST = os.path.join(HERE, "render_manifest.txt")
+EXPECTED = os.path.join(HERE, "render_expected")
+PIXEL_TOLERANCE = 24
+
+
+def read_manifest():
+    entries = []
+    with open(MANIFEST, encoding="utf-8") as manifest:
+        for raw in manifest:
+            line = raw.split("#", 1)[0].strip()
+            if line:
+                fields = [field.strip() for field in line.split("|")]
+                if len(fields) == 3:
+                    fields.append("800x600")
+                entries.append(tuple(fields))
+    return entries
+
+
+def read_png(path):
+    with open(path, "rb") as source:
+        data = source.read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+
+    offset = 8
+    width = height = None
+    color_type = depth = None
+    compressed = bytearray()
+    palette = []
+    while offset < len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        kind = data[offset + 4:offset + 8]
+        payload = data[offset + 8:offset + 8 + length]
+        offset += 12 + length
+        if kind == b"IHDR":
+            width, height, depth, color_type, compression, filter_method, interlace = struct.unpack(">IIBBBBB", payload)
+            if depth != 8 or compression != 0 or filter_method != 0 or interlace != 0:
+                raise ValueError("unsupported PNG encoding")
+        elif kind == b"PLTE":
+            palette = [tuple(payload[i:i + 3]) for i in range(0, len(payload), 3)]
+        elif kind == b"IDAT":
+            compressed.extend(payload)
+        elif kind == b"IEND":
+            break
+
+    if width is None or height is None:
+        raise ValueError("missing PNG header")
+
+    channels = {0: 1, 2: 3, 3: 1, 6: 4}[color_type]
+    raw = zlib.decompress(compressed)
+    stride = width * channels
+    rows = []
+    previous = bytearray(stride)
+    pos = 0
+    for y in range(height):
+        filter_type = raw[pos]
+        pos += 1
+        scan = bytearray(raw[pos:pos + stride])
+        pos += stride
+        for x in range(stride):
+            left = scan[x - channels] if x >= channels else 0
+            up = previous[x]
+            upper_left = previous[x - channels] if x >= channels else 0
+            if filter_type == 1:
+                scan[x] = (scan[x] + left) & 0xff
+            elif filter_type == 2:
+                scan[x] = (scan[x] + up) & 0xff
+            elif filter_type == 3:
+                scan[x] = (scan[x] + ((left + up) // 2)) & 0xff
+            elif filter_type == 4:
+                prediction = left + up - upper_left
+                pa = abs(prediction - left)
+                pb = abs(prediction - up)
+                pc = abs(prediction - upper_left)
+                if pa <= pb and pa <= pc:
+                    predictor = left
+                elif pb <= pc:
+                    predictor = up
+                else:
+                    predictor = upper_left
+                scan[x] = (scan[x] + predictor) & 0xff
+            elif filter_type != 0:
+                raise ValueError("unsupported PNG filter")
+        rows.append(scan)
+        previous = scan
+
+    pixels = []
+    for row in rows:
+        for x in range(width):
+            if color_type == 2:
+                i = x * 3
+                pixels.append(row[i:i + 3] + b"\xff")
+            elif color_type == 6:
+                i = x * 4
+                pixels.append(row[i:i + 4])
+            elif color_type == 3:
+                pixels.append(bytes(palette[row[x]] + (255,)))
+            else:
+                value = row[x]
+                pixels.append(bytes((value, value, value, 255)))
+    return width, height, pixels
+
+
+def compare(expected_path, actual_path):
+    ew, eh, ep = read_png(expected_path)
+    aw, ah, ap = read_png(actual_path)
+    if (ew, eh) != (aw, ah):
+        return ["dimensions: expected %dx%d, got %dx%d" % (ew, eh, aw, ah)]
+
+    mismatched = 0
+    maximum = 0
+    min_x = aw
+    min_y = ah
+    max_x = -1
+    max_y = -1
+    for y in range(ah):
+        for x in range(aw):
+            i = y * aw + x
+            difference = max(abs(a - b) for a, b in zip(ep[i], ap[i]))
+            if difference > PIXEL_TOLERANCE:
+                mismatched += 1
+                min_x = min(min_x, x)
+                min_y = min(min_y, y)
+                max_x = max(max_x, x)
+                max_y = max(max_y, y)
+            maximum = max(maximum, difference)
+    if mismatched:
+        bounding = "none" if max_x < 0 else "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
+        return ["pixels: %d mismatched; max channel difference %d; bounding box %s" %
+                (mismatched, maximum, bounding)]
+    return []
+
+
+def run(app, entry, output):
+    input_rel, style, name, size = entry
+    command = [app, "--render-image", os.path.join(REPO, input_rel), style, output, size]
+    process = subprocess.run(command, capture_output=True, text=True, timeout=600)
+    return process.returncode, process.stderr
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app", required=True)
+    parser.add_argument("--update", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("entry", nargs="*", help="optional input style name size")
+    args = parser.parse_args()
+
+    entries = read_manifest()
+    if args.entry:
+        if len(args.entry) == 3:
+            entries = [entry for entry in entries
+                       if entry[0] == args.entry[0] and entry[1] == args.entry[1] and entry[2] == args.entry[2]]
+        elif len(args.entry) == 1:
+            entries = [entry for entry in entries if args.entry[0] in entry[0]]
+        if not entries:
+            print("no matching render golden")
+            return 1
+
+    os.makedirs(EXPECTED, exist_ok=True)
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for entry in entries:
+            name = entry[2]
+            output = os.path.join(tmp, name + ".png")
+            status, stderr = run(args.app, entry, output)
+            if status != 0 or not os.path.exists(output):
+                print("FAIL    %s/%s: exit %d\n%s" % (entry[0], entry[1], status, stderr))
+                failures += 1
+                continue
+            expected = os.path.join(EXPECTED, name + ".png")
+            if args.update:
+                os.replace(output, expected)
+                print("UPDATED %s/%s" % (entry[0], entry[1]))
+                continue
+            if not os.path.exists(expected):
+                print("FAIL    %s/%s: no baseline %s" % (entry[0], entry[1], expected))
+                failures += 1
+                continue
+            try:
+                differences = compare(expected, output)
+            except Exception as exc:
+                print("FAIL    %s/%s: %s" % (entry[0], entry[1], exc))
+                failures += 1
+                continue
+            if differences:
+                print("FAIL    %s/%s:\n    %s" % (entry[0], entry[1], "\n    ".join(differences)))
+                failures += 1
+            else:
+                print("ok      %s/%s" % (entry[0], entry[1]))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

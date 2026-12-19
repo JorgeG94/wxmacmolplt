@@ -242,7 +242,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 //	SetClientSize(wxSize(400, 400));
 	SetSize(ToWx(winData.GetMolWinRect()));
 
-	if (!gGoldenDumpMode) Show();
+	if (!gGoldenDumpMode && !gRenderImageMode) Show();
 }
 
 MolDisplayWin::~MolDisplayWin() {
@@ -2104,7 +2104,9 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 	struc->nbonds = new_bonds.size();
 	struc->bonds = new Bond[MAX(struc->nbonds,10)];
 	if (new_bonds.size() > 0) {
-		memcpy(struc->bonds, &(new_bonds[0]), sizeof(Bond) * struc->nbonds);
+		for (size_t i = 0; i < new_bonds.size(); i++) {
+			struc->bonds[i] = new_bonds[i];
+		}
 	}
 	delete[] new_ids;
 
@@ -2380,13 +2382,13 @@ void MolDisplayWin::menuViewAnimateFrames(wxCommandEvent &/*event*/) {
 }
 
 void MolDisplayWin::menuViewShrink_10(wxCommandEvent &/*event*/) {
-	MainData->WindowSize *= 1.1;
+	MainData->WindowSize = Camera::ZoomByFactor(MainData->WindowSize, 1.1f);
 	ResetView();
 	Dirtify();
 }
 
 void MolDisplayWin::menuViewEnlarge_10(wxCommandEvent &/*event*/) {
-	MainData->WindowSize *= 0.9;
+	MainData->WindowSize = Camera::ZoomByFactor(MainData->WindowSize, 0.9f);
 	ResetView();
 	Dirtify();
 }
@@ -3315,7 +3317,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 				//unicode test
 				else if ((header[0]<9)||(header[0] > 126))
 					wxLogMessage(_("This file appears to be a binary or unicode file. MacMolPlt requires all input files to be in the plain text format."));
-				else if (!gGoldenDumpMode) {	// no dialogs when running headless
+				else if (!gGoldenDumpMode && !gRenderImageMode) {	// no dialogs when running headless
 					SelectFileType lSelector(this);
 					
 					lSelector.LoadFile(fileName);
@@ -3700,9 +3702,9 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 				
 				// Rotate.
 				else {
-					VirtualSphereQD3D(ToScreenPoint(mouse_start), ToScreenPoint(q),
-					                  ToScreenPoint(sphereCenter), sphereRadius,
-					                  rotationMatrix, MainData->TotalRotation);
+					Camera::TrackballRotate(ToScreenPoint(mouse_start), ToScreenPoint(q),
+											ToScreenPoint(sphereCenter), sphereRadius,
+											MainData->TotalRotation, rotationMatrix);
 
 					// Concatenate the new rotation with the current rotation
 					MultiplyMatrix(rotationMatrix, MainData->TotalRotation, tempcopyMatrix);

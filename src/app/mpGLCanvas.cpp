@@ -190,19 +190,28 @@ void MpGLCanvas::SetPrefs(WinPrefs *newPrefs) {
 	Prefs = newPrefs;
 }
 
-wxImage MpGLCanvas::getImage(const int /*width*/, const int /*height*/) {
+wxImage MpGLCanvas::getImage(const int width, const int height) {
 
 	SetCurrent(*context);
+	if (!initialized) {
+		initGL();
+	}
 	glfSetCurrentBMFFont(bitmap_fontd);
-	// TODO:  respect width/height
 	// TODO:  avoid grabbing the menu
 	GLint view[4];
 	GLint cwidth, cheight;
 	unsigned char *pixels;
 
-	glGetIntegerv(GL_VIEWPORT, view);
-	cwidth = view[2];
-	cheight = view[3];
+	if (width > 0 && height > 0) {
+		SetSize(width, height);
+		cwidth = width;
+		cheight = height;
+	} else {
+		glGetIntegerv(GL_VIEWPORT, view);
+		cwidth = view[2];
+		cheight = view[3];
+	}
+	glViewport(0, 0, cwidth, cheight);
 
 	// malloc is required by wxImage,
 	// which takes responsibility for the memory
@@ -465,37 +474,8 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
  * @param aspect_ratio The width-to-height ratio of the window.
  */
 void MpGLCanvas::SetProjection(float aspect_ratio) {
-
-	GLdouble zNear = 0.1;
-
-	// half_width is half the width of the near clipping plane.
-	GLdouble half_width = zNear * tan(Prefs->GetGLFOV() * kPi / 180.0);
-
-	// At the moment the prefs limit the GLFOV to > 0 so the glOrtho code will
-	// not get run. Before it can be activated need to figure out what to do
-	// with it in the hi-res image export routines.
-	GLdouble top, right;
-	if (aspect_ratio > 1.0) {
-		right = half_width;
-		top = right / aspect_ratio;
-	} else {
-		top = half_width;
-		right = top * aspect_ratio;
-	}
-
-	if (half_width > 0.001) {
-		glFrustum(-right, right, -top, top, zNear, 1000.0);
-	} else {
-		if (aspect_ratio > 1.0) {
-			right = mMainData->WindowSize;
-			top = right / aspect_ratio;
-		} else {
-			top = mMainData->WindowSize;
-			right = top * aspect_ratio;
-		}
-		glOrtho(-right, right, -top, top, zNear, 1000.0);
-	}
-
+	mCamera.SetViewSize(aspect_ratio, mMainData->WindowSize, Prefs->GetGLFOV());
+	glLoadMatrixf(mCamera.GetProjectionMatrix());
 }
 
 void MpGLCanvas::eventSize(wxSizeEvent &event) {
@@ -1794,8 +1774,9 @@ void MpGLCanvas::eventMouseWheel(wxMouseEvent& event) {
 	SetCurrent(*context);
 	glfSetCurrentBMFFont(bitmap_fontd);
 
-	mMainData->WindowSize *= (event.GetWheelRotation() * 0.01f) /
-							 event.GetWheelDelta() + 1.0f;		
+	mMainData->WindowSize = Camera::ZoomFromWheel(mMainData->WindowSize,
+													 event.GetWheelRotation(),
+													 event.GetWheelDelta());
 	// The display window will calculate the appropriate action for mouse 
 	// wheel movement.
 	MolWin->Rotate(event);
@@ -1911,8 +1892,9 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			// atoms.
 			Matrix4D rot_matrix;
 
-			VirtualSphereQD3D(ToScreenPoint(prev), ToScreenPoint(curr), ToScreenPoint(cent), radius, rot_matrix,
-							  mMainData->TotalRotation);
+			Camera::TrackballRotate(ToScreenPoint(prev), ToScreenPoint(curr),
+									ToScreenPoint(cent), radius,
+									mMainData->TotalRotation, rot_matrix);
 
 			CPoint3D new_pt;
 			for (atom = atoms.begin(); atom != atoms.end(); atom++) {

@@ -21,6 +21,7 @@
 
 #include "MoleculeData.h"
 #include "Frame.h"
+#include "Camera.h"
 
 #define NEW_ATOM_TYPE_DIALOG 30001
 #define NEW_ATOM_TYPE_TITLE _("Select an Atom type")
@@ -82,6 +83,7 @@ class MpGLCanvas : public wxGLCanvas {
 		MolDisplayWin * MolWin;
 		WinPrefs * Prefs;
 		bool initialized;
+		Camera mCamera;
 
 		MoleculeData *mMainData;
 		//coordPopup* lPopup;

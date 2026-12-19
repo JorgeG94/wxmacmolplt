@@ -28,6 +28,7 @@
 #include "GoldenDump.h"
 #include "WxCoreConvert.h"
 #include "ProgressDialog.h"
+#include "SurfaceTypes.h"
 
 //The global preferences settings
 extern WinPrefs *  gPreferences, * gPrefDefaults;	// MMPPrefs.cpp
@@ -40,6 +41,11 @@ int glf_initialized = 0;
 bool gGoldenDumpMode = false;
 static wxString gGoldenInput, gGoldenOutput;
 static int gGoldenExitCode = 1;
+bool gRenderImageMode = false;
+static wxString gRenderInput, gRenderStyle, gRenderOutput;
+static int gRenderWidth = 800;
+static int gRenderHeight = 600;
+static int gRenderExitCode = 1;
 
 #ifdef __WXMAC__
 void MacIgnoreSavedWindowState(void);	// MacHeadless.mm
@@ -65,6 +71,87 @@ static int RunGoldenDump(std::list<MolDisplayWin *> & windows) {
 	GoldenDump::Write(out, result, win);
 	fclose(out);
 	return (result > 0) ? 0 : 2;
+}
+
+static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
+	WinPrefs * prefs = win->GetPrefs();
+	MoleculeData * data = win->GetData();
+	const wxString value = style.Lower();
+
+	prefs->UseStereo(false);
+	prefs->ShowSymmetryOperators(false);
+
+	if (value == "default" || value == "ballstick" || value == "ball-and-stick") {
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+	} else if (value == "wireframe") {
+		prefs->DrawWireFrame(true);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+	} else if (value == "labels") {
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(true);
+		prefs->ShowAtomNumberLabels(true);
+	} else if (value == "vibration") {
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+		prefs->DisplayGradient(false);
+	} else if (value == "surface-solid" || value == "surface-wire" ||
+			   value == "surface-transparent") {
+		prefs->DrawWireFrame(false);
+		Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
+		if (frame) {
+			for (long i = 0; i < frame->GetNumSurfaces(); i++) {
+				Surface * surface = frame->GetSurface(i);
+				if (!surface) continue;
+				if (Surf3DBase * surface3d = dynamic_cast<Surf3DBase *>(surface)) {
+					if (value == "surface-wire") {
+						surface3d->SolidSurface(false);
+						surface3d->SetTransparency(0);
+					} else if (value == "surface-transparent") {
+						surface3d->SolidSurface(true);
+						surface3d->SetTransparency(50);
+					} else {
+						surface3d->SolidSurface(true);
+						surface3d->SetTransparency(0);
+					}
+				}
+			}
+		}
+	} else {
+		fprintf(stderr, "render-image: unknown style '%s'\n",
+				(const char *) style.mb_str(wxConvUTF8));
+		return false;
+	}
+	return true;
+}
+
+static int RunRenderImage(std::list<MolDisplayWin *> & windows) {
+	MolDisplayWin * win = new MolDisplayWin(gRenderInput);
+	windows.push_back(win);
+	long result = win->OpenFile(gRenderInput);
+	if (result <= 0) {
+		fprintf(stderr, "render-image: cannot open %s\n",
+				(const char *) gRenderInput.mb_str(wxConvUTF8));
+		return 2;
+	}
+	if (!ApplyRenderStyle(win, gRenderStyle)) return 3;
+
+	win->GetCanvas()->SetSize(gRenderWidth, gRenderHeight);
+	wxImage image = win->GetCanvas()->getImage(gRenderWidth, gRenderHeight);
+	if (!image.IsOk()) {
+		fprintf(stderr, "render-image: cannot render %s\n",
+				(const char *) gRenderInput.mb_str(wxConvUTF8));
+		return 4;
+	}
+	if (!image.SaveFile(gRenderOutput, wxBITMAP_TYPE_PNG)) {
+		fprintf(stderr, "render-image: cannot write %s\n",
+				(const char *) gRenderOutput.mb_str(wxConvUTF8));
+		return 5;
+	}
+	return 0;
 }
 
 static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
@@ -120,13 +207,13 @@ std::string UserPrefsPath(void) {
 
 bool MpApp::OnInit() {
 	// Headless runs report messages on stderr, never in dialogs.
-	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
+	if (gGoldenDumpMode || gRenderImageMode) delete wxLog::SetActiveTarget(new wxLogStderr);
 	m_InstanceChecker = NULL;
 	gPrefDlg = NULL;
 	SetMessageSink(WxMessageSink);
 	// Interactive pieces of the core (progress, questions, fitting saved
 	// window positions to the displays) use the UI, except when headless.
-	if (!gGoldenDumpMode) {
+	if (!gGoldenDumpMode && !gRenderImageMode) {
 		Progress::SetFactory([]() -> Progress * { return new ProgressDialog; });
 		SetQuestionHandlers(WxAskYesNo, WxChooseFileToOpen);
 		WindowData::RectValidator = [](WindowRect & r) {
@@ -188,7 +275,7 @@ bool MpApp::OnInit() {
 	gPrefDefaults->ReadDefaultPrefs(DefaultPrefsPath());
 	*gPreferences = *gPrefDefaults;
 	//attempt to read new xml pref file
-	if (!gGoldenDumpMode) gPreferences->ReadUserPrefs(UserPrefsPath());
+	if (!gGoldenDumpMode && !gRenderImageMode) gPreferences->ReadUserPrefs(UserPrefsPath());
 
 	BuilderTool = new BuilderInterface;
 
@@ -251,6 +338,10 @@ bool MpApp::OnInit() {
 	if (gGoldenDumpMode) {
 		gGoldenExitCode = RunGoldenDump(MolWinList);
 		return true;	// OnRun returns the exit code without entering the event loop
+	}
+	if (gRenderImageMode) {
+		gRenderExitCode = RunRenderImage(MolWinList);
+		return true;
 	}
 	
 	// Check for a project filename 
@@ -327,6 +418,7 @@ bool MpApp::OnInit() {
 
 int MpApp::OnRun() {
 	if (gGoldenDumpMode) return gGoldenExitCode;
+	if (gRenderImageMode) return gRenderExitCode;
 	return wxApp::OnRun();
 }
 
@@ -475,7 +567,7 @@ void MpApp::menuFileOpen(wxCommandEvent &/*event*/) {
 #ifdef __WXMAC__
 void MpApp::MacOpenFile(const wxString & filename) {
 	// Cocoa may forward command-line paths as open-file events.
-	if (gGoldenDumpMode) return;
+	if (gGoldenDumpMode || gRenderImageMode) return;
 
 	if (filename.length() > 0) {
         createMainFrame(filename);
@@ -564,6 +656,39 @@ int main(int argc, char **argv) {
 		gGoldenDumpMode = true;
 		gGoldenInput = wxString::FromUTF8(argv[2]);
 		gGoldenOutput = wxString::FromUTF8(argv[3]);
+#ifdef __WXMAC__
+		MacIgnoreSavedWindowState();
+#endif
+		argc = 1;
+		new MpApp;
+		return wxEntry(argc, argv);
+	}
+	if ((argc == 5 || argc == 6) && !strcmp(argv[1], "--render-image")) {
+		gRenderImageMode = true;
+		gRenderInput = wxString::FromUTF8(argv[2]);
+		gRenderStyle = wxString::FromUTF8(argv[3]);
+		gRenderOutput = wxString::FromUTF8(argv[4]);
+		if (argc == 6) {
+			const wxString size = wxString::FromUTF8(argv[5]);
+			wxString width, height;
+			gRenderWidth = 0;
+			gRenderHeight = 0;
+			if (size.Find('x') > 0) {
+				width = size.BeforeFirst('x');
+				height = size.AfterFirst('x');
+					long parsedWidth = 0;
+					long parsedHeight = 0;
+					if (width.ToLong(&parsedWidth) && height.ToLong(&parsedHeight)) {
+						gRenderWidth = (int) parsedWidth;
+						gRenderHeight = (int) parsedHeight;
+					}
+			}
+			if (gRenderWidth < 1 || gRenderHeight < 1) {
+				fprintf(stderr, "render-image: invalid size '%s' (use WIDTHxHEIGHT)\n",
+						(const char *) size.mb_str(wxConvUTF8));
+				return 1;
+			}
+		}
 #ifdef __WXMAC__
 		MacIgnoreSavedWindowState();
 #endif

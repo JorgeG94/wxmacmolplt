@@ -384,6 +384,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		 * @param height A pointer to an integer that will be set to the height
 		 */
 		void getCanvasSize(int *width, int *height);
+		MpGLCanvas *GetCanvas(void) { return glCanvas; }
 
 		//Call to update the menu bar itesm for the current data
 		void AdjustMenus();

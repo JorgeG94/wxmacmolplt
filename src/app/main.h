@@ -153,6 +153,8 @@ DECLARE_APP(MpApp)
 
 /// True when running headless as "wxMacMolPlt --golden-dump <input> <output>".
 extern bool gGoldenDumpMode;
+/// True when running headless as "wxMacMolPlt --render-image <input> <style> <output>".
+extern bool gRenderImageMode;
 
 #include <string>
 /// The app's default preferences file (in its resources).

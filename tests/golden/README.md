@@ -29,6 +29,29 @@ cmake --build build-cmake && (cd build-cmake && ctest --output-on-failure)
 python3 tests/golden/run_goldens.py --app build-cmake/src/wxMacMolPlt.app/Contents/MacOS/wxMacMolPlt
 ```
 
+## Image baselines
+
+Stage 0 can also render fixed PNG baselines with the current legacy OpenGL
+backend:
+
+```sh
+wxMacMolPlt --render-image <input> <style> <output.png> [WIDTHxHEIGHT]
+```
+
+Supported styles are `default`, `ballstick`, `wireframe`, `labels`,
+`surface-solid`, `surface-wire`, and `surface-transparent`.
+
+The image manifest is `render_manifest.txt`; references live in
+`render_expected/`. Generate or update them with:
+
+```sh
+python3 tests/golden/run_render_goldens.py \
+  --app <executable> --update
+```
+
+CTest runs the reference comparison automatically when the app and Python 3
+are available.
+
 ## When output changes on purpose
 
 Regenerate the references and review the diff before committing it:

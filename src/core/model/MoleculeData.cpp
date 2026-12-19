@@ -19,6 +19,7 @@
 #include "Math3D.h"
 #include "InputData.h"
 #include "VirtualSphere.h"
+#include "Camera.h"
 #include "Progress.h"
 #include "Prefs.h"
 #include "myFiles.h"
@@ -396,7 +397,8 @@ void MoleculeData::FlipRotation(short theItem) {
 	} else {	//theItem == 1 (flipVitem)
 		p.x = 10;
 	}
-	VirtualSphereQD3D (p, q, sphereCenter, sphereRadius, rotationMatrix, TotalRotation);
+	Camera::TrackballRotate(p, q, sphereCenter, sphereRadius,
+							TotalRotation, rotationMatrix);
 	float *m = (float *) rotationMatrix;
 	std::cout << "m[#](# in 0,16): " << std::endl
 		<< m[0] << ", " << m[1] << ", " << m[2] << ", " << m[3] << ", " <<
