@@ -29,6 +29,7 @@ class MoleculeData {
 		friend class MolDisplayWin;
 		friend class FileReader;
 		friend class GoldenDump;
+		friend class CoreAccess;
 		friend class CoordWin;
 		friend class EnergyPlotDialog;
 		friend class FrequenciesDialog;

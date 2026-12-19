@@ -5,6 +5,7 @@
 # the app, the renderer or wxWidgets, none of which is on its include path.
 
 add_library(macmolplt_core STATIC
+    core/api/MacMolPlt.cpp
     core/model/AtomTypeList.cpp
     core/model/Frame.cpp
     core/model/Geometries.cpp
@@ -34,6 +35,7 @@ add_library(macmolplt_core STATIC
 )
 set_target_properties(macmolplt_core PROPERTIES OUTPUT_NAME macmolplt)
 target_include_directories(macmolplt_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/api
     ${CMAKE_CURRENT_SOURCE_DIR}/core/model
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io)

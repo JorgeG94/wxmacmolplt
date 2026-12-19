@@ -3337,76 +3337,15 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 			definition = struc->frag_def;
 			return true;
 		});
-		switch (type) {
-			case kMolType:
-				if (!append)
-					test = reader.OpenMolPltFile(Buffer);
-				break;
-			case kGAMESSlogType:
-				test = reader.OpenGAMESSlog(Buffer, append, flipval, offset);
-				break;
-			case kGAMESSIRCType:
-				test = reader.OpenGAMESSIRC(Buffer, append,flipval,offset);
-				break;
-			case kGAMESSDRCType:
-				test = reader.OpenGAMESSDRC(Buffer, false, append,flipval,offset);
-				break;
-			case kGAMESSTRJType:
-				test = reader.OpenGAMESSTRJ(Buffer, append,flipval,offset);
-				break;
-			case kGAMESSInputType:
-				if (!append)
-					test = reader.OpenGAMESSInput(Buffer);
-				break;
-			case kXYZType:
-					test = reader.OpenXYZFile(Buffer);
-				break;
-			case kPDBType:
-				if (!append)
-					test = reader.OpenPDBFile(Buffer);
-				break;
-			case kMDLMolFile:
-				if (!append)
-					test = reader.OpenMDLMolFile(Buffer);
-				break;
-			case CMLFile:
-			{
-				if (!append) {
-					test = OpenCMLFile(Buffer);
-					if (test == 0) AbortOpen(NULL);
-				}
+		if (type == CMLFile) {
+			if (!append) {
+				test = OpenCMLFile(Buffer);
+				if (test == 0) AbortOpen(NULL);
 			}
-				break;
-			case MolDenFile:
-				test = reader.OpenMoldenFile(Buffer);
-				break;
-			case MolekelFile:
-				test = reader.OpenMKLFile(Buffer);
-				break;
-			case MOPACarcFile:
-				test = reader.OpenMOPACFile(Buffer, type);
-				break;
-			case MOPACmopFile:
-				test = reader.OpenMOPACFile(Buffer, type);
-				break;
-			default:    //Should only get here for unknown file types.
-			{
-//				Buffer->SetFilePos(0);
-//				char test[kMaxLineLength];
-//				Buffer->Read(test, sizeof(char) * kMaxLineLength);
-//				if (strcmp(test, "BMBm") == 0 || strcmp(test, "mBMB") == 0) {
-//					if (append) MessageAlert("Version 6 and later does not support the MacMolPlt binary format. Please convert to CML with version 5.6 and try again.");
-//					else AbortOpen("Version 6 and later does not support the MacMolPlt binary format. Please convert to CML with version 5.6 and try again.");
-//				} else {
-//					if (FindKeyWord(test, "\rtf", 4)) wxLogMessage(_("This file appears to be an RTF file. MacMolPlt requires all text files to be in the plain text format."));
-				if (!append)
-					AbortOpen(NULL);
-//					if (!append)
-//						AbortOpen("Unable to determine the file type.");
-//					else
-//						MessageAlert("Unable to determine the file type.");
-//				}
-			}
+		} else if (FileReader::CanRead(type)) {
+			test = reader.Read(Buffer, type, append, flipval, offset);
+		} else if (!append) {	//Unknown file type
+			AbortOpen(NULL);
 		}
 		// A reader that gave up leaves closing or resetting the window to us.
 		if (reader.Aborted()) AbortOpen(reader.AbortMessage());

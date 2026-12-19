@@ -67,6 +67,68 @@ void FileError::WriteError(void) {
 		LogMessage("File System related error. Please report error number %d.", (int) Error);
 	}
 }
+bool FileReader::CanRead(TextFileType type) {
+	switch (type) {
+		case kMolType: case kGAMESSlogType: case kGAMESSIRCType: case kGAMESSDRCType:
+		case kGAMESSTRJType: case kGAMESSInputType: case kXYZType: case kPDBType:
+		case kMDLMolFile: case MolDenFile: case MolekelFile: case MOPACarcFile:
+		case MOPACmopFile:
+			return true;
+		default:
+			return false;
+	}
+}
+
+long FileReader::Read(BufferFile * Buffer, TextFileType type, bool append, long flip, float offset) {
+	switch (type) {
+		case kMolType:			return append ? 0 : OpenMolPltFile(Buffer);
+		case kGAMESSlogType:	return OpenGAMESSlog(Buffer, append, flip, offset);
+		case kGAMESSIRCType:	return OpenGAMESSIRC(Buffer, append, flip, offset);
+		case kGAMESSDRCType:	return OpenGAMESSDRC(Buffer, false, append, flip, offset);
+		case kGAMESSTRJType:	return OpenGAMESSTRJ(Buffer, append, flip, offset);
+		case kGAMESSInputType:	return append ? 0 : OpenGAMESSInput(Buffer);
+		case kXYZType:			return OpenXYZFile(Buffer);
+		case kPDBType:			return append ? 0 : OpenPDBFile(Buffer);
+		case kMDLMolFile:		return append ? 0 : OpenMDLMolFile(Buffer);
+		case MolDenFile:		return OpenMoldenFile(Buffer);
+		case MolekelFile:		return OpenMKLFile(Buffer);
+		case MOPACarcFile:
+		case MOPACmopFile:		return OpenMOPACFile(Buffer, type);
+		default:				return 0;
+	}
+}
+
+long FileReader::ReadFile(const std::string & path) {
+	FILE * file = fopen(path.c_str(), "rb");
+	if (!file) {
+		AbortOpen("Unable to open the requested file.");
+		return 0;
+	}
+	long result = 0;
+	BufferFile * buffer = NULL;
+	try {
+		buffer = new BufferFile(file, false);
+		TextFileType type = buffer->GetFileType(path.c_str());
+		if (type == CMLFile) {
+			result = MainData->OpenCMLFile(buffer, Prefs, NULL, ProgressInd, false);
+			if (!result) AbortOpen("Unable to read the CML file.");
+		} else if (CanRead(type)) {
+			result = Read(buffer, type);
+		} else {
+			AbortOpen("Unable to determine the file type.");
+		}
+	}
+	catch (std::bad_alloc &) { AbortOpen("Not enough memory to open the file."); }
+	catch (MemoryError &) { AbortOpen("Not enough memory to open the file."); }
+	catch (UserCancel &) { AbortOpen("File open canceled by user"); }
+	catch (FileError & e) { e.WriteError(); AbortOpen("Error reading the file."); }
+	catch (...) { AbortOpen("Unknown error reading the file."); }
+	if (Aborted()) result = 0;
+	if (buffer) delete buffer;
+	fclose(file);
+	return result;
+}
+
 /**
   * Adds support for opening GAMESS Input (.INP) files. 
   * @param Buffer A BufferFileObject that the .INP or .inp file is buffered

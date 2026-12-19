@@ -40,6 +40,7 @@ class Frame {
 		friend class MolDisplayWin;
 		friend class FileReader;
 		friend class GoldenDump;
+		friend class CoreAccess;
 		friend class SetPlaneDlg;
 		friend class ModeOffsetDlg;
 		friend class LLMDlg;

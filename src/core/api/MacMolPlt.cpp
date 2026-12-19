@@ -1,0 +1,237 @@
+/*
+ * The public API (MacMolPlt.h) on top of the internal classes. CoreAccess is
+ * a friend of MoleculeData, Frame and Surf3DBase.
+ */
+
+#include "Globals.h"
+#include "MacMolPlt.h"
+#include "MoleculeData.h"
+#include "Frame.h"
+#include "BasisSet.h"
+#include "Gradient.h"
+#include "SurfaceTypes.h"
+#include "Prefs.h"
+#include "Progress.h"
+#include "FileReader.h"
+
+#include <cstdlib>
+
+class CoreAccess {
+public:
+	static ::Frame * GetFrame(MoleculeData * data, long index) {
+		if (index < 0 || index >= data->NumFrames)
+			throw mmp::Error("frame index " + std::to_string(index) + " out of range (" +
+							 std::to_string(data->NumFrames) + " frames)");
+		::Frame * f = data->Frames;
+		for (long i = 0; i < index; i++) f = f->NextFrame;
+		return f;
+	}
+
+	static const std::vector<OrbitalRec *> & Orbitals(::Frame * f) { return f->Orbs; }
+
+	static mmp::Frame Convert(::Frame * f) {
+		mmp::Frame out;
+		out.energy = f->Energy;
+		for (const auto & e : f->Energies) out.energies.push_back({(int) e.type, e.value});
+		out.time = f->time;
+		out.irc_point = f->IRCPt;
+		for (long i = 0; i < f->NumAtoms; i++) {
+			const mpAtom & a = f->Atoms[i];
+			out.atomic_numbers.push_back(a.GetType());
+			out.coordinates.push_back(a.Position.x);
+			out.coordinates.push_back(a.Position.y);
+			out.coordinates.push_back(a.Position.z);
+		}
+		for (long i = 0; i < f->NumBonds; i++) {
+			out.bonds.push_back(f->Bonds[i].Atom1);
+			out.bonds.push_back(f->Bonds[i].Atom2);
+			out.bond_orders.push_back((int) f->Bonds[i].Order);
+		}
+		if (f->Gradient) {
+			out.has_gradient = true;
+			out.gradient_rms = f->Gradient->GetRMS();
+			out.gradient_max = f->Gradient->GetMaximum();
+			if (f->Gradient->GradientVectorAvailable(f->NumAtoms)) {
+				for (long i = 0; i < f->NumAtoms; i++) {
+					CPoint3D g;
+					f->Gradient->RetrieveAtomGradient(i, g);
+					out.gradient.push_back(g.x);
+					out.gradient.push_back(g.y);
+					out.gradient.push_back(g.z);
+				}
+			}
+		}
+		if (f->Vibs) {
+			const VibRec * v = f->Vibs;
+			mmp::Vibrations & o = out.vibrations;
+			out.has_vibrations = true;
+			o.num_modes = v->NumModes;
+			for (const std::string & s : v->Frequencies) {
+				o.frequency_labels.push_back(s);
+				double value = atof(s.c_str());
+				if (!s.empty() && s.back() == 'i') value = -value;
+				o.frequencies.push_back(value);
+			}
+			o.symmetry = v->Symmetry;
+			o.intensities.assign(v->Intensities.begin(), v->Intensities.end());
+			o.reduced_mass.assign(v->ReducedMass.begin(), v->ReducedMass.end());
+			o.raman_intensity.assign(v->RamanIntensity.begin(), v->RamanIntensity.end());
+			o.depolarization.assign(v->Depolarization.begin(), v->Depolarization.end());
+			for (const CPoint3D & p : v->NormMode) {
+				o.normal_modes.push_back(p.x);
+				o.normal_modes.push_back(p.y);
+				o.normal_modes.push_back(p.z);
+			}
+		}
+		for (const OrbitalRec * orb : f->Orbs) out.orbital_sets.push_back(Convert(orb));
+		return out;
+	}
+
+	static void Floats(std::vector<double> & out, const float * v, long n) {
+		if (v) out.assign(v, v + n);
+	}
+
+	static void Symmetries(std::vector<std::string> & out, const char * s, long n) {
+		// Stored as fixed-width (5 char) blocks.
+		if (!s) return;
+		for (long i = 0; i < n; i++) {
+			std::string label;
+			for (int c = 0; c < 5 && s[5*i + c]; c++)
+				if (s[5*i + c] != ' ') label += s[5*i + c];
+			out.push_back(label);
+		}
+	}
+
+	static mmp::OrbitalSet Convert(const OrbitalRec * o) {
+		mmp::OrbitalSet out;
+		out.label = o->Label ? o->Label : "";
+		out.wavefunction = (int) o->BaseWavefunction;
+		out.orbital_type = (int) o->OrbitalType;
+		out.num_alpha = o->NumAlphaOrbs;
+		out.num_beta = o->NumBetaOrbs;
+		out.num_occupied_alpha = o->NumOccupiedAlphaOrbs;
+		out.num_occupied_beta = o->NumOccupiedBetaOrbs;
+		out.num_basis_functions = o->NumBasisFunctions;
+		Floats(out.energies_alpha, o->Energy, o->NumAlphaOrbs);
+		Floats(out.energies_beta, o->EnergyB, o->NumBetaOrbs);
+		Floats(out.occupations_alpha, o->OrbOccupation, o->NumAlphaOrbs);
+		Floats(out.occupations_beta, o->OrbOccupationB, o->NumBetaOrbs);
+		Symmetries(out.symmetry_alpha, o->SymType, o->NumAlphaOrbs);
+		Symmetries(out.symmetry_beta, o->SymTypeB, o->NumBetaOrbs);
+		Floats(out.coefficients_alpha, o->Vectors, o->NumAlphaOrbs * o->NumBasisFunctions);
+		Floats(out.coefficients_beta, o->VectorsB, o->NumBetaOrbs * o->NumBasisFunctions);
+		return out;
+	}
+
+	static mmp::Grid Convert(const Surf3DBase & s) {
+		mmp::Grid out;
+		if (!s.Grid) throw mmp::Error("grid calculation failed or was canceled");
+		out.nx = s.NumXGridPoints; out.ny = s.NumYGridPoints; out.nz = s.NumZGridPoints;
+		out.origin[0] = s.Origin.x; out.origin[1] = s.Origin.y; out.origin[2] = s.Origin.z;
+		out.spacing[0] = s.XGridInc; out.spacing[1] = s.YGridInc; out.spacing[2] = s.ZGridInc;
+		out.min = s.GridMin; out.max = s.GridMax;
+		out.values.assign(s.Grid, s.Grid + out.nx * out.ny * out.nz);
+		return out;
+	}
+};
+
+namespace mmp {
+
+void Initialize(const std::string & defaultPreferencesFile) {
+	if (!InitCorePreferences(defaultPreferencesFile.c_str()))
+		throw Error("unable to read the default preferences file " + defaultPreferencesFile);
+}
+
+/// Preferences for code that didn't call Initialize: built-in values only.
+static WinPrefs * Prefs() {
+	if (!gPreferences) InitCorePreferences(NULL);
+	return gPreferences;
+}
+
+Molecule::Molecule() : data(new MoleculeData(NULL)) {}
+Molecule::~Molecule() {}
+
+std::unique_ptr<Molecule> Molecule::Read(const std::string & path) {
+	std::unique_ptr<Molecule> mol(new Molecule());
+	Progress progress;
+	FileReader reader(mol->data.get(), Prefs(), &progress);
+	if (reader.ReadFile(path) <= 0) {
+		const char * why = reader.AbortMessage();
+		throw Error("unable to read " + path + (why ? std::string(": ") + why : std::string()));
+	}
+	return mol;
+}
+
+long Molecule::NumFrames() const { return data->GetNumFrames(); }
+
+Frame Molecule::GetFrame(long index) const {
+	return CoreAccess::Convert(CoreAccess::GetFrame(data.get(), index));
+}
+
+bool Molecule::HasBasis() const { return data->GetBasisSet() != NULL; }
+
+Basis Molecule::GetBasis() const {
+	BasisSet * b = data->GetBasisSet();
+	if (!b) throw Error("no basis set in this file");
+	Basis out;
+	for (const BasisShell & s : b->Shells) {
+		Shell sh;
+		sh.type = s.ShellType;
+		sh.exponents.assign(s.Exponent.begin(), s.Exponent.end());
+		sh.coefficients.assign(s.InputCoef.begin(), s.InputCoef.end());
+		out.shells.push_back(sh);
+	}
+	out.num_functions = b->GetNumBasisFuncs(false);
+	out.num_functions_spherical = b->GetNumBasisFuncs(true);
+	out.shell_ranges.assign(b->BasisMap.begin(), b->BasisMap.end());
+	out.nuclear_charges.assign(b->NuclearCharge.begin(), b->NuclearCharge.end());
+	return out;
+}
+
+/// Makes frame (0-based) current, as the grid code uses the current frame.
+static void UseFrame(MoleculeData * data, long frame, long points) {
+	CoreAccess::GetFrame(data, frame);	// range check
+	if (points < 10) throw Error("grids need at least 10 points per side");
+	data->SetCurrentFrame(frame + 1);
+}
+
+Grid Molecule::OrbitalGrid(long frame, long orbitalSet, long orbital, long points, bool beta) {
+	UseFrame(data.get(), frame, points);
+	const std::vector<OrbitalRec *> & orbs = CoreAccess::Orbitals(data->GetCurrentFramePtr());
+	if (orbitalSet < 0 || orbitalSet >= (long) orbs.size()) throw Error("no such orbital set");
+	const OrbitalRec * o = orbs[orbitalSet];
+	long count = beta ? o->NumBetaOrbs : o->NumAlphaOrbs;
+	if (orbital < 0 || orbital >= count) throw Error("no such orbital");
+	if (!(beta ? o->VectorsB : o->Vectors)) throw Error("this orbital set has no coefficients");
+	if (!HasBasis()) throw Error("no basis set in this file");
+	Orb3DSurface surf(Prefs());
+	surf.SetNumGridPoints(points);
+	surf.SetTargetSet(orbitalSet);
+	surf.SetTargetOrb(orbital);
+	surf.UseBetaSet(beta);
+	Progress progress;
+	surf.CalculateMOGrid(data.get(), &progress);
+	return CoreAccess::Convert(surf);
+}
+
+Grid Molecule::TotalDensityGrid(long frame, long points) {
+	UseFrame(data.get(), frame, points);
+	if (!data->TotalDensityPossible()) throw Error("total density needs a basis set and occupied orbitals");
+	TEDensity3DSurface surf(Prefs());
+	surf.SetNumGridPoints(points);
+	Progress progress;
+	surf.CalculateMOGrid(data.get(), &progress);
+	return CoreAccess::Convert(surf);
+}
+
+Grid Molecule::MEPGrid(long frame, long points) {
+	UseFrame(data.get(), frame, points);
+	if (!data->MEPCalculationPossible()) throw Error("the MEP needs a basis set and occupied orbitals");
+	MEP3DSurface surf(Prefs());
+	surf.SetNumGridPoints(points);
+	Progress progress;
+	surf.CalculateMEPGrid(data.get(), &progress);
+	return CoreAccess::Convert(surf);
+}
+
+}  // namespace mmp

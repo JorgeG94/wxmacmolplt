@@ -48,6 +48,28 @@ public:
 	bool Aborted(void) const { return aborted; }
 	const char * AbortMessage(void) const { return aborted && !abortMessage.empty() ? abortMessage.c_str() : NULL; }
 
+	/**
+	 * Reads Buffer, which holds a file of the given type, with the matching
+	 * reader. CML files carry window state as well, so they are left to the
+	 * caller (see ReadFile). MolPlt, GAMESS input, PDB and MDL files can't be
+	 * appended to existing data.
+	 * @param append Add the file's frames to the existing data.
+	 * @param flip Multiplier (1 or -1) for the IRC/DRC/trajectory x coordinate.
+	 * @param offset Added to that x coordinate.
+	 * @return The reader's result: > 0 on success, 0 on failure.
+	 */
+	long Read(BufferFile * Buffer, TextFileType type, bool append = false,
+			  long flip = 1, float offset = 0.0f);
+	/// True if Read() handles this file type.
+	static bool CanRead(TextFileType type);
+
+	/**
+	 * Reads the file at path: detects its type, then reads it (CML included).
+	 * Errors (unreadable file, unknown type, parse failures, out of memory)
+	 * give 0, with the reason in AbortMessage().
+	 */
+	long ReadFile(const std::string & path);
+
 	long OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset);
 	/**
 	 Open a GAMESS IRC file (pre 2009).
