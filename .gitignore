@@ -1,7 +1,5 @@
 # Compiled source #
 ###################
-.deps
-*.o
 
 # Packages #
 ############
@@ -10,25 +8,10 @@
 *.gz
 *.tar
 
-CVS
 # generated files
-ship
 build
 build-*
-DerivedData
-Docs
-configure
-Makefile
-Makefile.in
-aclocal.m4
-autom4te.cache
-AUTHORS
-NEWS
-config.log
-config.status
 src/wxMacMolPlt.pjd.bak
-wxMacMolPlt.xcodeproj/project.xcworkspace/
-wxMacMolPlt.xcodeproj/xcuserdata/
 
 # generated files from dialog blocks not actually used
 src/displayprefs.cpp

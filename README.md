@@ -1,21 +1,49 @@
 [![CI](https://github.com/JorgeG94/wxmacmolplt/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeG94/wxmacmolplt/actions/workflows/ci.yml)
 
-wxMacMolPlt is a wxWidgets rewrite of MacMolPlt by Brett Bode's research group at
-Iowa State University. The source code to this program is released under the 
-terms of the license file in this directory.
+wxMacMolPlt is a molecular visualization program for GAMESS and other quantum
+chemistry output: geometries, trajectories, normal modes, orbitals, densities
+and electrostatic potentials, plus a GAMESS input builder. It is a wxWidgets
+rewrite of MacMolPlt by Brett Bode's research group at Iowa State University.
+The source code is released under the terms of the LICENSE file in this
+directory.
 
-Currently wxMacMolPlt includes build files and has been tested on Mac OS X,
-Linux and Windows. Since most people building from source will be running
-Linux this file focuses on the build instructions for Linux. To build from
-source on any OS you must have a C++ compiler such as g++ and an install
-of wxWidgets with OpenGL support enabled. wxWidgets 2.6 and later have been
-used in the past, but current testing is on 2.8 and later.
-Prebuilt packages of wx should also work and are generally preferrable.
-Newer versions such as 2.8.x and 3.x have been tested on many recent 
-Linux distros and are preferred.
+An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
+program's capabilities.
 
-For further build instructions refer the INSTALL file in this directory.
+## Building
 
-An html manual is included that includes a quick walkthrough of the program's
-capabilities.
+Requirements: a C++17 compiler, CMake 3.21 or later, wxWidgets 3.2 or later
+built with OpenGL support, GLEW, and OpenGL/GLU. Ninja is recommended.
 
+macOS (Homebrew):
+
+```sh
+brew install cmake ninja wxwidgets glew
+cmake -S . -B build -G Ninja
+cmake --build build
+open build/src/wxMacMolPlt.app
+```
+
+Debian/Ubuntu:
+
+```sh
+sudo apt install cmake ninja-build g++ libwxgtk3.2-dev libglew-dev libglu1-mesa-dev
+cmake -S . -B build -G Ninja
+cmake --build build
+./build/bin/wxmacmolplt
+```
+
+On Linux the build tree mirrors the install layout (`bin/` and
+`share/wxmacmolplt/`), so the program finds its resources when run from it.
+`cmake --install build --prefix <dir>` installs it.
+
+## Tests
+
+Golden-output regression tests check what the program reads from files and
+computes from them (see `tests/golden/README.md`):
+
+```sh
+cd build && ctest --output-on-failure
+```
+
+Set `MMP_FRAME_TIMING=1` when running the app to print frame times to stderr.
