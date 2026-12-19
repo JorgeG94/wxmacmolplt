@@ -47,6 +47,7 @@ set(MMP_SOURCES
     orbitals.cpp
     preview_canvas.cpp
     printoptions.cpp
+    Messages.cpp
     Progress.cpp
     ProgressDialog.cpp
     RysPolynomial.cpp

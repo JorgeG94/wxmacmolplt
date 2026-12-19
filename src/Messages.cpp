@@ -1,0 +1,45 @@
+#include "Messages.h"
+
+#include <cstdarg>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+static void StderrSink(MessageLevel level, const char * message) {
+	fprintf(stderr, "%s%s\n", level == kMessageWarning ? "warning: " : "", message);
+}
+
+static MessageSink gMessageSink = StderrSink;
+
+void SetMessageSink(MessageSink sink) {
+	gMessageSink = sink ? sink : StderrSink;
+}
+
+static void Emit(MessageLevel level, const char * format, va_list args) {
+	va_list copy;
+	va_copy(copy, args);
+	int len = vsnprintf(NULL, 0, format, copy);
+	va_end(copy);
+	if (len < 0) return;
+	std::vector<char> buffer(len + 1);
+	vsnprintf(buffer.data(), buffer.size(), format, args);
+	gMessageSink(level, buffer.data());
+}
+
+void LogMessage(const char * format, ...) {
+	va_list args;
+	va_start(args, format);
+	Emit(kMessageInfo, format, args);
+	va_end(args);
+}
+
+void LogWarning(const char * format, ...) {
+	va_list args;
+	va_start(args, format);
+	Emit(kMessageWarning, format, args);
+	va_end(args);
+}
+
+void MessageAlert(const char * message) {
+	gMessageSink(kMessageInfo, message ? message : "");
+}

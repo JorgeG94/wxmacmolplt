@@ -1364,9 +1364,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 																					break;
 																				default:
 																				{
-																					wxString msg;
-																					msg.Printf(_T("Unknown CML element in OpenCMLFile: %s"), child->getName());
-																					wxLogMessage(msg);
+																					LogMessage("Unknown CML element in OpenCMLFile: %s", child->getName());
 																				}
 																			}
 																		}
@@ -1387,9 +1385,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 															break;
 														default:
 														{
-															wxString msg;
-															msg.Printf(_T("Unknown CML element in OpenCMLFile: %s"), child->getName());
-															wxLogMessage(msg);
+															LogMessage("Unknown CML element in OpenCMLFile: %s", child->getName());
 														}
 													}
 												}
@@ -1401,9 +1397,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 									break;
 								default:
 								{
-									wxString msg;
-									msg.Printf(_T("Unknown CML element in OpenCMLFile: %s"), child->getName());
-									wxLogMessage(msg);
+									LogMessage("Unknown CML element in OpenCMLFile: %s", child->getName());
 								}
 									break;
 							}
@@ -1512,9 +1506,7 @@ void WindowData::ReadXML(XMLElement * parent) {
 						break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in WindowData::ReadXML: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in WindowData::ReadXML: %s", child->getName());
 				}
 					break;
 			}
@@ -1596,9 +1588,7 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 													break;
 												default:
 												{
-													wxString msg;
-													msg.Printf(_T("Unknown CML element in Frame::ReadCMLMolecule: %s"), child->getName());
-													wxLogMessage(msg);
+													LogMessage("Unknown CML element in Frame::ReadCMLMolecule: %s", child->getName());
 												}
 													break;
 											}
@@ -1638,9 +1628,7 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 									break;
 								default:
 								{
-									wxString msg;
-									msg.Printf(_T("Unknown CML element in Frame::ReadCMLMolecule: %s"), child->getName());
-									wxLogMessage(msg);
+									LogMessage("Unknown CML element in Frame::ReadCMLMolecule: %s", child->getName());
 								}
 									break;
 							}
@@ -1651,9 +1639,7 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in Frame::ReadCMLMolecule: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in Frame::ReadCMLMolecule: %s", child->getName());
 				}
 					break;
 			}
@@ -1694,9 +1680,7 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 											break;
 										default:
 										{
-											wxString msg;
-											msg.Printf(_T("Unknown CML element in Frame::ParseAtomArray: %s"), child->getName());
-											wxLogMessage(msg);
+											LogMessage("Unknown CML element in Frame::ParseAtomArray: %s", child->getName());
 										}
 											break;
 									}
@@ -1722,9 +1706,7 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 											break;
 										default:
 										{
-											wxString msg;
-											msg.Printf(_T("Unknown CML element in Frame::ParseAtomArray: %s"), child->getName());
-											wxLogMessage(msg);
+											LogMessage("Unknown CML element in Frame::ParseAtomArray: %s", child->getName());
 										}
 											break;
 									}
@@ -1736,9 +1718,7 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 							break;
 						default:
 						{
-							wxString msg;
-							msg.Printf(_T("Unknown CML element in Frame::ParseAtomArray: %s"), child->getName());
-							wxLogMessage(msg);
+							LogMessage("Unknown CML element in Frame::ParseAtomArray: %s", child->getName());
 						}
 							break;
 					}
@@ -1929,9 +1909,7 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 													break;
 												default:
 												{
-													wxString msg;
-													msg.Printf(_T("Unknown CML element in Frame::ParseAtomXML: %s"), flElem->getName());
-													wxLogMessage(msg);
+													LogMessage("Unknown CML element in Frame::ParseAtomXML: %s", flElem->getName());
 												}
 													break;
 											}
@@ -2005,9 +1983,7 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 											break;
 										default:
 										{
-											wxString msg;
-											msg.Printf(_T("Unknown CML element in Frame::ParseBondrray: %s"), child->getName());
-											wxLogMessage(msg);
+											LogMessage("Unknown CML element in Frame::ParseBondrray: %s", child->getName());
 										}
 											break;
 									}
@@ -2017,9 +1993,7 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 							break;
 						default:
 						{
-							wxString msg;
-							msg.Printf(_T("Unknown CML element in Frame::ParseBondArray: %s"), child->getName());
-							wxLogMessage(msg);
+							LogMessage("Unknown CML element in Frame::ParseBondArray: %s", child->getName());
 						}
 							break;
 					}
@@ -2164,9 +2138,7 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 								break;
 							default:
 							{
-								wxString msg;
-								msg.Printf(_T("Unknown CML element in Frame::ParseBondXML: %s"), child->getName());
-								wxLogMessage(msg);
+								LogMessage("Unknown CML element in Frame::ParseBondXML: %s", child->getName());
 							}
 								break;
 						}
@@ -2247,9 +2219,7 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 							break;
 						default:
 						{
-							wxString msg;
-							msg.Printf(_T("Unknown CML element in MOPacInternals::MOPacInternals: %s"), child->getName());
-							wxLogMessage(msg);
+							LogMessage("Unknown CML element in MOPacInternals::MOPacInternals: %s", child->getName());
 						}
 							break;
 					}
@@ -2317,9 +2287,7 @@ BasisSet * BasisSet::ReadXML(XMLElement * parent) {
 											break;
 										default:
 										{
-											wxString msg;
-											msg.Printf(_T("Unknown CML element in BasisSet::ReadXML: %s"), child->getName());
-											wxLogMessage(msg);
+											LogMessage("Unknown CML element in BasisSet::ReadXML: %s", child->getName());
 										}
 											break;
 									}
@@ -2395,9 +2363,7 @@ void BasisShell::ReadXML(XMLElement * parent) {
 									break;
 								default:
 								{
-									wxString msg;
-									msg.Printf(_T("Unknown CML element in BasisShell::ReadXML: %s"), child->getName());
-									wxLogMessage(msg);
+									LogMessage("Unknown CML element in BasisShell::ReadXML: %s", child->getName());
 								}
 									break;
 							}
@@ -2433,9 +2399,7 @@ void GradientData::ReadXML(XMLElement * grad) {
 										break;
 									default:
 									{
-										wxString msg;
-										msg.Printf(_T("Unknown CML element in GradientData::ReadXML: %s"), child->getName());
-										wxLogMessage(msg);
+										LogMessage("Unknown CML element in GradientData::ReadXML: %s", child->getName());
 									}
 										break;
 								}
@@ -2471,9 +2435,7 @@ void GradientData::ReadXML(XMLElement * grad) {
 								break;
 							default:
 							{
-								wxString msg;
-								msg.Printf(_T("Unknown CML element in GradientData::ReadXML: %s"), child->getName());
-								wxLogMessage(msg);
+								LogMessage("Unknown CML element in GradientData::ReadXML: %s", child->getName());
 							}
 								break;
 						}
@@ -2506,9 +2468,7 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 											break;
 										default:
 										{
-											wxString msg;
-											msg.Printf(_T("Unknown CML element in VibRec::ReadXML: %s"), child->getName());
-											wxLogMessage(msg);
+											LogMessage("Unknown CML element in VibRec::ReadXML: %s", child->getName());
 										}
 											break;
 									}
@@ -2669,9 +2629,7 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 											break;
 										default:
 										{
-											wxString msg;
-											msg.Printf(_T("Unknown CML element in VibRec::ReadXML: %s"), child->getName());
-											wxLogMessage(msg);
+											LogMessage("Unknown CML element in VibRec::ReadXML: %s", child->getName());
 										}
 											break;
 									}
@@ -2679,9 +2637,7 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 									break;
 								default:
 								{
-									wxString msg;
-									msg.Printf(_T("Unknown CML element in VibRec::ReadXML: %s"), child->getName());
-									wxLogMessage(msg);
+									LogMessage("Unknown CML element in VibRec::ReadXML: %s", child->getName());
 								}
 									break;
 							}
@@ -2905,9 +2861,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								break;
 							default:
 							{
-								wxString msg;
-								msg.Printf(_T("Unknown CML element in OrbitalRec::ReadXML: %s"), child->getName());
-								wxLogMessage(msg);
+								LogMessage("Unknown CML element in OrbitalRec::ReadXML: %s", child->getName());
 							}
 								break;
 						}

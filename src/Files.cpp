@@ -66,11 +66,9 @@ bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairOrbs, long MaxOrbs, float
 
 void FileError::WriteError(void) {
 	if (Error == eofErr)
-		wxLogMessage(_("Unexpected End Of File. Please check to make sure the file is complete."));
+		LogMessage("Unexpected End Of File. Please check to make sure the file is complete.");
 	else {
-		wxString err;
-		err.Printf(_("File System related error. Please report error number %d."), (int) Error);
-		wxLogMessage(err);
+		LogMessage("File System related error. Please report error number %d.", (int) Error);
 	}
 }
 /**
@@ -282,7 +280,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						break;
 				}
 				if ((npreoValues!=2)&&(npreoValues!=4)) {
-					wxLogMessage(_T("Unexpected number of NPREO values encountered!"));
+					LogMessage("Unexpected number of NPREO values encountered!");
 				}
 			}
 			
@@ -408,7 +406,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 		if (MainData->InputOptions->DFT.GetFunctional() > 0)
 			MainData->InputOptions->Control->UseDFT(true);
 		else
-			wxLogMessage(_("Unknown DFTTYP detected, ignored."));
+			LogMessage("Unknown DFTTYP detected, ignored.");
 	}
 	
 	Buffer->SetFilePos(0);	//restart search from beginning of file
@@ -462,9 +460,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						int linecount = sscanf(Line, "%s %f %f %f %f", token, &AtomType, &pos.x, &pos.y, &pos.z);
 						pos *= unitConversion;
 						if ((linecount!=5)||(AtomType<1)) {
-							wxString msg;
-							msg.Printf(_("Warning: Parsing issue with the line: %s"), Line);
-							wxLogMessage(msg);
+							LogMessage("Warning: Parsing issue with the line: %s", Line);
 						}
 						lFrame->AddAtom(AtomType, pos);
 						StartPos = Buffer->FindBlankLine();
@@ -490,7 +486,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					if (nAtoms > 0) {
 						if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();
 					} else {
-						wxLogMessage(_("No atoms found in your $DATA group!"));
+						LogMessage("No atoms found in your $DATA group!");
 						throw DataError();
 					}
 					MainData->ParseZMatrix(Buffer, nAtoms, Prefs);
@@ -498,7 +494,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					if (nAtoms > 0) {
 						if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();
 					} else {
-						wxLogMessage(_("No atoms found in your $DATA group!"));
+						LogMessage("No atoms found in your $DATA group!");
 						throw DataError();
 					}
 					MainData->ParseMOPACZMatrix(Buffer, nAtoms, Prefs);
@@ -533,9 +529,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				if (isdigit(token2[0])) inum = sscanf(token2, "%f", &AtomType);
 				else AtomType = SetAtomType((unsigned char *) token2);
 				if ((linecount!=5)||(AtomType<1)) {
-					wxString msg;
-					msg.Printf(_("Warning: Parsing issue with the line: %s"), Line);
-					wxLogMessage(msg);
+					LogMessage("Warning: Parsing issue with the line: %s", Line);
 				}
 				pos *= unitConversion;
 				lFrame->AddAtom(AtomType, pos);
@@ -646,9 +640,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						found_it = Buffer->FindGroup(token);
 						if (!found_it) {
 							std::cout << "didn't find group " << token << std::endl;
-							wxString msg;
-							msg.Printf(_("Unable to locate correct EFP2 fragment definition group named %s"), token);
-							wxLogMessage(msg);
+							LogMessage("Unable to locate correct EFP2 fragment definition group named %s", token);
 							throw DataError();
 						}
 						start_pos = Buffer->GetFilePos();
@@ -771,7 +763,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				FMOEndOfGroup = Buffer->GetFilePos();
 			} else {
 				FMOEndOfGroup = -1;
-				wxLogMessage(_("The FMO group does not have proper termination."));
+				LogMessage("The FMO group does not have proper termination.");
 			}
 			Buffer->SetFilePos(startFMO);
 			//Parse the items that depend on the # of atoms
@@ -815,7 +807,7 @@ long FileReader::OpenMDLMolFile(BufferFile * Buffer) {
 	scanerr = sscanf(partA, "%3ld", &nAtoms);
 	scanerr += sscanf(partB, "%3ld", &nBonds);
 	if (scanerr!=2 || nAtoms <= 0) {
-		wxLogMessage(_("Error parsing MDL MolFile."));
+		LogMessage("Error parsing MDL MolFile.");
 		throw DataError();
 	}
 	MainData->SetupFrameMemory(nAtoms, nBonds);
@@ -1730,7 +1722,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 	Buffer->GetLine(Line);
 	scanerr = sscanf(Line, "%ld", &nAtoms);
 	if ((scanerr!=1)||(nAtoms<=0)) {
-		wxLogMessage(_("XYZ files must have an integer representing the number of atoms on the first line of the file."));
+		LogMessage("XYZ files must have an integer representing the number of atoms on the first line of the file.");
 		throw DataError();
 	}
 	Buffer->GetLine(Line);
@@ -1772,16 +1764,16 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 					test = ParseCartLine(Line, &AtomType, &Pos, &Vector, -1);
 					
 					if (test==-1) {	//invalid atom type
-						wxLogMessage(_("Error: An invalid Atom Type was encountered in the atom list."));
+						LogMessage("Error: An invalid Atom Type was encountered in the atom list.");
 						throw DataError();
 					} else if (test<0) {//other invalid data was encountered
-						wxLogMessage(_("An error occured while reading the file. Open File Aborted!"));
+						LogMessage("An error occured while reading the file. Open File Aborted!");
 						throw DataError();
 					}
 					if (AtomType > 115) {
 						if (AtomType > 255) {
 							if (((AtomType - 255) < 1)||((AtomType - 255) > nAtoms)) {
-								wxLogMessage(_("Invalid atom number detected in special atom list."));
+								LogMessage("Invalid atom number detected in special atom list.");
 								throw DataError();
 							}
 						}
@@ -1848,7 +1840,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 		if (MainData->GetNumFrames() > 1) {
 			MainData->DeleteFrame();
 		}
-		wxLogMessage(_("Error while parsing file. Partial file may be valid."));
+		LogMessage("Error while parsing file. Partial file may be valid.");
 	}
 	return 1;
 }
@@ -1931,24 +1923,24 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		
 		if (AtomType==-1) {	//invalid atom type
 				//Choices would seem to be to punt and abort or change to some sort of valid type
-			wxLogMessage(_("Error: An invalid Atom Type was encountered in the atom list."));
+			LogMessage("Error: An invalid Atom Type was encountered in the atom list.");
 			if (Mode1Vibs) delete Mode1Vibs;
 			throw DataError();
 		} 
 		if (test<0) {
-			wxLogMessage(_("An error occured while reading the file. Open File Aborted!"));
+			LogMessage("An error occured while reading the file. Open File Aborted!");
 			if (Mode1Vibs) delete Mode1Vibs;
 			throw DataError();
 		}
 		if (AtomType > 115) {
 			if (Mode < 0) {
-				wxLogMessage(_("Error: Special Atom types may not be used with Normal Modes!"));
+				LogMessage("Error: Special Atom types may not be used with Normal Modes!");
 				if (Mode1Vibs) delete Mode1Vibs;
 				throw DataError();
 			}
 			if (AtomType > 255) {
 				if (((AtomType - 255) < 1)||((AtomType - 255) > fileAtoms)) {
-					wxLogMessage(_("Invalid atom number detected in special atom list."));
+					LogMessage("Invalid atom number detected in special atom list.");
 					if (Mode1Vibs) delete Mode1Vibs;
 					throw DataError();
 				}
@@ -2050,7 +2042,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 					iscanerr = sscanf(LineText, "%f%f%f", &((lVibs->NormMode[catm]).x),
 						&((lVibs->NormMode[catm]).y), &((lVibs->NormMode[catm]).z));
 					if (iscanerr != 3) {			/*Uh Ohh looks like there was a problem reading the file*/
-						wxLogMessage(_("Error reading the Normal Mode input. Open file aborted."));
+						LogMessage("Error reading the Normal Mode input. Open file aborted.");
 						throw DataError();
 					}
 					(lVibs->NormMode[catm]).x *= (Prefs->GetSqrtAtomMass((lFrame->Atoms[j].Type)-1));
@@ -2228,7 +2220,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 		bool sphericalHarmonics=false;
 		//Should look for [5D], [5D10F], [5D7F] to catch unsupported spherical harmonics
 		if (Buffer->LocateKeyWord("[5D]", 4, -1)||Buffer->LocateKeyWord("[5D7F]", 6, -1)) {
-			wxLogMessage(_("Spherical harmonic basis sets are not supported. Molecular orbitals will be skipped."));
+			LogMessage("Spherical harmonic basis sets are not supported. Molecular orbitals will be skipped.");
 			sphericalHarmonics = true;
 		}
 		if (MainData->Basis && !sphericalHarmonics) {	//look for orbitals if we have a basis set
@@ -2365,7 +2357,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	if (numlines > 0) {
 		if (!SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
-		wxLogMessage(_("Unable to locate Tinker coordinates in file."));
+		LogMessage("Unable to locate Tinker coordinates in file.");
 		throw DataError();
 	}
 	for (long i=0; i<numlines; ++i) {
@@ -2377,7 +2369,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 		int scannum = sscanf(LineText, "%ld %s %f %f %f", &linenum, Label, &(position.x),
 							 &(position.y), &(position.z));
 		if (scannum != 5) {
-			wxLogMessage(_("Error encountered while parsing coordinates."));
+			LogMessage("Error encountered while parsing coordinates.");
 			throw DataError();
 		}
 		int atomtype = SetAtomType(Label);
@@ -2407,7 +2399,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 	if (numlines > 0) {
 		if (!MainData->SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
-		wxLogMessage(_("Unable to locate Tinker coordinates in file."));
+		LogMessage("Unable to locate Tinker coordinates in file.");
 		throw DataError();
 	}
 	for (long i=0; i<numlines; ++i) {
@@ -2419,7 +2411,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		int scannum = sscanf(LineText, "%ld %s %f %f %f", &linenum, Label, &(position.x),
 				&(position.y), &(position.z));
 		if (scannum != 5) {
-			wxLogMessage(_("Error encountered while parsing coordinates."));
+			LogMessage("Error encountered while parsing coordinates.");
 			throw DataError();
 		}
 		int atomtype = SetAtomType(Label);
@@ -2439,11 +2431,11 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		if (numlines > 0) {
 			if (!MainData->SetupFrameMemory(numlines+lFrame->NumAtoms, 0)) throw MemoryError();
 		} else {
-			wxLogMessage(_("Unable to locate coordinates in the file."));
+			LogMessage("Unable to locate coordinates in the file.");
 			throw DataError();
 		}
 		if (!ParseGLogLine(Buffer, lFrame, numlines, 0, &(MainData->MaxSize))) {
-			wxLogMessage(_("Unable to interpret coordinates."));
+			LogMessage("Unable to interpret coordinates.");
 			throw DataError();
 		}
 		lFrame->toggleAbInitioVisibility();
@@ -2723,11 +2715,11 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							if (numlines > 0) {
 								if (!MainData->SetupFrameMemory(numlines+lFrame->NumAtoms, 0)) throw MemoryError();
 							} else {
-								wxLogMessage(_("Unable to locate coordinates in the file."));
+								LogMessage("Unable to locate coordinates in the file.");
 								throw DataError();
 							}
 							if (!ParseGLogLine(Buffer, lFrame, numlines, 0, &(MainData->MaxSize))) {
-								wxLogMessage(_("Unable to interpret coordinates."));
+								LogMessage("Unable to interpret coordinates.");
 								throw DataError();
 							}
 	//					}
@@ -2843,7 +2835,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								if (MainData->InputOptions->DFT.GetFunctional() > 0)
 									MainData->InputOptions->Control->UseDFT(true);
 								else
-									wxLogMessage(_("Unknown DFTTYP detected, ignored."));
+									LogMessage("Unknown DFTTYP detected, ignored.");
 							}
 					}
 							break;
@@ -2859,7 +2851,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								if (MainData->InputOptions->DFT.GetFunctional() > 0)
 									MainData->InputOptions->Control->UseDFT(true);
 								else
-									wxLogMessage(_("Unknown DFTTYP detected, ignored."));
+									LogMessage("Unknown DFTTYP detected, ignored.");
 							}
 						}
 						break;
@@ -2937,7 +2929,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 										}
 										lineCount++;
 										if (lineCount > 10) {
-											wxLogMessage(_("Warning: Unable to parse GVB F Vector Occupancies."));
+											LogMessage("Warning: Unable to parse GVB F Vector Occupancies.");
 											break;
 										}
 									}
@@ -2959,7 +2951,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						break;
 					case abnormalTerm:
 					//		if (Buffer->LocateKeyWord("EXECUTION OF GAMESS TERMINATED -ABNORMALLY- AT", 46))
-						wxLogMessage(_("GAMESS terminated abnormally. Please check the log file for details."));
+						LogMessage("GAMESS terminated abnormally. Please check the log file for details.");
 						return 0;
 						break;
 				}
@@ -2968,13 +2960,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			} else break;
 		}
 		if (lFrame->NumAtoms <= 0) {	//initial coordinates not found! Abort!
-			wxLogMessage(_("Unable to locate coordinates in the file."));
+			LogMessage("Unable to locate coordinates in the file.");
 			throw DataError();
 		}
 		if (Prefs->GetAutoBond())
 			lFrame->SetBonds(Prefs, false, ProgressInd);
 		
-		if (!controlOptionsFound) wxLogMessage(_("Unable to locate run options. Attempting to continue"));
+		if (!controlOptionsFound) LogMessage("Unable to locate run options. Attempting to continue");
 		
 			//Now that the $control options are read in normalize the basis set (normf and normp are needed)
 		if (MainData->Basis) MainData->Basis->Normalize(MainData->InputOptions->Control->GetNormP(),
@@ -4299,22 +4291,22 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 				}
 			} else {
 				if (!ReadLongKeyword(LineText, "NAT", &NumAIAtoms))
-					wxLogMessage(_("Unable to locate NAT (ab initio atom count)."));
+					LogMessage("Unable to locate NAT (ab initio atom count).");
 				if (!ReadLongKeyword(LineText, "NFRG", &NumFragments))
-					wxLogMessage(_("Unable to locate NFRG (fragment count)."));
+					LogMessage("Unable to locate NFRG (fragment count).");
 				if (!ReadLongKeyword(LineText, "NQMMM", &NumMDAtoms))
-					wxLogMessage(_("Unable to locate NQMM (MM atom count)."));
+					LogMessage("Unable to locate NQMM (MM atom count).");
 
 				//second line is the x-axis and total energy, either ttotal or stotal
 				//STOTAL=   1.49848 sqrt(amu)*bohr   tot. E=      -91.6219797490 Hartree
 				Buffer->GetLine(LineText);
 				if (runType == IRCRun) {
 					if (!ReadFloatKeyword(LineText, "STOTAL", &xvalue)) {
-						wxLogMessage(_("Unable to locate STOTAL in IRC data packet. Unable to position this packet in the sequence."));
+						LogMessage("Unable to locate STOTAL in IRC data packet. Unable to position this packet in the sequence.");
 					}
 				} else {	//MD and DRC spell it TTOTAL
 					if (!ReadFloatKeyword(LineText, "TTOTAL", &xvalue)) {
-						wxLogMessage(_("Unable to locate TOTAL in trajectory data packet. Unable to position this packet in the sequence."));
+						LogMessage("Unable to locate TOTAL in trajectory data packet. Unable to position this packet in the sequence.");
 					}
 				}
 				ReadDoubleKeyword(LineText, "TOT. E", totE);
@@ -4352,7 +4344,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 					if (ReadDoubleKeyword(LineText, "KIN. E", kinE))
 						lFrame->SetEnergy(kinE, KineticEnergy);
 					else
-						wxLogMessage(_("Unable to parse the kinetic energy while reading a molecular dynamics trajectory file. The file format may not be correct."));
+						LogMessage("Unable to parse the kinetic energy while reading a molecular dynamics trajectory file. The file format may not be correct.");
 				}
 
 				//setup the frame for the antipated atom count
@@ -4369,7 +4361,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 							ParseGLogLine(Buffer, lFrame, NumAIAtoms, 10, &(MainData->MaxSize));
 							break;
 						default:
-							wxLogMessage(_("Expected ab initio atoms, but unable to locate header."));
+							LogMessage("Expected ab initio atoms, but unable to locate header.");
 					}
 				}
 				int fragkey;
@@ -4448,9 +4440,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 								std::map<std::string, EFrag>::const_iterator frag;
 								frag = FindFragmentDef(token);
 								if (frag == MainData->efrags.end()) {
-									wxString msg;
-									msg.Printf(_("Unable to locate correct EFP2 fragment definition group named %s"), token);
-									wxLogMessage(msg);
+									LogMessage("Unable to locate correct EFP2 fragment definition group named %s", token);
 									throw DataError();
 								}
 								
@@ -4982,14 +4972,14 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 												   &(position.y), &(position.z));
 								if (items == 5) {
 									if (index != nextExpected) {
-										wxLogMessage(_("Error parsing coordinates, attempting to continue."));
+										LogMessage("Error parsing coordinates, attempting to continue.");
 										break;
 									} else {
 										int atomtype = SetAtomType(Label);
 										if (atomtype > 0) {
 											lFrame->AddAtom(atomtype, position);
 										} else {
-											wxLogMessage(_("Error parsing coordinates, attempting to continue."));
+											LogMessage("Error parsing coordinates, attempting to continue.");
 											break;
 										}
 									}
@@ -5014,14 +5004,14 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 						if (Prefs->GetAutoBond())
 							lFrame->SetBonds(Prefs, false, ProgressInd);
 					} else {
-						wxLogMessage(_("Unexpected set of coordinates! Skipping and attempting to continue"));
+						LogMessage("Unexpected set of coordinates! Skipping and attempting to continue");
 						Buffer->SkipnLines(1);
 					}
 					break;
 				case GeomEnd: // End of the search, read the energy and store the frame.
 				case GeomEnd2:
 					if (state == 0) {	// Found an end without a matching begining, skip
-						wxLogMessage(_("Unexpected end of search point! Skipping and attempting to continue"));
+						LogMessage("Unexpected end of search point! Skipping and attempting to continue");
 						Buffer->SkipnLines(1);
 					} else {
 						Buffer->GetLine(LineText);
@@ -5030,7 +5020,7 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 						if (kw == GeomEnd2) tokenLen = 38;
 						int result = sscanf(&(LineText[tokenLen]), "%d IS %lf", &geom, &(lFrame->Energy));
 						if (result != 2)
-							wxLogMessage(_("Error parsing final energy for a geometry. Attempting to continue."));
+							LogMessage("Error parsing final energy for a geometry. Attempting to continue.");
 						sprintf(LineText, "Completed parsing geometry %d", geom);
 						ProgressInd->ChangeText(LineText);
 						state = 0;
@@ -5641,51 +5631,51 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%ld", &LinePos);
 		if ((scanerr != 1)||(LinePos<=0)) {
-			wxLogMessage(_("The second line must contain the # of grid points."));
+			LogMessage("The second line must contain the # of grid points.");
 			throw DataError();
 		}
 		if (FirstFile) NumGridPoints = LinePos;
 		else if (LinePos != NumGridPoints) {
-			wxLogMessage(_("The number of grid points does not match the existing grid!"));
+			LogMessage("The number of grid points does not match the existing grid!");
 			throw DataError();
 		}
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%f%f%f", &(tempPt.x), &(tempPt.y), &(tempPt.z));
 		if (scanerr != 3) {
-			wxLogMessage(_("Could not parse the x, y, and z values for the origin of the 3D grid."));
+			LogMessage("Could not parse the x, y, and z values for the origin of the 3D grid.");
 			throw DataError();
 		}
 		if (FirstFile) Origin = tempPt;
 		else if ((fabs(tempPt.x) < fabs(100*(tempPt.x-Origin.x)))||
 				(fabs(tempPt.y) < fabs(100*(tempPt.y-Origin.y)))||
 				 (fabs(tempPt.z) < fabs(100*(tempPt.z-Origin.z)))) {
-					wxLogMessage(_("The origin of the file grid does not match the current origin!"));
+					LogMessage("The origin of the file grid does not match the current origin!");
 					throw DataError();
 		}
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%f%f%f", &(tempPt.x), &(tempPt.y), &(tempPt.z));
 		if (scanerr != 3) {
-			wxLogMessage(_("The fourth line must contain a 3D vector indicating the increment along the first side of the grid."));
+			LogMessage("The fourth line must contain a 3D vector indicating the increment along the first side of the grid.");
 			throw DataError();
 		}
 		if (FirstFile) XInc = tempPt;
 		else if ((fabs(tempPt.x) < fabs(100*(tempPt.x-XInc.x)))||
 				(fabs(tempPt.y) < fabs(100*(tempPt.y-XInc.y)))||
 				 (fabs(tempPt.z) < fabs(100*(tempPt.z-XInc.z)))) {
-					wxLogMessage(_("The first increment vector does not match the current grid!"));
+					LogMessage("The first increment vector does not match the current grid!");
 					throw DataError();
 		}
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%f%f%f", &(tempPt.x), &(tempPt.y), &(tempPt.z));
 		if (scanerr != 3) {
-			wxLogMessage(_("The fifth line must contain a 3D vector indicating the increment along the second grid direction."));
+			LogMessage("The fifth line must contain a 3D vector indicating the increment along the second grid direction.");
 			throw DataError();
 		}
 		if (FirstFile) YInc = tempPt;
 		else if ((fabs(tempPt.x) < fabs(100*(tempPt.x-YInc.x)))||
 				(fabs(tempPt.y) < fabs(100*(tempPt.y-YInc.y)))||
 				 (fabs(tempPt.z) < fabs(100*(tempPt.z-YInc.z)))) {
-					wxLogMessage(_("The second increment vector does not match the current grid!"));
+					LogMessage("The second increment vector does not match the current grid!");
 					throw DataError();
 		}
 			//allocate memory for the grid
@@ -5779,7 +5769,7 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%ld%ld%ld", &LineLength, &LinePos, &tempL);
 		if ((scanerr != 3)||(LineLength<=0)||(LinePos<=0)||(tempL<=0)) {
-			wxLogMessage(_("The second line must contain the # of x, y, and z grid points."));
+			LogMessage("The second line must contain the # of x, y, and z grid points.");
 			throw DataError();
 		}
 		if (FirstFile) {
@@ -5788,28 +5778,28 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 			NumZGridPoints = tempL;
 		} else if ((NumXGridPoints!=LineLength)||(NumYGridPoints!=LinePos)||
 				   (NumZGridPoints!=tempL)) {
-			wxLogMessage(_("The number of grid points does not match the existing grid!"));
+			LogMessage("The number of grid points does not match the existing grid!");
 			throw DataError();
 		}
 
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%f%f%f", &(tempPt.x), &(tempPt.y), &(tempPt.z));
 		if (scanerr != 3) {
-			wxLogMessage(_("Could not parse the x, y, and z values for the origin of the 3D grid."));
+			LogMessage("Could not parse the x, y, and z values for the origin of the 3D grid.");
 			throw DataError();
 		}
 		if (FirstFile) Origin = tempPt;
 		else if ((fabs(tempPt.x) < fabs(100*(tempPt.x-Origin.x)))||
 				(fabs(tempPt.y) < fabs(100*(tempPt.y-Origin.y)))||
 				 (fabs(tempPt.z) < fabs(100*(tempPt.z-Origin.z)))) {
-					wxLogMessage(_("The origin of the file grid does not match the current origin!"));
+					LogMessage("The origin of the file grid does not match the current origin!");
 					throw DataError();
 		}
 
 		Buffer->GetLine(Line);
 		scanerr = sscanf(Line, "%f%f%f", &(tempPt.x), &(tempPt.y), &(tempPt.z));
 		if (scanerr != 3) {
-			wxLogMessage(_("Could not parse the x, y, and z increment values from the fourth line."));
+			LogMessage("Could not parse the x, y, and z increment values from the fourth line.");
 			throw DataError();
 		}
 		if (FirstFile) {
@@ -5819,7 +5809,7 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 		} else if ((fabs(tempPt.x) < fabs(100*(tempPt.x-XGridInc)))||
 				(fabs(tempPt.y) < fabs(100*(tempPt.y-YGridInc)))||
 				   (fabs(tempPt.z) < fabs(100*(tempPt.z-ZGridInc)))) {
-					wxLogMessage(_("The x, y, and z grid increments must match those of the existing grid."));
+					LogMessage("The x, y, and z grid increments must match those of the existing grid.");
 					throw DataError();
 		}
 			//allocate memory for the grid (if needed)

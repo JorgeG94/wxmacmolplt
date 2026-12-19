@@ -470,9 +470,7 @@ Orb2DSurface::Orb2DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in parsing Orb2DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in parsing Orb2DSurface: %s", child->getName());
 				}
 			}
 		}
@@ -500,9 +498,7 @@ Orb3DSurface::Orb3DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in Orb3DSurface::Orb3DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in Orb3DSurface::Orb3DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -527,9 +523,7 @@ General2DSurface::General2DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in General2DSurface::General2DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in General2DSurface::General2DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -555,9 +549,7 @@ General3DSurface::General3DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in General3DSurface::General3DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in General3DSurface::General3DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -596,9 +588,7 @@ TEDensity1DSurface::TEDensity1DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in TEDensity1DSurface::TEDensity1DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in TEDensity1DSurface::TEDensity1DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -637,9 +627,7 @@ TEDensity2DSurface::TEDensity2DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in TEDensity2DSurface::TEDensity2DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in TEDensity2DSurface::TEDensity2DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -688,9 +676,7 @@ TEDensity3DSurface::TEDensity3DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in TEDensity3DSurface::TEDensity3DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in TEDensity3DSurface::TEDensity3DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -727,9 +713,7 @@ MEP2DSurface::MEP2DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in MEP2DSurface::MEP2DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in MEP2DSurface::MEP2DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -766,9 +750,7 @@ MEP3DSurface::MEP3DSurface(XMLElement * sxml) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in MEP3DSurface::MEP3DSurface: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in MEP3DSurface::MEP3DSurface: %s", child->getName());
 				}
 					break;
 			}
@@ -904,9 +886,7 @@ void Surf1DBase::Read1DXML(XMLElement *parent) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in Surf1DBase::Read1DXML: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in Surf1DBase::Read1DXML: %s", child->getName());
 				}
 					break;
 			}
@@ -1089,9 +1069,7 @@ void Surf2DBase::Read2DXML(XMLElement * parent) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in Surf2DBase::Read2DXML: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in Surf2DBase::Read2DXML: %s", child->getName());
 				}
 					break;
 			}
@@ -1374,9 +1352,7 @@ void Surf3DBase::Read3DXML(XMLElement * parent) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in Surf3DBase::Read3DXML: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in Surf3DBase::Read3DXML: %s", child->getName());
 				}
 					break;
 			}
@@ -1441,9 +1417,7 @@ void OrbSurfBase::ReadXML(XMLElement * parent) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in OrbSurfBase::ReadXML: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in OrbSurfBase::ReadXML: %s", child->getName());
 				}
 					break;
 			}
@@ -1484,9 +1458,7 @@ bool Surface::ReadXML(XMLElement * parent) {
 					break;
 				default:
 				{
-					wxString msg;
-					msg.Printf(_T("Unknown CML element in Surface::ReadXML: %s"), child->getName());
-					wxLogMessage(msg);
+					LogMessage("Unknown CML element in Surface::ReadXML: %s", child->getName());
 				}
 					break;
 			}
@@ -1534,9 +1506,7 @@ Surface * Surface::ReadSurface(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown CML surface element in Surface::ReadSurface: %s"), surftype);
-						wxLogMessage(msg);
+						LogMessage("Unknown CML surface element in Surface::ReadSurface: %s", surftype);
 					}
 						break;
 				}

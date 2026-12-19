@@ -834,7 +834,7 @@ void BasisShell::GetLabel(char * label, short FuncNum, bool UseSphericalHarmonic
 			}
 			break;
 		default:
-			wxLogMessage(_("Undefined shell type not implemented in BasisShell::GetLabel"));
+			LogMessage("Undefined shell type not implemented in BasisShell::GetLabel");
 			break;
 	}
 }
@@ -910,9 +910,7 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 				CoefsperPrim = 2;
 			break;
 			default:
-				wxString msg;
-				msg.Printf(_("Unknown shell type encountered, shell label = %s"), ShellText);
-				wxLogMessage(msg);
+				LogMessage("Unknown shell type encountered, shell label = %s", ShellText);
 				throw DataError();
 		}
 		Basis->Shells.push_back(foo);
@@ -1073,9 +1071,7 @@ bool BasisSet::ReadMolDenBasisSet(BufferFile * Buffer, long NumAtoms) {
 							ShellType = IShell;
 							break;
 						default:
-							wxString msg;
-							msg.Printf(_("Unknown shell type encountered, shell label = %s"), token);
-							wxLogMessage(msg);
+							LogMessage("Unknown shell type encountered, shell label = %s", token);
 							return false; //invalid type
 					}
 				} else if (strlen(token) == 2) {

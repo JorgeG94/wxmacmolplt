@@ -81,11 +81,20 @@ MpApp& wxGetApp() {
 }
 #endif
 
+/// Core messages go to the wx log, which shows them in a dialog with the
+/// option of viewing and saving the complete log (stderr when headless).
+static void WxMessageSink(MessageLevel level, const char * message) {
+	wxString str = wxString::FromUTF8(message);
+	if (level == kMessageWarning) wxLogWarning("%s", str);
+	else wxLogMessage("%s", str);
+}
+
 bool MpApp::OnInit() {
 	// Headless runs report messages on stderr, never in dialogs.
 	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
 	m_InstanceChecker = NULL;
 	gPrefDlg = NULL;
+	SetMessageSink(WxMessageSink);
 	// Long operations show a progress dialog, except when running headless.
 	if (!gGoldenDumpMode)
 		Progress::SetFactory([]() -> Progress * { return new ProgressDialog; });
@@ -437,13 +446,6 @@ void MpApp::MacOpenFile(const wxString & filename) {
 }
 #endif
 
-void MessageAlert(const char * message) {
-	//wxLogMessage throws up a simple dialog alert and gives the user the option
-	//of viewing and saving the current complete log.
-	//We need to convert to a wxString first to allow for unicode environments
-	wxString str(message, wxConvUTF8);
-	wxLogMessage(str);
-}
 
 BEGIN_EVENT_TABLE(MpApp, wxApp)
 	EVT_MENU (wxID_NEW, MpApp::menuFileNew)

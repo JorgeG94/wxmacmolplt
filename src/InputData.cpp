@@ -173,9 +173,7 @@ void InputData::ReadXML(XMLElement * parent, MoleculeData * p) {
 										break;
 									default:
 									{
-										wxString msg;
-										msg.Printf(_T("Unknown CML element: %s"), child->getName());
-										wxLogMessage(msg);
+										LogMessage("Unknown CML element: %s", child->getName());
 									}
 								}
 							}
@@ -247,7 +245,7 @@ const char * ControlGroup::GAMESSSCFTypeToText(GAMESS_SCFType t) {
 		case GAMESS_NO_SCF:
 			return "NONE";
 		default: //Fall through to the invalid
-			wxLogMessage(_T("Attempt to convert invalid GAMESS SCF Type"));
+			LogMessage("Attempt to convert invalid GAMESS SCF Type");
 	}
 	return "invalid";
 }
@@ -556,7 +554,7 @@ const char * ControlGroup::GAMESSLocalizationToText(GAMESS_Localization t) {
 		case GAMESS_SVD_Localization:
 			return "SVD";
 		default:
-			wxLogMessage(_T("Attempt to convert invalid GAMESS Localization"));
+			LogMessage("Attempt to convert invalid GAMESS Localization");
 	}
 	return "invalid";
 }
@@ -573,7 +571,7 @@ const char * ControlGroup::GetFriendText(FriendType f) {
 		case Friend_ALL:
 			return "ALL";
 		default:
-			wxLogMessage(_T("Attempt to convert invalid Friend text"));
+			LogMessage("Attempt to convert invalid Friend text");
 	}
 	return "invalid";	//Getting to here indicates a bad value
 }
@@ -806,9 +804,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown control group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown control group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -1030,7 +1026,7 @@ const char * MemoryUnitToText(const MemoryUnit & mu) {
 		case gigaBytesUnit:
 			return "GB";
 		default:
-			wxLogMessage(_T("Attempt to convert invalid memory unit"));
+			LogMessage("Attempt to convert invalid memory unit");
 	}
 	return "invalid";
 }
@@ -1061,7 +1057,7 @@ const char * TimeUnitToText(const TimeUnit & tu) {
 		case milleniaUnit:
 			return "millenia";
 		default:
-			wxLogMessage(_T("Attempt to convert invalid time unit"));
+			LogMessage("Attempt to convert invalid time unit");
 	}
 	return "invalid";
 }
@@ -1102,7 +1098,7 @@ float SystemGroup::GetConvertedTime(void) const {
 			factor = 60.0f;
 		break;
 		default:
-			wxLogMessage(_T("Attempt to use Convert invalid time unit"));
+			LogMessage("Attempt to use Convert invalid time unit");
 	}
 	result *= factor;
 	return result;
@@ -1128,7 +1124,7 @@ long SystemGroup::SetConvertedTime(float NewTime) {
 			result = (long)(NewTime/60.0);
 		break;
 		default:
-			wxLogMessage(_T("Attempt to set time with invalid unit"));
+			LogMessage("Attempt to set time with invalid unit");
 	}
 	if (result >= 0) TimeLimit = result;
 	return TimeLimit;
@@ -1167,7 +1163,7 @@ double SystemGroup::GetConvertedMem(void) const {
 			factor = 8.0/(1024*1024*1024);
 		break;
 		default:
-			wxLogMessage(_T("Attempt to convert memory with invalid unit"));
+			LogMessage("Attempt to convert memory with invalid unit");
 	}
 	result *= factor;
 	return result;
@@ -1191,7 +1187,7 @@ double SystemGroup::SetConvertedMem(double NewMem) {
 			result = (long)(factor*NewMem);
 		break;
 		default:
-			wxLogMessage(_T("Attempt to set memory with invalid unit"));
+			LogMessage("Attempt to set memory with invalid unit");
 	}
 	if (result >= 0) Memory = result;
 	return Memory;
@@ -1223,7 +1219,7 @@ double SystemGroup::GetConvertedMemDDI(void) const {
 			factor = 8.0/(1000.0);
 			break;
 		default:
-			wxLogMessage(_T("Unhandled memory unit in GetConvertedMemDDI"));
+			LogMessage("Unhandled memory unit in GetConvertedMemDDI");
 	}
 	result *= factor;
 	return result;
@@ -1245,7 +1241,7 @@ double SystemGroup::SetConvertedMemDDI(double NewMem) {
 			factor = 1000.0/8.0;
 			break;
 		default:
-			wxLogMessage(_T("Unhandled memory unit in SetConvertedMemDDI"));
+			LogMessage("Unhandled memory unit in SetConvertedMemDDI");
 	}
 	result = NewMem*factor;
 	if (result >= 0) MemDDI = result;
@@ -1393,9 +1389,7 @@ void SystemGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown system group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown system group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -1635,7 +1629,7 @@ const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
 		case GAMESS_BS_RM1:
 			return "RM1";
 		default:
-			wxLogMessage(_T("Unknown basis set encountered in GAMESSBasisSetToText"));
+			LogMessage("Unknown basis set encountered in GAMESSBasisSetToText");
 	}
 	return "invalid";
 }
@@ -1761,7 +1755,7 @@ const char * BasisGroup::PolarToText(GAMESS_BS_Polarization p) {
 		case GAMESS_BS_Hondo7_Polar:
 			return "HONDO7";
 		default:
-			wxLogMessage(_T("Unknown Polarization option in PolarToText"));
+			LogMessage("Unknown Polarization option in PolarToText");
 	}
 	return "invalid";
 }
@@ -1778,7 +1772,7 @@ const char * BasisGroup::GAMESSECPToText(GAMESS_BS_ECPotential p) {
 		case GAMESS_BS_ECP_MCP:
 			return "MCP";
 		default:
-			wxLogMessage(_T("Unknown ECP type in GAMESSECPToText"));
+			LogMessage("Unknown ECP type in GAMESSECPToText");
 	}
 	return "invalid";
 }
@@ -1914,9 +1908,7 @@ void BasisGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown Basis group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown Basis group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -2029,7 +2021,7 @@ const char * DataGroup::GetGAMESSPointGroupText(GAMESSPointGroup p) {
 		case GAMESS_O:
 			return "O";
 		default:
-			wxLogMessage(_T("Unknown point group in GetGAMESSPointGroupText"));
+			LogMessage("Unknown point group in GetGAMESSPointGroupText");
 	}
 	return "invalid";
 }
@@ -2119,7 +2111,7 @@ const char * DataGroup::GetCoordTypeText(CoordinateType t) {
 		case ZMTMPCCoordType:
 			return "ZMTMPC";
 		default:
-			wxLogMessage(_T("Unknown coord type in GetCoordTypeText"));
+			LogMessage("Unknown coord type in GetCoordTypeText");
 	}
 	return "invalid";
 }
@@ -2407,9 +2399,7 @@ void DataGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown data group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown data group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -2629,9 +2619,7 @@ void GuessGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown guess group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown guess group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -2874,9 +2862,7 @@ void SCFGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_("Skipping unknown XML Element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Skipping unknown XML Element: %s", child->getName());
 					}
 				}
 			}
@@ -3089,9 +3075,7 @@ void MP2Group::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown MP2 group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown MP2 group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -3211,9 +3195,7 @@ void HessianGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown hessian group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown hessian group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -3429,7 +3411,7 @@ const char * DFTGroup::GetDFTGridFuncText(DFTFunctionalsGrid type) {
 		case DFT_Grid_M08_SO:
 			return "M08-SO";
 		default:
-			wxLogMessage(_T("Invalid DFT Grid functional in GetDFTGridFuncText"));
+			LogMessage("Invalid DFT Grid functional in GetDFTGridFuncText");
 	}
 	return "invalid";
 }
@@ -3478,7 +3460,7 @@ const char * DFTGroup::GetDFTGridFreeFuncText(DFTFunctionalsGridFree type) {
 		case DFT_GridFree_WIGEXP:
 			return "WIGEXP";
 		default:
-			wxLogMessage(_T("Invalid DFT func in GetDFTGridFreeText"));
+			LogMessage("Invalid DFT func in GetDFTGridFreeText");
 	}
 	return "invalid";
 }
@@ -3639,9 +3621,7 @@ void DFTGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown DFT group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown DFT group CML element: %s", child->getName());
 					}
 				}
 			}
@@ -3666,7 +3646,7 @@ const char * EffectiveFragmentsGroup::ConvertPolMethodToText(EFRAG_PolMethods t)
 		case SCF_PolMethod:
 			return "SCF";
 		default:
-			wxLogMessage(_T("Invalid Pol Method in ConvertPolMethodToText"));
+			LogMessage("Invalid Pol Method in ConvertPolMethodToText");
 	}
 	return "invalid";
 }
@@ -3679,7 +3659,7 @@ const char * EffectiveFragmentsGroup::ConvertPositionMethodToText(EFRAG_Position
 		case EFOPT_Position:
 			return "EFOPT";
 		default:
-			wxLogMessage(_T("Invalid position method in ConvertPositionMethodToText"));
+			LogMessage("Invalid position method in ConvertPositionMethodToText");
 	}
 	return "invalid";
 }
@@ -3841,9 +3821,7 @@ void FMOGroup::ReadXML(XMLElement * parent, MoleculeData * MainData) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown FMO group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown FMO group CML element: %s", child->getName());
 					}
 				}
 			} else if (child && CML_convert(child->getName(), cmlitem)) {
@@ -3912,7 +3890,7 @@ const char * StatPtGroup::GetMethodText(OptMethod type) {
 		case StatPt_OptMethod_ConOpt:
 			return "CONOPT";
 		default:
-			wxLogMessage(_T("Invalid method in GetMethodText"));
+			LogMessage("Invalid method in GetMethodText");
 	}
 	return "invalid";
 }
@@ -3934,7 +3912,7 @@ const char * StatPtGroup::GetHessUpdateMethodText(HessUpdateMethod type) {
 		case StatPt_HessUpdateMethod_Calc:
 			return "CALC";
 		default:
-			wxLogMessage(_T("Invalid hess update in GetHessUpdateMethodText"));
+			LogMessage("Invalid hess update in GetHessUpdateMethodText");
 	}
 	return "invalid";
 }
@@ -4151,9 +4129,7 @@ void StatPtGroup::ReadXML(XMLElement * parent) {
 						break;
 					default:
 					{
-						wxString msg;
-						msg.Printf(_T("Unknown StatPt group CML element: %s"), child->getName());
-						wxLogMessage(msg);
+						LogMessage("Unknown StatPt group CML element: %s", child->getName());
 					}
 				}
 			}

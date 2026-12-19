@@ -41,7 +41,7 @@ long FindKeyWord(const char *buffer, const char keyin[], long numbyte) {
 //		if ((keyword[check]>96) && (keyword[check]<123)) keyword[check] -= 32;
 	for (check=0; check<numbyte; check++)
 		if ((keyin[check]>96) && (keyin[check]<123)) {
-			wxLogMessage(_("Error: keyword search on lower case keyword"));
+			LogMessage("Error: keyword search on lower case keyword");
 		}
 #endif
 	long	pos=0;
@@ -174,7 +174,7 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 		IOType = 0;
 		ByteCount = myFile->Length();
 		if (ByteCount <= 0) {
-			wxLogMessage(_("The requested file is empty."));
+			LogMessage("The requested file is empty.");
 			throw DataError();
 		}
 //Allocate the Buffer
@@ -432,7 +432,7 @@ long BufferFile::GetLine(char * Line, bool warnOnLongLines)
 		if ((BufferStart+BufferPos)>=ByteCount) break;	//End of file reached, assume EOL
 		if (LineChars>=(kMaxLineLength-2)) { //Make sure we don't overrun the Line buffer
 			if (warnOnLongLines)
-				wxLogMessage(_("Warning: the maximum line length has been exceeded, skipping the rest of a very long line!"));
+				LogMessage("Warning: the maximum line length has been exceeded, skipping the rest of a very long line!");
 			while ((Buffer[BufferPos] != 13)&&(Buffer[BufferPos] != 10)) {
 				BufferPos ++;
 				if ((BufferStart+BufferPos)>=ByteCount) break;	//End of file reached, assume EOL

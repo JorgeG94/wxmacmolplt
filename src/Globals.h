@@ -58,7 +58,7 @@ typedef unsigned char Str255 [256];
 
 //#define ChipmanCode	1	//Define to include the Chipman solvent surface code
 
-void MessageAlert (const char * message);
+#include "Messages.h"	// LogMessage, LogWarning, MessageAlert
 
 //Useful constants
 #define	kBohr2AngConversion	0.52917724924	/*Bohrs to Angstroms*/

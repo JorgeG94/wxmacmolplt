@@ -659,7 +659,7 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 		//Prep the fragment mapping array so we can detect 
 		if (FMOFragmentIds.size() > 0) {
 			//hmmm this array is already setup? must be an error?? Consider this as non-fatal
-			wxLogMessage(_("Starting to parse INDAT array, but already have existing data!"));
+			LogMessage("Starting to parse INDAT array, but already have existing data!");
 		}
 		FMOFragmentIds.reserve(AtomCount);
 		for (long i=0; i<AtomCount; i++) FMOFragmentIds.push_back(0);
@@ -668,7 +668,7 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 		//This array comes in two forms, but either way it specifes how atoms are divided into fragments
 		long tempL;
 		if (!Buffer->ReadLongValue(tempL, EndOfGroup)) {
-			wxLogMessage(_("Error: Unable to locate the first integer for the INDAT array. Skipping Fragment Ids."));
+			LogMessage("Error: Unable to locate the first integer for the INDAT array. Skipping Fragment Ids.");
 			return false;
 		}
 
@@ -678,10 +678,8 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 				long lastatom=0;
 				do {
 					if (!Buffer->ReadLongValue(tempL, EndOfGroup)) {
-						wxString msg;
-						msg.Printf(_("Error: Unable to parse atom Id for fragment %d. Skipping the remainder of the array."),
+						LogMessage("Error: Unable to parse atom Id for fragment %ld. Skipping the remainder of the array.",
 								   ifragment+1);
-						wxLogMessage(msg);
 						return false;
 					}
 					if ((tempL > 0)&&(tempL<=AtomCount)) {
@@ -689,18 +687,14 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 						lastatom = tempL;
 					} else if (tempL<0) {
 						if (lastatom==0) {
-							wxString msg;
-							msg.Printf(_("Error: Encountered %d not preceeded by a valid atom id. Skipping rest of INDAT."),
+							LogMessage("Error: Encountered %ld not preceeded by a valid atom id. Skipping rest of INDAT.",
 									   tempL);
-							wxLogMessage(msg);
 							return false;
 						}
 						tempL *= -1;
 						if ((tempL <= (lastatom))||(tempL > AtomCount)) {
-							wxString msg;
-							msg.Printf(_("Error: Encountered %d preceeded by %d. Skipping invalid data."),
+							LogMessage("Error: Encountered %ld preceeded by %ld. Skipping invalid data.",
 									   -1*tempL, lastatom);
-							wxLogMessage(msg);
 						} else {
 							for (long jatom=lastatom; jatom < tempL; jatom++) {
 								FMOFragmentIds[jatom] = ifragment+1;
@@ -716,17 +710,13 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 			for (long iatm=0; iatm<AtomCount; iatm++) {
 				if (iatm>0) {	//skip the 1st pass since we already have it from above
 					if (!Buffer->ReadLongValue(tempL, EndOfGroup)) {
-						wxString msg;
-						msg.Printf(_("Error: Unable to parse fragment Id for atom %d. Skipping the remainder of the array."),
+						LogMessage("Error: Unable to parse fragment Id for atom %ld. Skipping the remainder of the array.",
 								   iatm+1);
-						wxLogMessage(msg);
 						return false;
 					}
 				}
 				if ((tempL < 1)||(tempL > InputOptions->FMO.GetNumberFragments())) {
-					wxString msg;
-					msg.Printf(_("Warning: Invalid fragment id assigned to atom %d, value %d."), iatm+1, tempL);
-					wxLogMessage(msg);
+					LogMessage("Warning: Invalid fragment id assigned to atom %ld, value %ld.", iatm+1, tempL);
 				} else
 					FMOFragmentIds[iatm] = tempL;
 			}
@@ -735,9 +725,7 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 		// Now check the array to see if all atoms were assigned to a fragment
 		for (int i=0; i<FMOFragmentIds.size(); i++) {
 			if (FMOFragmentIds[i] < 1) {
-				wxString msg;
-				msg.Printf(_("Warning: Atom %d is not assigned to a fragment."), i);
-				wxLogMessage(msg);
+				LogMessage("Warning: Atom %d is not assigned to a fragment.", i);
 			}
 		}
 	}

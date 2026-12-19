@@ -380,7 +380,7 @@ const char * OrbitalRec::getOrbitalTypeText(void) const {
 		case VB2000MolecularOrbital:
 			return "VB2000 Molecular Orbitals";
 		default:
-			wxLogMessage(_T("Unhandled orbital type in GetOrbitalTypeText"));
+			LogMessage("Unhandled orbital type in GetOrbitalTypeText");
 			break;
 	}
 	return "Molecular Orbitals";
@@ -1029,11 +1029,11 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 						break;
 							// TODO add H and I shells
 						case HShell:
-							wxLogMessage(wxT("Rotating H shells is not coded, skipping..."));
+							LogMessage("Rotating H shells is not coded, skipping...");
 							ivec += 21;
 							break;
 						case IShell:
-							wxLogMessage(wxT("Rotating I shells is not coded, skipping..."));
+							LogMessage("Rotating I shells is not coded, skipping...");
 							ivec+=28;
 							break;
 					}
