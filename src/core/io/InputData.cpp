@@ -4158,16 +4158,6 @@ InputData * MoleculeData::SetInputData(InputData * NewData) {
 	InputOptions = new InputData(NewData);
 	return InputOptions;
 }
-void MoleculeData::WriteInputFile(MolDisplayWin * owner) {
-	if (InputOptions) {
-		InputOptions->WriteInputFile(this, owner);
-	}
-}
-void MoleculeData::WriteEditInputFile(MolDisplayWin * owner) {
-	if (InputOptions) {
-		InputOptions->WriteEditInputFile(this, owner);
-	}
-}
 void MOPacInternals::WriteZMATToFile(BufferFile * File) {
 	char	Out[133];
 
@@ -4306,3 +4296,40 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 	File->WriteLine(" $END", true);
 }
 
+/// Writes the GAMESS input deck for lData to filePath. Returns 1 on success.
+long InputData::WriteInputFile(const std::string & filePath, MoleculeData * lData, WinPrefs * prefs) {
+
+    FILE *currFile = NULL;
+    BufferFile *buffer = NULL;
+	
+    if((currFile = fopen(filePath.c_str(), "wb")) == NULL) {
+        MessageAlert("Unable to open the file for output.");
+        return 0;
+    }
+    try {
+		lData->PruneUnusedFragments();
+        buffer = new BufferFile(currFile, true);
+		long BasisTest=0;
+		buffer->WriteLine("!   File created by MacMolPlt " wxMacMolPlt_VERSION, true);
+		if (Control) Control->WriteToFile(buffer, this, lData->GetNumElectrons());
+		DFT.WriteToFile(buffer, this);
+		if (System) System->WriteToFile(buffer);
+		if (Basis && (Control->GetRunType() != G3MP2)) BasisTest = Basis->WriteToFile(buffer, lData);
+		if (Guess) Guess->WriteToFile(buffer, this, lData);
+		if (SCF) SCF->WriteToFile(buffer, this);
+		if (MP2) MP2->WriteToFile(buffer, this);
+		if (StatPt) StatPt->WriteToFile(buffer, this);
+		if (Hessian) Hessian->WriteToFile(buffer, this);
+		FMO.WriteToFile(buffer, lData);
+		if (Data) Data->WriteToFile(buffer, lData, prefs, BasisTest);
+		if (Guess) Guess->WriteVecGroup(buffer, lData);
+    }
+    catch (MemoryError) {
+        MessageAlert("Not enough memory to open the file for writing.");
+    }
+	if(buffer) {
+		delete buffer;
+	}
+	fclose(currFile);
+	return 1;
+}

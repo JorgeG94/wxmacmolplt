@@ -1149,7 +1149,8 @@ class InputData {
 		long WriteEditInputFile(MoleculeData * lData, MolDisplayWin * owner);
 
 		//! Write out an input file for another program (GAMESS etc)
-		long WriteInputFile(const wxString &filePath, MoleculeData * lData, MolDisplayWin * owner);
+		/// Writes the input deck to filePath (core); the two above ask the user (app).
+		long WriteInputFile(const std::string & filePath, MoleculeData * lData, WinPrefs * prefs);
 		void WriteXML(XMLElement * parent, MoleculeData * p) const;
 		void ReadXML(XMLElement * parent, MoleculeData * p);
 };

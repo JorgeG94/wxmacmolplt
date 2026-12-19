@@ -21,31 +21,13 @@
 
 #include <wx/stdpaths.h>
 
-extern WinPrefs *	gPreferences;
-extern WinPrefs *	gPrefDefaults;
-extern WindowData	gWindowDefault;
+// The current preferences, the defaults, and the default window layout.
+WinPrefs *  gPreferences = NULL, * gPrefDefaults = NULL;
+WindowData	gWindowDefault;
 
 using namespace std;
 
-wxColour RGB2WX(const RGBColor &c) {
-    wxColor newC;
-    unsigned char r = (unsigned char)(c.red   >> 8);
-    unsigned char g = (unsigned char)(c.green >> 8);
-    unsigned char b = (unsigned char)(c.blue  >> 8);
 
-    newC.Set(r, g, b);
-
-    return newC;
-}
-
-RGBColor WX2RGB(const wxColour &c) {
-    RGBColor newC;
-    newC.red   = c.Red()   << 8;
-    newC.green = c.Green() << 8;
-    newC.blue  = c.Blue()  << 8;
-
-    return newC;
-}
 
 FrequencyWindowOptions::FrequencyWindowOptions(void) {
 	YScaleFactor = 1.0;
@@ -383,8 +365,11 @@ void WinPrefs::ReadDefaultPrefs(void) {
 	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
 	wxString pathname = gStdPaths.GetResourcesDir();
 	pathname += wxT("/MacMolPlt.Prefs.xml");
-	
-	FILE * preffile = fopen(pathname.mb_str(wxConvUTF8), "rb");
+	ReadDefaultPrefs(std::string(pathname.mb_str(wxConvUTF8)));
+}
+
+bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
+	FILE * preffile = fopen(pathname.c_str(), "rb");
 	if (preffile) {
 		fseek(preffile, 0, SEEK_END);
 		long ByteCount = ftell(preffile);
@@ -415,12 +400,22 @@ void WinPrefs::ReadDefaultPrefs(void) {
 		}
 		
 		XMLShutdown();
-	} else {
-		std::ostringstream buf;
-		buf << "Unable to open default preferences file. MacMolPlt probably isn't installed properly!\n"
-		"Attempted to open file : " << pathname.mb_str(wxConvUTF8);
-		MessageAlert(buf.str().c_str());
+		return true;
 	}
+	std::ostringstream buf;
+	buf << "Unable to open default preferences file. MacMolPlt probably isn't installed properly!\n"
+	"Attempted to open file : " << pathname;
+	MessageAlert(buf.str().c_str());
+	return false;
+}
+
+bool InitCorePreferences(const char * defaultsFile) {
+	if (!gPrefDefaults) gPrefDefaults = new WinPrefs;
+	if (!gPreferences) gPreferences = new WinPrefs;
+	bool ok = true;
+	if (defaultsFile) ok = gPrefDefaults->ReadDefaultPrefs(std::string(defaultsFile));
+	*gPreferences = *gPrefDefaults;
+	return ok;
 }
 
 bool WinPrefs::ReadUserPrefs(void) {
@@ -1557,4 +1552,26 @@ unsigned char WinPrefs::GetOxidationNumber(int atomic_number) {
 
 void WinPrefs::SetOxidationNumber(int atomic_number, int ox_num) {
 	oxidation_numbers[atomic_number - 1] = ox_num;
+}
+
+WindowData::WindowData(void) {
+	//These are all used for windows where -1 indicates the default value that
+	//causes wx to compute appropriate values
+	BondsVis = CoordsVis = EnergyVis = FreqVis = SurfacesVis = InputBVis = PrefVis = ZMatVis = false;
+	MolWinRect.x = MolWinRect.y = -1;
+	MolWinRect.width = MolWinRect.height = 450;
+	BondsWinRect.x = BondsWinRect.y = BondsWinRect.width = BondsWinRect.height = -1;
+	CoordsWinRect.x = CoordsWinRect.y = CoordsWinRect.width = CoordsWinRect.height = -1;
+	EnergyWinRect.x = EnergyWinRect.y = EnergyWinRect.width = EnergyWinRect.height = -1;
+	FreqWinRect.x = FreqWinRect.y = FreqWinRect.width = FreqWinRect.height = -1;
+	SurfacesWinRect.x = SurfacesWinRect.y = SurfacesWinRect.width = SurfacesWinRect.height = -1;
+	InputBuilderRect.x = InputBuilderRect.y = InputBuilderRect.width = InputBuilderRect.height = -1;
+	ZMatRect.x = ZMatRect.y = ZMatRect.width = ZMatRect.height = -1;
+	PreferenceWinRect.x = PreferenceWinRect.y = PreferenceWinRect.width = PreferenceWinRect.height = -1;
+}
+
+void (*WindowData::RectValidator)(wxRect &) = NULL;
+
+void WindowData::Validate(wxRect & testRect) {
+	if (RectValidator) RectValidator(testRect);
 }

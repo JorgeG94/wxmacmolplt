@@ -28,11 +28,19 @@ add_subdirectory(src)
 
 # --- Tests ------------------------------------------------------------------
 
-option(MMP_BUILD_TESTS "Register the golden-output regression tests with CTest" ON)
+option(MMP_BUILD_TESTS "Build and register the tests with CTest" ON)
 if(MMP_BUILD_TESTS)
+    enable_testing()
+
+    # The core library on its own: reads files without the app or renderer.
+    add_executable(core_reader_test tests/core/core_reader_test.cpp)
+    target_link_libraries(core_reader_test PRIVATE macmolplt_core)
+    add_test(NAME core/readers
+        COMMAND core_reader_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)
-        enable_testing()
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/manifest.txt MMP_GOLDEN_LINES)
         foreach(line IN LISTS MMP_GOLDEN_LINES)
             string(REGEX REPLACE "#.*" "" line "${line}")

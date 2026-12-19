@@ -121,7 +121,9 @@ public:
 	// Define these in subclasses.
 	virtual void WriteXML(XMLElement *parent) const = 0;
 	virtual bool ReadXML(XMLElement *p) = 0;
-	virtual void draw(const MolDisplayWin * win) const = 0;
+	// Subclasses also have draw(const MolDisplayWin *), defined by the
+	// renderer and called through DrawAnnotation() there; not virtual so the
+	// core doesn't depend on the renderer.
 	virtual float getParam(const Frame& frame) const = 0;
 	virtual void setParam(Frame& frame, float value) = 0;
 
@@ -698,7 +700,8 @@ class Surface {
 		virtual bool ExportPossible(void) const {return false;};
 		virtual bool NeedsUpdateDuringRotation(void) const {return false;};
 		virtual void Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale);
-		virtual long Draw3DGL(MoleculeData * lData,  WinPrefs * Prefs, myGLTriangle *, unsigned int shader_program = 0)=0;
+		// Subclasses have Draw3DGL(), defined by the renderer and called through
+		// DrawSurface3DGL() there; not virtual so the core doesn't depend on it.
 		virtual long getTriangleCount(void) const {return 0;};
 		inline long getTargetOrbSet(void) const {return OrbSet;};
 		inline void setTargetOrbSet(const long & target) {OrbSet = target;};

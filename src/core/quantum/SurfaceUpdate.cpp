@@ -19,7 +19,6 @@
 	Stripped out all the Mac stuff for the wxBuild. 3/2006 BMB
 */
 #include "Globals.h"
-#include "mmp_gl.h"
 #include "GlobalExceptions.h"
 #include "Progress.h"
 #include "MoleculeData.h"

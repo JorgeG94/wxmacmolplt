@@ -196,6 +196,30 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
  * Draws molecular structures, surfaces, and annotations.
  * @pre Context, projection, and viewport have been set. 
  */
+
+/// Draws an annotation with the draw() of its concrete type (not virtual, so
+/// the core library doesn't depend on the renderer).
+static void DrawAnnotation(const Annotation * anno, const MolDisplayWin * win) {
+	if (const AnnotationLength * a = dynamic_cast<const AnnotationLength *>(anno)) a->draw(win);
+	else if (const AnnotationAngle * a = dynamic_cast<const AnnotationAngle *>(anno)) a->draw(win);
+	else if (const AnnotationDihedral * a = dynamic_cast<const AnnotationDihedral *>(anno)) a->draw(win);
+	else if (const AnnotationMarker * a = dynamic_cast<const AnnotationMarker *>(anno)) a->draw(win);
+}
+
+/// Draws a surface with the Draw3DGL() of its concrete type (not virtual, so
+/// the core library doesn't depend on the renderer). Returns the number of
+/// transparent triangles added, as Draw3DGL does.
+static long DrawSurface3DGL(Surface * surface, MoleculeData * data, WinPrefs * prefs,
+							myGLTriangle * transpTri, unsigned int shader_program = 0) {
+	if (Orb3DSurface * s = dynamic_cast<Orb3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
+	if (MEP3DSurface * s = dynamic_cast<MEP3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
+	if (TEDensity3DSurface * s = dynamic_cast<TEDensity3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
+	if (General3DSurface * s = dynamic_cast<General3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
+	if (Surf2DBase * s = dynamic_cast<Surf2DBase *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
+	if (Surf1DBase * s = dynamic_cast<Surf1DBase *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
+	return 0;
+}
+
 void MolDisplayWin::DrawGL(int do_shader) {
 	if (GLUpdateInProgress) return;	//a previous call in the stack is already updating this window. Do not repeat.
 	// Callers make this window's GL context current before drawing.
@@ -276,7 +300,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 			 anno != MainData->Annotations.end(); anno++) {
 			glLoadName(anno_id + 1);
 			glColor3fv(fg_color);
-			(*anno)->draw(this);
+			DrawAnnotation(*anno, this);
 			anno_id++;
 		}
 		glPopName();
@@ -305,7 +329,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		++surf_id;
 		if (lSurface->GetVisibility()) {
 			if (!lSurface->isTransparent()) {
-				lSurface->Draw3DGL(MainData, Prefs, NULL);
+				DrawSurface3DGL(lSurface, MainData, Prefs, NULL);
 			} else {
 				haveTransparentSurfaces = true;
 			}
@@ -354,7 +378,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 			long triStartCount = 0;
 			while (lSurface) {
 				if (lSurface->GetVisibility() && lSurface->isTransparent()) {
-					triStartCount += lSurface->Draw3DGL(MainData, Prefs, 
+					triStartCount += DrawSurface3DGL(lSurface, MainData, Prefs, 
 											&(transpTriList[triStartCount]));
 				}
 				lSurface = lSurface->GetNextSurface();
@@ -1836,11 +1860,6 @@ void Surf2DBase::Contour2DGrid3DGL(MoleculeData * , WinPrefs * Prefs)
 	}
 }
 
-long General3DSurface::getTriangleCount(void) const {
-	long result = NumPosContourTriangles;
-	if (Mode & 4) result += NumNegContourTriangles;
-	return result;
-}
 
 long General3DSurface::Draw3DGL(MoleculeData * MainData, WinPrefs * Prefs, myGLTriangle * transpTri, unsigned int /*shader_program*/) {
 	long result=0;
@@ -1983,49 +2002,6 @@ void Surf3DBase::CreateWireSurface(CPoint3D * Vertices, CPoint3D * Normals, long
 	*/
 }
 
-void Surf3DBase::SetSurfaceColor(const float & surfaceValue, const RGBColor * pColor, const RGBColor * nColor,
-								float & red, float & green, float & blue) const {
-	float	localVal = surfaceValue;
-	if (UseRGBColoration()) {
-		if (InvertRGBColoration()) localVal *= -1.0;
-		if (localVal < 0.0) {
-			if (localVal < -1.0) localVal = -1.0;
-			red = 0.0;
-			green = localVal + 1.0;
-			blue = -localVal;
-		} else {
-			if (localVal > 1.0) localVal = 1.0;
-			red = localVal;
-			green = 1 - localVal;
-			blue = 0.0;
-		}
-	} else {	//color based on +/- color intensity
-		if (localVal>=0) {
-			if (localVal > 1.0) localVal = 1.0;
-			if (pColor) {
-				red = ((float) pColor->red/65536)*localVal;
-				green = ((float) pColor->green/65536)*localVal;
-				blue = ((float) pColor->blue/65536)*localVal;
-			} else {
-				red = ((float) PosColor.red/65536)*localVal;
-				green = ((float) PosColor.green/65536)*localVal;
-				blue = ((float) PosColor.blue/65536)*localVal;
-			}
-		} else {
-			localVal *= -1.0;
-			if (localVal > 1.0) localVal = 1.0;
-			if (nColor) {
-				red = ((float) nColor->red/65536)*localVal;
-				green = ((float) nColor->green/65536)*localVal;
-				blue = ((float) nColor->blue/65536)*localVal;
-			} else {	//Hopefully the following is never used
-				red = ((float) NegColor.red/65536)*localVal;
-				green = ((float) NegColor.green/65536)*localVal;
-				blue = ((float) NegColor.blue/65536)*localVal;
-			}
-		}
-	}
-}
 
 long Surf3DBase::CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, long * vList,
 		long NumTriangles, RGBColor * SurfaceColor, float * SurfaceValue,

@@ -17,6 +17,7 @@
 #define __Prefs__
 
 #include "wx/wx.h"
+#include <string>
 
 
 class SurfaceOptions {
@@ -208,7 +209,10 @@ class WinPrefs {
 		void WriteUserPrefs(void) const;
 		long WriteMMPPrefs(XMLElement * root) const;
 		long ReadMMPPrefs(XMLElement * root);
+		/// Reads the defaults from MacMolPlt.Prefs.xml in the app's resources.
 		void ReadDefaultPrefs(void);
+		/// Reads the defaults from the given MacMolPlt.Prefs.xml.
+		bool ReadDefaultPrefs(const std::string & path);
 		void ReadUserPrefs_old(void);
 		bool ReadUserPrefs(void);
 		void resetAllDefaults(void);
@@ -486,7 +490,10 @@ class WinPrefs {
 class WindowData {
 public:
 	WindowData();
+	/// Fits a saved window rectangle to the displays, using RectValidator
+	/// (installed by the app; without one rectangles are left as read).
 	static void Validate(wxRect & t);
+	static void (*RectValidator)(wxRect &);
 	
 	void WriteXML(XMLElement * parent) const;
 	void ReadXML(XMLElement * parent);
@@ -609,5 +616,18 @@ private:
 public:
 };
 */
+
+/**
+ * Sets up the global preferences (gPreferences, gPrefDefaults) for using the
+ * core without the app, which does this itself at startup. Reads the defaults
+ * from defaultsFile (resources/MacMolPlt.Prefs.xml) if given; the readers use
+ * them, so pass it to get the same results as the app. Returns false if the
+ * file could not be read.
+ */
+bool InitCorePreferences(const char * defaultsFile);
+
+/// The current preferences and the defaults (MMPPrefs.cpp).
+extern WinPrefs * gPreferences;
+extern WinPrefs * gPrefDefaults;
 
 #endif

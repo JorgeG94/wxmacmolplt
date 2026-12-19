@@ -43,3 +43,17 @@ void LogWarning(const char * format, ...) {
 void MessageAlert(const char * message) {
 	gMessageSink(kMessageInfo, message ? message : "");
 }
+
+static bool NoUIYesNo(const char *) { return false; }
+static std::string NoUIChooseFile(const char *) { return std::string(); }
+static YesNoHandler gYesNo = NoUIYesNo;
+static FileChooser gChooseFile = NoUIChooseFile;
+
+void SetQuestionHandlers(YesNoHandler yesNo, FileChooser chooseFile) {
+	gYesNo = yesNo ? yesNo : NoUIYesNo;
+	gChooseFile = chooseFile ? chooseFile : NoUIChooseFile;
+}
+
+bool AskYesNo(const char * question) { return gYesNo(question); }
+
+std::string ChooseFileToOpen(const char * prompt) { return gChooseFile(prompt); }

@@ -29,8 +29,8 @@
 #include "ProgressDialog.h"
 
 //The global preferences settings
-WinPrefs *  gPreferences=NULL, * gPrefDefaults=NULL;
-WindowData	gWindowDefault;
+extern WinPrefs *  gPreferences, * gPrefDefaults;	// MMPPrefs.cpp
+extern WindowData	gWindowDefault;
 
 BuilderInterface * BuilderTool;
 
@@ -90,15 +90,30 @@ static void WxMessageSink(MessageLevel level, const char * message) {
 	else wxLogMessage("%s", str);
 }
 
+static bool WxAskYesNo(const char * question) {
+	return wxMessageBox(wxString::FromUTF8(question), wxT(""), wxYES_NO | wxICON_QUESTION) == wxYES;
+}
+
+static std::string WxChooseFileToOpen(const char * prompt) {
+	wxString path = wxFileSelector(wxString::FromUTF8(prompt));
+	return std::string(path.mb_str(wxConvUTF8));
+}
+
+void ValidateRectOnDisplays(wxRect & testRect);	// MolDisplayWin.cpp
+
 bool MpApp::OnInit() {
 	// Headless runs report messages on stderr, never in dialogs.
 	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
 	m_InstanceChecker = NULL;
 	gPrefDlg = NULL;
 	SetMessageSink(WxMessageSink);
-	// Long operations show a progress dialog, except when running headless.
-	if (!gGoldenDumpMode)
+	// Interactive pieces of the core (progress, questions, fitting saved
+	// window positions to the displays) use the UI, except when headless.
+	if (!gGoldenDumpMode) {
 		Progress::SetFactory([]() -> Progress * { return new ProgressDialog; });
+		SetQuestionHandlers(WxAskYesNo, WxChooseFileToOpen);
+		WindowData::RectValidator = ValidateRectOnDisplays;
+	}
 #ifdef __WXMAC__
 	menuHolder = NULL;
 #endif

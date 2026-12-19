@@ -33,4 +33,20 @@ void LogWarning(const char * format, ...) MMP_PRINTF_FORMAT(1, 2);
 /// Shows message as is (no formatting).
 void MessageAlert(const char * message);
 
+/*
+ * Questions to the user. The core asks through handlers the app installs;
+ * without a UI the answer is "no" / "no file", so optional extra work is
+ * skipped rather than blocking.
+ */
+#include <string>
+
+typedef bool (*YesNoHandler)(const char * question);
+typedef std::string (*FileChooser)(const char * prompt);
+/// Installs the question handlers; NULL restores the no-UI defaults.
+void SetQuestionHandlers(YesNoHandler yesNo, FileChooser chooseFile);
+/// Asks a yes/no question; false without a UI.
+bool AskYesNo(const char * question);
+/// Asks for a file to open; empty (canceled) without a UI.
+std::string ChooseFileToOpen(const char * prompt);
+
 #endif

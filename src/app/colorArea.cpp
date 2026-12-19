@@ -240,3 +240,23 @@ void patternSelectDlg::setSltId(int id) {
 
 	newPat->setPattern(mSltPatId);
 }
+
+wxColour RGB2WX(const RGBColor &c) {
+    wxColor newC;
+    unsigned char r = (unsigned char)(c.red   >> 8);
+    unsigned char g = (unsigned char)(c.green >> 8);
+    unsigned char b = (unsigned char)(c.blue  >> 8);
+
+    newC.Set(r, g, b);
+
+    return newC;
+}
+
+RGBColor WX2RGB(const wxColour &c) {
+    RGBColor newC;
+    newC.red   = c.Red()   << 8;
+    newC.green = c.Green() << 8;
+    newC.blue  = c.Blue()  << 8;
+
+    return newC;
+}

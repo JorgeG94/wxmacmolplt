@@ -1738,3 +1738,52 @@ void SortContourPoints(long *Points, unsigned char index, long *VertexList, long
 
 */
 
+long General3DSurface::getTriangleCount(void) const {
+	long result = NumPosContourTriangles;
+	if (Mode & 4) result += NumNegContourTriangles;
+	return result;
+}
+
+void Surf3DBase::SetSurfaceColor(const float & surfaceValue, const RGBColor * pColor, const RGBColor * nColor,
+								float & red, float & green, float & blue) const {
+	float	localVal = surfaceValue;
+	if (UseRGBColoration()) {
+		if (InvertRGBColoration()) localVal *= -1.0;
+		if (localVal < 0.0) {
+			if (localVal < -1.0) localVal = -1.0;
+			red = 0.0;
+			green = localVal + 1.0;
+			blue = -localVal;
+		} else {
+			if (localVal > 1.0) localVal = 1.0;
+			red = localVal;
+			green = 1 - localVal;
+			blue = 0.0;
+		}
+	} else {	//color based on +/- color intensity
+		if (localVal>=0) {
+			if (localVal > 1.0) localVal = 1.0;
+			if (pColor) {
+				red = ((float) pColor->red/65536)*localVal;
+				green = ((float) pColor->green/65536)*localVal;
+				blue = ((float) pColor->blue/65536)*localVal;
+			} else {
+				red = ((float) PosColor.red/65536)*localVal;
+				green = ((float) PosColor.green/65536)*localVal;
+				blue = ((float) PosColor.blue/65536)*localVal;
+			}
+		} else {
+			localVal *= -1.0;
+			if (localVal > 1.0) localVal = 1.0;
+			if (nColor) {
+				red = ((float) nColor->red/65536)*localVal;
+				green = ((float) nColor->green/65536)*localVal;
+				blue = ((float) nColor->blue/65536)*localVal;
+			} else {	//Hopefully the following is never used
+				red = ((float) NegColor.red/65536)*localVal;
+				green = ((float) NegColor.green/65536)*localVal;
+				blue = ((float) NegColor.blue/65536)*localVal;
+			}
+		}
+	}
+}

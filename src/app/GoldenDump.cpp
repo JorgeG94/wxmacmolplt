@@ -160,7 +160,7 @@ void GoldenDump::DumpGAMESSInput(FILE * out, MolDisplayWin * win) {
 		return;
 	}
 	wxString path = wxFileName::CreateTempFileName(wxT("mmp_golden"));
-	if (path.empty() || !data->InputOptions->WriteInputFile(path, data, win)) {
+	if (path.empty() || !data->InputOptions->WriteInputFile(std::string(path.mb_str(wxConvUTF8)), data, win->GetPrefs())) {
 		fprintf(out, "gamess_input: failed\n");
 		return;
 	}

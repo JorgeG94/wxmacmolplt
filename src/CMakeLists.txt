@@ -25,6 +25,7 @@ add_library(macmolplt_core STATIC
     core/quantum/MEP.cpp
     core/quantum/RysPolynomial.cpp
     core/quantum/SurfaceBase.cpp
+    core/quantum/SurfaceUpdate.cpp
     core/quantum/orbitals.cpp
     core/io/BFiles.cpp
     core/io/CML.cpp
@@ -57,7 +58,6 @@ set(MMP_SOURCES
     app/InputWizard.cpp
     app/MolDisplayWin.cpp
     app/ProgressDialog.cpp
-    app/SurfWin.cpp
     app/aboutwxmacmolplt.cpp
     app/appendframesoptions.cpp
     app/bondsdlg.cpp

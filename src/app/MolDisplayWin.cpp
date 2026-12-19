@@ -3513,22 +3513,8 @@ long MolDisplayWin::OpenCMLFile(BufferFile * Buffer, bool readPrefs, bool readWi
 	if (localprogress) FinishOperation();
 	return test;
 }
-WindowData::WindowData(void) {
-	//These are all used for windows where -1 indicates the default value that
-	//causes wx to compute appropriate values
-	BondsVis = CoordsVis = EnergyVis = FreqVis = SurfacesVis = InputBVis = PrefVis = ZMatVis = false;
-	MolWinRect.x = MolWinRect.y = -1;
-	MolWinRect.width = MolWinRect.height = 450;
-	BondsWinRect.x = BondsWinRect.y = BondsWinRect.width = BondsWinRect.height = -1;
-	CoordsWinRect.x = CoordsWinRect.y = CoordsWinRect.width = CoordsWinRect.height = -1;
-	EnergyWinRect.x = EnergyWinRect.y = EnergyWinRect.width = EnergyWinRect.height = -1;
-	FreqWinRect.x = FreqWinRect.y = FreqWinRect.width = FreqWinRect.height = -1;
-	SurfacesWinRect.x = SurfacesWinRect.y = SurfacesWinRect.width = SurfacesWinRect.height = -1;
-	InputBuilderRect.x = InputBuilderRect.y = InputBuilderRect.width = InputBuilderRect.height = -1;
-	ZMatRect.x = ZMatRect.y = ZMatRect.width = ZMatRect.height = -1;
-	PreferenceWinRect.x = PreferenceWinRect.y = PreferenceWinRect.width = PreferenceWinRect.height = -1;
-}
-void WindowData::Validate(wxRect & testRect) {
+/// Moves or shrinks a saved window rectangle so it is on a connected display.
+void ValidateRectOnDisplays(wxRect & testRect) {
 	bool valid = false;
 		//bah... wxDisplay is not implemented on all platforms (doesn't seem to 
 		//be active on Windoze with wx 2.6.3)

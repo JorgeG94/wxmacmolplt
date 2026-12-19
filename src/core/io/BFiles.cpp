@@ -766,3 +766,20 @@ int strncasecmp(const char * a, const char * b, int max) {
 	return result;
 }
 #endif
+
+/// Asks the user for the .dat file belonging to a log file; NULL if none.
+BufferFile * OpenDatFile(void) {
+	BufferFile * Buffer = NULL;
+
+    std::string filename = ChooseFileToOpen("Choose a GAMESS .DAT file corresponding to this log file.");
+    if (!filename.empty()) {
+        FILE * myfile = fopen(filename.c_str(), "rb");
+        if (myfile == NULL) {
+            MessageAlert("Unable to open the selected file!");
+        } else {
+			Buffer = new BufferFile(myfile, false);
+		}
+	}
+				
+	return Buffer;
+}
