@@ -46,6 +46,58 @@ NB_MODULE(_core, m) {
 
 	nb::exception<mmp::Error>(m, "Error");
 
+	nb::enum_<mmp::EnergyType>(m, "EnergyType", nb::is_arithmetic(), "Kind of energy. PT2/PT4 are MP2/MP4; CCSD_T is CCSD(T).")
+		.value("PLAIN", mmp::EnergyType::Plain)
+		.value("RHF", mmp::EnergyType::RHF)
+		.value("UHF", mmp::EnergyType::UHF)
+		.value("ROHF", mmp::EnergyType::ROHF)
+		.value("DFT", mmp::EnergyType::DFT)
+		.value("PT2", mmp::EnergyType::PT2)
+		.value("PT4", mmp::EnergyType::PT4)
+		.value("GVB", mmp::EnergyType::GVB)
+		.value("MCSCF", mmp::EnergyType::MCSCF)
+		.value("MRMP2", mmp::EnergyType::MRMP2)
+		.value("CCSD", mmp::EnergyType::CCSD)
+		.value("CCSD_T", mmp::EnergyType::CCSD_T)
+		.value("CI", mmp::EnergyType::CI)
+		.value("G3MP2", mmp::EnergyType::G3MP2)
+		.value("KINETIC", mmp::EnergyType::Kinetic)
+		.value("TRANSLATIONAL_KE", mmp::EnergyType::TranslationalKE)
+		.value("ROTATIONAL_KE", mmp::EnergyType::RotationalKE)
+		.value("POTENTIAL", mmp::EnergyType::Potential);
+
+	nb::enum_<mmp::WavefunctionType>(m, "WavefunctionType", nb::is_arithmetic(), "The wavefunction an orbital set comes from.")
+		.value("UNKNOWN", mmp::WavefunctionType::Unknown)
+		.value("RHF", mmp::WavefunctionType::RHF)
+		.value("UHF", mmp::WavefunctionType::UHF)
+		.value("ROHF", mmp::WavefunctionType::ROHF)
+		.value("GVB", mmp::WavefunctionType::GVB)
+		.value("MCSCF", mmp::WavefunctionType::MCSCF)
+		.value("CI", mmp::WavefunctionType::CI)
+		.value("RHFMP2", mmp::WavefunctionType::RHFMP2)
+		.value("TDDFT", mmp::WavefunctionType::TDDFT)
+		.value("EOM_CC", mmp::WavefunctionType::EOM_CC);
+
+	nb::enum_<mmp::OrbitalType>(m, "OrbitalType", nb::is_arithmetic(), "What kind of orbitals a set holds.")
+		.value("UNKNOWN", mmp::OrbitalType::Unknown)
+		.value("OPTIMIZED", mmp::OrbitalType::Optimized)
+		.value("NATURAL", mmp::OrbitalType::Natural)
+		.value("LOCALIZED", mmp::OrbitalType::Localized)
+		.value("RUEDENBERG_LOCALIZED", mmp::OrbitalType::RuedenbergLocalized)
+		.value("BOYS_LOCALIZED", mmp::OrbitalType::BoysLocalized)
+		.value("ORIENTED_LOCALIZED", mmp::OrbitalType::OrientedLocalized)
+		.value("GUESS", mmp::OrbitalType::Guess)
+		.value("DIABATIC_MOLECULAR", mmp::OrbitalType::DiabaticMolecular)
+		.value("NON_ORTHOGONAL_SVD_LOCALIZED", mmp::OrbitalType::NonOrthogonalSVDLocalized)
+		.value("PPA_SVD_LOCALIZED", mmp::OrbitalType::PPASVDLocalized)
+		.value("SVD_EXTERNAL_LOCALIZED", mmp::OrbitalType::SVDExternalLocalized)
+		.value("SPLIT_QA_EXTERNAL_LOCALIZED", mmp::OrbitalType::SplitQAExternalLocalized)
+		.value("ORDERED_EXTERNAL_LOCALIZED", mmp::OrbitalType::OrderedExternalLocalized)
+		.value("VB2000_VB", mmp::OrbitalType::VB2000VB)
+		.value("VB2000_INITIAL", mmp::OrbitalType::VB2000Initial)
+		.value("VB2000_LOCALIZED_MOLECULAR", mmp::OrbitalType::VB2000LocalizedMolecular)
+		.value("VB2000_MOLECULAR", mmp::OrbitalType::VB2000Molecular);
+
 	m.def("initialize", &mmp::Initialize, "default_preferences_file"_a,
 		  "Load default preferences (atom radii, masses, bonding) from MacMolPlt.Prefs.xml.");
 

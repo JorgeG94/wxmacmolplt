@@ -88,6 +88,20 @@ def test_water_grids(water, name):
     np.testing.assert_allclose(grid.values, expected, rtol=1e-4, atol=1e-5)
 
 
+def test_types(water):
+    text = golden("water.log")
+    frame = water.frame(0)
+    expected = [(int(t), float(v)) for t, v in
+                re.findall(r"^energy_value: type (\d+) value (\S+)", text, re.M)]
+    assert [(int(t), v) for t, v in frame.energies] == pytest.approx(expected)
+    assert all(isinstance(t, macmolplt.EnergyType) for t, _ in frame.energies)
+    m = re.search(r"^orbital_set 0: .* wavefunction (\d+) type (\d+)", text, re.M)
+    orbs = frame.orbital_sets[0]
+    assert orbs.wavefunction == macmolplt.WavefunctionType(int(m.group(1)))
+    assert orbs.orbital_type == macmolplt.OrbitalType(int(m.group(2)))
+    assert macmolplt.EnergyType.CCSD_T == 11
+
+
 def test_multi_frame_xyz():
     mol = macmolplt.read(SOURCE / "tests/golden/inputs/ethanol_2frames.xyz")
     assert mol.num_frames == 2

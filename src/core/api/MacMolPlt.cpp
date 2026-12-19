@@ -16,6 +16,57 @@
 
 #include <cstdlib>
 
+// The public enums mirror the internal ones.
+static_assert((int) mmp::EnergyType::Plain == (int) PlainEnergy, "EnergyType::Plain");
+static_assert((int) mmp::EnergyType::RHF == (int) RHFEnergy, "EnergyType::RHF");
+static_assert((int) mmp::EnergyType::UHF == (int) UHFEnergy, "EnergyType::UHF");
+static_assert((int) mmp::EnergyType::ROHF == (int) ROHFEnergy, "EnergyType::ROHF");
+static_assert((int) mmp::EnergyType::DFT == (int) DFTEnergy, "EnergyType::DFT");
+static_assert((int) mmp::EnergyType::PT2 == (int) PT2Energy, "EnergyType::PT2");
+static_assert((int) mmp::EnergyType::PT4 == (int) PT4Energy, "EnergyType::PT4");
+static_assert((int) mmp::EnergyType::GVB == (int) GVBEnergy, "EnergyType::GVB");
+static_assert((int) mmp::EnergyType::MCSCF == (int) MCSCFEnergy, "EnergyType::MCSCF");
+static_assert((int) mmp::EnergyType::MRMP2 == (int) MRMP2Energy, "EnergyType::MRMP2");
+static_assert((int) mmp::EnergyType::CCSD == (int) CCSDEnergy, "EnergyType::CCSD");
+static_assert((int) mmp::EnergyType::CCSD_T == (int) CCSDPTPEnergy, "EnergyType::CCSD_T");
+static_assert((int) mmp::EnergyType::CI == (int) CIEnergy, "EnergyType::CI");
+static_assert((int) mmp::EnergyType::G3MP2 == (int) G3MP2Energy, "EnergyType::G3MP2");
+static_assert((int) mmp::EnergyType::Kinetic == (int) KineticEnergy, "EnergyType::Kinetic");
+static_assert((int) mmp::EnergyType::TranslationalKE == (int) TranslationalKE, "EnergyType::TranslationalKE");
+static_assert((int) mmp::EnergyType::RotationalKE == (int) RotationalKE, "EnergyType::RotationalKE");
+static_assert((int) mmp::EnergyType::Potential == (int) PotentialEnergy, "EnergyType::Potential");
+static_assert((int) mmp::WavefunctionType::Unknown == (int) unknownWavefunction, "WavefunctionType::Unknown");
+static_assert((int) mmp::WavefunctionType::RHF == (int) RHF, "WavefunctionType::RHF");
+static_assert((int) mmp::WavefunctionType::UHF == (int) UHF, "WavefunctionType::UHF");
+static_assert((int) mmp::WavefunctionType::ROHF == (int) ROHF, "WavefunctionType::ROHF");
+static_assert((int) mmp::WavefunctionType::GVB == (int) GVB, "WavefunctionType::GVB");
+static_assert((int) mmp::WavefunctionType::MCSCF == (int) MCSCF, "WavefunctionType::MCSCF");
+static_assert((int) mmp::WavefunctionType::CI == (int) CI, "WavefunctionType::CI");
+static_assert((int) mmp::WavefunctionType::RHFMP2 == (int) RHFMP2, "WavefunctionType::RHFMP2");
+static_assert((int) mmp::WavefunctionType::TDDFT == (int) TDDFT, "WavefunctionType::TDDFT");
+static_assert((int) mmp::WavefunctionType::EOM_CC == (int) EOM_CC, "WavefunctionType::EOM_CC");
+static_assert((int) mmp::OrbitalType::Unknown == (int) unknownOrbitalType, "OrbitalType::Unknown");
+static_assert((int) mmp::OrbitalType::Optimized == (int) OptimizedOrbital, "OrbitalType::Optimized");
+static_assert((int) mmp::OrbitalType::Natural == (int) NaturalOrbital, "OrbitalType::Natural");
+static_assert((int) mmp::OrbitalType::Localized == (int) LocalizedOrbital, "OrbitalType::Localized");
+static_assert((int) mmp::OrbitalType::RuedenbergLocalized == (int) RuedenbergLocalizedOrbital, "OrbitalType::RuedenbergLocalized");
+static_assert((int) mmp::OrbitalType::BoysLocalized == (int) BoysLocalizedOrbital, "OrbitalType::BoysLocalized");
+static_assert((int) mmp::OrbitalType::OrientedLocalized == (int) OrientedLocalizedOrbital, "OrbitalType::OrientedLocalized");
+static_assert((int) mmp::OrbitalType::Guess == (int) GuessOrbital, "OrbitalType::Guess");
+static_assert((int) mmp::OrbitalType::DiabaticMolecular == (int) DiabaticMolecularOrbital, "OrbitalType::DiabaticMolecular");
+static_assert((int) mmp::OrbitalType::NonOrthogonalSVDLocalized == (int) NonOrthogonalSVDLocalizedOrbital, "OrbitalType::NonOrthogonalSVDLocalized");
+static_assert((int) mmp::OrbitalType::PPASVDLocalized == (int) PPASVDLocalizedOrbital, "OrbitalType::PPASVDLocalized");
+static_assert((int) mmp::OrbitalType::SVDExternalLocalized == (int) SVDExternalLocalizedOrbital, "OrbitalType::SVDExternalLocalized");
+static_assert((int) mmp::OrbitalType::SplitQAExternalLocalized == (int) SplitQAExternalLocalizedOrbital, "OrbitalType::SplitQAExternalLocalized");
+static_assert((int) mmp::OrbitalType::OrderedExternalLocalized == (int) OrderedExternalLocalizedOrbital, "OrbitalType::OrderedExternalLocalized");
+static_assert((int) mmp::OrbitalType::VB2000VB == (int) VB2000VBOrbital, "OrbitalType::VB2000VB");
+static_assert((int) mmp::OrbitalType::VB2000Initial == (int) VB2000InitialOrbital, "OrbitalType::VB2000Initial");
+static_assert((int) mmp::OrbitalType::VB2000LocalizedMolecular == (int) VB2000LocalizedMolecularOrbital, "OrbitalType::VB2000LocalizedMolecular");
+static_assert((int) mmp::OrbitalType::VB2000Molecular == (int) VB2000MolecularOrbital, "OrbitalType::VB2000Molecular");
+static_assert((int) mmp::EnergyType::Potential + 1 == (int) NumberEnergyTypes, "EnergyType count");
+static_assert((int) mmp::WavefunctionType::EOM_CC + 1 == (int) NumberWavefunctionTypes, "WavefunctionType count");
+static_assert((int) mmp::OrbitalType::VB2000Molecular + 1 == (int) NumOrbitalTypes, "OrbitalType count");
+
 class CoreAccess {
 public:
 	static ::Frame * GetFrame(MoleculeData * data, long index) {
@@ -32,7 +83,7 @@ public:
 	static mmp::Frame Convert(::Frame * f) {
 		mmp::Frame out;
 		out.energy = f->Energy;
-		for (const auto & e : f->Energies) out.energies.push_back({(int) e.type, e.value});
+		for (const auto & e : f->Energies) out.energies.push_back({(mmp::EnergyType) e.type, e.value});
 		out.time = f->time;
 		out.irc_point = f->IRCPt;
 		for (long i = 0; i < f->NumAtoms; i++) {
@@ -105,8 +156,8 @@ public:
 	static mmp::OrbitalSet Convert(const OrbitalRec * o) {
 		mmp::OrbitalSet out;
 		out.label = o->Label ? o->Label : "";
-		out.wavefunction = (int) o->BaseWavefunction;
-		out.orbital_type = (int) o->OrbitalType;
+		out.wavefunction = (mmp::WavefunctionType) o->BaseWavefunction;
+		out.orbital_type = (mmp::OrbitalType) o->OrbitalType;
 		out.num_alpha = o->NumAlphaOrbs;
 		out.num_beta = o->NumBetaOrbs;
 		out.num_occupied_alpha = o->NumOccupiedAlphaOrbs;

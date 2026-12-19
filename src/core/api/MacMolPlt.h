@@ -34,8 +34,69 @@ public:
  */
 void Initialize(const std::string & defaultPreferencesFile);
 
+// The kinds of energies, wavefunctions and orbitals the readers recognise.
+// Same values as the internal TypeOfEnergy, TypeOfWavefunction and
+// TypeOfOrbital (checked in MacMolPlt.cpp).
+/// CCSD_T is CCSD(T); PT2/PT4 are MP2/MP4.
+enum class EnergyType : int {
+	Plain = 0,
+	RHF = 1,
+	UHF = 2,
+	ROHF = 3,
+	DFT = 4,
+	PT2 = 5,
+	PT4 = 6,
+	GVB = 7,
+	MCSCF = 8,
+	MRMP2 = 9,
+	CCSD = 10,
+	CCSD_T = 11,
+	CI = 12,
+	G3MP2 = 13,
+	Kinetic = 14,
+	TranslationalKE = 15,
+	RotationalKE = 16,
+	Potential = 17
+};
+
+/// The wavefunction an orbital set comes from.
+enum class WavefunctionType : int {
+	Unknown = 0,
+	RHF = 1,
+	UHF = 2,
+	ROHF = 3,
+	GVB = 4,
+	MCSCF = 5,
+	CI = 6,
+	RHFMP2 = 7,
+	TDDFT = 8,
+	EOM_CC = 9
+};
+
+/// What kind of orbitals a set holds.
+enum class OrbitalType : int {
+	Unknown = 0,
+	Optimized = 1,
+	Natural = 2,
+	Localized = 3,
+	RuedenbergLocalized = 4,
+	BoysLocalized = 5,
+	OrientedLocalized = 6,
+	Guess = 7,
+	DiabaticMolecular = 8,
+	NonOrthogonalSVDLocalized = 9,
+	PPASVDLocalized = 10,
+	SVDExternalLocalized = 11,
+	SplitQAExternalLocalized = 12,
+	OrderedExternalLocalized = 13,
+	VB2000VB = 14,
+	VB2000Initial = 15,
+	VB2000LocalizedMolecular = 16,
+	VB2000Molecular = 17
+};
+
 struct EnergyValue {
-	int type;		///< TypeOfEnergy (RHF, DFT, MP2, CCSD(T), ...)
+	EnergyType type;
 	double value;
 };
 
@@ -56,8 +117,8 @@ struct Vibrations {
 
 struct OrbitalSet {
 	std::string label;
-	int wavefunction = 0;	///< TypeOfWavefunction
-	int orbital_type = 0;	///< TypeOfOrbital
+	WavefunctionType wavefunction = WavefunctionType::Unknown;
+	OrbitalType orbital_type = OrbitalType::Unknown;
 	long num_alpha = 0, num_beta = 0;
 	long num_occupied_alpha = 0, num_occupied_beta = 0;
 	long num_basis_functions = 0;

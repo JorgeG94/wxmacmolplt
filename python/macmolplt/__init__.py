@@ -15,11 +15,13 @@ vibrational frequencies.
 
 from pathlib import Path as _Path
 
-from ._core import (Basis, Error, Frame, Grid, Molecule, OrbitalSet, Shell,
-                    Vibrations, initialize)
+from ._core import (Basis, EnergyType, Error, Frame, Grid, Molecule,
+                    OrbitalSet, OrbitalType, Shell, Vibrations,
+                    WavefunctionType, initialize)
 
 __all__ = ["read", "Molecule", "Frame", "OrbitalSet", "Vibrations", "Basis",
-           "Shell", "Grid", "Error", "initialize"]
+           "Shell", "Grid", "Error", "EnergyType", "WavefunctionType",
+           "OrbitalType", "initialize"]
 
 # The readers use the app's default preferences (atom radii, masses, bonding
 # rules); they are installed next to this file.
