@@ -3243,7 +3243,7 @@ void MolDisplayWin::ResetAllWindows(void) {
 	
 }
 void MolDisplayWin::BeginOperation(void) {
-	ProgressInd = new Progress;
+	ProgressInd = Progress::Create();
 	if (!ProgressInd) throw MemoryError();
 	OperationInProgress = true;
 }

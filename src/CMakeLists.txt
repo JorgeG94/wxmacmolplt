@@ -48,6 +48,7 @@ set(MMP_SOURCES
     preview_canvas.cpp
     printoptions.cpp
     Progress.cpp
+    ProgressDialog.cpp
     RysPolynomial.cpp
     selectfiletype.cpp
     setbondlength.cpp

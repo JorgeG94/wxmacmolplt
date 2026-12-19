@@ -2138,7 +2138,7 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 		}
 	}
 
-	Progress * lProgress = new Progress();
+	Progress * lProgress = Progress::Create();
 
 	if (AllFrames) {	//compute the contour for each frame, no grid is kept
 		long SurfaceID = mTarget->GetSurfaceID();
@@ -2552,7 +2552,7 @@ void General3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	MoleculeData * data = owner->GetMoleculeData();
 	float MEPScale = 1.0;
 	if (updateMEP) MEPScale = 0.5;
-	Progress * lProgress = new Progress();
+	Progress * lProgress = Progress::Create();
 	if (updateContour && mTarget->GridAvailable()) {
 		lProgress->ChangeText("Contouring grid...");
 		lProgress->SetBaseValue((long)(90*MEPScale));
@@ -3621,7 +3621,7 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			}
 		}
 	}
-	Progress * lProgress = new Progress();
+	Progress * lProgress = Progress::Create();
 	//	if (!lProgress) throw MemoryError();
 	if (AllFrames) {	//compute the contour for each frame, no grid is kept
 		long SurfaceID = mTarget->GetSurfaceID();
@@ -4307,7 +4307,7 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			}
 		}
 	}
-	Progress * lProgress = new Progress();
+	Progress * lProgress = Progress::Create();
 	if (AllFrames) {	//compute the contour for each frame, no grid is kept
 		long SurfaceID = mTarget->GetSurfaceID();
 		long CurrentFrame = data->GetCurrentFrame();

@@ -440,7 +440,7 @@ bool Orb2DSurface::Needs2DPlane(void) const {
 
 void Orb2DSurface::Update(MoleculeData * MainData) {
 	if (Visible && (PlotOrb>=0)) {
-		Progress * lProgress = new Progress;
+		Progress * lProgress = Progress::Create();
 		if (lProgress) {
 			lProgress->ChangeText("Calculating MO Grid...");
 			if (GetRotate2DMap()) SetPlaneToScreenPlane(MainData);
@@ -1853,7 +1853,7 @@ char * TEDensity2DSurface::GetLabel(void) {
 
 void TEDensity2DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-		Progress * lProgress = new Progress;
+		Progress * lProgress = Progress::Create();
 		if (lProgress) {
 			lProgress->ChangeText("Calculating TED Grid...");
 			if (GetRotate2DMap()) SetPlaneToScreenPlane(MainData);
@@ -1898,7 +1898,7 @@ char *TEDensity1DSurface::GetLabel() {
 
 void TEDensity1DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-		Progress * lProgress = new Progress;
+		Progress * lProgress = Progress::Create();
 		if (lProgress) {
 			lProgress->ChangeText("Calculating TED Grid...");
 			CalculateMOGrid(MainData, lProgress);

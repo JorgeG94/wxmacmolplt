@@ -1649,7 +1649,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	float * OffsetValues = new float[3*NumAtoms];
 	float * StartValues = new float[3*NumAtoms];
 	if (!OffsetValues || !StartValues) throw MemoryError();
-	Progress * lProg = new Progress;
+	Progress * lProg = Progress::Create();
 		//Make sure the internals are up to date for the first frame
 	lInternals->CartesiansToInternals(this);
 		long i, part;

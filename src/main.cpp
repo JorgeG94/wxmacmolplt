@@ -25,6 +25,7 @@
 #include "glf.h"
 #include "build_palette.h"
 #include "GoldenDump.h"
+#include "ProgressDialog.h"
 
 //The global preferences settings
 WinPrefs *  gPreferences=NULL, * gPrefDefaults=NULL;
@@ -85,6 +86,9 @@ bool MpApp::OnInit() {
 	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
 	m_InstanceChecker = NULL;
 	gPrefDlg = NULL;
+	// Long operations show a progress dialog, except when running headless.
+	if (!gGoldenDumpMode)
+		Progress::SetFactory([]() -> Progress * { return new ProgressDialog; });
 #ifdef __WXMAC__
 	menuHolder = NULL;
 #endif

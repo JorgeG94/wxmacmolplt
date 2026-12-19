@@ -5,80 +5,61 @@
 
 #ifndef __Progress__
 #define __Progress__
-#include <wx/stopwatch.h>
-#include <wx/progdlg.h>
 
-/// The default initial delay (in ms) between object create and the display of the dialog
-#define kInitialProgressDisplayDelay	200
-/// The default minimum time (in ms) between actual dialog update calls
-#define kProgessDialogSleepTime	10
+#include <string>
+
 /**
- * The Progress class implements a light weight progress indicator. In practice
- * it is a thin wrapper on top of the wxProgress class. The main difference is that
- * it does not immediately display (or even create) the wx dialog. That is because
- * the operations being tracked vary widely in their duration so this wrapper
- * delays the dialog display until two seconds pass and then only updates the dialog
- * at a reasonable interval.
- * The dialog is only updated when UpdateProgress is called. Most uses will simply 
- * create the class object, use ChangeText occasionaly and UpdateProgress in an
- * outer loop.
+ * Progress reporting for long operations (file reading, grid calculations).
+ *
+ * This base class has no UI: it keeps the percentage arithmetic and the
+ * current label, never cancels, and is what code outside the application
+ * (tests, a command line tool, Python) gets. The application installs a
+ * factory (SetFactory) that makes ProgressDialog objects instead, so code
+ * that calls Progress::Create() shows a dialog in the GUI.
+ *
+ * Usage: create one, call ChangeText occasionally and UpdateProgress in an
+ * outer loop; stop when UpdateProgress returns false (user canceled).
  */
 class Progress {
-private:
-	long			NextTime;			///< The next time the dialog will be updated.
-	long			BaseValue;			///< The offset for the input percentage.
-	long			RunTime;			///< The initial dialog display delay time (ms)
-	long			SleepTime;			///< The delay between calls to update the dialog.
-	float			ScaleFactor;		///< Scalefactor for the input percentage.
-	wxStopWatch		timer;				///< Internal timer to track the delays
-	wxString		tempLabel;			///< The text in the dialog will be set to this the next time it is updated.
-	wxProgressDialog * progDlg;			///< The actual wx dialog.
 public:
-	/// Setup the class, the dialog is not actually created until the initial delay time passes and UpdateProgress is called.
-	Progress(void);
-	/// The destructor removes the progress dialog, if needed.
-	~Progress(void);
+	typedef Progress * (*Factory)(void);
+
+	Progress(void) : BaseValue(0), ScaleFactor(1.0f) {}
+	virtual ~Progress(void) {}
+
+	/// Makes a progress indicator using the installed factory (UI-less by default).
+	static Progress * Create(void);
+	/// Installs the factory used by Create(); NULL restores the UI-less default.
+	static void SetFactory(Factory f);
+
 	/**
-	 * UpdateProgress adjusts the progress indicator to the specified value,
-	 * updates the text label and checks to see if the user has canceled the operation.
-	 * The wxDialog is not created until after an initial delay and the dialog is
-	 * not updated more frequently than sleepTime. The effective percentage can be altered
-	 * through the SetBaseValue and SetScaleFactor functions.
-	 * @param PercentDone A value between 0 and 100 to use for the progress indicator
+	 * Reports progress, BaseValue + ScaleFactor*PercentDone overall.
+	 * @param PercentDone A value between 0 and 100 for the current step.
+	 * @return false if the user asked to cancel the operation.
 	 */
-	bool UpdateProgress(float PercentDone);
+	bool UpdateProgress(float PercentDone) {
+		return Report((int) (BaseValue + (long)(PercentDone * ScaleFactor)), Label);
+	}
+	/// Sets the message shown with the progress, used from the next UpdateProgress.
+	void ChangeText(const char * newText) { Label = newText ? newText : ""; }
+	/// Offsets the percent by the base value. Use with SetScaleFactor.
+	inline void SetBaseValue(long NewVal) { BaseValue = NewVal; }
+	/// Scale factor for future UpdateProgress inputs (see UpdateProgress).
+	inline void SetScaleFactor(float NewVal) { ScaleFactor = NewVal; }
+
+protected:
 	/**
-	 * ChangeText alters the text displayed in the progress dialog. Note the change
-	 * to the dialog does not actually occur until the next call to UpdateProgress.
-	 * @param newText The desired new message for the dialog
+	 * Displays the progress. The default does nothing.
+	 * @param PercentDone Overall percentage, 0 to 100.
+	 * @param label The current message, UTF-8.
+	 * @return false to cancel the operation.
 	 */
-	void ChangeText(const char * newText);
-	/**
-	 * Offsets the percent by the base value. Should be used with SetScaleFactor.
-	 * @param NewVal the new base offset for the total percentage.
-	 */
-	inline void SetBaseValue(long NewVal) {BaseValue = NewVal;};
-	/**
-	 * Setup a scale factor to multiple future inputs to UpdateProgress.
-	 * The displayed percent is then BaseValue + ScaleFactor*inputPercent
-	 * @param NewVal the new scale factor for the input percentage.
-	 */
-	inline void SetScaleFactor(float NewVal) {ScaleFactor = NewVal;};
-	/**
-	 * Set the minimum time between actual dialog updates. The value helps
-	 * prevent spamming the dialog with updates and slowing everything down.
-	 * @param NewTime the new delay in ms
-	 */
-	inline void SetSleepTime(long NewTime) {SleepTime = NewTime;};
-	/**
-	 * Set the minimum time after class creation to actually create and display the
-	 * progress dialog. This avoids flashing up a progress dialog for a short time.
-	 * Once the dialog has been displayed this setting has no effect.
-	 * @param NewTime the new delay in ms
-	 */
-	inline void SetRunTime(long NewTime) {RunTime = NewTime;};
-	/// Reset the initial and sleep delays to their default values.
-	void ResetTimes(void);
+	virtual bool Report(int /*PercentDone*/, const std::string & /*label*/) { return true; }
+
+private:
+	long		BaseValue;		///< The offset for the input percentage.
+	float		ScaleFactor;	///< Scale factor for the input percentage.
+	std::string	Label;			///< Current message.
 };
 
 #endif

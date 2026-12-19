@@ -29,7 +29,7 @@
 
 void Orb3DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-			Progress * lProgress = new Progress();
+			Progress * lProgress = Progress::Create();
 		if (lProgress) {
 			lProgress->ChangeText("Calculating 3D Grid...");
 			lProgress->SetScaleFactor(0.9);
@@ -44,7 +44,7 @@ void Orb3DSurface::Update(MoleculeData * MainData) {
 }
 void TEDensity3DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-			Progress * lProgress = new Progress();
+			Progress * lProgress = Progress::Create();
 		if (lProgress) {
 				float MEPScale = 1.0;
 			if (ColorByValue()) MEPScale = 0.5;
@@ -68,7 +68,7 @@ void TEDensity3DSurface::Update(MoleculeData * MainData) {
 void MEP2DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
 		if (GetRotate2DMap()) SetPlaneToScreenPlane(MainData);
-			Progress * lProgress = new Progress();
+			Progress * lProgress = Progress::Create();
 		if (lProgress) {
 			lProgress->ChangeText("Calculating 2D Grid...");
 			CalculateMOGrid(MainData, lProgress);
@@ -78,7 +78,7 @@ void MEP2DSurface::Update(MoleculeData * MainData) {
 }
 void MEP3DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-			Progress * lProgress = new Progress();
+			Progress * lProgress = Progress::Create();
 		if (lProgress) {
 			lProgress->ChangeText("Calculating 3D Grid...");
 			lProgress->SetScaleFactor(0.95);
