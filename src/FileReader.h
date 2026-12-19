@@ -1,0 +1,144 @@
+/*
+ * FileReader: parses the supported text file formats into a MoleculeData.
+ *
+ * The readers used to be MolDisplayWin methods although they only need the
+ * molecule data, the preferences and a progress indicator. Keeping them here
+ * lets files be parsed without a window, as the first step to a core library
+ * independent of the UI.
+ *
+ * A reader that has to give up calls AbortOpen(); the caller checks Aborted()
+ * afterwards and decides what to do with the window (MolDisplayWin::OpenFile
+ * closes or resets it, as before).
+ */
+
+#ifndef FILEREADER_H
+#define FILEREADER_H
+
+#include "BFiles.h"
+#include "MyTypes.h"
+#include <map>
+#include <string>
+
+class MoleculeData;
+class WinPrefs;
+class Progress;
+
+class FileReader {
+public:
+	/**
+	 * @param data The molecule data to fill.
+	 * @param prefs Preferences used while reading (bonding, etc.).
+	 * @param progress Progress indicator; may be updated and used to cancel.
+	 */
+	FileReader(MoleculeData * data, WinPrefs * prefs, Progress * progress)
+		: MainData(data), Prefs(prefs), ProgressInd(progress), aborted(false) {}
+
+	/// True if a reader gave up; AbortMessage() says why (may be empty).
+	bool Aborted(void) const { return aborted; }
+	const char * AbortMessage(void) const { return aborted && !abortMessage.empty() ? abortMessage.c_str() : NULL; }
+
+	long OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset);
+	/**
+	 Open a GAMESS IRC file (pre 2009).
+	 @param Buffer The buffer connected to the DRC file.
+	 @param Append true if this file is to be appended to existing points.
+	 @param flip is a multiplier for the x-coordinate (such as -1).
+	 @param offset is added to the x-coordinate.
+	 \return Returns 1 upon open success or 0 on error or failure to open
+	 */
+	long OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, float offset);
+	/**
+	 Open a GAMESS DRC (aka DRP) file (pre 2009).
+	 @param Buffer The buffer connected to the DRC file.
+	 @param LogFile true if this is a DRC GAMESS log file, false if the .irc file.
+	 @param Append true if this file is to be appended to existing points.
+	 @param flip is a multiplier for the x-coordinate (such as -1).
+	 @param offset is added to the x-coordinate.
+	 \return Returns 1 upon open success or 0 on error or failure to open
+	 */
+	long OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
+						long flip, float offset);
+	/**
+	 Open a GAMESS trajectory file.
+	 @param Buffer The buffer connected to the TRJ file.
+	 @param Append true if this file is to be appended to existing points.
+	 @param flip is a multiplier for the x-coordinate (such as -1).
+	 @param offset is added to the x-coordinate.
+	 \return Returns 1 upon open success or 0 on error or failure to open
+	 */
+	long OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, float offset);
+	long OpenXYZFile(BufferFile * Buffer);
+	/**
+	 * Parses the Protein Databank Format (just atoms).
+	 * @param Buffer A BufferFileObject which the PDB file is buffered into
+	 * @return Returns 1 upon open success or 0 on error or failure to open
+	 */
+	long OpenPDBFile(BufferFile * Buffer);
+	/**
+	 * Parses the MDL Mol Format (just atoms).
+	 * @param Buffer A BufferFileObject which the MDL mol file is buffered into
+	 * @return Returns 1 upon open success or 0 on error or failure to open
+	 */
+	long OpenMDLMolFile(BufferFile * Buffer);
+	/**
+	 Open a GAMESS input or ".INP" format file.
+	 @param Buffer The buffer connected to the INP file.
+	 */
+	long OpenGAMESSInput(BufferFile * Buffer);
+	long OpenMolPltFile(BufferFile * Buffer);
+	long OpenMoldenFile(BufferFile * Buffer);
+	/**
+	 Open a Molekel or ".MKL" format file.
+	 @param Buffer The buffer connected to the MKL file.
+	 \return Returns 1 upon open success or 0 on error or failure to open
+	 */
+	long OpenMKLFile(BufferFile * Buffer);
+	/**
+	 Open a MOPAC ".MOP" or archive ".ARC" file.
+	 @param Buffer The buffer connected to the MOP file.
+	 @param fileType char designating which file extension is used
+	 \return Returns 1 upon open success or 0 on error or failure to open
+	*/
+	long OpenMOPACFile(BufferFile * Buffer, TextFileType fileType);
+
+private:
+	long ParseSIMMOMLogFile(BufferFile * Buffer, long EnergyPos);
+	/**
+	 * Called by the GAMESS log file code to specifically handle IRC type log files.
+	 * @param Buffer The file buffer to parse.
+	 * @param flip Indicator that the IRC distance should be multiplied by -1.
+	 * @param offset Amount to offset the transition state for the IRC.
+	 * @param NumOccAlpha number of alpha occupied orbitals.
+	 * @param NumOccBeta Number of beta occupied orbitals.
+	 * @param NumFragmentAtoms Number of EFP style atoms.
+	 */
+	long OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
+					  long NumOccAlpha, long NumOccBeta, long NumFragmentAtoms);
+	/**
+	 * Called by the GAMESS log file code to specifically handle GlobOp type log files.
+	 * @param Buffer The file buffer to parse.
+	 * @param NumOccAlpha number of alpha occupied orbitals.
+	 * @param NumOccBeta Number of beta occupied orbitals.
+	 * @param NumFragmentAtoms Number of EFP style atoms.
+	 */
+	long OpenGAMESSGlobOpLog(BufferFile * Buffer, long NumOccAlpha, long NumOccBeta,
+							 long NumFragmentAtoms);
+
+	/// Looks up an effective fragment definition in the molecule, then in the
+	/// builder's fragment library (adding it to the molecule if found there).
+	std::map<std::string, EFrag>::const_iterator FindFragmentDef(std::string fragName);
+
+	/// Give up reading; the caller handles the window (see Aborted()).
+	void AbortOpen(const char * msg) {
+		aborted = true;
+		abortMessage = msg ? msg : "";
+	}
+
+	MoleculeData *	MainData;
+	WinPrefs *		Prefs;
+	Progress *		ProgressInd;
+	bool			aborted;
+	std::string		abortMessage;
+};
+
+#endif

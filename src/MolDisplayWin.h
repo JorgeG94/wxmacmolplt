@@ -337,26 +337,6 @@ class MolDisplayWin : public wxFrame {
 			///Called by the constructor to setup the initial menubar
 		void createMenuBar();
 		/**
-		 * Called by the GAMESS log file code to specifically handle IRC type log files.
-		 * @param Buffer The file buffer to parse.
-		 * @param flip Indicator that the IRC distance should be multiplied by -1.
-		 * @param offset Amount to offset the transition state for the IRC.
-		 * @param NumOccAlpha number of alpha occupied orbitals.
-		 * @param NumOccBeta Number of beta occupied orbitals.
-		 * @param NumFragmentAtoms Number of EFP style atoms.
-		 */
-		long OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
-						  long NumOccAlpha, long NumOccBeta, long NumFragmentAtoms);
-		/**
-		 * Called by the GAMESS log file code to specifically handle GlobOp type log files.
-		 * @param Buffer The file buffer to parse.
-		 * @param NumOccAlpha number of alpha occupied orbitals.
-		 * @param NumOccBeta Number of beta occupied orbitals.
-		 * @param NumFragmentAtoms Number of EFP style atoms.
-		 */
-		long OpenGAMESSGlobOpLog(BufferFile * Buffer, long NumOccAlpha, long NumOccBeta,
-								 long NumFragmentAtoms);
-		/**
 		 * Callback for when the user clicks on a button in the toolbar. The function ensures
 		 * at exactly one button is always selected.
 		 */
@@ -373,7 +353,6 @@ class MolDisplayWin : public wxFrame {
 		void DeleteSelected();
 		void RegenerateSymmetryDependent();
 		void DoPrefDependent();
-		std::map<std::string, EFrag>::const_iterator FindFragmentDef(std::string fragName);
 
 		DECLARE_EVENT_TABLE()
 
@@ -613,70 +592,6 @@ class MolDisplayWin : public wxFrame {
 		//File handling routines
 		long OpenFile(wxString fileName, float offset=0.0, bool flip=false, bool append=false);
 		long OpenCMLFile(BufferFile * Buffer, bool readPrefs=true, bool readWindows=true);
-		long OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset);
-		/**
-		 Open a GAMESS IRC file (pre 2009). 
-		 @param Buffer The buffer connected to the DRC file.
-		 @param Append true if this file is to be appended to existing points.
-		 @param flip is a multiplier for the x-coordinate (such as -1).
-		 @param offset is added to the x-coordinate.
-		 \return Returns 1 upon open success or 0 on error or failure to open
-		 */
-		long OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, float offset);
-		/**
-		 Open a GAMESS DRC (aka DRP) file (pre 2009). 
-		 @param Buffer The buffer connected to the DRC file.
-		 @param LogFile true if this is a DRC GAMESS log file, false if the .irc file.
-		 @param Append true if this file is to be appended to existing points.
-		 @param flip is a multiplier for the x-coordinate (such as -1).
-		 @param offset is added to the x-coordinate.
-		 \return Returns 1 upon open success or 0 on error or failure to open
-		 */
-		long OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
-							long flip, float offset);
-		/**
-		 Open a GAMESS trajectory file. 
-		 @param Buffer The buffer connected to the TRJ file.
-		 @param Append true if this file is to be appended to existing points.
-		 @param flip is a multiplier for the x-coordinate (such as -1).
-		 @param offset is added to the x-coordinate.
-		 \return Returns 1 upon open success or 0 on error or failure to open
-		 */
-		long OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, float offset);
-		long OpenXYZFile(BufferFile * Buffer);
-		/**
-		 * Parses the Protein Databank Format (just atoms). 
-		 * @param Buffer A BufferFileObject which the PDB file is buffered into
-		 * @return Returns 1 upon open success or 0 on error or failure to open
-		 */
-		long OpenPDBFile(BufferFile * Buffer);
-		/**
-		 * Parses the MDL Mol Format (just atoms). 
-		 * @param Buffer A BufferFileObject which the MDL mol file is buffered into
-		 * @return Returns 1 upon open success or 0 on error or failure to open
-		 */
-		long OpenMDLMolFile(BufferFile * Buffer);
-		/**
-		 Open a GAMESS input or ".INP" format file. 
-		 @param Buffer The buffer connected to the INP file.
-		 */
-		long OpenGAMESSInput(BufferFile * Buffer);
-		long OpenMolPltFile(BufferFile * Buffer);
-		long OpenMoldenFile(BufferFile * Buffer);
-		/**
-		 Open a Molekel or ".MKL" format file. 
-		 @param Buffer The buffer connected to the MKL file.
-		 \return Returns 1 upon open success or 0 on error or failure to open
-		 */
-		long OpenMKLFile(BufferFile * Buffer);
-		long ParseSIMMOMLogFile(BufferFile * Buffer, long EnergyPos);
-		/**
-		 Open a MOPAC ".MOP" or archive ".ARC" file.
-		 @param Buffer The buffer connected to the MOP file.
-		 @param fileType char designating which file extension is used
-		 \return Returns 1 upon open success or 0 on error or failure to open
-		*/
-		long OpenMOPACFile(BufferFile * Buffer, TextFileType fileType);
 		/**
 		 Output the coordinates in gamess input format ($DATA and $EFRAG group).
 		 If AllFrames then a series of $DATA groups will be output for the user to divide as needed.

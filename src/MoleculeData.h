@@ -27,6 +27,7 @@ typedef class MolDisplayWin MolDisplayWin;
  */
 class MoleculeData {
 		friend class MolDisplayWin;
+		friend class FileReader;
 		friend class GoldenDump;
 		friend class CoordWin;
 		friend class EnergyPlotDialog;

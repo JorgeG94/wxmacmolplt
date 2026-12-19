@@ -37,6 +37,10 @@
 #include "BFiles.h"
 #include "myFiles.h"
 #include "MolDisplayWin.h"
+#include "FileReader.h"
+#include "build_palette.h"
+
+extern BuilderInterface * BuilderTool;
 #include <iostream>
 
 //#include "mat2quat.h"
@@ -75,7 +79,23 @@ void FileError::WriteError(void) {
   * into to make parsing the file easier.  See the BufferFile object for 
   * valid BufferFile operations.
 */
-long MolDisplayWin::OpenGAMESSInput(BufferFile * Buffer) {
+std::map<std::string, EFrag>::const_iterator FileReader::FindFragmentDef(std::string fragName) {
+	std::map<std::string, EFrag>::const_iterator result;
+	//first search in the existing list of fragments
+	result = MainData->efrags.find(fragName);
+	if (result == MainData->efrags.end()) {
+		//It's not in the existing list. Search in the builder library
+		Structure *struc = BuilderTool->FindFragment(fragName);
+		if (struc) {
+			//found it. Add it to the current list of fragment definitions
+			MainData->efrags.insert(std::pair<std::string, EFrag>(struc->FragName, struc->frag_def));
+			result = MainData->efrags.find(fragName);
+		}
+	}
+	return result;
+}
+
+long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	char	Line[kMaxLineLength], token[kMaxLineLength], DFTTYP[kMaxLineLength]="";
 	int	scanerr;
 	long	nAtoms;
@@ -769,7 +789,7 @@ long MolDisplayWin::OpenGAMESSInput(BufferFile * Buffer) {
  * @param Buffer A BufferFileObject which the MDL mol file is buffered into
  * @return Returns 1 upon open success or 0 on error or failure to open
  */
-long MolDisplayWin::OpenMDLMolFile(BufferFile * Buffer) {
+long FileReader::OpenMDLMolFile(BufferFile * Buffer) {
 	char Line[kMaxLineLength], partA[16], partB[16], partC[16];
 	long	nAtoms, nBonds;
 	short	scanerr;
@@ -847,7 +867,7 @@ long MolDisplayWin::OpenMDLMolFile(BufferFile * Buffer) {
  * @param Buffer A BufferFileObject which the PDB file is buffered into
  * @return Returns 1 upon open success or 0 on error or failure to open
  */
-long MolDisplayWin::OpenPDBFile(BufferFile * Buffer) {
+long FileReader::OpenPDBFile(BufferFile * Buffer) {
 	char Line[kMaxLineLength];
 	long	nAtoms, nModels = 0;
 	short	scanerr;
@@ -959,7 +979,7 @@ long MolDisplayWin::OpenPDBFile(BufferFile * Buffer) {
   * BufferFile operations.
   * @return Returns 1 upon open success or 0 on error or failure to open
 */
-long MolDisplayWin::OpenMKLFile(BufferFile * Buffer){
+long FileReader::OpenMKLFile(BufferFile * Buffer){
 	// buffer line for text to be scanned while parsing
 	char Line[kMaxLineLength];
 	// number of atomes in the structure described by this file
@@ -1562,7 +1582,7 @@ long MolDisplayWin::OpenMKLFile(BufferFile * Buffer){
   * MoleculeData::ParseMOPACZMatrix.
   * @return Returns 1 upon open success or 0 on error or failure to open
 */
-long MolDisplayWin::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
+long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 	// buffer line for text to be scanned while parsing
 	char		Line[kMaxLineLength];
 	// placeholder for traversing file sections in Buffer
@@ -1699,7 +1719,7 @@ long MolDisplayWin::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 	return 1;	// OpenMOPACFile success
 }
 
-long MolDisplayWin::OpenXYZFile(BufferFile * Buffer) {
+long FileReader::OpenXYZFile(BufferFile * Buffer) {
 	char	Line[kMaxLineLength];
 	long	nAtoms,i;
 	short	scanerr;
@@ -1833,7 +1853,7 @@ long MolDisplayWin::OpenXYZFile(BufferFile * Buffer) {
 	return 1;
 }
 
-long MolDisplayWin::OpenMolPltFile(BufferFile *Buffer) {
+long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 	long				j,ii, nkinds=0, catm, iscanerr=0, LineLength, LinePos=0, fileAtoms=0,
 						fileBonds=0;
 	int					test=0, nchar;
@@ -2055,7 +2075,7 @@ long MolDisplayWin::OpenMolPltFile(BufferFile *Buffer) {
 
 	return 1;
 } /* OpenMolPlt */
-long MolDisplayWin::OpenMoldenFile(BufferFile * Buffer) {
+long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 	char	LineText[kMaxLineLength];
 	Frame * lFrame = MainData->cFrame;
 	Buffer->SetFilePos(0);
@@ -2366,7 +2386,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	}
 	return 1;
 }
-long MolDisplayWin::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
+long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		char		LineText[kMaxLineLength];
 
 	Frame * lFrame = MainData->cFrame;
@@ -2481,7 +2501,7 @@ long MolDisplayWin::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 
 	return 1;
 }
-long MolDisplayWin::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset) {
+long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset) {
 	Frame *			lpFrame;
 	long			test=0, numlines=0, OccupiedOrbCount=0, NumFragmentAtoms=0,
 					NumOccAlpha=0, NumOccBeta=0, NumBetaUHFOrbs=0, LinePos,
@@ -4188,7 +4208,7 @@ void SystemGroup::ReadSystemOptions(BufferFile * Buffer) {
 		SetDiag(temp);
 	}
 }
-long MolDisplayWin::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, float offset)
+long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, float offset)
 {
 	TypeOfRun		runType=InvalidRunType;
 	char			LineText[kMaxLineLength+1];
@@ -4534,7 +4554,7 @@ long MolDisplayWin::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, f
 	}
 	return 1;
 }	
-long MolDisplayWin::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, float offset)
+long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, float offset)
 {	long			LinePos, NumAtoms, point;
 	float			Xpos;
 	bool			KeyWordFound;
@@ -4614,7 +4634,7 @@ long MolDisplayWin::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, f
 	MainData->CurrentFrame = 1;
 	return 1;
 }	/*OpenGAMESSIRC*/
-long MolDisplayWin::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
+long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 		long NumOccAlpha, long NumOccBeta, long NumFragmentAtoms) {
 	long			point, LinePos, NumBetaUHFOrbs=0;
 	char			LineText[kMaxLineLength+1];
@@ -4750,7 +4770,7 @@ long MolDisplayWin::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offse
 	MainData->CurrentFrame = 1;
 	return 1;
 }	/*OpenGAMESSIRCLog*/
-long MolDisplayWin::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
+long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 			long flip, float offset) {
 
 	bool			QPpresent, KeyWordFound, newQPformat=false;
@@ -4866,7 +4886,7 @@ long MolDisplayWin::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append
 	return 1;
 }	/*OpenGAMESSDRC*/
 
-long MolDisplayWin::OpenGAMESSGlobOpLog(BufferFile * Buffer,
+long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 									 long NumOccAlpha, long NumOccBeta, long NumFragmentAtoms) {
 	long			NumBetaUHFOrbs=0;
 	char			LineText[kMaxLineLength+1];

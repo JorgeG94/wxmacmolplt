@@ -10,6 +10,7 @@
 #include "Globals.h"
 #include "GlobalExceptions.h"
 #include "MolDisplayWin.h"
+#include "FileReader.h"
 #include "GLRenderCache.h"
 #include "Prefs.h"
 #include "main.h"
@@ -2123,21 +2124,6 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 	}
 
 }
-std::map<std::string, EFrag>::const_iterator MolDisplayWin::FindFragmentDef(std::string fragName) {
-	std::map<std::string, EFrag>::const_iterator result;
-	//first search in the existing list of fragments
-	result = MainData->efrags.find(fragName);
-	if (result == MainData->efrags.end()) {
-		//It's not in the existing list. Search in the builder library
-		Structure *struc = BuilderTool->FindFragment(fragName);
-		if (struc) {
-			//found it. Add it to the current list of fragment definitions
-			MainData->efrags.insert(std::pair<std::string, EFrag>(struc->FragName, struc->frag_def));
-			result = MainData->efrags.find(fragName);
-		}
-	}
-	return result;
-}
 
 void MolDisplayWin::OnShowNormalScreen(wxUpdateUIEvent& event) {
 	event.Check(show_fullscreen);
@@ -3339,37 +3325,38 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 			}
 		}
 		BeginOperation();
+		FileReader reader(MainData, Prefs, ProgressInd);
 		switch (type) {
 			case kMolType:
 				if (!append)
-					test = OpenMolPltFile(Buffer);
+					test = reader.OpenMolPltFile(Buffer);
 				break;
 			case kGAMESSlogType:
-				test = OpenGAMESSlog(Buffer, append, flipval, offset);
+				test = reader.OpenGAMESSlog(Buffer, append, flipval, offset);
 				break;
 			case kGAMESSIRCType:
-				test = OpenGAMESSIRC(Buffer, append,flipval,offset);
+				test = reader.OpenGAMESSIRC(Buffer, append,flipval,offset);
 				break;
 			case kGAMESSDRCType:
-				test = OpenGAMESSDRC(Buffer, false, append,flipval,offset);
+				test = reader.OpenGAMESSDRC(Buffer, false, append,flipval,offset);
 				break;
 			case kGAMESSTRJType:
-				test = OpenGAMESSTRJ(Buffer, append,flipval,offset);
+				test = reader.OpenGAMESSTRJ(Buffer, append,flipval,offset);
 				break;
 			case kGAMESSInputType:
 				if (!append)
-					test = OpenGAMESSInput(Buffer);
+					test = reader.OpenGAMESSInput(Buffer);
 				break;
 			case kXYZType:
-					test = OpenXYZFile(Buffer);
+					test = reader.OpenXYZFile(Buffer);
 				break;
 			case kPDBType:
 				if (!append)
-					test = OpenPDBFile(Buffer);
+					test = reader.OpenPDBFile(Buffer);
 				break;
 			case kMDLMolFile:
 				if (!append)
-					test = OpenMDLMolFile(Buffer);
+					test = reader.OpenMDLMolFile(Buffer);
 				break;
 			case CMLFile:
 			{
@@ -3380,16 +3367,16 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 			}
 				break;
 			case MolDenFile:
-				test = OpenMoldenFile(Buffer);
+				test = reader.OpenMoldenFile(Buffer);
 				break;
 			case MolekelFile:
-				test = OpenMKLFile(Buffer);
+				test = reader.OpenMKLFile(Buffer);
 				break;
 			case MOPACarcFile:
-				test = OpenMOPACFile(Buffer, type);
+				test = reader.OpenMOPACFile(Buffer, type);
 				break;
 			case MOPACmopFile:
-				test = OpenMOPACFile(Buffer, type);
+				test = reader.OpenMOPACFile(Buffer, type);
 				break;
 			default:    //Should only get here for unknown file types.
 			{
@@ -3410,6 +3397,8 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 //				}
 			}
 		}
+		// A reader that gave up leaves closing or resetting the window to us.
+		if (reader.Aborted()) AbortOpen(reader.AbortMessage());
 	}
 	catch (std::bad_alloc) {//Out of memory error
 		if (!append)
