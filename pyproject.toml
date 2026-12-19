@@ -1,0 +1,25 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind>=2.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "macmolplt"
+version = "7.7.3"
+description = "Read quantum chemistry output files and compute orbital, density and MEP grids (wxMacMolPlt core)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["python/macmolplt"]
+build-dir = "build-python/{wheel_tag}"
+
+[tool.scikit-build.cmake.define]
+MMP_BUILD_APP = "OFF"
+MMP_BUILD_PYTHON = "ON"
+MMP_BUILD_TESTS = "OFF"

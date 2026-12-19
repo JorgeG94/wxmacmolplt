@@ -67,6 +67,13 @@ if(MMP_BUILD_TESTS)
     endif()
 endif()
 
+# --- Python bindings --------------------------------------------------------
+
+option(MMP_BUILD_PYTHON "Build the Python module (needs Python and nanobind)" OFF)
+if(MMP_BUILD_PYTHON)
+    add_subdirectory(python)
+endif()
+
 # --- Summary ----------------------------------------------------------------
 
 message(STATUS "")
@@ -77,4 +84,5 @@ if(MMP_BUILD_APP)
 else()
     message(STATUS "  App:           no (core library only)")
 endif()
+message(STATUS "  Python module: ${MMP_BUILD_PYTHON}")
 message(STATUS "")

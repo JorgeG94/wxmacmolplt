@@ -48,6 +48,24 @@ cmake --build build-core
 ctest --test-dir build-core
 ```
 
+## Python
+
+The core is also a Python package (`pip install .` builds it, no GUI
+libraries needed):
+
+```python
+import macmolplt
+
+mol = macmolplt.read("samples/water.log")     # GAMESS, Molden, XYZ, PDB, CML, ...
+frame = mol.frame(-1)
+frame.energy, frame.atomic_numbers, frame.coordinates    # Hartree, Angstrom
+orbs = frame.orbital_sets[0]
+orbs.energies, orbs.symmetries, orbs.coefficients        # NumPy arrays
+grid = mol.orbital_grid(orbs.num_occupied_alpha - 1, points=40)   # HOMO
+grid.values, grid.origin, grid.spacing
+mol.total_density_grid(), mol.mep_grid()
+```
+
 ## Tests
 
 Golden-output regression tests check what the program reads from files and
