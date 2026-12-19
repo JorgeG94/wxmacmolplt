@@ -40,6 +40,10 @@ target_include_directories(macmolplt_core PUBLIC
 find_package(Threads REQUIRED)
 target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
+if(NOT MMP_BUILD_APP)
+    return()
+endif()
+
 # --- Application ------------------------------------------------------------
 #
 # The wxWidgets GUI (app/) and the OpenGL renderer (render/). The renderer is

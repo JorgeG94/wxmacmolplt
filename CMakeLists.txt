@@ -5,8 +5,12 @@ project(wxmacmolplt
     DESCRIPTION "Molecular visualization for GAMESS and other quantum chemistry codes"
     LANGUAGES C CXX)
 
-if(APPLE)
-    enable_language(OBJCXX)   # src/MacHeadless.mm
+# MMP_BUILD_APP=OFF builds only libmacmolplt (the core library) and its
+# tests: no wxWidgets, OpenGL or GLEW needed.
+option(MMP_BUILD_APP "Build the wxMacMolPlt application" ON)
+
+if(APPLE AND MMP_BUILD_APP)
+    enable_language(OBJCXX)   # src/app/MacHeadless.mm
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -20,9 +24,11 @@ endif()
 
 # --- Dependencies -----------------------------------------------------------
 
-find_package(wxWidgets 3.2 REQUIRED COMPONENTS gl adv html core base)
-find_package(OpenGL REQUIRED)
-find_package(GLEW REQUIRED)
+if(MMP_BUILD_APP)
+    find_package(wxWidgets 3.2 REQUIRED COMPONENTS gl adv html core base)
+    find_package(OpenGL REQUIRED)
+    find_package(GLEW REQUIRED)
+endif()
 
 add_subdirectory(src)
 
@@ -39,8 +45,11 @@ if(MMP_BUILD_TESTS)
         COMMAND core_reader_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
-    if(Python3_FOUND)
+    if(NOT MMP_BUILD_APP)
+        message(STATUS "App not built; golden tests disabled")
+    elseif(Python3_FOUND)
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/manifest.txt MMP_GOLDEN_LINES)
         foreach(line IN LISTS MMP_GOLDEN_LINES)
             string(REGEX REPLACE "#.*" "" line "${line}")
@@ -63,5 +72,9 @@ endif()
 message(STATUS "")
 message(STATUS "wxMacMolPlt ${PROJECT_VERSION}")
 message(STATUS "  Build type:    ${CMAKE_BUILD_TYPE}")
-message(STATUS "  wxWidgets:     ${wxWidgets_VERSION_STRING}")
+if(MMP_BUILD_APP)
+    message(STATUS "  App:           yes (wxWidgets ${wxWidgets_VERSION_STRING})")
+else()
+    message(STATUS "  App:           no (core library only)")
+endif()
 message(STATUS "")

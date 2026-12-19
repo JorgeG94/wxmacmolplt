@@ -37,6 +37,17 @@ On Linux the build tree mirrors the install layout (`bin/` and
 `share/wxmacmolplt/`), so the program finds its resources when run from it.
 `cmake --install build --prefix <dir>` installs it.
 
+## Core library only
+
+The science core (readers, orbitals, grids, GAMESS input model) builds on its own,
+without wxWidgets, OpenGL or GLEW:
+
+```sh
+cmake -S . -B build-core -G Ninja -DMMP_BUILD_APP=OFF
+cmake --build build-core
+ctest --test-dir build-core
+```
+
 ## Tests
 
 Golden-output regression tests check what the program reads from files and

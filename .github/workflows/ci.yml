@@ -78,3 +78,26 @@ jobs:
         with:
           name: golden-dumps-${{ matrix.os }}
           path: dumps/
+
+  # The core library must build and pass its tests on a machine with only a
+  # compiler: no wxWidgets, OpenGL or GLEW installed.
+  core-only:
+    name: Core library only (Linux, no GUI dependencies)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMMP_BUILD_APP=OFF
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        working-directory: build
+        run: ctest --output-on-failure
