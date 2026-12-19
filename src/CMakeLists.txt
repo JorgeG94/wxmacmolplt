@@ -19,6 +19,7 @@ add_library(macmolplt_core STATIC
     core/model/MyTypes.cpp
     core/model/Progress.cpp
     core/model/VirtualSphere.cpp
+    core/model/WorkerThread.cpp
     core/quantum/BasisSet.cpp
     core/quantum/DataClasses.cpp
     core/quantum/GaussHermite.cpp

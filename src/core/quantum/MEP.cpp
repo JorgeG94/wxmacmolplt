@@ -20,9 +20,7 @@
 #include "RysPolynomial.h"
 #include "GaussHermite.h"
 #include "SurfaceTypes.h"
-#include <wx/stopwatch.h>
-#include <wx/thread.h>	// TODO: std::thread
-#include <wx/utils.h>
+#include "WorkerThread.h"
 #include <iostream>
 
 extern Boolean		gMPAware;
@@ -152,8 +150,8 @@ typedef struct MEP3DGridData {
 	long		PercentDone;
 	float		GridMax;
 } MEP3DGridData;
-//derive a class from wxThread that we will use to create the child threads
-class MEP3DThread : public wxThread {
+//derive a class from WorkerThread that we will use to create the child threads
+class MEP3DThread : public WorkerThread {
 public:
 	MEP3DThread(MEP3DGridData * data);
 	virtual void * Entry();
@@ -163,7 +161,7 @@ public:
 	
 	MEP3DGridData * myData;
 };
-MEP3DThread::MEP3DThread(MEP3DGridData * data) : wxThread(wxTHREAD_JOINABLE) {
+MEP3DThread::MEP3DThread(MEP3DGridData * data) {
 	myData = data;
 }
 void * MEP3DThread::Entry() {
@@ -207,7 +205,7 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 				n++;
 				ZGridValue += ZGridInc;
 				if (MPTask) {
-					if ((wxThread::This())->TestDestroy()) {
+					if ((WorkerThread::This())->TestDestroy()) {
 						//Getting here means the caller has requested a cancel so exit
 						return 0.0;
 						//		Exit();	//Exit gracefully exits the thread
@@ -252,8 +250,8 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 		//Get the appropriate MO vector
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
-		if (wxThread::GetCPUCount() > 1) {
-			int myCPUCount = wxThread::GetCPUCount();
+		if (WorkerThread::GetCPUCount() > 1) {
+			int myCPUCount = WorkerThread::GetCPUCount();
 			//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 			//not sure if this is needed. It appears the default is 1?
 			//		wxThread::SetConcurrency(myCPUCount);
@@ -277,7 +275,6 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 				
 				//Create the actual thread
 				myThreads[i] = new MEP3DThread(&(DataPtrs[i]));
-				myThreads[i]->Create(128*1024);
 				//and fire it off, note my class is always a joinable thread so we will wait on it eventually
 				myThreads[i]->Run();
 			}
@@ -317,7 +314,7 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 					GridMax = 1.0;
 					FreeGrid();
 				} else {
-					wxMilliSleep(100);
+					MilliSleep(100);
 				}
 			}
 			
@@ -346,8 +343,8 @@ typedef struct TED3DSurfGridData {
 	float *					grid;
 	CPoint3D *				Contour;
 } TED3DSurfGridData;
-//derive a class from wxThread that we will use to create the child threads
-class TEDMEP3DThread : public wxThread {
+//derive a class from WorkerThread that we will use to create the child threads
+class TEDMEP3DThread : public WorkerThread {
 public:
 	TEDMEP3DThread(TED3DSurfGridData * data);
 	virtual void * Entry();
@@ -356,7 +353,7 @@ public:
 	
 	TED3DSurfGridData * myData;
 };
-TEDMEP3DThread::TEDMEP3DThread(TED3DSurfGridData * data) : wxThread(wxTHREAD_JOINABLE) {
+TEDMEP3DThread::TEDMEP3DThread(TED3DSurfGridData * data) {
 	myData = data;
 }
 void * TEDMEP3DThread::Entry() {
@@ -394,8 +391,8 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 	lGrid = List;
 	Contour = ContourHndl;
 	
-	if (wxThread::GetCPUCount() > 1) {
-		int myCPUCount = wxThread::GetCPUCount();
+	if (WorkerThread::GetCPUCount() > 1) {
+		int myCPUCount = WorkerThread::GetCPUCount();
 		//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 		//not sure if this is needed. It appears the default is 1?
 		//		wxThread::SetConcurrency(myCPUCount);
@@ -419,7 +416,6 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 			
 			//Create the actual thread
 			myThreads[i] = new TEDMEP3DThread(&(DataPtrs[i]));
-			myThreads[i]->Create(128*1024);
 			//and fire it off, note my class is always a joinable thread so we will wait on it eventually
 			myThreads[i]->Run();
 		}
@@ -457,7 +453,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 				}
 				FreeList();
 			} else {
-				wxMilliSleep(100);
+				MilliSleep(100);
 			}
 		}
 		
@@ -476,7 +472,7 @@ void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lPr
 													CPoint3D * Contour, long * PercentDone, bool MPTask) {
 	Frame *	lFrame = lData->GetCurrentFramePtr();
 	BasisSet * Basis = lData->GetBasisSet();
-	wxStopWatch timer;
+	StopWatch timer;
 	long CheckTime = timer.Time();
 	//Store the Grid mins and incs at the beginning of the grid
 	//loop over the plotting grid in the x, y, and z directions
@@ -504,7 +500,7 @@ void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lPr
 			long tempTime  = timer.Time();
 			if ((tempTime - CheckTime) > 50) {
 				CheckTime = tempTime;
-				if ((wxThread::This())->TestDestroy()) {
+				if ((WorkerThread::This())->TestDestroy()) {
 					//Getting here means the caller has requested a cancel so exit
 					return;
 				}

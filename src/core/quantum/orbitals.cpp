@@ -23,12 +23,10 @@
 #include "BasisSet.h"
 #include "GlobalExceptions.h"
 #include "SurfaceTypes.h"
+#include "WorkerThread.h"
 #include "Math3D.h"
 #include <stdio.h>
 #include <string.h>
-#include <wx/thread.h>
-#include <wx/stopwatch.h>
-#include <wx/utils.h>
 #include <iostream>
 
 float CalculateMOAmplitude(float X_value, float Y_value, float Z_value, const mpAtom * const Atoms,
@@ -2557,8 +2555,8 @@ typedef struct Orb3DGridData {
 	const std::vector<CPoint3D> * atomList;
 } Orb3DGridData;
 
-//derive a class from wxThread that we will use to create the child threads
-class Orb3DThread : public wxThread {
+//derive a class from WorkerThread that we will use to create the child threads
+class Orb3DThread : public WorkerThread {
 public:
 	Orb3DThread(Orb3DGridData * data);
 	virtual void * Entry();
@@ -2568,7 +2566,7 @@ public:
 	
 	Orb3DGridData * myData;
 };
-Orb3DThread::Orb3DThread(Orb3DGridData * data) : wxThread(wxTHREAD_JOINABLE) {
+Orb3DThread::Orb3DThread(Orb3DGridData * data) {
 	myData = data;
 }
 void * Orb3DThread::Entry() {
@@ -2670,8 +2668,8 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	SetupMOScreens(Basis, MOVector, lFrame->Atoms, AtomScreen, ShellScreen, lFrame->NumAtoms, atomList, shellsPerAtom, reducedVector, shellTypes, shellIndex, UseSphericalHarmonics());
 	
 //#if 0
-		if (wxThread::GetCPUCount() > 1) {
-			int myCPUCount = wxThread::GetCPUCount();
+		if (WorkerThread::GetCPUCount() > 1) {
+			int myCPUCount = WorkerThread::GetCPUCount();
 			//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 			//not sure if this is needed. It appears the default is 1?
 			//		wxThread::SetConcurrency(myCPUCount);
@@ -2701,7 +2699,6 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				
 				//Create the actual thread
 				myThreads[i] = new Orb3DThread(&(DataPtrs[i]));
-				myThreads[i]->Create(16*1024);
 				//and fire it off, note my class is always a joinable thread so we will wait on it eventually
 				myThreads[i]->Run();
 			}
@@ -2741,7 +2738,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 					GridMax = 1.0;
 					FreeGrid();
 				} else {
-					wxMilliSleep(100);
+					MilliSleep(100);
 				}
 			}
 			
@@ -2749,7 +2746,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			delete[] myThreads;
 		} else
 		{
-//			wxStopWatch timer;
+//			StopWatch timer;
 //			long CheckTime = timer.Time();
 //			long selfTime = CheckTime;
 			long junk;	//just a placeholder, not used for cooperative tasks
@@ -2785,7 +2782,7 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 	long	iXPt, iYPt, iZPt;
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid;
-	wxStopWatch timer;
+	StopWatch timer;
 	long CheckTime = timer.Time();
 //	long selfTime = CheckTime;
 	lGrid = Grid;
@@ -2809,7 +2806,7 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 				long tempTime  = timer.Time();
 				if ((tempTime - CheckTime) > 50) {
 					CheckTime = tempTime;
-					if ((wxThread::This())->TestDestroy()) {
+					if ((WorkerThread::This())->TestDestroy()) {
 						//Getting here means the caller has requested a cancel so exit
 						return 0.0;
 					}
@@ -2842,7 +2839,7 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::vector<CPoint3D> & atomList, const BasisSet * const Basis,
 								  const std::vector<float> & reducedVector, long /*NumAtoms*/, Progress * lProgress, long * PercentDone,
 											 const std::vector<int> * const /*atomScreen*/, const std::vector<int> * const /*shellScreen*/, const std::vector<int> & shellTypes, const std::vector<int> & shellIndex, const std::vector<short> & shellsPerAtom, bool MPTask) {
-	wxStopWatch timer;
+	StopWatch timer;
 	long CheckTime = timer.Time();
 //	long selfTime = CheckTime;
 	//Set up normalization constants for d,f,g functions
@@ -3125,7 +3122,7 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 				long tempTime  = timer.Time();
 				if ((tempTime - CheckTime) > 50) {
 					CheckTime = tempTime;
-					if ((wxThread::This())->TestDestroy()) {
+					if ((WorkerThread::This())->TestDestroy()) {
 						//Getting here means the caller has requested a cancel so exit
 						return 0.0;
 					}
@@ -3403,8 +3400,8 @@ typedef struct TE3DGridData {
 	long		PercentDone;
 	float		GridMax;
 } TE3DGridData;
-//derive a class from wxThread that we will use to create the child threads
-class TED3DThread : public wxThread {
+//derive a class from WorkerThread that we will use to create the child threads
+class TED3DThread : public WorkerThread {
 public:
 	TED3DThread(TE3DGridData * data);
 	virtual void * Entry();
@@ -3414,7 +3411,7 @@ public:
 	
 	TE3DGridData * myData;
 };
-TED3DThread::TED3DThread(TE3DGridData * data) : wxThread(wxTHREAD_JOINABLE) {
+TED3DThread::TED3DThread(TE3DGridData * data) {
 	myData = data;
 }
 void * TED3DThread::Entry() {
@@ -3439,7 +3436,7 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid;
-	wxStopWatch timer;
+	StopWatch timer;
 	long CheckTime = timer.Time();
 	lGrid = Grid;
 
@@ -3493,7 +3490,7 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 					long tempTime  = timer.Time();
 					if ((tempTime - CheckTime) > 50) {
 						CheckTime = tempTime;
-						if ((wxThread::This())->TestDestroy()) {
+						if ((WorkerThread::This())->TestDestroy()) {
 							//Getting here means the caller has requested a cancel so exit
 							return 0.0;
 							//		Exit();	//Exit gracefully exits the thread
@@ -3594,8 +3591,8 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	}
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
-		if (wxThread::GetCPUCount() > 1) {
-		int myCPUCount = wxThread::GetCPUCount();
+		if (WorkerThread::GetCPUCount() > 1) {
+		int myCPUCount = WorkerThread::GetCPUCount();
 		//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 			//not sure if this is needed. It appears the default is 1?
 //		wxThread::SetConcurrency(myCPUCount);
@@ -3633,7 +3630,6 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			
 			//Create the actual thread
 			myThreads[i] = new TED3DThread(&(DataPtrs[i]));
-			myThreads[i]->Create(16*1024);
 			//and fire it off, note my class is always a joinable thread so we will wait on it eventually
 			myThreads[i]->Run();
 		}
@@ -3673,7 +3669,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 				GridMax = 1.0;
 				FreeGrid();
 			} else {
-				wxMilliSleep(100);
+				MilliSleep(100);
 			}
 		}
 		
