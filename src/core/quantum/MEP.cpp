@@ -537,7 +537,7 @@ float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
 	TotalIShells = -1;
 	long CheckIndex = -1;
 	for (iatom=0; iatom < NumAtoms; iatom++) {
-		if (iatom > Basis->MapLength) continue;
+		if (iatom >= Basis->MapLength) continue;
 		xi = Atoms[iatom].Position.x*kAng2BohrConversion;
 		yi = Atoms[iatom].Position.y*kAng2BohrConversion;
 		zi = Atoms[iatom].Position.z*kAng2BohrConversion;
@@ -776,7 +776,7 @@ AODensity * OrbitalRec::GetAODensity(BasisSet * lBasis, long NumAtoms) {
 			double sqrt7 = sqrt(7.0);
 			double sqrt11 = sqrt(11.0);
 			for (iatom=0; iatom < NumAtoms; iatom++) {
-				if (iatom > lBasis->MapLength) continue;
+				if (iatom >= lBasis->MapLength) continue;
 				for (long ishell=lBasis->BasisMap[2*iatom]; ishell<=lBasis->BasisMap[2*iatom+1]; ishell++) {
 					TotalIShells ++;
 	//				long Lishell = Shells[ishell].GetShellType();

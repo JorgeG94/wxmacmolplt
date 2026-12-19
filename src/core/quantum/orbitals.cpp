@@ -546,6 +546,7 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 			long ivec = 0;
 						//loop over the atoms/shells
 			for (long iatom=0; iatom<NumAtoms; iatom++) {
+				if (iatom >= Basis->MapLength) break;
 				for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
 						//Now multiply by the appropriate x, y, z factors
 						float * OrigVec=NULL;
@@ -1474,7 +1475,7 @@ float CalculateMOAmplitude(float X_value, float Y_value, float Z_value, const mp
 	float sqrt13 = sqrt(13.0);
 					//loop over the atoms/shells
 	for (long iatom=0; iatom<NumAtoms; iatom++) {
-		if (iatom > Basis->MapLength) continue;
+		if (iatom >= Basis->MapLength) continue;
 		x = X_value - Atoms[iatom].Position.x*kAng2BohrConversion;
 		y = Y_value - Atoms[iatom].Position.y*kAng2BohrConversion;
 		z = Z_value - Atoms[iatom].Position.z*kAng2BohrConversion;
@@ -1700,12 +1701,12 @@ float CalculateMOAmplitude2(float X_value, float Y_value, float Z_value, const m
 	int nShell=0;
 	//loop over the atoms/shells
 	for (long iatom=0; iatom<NumAtoms; iatom++) {
+		if (iatom >= Basis->MapLength) continue;	// no basis functions (EFP, MM atoms)
 		if ((*atomScreen)[iatom]) {
 			nShell += Basis->BasisMap[2*iatom+1] - Basis->BasisMap[2*iatom];
 			ivec+=(*atomScreen)[iatom];
 			continue;
 		}
-		if (iatom > Basis->MapLength) continue;
 		x = X_value - Atoms[iatom].Position.x*kAng2BohrConversion;
 		y = Y_value - Atoms[iatom].Position.y*kAng2BohrConversion;
 		z = Z_value - Atoms[iatom].Position.z*kAng2BohrConversion;
@@ -1941,7 +1942,7 @@ void CalculateAOAmplitudeVector(float X_value, float Y_value, float Z_value, mpA
 	float sqrt11 = sqrt(11.0);
 					//loop over the atoms/shells
 	for (long iatom=0; iatom<NumAtoms; iatom++) {
-		if (iatom > Basis->MapLength) continue;
+		if (iatom >= Basis->MapLength) continue;
 		x = X_value - Atoms[iatom].Position.x*kAng2BohrConversion;
 		y = Y_value - Atoms[iatom].Position.y*kAng2BohrConversion;
 		z = Z_value - Atoms[iatom].Position.z*kAng2BohrConversion;
