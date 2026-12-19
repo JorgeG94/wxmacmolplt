@@ -1,0 +1,96 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 1
+basis: shells 9 funcs_cartesian 25 funcs_spherical 24
+shell 0: type 0 prims 8
+  exponents: 8
+  6665 1000 228 64.7099991 21.0599995 7.49499989 2.79699993 0.521499991
+  norm_coefs: 8
+  0.36358425 0.674985707 1.13161993 1.65300906 1.92382073 1.44727826 0.439163089 0.00664580381
+  input_coefs: 8
+  0.000691583962 0.00532579608 0.0270607211 0.101656847 0.274574816 0.448294312 0.284902602 0.0151948594
+shell 1: type 0 prims 8
+  exponents: 8
+  6665 1000 228 64.7099991 21.0599995 7.49499989 2.79699993 0.521499991
+  norm_coefs: 8
+  -0.154179737 -0.293785363 -0.480895787 -0.761434257 -0.900103986 -0.972611308 -0.394041926 0.478394449
+  input_coefs: 8
+  -0.000293269666 -0.00231803558 -0.0114997858 -0.0468267277 -0.128466174 -0.301266283 -0.255630702 1.09379339
+shell 2: type 0 prims 1
+  exponents: 1
+  0.159600005
+  norm_coefs: 1
+  0.179963633
+  input_coefs: 1
+  1
+shell 3: type 1 prims 3
+  exponents: 3
+  9.43900013 2.00200009 0.545599997
+  norm_coefs: 3
+  1.34373724 1.06316841 0.508231819
+  input_coefs: 3
+  0.0569792502 0.313207209 0.760376751
+shell 4: type 1 prims 1
+  exponents: 1
+  0.151700005
+  norm_coefs: 1
+  0.134949759
+  input_coefs: 1
+  1
+shell 5: type 2 prims 1
+  exponents: 1
+  0.550000012
+  norm_coefs: 1
+  0.578154922
+  input_coefs: 1
+  1
+shell 6: type 0 prims 3
+  exponents: 3
+  13.0100002 1.96200001 0.444599986
+  norm_coefs: 3
+  0.163548425 0.277417541 0.315749317
+  input_coefs: 3
+  0.0334987268 0.234800801 0.813682973
+shell 7: type 0 prims 1
+  exponents: 1
+  0.122000001
+  norm_coefs: 1
+  0.147122785
+  input_coefs: 1
+  1
+shell 8: type 1 prims 1
+  exponents: 1
+  0.726999998
+  norm_coefs: 1
+  0.956881464
+  input_coefs: 1
+  1
+basis_map: 6 0 5 6 8 6 8
+nuclear_charge: 3 6 1 1
+
+frame 0:
+energy: -38.9565003125
+time: 0 irc_point: 0
+atoms: 3
+  6 0 0 0
+  1 -0 -0.936000049 -0.596000016
+  1 0 0.936000049 -0.596000016
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=MEX EXETYP=RUN MAXIT=30 MULT=1 ISPHER=1 $END
+  |  $SYSTEM TIMLIM=2 MEMORY=1000000 $END
+  |  $BASIS GBASIS=CCD $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $DATA 
+  | methylene...cc-pVDZ basis set
+  | CNV 2
+  | 
+  | C     6.0     0.00000     0.00000     0.00000
+  | H     1.0     0.00000     0.93600    -0.59600
+  |  $END

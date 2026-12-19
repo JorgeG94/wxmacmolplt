@@ -1,0 +1,65 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 1
+basis: shells 5 funcs_cartesian 11 funcs_spherical 11
+shell 0: type 0 prims 6
+  exponents: 6
+  4173.51123 627.457886 142.9021 40.2343292 12.8202133 4.39043713
+  norm_coefs: 6
+  0.678997874 1.2504313 2.02035642 2.64421248 2.26500511 0.779187858
+  input_coefs: 6
+  0.00183477218 0.0139946267 0.0685865507 0.232240871 0.469069958 0.360455185
+shell 1: type -1 prims 3
+  exponents: 3
+  11.6263618 2.71627975 0.772218406
+  norm_coefs: 6
+  -0.515874684 -0.255023062 0.672734439 2.06805182 1.61001134 0.764490247
+  input_coefs: 6
+  -0.114961185 -0.169117481 1.14585197 0.0675797462 0.323907286 0.740895152
+shell 2: type -1 prims 1
+  exponents: 1
+  0.212031499
+  norm_coefs: 2
+  0.222694948 0.205088139
+  input_coefs: 2
+  1 1
+shell 3: type 0 prims 3
+  exponents: 3
+  18.7311363 2.82539439 0.640121698
+  norm_coefs: 3
+  0.214935422 0.364571154 0.41505146
+  input_coefs: 3
+  0.0334946029 0.234726951 0.8137573
+shell 4: type 0 prims 1
+  exponents: 1
+  0.161277801
+  norm_coefs: 1
+  0.181380674
+  input_coefs: 1
+  1
+basis_map: 4 0 2 3 4
+nuclear_charge: 2 7 1
+
+frame 0:
+energy: 0
+time: 0 irc_point: 0
+atoms: 2
+  7 0 0 0
+  1 0 0 1.04501927
+bonds: 1
+  1 0 1
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=NONE RUNTYP=TRANSITN EXETYP=RUN CITYP=GUGA MAXIT=30 MULT=3 $END
+  |  $SYSTEM TIMLIM=1 MEMORY=1000000 $END
+  |  $BASIS GBASIS=N31 NGAUSS=6 $END
+  |  $DATA 
+  | Imidogen radical
+  | CNV 4
+  | 
+  | N     7.0     0.00000     0.00000     0.00000
+  | H     1.0     0.00000     0.00000     1.04502
+  |  $END

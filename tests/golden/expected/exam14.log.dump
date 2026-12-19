@@ -1,0 +1,53 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 1
+basis: shells 3 funcs_cartesian 7 funcs_spherical 7
+shell 0: type 0 prims 3
+  exponents: 3
+  130.70932 23.8088665 6.44360828
+  norm_coefs: 3
+  4.25194311 4.1122942 1.28162253
+  input_coefs: 3
+  0.154328972 0.53532815 0.444634557
+shell 1: type -1 prims 3
+  exponents: 3
+  5.03315115 1.16959608 0.380389005
+  norm_coefs: 6
+  -0.239412963 0.320234239 0.241685584 1.67544985 1.05356801 0.16690293
+  input_coefs: 6
+  -0.0999672264 0.399512827 0.700115442 0.155916274 0.607683718 0.391957402
+shell 2: type 0 prims 3
+  exponents: 3
+  3.42525101 0.623913705 0.168855399
+  norm_coefs: 3
+  0.276934415 0.267838866 0.0834736675
+  input_coefs: 3
+  0.154328972 0.53532815 0.444634557
+basis_map: 6 0 1 2 2 2 2
+nuclear_charge: 3 8 1 1
+
+frame 0:
+energy: 0
+time: 0 irc_point: 0
+atoms: 3
+  8 0 0 0
+  1 -0 -0.755665123 -0.579978228
+  1 0 0.755665123 -0.579978228
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=NONE RUNTYP=TRANSITN EXETYP=RUN CITYP=GUGA MAXIT=30 MULT=1 $END
+  |  $SYSTEM TIMLIM=1 MEMORY=1000000 $END
+  |  $BASIS GBASIS=STO NGAUSS=3 $END
+  |  $DATA 
+  | WATER MOLECULE...STO-3G...TRANSITION MOMENT
+  | CNV 2
+  | 
+  | O     8.0     0.00000     0.00000     0.00000
+  | H     1.0     0.00000     0.75567    -0.57998
+  |  $END

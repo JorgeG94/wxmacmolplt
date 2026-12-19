@@ -1,0 +1,142 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 1
+basis: shells 14 funcs_cartesian 28 funcs_spherical 28
+shell 0: type 0 prims 3
+  exponents: 3
+  18.7311363 2.82539439 0.640121698
+  norm_coefs: 3
+  0.214935422 0.364571154 0.41505146
+  input_coefs: 3
+  0.0334946029 0.234726951 0.8137573
+shell 1: type 0 prims 1
+  exponents: 1
+  0.161277801
+  norm_coefs: 1
+  0.181380674
+  input_coefs: 1
+  1
+shell 2: type 0 prims 4
+  exponents: 4
+  883.272888 133.129272 29.9064083 7.97867727
+  norm_coefs: 4
+  2.02662754 3.43097043 3.96375012 1.89476204
+  input_coefs: 4
+  0.0175506286 0.122829221 0.434883595 0.560010791
+shell 3: type -1 prims 3
+  exponents: 3
+  16.1944466 3.78008604 1.07098365
+  norm_coefs: 6
+  -0.652456462 -0.342540503 0.863175333 3.17413354 2.48851824 1.14083838
+  input_coefs: 6
+  -0.113401003 -0.177286461 1.15040791 0.0685452744 0.331225425 0.734607875
+shell 4: type -1 prims 1
+  exponents: 1
+  0.283879787
+  norm_coefs: 2
+  0.27717939 0.29536441
+  input_coefs: 2
+  1 1
+shell 5: type 0 prims 3
+  exponents: 3
+  18.7311363 2.82539439 0.640121698
+  norm_coefs: 3
+  0.214935422 0.364571154 0.41505146
+  input_coefs: 3
+  0.0334946029 0.234726951 0.8137573
+shell 6: type 0 prims 1
+  exponents: 1
+  0.161277801
+  norm_coefs: 1
+  0.181380674
+  input_coefs: 1
+  1
+shell 7: type 0 prims 4
+  exponents: 4
+  671.27948 101.20166 22.6999664 6.04060888
+  norm_coefs: 4
+  1.65408242 2.79358983 3.21514606 1.54172599
+  input_coefs: 4
+  0.0175982509 0.122846238 0.43378213 0.561418235
+shell 8: type -1 prims 3
+  exponents: 3
+  12.3935995 2.92238283 0.832528114
+  norm_coefs: 6
+  -0.553103566 -0.340890169 0.729563534 2.12204623 1.69494069 0.853274047
+  input_coefs: 6
+  -0.117489301 -0.213994011 1.17450213 0.0640203431 0.311202556 0.752748251
+shell 9: type -1 prims 1
+  exponents: 1
+  0.225964203
+  norm_coefs: 2
+  0.233582273 0.222069904
+  input_coefs: 2
+  1 1
+shell 10: type 0 prims 3
+  exponents: 3
+  18.7311363 2.82539439 0.640121698
+  norm_coefs: 3
+  0.214935422 0.364571154 0.41505146
+  input_coefs: 3
+  0.0334946029 0.234726951 0.8137573
+shell 11: type 0 prims 1
+  exponents: 1
+  0.161277801
+  norm_coefs: 1
+  0.181380674
+  input_coefs: 1
+  1
+shell 12: type 0 prims 3
+  exponents: 3
+  18.7311363 2.82539439 0.640121698
+  norm_coefs: 3
+  0.214935422 0.364571154 0.41505146
+  input_coefs: 3
+  0.0334946029 0.234726951 0.8137573
+shell 13: type 0 prims 1
+  exponents: 1
+  0.161277801
+  norm_coefs: 1
+  0.181380674
+  input_coefs: 1
+  1
+basis_map: 14 0 1 2 4 5 6 7 9 10 11 12 13 12 13
+nuclear_charge: 7 1 8 1 7 1 1 1
+
+frame 0:
+energy: -75.9076380976
+time: 0 irc_point: 0
+atoms: 7
+  1 -1.74632943 0.859204412 0
+  8 -1.47618246 -0.0578324459 0
+  1 -0.520397186 -0.0375733189 0
+  7 1.45315957 0.00425880449 0
+  1 1.85457325 -0.925160825 0
+  1 1.82476568 0.481099546 0.812087178
+  1 1.82476568 0.481099546 -0.812087178
+bonds: 5
+  1 0 1
+  2 1 1
+  4 3 1
+  5 3 1
+  6 3 1
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=ENERGY EXETYP=RUN MAXIT=30 MULT=1 $END
+  |  $SYSTEM TIMLIM=1 MEMORY=1000000 $END
+  |  $BASIS GBASIS=N31 NGAUSS=4 $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $DATA 
+  | water-ammonia dimer...4-31G basis set
+  | CS
+  | 
+  | H     1.0    -1.74633     0.85920     0.00000
+  | O     8.0    -1.47618    -0.05783     0.00000
+  | H     1.0    -0.52040    -0.03757     0.00000
+  | N     7.0     1.45316     0.00426     0.00000
+  | H     1.0     1.85457    -0.92516     0.00000
+  | H     1.0     1.82477     0.48110    -0.81209
+  |  $END

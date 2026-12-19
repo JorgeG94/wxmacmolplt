@@ -10,3 +10,55 @@ tests/golden/inputs/ethanol_2frames.xyz # multi-frame XYZ
 tests/golden/inputs/ethanol.mol         # MDL molfile V2000
 tests/golden/inputs/ethanol.pdb         # PDB with CONECT records
 tests/golden/inputs/molplt_no_atoms.txt # MolPlt with NATOMS=0: reader aborts, open fails
+
+# GAMESS standard examples (tests/standard/examNN.inp), GAMESS 2024 R2 P1,
+# rungms preamble and postscript removed.
+tests/golden/inputs/gamess/exam01.log   # RHF geometry optimization, CH2
+tests/golden/inputs/gamess/exam02.log   # UHF gradient, triplet CH2
+tests/golden/inputs/gamess/exam03.log   # ROHF gradient, triplet CH2
+tests/golden/inputs/gamess/exam04.log   # GVB-TCSCF gradient, CH2
+tests/golden/inputs/gamess/exam05.log   # GUGA CI gradient, CH2
+tests/golden/inputs/gamess/exam06.log   # MCSCF geometry optimization, CH2
+tests/golden/inputs/gamess/exam07.log   # RHF gradient, HPO
+tests/golden/inputs/gamess/exam08.log   # RHF + MP2 gradient, H2O
+tests/golden/inputs/gamess/exam09.log   # MCSCF + MC-QDPT2, H2O
+tests/golden/inputs/gamess/exam10.log   # RHF Hessian, vibrations
+tests/golden/inputs/gamess/exam11.log   # RHF IRC, HCN
+tests/golden/inputs/gamess/exam12.log   # DFT (SVWN) optimization, linear bends
+tests/golden/inputs/gamess/exam13.log   # RHF energy
+tests/golden/inputs/gamess/exam14.log   # CI transition moments (SCFTYP=NONE)
+tests/golden/inputs/gamess/exam15.log   # GVB, C2- doublet
+tests/golden/inputs/gamess/exam16.log   # ROHF/GVB, Si atom
+tests/golden/inputs/gamess/exam17.log   # GVB analytic Hessian, open shell
+tests/golden/inputs/gamess/exam18.log   # RHF Hessian with ECP, P2
+tests/golden/inputs/gamess/exam19.log   # spin-orbit coupling (SCFTYP=NONE)
+tests/golden/inputs/gamess/exam20.log   # TRUDGE exponent optimization
+tests/golden/inputs/gamess/exam21.log   # TCSCF analytic Hessian
+tests/golden/inputs/gamess/exam22.log   # UHF + MP2 gradient
+tests/golden/inputs/gamess/exam23.log   # semi-empirical (MOPAC) optimization
+tests/golden/inputs/gamess/exam24.log   # SCRF solvation, water
+tests/golden/inputs/gamess/exam25.log   # coordinate systems for optimization
+tests/golden/inputs/gamess/exam26.log   # localized orbitals
+tests/golden/inputs/gamess/exam27.log   # semi-empirical DRC, NH3
+tests/golden/inputs/gamess/exam28.log   # Morokuma energy decomposition
+tests/golden/inputs/gamess/exam29.log   # MP2 surface scan
+tests/golden/inputs/gamess/exam30.log   # EFP water + formamide (atoms without basis functions)
+tests/golden/inputs/gamess/exam31.log   # PCM optimization, methanol
+tests/golden/inputs/gamess/exam32.log   # CR-CC(2,3), HNO
+tests/golden/inputs/gamess/exam33.log   # ORMAS MCSCF + MRPT gradient
+tests/golden/inputs/gamess/exam34.log   # CIS gradient, formaldehyde
+tests/golden/inputs/gamess/exam35.log   # ROHF, heavy atom
+tests/golden/inputs/gamess/exam36.log   # determinant MCSCF Hessian
+tests/golden/inputs/gamess/exam37.log   # FMO water trimer (not readable: open fails)
+tests/golden/inputs/gamess/exam38.log   # model core potential optimization
+tests/golden/inputs/gamess/exam39.log   # TDHFX Raman spectra, CH4
+tests/golden/inputs/gamess/exam40.log   # minimum energy crossing, CH2
+tests/golden/inputs/gamess/exam41.log   # TDDFT/PBE0 gradient
+tests/golden/inputs/gamess/exam42.log   # numerical CR-CC(2,3) gradient, CN
+tests/golden/inputs/gamess/exam43.log   # G3(MP2,CCSD(T)) composite, CH4
+tests/golden/inputs/gamess/exam44.log   # RHF + MP2, (HF)6
+tests/golden/inputs/gamess/exam45.log   # CR-EOMCC(2,3) excited states
+tests/golden/inputs/gamess/exam46.log   # EOM-CCSD excited states (ROHF)
+tests/golden/inputs/gamess/exam47.log   # IP-EOM ionization potentials
+tests/golden/inputs/gamess/exam48.log   # DFTB3 protein gradient (138 atoms)
+tests/golden/inputs/gamess/exam49.log   # molecular dynamics

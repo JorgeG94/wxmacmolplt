@@ -1,0 +1,185 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 11
+basis: none
+
+frame 0:
+energy: -9.1271
+energy_value: type 14 value 0.00159
+time: 0 irc_point: 1
+atoms: 4
+  7 0 0 0
+  1 -0.488298297 0.845752239 0
+  1 -0.488298297 -0.845752239 0
+  1 0.976591289 0 0
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 1:
+energy: -9.1271
+energy_value: type 14 value 0.00159
+time: 0.100000001 irc_point: 2
+atoms: 4
+  7 -0 0 -0.000328089896
+  1 -0.488298297 0.845752239 0.00150815514
+  1 -0.488298297 -0.845752239 0.00150815514
+  1 0.976591289 0 0.00150815514
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 2:
+energy: -9.1271
+energy_value: type 14 value 0.0016
+time: 0.200000003 irc_point: 3
+atoms: 4
+  7 -0 0 -0.000650888018
+  1 -0.488298297 0.845752239 0.00301631028
+  1 -0.488298297 -0.845752239 0.00301631028
+  1 0.976591289 0 0.00301631028
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 3:
+energy: -9.1271
+energy_value: type 14 value 0.0016
+time: 0.300000012 irc_point: 4
+atoms: 4
+  7 -0 0 -0.000978977885
+  1 -0.488298297 0.845752239 0.00452975743
+  1 -0.488298297 -0.845752239 0.00452975743
+  1 0.976591289 0 0.00452975743
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 4:
+energy: -9.1271
+energy_value: type 14 value 0.0016
+time: 0.400000006 irc_point: 5
+atoms: 4
+  7 -0 -0 -0.00130177604
+  1 -0.488298297 0.845752239 0.00603791233
+  1 -0.488298297 -0.845752239 0.00603791233
+  1 0.976591289 0 0.00603791233
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 5:
+energy: -9.1271
+energy_value: type 14 value 0.0016
+time: 0.5 irc_point: 6
+atoms: 4
+  7 -0 -0 -0.00162986584
+  1 -0.488292992 0.845752239 0.00755135948
+  1 -0.488292992 -0.845752239 0.00755135948
+  1 0.976591289 0 0.00755135948
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 6:
+energy: -9.1271
+energy_value: type 14 value 0.00161
+time: 0.600000024 irc_point: 7
+atoms: 4
+  7 -0 -0 -0.00195795577
+  1 -0.488292992 0.845752239 0.00906480663
+  1 -0.488292992 -0.845752239 0.00906480663
+  1 0.976591289 0 0.00906480663
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 7:
+energy: -9.1271
+energy_value: type 14 value 0.00161
+time: 0.699999988 irc_point: 8
+atoms: 4
+  7 -0 -0 -0.00228604558
+  1 -0.488292992 0.845752239 0.0105835451
+  1 -0.488292992 -0.845752239 0.0105835451
+  1 0.976591289 0 0.0105835451
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 8:
+energy: -9.1271
+energy_value: type 14 value 0.00162
+time: 0.800000012 irc_point: 9
+atoms: 4
+  7 -0 -0 -0.00261413562
+  1 -0.488292992 0.845752239 0.0121022835
+  1 -0.488292992 -0.845752239 0.0121022835
+  1 0.976585984 -0 0.0121022835
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 9:
+energy: -9.1271
+energy_value: type 14 value 0.00163
+time: 0.899999976 irc_point: 10
+atoms: 4
+  7 -0 -0 -0.00294222543
+  1 -0.488292992 0.845746934 0.013621022
+  1 -0.488292992 -0.845746934 0.013621022
+  1 0.976585984 -0 0.013621022
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+frame 10:
+energy: -9.1271
+energy_value: type 14 value 0.00163
+time: 1 irc_point: 11
+atoms: 4
+  7 -0 -0 -0.00327031547
+  1 -0.488292992 0.845746934 0.015150344
+  1 -0.488292992 -0.845746934 0.015150344
+  1 0.976585984 -0 0.015150344
+bonds: 3
+  1 0 1
+  2 0 1
+  3 0 1
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=DRC EXETYP=RUN MAXIT=30 MULT=1 $END
+  |  $SYSTEM TIMLIM=1 MEMORY=1000000 $END
+  |  $BASIS GBASIS=AM1 $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $DATA 
+  | ammonia...DRC starting from the planar transition state
+  | C1
+  | N     7.0     0.00000     0.00000     0.00000
+  | H     1.0    -0.48830     0.84575     0.00000
+  | H     1.0    -0.48830    -0.84575     0.00000
+  | H     1.0     0.97659     0.00000     0.00000
+  |  $END
