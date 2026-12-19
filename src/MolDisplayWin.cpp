@@ -3326,6 +3326,15 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		}
 		BeginOperation();
 		FileReader reader(MainData, Prefs, ProgressInd);
+		// EFP fragments the file doesn't define come from the builder's library.
+		reader.SetFragmentLookup([](const std::string & name, std::string & libraryName,
+									std::string & definition) {
+			Structure * struc = BuilderTool->FindFragment(name);
+			if (!struc) return false;
+			libraryName = struc->FragName;
+			definition = struc->frag_def;
+			return true;
+		});
 		switch (type) {
 			case kMolType:
 				if (!append)

@@ -16,6 +16,7 @@
 
 #include "BFiles.h"
 #include "MyTypes.h"
+#include <functional>
 #include <map>
 #include <string>
 
@@ -32,6 +33,16 @@ public:
 	 */
 	FileReader(MoleculeData * data, WinPrefs * prefs, Progress * progress)
 		: MainData(data), Prefs(prefs), ProgressInd(progress), aborted(false) {}
+
+	/**
+	 * Looks up an EFP fragment definition that the file names but doesn't
+	 * contain. The app searches the builder's fragment library.
+	 * Gets the fragment name; on success fills in the library's name for it
+	 * and its definition (the $FRAGNAME group text) and returns true.
+	 */
+	typedef std::function<bool (const std::string & name, std::string & libraryName,
+								std::string & definition)> FragmentLookup;
+	void SetFragmentLookup(FragmentLookup lookup) { fragmentLookup = lookup; }
 
 	/// True if a reader gave up; AbortMessage() says why (may be empty).
 	bool Aborted(void) const { return aborted; }
@@ -124,8 +135,8 @@ private:
 	long OpenGAMESSGlobOpLog(BufferFile * Buffer, long NumOccAlpha, long NumOccBeta,
 							 long NumFragmentAtoms);
 
-	/// Looks up an effective fragment definition in the molecule, then in the
-	/// builder's fragment library (adding it to the molecule if found there).
+	/// Looks up an effective fragment definition in the molecule, then with
+	/// the fragment lookup (adding it to the molecule if found there).
 	std::map<std::string, EFrag>::const_iterator FindFragmentDef(std::string fragName);
 
 	/// Give up reading; the caller handles the window (see Aborted()).
@@ -139,6 +150,7 @@ private:
 	Progress *		ProgressInd;
 	bool			aborted;
 	std::string		abortMessage;
+	FragmentLookup	fragmentLookup;
 };
 
 #endif

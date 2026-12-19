@@ -17,6 +17,7 @@ set(MMP_SOURCES
     energyplotdialog.cpp
     exportoptionsdialog.cpp
     Files.cpp
+    FileExport.cpp
     FloatSlider.cpp
     fmofragmentationdialog.cpp
     Frame.cpp
