@@ -38,6 +38,10 @@ bool gGoldenDumpMode = false;
 static wxString gGoldenInput, gGoldenOutput;
 static int gGoldenExitCode = 1;
 
+#ifdef __WXMAC__
+void MacIgnoreSavedWindowState(void);	// MacHeadless.mm
+#endif
+
 /**
  * Opens gGoldenInput through the normal OpenFile path in a window that is
  * never shown, and writes a GoldenDump of the result to gGoldenOutput.
@@ -81,6 +85,9 @@ bool MpApp::OnInit() {
 	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
 	m_InstanceChecker = NULL;
 	gPrefDlg = NULL;
+#ifdef __WXMAC__
+	menuHolder = NULL;
+#endif
 	wxSplashScreen * splash = NULL;
 
 	wxStandardPathsBase& gStdPaths = wxStandardPaths::Get();
@@ -341,7 +348,8 @@ void MpApp::destroyMainFrame(MolDisplayWin *frame) {
 
 	MolWinList.remove(frame);
 #ifdef __WXMAC__
-	if (MolWinList.size() <= 0) {
+	// menuHolder doesn't exist in --golden-dump mode.
+	if (MolWinList.size() <= 0 && menuHolder) {
 		menuHolder->Show(true);
 	}
 #endif
@@ -513,6 +521,9 @@ int main(int argc, char **argv) {
 		gGoldenDumpMode = true;
 		gGoldenInput = wxString::FromUTF8(argv[2]);
 		gGoldenOutput = wxString::FromUTF8(argv[3]);
+#ifdef __WXMAC__
+		MacIgnoreSavedWindowState();
+#endif
 		argc = 1;
 		new MpApp;
 		return wxEntry(argc, argv);

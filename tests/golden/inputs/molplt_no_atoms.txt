@@ -1,0 +1,2 @@
+NATOMS=0 NBONDS=0
+MolPlt file with no atoms: the reader must abort cleanly

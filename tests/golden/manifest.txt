@@ -9,3 +9,4 @@ tests/golden/inputs/water_rhf.inp       # GAMESS input deck
 tests/golden/inputs/ethanol_2frames.xyz # multi-frame XYZ
 tests/golden/inputs/ethanol.mol         # MDL molfile V2000
 tests/golden/inputs/ethanol.pdb         # PDB with CONECT records
+tests/golden/inputs/molplt_no_atoms.txt # MolPlt with NATOMS=0: reader aborts, open fails

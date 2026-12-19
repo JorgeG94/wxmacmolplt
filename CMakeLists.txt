@@ -5,6 +5,10 @@ project(wxmacmolplt
     DESCRIPTION "Molecular visualization for GAMESS and other quantum chemistry codes"
     LANGUAGES C CXX)
 
+if(APPLE)
+    enable_language(OBJCXX)   # src/MacHeadless.mm
+endif()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

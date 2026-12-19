@@ -95,7 +95,7 @@ if(APPLE)
     set_source_files_properties(${MMP_RESOURCES} ${MMP_MAC_ICONS}
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     add_executable(wxmacmolplt MACOSX_BUNDLE
-        ${MMP_SOURCES} ${MMP_RESOURCES} ${MMP_MAC_ICONS})
+        ${MMP_SOURCES} MacHeadless.mm ${MMP_RESOURCES} ${MMP_MAC_ICONS})
     set_target_properties(wxmacmolplt PROPERTIES
         OUTPUT_NAME "wxMacMolPlt"
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/cmake/Info.plist.in
