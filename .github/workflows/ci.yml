@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (Ubuntu 24.04, GCC)
+            os: ubuntu-24.04
+          - name: macOS (arm64, Clang)
+            os: macos-14
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libwxgtk3.2-dev libglew-dev libglu1-mesa-dev xvfb
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install wxwidgets ninja
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Build
+        run: cmake --build build
+
+      # The app is a GUI program even in --golden-dump mode, so Linux needs a
+      # virtual X display.
+      - name: Golden tests (Linux)
+        if: runner.os == 'Linux'
+        working-directory: build
+        run: xvfb-run -a ctest --output-on-failure
+
+      - name: Golden tests (macOS)
+        if: runner.os == 'macOS'
+        working-directory: build
+        run: ctest --output-on-failure
+
+      # On failure, keep the dumps this platform produced so they can be
+      # compared with tests/golden/expected.
+      - name: Collect dumps on failure
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p dumps
+          if [ "$RUNNER_OS" = Linux ]; then
+            app=build/bin/wxmacmolplt; run="xvfb-run -a"
+          else
+            app=build/src/wxMacMolPlt.app/Contents/MacOS/wxMacMolPlt; run=""
+          fi
+          grep -v '^\s*#' tests/golden/manifest.txt | sed 's/#.*//' | while read -r input; do
+            [ -n "$input" ] || continue
+            $run "$app" --golden-dump "$PWD/$input" "dumps/$(basename "$input").dump" || true
+          done
+
+      - name: Upload dumps
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-dumps-${{ matrix.os }}
+          path: dumps/

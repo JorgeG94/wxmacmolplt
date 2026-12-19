@@ -114,6 +114,16 @@ elseif(WIN32)
         ${PROJECT_SOURCE_DIR}/wxMacMolPlt.rc)
 else()
     add_executable(wxmacmolplt ${MMP_SOURCES})
+    # Mirror the install layout in the build tree (bin/ and share/wxmacmolplt/)
+    # so the app finds its resources when run from the build directory: wx
+    # locates them relative to the executable's bin/ directory.
+    set_target_properties(wxmacmolplt PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    add_custom_command(TARGET wxmacmolplt POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/share/wxmacmolplt
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MMP_RESOURCES}
+            ${CMAKE_BINARY_DIR}/share/wxmacmolplt
+        COMMENT "Staging resources in the build tree")
 endif()
 
 target_include_directories(wxmacmolplt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -121,6 +131,7 @@ target_compile_definitions(wxmacmolplt PRIVATE
     ${wxWidgets_DEFINITIONS}
     $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>
     $<$<BOOL:${MMP_SYSTEM_GLEW}>:SYSTEM_GLEW>
+    INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX}"
     # Apple deprecated OpenGL; the renderer still relies on it.
     $<$<PLATFORM_ID:Darwin>:GL_SILENCE_DEPRECATION>)
 target_include_directories(wxmacmolplt SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})

@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.com/brettbode/wxmacmolplt.svg?branch=main)](https://travis-ci.com/brettbode/wxmacmolplt) Build on trusty against wxWidgets 2.8
+[![CI](https://github.com/JorgeG94/wxmacmolplt/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeG94/wxmacmolplt/actions/workflows/ci.yml)
 
 wxMacMolPlt is a wxWidgets rewrite of MacMolPlt by Brett Bode's research group at
 Iowa State University. The source code to this program is released under the 

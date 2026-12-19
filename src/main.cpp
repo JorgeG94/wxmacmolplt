@@ -45,7 +45,6 @@ static int gGoldenExitCode = 1;
  * so results don't depend on the user's settings.
  */
 static int RunGoldenDump(std::list<MolDisplayWin *> & windows) {
-	wxLog::SetActiveTarget(new wxLogStderr);
 	MolDisplayWin * win = new MolDisplayWin(gGoldenInput);
 	windows.push_back(win);
 	long result = win->OpenFile(gGoldenInput);
@@ -90,6 +89,8 @@ MpApp& wxGetApp() {
 #endif
 
 bool MpApp::OnInit() {
+	// Headless runs report messages on stderr, never in dialogs.
+	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
 	m_InstanceChecker = NULL;
 	gPrefDlg = NULL;
 	wxSplashScreen * splash = NULL;
