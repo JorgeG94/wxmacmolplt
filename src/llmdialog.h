@@ -10,9 +10,6 @@
 #ifndef _LLMDIALOG_H_
 #define _LLMDIALOG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "llmdialog.h"
-#endif
 
 /*!
  * Includes

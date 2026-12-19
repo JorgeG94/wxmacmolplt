@@ -2,9 +2,6 @@
 *  colorArea.cpp
 *****************************************/
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "colorArea.h"
-#endif
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "Globals.h"
@@ -13,9 +10,6 @@
 
 #include "colorArea.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
 static const wxColour defaultColor(128,128,128);
 

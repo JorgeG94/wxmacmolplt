@@ -11,9 +11,6 @@
 #ifndef _CHANGEATOMORDERDIALOG_H_
 #define _CHANGEATOMORDERDIALOG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "changeatomorderdialog.h"
-#endif
 
 /*!
  * Includes

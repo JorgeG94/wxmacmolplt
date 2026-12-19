@@ -78,9 +78,7 @@ typedef class MolDisplayWin MolDisplayWin;
  */
 class MpGLCanvas : public wxGLCanvas {
 	private:
-#if wxCHECK_VERSION(2,9,0)
 		wxGLContext *context;
-#endif
 		MolDisplayWin * MolWin;
 		WinPrefs * Prefs;
 		bool initialized;
@@ -189,12 +187,10 @@ class MpGLCanvas : public wxGLCanvas {
 
 		MolDisplayWin *GetParent(void) { return MolWin; }
 
-#if wxCHECK_VERSION(2,9,0)
 		// HUH: I don't know why this needs scope resolved, but it does.
 		void SetCurrent() { wxGLCanvas::SetCurrent(*context); }
 		// And defining the above seems to hide the following from wxGLCanvas.
 		void SetCurrent(wxGLContext& myContext) { wxGLCanvas::SetCurrent(myContext); }
-#endif
 		  
 		/**
 		* Creates an image of the canvas for purposes such as printing or
@@ -268,9 +264,7 @@ class MpGLCanvas : public wxGLCanvas {
 		* @param event The event to handle.
 		*/
 		void eventMouse(wxMouseEvent &event);
-#if wxCHECK_VERSION(2, 8, 0)
 		void eventMouseCaptureLost(wxMouseCaptureLostEvent& event);
-#endif
 		  
 		/**
 		* Handles Char events received by the widget. 

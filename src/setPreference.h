@@ -7,9 +7,6 @@
 #ifndef _SETPREFERENCE_H_
 #define _SETPREFERENCE_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "setPreference.h"
-#endif
 
 /*!
  * Includes

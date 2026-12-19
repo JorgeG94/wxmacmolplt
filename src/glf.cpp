@@ -197,6 +197,28 @@ static int LittleEndian()
 |	Return: GLF_ERROR - if any error 
 */
 
+/* Releases the symbols of a partially read font and closes its file. */
+static int FailReadFont(FILE *fontf, struct glf_font *glff, const char *msg) {
+	int i;
+	if (msg && console_msg) printf("Error reading font file: %s\n", msg);
+	for (i=0; i<MAX_FONTS; i++) {
+		if (glff->symbols[i] != NULL) {
+			free(glff->symbols[i]->vdata);
+			free(glff->symbols[i]->fdata);
+			free(glff->symbols[i]->ldata);
+			free(glff->symbols[i]);
+			glff->symbols[i] = NULL;
+		}
+	}
+	fclose(fontf);
+	return GLF_ERROR;
+}
+
+/* Reads exactly count items or fails the font load. */
+#define GLF_READ(ptr, size, count) \
+	do { if (fread((ptr), (size), (count), fontf) != (size_t) (count)) \
+		return FailReadFont(fontf, glff, "unexpected end of file"); } while (0)
+
 static int ReadFont(const char *font_name, struct glf_font *glff) {
 
 	FILE *fontf;
@@ -210,39 +232,38 @@ static int ReadFont(const char *font_name, struct glf_font *glff) {
 	fontf = fopen(font_name, "rb");
 	if (fontf == NULL) return GLF_ERROR;
 
-	fread(buffer, 1, 3, fontf);
+	/* No symbols are allocated yet; clear them so failures can free safely. */
+	for (i=0; i<MAX_FONTS; i++) glff->symbols[i] = NULL;
+
+	GLF_READ(buffer, 1, 3);
 	buffer[3] = 0;
 	if (strcmp(buffer, "GLF")) {
 		/* If header is not "GLF" */
-		if (console_msg) printf("Error reading font file: incorrect file format\n");
-		return GLF_ERROR;
+		return FailReadFont(fontf, glff, "incorrect file format");
 	}
 
 	/* Check for machine type */
 	LEndian = LittleEndian();
 
-	fread(glff->font_name, 1, 96, fontf);
+	GLF_READ(glff->font_name, 1, 96);
 	glff->font_name[96] = 0;
 
-	fread(&glff->sym_total, 1, 1, fontf); /* Read total symbols in font */
+	GLF_READ(&glff->sym_total, 1, 1); /* Read total symbols in font */
 
-	for (i=0; i<MAX_FONTS; i++) glff->symbols[i] = NULL;
-
-	for (i=0; i<28; i++) fread(&temp, 1, 1, fontf);  /* Read unused data */
+	for (i=0; i<28; i++) GLF_READ(&temp, 1, 1);  /* Read unused data */
 
 	/* Now start to read font data */
   
 	for (i=0; i<glff->sym_total; i++)
 	{
-		fread(&code, 1, 1, fontf);  /* Read symbol code   */
-		fread(&verts, 1, 1, fontf); /* Read vertexs count */
-		fread(&fcets, 1, 1, fontf); /* Read facets count  */
-		fread(&lns, 1, 1, fontf);   /* Read lines count   */
+		GLF_READ(&code, 1, 1);  /* Read symbol code   */
+		GLF_READ(&verts, 1, 1); /* Read vertexs count */
+		GLF_READ(&fcets, 1, 1); /* Read facets count  */
+		GLF_READ(&lns, 1, 1);   /* Read lines count   */
 
 		if (glff->symbols[code] != NULL) 
 		{
-			if (console_msg) printf("Error reading font file: encountered symbols in font\n");
-			return GLF_ERROR;
+			return FailReadFont(fontf, glff, "encountered symbols in font");
 		}
 
 		glff->symbols[code] = (struct one_symbol *)malloc(sizeof(struct one_symbol));
@@ -262,8 +283,8 @@ static int ReadFont(const char *font_name, struct glf_font *glff) {
 
 		for (j=0; j<verts; j++)
 		{
-			fread(&tempfx, 4, 1, fontf);
-			fread(&tempfy, 4, 1, fontf);
+			GLF_READ(&tempfx, 4, 1);
+			GLF_READ(&tempfy, 4, 1);
           
 			/* If machine is bigendian -> swap low and high words in
 			tempfx and tempfy */
@@ -284,13 +305,14 @@ static int ReadFont(const char *font_name, struct glf_font *glff) {
 			if (tempfy > glff->symbols[code]->bottomy) glff->symbols[code]->bottomy = tempfy;
 		}
 		for (j=0; j<fcets; j++)
-			fread(&glff->symbols[code]->fdata[j*3], 1, 3, fontf);
+			GLF_READ(&glff->symbols[code]->fdata[j*3], 1, 3);
 		for (j=0; j<lns; j++)
-			fread(&glff->symbols[code]->ldata[j], 1, 1, fontf);
+			GLF_READ(&glff->symbols[code]->ldata[j], 1, 1);
 	}
 	fclose(fontf);
 	return GLF_OK;
 }
+#undef GLF_READ
 
 
 /* 

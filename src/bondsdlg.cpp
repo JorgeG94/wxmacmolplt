@@ -7,22 +7,14 @@
 // Licence:     See the LICENSE file in the top level directory
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "bondsdlg.h"
-#endif
 #include "Globals.h"
 
 #include "Globals.h"
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -56,11 +48,7 @@ BEGIN_EVENT_TABLE( BondsDlg, wxFrame )
 
 	EVT_CHOICE( ID_CHOICE, BondsDlg::OnChoiceSelected )
 
-#if wxCHECK_VERSION(3, 0, 0)
 	EVT_GRID_CELL_CHANGED( BondsDlg::OnCellChange )
-#else
-	EVT_GRID_CELL_CHANGE( BondsDlg::OnCellChange )
-#endif
 	EVT_GRID_SELECT_CELL( BondsDlg::OnSelectCell )
 	EVT_GRID_RANGE_SELECT( BondsDlg::OnRangeSelect )
 

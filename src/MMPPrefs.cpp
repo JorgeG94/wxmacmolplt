@@ -19,13 +19,7 @@
 
 #include "MMPPrefs.h"
 
-#if !defined(CarbonBuild) && !defined(__wxBuild__)
-extern short		gAppResRef;
-#include "StdPrefsLib.h"
-#endif
-#ifdef __wxBuild__
 #include <wx/stdpaths.h>
-#endif
 
 extern WinPrefs *	gPreferences;
 extern WinPrefs *	gPrefDefaults;
@@ -209,7 +203,6 @@ void WinPrefs::CopyQD3DPrefs(WinPrefs * Orig) {
 	Orig->GetAutoRotationVector(autoSpeedX, autoSpeedY, autoSpeedZ);
 }
 
-#ifdef __wxBuild__
 void WinPrefs::GetAtomLabel(long AtomNum, wxString& text) const {
 	int TextLength = 0;
 	text.Empty();
@@ -239,7 +232,6 @@ void WinPrefs::SetAtomLabel(long AtomNum, const wxString& text)
 
   free((char*)t);
 }
-#endif
 
 void WinPrefs::GetAtomLabel(long AtomNum, Str255 text) {
 	int		TextLength=0;
@@ -388,19 +380,8 @@ bool SurfaceOptions::Set2DHashMarks(bool State) {
 
 void WinPrefs::ReadDefaultPrefs(void) {
 	//Read the application default preferences
-#if defined(__wxBuild__)
 	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-#if wxCHECK_VERSION(2, 8, 0)
 	wxString pathname = gStdPaths.GetResourcesDir();
-#else
-	wxString pathname = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-	//wxWidgets has a funny idea of where the resources are stored. It locates them as "SharedSupport"
-	//but xcode is putting them in Resources.
-	pathname.Remove(pathname.Length() - 13);
-	pathname += wxT("Resources");
-#endif
-#endif
 	pathname += wxT("/MacMolPlt.Prefs.xml");
 	
 	FILE * preffile = fopen(pathname.mb_str(wxConvUTF8), "rb");
@@ -440,89 +421,12 @@ void WinPrefs::ReadDefaultPrefs(void) {
 		"Attempted to open file : " << pathname.mb_str(wxConvUTF8);
 		MessageAlert(buf.str().c_str());
 	}
-#elif defined(CarbonBuild)
-	CFBundleRef myBundle = CFBundleGetMainBundle();
-	CFURLRef tempURL = CFBundleCopyResourceURL (myBundle, CFSTR("MacMolPlt.Prefs.xml"),
-									   NULL, NULL);
-	FSRef myFSRef;
-	OSErr myErr = fnfErr;
-	if (CFURLGetFSRef (tempURL, &myFSRef)) {
-		// Open the data fork now
-		HFSUniStr255 dataFName;
-		FSGetDataForkName(&dataFName);
-		SInt16 fileRefNum;
-		myErr = FSOpenFork(&myFSRef, dataFName.length, dataFName.unicode,
-						   fsRdPerm, &fileRefNum);
-		if (myErr == noErr) {
-			long fsize;
-			GetEOF(fileRefNum, &fsize);
-			char * buffer = new char[fsize + 1];
-			myErr = FSRead(fileRefNum, &fsize, buffer);
-				//Done with the file
-			FSCloseFork(fileRefNum);
-
-			XMLSetup();
-			
-			XMLDocument * xDoc = NULL;
-			try{
-				xDoc = new XMLDocument(buffer, fsize, true);
-				if (xDoc->parse()) {
-					XMLElement * root = xDoc->getDocumentRoot();
-					ReadMMPPrefs(root);
-				}
-				delete xDoc;
-			}
-			catch (...) {
-				if (xDoc != NULL) delete xDoc;
-				MessageAlert("\pXML Exception");
-			}
-			
-			XMLShutdown();
-		}
-	}
-	if (myErr!=noErr) {
-		//hmm not being able to read the preferences from the app bundle is a bad sign
-		MessageAlert("\pUnable to read application default preferences. This probably indicates a corrupt installation of MacMolPlt.");
-	}
-#else
-		//For MacOS 9 we don't have a bundle so  read it out of a resource.
-	Handle lpreference=NULL;
-	OSErr result;
-	//ok what resource type should I use for this?
-	result = ReadPreference (gAppResRef, resourceType, &resourceID, &lpreference);
-	if (result==noErr) {
-		long size = GetHandleSize(lpreference);
-		if (size>0) {
-			char * buffer = new char[size + 1];
-			BlockMoveData(*lpreference, buffer, size);
-			XMLSetup();
-			
-			XMLDocument * xDoc = NULL;
-			try{
-				xDoc = new XMLDocument(buffer, fsize, true);
-				if (xDoc->parse()) {
-					XMLElement * root = xDoc->getDocumentRoot();
-					ReadMMPPrefs(root);
-				}
-				delete xDoc;
-			}
-			catch (...) {
-				if (xDoc != NULL) delete xDoc;
-				MessageAlert("\pXML Exception");
-			}
-			
-			XMLShutdown();
-		}
-	}
-	if (lpreference) DisposeHandle(lpreference);
-#endif
 }
 
 bool WinPrefs::ReadUserPrefs(void) {
 	//locate the user preferences file in the users's preferences folder, read it and parse it
 	bool result=false;
 
-#ifdef __wxBuild__
 	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
 	wxString pathname = gStdPaths.GetUserConfigDir();
 #if defined(__WXMAC__) || defined(__WXMSW__)
@@ -575,53 +479,6 @@ bool WinPrefs::ReadUserPrefs(void) {
 			MessageAlert(buf.str().c_str());
 		}
 	}
-#else
-	OSErr		myErr;
-	short		prefVRefNum, FileRefNum;
-	long		prefDirNum;
-	FSSpec		prefsFSSpec;
-	
-	myErr = FindFolder(kOnSystemDisk, kPreferencesFolderType, kDontCreateFolder, &prefVRefNum, &prefDirNum);
-	if (myErr == noErr) {
-		myErr = FSMakeFSSpec(prefVRefNum, prefDirNum, "\pMacMolPlt.Prefs.xml", &prefsFSSpec);
-		//FSMakeFSSpec will return fnfErr if the file does not exist
-		if (myErr == noErr) {
-			FInfo	myFInfo;
-			HGetFInfo(prefVRefNum, prefDirNum, prefsFSSpec.name, &myFInfo);
-			if (myFInfo.fdCreator == (OSType) 'BMBm') {
-				myErr = FSpOpenDF(&prefsFSSpec, fsRdPerm, &FileRefNum);
-				if (myErr == noErr) {
-					long fsize;
-					GetEOF(FileRefNum, &fsize);
-					char * buffer = new char[fsize + 1];
-					myErr = FSRead(FileRefNum, &fsize, buffer);
-					//Done with the file
-					FSClose(FileRefNum);
-					
-					XMLSetup();
-					
-					XMLDocument * xDoc = NULL;
-					try{
-						xDoc = new XMLDocument(buffer, fsize, true);
-						if (xDoc->parse()) {
-							XMLElement * root = xDoc->getDocumentRoot();
-							ReadMMPPrefs(root);
-						}
-						delete xDoc;
-							//getting means the file existed and was more or less valid
-						result = true;
-					}
-					catch (...) {
-						if (xDoc != NULL) delete xDoc;
-						MessageAlert("\pXML Exception");
-					}
-					
-					XMLShutdown();
-				}
-			}
-		}
-	}
-#endif
 	return result;
 }
 
@@ -987,7 +844,6 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 }
 
 void WinPrefs::WriteUserPrefs(void) const {
-#ifdef __wxBuild__
   wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
   wxString pathname = gStdPaths.GetUserConfigDir();
 #ifdef __WXMAC__
@@ -1014,60 +870,6 @@ void WinPrefs::WriteUserPrefs(void) const {
   outFile<<Preftext.str();
   outFile.close();
 
-#else
-	// There seem to be a couple of ways to go with this. There is the old style FindFolder/
-	// FSpec based routines where you directly interact with a file in the "preferences" directory
-	// or there is the new Core Foundation CFPrefs routines that are intended to store key value
-	// pairs automatically in the "right" place. Since what I really want is to simply store an
-	// XML message in basically the same fashion as what I store in saved files I think it looks
-	// easier to go with the older file based routine.
-	
-	OSErr		myErr;
-	short		prefVRefNum, FileRefNum;
-	long		prefDirNum;
-	FSSpec		prefsFSSpec;
-	
-	myErr = FindFolder(kOnSystemDisk, kPreferencesFolderType, kDontCreateFolder, &prefVRefNum, &prefDirNum);
-	if (myErr == noErr) {
-		myErr = FSMakeFSSpec(prefVRefNum, prefDirNum, "\pMacMolPlt.Prefs.xml", &prefsFSSpec);
-		//FSMakeFSSpec will return fnfErr if the file does not exist
-		if (myErr == noErr) {
-			FInfo	myFInfo;
-			HGetFInfo(prefVRefNum, prefDirNum, prefsFSSpec.name, &myFInfo);
-			if ((myFInfo.fdCreator != (OSType) 'BMBm')||(myFInfo.fdType != (OSType) 'Pref')) {
-				FSpDelete(&prefsFSSpec);
-				myErr = fnfErr;
-			}
-		}
-		if (myErr == fnfErr) {	//Create a new file if necessary
-			myErr = FSpCreate(&prefsFSSpec, 'BMBm', 'Pref', smSystemScript);
-			if (myErr != noErr) {
-				MessageAlertByID(kerrstrings, 24);
-				return;
-			}
-		}
-		myErr = FSpOpenDF(&prefsFSSpec, fsRdWrPerm, &FileRefNum);
-		myErr = SetEOF(FileRefNum, 0);
-	}
-	if (myErr != noErr) {
-		MessageAlertByID(kerrstrings, 24);
-		return;
-	}
-
-	XMLSetup();
-	XMLDocument * xDoc = new XMLDocument(MMPPref_convert(MMPPref_Wrapper), true, "MacMolPlt");
-	XMLElement * xmlRoot = xDoc->getDocumentRoot();
-	
-	WriteMMPPrefs(xmlRoot);
-	
-	std::ostringstream Preftext;
-	Preftext << *xDoc;
-	delete xDoc;
-	XMLShutdown();
-	long length = Preftext.str().length();
-	FSWrite(FileRefNum, &length, Preftext.str().c_str());
-	FSClose(FileRefNum);
-#endif
 }
 
 long WinPrefs::WriteMMPPrefs(XMLElement * root) const {

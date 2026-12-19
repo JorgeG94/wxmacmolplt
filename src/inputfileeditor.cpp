@@ -7,20 +7,12 @@
 // Licence:     See the LICENSE file in the top level directory
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "inputfileeditor.h"
-#endif
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -189,11 +181,7 @@ void InputFileEditor::OnSaveasClick( wxCommandEvent& event )
 {
 	wxString filePath = wxFileSelector(wxT("Save As"), wxT(""), wxT(""), wxT(""),
 									   wxT("GAMESS input files (*.inp)|*.inp"),
-#if wxCHECK_VERSION(2,9,0)
 									   wxFD_SAVE | wxFD_OVERWRITE_PROMPT,
-#else
-									   wxSAVE | wxOVERWRITE_PROMPT,
-#endif
 									   this);
 	
 	if(!filePath.IsEmpty()) {

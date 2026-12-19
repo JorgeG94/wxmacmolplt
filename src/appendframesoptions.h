@@ -9,9 +9,6 @@
 #ifndef _APPENDFRAMESOPTIONS_H_
 #define _APPENDFRAMESOPTIONS_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "appendframesoptions.h"
-#endif
 
 /*!
  * Includes

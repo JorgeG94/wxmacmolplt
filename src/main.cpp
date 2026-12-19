@@ -60,7 +60,6 @@ static int RunGoldenDump(std::list<MolDisplayWin *> & windows) {
 	return (result > 0) ? 0 : 2;
 }
 
-#if wxCHECK_VERSION(2, 9, 0)
 static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
 	{ wxCMD_LINE_SWITCH, "h", "help",
 		"displays help on the command line parameters" },
@@ -70,17 +69,6 @@ static const wxCmdLineEntryDesc g_cmdLineDesc[] = {
 		wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE },
 	{ wxCMD_LINE_NONE }
 };
-#else
-static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
-	{ wxCMD_LINE_SWITCH, wxT("h"), wxT("help"),
-		wxT("displays help on the command line parameters") },
-	{ wxCMD_LINE_SWITCH, wxT("v"), wxT("version"), wxT("print version") },
-	{ wxCMD_LINE_OPTION, wxT("b"), wxT("batch"), wxT("export POV-Ray scene") },
-	{ wxCMD_LINE_PARAM, NULL, NULL, wxT("input file"),
-		wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE },
-	{ wxCMD_LINE_NONE }
-};
-#endif
 
 #ifndef __WXMSW__
 MpApp& wxGetApp() {
@@ -189,17 +177,7 @@ bool MpApp::OnInit() {
 	glfInit();
 	glf_initialized = 1;
 	wxString vector_font;
-#if wxCHECK_VERSION(2, 8, 0)
 	wxString pathname = gStdPaths.GetResourcesDir();
-#else
-	wxString pathname = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-	//wxWidgets has a funny idea of where the resources are stored. It locates them as "SharedSupport"
-	//but xcode is putting them in Resources.
-	pathname.Remove(pathname.Length() - 13);
-	pathname += wxT("Resources");
-#endif
-#endif
 	vector_font = pathname + wxT("/arial1.glf");
 	if (glfLoadFont(vector_font.mb_str(wxConvUTF8)) < 0) {
 		std::ostringstream buf;
@@ -407,20 +385,11 @@ void MpApp::menuHelp(wxCommandEvent & WXUNUSED(event)) {
 	//It seems possible to throw up a basic html viewer within the app, or just call out to the users
 	//default browser.
 	wxStandardPathsBase& gStdPaths = wxStandardPaths::Get();
-#if wxCHECK_VERSION(2, 8, 0)
 	wxString pathname = gStdPaths.GetResourcesDir();
 #ifdef __WXMAC__
 	pathname.Remove(pathname.Length() - 34);
 #endif
 	pathname += wxT("/MacMolPlt_Manual.html");
-#else
-	wxString pathname = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-	//On the Mac this points inside the app bundle, but the docs are at the wxMacMolPlt.app level
-	pathname.Remove(pathname.Length() - 34);
-	pathname += wxT("/MacMolPlt_Manual.html");
-#endif
-#endif
 	wxString url = wxT("file://") + pathname;
 	wxLaunchDefaultBrowser(url, 0);
 }

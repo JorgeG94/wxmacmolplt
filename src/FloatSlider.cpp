@@ -163,11 +163,7 @@ void FloatSlider::SetValue(float val) {
 
 	wxString text;
 	text.Printf(wxT("%.3g"), val);
-#if wxCHECK_VERSION(2,9,0)
 	val_box->ChangeValue(text);
-#else
-	val_box->SetValue(text);
-#endif
 
 	SyncSlider();
 
@@ -237,11 +233,7 @@ void FloatSlider::SyncText() {
 	}
 
 	text.Printf(wxT("%.3g"), new_val);
-#if wxCHECK_VERSION(2,9,0)
 	val_box->ChangeValue(text);
-#else
-	val_box->SetValue(text);
-#endif
 
 }
 

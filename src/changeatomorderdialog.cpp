@@ -9,22 +9,14 @@
 // Licence:     
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "changeatomorderdialog.h"
-#endif
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
 #include "mmp_gl.h"
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes

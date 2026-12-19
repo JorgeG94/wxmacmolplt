@@ -119,11 +119,7 @@ int wxUglyChoice::Append(const wxString &anItem) {
     wxMenuItem *mi = NULL;
 
     if(!anItem.IsEmpty()) {
-#if 0 //wxHAS_RADIO_MENU_ITEMS
-        mi = m_menu.AppendRadioItem(wxID_ANY, anItem);
-#else
         mi = m_menu.Append(wxID_ANY, anItem);
-#endif
         this->item.push_back(mi->GetId());
 
         Connect(mi->GetId(),
@@ -142,11 +138,7 @@ int wxUglyChoice::Insert(const wxString &anItem, int pos) {
     wxMenuItem *mi = NULL;
 
     if(!anItem.IsEmpty()) {
-#if 0 //wxHAS_RADIO_MENU_ITEMS
-        mi = m_menu.InsertRadioItem(pos, wxID_ANY, item);
-#else
         mi = m_menu.Insert(pos, wxID_ANY, anItem);
-#endif
         this->item.insert(this->item.begin() + pos, mi->GetId());
 
         Connect(mi->GetId(),
@@ -206,9 +198,6 @@ bool wxUglyChoice::SetSelection(int n) {
 	if ((n<0)||(n>item.size())) return false;
     selection = n;
     m_txt->SetValue(m_menu.GetLabel(item[selection]));
-#if 0 //wxHAS_RADIO_MENU_ITEMS
-    m_menu.Check(item[selection], true);
-#endif
 
     return true;
 }

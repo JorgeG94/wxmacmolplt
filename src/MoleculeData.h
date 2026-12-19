@@ -86,14 +86,6 @@ class MoleculeData {
 		void ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs);
 		void ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs);
 		void ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs);
-#ifndef __wxBuild__
-		void ConvertMainWinData1(BufferFile *Buffer, long size);
-		void ConvertMainWinData14(BufferFile * Buffer, long length);
-		long UnPackOldData(BufferFile *Buffer);
-		long UnPackData(BufferFile * Buffer);
-		void ReadMORec10(BufferFile * Buffer, long length);
-		long ReadMORec48(BufferFile *Buffer, const long & NumBasisFuncs, const long & ByteCount);
-#endif
 		void ReadRunInfoRec(BufferFile *Buffer, long length);
 		void ReadRunTitle(BufferFile *Buffer, long length);
 		void ReadBasisOptions(BufferFile * Buffer);

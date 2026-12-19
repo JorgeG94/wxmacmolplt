@@ -7,20 +7,12 @@
 // Licence:     See the LICENSE file in the top level directory
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "aboutwxmacmolplt.h"
-#endif
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -111,11 +103,7 @@ void AboutwxMacMolPlt::CreateControls()
 	wxStaticText* itemStaticText7 = new wxStaticText( itemDialog1, wxID_STATIC, _("Available via the WWW URL:"), wxDefaultPosition, wxDefaultSize, 0 );
 	itemBoxSizer6->Add(itemStaticText7, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
 
-#if wxCHECK_VERSION(2, 8, 0)
 	wxHyperlinkCtrl* itemHyperlinkCtrl8 = new wxHyperlinkCtrl( itemDialog1, ID_HYPERLINKCTRL2, _("wxMacMolPlt home"), _T("http://brettbode.github.io/wxmacmolplt/"), wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
-#else
-	wxStaticText* itemHyperlinkCtrl8 = new wxStaticText( itemDialog1, ID_HYPERLINKCTRL2, _("http://brettbode.github.io/wxmacmolplt/"), wxDefaultPosition, wxDefaultSize);
-#endif
 	itemBoxSizer6->Add(itemHyperlinkCtrl8, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
 
 	wxBoxSizer* itemBoxSizer9 = new wxBoxSizer(wxVERTICAL);
@@ -127,39 +115,25 @@ void AboutwxMacMolPlt::CreateControls()
 	wxStaticText* itemStaticText11 = new wxStaticText( itemDialog1, wxID_STATIC, _("Please take the:"), wxDefaultPosition, wxDefaultSize, 0 );
 	itemBoxSizer10->Add(itemStaticText11, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
-#if wxCHECK_VERSION(2, 8, 0)
 	wxHyperlinkCtrl* itemHyperlinkCtrl12 = new wxHyperlinkCtrl( itemDialog1, ID_HYPERLINKCTRL1, _("MacMolPlt survey"), _T("http://www.msg.chem.iastate.edu/GAMESS/download/MacMolPlt/MacMolPltSurvey.html"), wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
-#else
-	wxStaticText* itemHyperlinkCtrl12 = new wxStaticText( itemDialog1, ID_HYPERLINKCTRL1, _("http://www.msg.chem.iastate.edu/GAMESS/download/MacMolPlt/MacMolPltSurvey.html"), wxDefaultPosition, wxDefaultSize);
-#endif
 	itemBoxSizer10->Add(itemHyperlinkCtrl12, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
-#if wxCHECK_VERSION(2, 8, 0)
 	wxHyperlinkCtrl* itemHyperlinkCtrl121 = new wxHyperlinkCtrl( itemDialog1, ID_HYPERLINKCTRL2, _("Submit a bug report or enhancement request (requires free GitHub account)"), _T("https://github.com/brettbode/wxmacmolplt/issues/new"), wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
 	itemBoxSizer9->Add(itemHyperlinkCtrl121, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
-#endif
 	wxBoxSizer* itemBoxSizer13 = new wxBoxSizer(wxHORIZONTAL);
 	itemBoxSizer9->Add(itemBoxSizer13, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
 
 	wxStaticText* itemStaticText14 = new wxStaticText( itemDialog1, wxID_STATIC, _("or send an email to "), wxDefaultPosition, wxDefaultSize, 0 );
 	itemBoxSizer13->Add(itemStaticText14, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
-#if wxCHECK_VERSION(2, 8, 0)
 	wxHyperlinkCtrl* itemHyperlinkCtrl15 = new wxHyperlinkCtrl( itemDialog1, ID_HYPERLINKCTRL3, _("Brett."), _T("mailto:MMP.Guy@gmail.com"), wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
-#else
-	wxStaticText* itemHyperlinkCtrl15 = new wxStaticText( itemDialog1, ID_HYPERLINKCTRL3, _("MMP.Guy@gmail.com"), wxDefaultPosition, wxDefaultSize);
-#endif
 	itemBoxSizer13->Add(itemHyperlinkCtrl15, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
 	wxStaticText* itemStaticText16 = new wxStaticText( itemDialog1, wxID_STATIC, _("Please reference: Bode, B. M. and Gordon, M. S. J. Mol. Graphics and\nModeling, 1998, 16, 133-138."), wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE_HORIZONTAL );
 	itemBoxSizer2->Add(itemStaticText16, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
-#if wxCHECK_VERSION(3, 2, 0)
 	//This should work for wx 3.0 and later but wasn't resizing properly for wx 3.0.
 	itemStaticText16->SetLabelMarkup(_("Please reference: Bode, B. M. and Gordon, M. S. <i>J. Mol. Graphics and\nModeling</i>, 1998, <b>16</b>, 133-138."));
-#endif
-#if wxCHECK_VERSION(2, 8, 0)
 	wxHyperlinkCtrl* itemDOILink = new wxHyperlinkCtrl( itemDialog1, ID_HYPERLINKCTRL3, _("doi:10.1016/S1093-3263(99)00002-9"), _T("http://dx.doi.org/10.1016/S1093-3263(99)00002-9"), wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
 	itemBoxSizer2->Add(itemDOILink, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
-#endif
 
 	wxStaticText* itemStaticText17 = new wxStaticText( itemDialog1, wxID_STATIC, _("The primary developer of MacMolPlt is Brett Bode with past contributions from several talented students including Chris Johnson, Song Li, and Steven Schulteis. Please see the contributors list in GitHub for the most recent contributions.\n \nThanks to the Gordon Group at Iowa State University, Apple Computer and the National Science Foundation for providing past programming support."), wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE_HORIZONTAL);
 	itemStaticText17->Wrap(400);

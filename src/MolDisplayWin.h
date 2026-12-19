@@ -724,19 +724,6 @@ class MolDisplayWin : public wxFrame {
 		 @param dlg The export options dialog to be used to retrieve the various movie setup options
 		 */
 		void WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg);
-#ifdef __MAC_USE_QUICKTIME__
-		//quicktime movie export
-		void WriteQTMovie(wxString & filepath);
-		void CreateFrameMovie(GWorldPtr lgWorld, Handle CompressedData,
-							  const qtData & myqtData, bool IncludeEPlot);
-		void CreateModeMovie(GWorldPtr lgWorld, Handle CompressedData,
-							 const qtData & myqtData);
-#endif
-#ifdef HAVE_LIBMING
-		void WriteFlashMovie(wxString & filepath);
-        void CreateFrameMovie(wxString & filePath, const bool includeEP);
-		void CreateModeMovie(wxString & filePath);
-#endif
 		//Call to dump the message and close the window
 		void AbortOpen(const char * msg);
 		

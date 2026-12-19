@@ -26,15 +26,8 @@
 #include "Math3D.h"
 #include <stdio.h>
 #include <string.h>
-#if defined(powerc) && defined(MacintoshBuild)
-#include <Multiprocessing.h>
-extern Boolean		gMPAware;
-extern long			gNumProcessors;
-#endif
-#ifdef __wxBuild__
 #include <wx/thread.h>
 #include <wx/stopwatch.h>
-#endif
 #include <iostream>
 
 float CalculateMOAmplitude(float X_value, float Y_value, float Z_value, const mpAtom * const Atoms,
@@ -2543,27 +2536,6 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 	if (AOVector) delete [] AOVector;
 }
 
-#ifdef powerc
-typedef struct Orb3DGridData {
-	Orb3DSurface *	Surf;
-	long	xStart;
-	long	xEnd;
-	mpAtom *	Atoms;
-	BasisSet *	Basis;
-	float	*	MOVector;
-	long		NumAtoms;
-	float		GridMax;
-	long		PercentDone;
-	MPQueueID		TerminationQueueID;
-} Orb3DGridData;
-static OSErr CalcGrid(Orb3DGridData * Data) {
-	float GridMax = Data->Surf->CalculateGrid(Data->xStart, Data->xEnd, Data->Atoms, Data->Basis,
-		Data->MOVector, Data->NumAtoms, NULL, &(Data->PercentDone), true);
-	Data->GridMax = GridMax;
-	return noErr;
-}
-#endif
-#ifdef __wxBuild__
 //#define UseSimpleCode
 typedef struct Orb3DGridData {
 	Orb3DSurface *	Surf;
@@ -2618,7 +2590,6 @@ void * Orb3DThread::Entry() {
 }
 typedef Orb3DThread * Orb3DThreadPtr;
 
-#endif
 
 //Generates a 3D grid over the specified MO in the plane specified.
 //NOTE: This routine assumes that the atomic coordinates are in Angstroms and are thus
@@ -2697,82 +2668,6 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	
 	SetupMOScreens(Basis, MOVector, lFrame->Atoms, AtomScreen, ShellScreen, lFrame->NumAtoms, atomList, shellsPerAtom, reducedVector, shellTypes, shellIndex, UseSphericalHarmonics());
 	
-#if defined(powerc) && defined(MacintoshBuild)
-	if (gMPAware && (gNumProcessors>1)) {
-		OSErr	status;
-		long	i, start=0;
-		MPQueueID	* TerminationQueues = new MPQueueID[gNumProcessors];
-		MPTaskID	* TaskIDs = new MPTaskID[gNumProcessors];
-		Orb3DGridData * DataPtrs = new Orb3DGridData[gNumProcessors];
-		if (!TerminationQueues || !TaskIDs || !DataPtrs) throw MemoryError();
-		for (i=0; i<gNumProcessors; i++) {
-			status = MPCreateQueue(&(TerminationQueues[i]));	/* Create the queue which will report the completion of the task. */
-			if (status != noErr) throw DataError();
-			DataPtrs[i].Surf = this;
-			DataPtrs[i].TerminationQueueID = TerminationQueues[i];
-			DataPtrs[i].xStart = start;
-			start += NumXGridPoints/gNumProcessors;
-			if (i+1 == gNumProcessors) start = NumXGridPoints;
-			DataPtrs[i].xEnd = start;
-			DataPtrs[i].Atoms = lFrame->Atoms;
-			DataPtrs[i].Basis = Basis;
-			DataPtrs[i].MOVector = MOVector;
-			DataPtrs[i].NumAtoms = lFrame->NumAtoms;
-			DataPtrs[i].PercentDone = 0;
-			status = MPCreateTask((TaskProc)CalcGrid,				/* This is the task function. */
-                        &(DataPtrs[i]),		/* This is the parameter to the task function. */
-                        16*1024,	/* stack size, 0 will use system default of 4KB which is too small for MEPs */
-                        TerminationQueues[i],		/* We'll use this to sense task completion. */
-                        0,						/* We won't use the first part of the termination message. */
-                        0,						/* We won't use the second part of the termination message. */
-						0,	/* Use the normal task options. (Currently this *must* be zero!) */
-						&(TaskIDs[i]));					/* Here's where the ID of the new task will go. */
-			if (status != noErr) throw DataError();
-		}
-		long NumTasksRunning=gNumProcessors;
-		long	TotalPercent;
-		lProgress->SetRunTime(0);
-		lProgress->SetSleepTime(30);
-		while (NumTasksRunning > 0) {
-			TotalPercent = 0;
-			for (i=0; i<gNumProcessors; i++) {
-				TotalPercent += DataPtrs[i].PercentDone;
-				if (TerminationQueues[i] != 0) {
-						long temp;
-					status = MPWaitOnQueue(TerminationQueues[i], 0, 0, (void **) &temp, kDurationImmediate);
-					if (status == noErr) {
-						GridMax = MAX(GridMax, DataPtrs[i].GridMax);
-						status = MPDeleteQueue(TerminationQueues[i]);
-						TerminationQueues[i] = 0;
-						NumTasksRunning --;
-					}
-				}
-			}
-			TotalPercent /= gNumProcessors;
-				//Give up the CPU and check for cancels
-			if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
-				for (i=0; i<gNumProcessors; i++) {
-					if (TerminationQueues[i] != 0) {
-  						MPTerminateTask(TaskIDs[i], noErr);
-  							long temp;
-						status = MPWaitOnQueue(TerminationQueues[i], 0, 0, (void **) &temp, kDurationForever);
-						if (status == noErr) {
-							status = MPDeleteQueue(TerminationQueues[i]);
-							TerminationQueues[i] = 0;
-							NumTasksRunning --;
-						}
-					}
-				}
-				FreeGrid();
-			}
-		}
-		delete [] TerminationQueues;
-		delete [] TaskIDs;
-		delete [] DataPtrs;
-		lProgress->ResetTimes();
-	} else 
-#endif
-#ifdef __wxBuild__
 //#if 0
 		if (wxThread::GetCPUCount() > 1) {
 			int myCPUCount = wxThread::GetCPUCount();
@@ -2852,13 +2747,10 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			delete [] DataPtrs;
 			delete[] myThreads;
 		} else
-#endif
 		{
-#ifdef __wxBuild__
 //			wxStopWatch timer;
 //			long CheckTime = timer.Time();
 //			long selfTime = CheckTime;
-#endif
 			long junk;	//just a placeholder, not used for cooperative tasks
 #ifdef UseSimpleCode
 			GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms, Basis, MOVector,
@@ -2892,11 +2784,9 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 	long	iXPt, iYPt, iZPt;
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid;
-#ifdef __wxBuild__
 	wxStopWatch timer;
 	long CheckTime = timer.Time();
 //	long selfTime = CheckTime;
-#endif
 	lGrid = Grid;
 	float PhaseChange = 1.0;
 	if (GetPhaseChange()) PhaseChange = -1.0;
@@ -2914,7 +2804,6 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 					return 0.0;
 				}
 			}
-#ifdef __wxBuild__
 			else {
 				long tempTime  = timer.Time();
 				if ((tempTime - CheckTime) > 50) {
@@ -2925,7 +2814,6 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 					}
 				}
 			}
-#endif
 			ZGridValue = Origin.z;
 			for (iZPt=0; iZPt<NumZGridPoints; iZPt++) {
 				lGrid[n] = PhaseChange * CalculateMOAmplitude(XGridValue, YGridValue, ZGridValue,
@@ -2953,11 +2841,9 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::vector<CPoint3D> & atomList, const BasisSet * const Basis,
 								  const std::vector<float> & reducedVector, long /*NumAtoms*/, Progress * lProgress, long * PercentDone,
 											 const std::vector<int> * const /*atomScreen*/, const std::vector<int> * const /*shellScreen*/, const std::vector<int> & shellTypes, const std::vector<int> & shellIndex, const std::vector<short> & shellsPerAtom, bool MPTask) {
-#ifdef __wxBuild__
 	wxStopWatch timer;
 	long CheckTime = timer.Time();
 //	long selfTime = CheckTime;
-#endif
 	//Set up normalization constants for d,f,g functions
 //	float sqrt3 = sqrt(3.0);
 //	float onedsqrt3 = 1/sqrt3;
@@ -3234,7 +3120,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 					return 0.0;
 				}
 			}
-#ifdef __wxBuild__
 			else {
 				long tempTime  = timer.Time();
 				if ((tempTime - CheckTime) > 50) {
@@ -3245,7 +3130,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 					}
 				}
 			}
-#endif
 			ZGridValue = Origin.z;
 			for (iZPt=0; iZPt<NumZGridPoints; iZPt++) {
 				//				lGrid[n] = PhaseChange * CalculateMOAmplitude(XGridValue, YGridValue, ZGridValue,
@@ -3501,34 +3385,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 	return lGridMax;
 }
 
-#ifdef powerc
-typedef struct TE3DGridData {
-	TEDensity3DSurface *	Surf;
-	long	xStart;
-	long	xEnd;
-	mpAtom *	Atoms;
-	BasisSet *	Basis;
-	float	*	Vectors;
-	float	*	VectorsB;
-	float	*	OccupancyA;
-	float	*	OccupancyB;
-	float	*	AOVector;
-	long		NumOccupiedAlphaOrbs;
-	long		NumOccupiedBetaOrbs;
-	long		NumAtoms;
-	long		PercentDone;
-	float		GridMax;
-	MPQueueID	TerminationQueueID;
-} TE3DGridData;
-static OSErr CalcTEGrid(TE3DGridData * Data) {
-	float GridMax = Data->Surf->CalculateGrid(Data->xStart, Data->xEnd, Data->Atoms, Data->Basis,
-		Data->Vectors, Data->VectorsB, Data->OccupancyA, Data->OccupancyB, Data->AOVector, Data->NumOccupiedAlphaOrbs,
-		Data->NumOccupiedBetaOrbs, Data->NumAtoms, NULL, &(Data->PercentDone), true);
-	Data->GridMax = GridMax;
-	return noErr;
-}
-#endif
-#ifdef __wxBuild__
 typedef struct TE3DGridData {
 	TEDensity3DSurface *	Surf;
 	long	xStart;
@@ -3571,7 +3427,6 @@ void * TED3DThread::Entry() {
 }
 typedef TED3DThread * TED3DThreadPtr;
 
-#endif
 float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, BasisSet * Basis,
 			float * Vectors, float * VectorsB, float * OccupancyA, float * OccupancyB, float * AOVector,
 			long NumOccupiedAlphaOrbs, long NumOccupiedBetaOrbs, long NumAtoms, Progress * lProgress,
@@ -3583,10 +3438,8 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid;
-#ifdef __wxBuild__
 	wxStopWatch timer;
 	long CheckTime = timer.Time();
-#endif
 	lGrid = Grid;
 
 	XGridValue = Origin.x + xStart * XGridInc;
@@ -3635,7 +3488,6 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 				lGridMin = MIN(lGridMin, lGrid[n]);
 				n++;
 				ZGridValue += ZGridInc;
-#ifdef __wxBuild__
 				if (MPTask) {
 					long tempTime  = timer.Time();
 					if ((tempTime - CheckTime) > 50) {
@@ -3647,7 +3499,6 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 						}
 					}
 				}
-#endif
 			}
 			YGridValue += YGridInc;
 		}
@@ -3742,105 +3593,6 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	}
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
-#if defined(powerc) && defined(MacintoshBuild)
-	if (gMPAware && (gNumProcessors>1)) {
-		OSErr	status;
-		long	i, start=0;
-		TE3DGridData * DataPtrs = new TE3DGridData[gNumProcessors];
-		if (!DataPtrs) throw MemoryError();
-			//Clear pointers in case allocation fails and I need to delete part of them
-		for (i=0; i<gNumProcessors; i++) DataPtrs[i].AOVector = NULL;
-		for (i=0; i<gNumProcessors; i++) {
-			DataPtrs[i].AOVector = new float[NumBasisFuncs];
-			if (!DataPtrs[i].AOVector) {
-				for (int j=0; j<i; j++) if (DataPtrs[j].AOVector) delete [] DataPtrs[j].AOVector;
-				delete [] DataPtrs;
-				throw MemoryError();
-			}
-		}
-			//Test allocations
-		MPQueueID	* TerminationQueues = new MPQueueID[gNumProcessors];
-		MPTaskID	* TaskIDs = new MPTaskID[gNumProcessors];
-		if (!TerminationQueues || !TaskIDs) {
-			for (i=0; i<gNumProcessors; i++)
-				if (DataPtrs[i].AOVector) delete [] DataPtrs[i].AOVector;
-			delete [] DataPtrs;
-			throw MemoryError();
-		}
-		for (i=0; i<gNumProcessors; i++) {
-			status = MPCreateQueue(&(TerminationQueues[i]));	/* Create the queue which will report the completion of the task. */
-			if (status != noErr) throw DataError();
-			DataPtrs[i].Surf = this;
-			DataPtrs[i].TerminationQueueID = TerminationQueues[i];
-			DataPtrs[i].xStart = start;
-			start += NumXGridPoints/gNumProcessors;
-			if (i+1 == gNumProcessors) start = NumXGridPoints;
-			DataPtrs[i].xEnd = start;
-			DataPtrs[i].Atoms = lFrame->Atoms;
-			DataPtrs[i].Basis = Basis;
-			DataPtrs[i].Vectors = Vectors;
-			DataPtrs[i].VectorsB = VectorsB;
-			DataPtrs[i].OccupancyA = OccupancyA;
-			DataPtrs[i].OccupancyB = OccupancyB;
-			DataPtrs[i].NumOccupiedAlphaOrbs = MOs->NumOccupiedAlphaOrbs;
-			DataPtrs[i].NumOccupiedBetaOrbs = MOs->NumOccupiedBetaOrbs;
-			DataPtrs[i].NumAtoms = lFrame->NumAtoms;
-			DataPtrs[i].PercentDone = 0;
-			status = MPCreateTask((TaskProc)CalcTEGrid,				/* This is the task function. */
-                        &(DataPtrs[i]),		/* This is the parameter to the task function. */
-                        16*1024,	/* stack size, 0 will use system default of 4KB which is too small for MEPs */
-                        TerminationQueues[i],		/* We'll use this to sense task completion. */
-                        0,						/* We won't use the first part of the termination message. */
-                        0,						/* We won't use the second part of the termination message. */
-						0,	/* Use the normal task options. (Currently this *must* be zero!) */
-						&(TaskIDs[i]));					/* Here's where the ID of the new task will go. */
-			if (status != noErr) throw DataError();
-		}
-		long NumTasksRunning=gNumProcessors;
-		long	TotalPercent;
-		lProgress->SetRunTime(0);
-		lProgress->SetSleepTime(30);
-		while (NumTasksRunning > 0) {
-			TotalPercent = 0;
-			for (i=0; i<gNumProcessors; i++) {
-				TotalPercent += DataPtrs[i].PercentDone;
-				if (TerminationQueues[i] != 0) {
-						long temp;
-					status = MPWaitOnQueue(TerminationQueues[i], 0, 0, (void **) &temp, kDurationImmediate);
-					if (status == noErr) {
-						GridMax = MAX(GridMax, DataPtrs[i].GridMax);
-						status = MPDeleteQueue(TerminationQueues[i]);
-						TerminationQueues[i] = 0;
-						NumTasksRunning --;
-					}
-				}
-			}
-			TotalPercent /= gNumProcessors;
-				//Give up the CPU and check for cancels
-			if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
-				for (i=0; i<gNumProcessors; i++) {
-					if (TerminationQueues[i] != 0) {
-  						MPTerminateTask(TaskIDs[i], noErr);
-  							long temp;
-						status = MPWaitOnQueue(TerminationQueues[i], 0, 0, (void **) &temp, kDurationForever);
-						if (status == noErr) {
-							status = MPDeleteQueue(TerminationQueues[i]);
-							TerminationQueues[i] = 0;
-							NumTasksRunning --;
-						}
-					}
-				}
-				FreeGrid();
-			}
-		}
-		delete [] TerminationQueues;
-		delete [] TaskIDs;
-		for (i=0; i<gNumProcessors; i++) if (DataPtrs[i].AOVector) delete [] DataPtrs[i].AOVector;
-		delete [] DataPtrs;
-		lProgress->ResetTimes();
-	} else 
-#endif
-#ifdef __wxBuild__
 		if (wxThread::GetCPUCount() > 1) {
 		int myCPUCount = wxThread::GetCPUCount();
 		//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
@@ -3928,7 +3680,6 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		delete [] DataPtrs;
 		delete[] myThreads;
 	} else
-#endif
 	{
 		long junk;	//just a placeholder when cooperative task
 		float * AOVector = new float[NumBasisFuncs];

@@ -2146,16 +2146,12 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 	if (*readflag == 1) {	//If first pass query the user about reading vectors
         // 1 = Yes
         // 0 = No
-#ifdef __wxBuild__
         int result = wxMessageBox(wxT("Do you wish to read the MP2 natural orbitals from the .dat file\?"),
 								  wxT(""), wxYES_NO | wxICON_QUESTION);
         if(result == wxYES)
             *readflag = 1;
         else
             *readflag = 0;
-#else
-		*readflag = YesOrNoDialog(131, 2);
-#endif
 	}
 	if (!*readflag) return;
 	

@@ -10,9 +10,6 @@
 #ifndef _INPUTFILEEDITOR_H_
 #define _INPUTFILEEDITOR_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "inputfileeditor.h"
-#endif
 
 /*!
  * Includes

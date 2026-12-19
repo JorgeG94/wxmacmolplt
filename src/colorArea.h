@@ -9,9 +9,6 @@
 #ifndef __ColorArea__
 #define __ColorArea__
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "colorArea.h"
-#endif
 
 #define PATTERN_SELECT_DIALOG 30001
 #define PATTERN_SELECT_TITLE _("Select a pattern")

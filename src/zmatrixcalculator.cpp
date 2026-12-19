@@ -9,21 +9,13 @@
 // Licence:     
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "zmatrixcalculator.h"
-#endif
 #include "Globals.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -209,17 +201,10 @@ void ZMatrixCalculator::CreateControls()
 	itemBoxSizer24->Add(mDihedralAngle, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
 	// Set validators
-#if wxCHECK_VERSION(3, 0, 0)
 	mAtom1Edit->SetValidator( wxTextValidator(wxFILTER_DIGITS) );
 	mAtom2Edit->SetValidator( wxTextValidator(wxFILTER_DIGITS) );
 	mAtom3Edit->SetValidator( wxTextValidator(wxFILTER_DIGITS) );
 	mAtom4Edit->SetValidator( wxTextValidator(wxFILTER_DIGITS) );
-#else
-	mAtom1Edit->SetValidator( wxTextValidator(wxFILTER_NUMERIC) );
-	mAtom2Edit->SetValidator( wxTextValidator(wxFILTER_NUMERIC) );
-	mAtom3Edit->SetValidator( wxTextValidator(wxFILTER_NUMERIC) );
-	mAtom4Edit->SetValidator( wxTextValidator(wxFILTER_NUMERIC) );
-#endif
 ////@end ZMatrixCalculator content construction
 
 	wxMenuBar* menuBar = new wxMenuBar;

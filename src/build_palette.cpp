@@ -62,17 +62,7 @@ StructureGroup::~StructureGroup(void) {
 
 BuilderInterface::BuilderInterface() {
 	wxStandardPathsBase& gStdPaths = wxStandardPaths::Get();
-#if wxCHECK_VERSION(2, 8, 0)
 	sys_prefs_path = gStdPaths.GetResourcesDir();
-#else
-	sys_prefs_path = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-	//wxWidgets has a funny idea of where the resources are stored. It locates
-	//them as "SharedSupport" but xcode is putting them in Resources.
-	sys_prefs_path.Remove(pathname.Length() - 13);
-	sys_prefs_path += wxT("Resources");
-#endif
-#endif
 
 	BuilderPalette = NULL;
 
@@ -500,7 +490,6 @@ wxPanel *BuilderDlg::GetPeriodicPanel(void) {
 	int lflags = wxALIGN_RIGHT | wxALIGN_CENTER_VERTICAL;
 	int rflags = wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL;
 	
-#if 1
 	// Show atomic symbol.
 	wxStaticText *lelement_label = new wxStaticText(myPeriodic_panel, wxID_ANY, wxT("Selected Element: "));
 	sizer->Add(lelement_label, wxGBPosition(0, 2), wxGBSpan(1, 6), lflags);
@@ -533,7 +522,6 @@ wxPanel *BuilderDlg::GetPeriodicPanel(void) {
 	sizer->Add(mLPChoice, wxGBPosition(2, 8), wxGBSpan(1, 4), rflags);
 	mLPChoice->Connect(wxEVT_CHAR,
 		wxKeyEventHandler(BuilderDlg::KeyHandler), NULL, this);
-#endif
 
 	sizer->Fit(this);
 	myPeriodic_panel->SetSizerAndFit(sizer);

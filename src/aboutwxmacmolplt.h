@@ -13,18 +13,13 @@
 #ifndef _ABOUTWXMACMOLPLT_H_
 #define _ABOUTWXMACMOLPLT_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "aboutwxmacmolplt.h"
-#endif
 
 /*!
  * Includes
  */
 
 ////@begin includes
-#if wxCHECK_VERSION(2, 8, 0)
 #include "wx/hyperlink.h"
-#endif
 ////@end includes
 
 /*!

@@ -12,18 +12,13 @@
 #ifndef _SURFACE_DLG_H_
 #define _SURFACE_DLG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "surfaceDlg.cpp"
-#endif
 
 /*!
  * Includes
  */
 
 ////@begin includes
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 #include <wx/spinctrl.h>
 #include <wx/htmllbox.h>
@@ -170,10 +165,6 @@ class FormattedListBox : public wxHtmlListBox {
 							style) {
 			
 			SetMargins(0, 0);
-#if 0
-			SetBackgroundColour(*wxBLUE);
-			SetSelectionBackground(*wxRED);
-#endif
 		}
 
 		/// Add the specified item to the end of the list.

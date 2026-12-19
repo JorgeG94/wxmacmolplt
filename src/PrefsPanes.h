@@ -9,9 +9,6 @@
 #ifndef __PrefPanes__
 #define __PrefPanes__
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "PrefsPanes.h"
-#endif
 
 /*!
  * Includes

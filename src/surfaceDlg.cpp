@@ -9,16 +9,10 @@
 // Licence:     
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "surfaceDlg.h"
-#endif
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
 #include "Globals.h"
 #include "SurfaceTypes.h"
@@ -43,23 +37,6 @@ using namespace std;
 
 #define CONTOUR_WIDTH 200
 
-#if 0
-IMPLEMENT_CLASS(BaseSurfacePane, wxPanel)
-IMPLEMENT_CLASS(Surface2DPane, BaseSurfacePane)
-IMPLEMENT_CLASS(Surface3DPane, BaseSurfacePane)
-IMPLEMENT_CLASS(Orbital2DSurfPane, wxPanel)
-IMPLEMENT_CLASS(Orbital3DSurfPane, wxPanel)
-IMPLEMENT_CLASS(General3DSurfPane, wxPanel)
-IMPLEMENT_CLASS(General2DSurfPane, wxPanel)
-IMPLEMENT_CLASS(TEDensity2DSurfPane, wxPanel)
-IMPLEMENT_CLASS(TEDensity3DSurfPane, wxPanel)
-IMPLEMENT_CLASS(MEP2DSurfPane, wxPanel)
-IMPLEMENT_CLASS(MEP3DSurfPane, wxPanel)
-
-IMPLEMENT_CLASS(Surface2DParamDlg, wxDialog)
-IMPLEMENT_CLASS(Surface3DParamDlg, wxDialog)
-IMPLEMENT_DYNAMIC_CLASS(FormattedListBox, wxHtmlListBox)
-#endif
 
 BEGIN_EVENT_TABLE(FormattedListBox, wxHtmlListBox)
 	EVT_SIZE(FormattedListBox::OnResize)
@@ -211,19 +188,6 @@ BaseSurfacePane::BaseSurfacePane(wxWindow* parent, Surface* target, SurfacesWind
 
 BaseSurfacePane::~BaseSurfacePane() {
 
-#if 0
-	// This should be fixed by wxWidgets r53773.
-
-	// The default button apparently needs to be manually unset.  Otherwise
-	// calling wxButton::SetDefault later will try to operate on the previous
-	// default and now deleted button.
-    wxTopLevelWindow * const
-        tlw = wxDynamicCast(wxGetTopLevelParent(this), wxTopLevelWindow);
-
-	if (tlw) {
-		tlw->SetDefaultItem(NULL);
-	}
-#endif
 
 }
 
@@ -332,11 +296,7 @@ void BaseSurfacePane::OnExport(wxCommandEvent &/*event*/) {
 		dropFilter = wxT("text file (*.txt)|*.txt");
 	
 	wxFileDialog wfd(owner, wxT("Export As"), wxT(""), wxT(""), dropFilter,
-#if wxCHECK_VERSION(2,9,0)
 			wxFD_SAVE | wxFD_OVERWRITE_PROMPT
-#else
-			wxSAVE | wxOVERWRITE_PROMPT
-#endif 
 );
 
 	if (wfd.ShowModal()==wxID_OK) {
@@ -531,11 +491,9 @@ void OrbSurfacePane::makeMOList() {
 	//The wxHTMLListBox does seems to change the background to dark, but leaves
 	//the text color dark when entering dark mode so manually manage here.
 	wxString fontColor(_("<font color=\"#000000\">"));
-#if wxCHECK_VERSION(3, 1, 3)
 	wxSystemAppearance appearance = wxSystemSettings::GetAppearance();
 	if (appearance.IsDark())
 		fontColor.Printf(_("<font color=\"#FFFFFF\">"));
-#endif
 
 	mMOList->Clear();
 
@@ -681,11 +639,9 @@ void OrbSurfacePane::makeAOList() {
 	//The wxHTMLListBox does seems to change the background to dark, but leaves
 	//the text color dark when entering dark mode so manually manage here.
 	wxString fontColor(_("<font color=\"#000000\">"));
-#if wxCHECK_VERSION(3, 1, 3)
 	wxSystemAppearance appearance = wxSystemSettings::GetAppearance();
 	if (appearance.IsDark())
 		fontColor.Printf(_("<font color=\"#FFFFFF\">"));
-#endif
 
 	mOrbCoef->Clear();
 

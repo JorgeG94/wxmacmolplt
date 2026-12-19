@@ -12,9 +12,6 @@
 #ifndef _CHOOSEVECGROUP_H_
 #define _CHOOSEVECGROUP_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "choosevecgroup.h"
-#endif
 
 /*!
  * Includes

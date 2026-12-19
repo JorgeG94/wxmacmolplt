@@ -31,11 +31,7 @@ long InputData::WriteInputFile(MoleculeData * lData, MolDisplayWin * owner) {
 
     wxString filePath = wxFileSelector(wxT("Save As"), wxT(""), wxT(""), wxT(""),
                               wxT("GAMESS input files (*.inp)|*.inp"),
-#if wxCHECK_VERSION(2,9,0)
                               wxFD_SAVE | wxFD_OVERWRITE_PROMPT,
-#else
-                              wxSAVE | wxOVERWRITE_PROMPT,
-#endif
 							  owner);
 	
     if(!filePath.IsEmpty()) {
@@ -116,7 +112,6 @@ BufferFile * OpenDatFile(void) {
 	return Buffer;
 }
 
-#if wxCHECK_VERSION(2,9,0)
 #include <wx/quantize.h>
 
 void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg) {
@@ -340,4 +335,3 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 	ChangeFrames(saveFrame);
 	
 }
-#endif

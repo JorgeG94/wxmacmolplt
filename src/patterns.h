@@ -1,9 +1,7 @@
 #ifndef __AtomPatterns__
 #define __AtomPatterns__
 
-#ifdef __WXOSX_CARBON__
-#include <AGL/glu.h>
-#elif __WXOSX_COCOA__
+#if   __WXOSX_COCOA__
 #include <OpenGL/glu.h>
 #else
 #include <GL/glu.h>

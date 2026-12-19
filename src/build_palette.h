@@ -2,9 +2,7 @@
 #define BUILD_PALETTE_H
 
 #include "wx/wxprec.h"
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 #include <wx/gbsizer.h>
 
 #include "wx/bitmap.h"

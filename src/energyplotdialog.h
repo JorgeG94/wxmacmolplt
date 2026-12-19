@@ -12,9 +12,6 @@
 #ifndef _ENERGYPLOTDIALOG_H_
 #define _ENERGYPLOTDIALOG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "energyplotdialog.h"
-#endif
 
 /*!
  * Includes

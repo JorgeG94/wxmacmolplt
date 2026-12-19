@@ -36,14 +36,7 @@
 #include "SurfaceTypes.h"
 #include "BFiles.h"
 #include "myFiles.h"
-#ifndef __wxBuild__
-#include "MyWindowClasses.h"
-#include "MolDisplay.h"
-#include "UtilWin.h"
-#include "StdPrefsLib.h"
-#else
 #include "MolDisplayWin.h"
-#endif
 #include <iostream>
 
 //#include "mat2quat.h"

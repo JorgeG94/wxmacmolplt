@@ -20,7 +20,6 @@
 #define _GlobalDefs_
 
 //This needs to get put into the build system...
-#define __wxBuild__
 #define wxMacMolPlt_VERSION "7.7.3"
 
 //activate the following line to use the interactive editor
@@ -32,23 +31,15 @@
 //Activate to allow quicktime movie export on Mac
 //#define __MAC_USE_QUICKTIME__
 
-#ifdef __wxBuild__
 #include "mmp_gl.h"
 //When building on a Mac the following types will get picked up from system headers
 //prior to 2.9 WXOSX_CARBON wasn't defined, but is implied. It seems easier to define it than
 //complicate the checks elsewhere.
-#if !wxCHECK_VERSION(2, 9, 0)
-#ifdef __WXMAC__
-#define __WXOSX_CARBON__
-#endif
-#endif
-#ifndef __WXOSX_CARBON__
 struct RGBColor {
 	unsigned short 					red;						/*magnitude of red component*/
 	unsigned short 					green;						/*magnitude of green component*/
 	unsigned short 					blue;						/*magnitude of blue component*/
 };
-#endif
 
 #ifdef _MSC_VER
 #define snprintf _snprintf
@@ -60,7 +51,6 @@ int strncasecmp(const char * a, const char * b, int l);
 typedef char * Ptr;
 typedef unsigned char Boolean;
 typedef unsigned char Str255 [256];
-#endif
 
 // These are here because the ifdefs are broken right now.
 #define MAX(x, y)		(((x)>(y)) ? (x) : (y))

@@ -20,12 +20,7 @@
 #include "RysPolynomial.h"
 #include "GaussHermite.h"
 #include "SurfaceTypes.h"
-#if defined(powerc) && defined(MacintoshBuild)
-#include <Multiprocessing.h>
-#endif
-#ifdef __wxBuild__
 #include <wx/stopwatch.h>
-#endif
 #include <iostream>
 
 extern Boolean		gMPAware;
@@ -144,27 +139,6 @@ void MEP2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 //ProfilerSetStatus(0);
 //ProfilerDump("\pMEP profile");
 }
-#ifdef powerc
-typedef struct MEP3DGridData {
-	MEP3DSurface *	Surf;
-	long	xStart;
-	long	xEnd;
-	Frame *	lFrame;
-	BasisSet *	Basis;
-	AODensity	*	TotalAODensity;
-	GaussHermiteData *	GHData;
-	float		GridMax;
-	long		PercentDone;
-	MPQueueID	TerminationQueueID;
-} MEP3DGridData;
-static OSErr Calc3DMEPGrid(MEP3DGridData * Data) {
-	Data->GridMax = Data->Surf->CalculateGrid(Data->xStart, Data->xEnd, Data->lFrame, Data->Basis,
-		Data->TotalAODensity, Data->GHData,
-		NULL, &(Data->PercentDone), true);
-	return noErr;
-}
-#endif
-#ifdef __wxBuild__
 typedef struct MEP3DGridData {
 	MEP3DSurface *	Surf;
 	long	xStart;
@@ -199,7 +173,6 @@ void * MEP3DThread::Entry() {
 }
 typedef MEP3DThread * MEP3DThreadPtr;
 
-#endif
 float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisSet * Basis,
 			AODensity * TotalAODensity, GaussHermiteData * GHData,
 			Progress * lProgress, long * PercentDone, bool MPTask) {
@@ -231,7 +204,6 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 				lGridMin = MIN(lGridMin, lGrid[n]);
 				n++;
 				ZGridValue += ZGridInc;
-#ifdef __wxBuild__
 				if (MPTask) {
 					if ((wxThread::This())->TestDestroy()) {
 						//Getting here means the caller has requested a cancel so exit
@@ -239,7 +211,6 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 						//		Exit();	//Exit gracefully exits the thread
 					}
 				}
-#endif
 			}
 			YGridValue += YGridInc;
 		}
@@ -279,87 +250,6 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 		//Get the appropriate MO vector
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
-#if defined(powerc) && defined(MacintoshBuild)
-	if (gMPAware && (gNumProcessors>=1)) {
-		OSErr	status;
-		long	i, start=0;
-		MEP3DGridData * DataPtrs = new MEP3DGridData[gNumProcessors];
-		if (!DataPtrs) throw MemoryError();
-			//Test allocations
-		MPQueueID	* TerminationQueues = new MPQueueID[gNumProcessors];
-		MPTaskID	* TaskIDs = new MPTaskID[gNumProcessors];
-		if (!TerminationQueues || !TaskIDs) {
-			delete [] DataPtrs;
-			throw MemoryError();
-		}
-		for (i=0; i<gNumProcessors; i++) {
-			status = MPCreateQueue(&(TerminationQueues[i]));	/* Create the queue which will report the completion of the task. */
-			if (status != noErr) throw DataError();
-			DataPtrs[i].Surf = this;
-			DataPtrs[i].TerminationQueueID = TerminationQueues[i];
-			DataPtrs[i].xStart = start;
-			start += NumXGridPoints/gNumProcessors;
-			if (i+1 == gNumProcessors) start = NumXGridPoints;
-			DataPtrs[i].xEnd = start;
-			DataPtrs[i].lFrame = lFrame;
-			DataPtrs[i].Basis = Basis;
-			DataPtrs[i].TotalAODensity = TotalAODensity;
-			DataPtrs[i].GHData = &GHData;
-			DataPtrs[i].PercentDone = 0;
-			status = MPCreateTask((TaskProc)Calc3DMEPGrid,	/* This is the task function. */
-                        &(DataPtrs[i]),		/* This is the parameter to the task function. */
-                        16*1024,	/* stack size, 0 will use system default of 4KB which is too small for MEPs */
-                        TerminationQueues[i],		/* We'll use this to sense task completion. */
-                        0,						/* We won't use the first part of the termination message. */
-                        0,						/* We won't use the second part of the termination message. */
-						0,	/* Use the normal task options. (Currently this *must* be zero!) */
-						&(TaskIDs[i]));					/* Here's where the ID of the new task will go. */
-			if (status != noErr) throw DataError();
-		}
-		long NumTasksRunning=gNumProcessors;
-		long	TotalPercent;
-		lProgress->SetRunTime(1);
-		lProgress->SetSleepTime(20);
-		while (NumTasksRunning > 0) {
-			TotalPercent = 0;
-			for (i=0; i<gNumProcessors; i++) {
-				TotalPercent += DataPtrs[i].PercentDone;
-				if (TerminationQueues[i] != 0) {
-						long temp;
-					status = MPWaitOnQueue(TerminationQueues[i], 0, 0, (void **) &temp, kDurationImmediate);
-					if (status == noErr) {
-						GridMax = MAX(GridMax, DataPtrs[i].GridMax);
-						status = MPDeleteQueue(TerminationQueues[i]);
-						TerminationQueues[i] = 0;
-						NumTasksRunning --;
-					}
-				}
-			}
-			TotalPercent /= gNumProcessors;
-				//Give up the CPU and check for cancels
-			if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
-				for (i=0; i<gNumProcessors; i++) {
-					if (TerminationQueues[i] != 0) {
-  						MPTerminateTask(TaskIDs[i], noErr);
-  							long temp;
-						status = MPWaitOnQueue(TerminationQueues[i], 0, 0, (void **) &temp, kDurationForever);
-						if (status == noErr) {
-							status = MPDeleteQueue(TerminationQueues[i]);
-							TerminationQueues[i] = 0;
-							NumTasksRunning --;
-						}
-					}
-				}
-				FreeGrid();
-			}
-		}
-		delete [] TerminationQueues;
-		delete [] TaskIDs;
-		delete [] DataPtrs;
-		lProgress->ResetTimes();
-	} else 
-#endif
-#ifdef __wxBuild__
 		if (wxThread::GetCPUCount() > 1) {
 			int myCPUCount = wxThread::GetCPUCount();
 			//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
@@ -432,7 +322,6 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 			delete [] DataPtrs;
 			delete [] myThreads;
 		} else
-#endif
 		{
 		long junk;	//just a placeholder when cooperative task
 		GridMax = CalculateGrid(0,NumXGridPoints,lFrame,  Basis,
@@ -444,7 +333,6 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 	YGridInc *= kBohr2AngConversion;
 	ZGridInc *= kBohr2AngConversion;
 }
-#ifdef __wxBuild__
 typedef struct TED3DSurfGridData {
 	Surf3DBase *	Surf;
 	MoleculeData *			MolData;
@@ -479,7 +367,6 @@ void * TEDMEP3DThread::Entry() {
 }
 typedef TEDMEP3DThread * TEDMEP3DThreadPtr;
 
-#endif
 void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgress) {
 	GaussHermiteData	GHData;
 
@@ -505,7 +392,6 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 	lGrid = List;
 	Contour = ContourHndl;
 	
-#ifdef __wxBuild__
 	if (wxThread::GetCPUCount() > 1) {
 		int myCPUCount = wxThread::GetCPUCount();
 		//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
@@ -576,7 +462,6 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 		delete [] DataPtrs;
 		delete[] myThreads;
 	} else
-#endif
 	{
 		long PercentDone;
 		CalculateSurfaceValuesGrid(lData, lProgress, TotalAODensity, 0, NumVertices,
@@ -589,10 +474,8 @@ void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lPr
 													CPoint3D * Contour, long * PercentDone, bool MPTask) {
 	Frame *	lFrame = lData->GetCurrentFramePtr();
 	BasisSet * Basis = lData->GetBasisSet();
-#ifdef __wxBuild__
 	wxStopWatch timer;
 	long CheckTime = timer.Time();
-#endif
 	//Store the Grid mins and incs at the beginning of the grid
 	//loop over the plotting grid in the x, y, and z directions
 	float XGridValue, YGridValue, ZGridValue, junk1, junk2;
@@ -615,7 +498,6 @@ void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lPr
 		lGrid[iPt] = lFrame->CalculateMEP(XGridValue, YGridValue, ZGridValue,
 										  Basis, TotalAODensity, GHData, &junk1, &junk2);
 		backpoint++;
-#ifdef __wxBuild__
 		if (MPTask) {
 			long tempTime  = timer.Time();
 			if ((tempTime - CheckTime) > 50) {
@@ -626,7 +508,6 @@ void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lPr
 				}
 			}
 		}
-#endif
 	}
 }
 

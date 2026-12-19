@@ -11,9 +11,6 @@
 #ifndef _FMOFRAGMENTATIONDIALOG_H_
 #define _FMOFRAGMENTATIONDIALOG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "fmofragmentationdialog.h"
-#endif
 
 /*!
  * Includes

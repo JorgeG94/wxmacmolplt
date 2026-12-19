@@ -12,9 +12,6 @@
 #ifndef _ZMATRIXCALCULATOR_H_
 #define _ZMATRIXCALCULATOR_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "zmatrixcalculator.h"
-#endif
 
 /*!
  * Includes

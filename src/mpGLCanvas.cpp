@@ -14,9 +14,7 @@
 #include "glf.h"
 
 #include <wx/stdpaths.h>
-#ifdef __WXOSX_CARBON__
-#include <AGL/glu.h>
-#elif __WXOSX_COCOA__
+#if   __WXOSX_COCOA__
 #include <OpenGL/glu.h>
 #else
 #include <GL/glu.h>
@@ -46,18 +44,11 @@ MpGLCanvas::MpGLCanvas(MolDisplayWin *parent, wxWindowID id,
 					   int *attribs, bool do_stereo, long style,
 					   const wxString& name)
 	:
-#if wxCHECK_VERSION(2,9,0)
 	 wxGLCanvas((wxWindow *) parent, id, attribs, position, size,
 				style | wxFULL_REPAINT_ON_RESIZE, name),
-#else
-	 wxGLCanvas((wxWindow *) parent, id, position, size,
-				style | wxFULL_REPAINT_ON_RESIZE, name, attribs),
-#endif
 	  do_stereo(do_stereo) {
 
-#if wxCHECK_VERSION(2,9,0)
 	context = new wxGLContext(this);
-#endif
 
 	Prefs = NULL;
 	MolWin = parent;
@@ -109,17 +100,7 @@ void MpGLCanvas::initGL(void) {
 
 	wxString vector_font, bitmap_font;
 	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-#if wxCHECK_VERSION(2, 8, 0)
 	wxString pathname = gStdPaths.GetResourcesDir();
-#else
-	wxString pathname = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-	//wxWidgets has a funny idea of where the resources are stored. It locates them as "SharedSupport"
-	//but xcode is putting them in Resources.
-	pathname.Remove(pathname.Length() - 13);
-	pathname += wxT("Resources");
-#endif
-#endif
 
 	vector_font = pathname + wxT("/arial1.glf");
 	bitmap_font = pathname + wxT("/arial1.bmf");
@@ -209,11 +190,7 @@ void MpGLCanvas::SetPrefs(WinPrefs *newPrefs) {
 
 wxImage MpGLCanvas::getImage(const int /*width*/, const int /*height*/) {
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 	glfSetCurrentBMFFont(bitmap_fontd);
 	// TODO:  respect width/height
 	// TODO:  avoid grabbing the menu
@@ -254,11 +231,7 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 									bool frame) {
 
 	(void)progress;
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 	glfSetCurrentBMFFont(bitmap_fontd);
 
 	GLint view[4];
@@ -388,11 +361,7 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 
 	GLbyte *pixels;
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 	glfSetCurrentBMFFont(bitmap_fontd);
 
 	glGetIntegerv(GL_VIEWPORT, glViewport);
@@ -529,11 +498,7 @@ void MpGLCanvas::SetProjection(float aspect_ratio) {
 
 void MpGLCanvas::eventSize(wxSizeEvent &event) {
 
-#if !wxCHECK_VERSION(2,9,0)
-	wxGLCanvas::OnSize(event);
-#else
 	(void) event;
-#endif
 	double scaleContent = GetContentScaleFactor();
 	GetClientSize(&width, &height);
 	width *= scaleContent;
@@ -567,15 +532,9 @@ void MpGLCanvas::eventPaint(wxPaintEvent &event) {
  */
 void MpGLCanvas::Draw() {
 
-#if wxCHECK_VERSION(2,9,0)
 	if (!IsShownOnScreen()) {
 		return;
 	}
-#else
-	if (!GetContext()) {
-		return;
-	}
-#endif
 
 	if (!MolWin->IsShown() || Prefs == NULL) {
 		return;
@@ -586,11 +545,7 @@ void MpGLCanvas::Draw() {
 	static const bool frame_timing = getenv("MMP_FRAME_TIMING") != NULL;
 	const auto frame_start = std::chrono::steady_clock::now();
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 
 	if (!initialized) {
 		initGL();
@@ -614,7 +569,6 @@ void MpGLCanvas::Draw() {
 	}
 
 	if (!do_stereo) {
-#if 1
 		if (Prefs->GetShaderMode() == 2) {
 			CPoint3D world_focus;
 			Rotate3DPt(mMainData->TotalRotation,
@@ -674,7 +628,6 @@ void MpGLCanvas::Draw() {
 					  world_focus.x, world_focus.y, world_focus.z,
 					  0.0, 1.0, 0.0);
 		}
-#endif
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glMatrixMode(GL_PROJECTION);
@@ -1170,11 +1123,7 @@ void MpGLCanvas::eventMouseLeftWentDown(wxMouseEvent& event) {
 
 	mpAtom *lAtoms = mMainData->cFrame->Atoms;
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 
 	// We give the canvas keyboard focus since the builder dialog steals it.
 	this->SetFocus();
@@ -1241,11 +1190,7 @@ void MpGLCanvas::eventMouseRightWentDown(wxMouseEvent& event) {
 	bool deSelectAll = true;
 	Frame *lFrame = mMainData->cFrame;
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 
 	ndrag_events = 0;
 
@@ -1308,11 +1253,7 @@ void MpGLCanvas::eventMouseRightWentDown(wxMouseEvent& event) {
 
 void MpGLCanvas::eventMouseMiddleWentDown(wxMouseEvent& event) {
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 
 	curr_mouse = event.GetPosition();
 	double scaleContent = GetContentScaleFactor();
@@ -1340,11 +1281,7 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 	
 	Frame *lFrame = mMainData->cFrame;
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 
 	prev_mouse = curr_mouse;
 	curr_mouse = event.GetPosition();
@@ -1473,11 +1410,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 	prev_mouse = curr_mouse;
 	was_zooming = false;
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 	glfSetCurrentBMFFont(bitmap_fontd);
 
 	// If either the command or shift keys are held, we want to add to the
@@ -1815,11 +1748,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 
 void MpGLCanvas::eventMouseRightWentUp(wxMouseEvent& event) {
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 
 	prev_mouse = curr_mouse;
 	curr_mouse = event.GetPosition();
@@ -1845,11 +1774,7 @@ void MpGLCanvas::eventMouseRightWentUp(wxMouseEvent& event) {
 
 void MpGLCanvas::eventMouseMiddleWentUp(wxMouseEvent& event) {
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 	glfSetCurrentBMFFont(bitmap_fontd);
 
 	if (HasCapture()) {
@@ -1864,11 +1789,7 @@ void MpGLCanvas::eventMouseMiddleWentUp(wxMouseEvent& event) {
 
 void MpGLCanvas::eventMouseWheel(wxMouseEvent& event) {
 
-#if wxCHECK_VERSION(2,9,0)
 	SetCurrent(*context);
-#else
-	SetCurrent();
-#endif
 	glfSetCurrentBMFFont(bitmap_fontd);
 
 	mMainData->WindowSize *= (event.GetWheelRotation() * 0.01f) /
@@ -2368,11 +2289,6 @@ void MpGLCanvas::testPicking(int x, int y) {
 		selectedBondAtom2 = mMainData->cFrame->GetBondAtom(selected, 2);
 	}
 
-#if 0
-	std::cout << "selected_type: " << selected_type << std::endl;
-	std::cout << "selected: " << selected << std::endl;
-	std::cout << "selected_site: " << selected_site << std::endl;
-#endif
 
 }
 
@@ -3435,12 +3351,10 @@ void MpGLCanvas::OnIdleEvent(wxIdleEvent& event) {
 //	event.RequestMore();
 }
 
-#if wxCHECK_VERSION(2, 8, 0)
 void MpGLCanvas::eventMouseCaptureLost(wxMouseCaptureLostEvent& event) {
 	(void)event;
 	ReleaseMouse();
 }
-#endif
 
 BEGIN_EVENT_TABLE(MpGLCanvas, wxGLCanvas)
 	/* EVT_IDLE(MpGLCanvas::OnIdleEvent) */
@@ -3459,9 +3373,7 @@ BEGIN_EVENT_TABLE(MpGLCanvas, wxGLCanvas)
 	EVT_MIDDLE_UP(MpGLCanvas::eventMouseMiddleWentUp)
 	EVT_LEFT_DCLICK(MpGLCanvas::eventMouseLeftDoubleClick)
 	EVT_MOUSEWHEEL(MpGLCanvas::eventMouseWheel)
-#if wxCHECK_VERSION(2, 8, 0)
 	EVT_MOUSE_CAPTURE_LOST(MpGLCanvas::eventMouseCaptureLost)
-#endif
 
 //	EVT_CHAR(MpGLCanvas::KeyHandler)	//I don't think we need both a keydown and char event handler?
 	EVT_KEY_DOWN(MpGLCanvas::KeyDownHandler)

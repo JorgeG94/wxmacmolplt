@@ -10,9 +10,6 @@
 #ifndef _SELECTFILETYPE_H_
 #define _SELECTFILETYPE_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "selectfiletype.h"
-#endif
 
 /*!
  * Includes

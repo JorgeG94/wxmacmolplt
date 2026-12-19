@@ -8,21 +8,13 @@
 // Licence:     
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "exportoptionsdialog.h"
-#endif
 #include "Globals.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -199,9 +191,7 @@ void ExportOptionsDialog::CreateControls()
 void ExportOptionsDialog::setFileType(int ft) {
     filetype = ft;
     if((filetype == wxBITMAP_TYPE_PNG)
-#if wxCHECK_VERSION(2,9,0)
 	   || (filetype == wxBITMAP_TYPE_GIF) || (filetype == wxBITMAP_TYPE_TIFF)
-#endif
 	   ) {
         resTBGCheck->Enable(true);
     }

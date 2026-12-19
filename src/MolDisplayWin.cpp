@@ -51,9 +51,7 @@
 #include <wx/display.h>
 #include <wx/stdpaths.h>
 #include <wx/toolbar.h>
-#if wxCHECK_VERSION(2,9,0)
 #include <wx/quantize.h>
-#endif
 
 #ifdef __WXMSW__
 #include <stdio.h>
@@ -202,7 +200,6 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	int attribs[] = {WX_GL_RGBA, WX_GL_DOUBLEBUFFER, WX_GL_DEPTH_SIZE, 16,
 	                 0, 0};
 	bool do_stereo = false;
-#if wxCHECK_VERSION(2,9,0)
 	if (Prefs->UseStereo()) {
 		attribs[4] = WX_GL_STEREO;
 		if (wxGLCanvas::IsDisplaySupported(attribs)) {
@@ -211,7 +208,6 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 			attribs[4] = 0;
 		}
 	}
-#endif
 	glCanvas = new MpGLCanvas(this, wxID_ANY, wxPoint(0,0), wxDefaultSize,
 	                          attribs, do_stereo);
 	glCanvas->SetPrefs(Prefs);
@@ -917,10 +913,8 @@ enum {
 	mmp_bmp=0,
 	mmp_png,
 	mmp_jpg,
-#if wxCHECK_VERSION(2,9,0)
 	mmp_gif,
 	mmp_tiff,
-#endif
 	mmp_data,
 	mmp_mdl,
 	mmp_xmol,
@@ -942,10 +936,8 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 	wxString   wildcards(wxT("Windows Bitmap (*.bmp)|*.bmp")
 						 wxT("|Portable Network Graphics (*.png)|*.png")
 						 wxT("|JPEG (*.jpeg;*.jpg)|*.jpeg;*.jpg")
-#if wxCHECK_VERSION(2,9,0)
 						 wxT("|GIF (*.gif)|*.gif")
 						 wxT("|TIFF (*.tiff)|*.tiff")
-#endif
 						 wxT("|GAMESS $DATA group (*.inp)|*.inp")
 						 wxT("|MDL MolFile|*.mol")
 						 wxT("|XMOL (*.xyz)|*.xyz")
@@ -956,37 +948,17 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 	int itemCount = 9;
 		//Many of the exports are specific to a single frame so need to make sure a frame animation or a mode animation is stopped.
 	StopAnimations();
-#if wxCHECK_VERSION(2,9,0)
 	itemCount = 11;
-#endif
 	if (MainData->cFrame->GetNumberNormalModes() > 0) {
 		vibs = true;
 		wildcards.Append(wxT("|Frequencies (*.txt)|*.txt"));
 		itemCount++;
 	}
-#if wxCHECK_VERSION(2,9,0)
 	if ((MainData->GetNumFrames() > 1)||vibs) {
 		wildcards.Append(wxT("|Animated GIF (*.gif)|*.gif"));
 		animGIFIndex = itemCount;
 		itemCount++;
 	}
-#endif
-#ifdef __MAC_USE_QUICKTIME__
-	int QTindex = -1;
-	if ((MainData->GetNumFrames() > 1)||vibs) {
-		wildcards.Append(wxT("|QuickTime Movie (*.mov)|*.mov"));
-		QTindex = itemCount;
-		itemCount++;
-	}
-#endif
-#ifdef HAVE_LIBMING
-	int FlashIndex = -1;
-    if ((MainData->GetNumFrames() > 1)||vibs) {
-        wildcards.Append(wxT("|Flash Movie (*.swf)|*.swf"));
-		FlashIndex = itemCount;
-		itemCount++;
-    }
-#endif
 	int        index = 0;
 	int        type  = 0;
 
@@ -995,11 +967,7 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 							   wxT(""),
 							   wxT(""),
 							   wildcards,
-#if wxCHECK_VERSION(2,9,0)
 							   wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-#else
-							   wxSAVE | wxOVERWRITE_PROMPT);
-#endif
 
 	if(fileDlg->ShowModal() == wxID_OK) {
 		Prefs->CylindersForLines(true);
@@ -1027,7 +995,6 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 						filepath.Append(wxT(".jpg"));
 					}
 					break;
-#if wxCHECK_VERSION(2,9,0)
 				case mmp_gif:
 					type = wxBITMAP_TYPE_GIF;
 					if(!filepath.Lower().Matches(wxT("*.gif"))) {
@@ -1042,11 +1009,9 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 						filepath.Append(wxT(".tiff"));
 					}
 					break;
-#endif
 			}
 			exportOptionsDlg = new ExportOptionsDialog(this);
 			exportOptionsDlg->setFileType(type);
-#if wxCHECK_VERSION(2,9,0)
 			if (index == animGIFIndex) {
 				exportOptionsDlg->EnableModeMovie((MainData->cFrame->GetNumberNormalModes() > 0));
 				if (MainData->GetNumFrames() > 1) {
@@ -1057,13 +1022,10 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 					exportOptionsDlg->SetMovieChoice(1);
 				}
 			}
-#endif
 			if(exportOptionsDlg->ShowModal() == wxID_OK) {
-#if wxCHECK_VERSION(2,9,0)
 				if (index == animGIFIndex) {
 					WriteGIFMovie(filepath, exportOptionsDlg);
 				} else
-#endif
 				{
 					bmp = new wxBitmap(exportOptionsDlg->getWidth(),
 																   exportOptionsDlg->getHeight());
@@ -1097,30 +1059,18 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 							exportImage.SetMaskColour(red, green, blue);
 						}
 					}
-#if wxCHECK_VERSION(2,9,0)
 					if (type == wxBITMAP_TYPE_GIF) {
 						wxQuantize::Quantize(exportImage, exportImage);
 						if (exportImage.HasAlpha()) {
 							exportImage.ConvertAlphaToMask();
 						}
 					}
-#endif
 					exportImage.SaveFile(filepath, (wxBitmapType) type);
 					memDC.SelectObject(wxNullBitmap); // bmp has now been
 				}									  // destroyed.
 			}
 			exportOptionsDlg->Destroy();
 		}
-#ifdef __MAC_USE_QUICKTIME__
-		else if (index == QTindex)
-			//quicktime movie export
-			WriteQTMovie(filepath);
-#endif
-#ifdef HAVE_LIBMING
-		else if (index == FlashIndex)
-			//flash movie export
-            WriteFlashMovie(filepath);
-#endif
 		else {
 			FILE *currFile = NULL;
 
@@ -1206,11 +1156,7 @@ void MolDisplayWin::menuFileOpen(wxCommandEvent &event) {
 		wxString filename = wxFileSelector(wxT("Choose a file to open"),
 										   wxT(""), wxT(""), wxT(""),
 										   wxT("*.*"),
-#if wxCHECK_VERSION(2,9,0)
 										   wxFD_OPEN,
-#else
-										   wxOPEN,
-#endif
 										   this);
 		//If the user chooses a file, create a window and have it process it.
 		if (!filename.IsEmpty()) {
@@ -1236,11 +1182,7 @@ void MolDisplayWin::menuFileAddFramesFromFile(wxCommandEvent &/*event*/) {
 	wxFileDialog fileDlg(this,
 						_T("Choose a file(s) containing points to be appended to the currently open file."),
 						wxT(""), wxT(""), _T("*.*"),
-#if wxCHECK_VERSION(2,9,0)
 							   wxFD_OPEN | wxFD_MULTIPLE);
-#else
-								wxOPEN | wxMULTIPLE);
-#endif
 	
 	if(fileDlg.ShowModal() == wxID_OK) {
 		wxArrayString paths;
@@ -1303,9 +1245,6 @@ void MolDisplayWin::menuFileSave(wxCommandEvent &event) {
 			Dirtify(false);
 			delete buffer;
 		}
-#ifdef __WXOSX_CARBON__
-		if (Prefs->CreateCustomIcon()) CreateCustomFileIcon(currFilePath);
-#endif
 		fclose(currFile);
 	}
 	else {
@@ -1320,11 +1259,7 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 
 	filePath = wxFileSelector(wxT("Save As"), wxT(""), wxT(""), wxT(""),
 							  wxT("CML Files (*.cml)|*.cml"),
-#if wxCHECK_VERSION(2,9,0)
 							  wxFD_SAVE | wxFD_OVERWRITE_PROMPT,
-#else
-							  wxSAVE | wxOVERWRITE_PROMPT,
-#endif
 							  this);
 
 	if(!filePath.IsEmpty()) {
@@ -1366,9 +1301,6 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if(buffer) {
 			delete buffer;
 		}
-#ifdef __WXOSX_CARBON__
-		if (Prefs->CreateCustomIcon()) CreateCustomFileIcon(filePath);
-#endif
 		currFilePath = filePath;
 		wxFileName fn(filePath);
 		SetTitle(fn.GetFullName());
@@ -1401,152 +1333,6 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 	}
 }
 
-#ifdef __WXOSX_CARBON__
-OSErr	SendFinderAppleEvent( AliasHandle aliasH, AEEventID appleEventID );
-OSErr	SaveCustomIcon( const wxString & filename, IconFamilyHandle icnsH );
-//	This routine will set the custom icon in the file with
-//  an image based on the current molecule display.
-//	It does this by creating a PicHandle, then creating an icon from the Picture,
-//	and finally saving the custom icon to disk.
-//  I am utilizing a private interface to internal data for the wxBitmap class so
-//  be warned that this could break in the future!
-
-#if wxCHECK_VERSION(2, 9, 0)
-#include <wx/osx/private.h>
-//This is a gross hack to get access to the picHandle in the wxBitmapRefData class
-//that is no longer provided in the wx headers
-class wxBitmapRefData {
-public:
-	PicHandle     GetPictHandle();
-};
-#else
-#include <wx/mac/carbon/private.h>
-#endif
-bool MolDisplayWin::CreateCustomFileIcon( const wxString & filePath ) {
-	bool result = false;
-	
-	//	create a pict of the current molecule display
-	wxImage mImage = glCanvas->getImage(0,0);
-	wxBitmap * mBitmap = new wxBitmap(mImage);
-	//The following utilizes a Mac specific internal pair of calls
-	//to get a PicHandle from a wxBitmap.
-	wxBitmapRefData * mBitmapData = mBitmap->GetBitmapData();
-	PicHandle pictH = mBitmapData->GetPictHandle();
-	if ( pictH != NULL ) {
-		//	IconFamilyResource.resourceType + IconFamilyResource.resourceSize
-		IconFamilyHandle icnsH	= (IconFamilyHandle) NewHandle( 8 );		
-		if ( icnsH == NULL ) return( memFullErr );
-		(**icnsH).resourceType			= kIconFamilyType;
-		(**icnsH).resourceSize			= 8;
-		
-		//	Create the icon from the Picture
-		OSErr err	= SetIconFamilyData( icnsH, 'PICT', (Handle)pictH );
-		if (err == noErr) {
-			//	Save the custom icon to disk
-			SaveCustomIcon( filePath, icnsH );
-		}
-		if ( icnsH != NULL ) DisposeHandle( (Handle) icnsH );
-	}
-	return result;
-}
-//	Saves the custom icon to disk - Mostly copied from Apple sample code
-//	A file with a custom icon must contain a resource ( 'icns', -16455 ) and have its kHasCustomIcon bit set.
-//	A folder with a custom icon must contain a file named "\pIcon\r" within it with a resource ( 'icns', -16455 ) and have the folders kHasCustomIcon bit set.
-OSErr	SaveCustomIcon( const wxString & filename, IconFamilyHandle icnsH )
-{
-	OSErr				err=fnfErr;
-	
-	FSRef mFSRef;
-	FSSpec targetSpec;
-	const char * t = filename.mb_str(wxConvUTF8);
-	OSStatus s = FSPathMakeRef((const UInt8 *) t, &mFSRef, false);
-	FSCatalogInfoBitmap fields = kFSCatInfoFinderInfo;
-	FSCatalogInfo info;
-	if (s == noErr) {
-	  err = FSGetCatalogInfo(&mFSRef, fields, &info, NULL, &targetSpec, NULL);
-	}
-	if (err != noErr) return err;
-
-	HCreateResFile( targetSpec.vRefNum, targetSpec.parID, targetSpec.name );			//	Create the resource forked file "\pIcon\r"
-	short refNum = FSpOpenResFile( &targetSpec, fsCurPerm );									//	Open it with write permissions
-	
-	if ( refNum == -1 )	return err;
-	
-	UseResFile( refNum );
-	Handle h	= Get1Resource( 'icns', kCustomIconResource );
-	if ( h != NULL )																		//	If it already has a custom icon
-	{
-		RemoveResource( h );																//	Remove the existing custom icon
-		DisposeHandle( h );
-	}
-	AddResource( (Handle) icnsH, 'icns', kCustomIconResource, nil );						//	Create a new resource ( 'icns', -16455 )
-																							//	err	= ResError(); if ( err != noErr ) DebugStr("\p AddResource Failed" );
-	WriteResource( (Handle) icnsH );														//	Save the 'icns' resource
-																							//	err	= ResError(); if ( err != noErr ) DebugStr("\p WriteResource Failed" );
-	DetachResource( (Handle) icnsH );
-	//	err	= ResError(); if ( err != noErr ) DebugStr("\p DetachResource Failed" );
-	
-	CloseResFile( refNum );																	//	Close the resource fork
-		//now modify the finder bit to indicate the file has a custom icon
-	FileInfo * mfinfo = (FileInfo *) (&(info.finderInfo));
-	if (!(mfinfo->finderFlags & kHasCustomIcon)) {
-		mfinfo->finderFlags = mfinfo->finderFlags | kHasCustomIcon;
-		FSSetCatalogInfo(&mFSRef, fields, &info);
-	}
-	
-	AliasHandle			aliasH;
-	err = FSNewAliasMinimal(&mFSRef, &aliasH);
-	if (err == noErr) {
-		err	= SendFinderAppleEvent( aliasH, kAESync );											//	Send the Finder a kAESync AppleEvent to force it to update the icon immediately
-		DisposeHandle( (Handle) aliasH );
-	}
-	return( err );
-}
-//	Utility routine to send the Finder an event within its kAEFinderSuite.  We use it to send a kAESync AppleEvent which forces the Finder
-//	to immediately display the new icon.
-OSErr	SendFinderAppleEvent( AliasHandle aliasH, AEEventID appleEventID )
-{
-	ProcessInfoRec			processInfo;
-	OSErr					err;
-	AppleEvent				appleEvent		= { typeNull, NULL };
-	AEDesc					aeDesc			= { typeNull, NULL };
-	ProcessSerialNumber		psn				= { kNoProcess, kNoProcess };
-	AppleEvent				aeReply			= { typeNull, NULL };
-	
-	BlockZero( (Ptr)&processInfo, sizeof(processInfo) );
-	processInfo.processInfoLength	= sizeof( processInfo );
-	
-	for ( err = GetNextProcess( &psn ) ; err == noErr ; err = GetNextProcess( &psn ) )
-	{
-		err	= GetProcessInformation( &psn, &processInfo );
-		if ( (processInfo.processSignature == 'MACS') && (processInfo.processType == 'FNDR') )			//	Find the Finders PSN by searching all running processes
-			break;
-	}
-	if (err != noErr) return err;
-	
-	err	= AECreateDesc( typeProcessSerialNumber, &psn, sizeof( psn ), &aeDesc );
-	if (err == noErr) {
-		err	= AECreateAppleEvent( kAEFinderSuite, appleEventID, &aeDesc, kAutoGenerateReturnID, kAnyTransactionID, &appleEvent );	//	Create AppleEvent (kAEFinderSuite, appleEventID)
-		(void) AEDisposeDesc( &aeDesc );
-		if (err == noErr) {
-			err	= AECreateDesc( typeAlias, *aliasH, GetHandleSize( (Handle)aliasH ), &aeDesc );
-			if (err == noErr) {
-				err	= AEPutParamDesc( &appleEvent, keyDirectObject, &aeDesc );
-				(void) AEDisposeDesc( &aeDesc );
-				
-				if (err == noErr) {
-					err = AESend( &appleEvent, &aeReply, kAENoReply, kAENormalPriority, kNoTimeOut, NULL, NULL );		//	Send the AppleEvent to the Finder
-					(void) AEDisposeDesc( &aeReply );
-					
-					if (err == noErr)
-						(void) AEDisposeDesc( &appleEvent );
-				}
-			}
-		}
-	}
-	return( err );
-}
-#endif
 
 void MolDisplayWin::menuFileClose(wxCommandEvent &/*event*/) {
 	Close();
@@ -2163,18 +1949,8 @@ void MolDisplayWin::ShowToolbar(bool enable) {
 #include "xpms/rect_lasso.xpm"
 #include "xpms/hand.xpm"
 
-#if wxCHECK_VERSION(2, 8, 0)
 		wxStandardPathsBase& gStdPaths = wxStandardPaths::Get();
 		wxString pathname = gStdPaths.GetResourcesDir();
-#else
-		wxString pathname = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-		//wxWidgets has a funny idea of where the resources are stored. It locates them as "SharedSupport"
-		//but xcode is putting them in Resources.
-		pathname.Remove(pathname.Length() - 13);
-		pathname += wxT("Resources");
-#endif
-#endif
 		// toolbar->SetMargins(5,5);
 		toolbar->SetToolBitmapSize(wxSize(16, 15));
 
@@ -2953,11 +2729,6 @@ void MolDisplayWin::menuBuilderSymmetryEdit(wxCommandEvent &/*event*/) {
 	UpdateModelDisplay();
 }
 
-#if 0
-void MolDisplayWin::menuBuilderRegenSymmetry(wxCommandEvent &event) {
-	RegenerateSymmetryDependent();
-}
-#endif
 
 void MolDisplayWin::KeyHandler(wxKeyEvent & event) {
 	int key = event.GetKeyCode();
@@ -3268,11 +3039,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 
 	if (InSymmetryEditMode()) {
 		RegenerateSymmetryDependent();
-#if wxCHECK_VERSION(3, 0, 0)
 		MainData->SymmetrizeCoordinates(wxGetMouseState().LeftIsDown());
-#else
-		MainData->SymmetrizeCoordinates(wxGetMouseState().LeftDown());
-#endif
 	}
 
 	if (updateCoordsWin && coordsWindow) coordsWindow->FrameChanged();
@@ -3675,25 +3442,6 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	FinishOperation();				//Close the progress dialog, if opened
 
 	if (test && !append) {//Note test is left 0 if any exception occurs(which causes Window to be deleted)
-#ifdef __WXOSX_CARBON__
-	  if (gPreferences->ChangeFileType()) {
-		  // Looks like this is a good file so set the creator type for the neat icon
-		  FSRef mFSRef;
-		  const char * t = fileName.mb_str(wxConvUTF8);
-		  OSStatus s = FSPathMakeRef((const UInt8 *) t, &mFSRef, false);
-		  if (s == noErr) {
-			  FSCatalogInfoBitmap fields = kFSCatInfoFinderInfo;
-			  FSCatalogInfo info;
-  
-			  FSGetCatalogInfo(&mFSRef, fields, &info, NULL, NULL, NULL);
-			  FileInfo * mfinfo = (FileInfo *) (&(info.finderInfo));
-			  if (mfinfo->fileCreator != (OSType) 'BMBm') {
-				  mfinfo->fileCreator = (OSType) 'BMBm';
-				  FSSetCatalogInfo(&mFSRef, fields, &info);
-			  }
-		  }
-	  }
-#endif
 		if ((type != CMLFile) || (test < 10)) ResetModel(true);
 		else ResetModel(false);
 

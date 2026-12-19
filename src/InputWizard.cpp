@@ -57,31 +57,6 @@ InputWizardPage::InputWizardPage(InputWizard *parent,
 
 }
 
-#if 0
-/* ------------------------------------------------------------------------- */
-/**
- * Retrieve next page in wizard.
- * @return Pointer to next page, NULL if none.
- */
-
-InputWizardPage *InputWizardPage::GetNext() const {
-
-	return next;
-
-}
-
-/* ------------------------------------------------------------------------- */
-/**
- * Retrieve previous page in wizard.
- * @return Pointer to previous page, NULL if none.
- */
-
-InputWizardPage *InputWizardPage::GetPrev() const {
-
-	return prev;
-
-}
-#endif
 
 /* ------------------------------------------------------------------------- */
 

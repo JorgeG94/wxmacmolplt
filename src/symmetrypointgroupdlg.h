@@ -12,9 +12,6 @@
 #ifndef _SYMMETRYPOINTGROUPDLG_H_
 #define _SYMMETRYPOINTGROUPDLG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "symmetrypointgroupdlg.h"
-#endif
 
 /*!
  * Includes

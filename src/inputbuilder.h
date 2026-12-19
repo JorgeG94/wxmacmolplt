@@ -12,9 +12,6 @@
 #ifndef _INPUTBUILDER_H_
 #define _INPUTBUILDER_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "inputbuilder.h"
-#endif
 
 /*!
  * Includes

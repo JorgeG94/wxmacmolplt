@@ -48,7 +48,6 @@ set(MMP_SOURCES
     preview_canvas.cpp
     printoptions.cpp
     Progress.cpp
-    qtexport.cpp
     RysPolynomial.cpp
     selectfiletype.cpp
     setbondlength.cpp
@@ -58,8 +57,6 @@ set(MMP_SOURCES
     surfaceDlg.cpp
     surfaceswindow.cpp
     SurfWin.cpp
-    swfexport.cpp
-    swfexport-g.cpp
     symmetrypointgroupdlg.cpp
     VirtualSphere.cpp
     windowparameters.cpp
@@ -69,10 +66,6 @@ set(MMP_SOURCES
     XML.cpp
     zmatrixcalculator.cpp
 )
-
-if(NOT MMP_SYSTEM_GLEW)
-    list(APPEND MMP_SOURCES glew.cpp)
-endif()
 
 # Runtime data loaded via wxStandardPaths::GetResourcesDir(). The code expects
 # every file flat in that directory (no fonts/ or shaders/ subfolders).
@@ -130,7 +123,6 @@ target_include_directories(wxmacmolplt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(wxmacmolplt PRIVATE
     ${wxWidgets_DEFINITIONS}
     $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>
-    $<$<BOOL:${MMP_SYSTEM_GLEW}>:SYSTEM_GLEW>
     INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX}"
     # Apple deprecated OpenGL; the renderer still relies on it.
     $<$<PLATFORM_ID:Darwin>:GL_SILENCE_DEPRECATION>)
@@ -138,7 +130,7 @@ target_include_directories(wxmacmolplt SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
 target_compile_options(wxmacmolplt PRIVATE ${wxWidgets_CXX_FLAGS})
 target_link_libraries(wxmacmolplt PRIVATE
     ${wxWidgets_LIBRARIES} OpenGL::GL OpenGL::GLU
-    $<$<BOOL:${MMP_SYSTEM_GLEW}>:GLEW::GLEW>)
+    GLEW::GLEW)
 
 # --- Install ----------------------------------------------------------------
 

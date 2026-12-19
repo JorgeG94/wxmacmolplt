@@ -14,9 +14,6 @@
 #ifndef _PRINTOPTIONS_H_
 #define _PRINTOPTIONS_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "printoptions.h"
-#endif
 
 /*!
  * Includes

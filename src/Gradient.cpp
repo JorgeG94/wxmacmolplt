@@ -25,56 +25,6 @@ GradientData::GradientData(void) {
 GradientData::~GradientData(void) {
 	if (CartesianGradient) delete [] CartesianGradient;
 }
-#ifndef __wxBuild__
-long GradientData::GetSize(BufferFile * Buffer) {
-	Boolean	cState = Buffer->GetOutput();
-	Buffer->SetOutput(false);
-	long length = Write(Buffer);
-	Buffer->SetOutput(cState);
-	return length;
-}
-GradientData * GradientData::Read(BufferFile * Buffer) {
-	long code;
-	long total = Buffer->Read((Ptr) &code, sizeof(long));
-	if (code != 1) return NULL;
-	
-	GradientData * lGrad = new GradientData;
-	if (lGrad) {
-		total += Buffer->Read((Ptr) &lGrad->RMS, sizeof(float));
-		total += Buffer->Read((Ptr) &lGrad->Maximum, sizeof(float));
-		if (Buffer->BytesLeftInBlock()>0) {
-				long length;
-			total += Buffer->Read((Ptr) &code, sizeof(long));
-			total += Buffer->Read((Ptr) &length, sizeof(long));
-			if (code == 2) {
-				long NumAtoms = length / sizeof(CPoint3D);
-				lGrad->CartesianGradient = new CPoint3D[NumAtoms];
-				if (lGrad->CartesianGradient) {
-					lGrad->CartAllocation = NumAtoms;
-					total+=Buffer->Read((Ptr) lGrad->CartesianGradient, length);
-				}
-			}
-		}
-	}
-	return lGrad;
-}
-long GradientData::Write(BufferFile * Buffer) {
-	long total, code;
-	
-	code = 1;
-	total = Buffer->Write((Ptr) &code, sizeof(long));
-	total += Buffer->Write((Ptr) &RMS, sizeof(float));
-	total += Buffer->Write((Ptr) &Maximum, sizeof(float));
-	if (CartAllocation) {
-		code = 2;
-		total += Buffer->Write((Ptr) &code, sizeof(long));
-		long length = CartAllocation*sizeof(CPoint3D);
-		total += Buffer->Write((Ptr) &length, sizeof(long));
-		total += Buffer->Write((Ptr) CartesianGradient, length);
-	}
-	return total;
-}
-#endif
 //Buffer should be positioned at the nserch line
 bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
 		wxFileOffset SearchLength, int Style) {

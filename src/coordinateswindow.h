@@ -12,9 +12,6 @@
 #ifndef _COORDINATESWINDOW_H_
 #define _COORDINATESWINDOW_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "coordinateswindow.h"
-#endif
 
 /*!
  * Includes

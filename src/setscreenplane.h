@@ -14,9 +14,6 @@
 #ifndef _SETSCREENPLANE_H_
 #define _SETSCREENPLANE_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "setscreenplane.h"
-#endif
 
 /*!
  * Includes

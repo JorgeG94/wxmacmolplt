@@ -7,21 +7,13 @@
 // Licence:     See the LICENSE file in the top level directory
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "llmdialog.h"
-#endif
 #include "Globals.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -136,11 +128,7 @@ void LLMDialog::CreateControls()
 	numPointsEdit->SetValue(wxT("0"));
 
 	// Set validators
-#if wxCHECK_VERSION(3, 0, 0)
 	numPointsEdit->SetValidator( wxTextValidator(wxFILTER_DIGITS) );
-#else
-	numPointsEdit->SetValidator( wxTextValidator(wxFILTER_NUMERIC) );
-#endif
 }
 
 /*!

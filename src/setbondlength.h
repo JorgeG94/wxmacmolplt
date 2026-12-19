@@ -11,9 +11,6 @@
 #ifndef _SETBONDLENGTH_H_
 #define _SETBONDLENGTH_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "setbondlength.h"
-#endif
 
 /*!
  * Includes

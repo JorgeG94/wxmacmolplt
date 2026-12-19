@@ -12,9 +12,6 @@
 #ifndef _FREQUENCIESDIALOG_H_
 #define _FREQUENCIESDIALOG_H_
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma interface "frequenciesdialog.h"
-#endif
 
 /*!
  * Includes

@@ -160,17 +160,9 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 	ColsPerLine = 80;
 	DoIt = true;
 	if (gPreferences->NativeEOLChar()) {
-#if defined(CarbonBuild) | defined(__wxBuild__)
 		EOLchar = '\n';
-#else
-		EOLchar = '\r';
-#endif
 	} else {
-#if defined(CarbonBuild) | defined(__wxBuild__)
 		EOLchar = '\r';
-#else
-		EOLchar = '\n';
-#endif
 	}
 	
 //check out the file
@@ -204,17 +196,9 @@ BufferFile::BufferFile(char * Data, long DataSize)
 					//and the buffer should not be freed when this object is destroyed
 	DoIt = true;
 	if (gPreferences->NativeEOLChar()) {
-#if defined(CarbonBuild) | defined(__wxBuild__)
 		EOLchar = '\n';
-#else
-		EOLchar = '\r';
-#endif
 	} else {
-#if defined(CarbonBuild) | defined(__wxBuild__)
 		EOLchar = '\r';
-#else
-		EOLchar = '\n';
-#endif
 	}
 	LinePos = 0;
 	ColsPerLine = 80;

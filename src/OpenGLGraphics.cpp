@@ -1574,7 +1574,6 @@ long Surf1DBase::Draw3DGL(MoleculeData *MainData, WinPrefs */*Prefs*/, myGLTrian
 	float curr_val, next_val;
 	curr_val = Grid[0] > MaxContourValue ? MaxContourValue : Grid[0];
 
-#if 1
 	GLUquadricObj *quadric = gluNewQuadric();
 	CreateCylinderFromLine(quadric, Start, End, 0.02f, 5, 5, false);
 
@@ -1610,42 +1609,6 @@ long Surf1DBase::Draw3DGL(MoleculeData *MainData, WinPrefs */*Prefs*/, myGLTrian
 	}
 
 	gluDeleteQuadric(quadric);
-#else
-	if (GLEW_VERSION_2_0 && Prefs->GetShaderMode()) {
-		glUseProgram(0);
-	}
-
-	glDisable(GL_LIGHTING);
-	glBegin(GL_QUADS);
-	for (int i = 0; i < NumGridPoints - 1; ++i) {
-		next_val = Grid[i + 1] > MaxContourValue ? MaxContourValue : Grid[i + 1];
-		next_pt = curr_pt + vec;
-		red = (curr_val - GridMin) * range_factor; 
-		glColor3f(red, 0.0f, 1.0f - red);
-		glVertex3f(curr_pt.x - perp.x * 0.045f,
-				   curr_pt.y - perp.y * 0.045f,
-				   curr_pt.z - perp.z * 0.045f);
-		glVertex3f(curr_pt.x + perp.x * 0.045f,
-				   curr_pt.y + perp.y * 0.045f,
-				   curr_pt.z + perp.z * 0.045f);
-		red = (Grid[i + 1] - GridMin) * range_factor; 
-		glColor3f(red, 0.0f, 1.0f - red);
-		glVertex3f(next_pt.x + perp.x * 0.045f,
-				   next_pt.y + perp.y * 0.045f,
-				   next_pt.z + perp.z * 0.045f);
-		glVertex3f(next_pt.x - perp.x * 0.045f,
-				   next_pt.y - perp.y * 0.045f,
-				   next_pt.z - perp.z * 0.045f);
-		curr_pt = next_pt;
-		curr_val = next_val;
-	}
-	glEnd();
-	glEnable(GL_LIGHTING);
-
-	if (GLEW_VERSION_2_0 && Prefs->GetShaderMode()) {
-		glUseProgram(shader_program);
-	}
-#endif
 
 	glPopName();
 	glPopName();
@@ -4180,7 +4143,6 @@ void MolDisplayWin::DoPrefDependent() {
 	sphere_list = glGenLists(1);
 	glNewList(sphere_list, GL_COMPILE);
 
-#if 1
 	float *verts;
 	int *faces;
 	int nverts;
@@ -4213,10 +4175,6 @@ void MolDisplayWin::DoPrefDependent() {
 	delete[] verts;
 	delete[] faces;
 	delete[] normals;
-#else
-	gluSphere(quad, 1.0f, (long) (1.5f * Prefs->GetQD3DAtomQuality()),
-			  (long) (Prefs->GetQD3DAtomQuality()));
-#endif
 
 	glEndList();
 
@@ -4229,12 +4187,10 @@ void MolDisplayWin::DoPrefDependent() {
 	green = (float) BackgroundColor->green / 65536;
 	blue = (float) BackgroundColor->blue / 65536;
 	//Handle dark mode by inverting the black/white of the graph, if needed
-#if wxCHECK_VERSION(3, 1, 3)
 	wxSystemAppearance appearance = wxSystemSettings::GetAppearance();
 	if (appearance.IsDark() && (red > 0.99) && (green > 0.99) && (blue > 0.99)) {
 		red = green = blue = 0.0;
 	}
-#endif
 	glClearColor(red, green, blue, 1.0f);
 
 	// The foreground color is white or black, whichever has better contrast given
@@ -4279,17 +4235,7 @@ void MolDisplayWin::DoPrefDependent() {
 
 		wxString vector_font, bitmap_font;
 		wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-#if wxCHECK_VERSION(2, 8, 0)
 		wxString pathname = gStdPaths.GetResourcesDir();
-#else
-		wxString pathname = gStdPaths.GetDataDir();
-#ifdef __WXMAC__
-		//wxWidgets has a funny idea of where the resources are stored. It locates them as "SharedSupport"
-		//but xcode is putting them in Resources.
-		pathname.Remove(pathname.Length() - 13);
-		pathname += wxT("Resources");
-#endif
-#endif
 
 		std::string vpath, fpath;
 		if (Prefs->GetShaderMode() == 1) {

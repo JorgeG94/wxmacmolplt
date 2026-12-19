@@ -8,22 +8,14 @@
 // Copyright:   (c) 2007 Iowa State University
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "surfaceswindow.h"
-#endif
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
 #include "mmp_gl.h"
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -331,14 +323,7 @@ void SurfacesWindow::Reset(void) {
 		book->Enable();
 	}
 
-#if wxCHECK_VERSION(2,9,0)
 	book->DeleteAllPages();
-#else
-	size_t npages = book->GetPageCount();
-	for (size_t i = 0; i < npages; ++i) {
-		book->DeletePage(0);
-	}
-#endif
 	
 	BaseSurfacePane *tempPane = NULL;
 	MoleculeData *MainData = Parent->GetData();

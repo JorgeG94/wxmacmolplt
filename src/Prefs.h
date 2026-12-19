@@ -16,10 +16,8 @@
 #ifndef __Prefs__
 #define __Prefs__
 
-#ifdef __wxBuild__
 #include "wx/wx.h"
 
-#endif
 
 class SurfaceOptions {
 	private:
@@ -44,14 +42,8 @@ class SurfaceOptions {
 		float SetMaxContour(float NewMax);
 		void GetPosColor(RGBColor *Color) const {*Color = PosColor;};
 		void SetPosColor(RGBColor *Color) {PosColor = *Color;};
-#ifndef __wxBuild__
-		void SetPosColor(void) const {RGBForeColor(&PosColor);};
-#endif
 		void GetNegColor(RGBColor *Color) const {*Color = NegColor;};
 		void SetNegColor(RGBColor *Color) {NegColor = *Color;};
-#ifndef __wxBuild__
-		void SetNegColor(void) const {RGBForeColor(&NegColor);};
-#endif
 		void SetPosColor(const RGBColor & color) {PosColor = color;};
 		void SetNegColor(const RGBColor & color) {NegColor = color;};
 
@@ -93,12 +85,6 @@ class EnergyOptions {
 		long SetEPlotPointSize(const long & NewSize) {
 			if ((NewSize >= 1)&&(NewSize <= 20)) EPlotBallSize = NewSize;
 			return EPlotBallSize;};
-#ifndef __wxBuild__
-		void SetTEColor(void) {RGBForeColor(&TEColor);};
-		void SetMPColor(void) {RGBForeColor(&MPColor);};
-		void SetKEColor(void) {RGBForeColor(&KEColor);};
-		void SetPEColor(void) {RGBForeColor(&PEColor);};
-#endif
 		void SetTEColor(const RGBColor & color) {TEColor = color;};
 		void SetMPColor(const RGBColor & color) {MPColor = color;};
 		void SetKEColor(const RGBColor & color) {KEColor = color;};
@@ -475,10 +461,8 @@ class WinPrefs {
 			return GradientScale;};
 		inline unsigned char * GetAtomLabelLoc(void) {return &(AtomLabels[0][0]);};
 		void GetAtomLabel(long AtomNum, Str255 text);
-#ifdef __wxBuild__
 		void GetAtomLabel(long AtomNum, wxString & text) const;
 		void SetAtomLabel(long AtomNum, const wxString& text);
-#endif
 		void SetAtomLabel(long AtomNum, Str255 text);
 		inline long * GetAtomSizeLoc(void) {return AtomSizes;};
 		inline long GetAtomSize(long AtomNum) const {return AtomSizes[AtomNum];};

@@ -38,11 +38,6 @@ class GradientData {
 		 * @param NumAtoms the number of atoms for the coordinates to confirm the gradient vector is the same length
 		 */
 		bool GradientVectorAvailable(long NumAtoms) const {return ((CartesianGradient!=NULL)&&(CartAllocation==NumAtoms));};
-#ifndef __wxBuild__
-		long GetSize(BufferFile * Buffer);
-		long Write(BufferFile * Buffer);
-		static GradientData * Read(BufferFile * Buffer);
-#endif
 		void WriteXML(XMLElement * parent);
 		void ReadXML(XMLElement * gradXML);
 };

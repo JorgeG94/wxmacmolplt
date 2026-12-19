@@ -4,21 +4,13 @@
 // Licence:     
 /////////////////////////////////////////////////////////////////////////////
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "setPreference.h"
-#endif
 #include "Globals.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 ////@begin includes
 ////@end includes
@@ -164,12 +156,10 @@ bool setPreference::create( MolDisplayWin* parent, wxWindowID id, const wxString
 	//This is a hack to get the window to default to a reasonable size on 2.9.x on OS X
 	//Without this the height of the window defaults to ridiculously small.
 	//This seems to fix the problem with the global prefs, but not the window specific prefs.
-#if wxCHECK_VERSION(2,9,0)
 	// I would rather use the incoming size, but the default of -1,-1 simply isn't getting a properly
 	// sized window. On the global prefs the width is about 2/3 of correct and the height is passable.
 	// Instead set the fixed size below.
 	SetSize(MINIMUM_WINDOW_PREF_SIZE);
-#endif
 	UpdateWindowTitle();
     return true;
 }

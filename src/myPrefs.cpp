@@ -4,21 +4,13 @@
 
 //Make some useful preferences related definitions
 
-#if defined(__GNUG__) && !defined(NO_GCC_PRAGMA)
-#pragma implementation "PrefsPanes.h"
-#endif
 #include "Globals.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
-#ifdef __BORLANDC__
-#pragma hdrstop
-#endif
 
-#ifndef WX_PRECOMP
 #include "wx/wx.h"
-#endif
 
 //put ID definitions here later
 #define kAtomPrefsPane		1
@@ -210,15 +202,6 @@ AtomPrefsPane::AtomPrefsPane(MolDisplayWin* targetWindow,
 AtomPrefsPane::~AtomPrefsPane() {
 
 	// These should be deleted by wx.
-#if 0
-  for (int i = 0; i < kMaxAtomTypes; i++) {
-      delete mEleNames[i];
-      delete mEleSizes[i];
-      delete mEleMasses[i];
-      delete mColorArea[i];
-      delete mPatternArea[i];
-    }
-#endif
 
 }
 
@@ -1042,17 +1025,12 @@ StereoPrefsPane::StereoPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *pa
 
 void StereoPrefsPane::SetupPaneItems(MolDisplayWin* /*targetWindow*/) {
 
-#if wxCHECK_VERSION(2,9,0)
 	int attribs[] = {WX_GL_RGBA, WX_GL_DOUBLEBUFFER, WX_GL_DEPTH_SIZE, 16,
 					 WX_GL_STEREO, 0};
 	if (!wxGLCanvas::IsDisplaySupported(attribs)) {
 		Disable();
 		mMainSizer->Add(new wxStaticText(this, wxID_ANY, _T("No stereo pixel format available.")), 0, wxALIGN_LEFT | wxALL, 10);
 	}
-#else
-	Disable();
-	mMainSizer->Add(new wxStaticText(this, wxID_ANY, _T("wxWidgets 2.9 needed for stereo support.")), 0, wxALIGN_LEFT | wxALL, 10);
-#endif
 
 	mChkActive = new wxCheckBox(this, ID_STEREO_ACTIVE, _T("Stereo Active"), wxDefaultPosition);
 	mChkActive->SetValue(mTargetPrefs->UseStereo());
