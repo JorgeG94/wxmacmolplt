@@ -236,8 +236,8 @@ bool Frame::IncreaseAtomAllocation(long NumAdditional) {
 	} else return false;
 	return true;
 }
-void Frame::ReadGradient(BufferFile * Buffer, wxFileOffset SearchLength) {
-	wxFileOffset SavedPos = Buffer->GetFilePos(), npos;
+void Frame::ReadGradient(BufferFile * Buffer, FileOffset SearchLength) {
+	FileOffset SavedPos = Buffer->GetFilePos(), npos;
 	bool	found=false;
 	int		Style = 1;
 

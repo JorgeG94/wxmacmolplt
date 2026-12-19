@@ -27,7 +27,7 @@ class GradientData {
 		float GetMaximum(void) const {return Maximum;};
 		void SetRMS(float v) {RMS = v;};
 		void SetMaximum(float v) {Maximum = v;};
-		bool ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms, wxFileOffset SearchLength,
+		bool ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms, FileOffset SearchLength,
 			int Style);
 		/* Retrive the gradient vector for theAtom, returns true if successful
 		 * @param theAtom the atom to pull from the array

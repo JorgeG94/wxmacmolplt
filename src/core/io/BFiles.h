@@ -15,7 +15,6 @@
 #define __BFILE__
 #include <stdio.h>
 #include "Globals.h"
-#include <wx/ffile.h>
 #include <vector>
 #include <string>
 
@@ -105,17 +104,17 @@ void ConvertExponentStyle(char * Line);
 class BufferFile {
 	private:
 		char *		Buffer;		///< Working buffer for the file
-		wxFileOffset	BufferStart;	///<File position of the start of the Buffer
-		wxFileOffset	ByteCount;	///<File length
+		FileOffset	BufferStart;	///<File position of the start of the Buffer
+		FileOffset	ByteCount;	///<File length
 						//Blocks allow the user to restrict reads to a given
 						//size below that of the total file length
 		long		BlockCount;
-		wxFileOffset *	BlockLengths;
+		FileOffset *	BlockLengths;
 		long		BlockArrayAllocation;
 		long		BufferPos;		/// Current offset within the working buffer
 		long		BufferSize;		/// Size (in bytes) of IO buffer
 		long		LinePos;
-		wxFFile	*	myFile;
+		FILE *		myFile;	///< Not owned, except by CloseFile().
  		short		ColsPerLine;
  		short		IOType;
  		char		EOLchar;
@@ -130,11 +129,11 @@ class BufferFile {
  		BufferFile(char * TargetPtr, long PtrSize);
  		~BufferFile(void);
 		/// Obtain the current file position
-		inline wxFileOffset GetFilePos(void) const {return BufferStart+BufferPos;};
+		inline FileOffset GetFilePos(void) const {return BufferStart+BufferPos;};
 		///Set the file position
-		void SetFilePos(wxFileOffset NewPos);
+		void SetFilePos(FileOffset NewPos);
 		///returns the current file length (valid for read and write opporations)
-		inline wxFileOffset GetFileLength(void) const {return ((ByteCount>GetFilePos())?ByteCount:GetFilePos());};
+		inline FileOffset GetFileLength(void) const {return ((ByteCount>GetFilePos())?ByteCount:GetFilePos());};
 		///Returns a bool value indicating if the End-Of-File has been reached
 		inline bool Eof() const {return ((GetFilePos()) >= (GetFileLength()));};
 		/** Attempt to discern the file type (format) based on the filename and the contents.
@@ -142,7 +141,7 @@ class BufferFile {
 		 */
 		TextFileType GetFileType(const char * fileName);
 		///Find the specified GAMESS group name " $GroupName ...". 
-		wxFileOffset FindGroup(const char * GroupName);
+		FileOffset FindGroup(const char * GroupName);
 		/** Search the file for the keywords FINAL and ENERGY on the same line until found, EOF,
 		 * or the limit is reached. Useful for GAMESS log files.
 		 * Returns true or false, the file position upon exit will be the start of "FINAL",
@@ -150,7 +149,7 @@ class BufferFile {
 		 * @param Limit (optional) The file position limit (in bytes) to limit the search. -1 will
 		 *							search to the end of the file.
 		 */
-		bool LocateFinalEnergy(wxFileOffset Limit = -1);
+		bool LocateFinalEnergy(FileOffset Limit = -1);
 		/** Read NumBytes bytes from the file into the target string.
 		 * Note attempting to read past the end of the file will cause an exception to be thrown.
 		 * @param Target The pre-allocated buffer to read into which must be at least NumBytes+1 bytes long.
@@ -186,7 +185,7 @@ class BufferFile {
 		 *							search to the end of the file.
 		 * @param warnOnLongLines Option to disable the long line warning message.
 		 */
-		bool LocateKeyWord(const char Keyword[], long NumByte, wxFileOffset Limit = -1, bool warnOnLongLines=true);
+		bool LocateKeyWord(const char Keyword[], long NumByte, FileOffset Limit = -1, bool warnOnLongLines=true);
 		/** Search the file for the keywords provided in the vector of strings.
 		 * returns the int value of the string/int pair in the vector or -1 if none are found. The buffer is left
 		 * at the start of the found keyword or the starting position if none are found.
@@ -194,18 +193,18 @@ class BufferFile {
 		 * @param Limit (optional) The file position limit (in bytes) to limit the search. -1 will
 		 *							search to the end of the file.
 		 */
-		int LocateKeyWord(const std::vector< std::pair <std::string, int> > & keywords, wxFileOffset Limit = -1);
+		int LocateKeyWord(const std::vector< std::pair <std::string, int> > & keywords, FileOffset Limit = -1);
 		/** Obtain the position of the next blank line.
 		 * The return value is the position. The file position is unchanged upon exit.
 		 */
-		wxFileOffset FindBlankLine(void);
+		FileOffset FindBlankLine(void);
 		/** Count the number of lines in the next size bytes.
 		 * return value is the line count. The file position is unchanged upon exit.
 		 * @param size Bytecount to search through
 		 */
 		long GetNumLines(long size);
 		///Move the file position forward NumBytes.
- 		wxFileOffset BufferSkip(wxFileOffset NumBytes);
+ 		FileOffset BufferSkip(FileOffset NumBytes);
 		///Set the column count for line wrapping in the WriteLine routine
  		inline void SetColsPerLine(short newVal) {ColsPerLine = newVal;};
 		/// Obtain the current file position as a percentage of the file size.
@@ -235,9 +234,9 @@ class BufferFile {
 		///Pop the current block length restriction off the list.
  		void FinishBlock(void);
 		///obtain the file size
-		inline wxFileOffset GetFileSize(void) const {return ByteCount;};
+		inline FileOffset GetFileSize(void) const {return ByteCount;};
 		///How many bytes are left in the current search block.
- 		wxFileOffset BytesLeftInBlock(void) {return (BlockLengths[0]-GetFilePos());};
+ 		FileOffset BytesLeftInBlock(void) {return (BlockLengths[0]-GetFilePos());};
 		/** Read the next long value skipping any whitespace.
 		 *  Returns true if successful.
 		 *  The buffer pos is moved to the next byte after the long on success, unchanged otherwise.
@@ -245,7 +244,7 @@ class BufferFile {
 		 * @param Limit (optional) The file position limit (in bytes) to limit the search. The default
 		 *				will search to the end of the file.
 		 */
-		bool ReadLongValue(long & target, wxFileOffset Limit=-1);
+		bool ReadLongValue(long & target, FileOffset Limit=-1);
 		/** Return the percentage done represented by the current file position relative to the file size
 		 */
 		float PercentRead(void) const {

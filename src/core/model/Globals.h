@@ -57,6 +57,9 @@ typedef unsigned char Str255 [256];
 
 //#define ChipmanCode	1	//Define to include the Chipman solvent surface code
 
+/// A position or size in a file (64-bit, for large files).
+typedef long long FileOffset;
+
 #include "Messages.h"	// LogMessage, LogWarning, MessageAlert
 
 //Useful constants

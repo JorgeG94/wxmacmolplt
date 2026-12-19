@@ -913,7 +913,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 	Frame * lFrame = cFrame;
 	bool firstFrame = true;
 	
-	wxFileOffset fsize = Buffer->GetFileSize();
+	FileOffset fsize = Buffer->GetFileSize();
 	char * xmlbuffer = new char[fsize+1];
 	Buffer->SetFilePos(0);
 	Buffer->Read(xmlbuffer, fsize);

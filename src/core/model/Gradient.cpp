@@ -27,13 +27,13 @@ GradientData::~GradientData(void) {
 }
 //Buffer should be positioned at the nserch line
 bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
-		wxFileOffset SearchLength, int Style) {
+		FileOffset SearchLength, int Style) {
 	bool result = false;
 	char	Line[kMaxLineLength], token[kMaxLineLength];
 	float	nucCharge;
 	long	scanerr, iline, test;
 
-	wxFileOffset	StartPosition = Buffer->GetFilePos();
+	FileOffset	StartPosition = Buffer->GetFilePos();
 	//read in the complete cartesian gradient
 	CartesianGradient = new CPoint3D[NumAtoms];
 	CartAllocation = NumAtoms;

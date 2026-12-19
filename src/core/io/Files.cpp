@@ -94,7 +94,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	char	Line[kMaxLineLength], token[kMaxLineLength], DFTTYP[kMaxLineLength]="";
 	int	scanerr;
 	long	nAtoms;
-	wxFileOffset StartPos, EndPos;
+	FileOffset StartPos, EndPos;
 	bool	BasisFound=false, BoolTest, EndOfGroup;
 
 	ProgressInd->ChangeText("Reading GAMESS input file...");
@@ -476,7 +476,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						MainData->GenerateSymmetryDependentAtoms();
 					}
 				} else if (MainData->InputOptions->Data->GetCoordType() <= ZMTCoordType) {
-					wxFileOffset bPos = Buffer->FindBlankLine();
+					FileOffset bPos = Buffer->FindBlankLine();
 					if ((bPos > 0)&&(bPos < EndPos)) {
 						nAtoms = Buffer->GetNumLines(bPos - StartPos);
 					}
@@ -557,7 +557,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 		if (ReadLongKeyword(Line, "NBUFFMO", &tag))
 			MainData->InputOptions->EFP.SetNumBufferMOs(tag);
 
-		wxFileOffset former_pos, start_pos, found_it;
+		FileOffset former_pos, start_pos, found_it;
 		//Now tackle the individual fragment definitions
 		//These should consist of 4 line blocks of Fragname=xxx followed by three atom lines
 		//For now I am only going to deal with cartesian coordinates
@@ -754,8 +754,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	if (MainData->InputOptions->FMO.IsFMOActive()) {
 		Buffer->SetFilePos(0);	//restart search from beginning of file
 		if (Buffer->FindGroup("FMO")) {
-			wxFileOffset startFMO = Buffer->GetFilePos();
-			wxFileOffset FMOEndOfGroup;
+			FileOffset startFMO = Buffer->GetFilePos();
+			FileOffset FMOEndOfGroup;
 			if (Buffer->LocateKeyWord("$END", 4)) {
 				FMOEndOfGroup = Buffer->GetFilePos();
 			} else {
@@ -974,8 +974,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 	// number of atomes in the structure described by this file
 	long nAtoms = 0;
 	// Placeholders for traversing file sections in Buffer
-	wxFileOffset startOfSection = 0;
-	wxFileOffset endOfSection = -1;
+	FileOffset startOfSection = 0;
+	FileOffset endOfSection = -1;
 	// counters for line-by-line text input:
 	// # of tokens sucessfully read in a sscanf call, # bytes total in line, 
 	// current position in line, and the # of bytes read through one sscanf call
@@ -1002,8 +1002,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 			Buffer->SetFilePos(startOfSection);
 		} else endOfSection = Buffer->GetFileSize();
 		while (Buffer->GetFilePos() < endOfSection) {
-			wxFileOffset startOfFramePos = Buffer->GetFilePos();
-			wxFileOffset endOfFramePos = endOfSection;
+			FileOffset startOfFramePos = Buffer->GetFilePos();
+			FileOffset endOfFramePos = endOfSection;
 			//individual geometries are separated by the "$$" line
 			if (Buffer->LocateKeyWord("$$", 2, endOfSection)) {
 				endOfFramePos = Buffer->GetFilePos();
@@ -1575,7 +1575,7 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 	// buffer line for text to be scanned while parsing
 	char		Line[kMaxLineLength];
 	// placeholder for traversing file sections in Buffer
-	wxFileOffset	startOfAtoms = 1;
+	FileOffset	startOfAtoms = 1;
 	// # of tokens sucessfully read in a sscanf call, # line of atoms read 
 	int			scanCount = 0, iLine = 0;
 	// vars for holding sscanf read, borrowing some from ParseMOPACZMatrix()
@@ -1797,8 +1797,8 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 				if (Prefs->GetAutoBond())	//setup bonds, if needed
 					lFrame->SetBonds(Prefs, false, ProgressInd);
 			}
-			wxFileOffset cPos = Buffer->GetFilePos();
-			wxFileOffset fileLength = Buffer->GetFileLength();
+			FileOffset cPos = Buffer->GetFilePos();
+			FileOffset fileLength = Buffer->GetFileLength();
 			if (cPos < fileLength) {	//If we haven't reached the end of the file
 				Buffer->GetLine(Line);	//check to see if another frame is available
 				scanerr = sscanf(Line, "%ld", &nAtoms);
@@ -1967,7 +1967,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 				while (LineText[LinePos] && ((LineText[LinePos] < '0')||
 						(LineText[LinePos] > '9'))) ++LinePos;
 				while (LinePos >= LineLength) {	//EOL reached try getting a new line
-					wxFileOffset CurrentPos = Buffer->GetFilePos();
+					FileOffset CurrentPos = Buffer->GetFilePos();
 					Buffer->GetLine(LineText);
 					if ((-1<FindKeyWord(LineText, "ATOMIC", 6))||
 						(-1<FindKeyWord(LineText, "MODE", 4))) {
@@ -2011,7 +2011,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		ii=0;
 		try {
 					/* Now locate the first frequency (skipping the atomic masses) */
-			wxFileOffset CurrentPos = Buffer->GetFilePos();
+			FileOffset CurrentPos = Buffer->GetFilePos();
 			Buffer->GetLine(LineText);
 			while (-1>=FindKeyWord(LineText, "MODE", 4)) {
 				CurrentPos = Buffer->GetFilePos();
@@ -2270,13 +2270,13 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 	if (!zcore) throw MemoryError();
 	for (atom=0; atom<cFrame->NumAtoms; ++atom) zcore[atom]=0;
 	
-	wxFileOffset StartPos = Buffer->GetFilePos();
+	FileOffset StartPos = Buffer->GetFilePos();
 	//This works for both ECPs and MCPs
 	if (!Buffer->LocateKeyWord("CP RUN REMOVES", 14, -1)) {
 		delete [] zcore;
 		return 0;
 	}
-	wxFileOffset EndPos = Buffer->GetFilePos();
+	FileOffset EndPos = Buffer->GetFilePos();
 	Buffer->GetLine(LineText);	//read in the number of electrons removed
 	sscanf(&(LineText[15]),"%ld", &ElectronsRemoved);
 
@@ -2346,9 +2346,9 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	//Grab the tinker coordinate output
 	
 	Buffer->SkipnLines(3);
-	wxFileOffset StartPos = Buffer->GetFilePos();
+	FileOffset StartPos = Buffer->GetFilePos();
 	if (!(Buffer->LocateKeyWord("-----------", 11, -1))) throw DataError();
-	wxFileOffset test = Buffer->GetFilePos() - StartPos;
+	FileOffset test = Buffer->GetFilePos() - StartPos;
 	Buffer->SetFilePos(StartPos);
 	long numlines = Buffer->GetNumLines(test) - 1;
 	if (numlines > 0) {
@@ -2388,9 +2388,9 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		{throw UserCancel();}
 
 	Buffer->SkipnLines(3);
-	wxFileOffset StartPos = Buffer->GetFilePos();
+	FileOffset StartPos = Buffer->GetFilePos();
 	if (!(Buffer->LocateKeyWord("-----------", 11, -1))) throw DataError();
-	wxFileOffset test = Buffer->GetFilePos() - StartPos;
+	FileOffset test = Buffer->GetFilePos() - StartPos;
 	Buffer->SetFilePos(StartPos);
 	long numlines = Buffer->GetNumLines(test) - 1;
 	if (numlines > 0) {
@@ -2496,7 +2496,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					NumOccAlpha=0, NumOccBeta=0, NumBetaUHFOrbs=0, LinePos,
 					NumCoreOrbs, NumOpenOrbs, NumGVBPairs,
 					ReadMP2Orbitals=1;
-	wxFileOffset	EnergyPos, NextFinalPos, SavedPos, StartPos;
+	FileOffset	EnergyPos, NextFinalPos, SavedPos, StartPos;
 	float			*Occupancy = NULL;
 	bool			KeyWordFound, SIMOMM=false;
 	char			LineText[kMaxLineLength], token[kMaxLineLength];
@@ -2510,7 +2510,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		//First Skip over all of the input card lines, the lines are near the beginning of the file and one after another
 	while (Buffer->LocateKeyWord("INPUT CARD>", 11, (Buffer->GetFilePos()+50000), false))
 		Buffer->SkipnLines(1);
-	wxFileOffset HeaderEndPos = Buffer->GetFilePos();	//We don't care about anything earlier than this pos.
+	FileOffset HeaderEndPos = Buffer->GetFilePos();	//We don't care about anything earlier than this pos.
 //	Buffer->LocateKeyWord("RUN TITLE", 9);	//find and skip over run title since
 //	Buffer->SkipnLines(3);					//it can contain any arbitrary text
 //	if (Buffer->LocateKeyWord("FINAL", 5)) {//locate initial energy since all options are before it
@@ -2639,7 +2639,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			{ throw UserCancel();}
 			int kw;
 			if (-1 < (kw = Buffer->LocateKeyWord(HeaderKeywords))) {
-				wxFileOffset keywordPosition = Buffer->GetFilePos();
+				FileOffset keywordPosition = Buffer->GetFilePos();
 				switch (kw) {
 					case final:
 						headerDone = true;
@@ -2993,7 +2993,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		}
 
 		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {	//Calculate the # of occupied MOs by parsing the DRT info
-			wxFileOffset filePos = Buffer->GetFilePos();
+			FileOffset filePos = Buffer->GetFilePos();
 			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
 					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
 				if (Buffer->LocateKeyWord("NFZC=",5)) {
@@ -3319,7 +3319,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						sscanf(&(LineText[LinePos+k+1]), "%lf", &FrameEnergy);
 				}
 				if (MainData->InputOptions->Control->GetMPLevel()==2) {	//MP2 run so look for MP2 energy
-					wxFileOffset temp = Buffer->GetFilePos();
+					FileOffset temp = Buffer->GetFilePos();
 					if (Buffer->LocateKeyWord("E(MP2)=", 7)) {
 						Buffer->GetLine(LineText);
 						sscanf(&(LineText[8]), "%lf", &MP2FrameEnergy);
@@ -3405,7 +3405,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						} else if (Buffer->LocateKeyWord(" NSERCH", 7, NextFinalPos)) {
 							//Otherwise look for the coordinates at the end of the
 							//geometry step (pre 1998 style)
-							wxFileOffset npos = Buffer->GetFilePos();
+							FileOffset npos = Buffer->GetFilePos();
 							Buffer->SkipnLines(9);
 							test = ParseGLogLine(Buffer, lFrame, lpFrame->NumAtoms-NumFragmentAtoms, 1, &(MainData->MaxSize));
 							if (test==-1) {	//Something was wrong with this set of coordinates
@@ -3416,7 +3416,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						}
 					}
 					if (NumFragmentAtoms > 0) {
-						wxFileOffset tempPos = Buffer->GetFilePos();
+						FileOffset tempPos = Buffer->GetFilePos();
 						Buffer->SetFilePos(StartPos);
 						if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
 							if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 41, NextFinalPos)) {
@@ -3525,7 +3525,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						if (MainData->InputOptions->Control->GetCIType() == 4) {
 							//CIS output includes the EIGENVECTORS token
 							//I think the regular EIGENVECTORS would be before the CIS line???
-							wxFileOffset bp = Buffer->GetFilePos();
+							FileOffset bp = Buffer->GetFilePos();
 							testForOrbs = Buffer->LocateKeyWord("EIGENVECTORS", 12, NextFinalPos);
 							Buffer->BackupnLines(1);
 							if (Buffer->LocateKeyWord("CIS EIGENVALUES", 14, 80+Buffer->GetFilePos())) {
@@ -3664,7 +3664,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			while (! Buffer->Eof()) {
 				int kw;
 				if (-1 < (kw = Buffer->LocateKeyWord(LocOrbKeywords))) {
-					wxFileOffset keywordPosition = Buffer->GetFilePos();
+					FileOffset keywordPosition = Buffer->GetFilePos();
 					OrbitalRec * OrbSet;
 					switch (kw) {
 						case CASSCFDiabatic:
@@ -4033,8 +4033,8 @@ void MoleculeData::ReadBasisOptions(BufferFile * Buffer) {
 void MoleculeData::ReadControlOptions(BufferFile * Buffer) {
 		long	test;
 		char	LineText[kMaxLineLength], token[kMaxLineLength];
-	wxFileOffset StartPos = Buffer->GetFilePos()+5;	//All keywords should be between these positions
-	wxFileOffset EndPos = Buffer->FindBlankLine();
+	FileOffset StartPos = Buffer->GetFilePos()+5;	//All keywords should be between these positions
+	FileOffset EndPos = Buffer->FindBlankLine();
 	if (!Buffer->LocateKeyWord("SCFTYP", 6, EndPos)) throw DataError();
 	Buffer->GetLine(LineText);
 	sscanf(&(LineText[7]), "%s", token);
@@ -4143,8 +4143,8 @@ void MoleculeData::ReadControlOptions(BufferFile * Buffer) {
 }
 void SystemGroup::ReadSystemOptions(BufferFile * Buffer) {
 	char	LineText[kMaxLineLength], token[kMaxLineLength];
-	wxFileOffset StartPos = Buffer->GetFilePos();	//All keywords should be between these positions
-	wxFileOffset EndPos = Buffer->FindBlankLine();
+	FileOffset StartPos = Buffer->GetFilePos();	//All keywords should be between these positions
+	FileOffset EndPos = Buffer->FindBlankLine();
 
 	if (Buffer->LocateKeyWord("MEMORY=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
@@ -4219,12 +4219,12 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 		runType = MolDynamics;
 	} else if (Buffer->LocateKeyWord("ACCEPTED AT GLOBAL SEARCH POINT", 20, 1024)) {
 		runType = GLOBOPRun;
-		wxFileOffset start = Buffer->GetFilePos();
-		wxFileOffset fragStart=0;
+		FileOffset start = Buffer->GetFilePos();
+		FileOffset fragStart=0;
 		if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 40)) {
 			fragStart = Buffer->GetFilePos();
 		}
-		wxFileOffset nextPoint = Buffer->GetFileLength();
+		FileOffset nextPoint = Buffer->GetFileLength();
 		if (Buffer->LocateKeyWord("ACCEPTED AT GLOBAL SEARCH POINT", 20)) {
 			nextPoint = Buffer->GetFilePos();
 		}
@@ -4567,9 +4567,9 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 		sscanf(&(LineText[LinePos]), "%lf", &(lFrame->Energy));
 		Buffer->SkipnLines(1);	//skip "Coordinates (bohr)... label line
 
-		wxFileOffset start = Buffer->GetFilePos();
+		FileOffset start = Buffer->GetFilePos();
 		if (!Buffer->LocateKeyWord("MASS-WEIGHTED GRADIENT", 22)) throw DataError();
-		wxFileOffset endpos = Buffer->GetFilePos();
+		FileOffset endpos = Buffer->GetFilePos();
 		Buffer->SetFilePos(start);
 		NumAtoms = Buffer->GetNumLines(endpos-start);
 		
@@ -4700,9 +4700,9 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 			}
 		} else
 			++ nSkip;
-		wxFileOffset SavedPos = Buffer->GetFilePos();
+		FileOffset SavedPos = Buffer->GetFilePos();
 		KeyWordFound = Buffer->LocateKeyWord(NextPointKeyword, 20);
-		wxFileOffset NextPointPos = -1;
+		FileOffset NextPointPos = -1;
 		if (KeyWordFound) NextPointPos = Buffer->GetFilePos();
 		if (lFrame) {
 				//Attempt to read in orbitals for this geometry
@@ -4770,7 +4770,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 	Frame * lFrame = MainData->cFrame;
 	if (!Append) {
 	}
-	wxFileOffset FilePos = Buffer->GetFilePos();
+	FileOffset FilePos = Buffer->GetFilePos();
 	QPpresent = Buffer->LocateKeyWord("Q          P", 12);
 	if (!QPpresent) newQPformat = Buffer->LocateKeyWord("Q              P", 16);
 	Buffer->SetFilePos(FilePos);
@@ -4808,7 +4808,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 			Buffer->SkipnLines(1);
 		FilePos = Buffer->GetFilePos();
 		Buffer->LocateKeyWord("--------", 8);
-		wxFileOffset endPos = Buffer->GetFilePos();
+		FileOffset endPos = Buffer->GetFilePos();
 		Buffer->SetFilePos(FilePos);
 		NumAtoms = Buffer->GetNumLines(endPos-FilePos)-1;
 		if (NumAtoms <= 0) throw DataError();

@@ -148,10 +148,35 @@ void ConvertExponentStyle(char * Line) {
 	}
 }
 
+/// fseek with 64-bit offsets.
+static int FileSeek(FILE * f, FileOffset pos) {
+#ifdef _WIN32
+	return _fseeki64(f, pos, SEEK_SET);
+#else
+	return fseeko(f, (off_t) pos, SEEK_SET);
+#endif
+}
+
+/// Length of an open file; leaves the position unchanged.
+static FileOffset FileLength(FILE * f) {
+#ifdef _WIN32
+	FileOffset here = _ftelli64(f);
+	_fseeki64(f, 0, SEEK_END);
+	FileOffset length = _ftelli64(f);
+	_fseeki64(f, here, SEEK_SET);
+#else
+	FileOffset here = ftello(f);
+	fseeko(f, 0, SEEK_END);
+	FileOffset length = ftello(f);
+	fseeko(f, (off_t) here, SEEK_SET);
+#endif
+	return length;
+}
+
 BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 //Initialize the class data
 	Buffer = NULL;
-	BlockLengths = new wxFileOffset[10];
+	BlockLengths = new FileOffset[10];
 	if (!BlockLengths) throw MemoryError();
 	BlockArrayAllocation = 10;
 	BlockLengths[0] = 0;
@@ -166,13 +191,13 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 	}
 	
 //check out the file
-	myFile = new wxFFile(TargetFileRef);
+	myFile = TargetFileRef;
 	if (Write) {
 		IOType = 1;
 		BufferSize = kBufferSize;
 	} else {
 		IOType = 0;
-		ByteCount = myFile->Length();
+		ByteCount = FileLength(myFile);
 		if (ByteCount <= 0) {
 			LogMessage("The requested file is empty.");
 			throw DataError();
@@ -205,7 +230,7 @@ BufferFile::BufferFile(char * Data, long DataSize)
 	Buffer = Data;
 	ByteCount = DataSize;
 	BlockCount = 1;
-	BlockLengths = new wxFileOffset[10];
+	BlockLengths = new FileOffset[10];
 	if (!BlockLengths) {
 		throw MemoryError();
 	}
@@ -220,7 +245,8 @@ BufferFile::~BufferFile(void) {
 	if (BlockLengths) delete [] BlockLengths;
 }
 void BufferFile::CloseFile(void) {
-	myFile->Close();
+	if (myFile) fclose(myFile);
+	myFile = NULL;
 	delete this;
 }
 	//Error cleanup routine. Call only to discard buffers.
@@ -228,7 +254,7 @@ void BufferFile::AbnormalCleanup(void) {
 	IOType = 0;
 	BufferPos = 0;
 }
-void BufferFile::SetFilePos(wxFileOffset NewPos) {
+void BufferFile::SetFilePos(FileOffset NewPos) {
 	if ((NewPos<0)||(NewPos>ByteCount)) throw FileError(eofErr);
 	if ((NewPos>=BufferStart)&&(NewPos<(BufferStart+BufferSize)))
 		BufferPos = (size_t) (NewPos - BufferStart);
@@ -241,13 +267,13 @@ void BufferFile::SetFilePos(wxFileOffset NewPos) {
 // GetFileType will attempt to determine the type of text file we are dealing
 // with (ex: GAMESS log, GAMESS IRC ...) return Unknown when matching fails
 TextFileType BufferFile::GetFileType(const char * fileName) {
-	wxFileOffset EntryPos = GetFilePos(), FileSize=ByteCount;
+	FileOffset EntryPos = GetFilePos(), FileSize=ByteCount;
 	TextFileType	Type=kUnknown;
 
 	//Test for a non-ascii file (could be binary or unicode)
 	//limit this searh due to some cases of unicode in the rungms script output
 	//prior to the actual GAMESS log output
-	wxFileOffset headerlength=(10<BufferSize)?10:BufferSize;
+	FileOffset headerlength=(10<BufferSize)?10:BufferSize;
 	for (int i=0; i<headerlength; i++) {
 		if ((Buffer[i] < 9)||(Buffer[i] > 126)) return kUnknown;
 	}
@@ -331,8 +357,8 @@ TextFileType BufferFile::GetFileType(const char * fileName) {
  * the file pointer is set to point at the " $GroupName" line.  Otherwise,
  * the file pointer remains unchanged.
  */
-wxFileOffset BufferFile::FindGroup(const char * GroupName) {
-	wxFileOffset result = 0, InitialPos, LineStartPos;
+FileOffset BufferFile::FindGroup(const char * GroupName) {
+	FileOffset result = 0, InitialPos, LineStartPos;
 	char Line[kMaxLineLength];
 
 	InitialPos = GetFilePos();
@@ -356,14 +382,14 @@ wxFileOffset BufferFile::FindGroup(const char * GroupName) {
  * @param Limit (optional) The file position limit (in bytes) to limit the search. -1 will
  *							search to the end of the file.
  */
-bool BufferFile::LocateFinalEnergy(wxFileOffset Limit) {
+bool BufferFile::LocateFinalEnergy(FileOffset Limit) {
 	bool result = false;
 	char LineText[kMaxLineLength];
 	
-	wxFileOffset StartPos = GetFilePos();
+	FileOffset StartPos = GetFilePos();
 	
 	while (LocateKeyWord("FINAL", 5, Limit)) {
-		wxFileOffset FINALPos = GetFilePos();
+		FileOffset FINALPos = GetFilePos();
 		GetLine(LineText);
 		long myLinePos = FindKeyWord(LineText, "ENERGY", 6);
 		if (myLinePos > -1) {	//Found energy on the same line
@@ -381,8 +407,8 @@ void BufferFile::AdvanceBuffer(void) {
 		long BytesToWrite = MIN(BufferSize, BufferPos);
 		if (BytesToWrite > 0) {
 			if (!myFile) throw FileError(0);
-			myFile->Seek(BufferStart);
-			long written = myFile->Write(Buffer, BytesToWrite);
+			if (FileSeek(myFile, BufferStart) != 0) throw FileError();
+			long written = (long) fwrite(Buffer, 1, BytesToWrite, myFile);
 			if (written != BytesToWrite) throw FileError();
 			ByteCount = BufferStart += BufferPos;
 			BufferPos = 0;
@@ -391,8 +417,8 @@ void BufferFile::AdvanceBuffer(void) {
 		long BytesToRead = (long) MIN(BufferSize, (ByteCount-(BufferStart+BufferPos)));
 		if (BytesToRead > 0) {
 			if (!myFile) throw FileError(0);
-			myFile->Seek(BufferStart+BufferPos);
-			long read = myFile->Read(Buffer, BytesToRead);
+			if (FileSeek(myFile, BufferStart+BufferPos) != 0) throw FileError();
+			long read = (long) fread(Buffer, 1, BytesToRead, myFile);
 			if (read != BytesToRead) throw FileError();
 			BufferStart += BufferPos;
 			BufferPos = 0;
@@ -469,7 +495,7 @@ void BufferFile::BackupnLines(long nBack) {
 	for (long nBacked=0; nBacked<=nBack; nBacked++) {
 		if ((BufferStart+BufferPos)<=0) break;	//Beginning of file reached
 		if (BufferPos == 0) {
-			wxFileOffset cPos = GetFilePos();
+			FileOffset cPos = GetFilePos();
 			BufferStart = MAX(0, (BufferStart-BufferSize-1)); 
 			AdvanceBuffer();
 			BufferPos = (long) (cPos-BufferStart);	//Set pos to end of buffer
@@ -478,7 +504,7 @@ void BufferFile::BackupnLines(long nBack) {
 			BufferPos --;
 			if ((BufferStart+BufferPos)==0) break;	//Beginning of file reached
 			if (BufferPos == 0) {	//Back up one buffer block
-				wxFileOffset cPos = GetFilePos();
+				FileOffset cPos = GetFilePos();
 				BufferStart = MAX(0, (BufferStart-BufferSize-1));
 				AdvanceBuffer();
 				BufferPos = (long) (cPos-BufferStart-1);	//Set pos to end of buffer
@@ -516,9 +542,9 @@ bool IsBlank(const char * Line) {
 	
 	return result;
 }
-wxFileOffset BufferFile::FindBlankLine(void) {
-	wxFileOffset Start = BufferStart + BufferPos, LineStart;
-	wxFileOffset BlankLinePos=-1;
+FileOffset BufferFile::FindBlankLine(void) {
+	FileOffset Start = BufferStart + BufferPos, LineStart;
+	FileOffset BlankLinePos=-1;
 	bool	done=false;
 	
 	while (!done) {
@@ -544,8 +570,8 @@ wxFileOffset BufferFile::FindBlankLine(void) {
 //Search the file for the specified keyword until found, EOF, or the limit is
 //reached Returns true or false, the file position upon exit will be the start
 //of the keyword, or the starting position if the keyword is not found.
-bool BufferFile::LocateKeyWord(const char Keyword[], long NumByte, wxFileOffset Limit, bool warnOnLongLines) {
-	wxFileOffset OldPosition = GetFilePos();
+bool BufferFile::LocateKeyWord(const char Keyword[], long NumByte, FileOffset Limit, bool warnOnLongLines) {
+	FileOffset OldPosition = GetFilePos();
 	char	LineText[kMaxLineLength + 1];
 	bool	KeyWordFound=false;
 	
@@ -556,7 +582,7 @@ bool BufferFile::LocateKeyWord(const char Keyword[], long NumByte, wxFileOffset 
 			SetFilePos(OldPosition);				//finding the keyword
 			break;
 		}
-		wxFileOffset lineStartPos = GetFilePos();
+		FileOffset lineStartPos = GetFilePos();
 		GetLine(LineText, warnOnLongLines);
 		long Start = FindKeyWord(LineText, Keyword, NumByte);
 		if (Start > -1) {	//Found it!
@@ -571,9 +597,9 @@ bool BufferFile::LocateKeyWord(const char Keyword[], long NumByte, wxFileOffset 
  * returns the int of the string/int pair or -1 if none are found. The buffer is left
  * at the start of the found keyword or the starting position if none are found.
  */
-int BufferFile::LocateKeyWord(const std::vector<std::pair<std::string, int> > & keywords, wxFileOffset Limit) {
+int BufferFile::LocateKeyWord(const std::vector<std::pair<std::string, int> > & keywords, FileOffset Limit) {
 	int result=-1;
-	wxFileOffset OldPosition = GetFilePos();
+	FileOffset OldPosition = GetFilePos();
 	char	LineText[kMaxLineLength + 1];
 	bool	KeyWordFound=false;
 	
@@ -584,7 +610,7 @@ int BufferFile::LocateKeyWord(const std::vector<std::pair<std::string, int> > & 
 			 SetFilePos(OldPosition);				//finding the keyword
 			 break;
 		 }
-		 wxFileOffset lineStartPos = GetFilePos();
+		 FileOffset lineStartPos = GetFilePos();
 		 GetLine(LineText);
 		 for (int ik=0; ik < keywords.size(); ik++) {
 			 long NumByte = keywords[ik].first.size();
@@ -603,8 +629,8 @@ int BufferFile::LocateKeyWord(const std::vector<std::pair<std::string, int> > & 
 }
 
 long BufferFile::GetNumLines(long size) {
-	wxFileOffset	StartPos = BufferStart + BufferPos;
-	wxFileOffset	EndPos=size + StartPos;
+	FileOffset	StartPos = BufferStart + BufferPos;
+	FileOffset	EndPos=size + StartPos;
 	if (EndPos>ByteCount) EndPos = ByteCount;	//really an error, but I will be leanient here
 	if (size == -1) EndPos = ByteCount;		//-1 causes entire file to be scanned
 	if (EndPos<=StartPos) return 0;			//No characters, so no lines...
@@ -622,7 +648,7 @@ long BufferFile::GetNumLines(long size) {
 	SetFilePos(StartPos);
 	return NumLines;
 } /*GetNumLines*/
-wxFileOffset BufferFile::BufferSkip(wxFileOffset NumBytes) {
+FileOffset BufferFile::BufferSkip(FileOffset NumBytes) {
 	if ((NumBytes+BufferStart+BufferPos)>ByteCount) throw FileError(eofErr);
 	if ((NumBytes+BufferStart+BufferPos)>BlockLengths[0]) throw DataError();
 	if (((NumBytes+BufferPos)<BufferSize)||(IOType==-1)) BufferPos += (long) NumBytes;
@@ -682,13 +708,13 @@ bool BufferFile::GetOutput(void) { return DoIt; }
 //assumed to be the length from the current position to the
 //end of the block.
 void BufferFile::SetBlockLength(long length) {
-	wxFileOffset BlockEndPosition = length + GetFilePos();
+	FileOffset BlockEndPosition = length + GetFilePos();
 		//The new end position cannot be longer than the current end point
 	if (BlockEndPosition > BlockLengths[0]) throw DataError();
 	if (BlockCount >= BlockArrayAllocation) {
-		wxFileOffset * temp = new wxFileOffset[BlockArrayAllocation+10];
+		FileOffset * temp = new FileOffset[BlockArrayAllocation+10];
 		if (!temp) throw MemoryError();
-		memcpy((Ptr) temp, (Ptr) BlockLengths, BlockArrayAllocation*sizeof(wxFileOffset));
+		memcpy((Ptr) temp, (Ptr) BlockLengths, BlockArrayAllocation*sizeof(FileOffset));
 		delete [] BlockLengths;
 		BlockLengths = temp;
 		BlockArrayAllocation += 10;
@@ -707,13 +733,13 @@ void BufferFile::FinishBlock(void) {
 		BlockCount--;
 	}
 }
-bool BufferFile::ReadLongValue(long & target, wxFileOffset Limit) {
+bool BufferFile::ReadLongValue(long & target, FileOffset Limit) {
 	bool result = false;
 	char work[kMaxLineLength];
 	if (GetFilePos() >= GetFileLength()) return false;	//already at the EOF
 	if (Limit < 0) Limit = GetFileLength();
 	
-	wxFileOffset SaveStart = GetFilePos();
+	FileOffset SaveStart = GetFilePos();
 	//Advance over the whitespace (non-printable chars, space and commas
 	do {
 		if ((1 != Read(work, 1))||(GetFilePos() >= Limit)) {

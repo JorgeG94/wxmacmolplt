@@ -651,7 +651,7 @@ void MoleculeData::ParseGAMESSBasisSet(BufferFile * Buffer) {
 		Basis->NuclearChargesAreValid(true);
 	}
 }	/*ParseGAMESSBasisSet*/
-bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, const wxFileOffset & EndOfGroup) {
+bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, const FileOffset & EndOfGroup) {
 	if (Buffer->LocateKeyWord("INDAT", 5, EndOfGroup)) {
 		Buffer->LocateKeyWord("=", 1, EndOfGroup);
 		Buffer->BufferSkip(1);
