@@ -21,7 +21,7 @@ jobs:
           - name: Linux (Ubuntu 24.04, GCC)
             os: ubuntu-24.04
           - name: macOS (arm64, Clang)
-            os: macos-14
+            os: macos-latest
 
     steps:
       - uses: actions/checkout@v4
