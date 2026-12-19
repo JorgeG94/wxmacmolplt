@@ -38,6 +38,8 @@ class MoleculeData {
 		friend class MpGLCanvas;
 		friend class FrameSnapShot;
 		friend class DataGroup;
+		friend class SceneBuilder;
+		friend class SceneBuilderTestAccess;
 	private:
 		std::vector<Annotation *> Annotations;	///< Set of annotations
 		long constrain_anno_id;

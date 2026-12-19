@@ -62,6 +62,8 @@ class Frame {
 		friend class ImportVecDlg;
 		friend class MpGLCanvas;
 		friend class FrameSnapShot;
+		friend class SceneBuilder;
+		friend class SceneBuilderTestAccess;
 	private:
 		double		Energy;
 		std::vector<EnergyValue> Energies;

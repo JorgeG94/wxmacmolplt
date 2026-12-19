@@ -51,6 +51,7 @@ class OrbSurfBase {
 };
 
 class Surf1DBase : public Surface {
+	friend class SceneBuilder;
 	protected:
 		float *		Grid;
 		long		GridAllocation;
@@ -115,6 +116,7 @@ class Surf1DBase : public Surface {
 };
 
 class Surf2DBase : public Surface {
+	friend class SceneBuilder;
 	protected:
 		float *		Grid;
 		long		GridAllocation;
@@ -196,6 +198,8 @@ class Surf2DBase : public Surface {
 class Surf3DBase : public Surface {
 		friend class GoldenDump;
 		friend class CoreAccess;
+		friend class SceneBuilder;
+		friend class SceneBuilderTestAccess;
 	protected:
 		CPoint3D *	ContourHndl;	//Actual vertex
 		long *		VertexList;	//Triangle vertex list

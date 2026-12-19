@@ -14,6 +14,7 @@
 #include "Progress.h"
 #include "BFiles.h"
 #include "FileReader.h"
+#include "Scene.h"
 
 #include <cmath>
 #include <cstdio>
@@ -77,5 +78,28 @@ int main(int argc, char ** argv) {
 	CheckFile(src, "tests/golden/inputs/ethanol_2frames.xyz", 2, 9);
 	CheckFile(src, "tests/golden/inputs/ethanol.pdb", 1, 9);
 	CheckFile(src, "tests/golden/inputs/ethanol.mol", 1, 9);
+
+	MoleculeData sceneData(NULL);
+	if (!Read(src + "/tests/golden/inputs/ethanol.pdb", sceneData)) {
+		Check(false, "scene input reads");
+	} else {
+		sceneData.SetCurrentFrame(1);
+		Scene scene = SceneBuilder::Build(&sceneData, gPreferences);
+		Check(scene.atoms.size() == 9, "scene atoms == 9");
+		Check(scene.bonds.size() >= 8, "scene bonds >= 8");
+		for (const SceneAtom & atom : scene.atoms) {
+			Check(atom.visible && atom.radius >= 0.0f, "scene atom is drawable");
+		}
+		for (const SceneBond & bond : scene.bonds) {
+			Check(bond.atom1 != bond.atom2 && bond.visible, "scene bond is drawable");
+		}
+		gPreferences->DrawWireFrame(true);
+		Scene wireframe = SceneBuilder::Build(&sceneData, gPreferences);
+		Check(wireframe.atomStyle == SceneAtomStyle::Wireframe,
+			  "scene wireframe style");
+		Check(wireframe.Dump().find("atom_style: wireframe") != std::string::npos,
+			  "scene dump wireframe style");
+		gPreferences->DrawWireFrame(false);
+	}
 	return gFailures ? 1 : 0;
 }

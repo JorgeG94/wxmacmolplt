@@ -1,0 +1,435 @@
+#include "Scene.h"
+
+#include "Frame.h"
+#include "InputData.h"
+#include "MoleculeData.h"
+#include "Prefs.h"
+#include "SurfaceTypes.h"
+
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
+#include <utility>
+
+namespace {
+
+SceneColor FromRGB(const RGBColor & color, float alpha = 1.0f) {
+	return SceneColor{
+		color.red / 65535.0f,
+		color.green / 65535.0f,
+		color.blue / 65535.0f,
+		alpha
+	};
+}
+
+void DumpPoint(std::ostream & out, const CPoint3D & point) {
+	out << point.x << " " << point.y << " " << point.z;
+}
+
+void DumpColor(std::ostream & out, const SceneColor & color) {
+	out << color.r << " " << color.g << " " << color.b << " " << color.a;
+}
+
+long SafeGridCount(long capacity, long x, long y = 1, long z = 1) {
+	if (capacity <= 0 || x <= 0 || y <= 0 || z <= 0) return 0;
+	if (x > capacity / y) return 0;
+	const long xy = x * y;
+	if (xy > capacity / z) return 0;
+	return xy * z;
+}
+
+void CopyGrid(const float * grid, long count, std::vector<float> & target) {
+	if (!grid || count <= 0) return;
+	target.assign(grid, grid + count);
+}
+
+} // namespace
+
+std::string Scene::Dump(void) const {
+	std::ostringstream out;
+	out << std::setprecision(9);
+	out << "scene_version: 1\n";
+	out << "atom_style: " << (atomStyle == SceneAtomStyle::Wireframe ? "wireframe" : "ball-and-stick") << "\n";
+	out << "symbol_labels: " << (symbolLabels ? "true" : "false") << "\n";
+	out << "number_labels: " << (numberLabels ? "true" : "false") << "\n";
+	out << "color_bond_halves: " << (colorBondHalves ? "true" : "false") << "\n";
+	out << "show_efp_wireframe: " << (showEfpWireframe ? "true" : "false") << "\n";
+	out << "show_axes: " << (showAxes ? "true" : "false") << "\n";
+	out << "show_symmetry_elements: " << (showSymmetryElements ? "true" : "false") << "\n";
+	out << "atoms: " << atoms.size() << "\n";
+	for (const SceneAtom & atom : atoms) {
+		out << "atom " << atom.id << " type " << atom.atomType
+			<< " pos " << atom.position.x << " " << atom.position.y << " " << atom.position.z
+			<< " radius " << atom.radius
+			<< " color " << atom.color.r << " " << atom.color.g << " " << atom.color.b
+			<< " visible " << (atom.visible ? "true" : "false")
+			<< " selected " << (atom.selected ? "true" : "false")
+			<< " efp " << (atom.effectiveFragment ? "true" : "false")
+			<< " label " << std::quoted(atom.elementLabel) << "\n";
+	}
+	out << "bonds: " << bonds.size() << "\n";
+	for (const SceneBond & bond : bonds) {
+		out << "bond " << bond.id << " " << bond.atom1 << " " << bond.atom2
+			<< " order " << static_cast<int>(bond.order)
+			<< " radius " << bond.radius
+			<< " color1 " << bond.color1.r << " " << bond.color1.g << " " << bond.color1.b
+			<< " color2 " << bond.color2.r << " " << bond.color2.g << " " << bond.color2.b
+			<< " selected " << (bond.selected ? "true" : "false")
+			<< " visible " << (bond.visible ? "true" : "false") << "\n";
+	}
+	out << "vectors: " << vectors.size() << "\n";
+	for (const SceneVector & vector : vectors) {
+		out << "vector " << vector.id << " kind " << (vector.gradient ? "gradient" : "normal-mode")
+			<< " origin ";
+		DumpPoint(out, vector.origin);
+		out << " direction ";
+		DumpPoint(out, vector.direction);
+		out << " color ";
+		DumpColor(out, vector.color);
+		out << "\n";
+	}
+	out << "annotations: " << annotations.size() << "\n";
+	for (const SceneAnnotation & annotation : annotations) {
+		out << "annotation " << annotation.id << " type " << annotation.type
+			<< " atoms";
+		for (long atomId : annotation.atomIds) out << " " << atomId;
+		out << " value " << annotation.value << "\n";
+	}
+	out << "surfaces: " << surfaces.size() << "\n";
+	for (const SceneSurface & surface : surfaces) {
+		out << "surface " << surface.id << " dimensions " << surface.dimensions
+			<< " type " << surface.surfaceType
+			<< " label " << std::quoted(surface.label)
+			<< " visible " << (surface.visible ? "true" : "false")
+			<< " solid " << (surface.solid ? "true" : "false")
+			<< " color_by_value " << (surface.colorByValue ? "true" : "false")
+			<< " normals " << (surface.useSurfaceNormals ? "true" : "false")
+			<< " both_signs " << (surface.contourBothPosNeg ? "true" : "false")
+			<< " zero_contour " << (surface.showZeroContour ? "true" : "false")
+			<< " plotting_plane " << (surface.showPlottingPlane ? "true" : "false")
+			<< " transparency " << surface.transparency
+			<< " contour " << surface.contourValue
+			<< " grid_scale " << surface.gridScale
+			<< " max_value " << surface.maxValue
+			<< " origin ";
+		DumpPoint(out, surface.origin);
+		out << " end ";
+		DumpPoint(out, surface.end);
+		out << " x_increment ";
+		DumpPoint(out, surface.xIncrement);
+		out << " y_increment ";
+		DumpPoint(out, surface.yIncrement);
+		out << " z_increment " << surface.zIncrement
+			<< " grid " << surface.xGridPoints << " " << surface.yGridPoints << " " << surface.zGridPoints
+			<< " contours " << surface.contourCount
+			<< " triangles " << surface.positiveTriangles << " " << surface.negativeTriangles
+			<< " colors ";
+		DumpColor(out, surface.positiveColor);
+		out << " ";
+		DumpColor(out, surface.negativeColor);
+		out << "\n";
+		out << "surface_grid " << surface.id << " " << surface.grid.size();
+		for (float value : surface.grid) out << " " << value;
+		out << "\n";
+		out << "surface_vertex_values " << surface.id << " " << surface.vertexValues.size();
+		for (float value : surface.vertexValues) out << " " << value;
+		out << "\n";
+		out << "surface_vertices " << surface.id << " " << surface.vertices.size();
+		for (const CPoint3D & point : surface.vertices) {
+			out << " ";
+			DumpPoint(out, point);
+		}
+		out << "\n";
+		out << "surface_normals " << surface.id << " " << surface.normals.size();
+		for (const CPoint3D & point : surface.normals) {
+			out << " ";
+			DumpPoint(out, point);
+		}
+		out << "\n";
+		out << "surface_triangles " << surface.id << " " << surface.triangles.size();
+		for (long index : surface.triangles) out << " " << index;
+		out << "\n";
+	}
+	out << "symmetry_elements: " << symmetryElements.size() << "\n";
+	for (const SceneSymmetryElement & element : symmetryElements) {
+		out << "symmetry " << element.id << " origin ";
+		DumpPoint(out, element.origin);
+		out << " x_axis ";
+		DumpPoint(out, element.xAxis);
+		out << " y_axis ";
+		DumpPoint(out, element.yAxis);
+		out << " z_axis ";
+		DumpPoint(out, element.zAxis);
+		out << "\n";
+	}
+	out << "overlays: " << overlays.size() << "\n";
+	for (const SceneOverlay & overlay : overlays) {
+		out << "overlay " << overlay.id
+			<< " space " << (overlay.space == SceneOverlaySpace::World ? "world" : "screen")
+			<< " text " << std::quoted(overlay.text);
+		if (overlay.space == SceneOverlaySpace::World) {
+			out << " origin ";
+			DumpPoint(out, overlay.origin);
+		} else {
+			out << " position " << overlay.x << " " << overlay.y;
+		}
+		out << " color ";
+		DumpColor(out, overlay.color);
+		out << "\n";
+	}
+	return out.str();
+}
+
+Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs) {
+	return Build(data, prefs, std::vector<SceneOverlay>());
+}
+
+Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
+						  const std::vector<SceneOverlay> & overlays) {
+	Scene scene;
+	if (!data || !prefs) return scene;
+	scene.atomStyle = prefs->DrawWireFrame()
+		? SceneAtomStyle::Wireframe
+		: SceneAtomStyle::BallAndStick;
+	scene.symbolLabels = prefs->ShowAtomicSymbolLabels();
+	scene.numberLabels = prefs->ShowAtomNumberLabels();
+	scene.colorBondHalves = prefs->ColorBondHalves();
+	scene.showEfpWireframe = prefs->ShowEFPWireFrame();
+	scene.showAxes = data->ShowAxis();
+	scene.showSymmetryElements = prefs->ShowSymmetryOperators();
+	scene.overlays = overlays;
+
+	if (scene.showSymmetryElements && data->InputOptions && data->InputOptions->Data) {
+		const DataGroup * group = data->InputOptions->Data;
+		SymmetryOps operations(group->GetPointGroup(), group->GetPointGroupOrder());
+		const CPoint3D origin(0.0f, 0.0f, 0.0f);
+		const CPoint3D xAxis(1.0f, 0.0f, 0.0f);
+		const CPoint3D yAxis(0.0f, 1.0f, 0.0f);
+		const CPoint3D zAxis(0.0f, 0.0f, 1.0f);
+		for (long i = 0; i < operations.getOperationCount(); i++) {
+			SceneSymmetryElement element;
+			element.id = i;
+			operations.ApplyOperator(origin, element.origin, i);
+			operations.ApplyOperator(xAxis, element.xAxis, i);
+			operations.ApplyOperator(yAxis, element.yAxis, i);
+			operations.ApplyOperator(zAxis, element.zAxis, i);
+			element.xAxis -= element.origin;
+			element.yAxis -= element.origin;
+			element.zAxis -= element.origin;
+			scene.symmetryElements.push_back(element);
+		}
+	}
+
+	Frame * frame = data->GetCurrentFramePtr();
+	if (!frame) return scene;
+
+	for (long i = 0; i < frame->GetNumAtoms(); i++) {
+		const mpAtom & atom = frame->Atoms[i];
+		const short atomType = atom.GetType();
+		if (atomType <= 0) continue;
+
+		const long typeIndex = atomType - 1;
+		SceneAtom built;
+		built.id = i;
+		built.atomType = atomType;
+		built.position = atom.Position;
+		built.radius = prefs->DrawWireFrame()
+			? prefs->GetQD3DBondWidth()
+			: prefs->GetAtomScale() * prefs->GetAtomSize(typeIndex);
+		built.color = FromRGB(*prefs->GetAtomColorLoc(typeIndex));
+		built.visible = !atom.GetInvisibility();
+		built.selected = atom.GetSelectState();
+		built.effectiveFragment = atom.IsEffectiveFragment();
+		built.elementLabel = prefs->GetAtomLabel(typeIndex);
+		scene.atoms.push_back(built);
+
+		if (built.visible && (scene.symbolLabels || scene.numberLabels) &&
+			(atomType != 1 || data->DrawHLabels())) {
+			std::ostringstream label;
+			if (scene.symbolLabels) label << built.elementLabel;
+			if (scene.numberLabels) {
+				if (scene.symbolLabels) label << " ";
+				label << (i + 1);
+			}
+			SceneOverlay overlay;
+			overlay.id = i;
+			overlay.space = SceneOverlaySpace::World;
+			overlay.text = label.str();
+			overlay.origin = atom.Position;
+			overlay.color = built.color;
+			scene.overlays.push_back(std::move(overlay));
+		}
+	}
+
+	for (long i = 0; i < frame->GetNumBonds(); i++) {
+		const Bond & bond = frame->Bonds[i];
+		if (bond.Atom1 < 0 || bond.Atom2 < 0 ||
+			bond.Atom1 >= frame->GetNumAtoms() ||
+			bond.Atom2 >= frame->GetNumAtoms()) continue;
+
+		const mpAtom & atom1 = frame->Atoms[bond.Atom1];
+		const mpAtom & atom2 = frame->Atoms[bond.Atom2];
+		const short atom1Type = atom1.GetType();
+		const short atom2Type = atom2.GetType();
+		if (atom1Type <= 0 || atom2Type <= 0) continue;
+
+		SceneBond built;
+		built.id = i;
+		built.atom1 = bond.Atom1;
+		built.atom2 = bond.Atom2;
+		built.order = bond.Order;
+		built.radius = prefs->GetQD3DBondWidth();
+		if (prefs->ColorBondHalves()) {
+			built.color1 = FromRGB(*prefs->GetAtomColorLoc(atom1Type - 1));
+			built.color2 = FromRGB(*prefs->GetAtomColorLoc(atom2Type - 1));
+		} else {
+			built.color1 = FromRGB(*prefs->GetBondColorLoc(bond.Order));
+			built.color2 = built.color1;
+		}
+		built.selected = bond.GetSelectState();
+		built.visible = !atom1.GetInvisibility() && !atom2.GetInvisibility();
+		scene.bonds.push_back(built);
+	}
+
+	if (data->ModeVisible()) {
+		VibRec * vibrations = frame->GetFrequencies();
+		if (vibrations) {
+			const long mode = vibrations->GetCurrentMode();
+			const long start = frame->GetNumAtoms() * mode;
+			if (mode >= 0 && mode < vibrations->GetNumModes() &&
+				start >= 0 && start + frame->GetNumAtoms() <= static_cast<long>(vibrations->NormMode.size())) {
+				const SceneColor color = FromRGB(*prefs->GetVectorColorLoc());
+				for (long i = 0; i < frame->GetNumAtoms(); i++) {
+					SceneVector vector;
+					vector.id = i;
+					vector.origin = frame->Atoms[i].Position;
+					vibrations->GetModeOffset(start + i, vector.direction);
+					vector.direction *= prefs->GetVectorScale();
+					vector.color = color;
+					scene.vectors.push_back(vector);
+				}
+			}
+		}
+	}
+	if (prefs->DisplayGradient() && frame->GradientVectorAvailable()) {
+		SceneColor color = FromRGB(*prefs->GetGradientColorLoc());
+		for (long i = 0; i < frame->GetNumAtoms(); i++) {
+			CPoint3D gradient;
+			if (!frame->RetrieveAtomGradient(i, gradient)) continue;
+			if (prefs->InvertGradient()) gradient *= -1.0f;
+			gradient *= prefs->GetGradientScale();
+			SceneVector vector;
+			vector.id = i;
+			vector.origin = frame->Atoms[i].Position;
+			vector.direction = gradient;
+			vector.color = color;
+			vector.gradient = true;
+			scene.vectors.push_back(vector);
+		}
+	}
+
+	for (long i = 0; i < static_cast<long>(data->Annotations.size()); i++) {
+		const Annotation * annotation = data->Annotations[static_cast<size_t>(i)];
+		if (!annotation) continue;
+		SceneAnnotation built;
+		built.id = i;
+		built.type = annotation->getType();
+		for (long atomIndex = 0; atomIndex < 4; atomIndex++) {
+			const long atomId = annotation->getAtom(atomIndex);
+			if (atomId < 0) break;
+			built.atomIds.push_back(atomId);
+		}
+		built.value = annotation->getParam(*frame);
+		scene.annotations.push_back(built);
+	}
+
+	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
+		Surface * base = frame->GetSurface(i);
+		if (!base) continue;
+		SceneSurface built;
+		built.id = base->ID;
+		built.dimensions = base->GetDimensions();
+		built.surfaceType = static_cast<int>(base->GetSurfaceType());
+		const char * label = base->GetLabel();
+		built.label = label ? label : "";
+		built.visible = base->Visible;
+		if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(base)) {
+			built.origin = surface->Start;
+			built.end = surface->End;
+			built.xGridPoints = surface->NumGridPoints;
+			built.contourBothPosNeg = surface->ContourBothPosNeg();
+			built.gridScale = surface->GetScale();
+			built.maxValue = surface->GetMaxValue();
+			built.positiveColor = FromRGB(surface->PosColor);
+			built.negativeColor = FromRGB(surface->NegColor);
+			CopyGrid(surface->Grid,
+					 SafeGridCount(surface->GridAllocation, surface->NumGridPoints),
+					 built.grid);
+		} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(base)) {
+			built.origin = surface->Origin;
+			built.xIncrement = surface->XInc;
+			built.yIncrement = surface->YInc;
+			built.xGridPoints = surface->NumGridPoints;
+			built.yGridPoints = surface->NumGridPoints;
+			built.contourCount = surface->NumContours;
+			built.contourBothPosNeg = surface->ContourBothPosNeg();
+			built.showZeroContour = surface->GetShowZeroContour();
+			built.showPlottingPlane = surface->ShowPlottingPlane();
+			built.maxValue = surface->GetMaxValue();
+			built.positiveColor = FromRGB(surface->PosColor);
+			built.negativeColor = FromRGB(surface->NegColor);
+			CopyGrid(surface->Grid,
+					 SafeGridCount(surface->GridAllocation, surface->NumGridPoints,
+								   surface->NumGridPoints),
+					 built.grid);
+		} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(base)) {
+			built.solid = surface->SolidSurface();
+			built.colorByValue = surface->ColorByValue();
+			built.useSurfaceNormals = surface->UseSurfaceNormals();
+			built.contourBothPosNeg = surface->ContourBothPosNeg();
+			built.transparency = surface->Transparency;
+			built.contourValue = surface->ContourValue;
+			built.maxValue = surface->MaxMEPValue;
+			built.origin = surface->Origin;
+			built.xIncrement.x = surface->XGridInc;
+			built.yIncrement.y = surface->YGridInc;
+			built.zIncrement = surface->ZGridInc;
+			built.xGridPoints = surface->NumXGridPoints;
+			built.yGridPoints = surface->NumYGridPoints;
+			built.zGridPoints = surface->NumZGridPoints;
+			built.positiveTriangles = surface->NumPosContourTriangles;
+			built.negativeTriangles = surface->NumNegContourTriangles;
+			built.positiveColor = FromRGB(surface->PosColor);
+			built.negativeColor = FromRGB(surface->NegColor);
+			CopyGrid(surface->Grid,
+					 SafeGridCount(surface->GridAllocation, surface->NumXGridPoints,
+								   surface->NumYGridPoints, surface->NumZGridPoints),
+					 built.grid);
+			if (surface->ContourHndl && surface->NumVertices > 0) {
+				const long vertexCount = std::min(std::max(0L, surface->NumVertices),
+												  std::max(0L, surface->ContourAllocation));
+				built.vertices.assign(surface->ContourHndl, surface->ContourHndl + vertexCount);
+				if (surface->SurfaceNormals) {
+					const long normalCount = std::min(vertexCount, std::max(0L, surface->SNormAllocation));
+					built.normals.assign(surface->SurfaceNormals, surface->SurfaceNormals + normalCount);
+				}
+				const long triangleSlots = std::max(0L, surface->VertexAllocation) / 3;
+				const long positiveTriangles = std::min(
+					std::max(0L, surface->NumPosContourTriangles), triangleSlots);
+				const long negativeTriangles = std::min(
+					std::max(0L, surface->NumNegContourTriangles), triangleSlots - positiveTriangles);
+				const long triangleIndexCount = (positiveTriangles + negativeTriangles) * 3;
+				if (surface->VertexList && triangleIndexCount > 0) {
+					built.triangles.assign(surface->VertexList,
+										   surface->VertexList + triangleIndexCount);
+				}
+				if (surface->List) {
+					const long valueCount = std::min(vertexCount, std::max(0L, surface->ListAllocation));
+					built.vertexValues.assign(surface->List, surface->List + valueCount);
+				}
+			}
+		}
+		scene.surfaces.push_back(std::move(built));
+	}
+	return scene;
+}

@@ -614,6 +614,7 @@ class myGLTriangle {
 
 class Surface {
 	friend class Frame;
+	friend class SceneBuilder;
 	protected:
 		long		ID;
 		Surface *	NextSurface;

@@ -1,0 +1,150 @@
+#ifndef MACMOLPLT_SCENE_H
+#define MACMOLPLT_SCENE_H
+
+#include "Geometries.h"
+#include "MyTypes.h"
+
+#include <string>
+#include <vector>
+
+struct SceneColor {
+	float r = 0.0f;
+	float g = 0.0f;
+	float b = 0.0f;
+	float a = 1.0f;
+};
+
+enum class SceneAtomStyle {
+	BallAndStick,
+	Wireframe
+};
+
+struct SceneAtom {
+	long id = -1;
+	long atomType = 0;
+	CPoint3D position;
+	float radius = 0.0f;
+	SceneColor color;
+	bool visible = true;
+	bool selected = false;
+	bool effectiveFragment = false;
+	std::string elementLabel;
+};
+
+struct SceneBond {
+	long id = -1;
+	long atom1 = -1;
+	long atom2 = -1;
+	BondOrder order = kSingleBond;
+	float radius = 0.0f;
+	SceneColor color1;
+	SceneColor color2;
+	bool selected = false;
+	bool visible = true;
+};
+
+struct SceneVector {
+	long id = -1;
+	CPoint3D origin;
+	CPoint3D direction;
+	SceneColor color;
+	bool gradient = false;
+};
+
+struct SceneAnnotation {
+	long id = -1;
+	int type = 0;
+	std::vector<long> atomIds;
+	float value = 0.0f;
+};
+
+struct SceneSurface {
+	long id = -1;
+	short dimensions = 0;
+	int surfaceType = 0;
+	std::string label;
+	bool visible = true;
+	bool solid = true;
+	bool colorByValue = false;
+	bool useSurfaceNormals = false;
+	bool contourBothPosNeg = false;
+	bool showZeroContour = false;
+	bool showPlottingPlane = false;
+	int transparency = 0;
+	float contourValue = 0.0f;
+	float gridScale = 1.0f;
+	float maxValue = 0.0f;
+	CPoint3D origin;
+	CPoint3D end;
+	CPoint3D xIncrement;
+	CPoint3D yIncrement;
+	float zIncrement = 0.0f;
+	long xGridPoints = 0;
+	long yGridPoints = 0;
+	long zGridPoints = 0;
+	long contourCount = 0;
+	long positiveTriangles = 0;
+	long negativeTriangles = 0;
+	SceneColor positiveColor;
+	SceneColor negativeColor;
+	std::vector<float> grid;
+	std::vector<float> vertexValues;
+	std::vector<CPoint3D> vertices;
+	std::vector<CPoint3D> normals;
+	std::vector<long> triangles;
+};
+
+struct SceneSymmetryElement {
+	long id = -1;
+	CPoint3D origin;
+	CPoint3D xAxis;
+	CPoint3D yAxis;
+	CPoint3D zAxis;
+};
+
+enum class SceneOverlaySpace {
+	Screen,
+	World
+};
+
+struct SceneOverlay {
+	long id = -1;
+	SceneOverlaySpace space = SceneOverlaySpace::Screen;
+	std::string text;
+	float x = 0.0f;
+	float y = 0.0f;
+	CPoint3D origin;
+	SceneColor color;
+};
+
+class Scene {
+public:
+	SceneAtomStyle atomStyle = SceneAtomStyle::BallAndStick;
+	bool symbolLabels = false;
+	bool numberLabels = false;
+	bool colorBondHalves = false;
+	bool showEfpWireframe = false;
+	bool showAxes = false;
+	bool showSymmetryElements = false;
+	std::vector<SceneAtom> atoms;
+	std::vector<SceneBond> bonds;
+	std::vector<SceneVector> vectors;
+	std::vector<SceneAnnotation> annotations;
+	std::vector<SceneSurface> surfaces;
+	std::vector<SceneSymmetryElement> symmetryElements;
+	std::vector<SceneOverlay> overlays;
+
+	std::string Dump(void) const;
+};
+
+class MoleculeData;
+class WinPrefs;
+
+class SceneBuilder {
+public:
+	static Scene Build(MoleculeData * data, WinPrefs * prefs);
+	static Scene Build(MoleculeData * data, WinPrefs * prefs,
+					   const std::vector<SceneOverlay> & overlays);
+};
+
+#endif

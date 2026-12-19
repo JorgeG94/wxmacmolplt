@@ -13,6 +13,7 @@ add_library(macmolplt_core STATIC
     core/model/Gradient.cpp
     core/model/Internals.cpp
     core/model/MMPPrefs.cpp
+    core/model/Scene.cpp
     core/model/Math3D.cpp
     core/model/Messages.cpp
     core/model/MoleculeData.cpp
@@ -42,6 +43,19 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io)
 find_package(Threads REQUIRED)
 target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
+
+option(MMP_WERROR_CHANGED_FILES "Treat warnings in renderer implementation files as errors" ON)
+if(MMP_WERROR_CHANGED_FILES)
+    if(MSVC)
+        set(MMP_WERROR_OPTION /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        set(MMP_WERROR_OPTION -Werror)
+    endif()
+    if(MMP_WERROR_OPTION)
+        set_source_files_properties(core/model/Scene.cpp
+            PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
+    endif()
+endif()
 
 if(NOT MMP_BUILD_APP)
     return()
@@ -163,13 +177,7 @@ target_compile_definitions(wxmacmolplt PRIVATE
     $<$<PLATFORM_ID:Darwin>:GL_SILENCE_DEPRECATION>)
 target_include_directories(wxmacmolplt SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
 target_compile_options(wxmacmolplt PRIVATE ${wxWidgets_CXX_FLAGS})
-option(MMP_WERROR_CHANGED_FILES "Treat warnings in Stage 0 implementation files as errors" ON)
 if(MMP_WERROR_CHANGED_FILES)
-    if(MSVC)
-        set(MMP_WERROR_OPTION /WX)
-    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-        set(MMP_WERROR_OPTION -Werror)
-    endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(
             core/model/Camera.cpp

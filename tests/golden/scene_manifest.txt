@@ -1,0 +1,8 @@
+# input|style|reference name
+samples/water.log|default|water-default
+tests/golden/inputs/ethanol.pdb|wireframe|ethanol-wireframe
+tests/golden/inputs/ethanol.pdb|labels|ethanol-labels
+tests/golden/inputs/gamess/exam10.log|vibration|exam10-vibration
+samples/water.log|symmetry|water-symmetry
+samples/water.log|axes|water-axes
+tests/golden/inputs/ethanol.pdb|scene-fixture|ethanol-scene-fixture

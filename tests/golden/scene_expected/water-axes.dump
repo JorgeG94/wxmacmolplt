@@ -1,0 +1,20 @@
+scene_version: 1
+atom_style: ball-and-stick
+symbol_labels: false
+number_labels: false
+color_bond_halves: true
+show_efp_wireframe: false
+show_axes: true
+show_symmetry_elements: false
+atoms: 3
+atom 0 type 8 pos 0 0 0.0371914618 radius 0.36499998 color 1 0 0 visible true selected false efp false label "O"
+atom 1 type 1 pos 0 -0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
+atom 2 type 1 pos 0 0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
+bonds: 2
+bond 0 1 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true
+bond 1 2 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true
+vectors: 0
+annotations: 0
+surfaces: 0
+symmetry_elements: 0
+overlays: 0

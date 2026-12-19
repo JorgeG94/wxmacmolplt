@@ -41,6 +41,15 @@ if(MMP_BUILD_TESTS)
     # The core library on its own: reads files without the app or renderer.
     add_executable(core_reader_test tests/core/core_reader_test.cpp)
     target_link_libraries(core_reader_test PRIVATE macmolplt_core)
+    add_executable(scene_dump tests/core/scene_dump.cpp)
+    target_link_libraries(scene_dump PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_reader_test PRIVATE /WX)
+        target_compile_options(scene_dump PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_reader_test PRIVATE -Werror)
+        target_compile_options(scene_dump PRIVATE -Werror)
+    endif()
     add_test(NAME core/readers
         COMMAND core_reader_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
@@ -55,8 +64,30 @@ if(MMP_BUILD_TESTS)
 
     # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_FOUND)
+        file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/scene_manifest.txt MMP_SCENE_GOLDEN_LINES)
+        foreach(line IN LISTS MMP_SCENE_GOLDEN_LINES)
+            string(REGEX REPLACE "#.*" "" line "${line}")
+            string(STRIP "${line}" entry)
+            if(entry)
+                string(REPLACE "|" ";" fields "${entry}")
+                list(GET fields 0 input)
+                list(GET fields 1 style)
+                list(GET fields 2 name)
+                add_test(NAME scene/${name}
+                    COMMAND Python3::Interpreter
+                        ${PROJECT_SOURCE_DIR}/tests/golden/run_scene_goldens.py
+                        --exe $<TARGET_FILE:scene_dump>
+                        --prefs ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+                        --check
+                        ${input}
+                        ${style}
+                        ${name})
+            endif()
+        endforeach()
+    endif()
     if(NOT MMP_BUILD_APP)
-        message(STATUS "App not built; golden tests disabled")
+        message(STATUS "App not built; render and application golden tests disabled")
     elseif(Python3_FOUND)
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/manifest.txt MMP_GOLDEN_LINES)
         foreach(line IN LISTS MMP_GOLDEN_LINES)
