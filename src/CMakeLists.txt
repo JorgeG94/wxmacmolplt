@@ -1,73 +1,101 @@
+# --- Core library -----------------------------------------------------------
+#
+# libmacmolplt: the molecule model, file readers, basis sets, orbitals and
+# surface grids, and the GAMESS input model. It must not use the app or the
+# renderer: their directories are not on its include path. It still uses
+# some of wxWidgets (wxFileOffset/wxFFile, wxThread, wxString/wxRect in the
+# preferences); the goal is to remove those.
+
+add_library(macmolplt_core STATIC
+    core/model/AtomTypeList.cpp
+    core/model/Frame.cpp
+    core/model/Geometries.cpp
+    core/model/Gradient.cpp
+    core/model/Internals.cpp
+    core/model/MMPPrefs.cpp
+    core/model/Math3D.cpp
+    core/model/Messages.cpp
+    core/model/MoleculeData.cpp
+    core/model/MyTypes.cpp
+    core/model/Progress.cpp
+    core/model/VirtualSphere.cpp
+    core/quantum/BasisSet.cpp
+    core/quantum/DataClasses.cpp
+    core/quantum/GaussHermite.cpp
+    core/quantum/MEP.cpp
+    core/quantum/RysPolynomial.cpp
+    core/quantum/SurfaceBase.cpp
+    core/quantum/orbitals.cpp
+    core/io/BFiles.cpp
+    core/io/CML.cpp
+    core/io/Files.cpp
+    core/io/InputData.cpp
+    core/io/XML.cpp
+)
+set_target_properties(macmolplt_core PROPERTIES OUTPUT_NAME macmolplt)
+target_include_directories(macmolplt_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/model
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/io)
+target_compile_definitions(macmolplt_core PUBLIC
+    ${wxWidgets_DEFINITIONS}
+    $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>)
+target_include_directories(macmolplt_core SYSTEM PUBLIC ${wxWidgets_INCLUDE_DIRS})
+target_compile_options(macmolplt_core PUBLIC ${wxWidgets_CXX_FLAGS})
+target_link_libraries(macmolplt_core PUBLIC ${wxWidgets_LIBRARIES})
+
+# --- Application ------------------------------------------------------------
+#
+# The wxWidgets GUI (app/) and the OpenGL renderer (render/). The renderer is
+# built into the app because it is implemented as MolDisplayWin methods.
+
 set(MMP_SOURCES
-    aboutwxmacmolplt.cpp
-    appendframesoptions.cpp
-    AtomTypeList.cpp
-    BasisSet.cpp
-    BFiles.cpp
-    bondsdlg.cpp
-    build_palette.cpp
-    changeatomorderdialog.cpp
-    ChooseDialog.cpp
-    choosevecgroup.cpp
-    CML.cpp
-    colorArea.cpp
-    coordinateoffset.cpp
-    coordinateswindow.cpp
-    DataClasses.cpp
-    energyplotdialog.cpp
-    exportoptionsdialog.cpp
-    Files.cpp
-    FileExport.cpp
-    FloatSlider.cpp
-    fmofragmentationdialog.cpp
-    Frame.cpp
-    frameenergy.cpp
-    frequenciesdialog.cpp
-    GaussHermite.cpp
-    Geometries.cpp
-    glf.cpp
-    GoldenDump.cpp
-    GLRenderCache.cpp
-    Gradient.cpp
-    inputbuilder.cpp
-    InputData.cpp
-    inputfileeditor.cpp
-    InputWizard.cpp
-    Internals.cpp
-    llmdialog.cpp
-    main.cpp
-    Math3D.cpp
-    MEP.cpp
-    MMPPrefs.cpp
-    MolDisplayWin.cpp
-    MoleculeData.cpp
-    mpGLCanvas.cpp
-    myPrefs.cpp
-    MyTypes.cpp
-    OpenGLGraphics.cpp
-    orbitals.cpp
-    preview_canvas.cpp
-    printoptions.cpp
-    Messages.cpp
-    Progress.cpp
-    ProgressDialog.cpp
-    RysPolynomial.cpp
-    selectfiletype.cpp
-    setbondlength.cpp
-    setPreference.cpp
-    setscreenplane.cpp
-    SurfaceBase.cpp
-    surfaceDlg.cpp
-    surfaceswindow.cpp
-    SurfWin.cpp
-    symmetrypointgroupdlg.cpp
-    VirtualSphere.cpp
-    windowparameters.cpp
-    wxFiles.cpp
-    wxMolGraph.cpp
-    wxUglyChoice.cpp
-    XML.cpp
-    zmatrixcalculator.cpp
+    app/ChooseDialog.cpp
+    app/FileExport.cpp
+    app/FloatSlider.cpp
+    app/GoldenDump.cpp
+    app/InputWizard.cpp
+    app/MolDisplayWin.cpp
+    app/ProgressDialog.cpp
+    app/SurfWin.cpp
+    app/aboutwxmacmolplt.cpp
+    app/appendframesoptions.cpp
+    app/bondsdlg.cpp
+    app/BuilderCML.cpp
+    app/build_palette.cpp
+    app/changeatomorderdialog.cpp
+    app/choosevecgroup.cpp
+    app/colorArea.cpp
+    app/coordinateoffset.cpp
+    app/coordinateswindow.cpp
+    app/energyplotdialog.cpp
+    app/exportoptionsdialog.cpp
+    app/fmofragmentationdialog.cpp
+    app/frameenergy.cpp
+    app/frequenciesdialog.cpp
+    app/inputbuilder.cpp
+    app/inputfileeditor.cpp
+    app/llmdialog.cpp
+    app/main.cpp
+    app/mpGLCanvas.cpp
+    app/myPrefs.cpp
+    app/preview_canvas.cpp
+    app/printoptions.cpp
+    app/selectfiletype.cpp
+    app/setPreference.cpp
+    app/setbondlength.cpp
+    app/setscreenplane.cpp
+    app/surfaceDlg.cpp
+    app/surfaceswindow.cpp
+    app/symmetrypointgroupdlg.cpp
+    app/windowparameters.cpp
+    app/wxFiles.cpp
+    app/wxMolGraph.cpp
+    app/wxUglyChoice.cpp
+    app/zmatrixcalculator.cpp
+    render/GLRenderCache.cpp
+    render/OpenGLGraphics.cpp
+    render/glf.cpp
 )
 
 # Runtime data loaded via wxStandardPaths::GetResourcesDir(). The code expects
@@ -98,7 +126,7 @@ if(APPLE)
     set_source_files_properties(${MMP_RESOURCES} ${MMP_MAC_ICONS}
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     add_executable(wxmacmolplt MACOSX_BUNDLE
-        ${MMP_SOURCES} MacHeadless.mm ${MMP_RESOURCES} ${MMP_MAC_ICONS})
+        ${MMP_SOURCES} app/MacHeadless.mm ${MMP_RESOURCES} ${MMP_MAC_ICONS})
     set_target_properties(wxmacmolplt PROPERTIES
         OUTPUT_NAME "wxMacMolPlt"
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/cmake/Info.plist.in
@@ -122,18 +150,15 @@ else()
         COMMENT "Staging resources in the build tree")
 endif()
 
-target_include_directories(wxmacmolplt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(wxmacmolplt PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/app
+    ${CMAKE_CURRENT_SOURCE_DIR}/render)
 target_compile_definitions(wxmacmolplt PRIVATE
-    ${wxWidgets_DEFINITIONS}
-    $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>
     INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX}"
     # Apple deprecated OpenGL; the renderer still relies on it.
     $<$<PLATFORM_ID:Darwin>:GL_SILENCE_DEPRECATION>)
-target_include_directories(wxmacmolplt SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
-target_compile_options(wxmacmolplt PRIVATE ${wxWidgets_CXX_FLAGS})
 target_link_libraries(wxmacmolplt PRIVATE
-    ${wxWidgets_LIBRARIES} OpenGL::GL OpenGL::GLU
-    GLEW::GLEW)
+    macmolplt_core OpenGL::GL OpenGL::GLU GLEW::GLEW)
 
 # --- Install ----------------------------------------------------------------
 
