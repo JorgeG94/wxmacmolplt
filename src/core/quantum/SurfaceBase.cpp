@@ -24,6 +24,25 @@
 #include "Prefs.h"
 #include "Progress.h"
 #include <string.h>
+#include <cstdarg>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+#include <vector>
+
+/// printf into a std::string.
+static std::string Format(const char * format, ...) MMP_PRINTF_FORMAT(1, 2);
+static std::string Format(const char * format, ...) {
+	va_list args, copy;
+	va_start(args, format);
+	va_copy(copy, args);
+	int len = vsnprintf(NULL, 0, format, copy);
+	va_end(copy);
+	std::vector<char> buffer(len > 0 ? len + 1 : 1);
+	if (len > 0) vsnprintf(buffer.data(), buffer.size(), format, args);
+	va_end(args);
+	return std::string(buffer.data());
+}
 
 void SortContourPoints(long *Points, unsigned char index, long *VertexList, long * NumTriangles);
 void NormalizeNormalArray(CPoint3D * ContourNorm, long &NumVertices);
@@ -164,16 +183,20 @@ void Surface::Export3DCNS(const float * Grid3D, long /*nx*/, long /*ny*/, long /
 	if(!Grid3D) return;			// we'll only export if this is a 3D surface
 	
 	char Line[kMaxLineLength];
-	wxDateTime CurTime = wxDateTime::Now();
-	wxString UserName = wxGetUserId();
+	const char * UserName = getenv("USER");
+	if (!UserName) UserName = getenv("USERNAME");
+	if (!UserName) UserName = "";
+	char CurTime[128];
+	time_t now = time(NULL);
+	strftime(CurTime, sizeof(CurTime), "%c", localtime(&now));
 	if(!Grid3D) return;
 	
 	Buffer->WriteLine("\n\t2 ", true);		// !NTITLE
 	sprintf(Line, "REMARKS CNS electron density map created by wxMacMolPlt"); 
 	Buffer->WriteLine(Line, true);
 	sprintf(Line, "REMARKS user: %s\tdate: %s", 
-		(const char *)UserName.ToAscii(),					// username that ran program
-		(const char *)CurTime.Format(wxT("%c")).ToAscii());	// standard time format	
+		UserName,		// username that ran program
+		CurTime);		// standard time format
 	Buffer->WriteLine(Line, true);
 
 	// TODO print out formatted data here
@@ -414,7 +437,7 @@ long Surf2DBase::ExportPOV(MoleculeData */*MainData*/, WinPrefs *Prefs,
 	float TestPoint1, TestPoint2, TestPoint3, TestPoint4, XGridValue, YGridValue, ZGridValue;
 	CPoint3D Contour[4];
 	Boolean HasPoint[4];
-	wxString tmpStr;
+	std::string tmpStr;
 
 	long NumPoints = NumGridPoints;
 	float * lGrid = Grid;
@@ -509,92 +532,92 @@ long Surf2DBase::ExportPOV(MoleculeData */*MainData*/, WinPrefs *Prefs,
 						if (HasPoint[1] || HasPoint[2]) {
 							if (HasPoint[1]) {
 								lineEnd = Contour[1];
-								tmpStr.Printf(wxT("cylinder {\n")
-											  wxT("   <%f, %f, %f>, <%f, %f, %f>, %f\n")
-											  wxT("   texture {\n")
-											  wxT("      pigment {color rgb<%f, %f, %f>}\n")
-											  wxT("      finish {SurfaceFinish}\n")
-											  wxT("   }\n")
-											  wxT("}\n"),
+								tmpStr = Format("cylinder {\n"
+											  "   <%f, %f, %f>, <%f, %f, %f>, %f\n"
+											  "   texture {\n"
+											  "      pigment {color rgb<%f, %f, %f>}\n"
+											  "      finish {SurfaceFinish}\n"
+											  "   }\n"
+											  "}\n",
 											  lineStart.x, lineStart.y, lineStart.z,
 											  lineEnd.x, lineEnd.y, lineEnd.z, lineWidth,
 											  color[0], color[1], color[2]);
-								Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+								Buffer->PutText(tmpStr.c_str());
 							}
 							if (HasPoint[2]) {
 								lineEnd = Contour[2];
-								tmpStr.Printf(wxT("cylinder {\n")
-											  wxT("   <%f, %f, %f>, <%f, %f, %f>, %f\n")
-											  wxT("   texture {\n")
-											  wxT("      pigment {color rgb<%f, %f, %f>}\n")
-											  wxT("      finish {SurfaceFinish}\n")
-											  wxT("   }\n")
-											  wxT("}\n"),
+								tmpStr = Format("cylinder {\n"
+											  "   <%f, %f, %f>, <%f, %f, %f>, %f\n"
+											  "   texture {\n"
+											  "      pigment {color rgb<%f, %f, %f>}\n"
+											  "      finish {SurfaceFinish}\n"
+											  "   }\n"
+											  "}\n",
 											  lineStart.x, lineStart.y, lineStart.z,
 											  lineEnd.x, lineEnd.y, lineEnd.z, lineWidth,
 											  color[0], color[1], color[2]);
-								Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+								Buffer->PutText(tmpStr.c_str());
 							}
 						} else if (HasPoint[3]) {
 							lineEnd = Contour[3];
-							tmpStr.Printf(wxT("cylinder {\n")
-										  wxT("   <%f, %f, %f>, <%f, %f, %f>, %f\n")
-										  wxT("   texture {\n")
-										  wxT("      pigment {color rgb<%f, %f, %f>}\n")
-										  wxT("      finish {SurfaceFinish}\n")
-										  wxT("   }\n")
-										  wxT("}\n"),
+							tmpStr = Format("cylinder {\n"
+										  "   <%f, %f, %f>, <%f, %f, %f>, %f\n"
+										  "   texture {\n"
+										  "      pigment {color rgb<%f, %f, %f>}\n"
+										  "      finish {SurfaceFinish}\n"
+										  "   }\n"
+										  "}\n",
 										  lineStart.x, lineStart.y, lineStart.z,
 										  lineEnd.x, lineEnd.y, lineEnd.z, lineWidth,
 										  color[0], color[1], color[2]);
-							Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+							Buffer->PutText(tmpStr.c_str());
 						}
 					}
 					if (HasPoint[1]) {
 						if (HasPoint[3]) {
 							lineStart = Contour[1];
 							lineEnd = Contour[3];
-							tmpStr.Printf(wxT("cylinder {\n")
-										  wxT("   <%f, %f, %f>, <%f, %f, %f>, %f\n")
-										  wxT("   texture {\n")
-										  wxT("      pigment {color rgb<%f, %f, %f>}\n")
-										  wxT("      finish {SurfaceFinish}\n")
-										  wxT("   }\n")
-										  wxT("}\n"),
+							tmpStr = Format("cylinder {\n"
+										  "   <%f, %f, %f>, <%f, %f, %f>, %f\n"
+										  "   texture {\n"
+										  "      pigment {color rgb<%f, %f, %f>}\n"
+										  "      finish {SurfaceFinish}\n"
+										  "   }\n"
+										  "}\n",
 										  lineStart.x, lineStart.y, lineStart.z,
 										  lineEnd.x, lineEnd.y, lineEnd.z, lineWidth,
 										  color[0], color[1], color[2]);
-							Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+							Buffer->PutText(tmpStr.c_str());
 						} else if (HasPoint[2] && !HasPoint[0]) {
 							lineStart = Contour[1];
 							lineEnd = Contour[2];
-							tmpStr.Printf(wxT("cylinder {\n")
-										  wxT("   <%f, %f, %f>, <%f, %f, %f>, %f\n")
-										  wxT("   texture {\n")
-										  wxT("      pigment {color rgb<%f, %f, %f>}\n")
-										  wxT("      finish {SurfaceFinish}\n")
-										  wxT("   }\n")
-										  wxT("}\n"),
+							tmpStr = Format("cylinder {\n"
+										  "   <%f, %f, %f>, <%f, %f, %f>, %f\n"
+										  "   texture {\n"
+										  "      pigment {color rgb<%f, %f, %f>}\n"
+										  "      finish {SurfaceFinish}\n"
+										  "   }\n"
+										  "}\n",
 										  lineStart.x, lineStart.y, lineStart.z,
 										  lineEnd.x, lineEnd.y, lineEnd.z, lineWidth,
 										  color[0], color[1], color[2]);
-							Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+							Buffer->PutText(tmpStr.c_str());
 						}
 					}
 					if (HasPoint[2]&&HasPoint[3]) {
 						lineStart = Contour[2];
 						lineEnd = Contour[3];
-						tmpStr.Printf(wxT("cylinder {\n")
-									  wxT("   <%f, %f, %f>, <%f, %f, %f>, %f\n")
-									  wxT("   texture {\n")
-									  wxT("      pigment {color rgb<%f, %f, %f>}\n")
-									  wxT("      finish {SurfaceFinish}\n")
-									  wxT("   }\n")
-									  wxT("}\n"),
+						tmpStr = Format("cylinder {\n"
+									  "   <%f, %f, %f>, <%f, %f, %f>, %f\n"
+									  "   texture {\n"
+									  "      pigment {color rgb<%f, %f, %f>}\n"
+									  "      finish {SurfaceFinish}\n"
+									  "   }\n"
+									  "}\n",
 									  lineStart.x, lineStart.y, lineStart.z,
 									  lineEnd.x, lineEnd.y, lineEnd.z, lineWidth,
 									  color[0], color[1], color[2]);
-						Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+						Buffer->PutText(tmpStr.c_str());
 					}
 				}
 				n++;
@@ -1343,7 +1366,7 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 
 	long v1, v2, v3, result = 0;
 	float alpha = 1.0, red, green, blue, xnorm, ynorm, znorm;
-	wxString tmpStr;
+	std::string tmpStr;
 
 	red = (float) SurfaceColor->red / 65536.0f;
 	green = (float) SurfaceColor->green / 65536.0f;
@@ -1452,47 +1475,47 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 
 	Buffer->PutText("mesh2 {\n");
 	Buffer->PutText("\tvertex_vectors {\n");
-	tmpStr.Printf(wxT("\t\t3 * %d"), NumTriangles);
-	Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+	tmpStr = Format("\t\t3 * %d", NumTriangles);
+	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles; i++) {
-		tmpStr.Printf(wxT(",\n\t\t<%f, %f, %f>, <%f, %f, %f>, <%f, %f, %f>"),
+		tmpStr = Format(",\n\t\t<%f, %f, %f>, <%f, %f, %f>, <%f, %f, %f>",
 					  transpTri[i].v1.x, transpTri[i].v1.y, transpTri[i].v1.z,
 					  transpTri[i].v2.x, transpTri[i].v2.y, transpTri[i].v2.z,
 					  transpTri[i].v3.x, transpTri[i].v3.y, transpTri[i].v3.z);
-		Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+		Buffer->PutText(tmpStr.c_str());
 	}
 	Buffer->PutText("\n\t}\n\n");
 	Buffer->PutText("\tnormal_vectors {\n");
-	tmpStr.Printf(wxT("\t\t3 * %d"), NumTriangles);
-	Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+	tmpStr = Format("\t\t3 * %d", NumTriangles);
+	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles; i++) {
-		tmpStr.Printf(wxT(",\n\t\t<%f, %f, %f>, <%f, %f, %f>, <%f, %f, %f>"),
+		tmpStr = Format(",\n\t\t<%f, %f, %f>, <%f, %f, %f>, <%f, %f, %f>",
 					  transpTri[i].n1.x, transpTri[i].n1.y, transpTri[i].n1.z,
 					  transpTri[i].n2.x, transpTri[i].n2.y, transpTri[i].n2.z,
 					  transpTri[i].n3.x, transpTri[i].n3.y, transpTri[i].n3.z);
-		Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+		Buffer->PutText(tmpStr.c_str());
 	}
 	Buffer->PutText("\n\t}\n\n");
 	Buffer->PutText("\ttexture_list {\n");
-	tmpStr.Printf(wxT("\t\t3 * %d"), NumTriangles);
-	Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+	tmpStr = Format("\t\t3 * %d", NumTriangles);
+	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles; i++) {
-		tmpStr.Printf(wxT(",\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}},")
-					  wxT("\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}},")
-					  wxT("\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}}"),
+		tmpStr = Format(",\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}},"
+					  "\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}},"
+					  "\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}}",
 					  transpTri[i].r1, transpTri[i].g1, transpTri[i].b1, 1.0f - transpTri[i].a1,
 					  transpTri[i].r2, transpTri[i].g2, transpTri[i].b2, 1.0f - transpTri[i].a2,
 					  transpTri[i].r3, transpTri[i].g3, transpTri[i].b3, 1.0f - transpTri[i].a3);
-		Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+		Buffer->PutText(tmpStr.c_str());
 	}
 	Buffer->PutText("\n\t}\n\n");
 	Buffer->PutText("\tface_indices {\n");
-	tmpStr.Printf(wxT("\t\t%d"), NumTriangles);
-	Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+	tmpStr = Format("\t\t%d", NumTriangles);
+	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles * 3; i += 3) {
-		tmpStr.Printf(wxT(",\n\t\t<%d, %d, %d>, %d, %d, %d"),
+		tmpStr = Format(",\n\t\t<%d, %d, %d>, %d, %d, %d",
 					  i, i + 1, i + 2, i, i + 1, i + 2);
-		Buffer->PutText(tmpStr.mb_str(wxConvUTF8));
+		Buffer->PutText(tmpStr.c_str());
 	}
 	Buffer->PutText("\n\t}\n");
 	Buffer->PutText("}\n");

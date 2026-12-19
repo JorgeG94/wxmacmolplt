@@ -57,6 +57,17 @@ typedef unsigned char Str255 [256];
 
 //#define ChipmanCode	1	//Define to include the Chipman solvent surface code
 
+/// A window rectangle in screen coordinates; -1 means "not set".
+struct WindowRect {
+	int x = -1, y = -1, width = -1, height = -1;
+};
+
+/// A point in window pixel coordinates (mouse positions for the trackball).
+struct ScreenPoint {
+	int x, y;
+	ScreenPoint(int px = 0, int py = 0) : x(px), y(py) {}
+};
+
 /// A position or size in a file (64-bit, for large files).
 typedef long long FileOffset;
 

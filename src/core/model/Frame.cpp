@@ -24,7 +24,6 @@
 #include "Prefs.h"
 #include "Gradient.h"
 #include "AtomTypeList.h"
-#include "wx/wx.h"
 #include <string.h>
 #include <new>
 #include <ctype.h>

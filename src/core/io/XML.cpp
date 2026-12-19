@@ -12,7 +12,7 @@
 #include <vector>
 #include <string>
 #include <sstream>
-#include <wx/gdicmn.h>
+#include "Globals.h"	// WindowRect
 #include "XML.hpp"
 #include <iostream>
 #include <stdio.h>
@@ -974,7 +974,7 @@ void XMLElement::addBoolAttribute(const char * attrName, bool myValue) {
 #define WXRECT_Y_XML	"y"
 #define WXRECT_WIDTH_XML	"width"
 #define WXRECT_HEIGHT_XML	"height"
-void XMLElement::addwxRectAttribute(const wxRect & v) {
+void XMLElement::addRectAttribute(const WindowRect & v) {
 	//Add the components of the wxRect as attributes if they are a non-default value
 	if (v.x != -1) {
 		std::ostringstream bf;
@@ -997,7 +997,7 @@ void XMLElement::addwxRectAttribute(const wxRect & v) {
 		addAttribute(WXRECT_HEIGHT_XML, bf.str().c_str());
 	}
 }
-void XMLElement::getwxRectAttribute(wxRect & v) const {
+void XMLElement::getRectAttribute(WindowRect & v) const {
 	long temp;
 	if (getAttributeValue(WXRECT_X_XML, temp)) {
 		v.x = (int) temp;

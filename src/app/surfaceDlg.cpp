@@ -16,6 +16,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 #include "SurfaceTypes.h"
 #include "surfaceDlg.h"
 #include "colorArea.h"
@@ -689,7 +690,7 @@ void OrbSurfacePane::makeAOList() {
 							WinPrefs * mPrefs = myowner->GetPrefs();
 							if (mPrefs) {
 								long AtomType = lFrame->GetAtomType(iatom)-1;
-								mPrefs->GetAtomLabel(AtomType, tmpStr);
+								tmpStr = AtomLabel(mPrefs, AtomType);
 								tmpStr.Trim();
 								aChoice.Append(tmpStr);
 							}

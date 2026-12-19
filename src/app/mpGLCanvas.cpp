@@ -9,6 +9,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 #include "mpGLCanvas.h"
 #include <wx/image.h>
 #include "MolDisplayWin.h"
@@ -1306,7 +1307,7 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 			}
 		} else if (selected_type == MMP_ATOM) {
 			wxString info, id;
-			Prefs->GetAtomLabel(lFrame->Atoms[selected].GetType() - 1, info);
+			info = AtomLabel(Prefs, lFrame->Atoms[selected].GetType() - 1);
 			id.Printf(wxT(" (%ld)"), selected + 1);
 			info.Append(id);
 			MolWin->SetStatusText(info);
@@ -1910,7 +1911,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			// atoms.
 			Matrix4D rot_matrix;
 
-			VirtualSphereQD3D(prev, curr, cent, radius, rot_matrix,
+			VirtualSphereQD3D(ToScreenPoint(prev), ToScreenPoint(curr), ToScreenPoint(cent), radius, rot_matrix,
 							  mMainData->TotalRotation);
 
 			CPoint3D new_pt;
@@ -2476,10 +2477,9 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 
 				wxString label;
 				wxString atom_name;
-				Prefs->GetAtomLabel(lFrame->Atoms[selected].GetType() - 1,
-					atom_name);
+				atom_name = AtomLabel(Prefs, lFrame->Atoms[selected].GetType() - 1);
 				label = wxT("Change ") + atom_name + wxT(" to ");
-				Prefs->GetAtomLabel(BuilderTool->GetSelectedElement() - 1, atom_name);
+				atom_name = AtomLabel(Prefs, BuilderTool->GetSelectedElement() - 1);
 				label.Append(atom_name);
 				menu.Append(GL_Popup_Change_Atom, label);
 			}
@@ -2632,7 +2632,7 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 
 	if (selected_type == MMP_ATOM) {
 		wxString aLabel, nItem;
-		Prefs->GetAtomLabel(lFrame->Atoms[selected].GetType()-1, nItem);
+		nItem = AtomLabel(Prefs, lFrame->Atoms[selected].GetType()-1);
 		aLabel.Printf(wxT(" (%ld)"), (selected+1));
 		nItem.Append(aLabel);
 		item = menu.Append(wxID_ANY, nItem);
@@ -2682,10 +2682,10 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 				float length;
 				if (lFrame->GetBondLength(select_stack[0], select_stack[1], &length)) {
 					wxString lengthString, name;
-					Prefs->GetAtomLabel(lFrame->Atoms[select_stack[0]].GetType()-1, lengthString);
+					lengthString = AtomLabel(Prefs, lFrame->Atoms[select_stack[0]].GetType()-1);
 					name.Printf(wxT(" (%ld) to "), (select_stack[0]+1));
 					lengthString.Append(name);
-					Prefs->GetAtomLabel(lFrame->Atoms[select_stack[1]].GetType()-1, name);
+					name = AtomLabel(Prefs, lFrame->Atoms[select_stack[1]].GetType()-1);
 					lengthString.Append(name);
 					name.Printf(wxT(" (%ld)"), (select_stack[1]+1));
 					lengthString.Append(name);

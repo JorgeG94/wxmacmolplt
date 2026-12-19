@@ -211,7 +211,7 @@ void setPreference::OnOK( wxCommandEvent& event ) {
 
 	if (mIsGlobal) {
 		*gPreferences = *mPrefs;
-		gPreferences->WriteUserPrefs();
+		gPreferences->WriteUserPrefs(UserPrefsPath());
 	} else {
 		mParent->SetWindowPreferences(mPrefs);
 		mParent->ResetAllWindows();

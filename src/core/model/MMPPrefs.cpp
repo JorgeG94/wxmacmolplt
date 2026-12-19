@@ -19,7 +19,6 @@
 
 #include "MMPPrefs.h"
 
-#include <wx/stdpaths.h>
 
 // The current preferences, the defaults, and the default window layout.
 WinPrefs *  gPreferences = NULL, * gPrefDefaults = NULL;
@@ -185,34 +184,18 @@ void WinPrefs::CopyQD3DPrefs(WinPrefs * Orig) {
 	Orig->GetAutoRotationVector(autoSpeedX, autoSpeedY, autoSpeedZ);
 }
 
-void WinPrefs::GetAtomLabel(long AtomNum, wxString& text) const {
-	int TextLength = 0;
-	text.Empty();
-	std::string t1;
-	while (AtomLabels[AtomNum][TextLength]) {
-		char temp = AtomLabels[AtomNum][TextLength];
-		t1 += temp;
-		TextLength++;
-		if (TextLength >= 3) break;
-	}
-	text = wxString(t1.c_str(), wxConvUTF8);
+std::string WinPrefs::GetAtomLabel(long AtomNum) const {
+	std::string label;
+	for (int i = 0; i < 3 && AtomLabels[AtomNum][i]; i++)
+		label += (char) AtomLabels[AtomNum][i];
+	return label;
 }
 
-void WinPrefs::SetAtomLabel(long AtomNum, const wxString& text) 
-{
-  size_t TextLength = text.Length();
-  int pos=0;
-
-  if (TextLength > 3) TextLength = 3;		//truncate labels longer than 3 char
-
-  const char * t = strdup(text.mb_str());
-
-	for (; pos < TextLength; pos++) {
-		AtomLabels[AtomNum][pos] = t[pos];
-	}
-  if (pos < 3) AtomLabels[AtomNum][pos] = '\0';
-
-  free((char*)t);
+void WinPrefs::SetAtomLabel(long AtomNum, const std::string & text) {
+	size_t length = text.size() > 3 ? 3 : text.size();	//truncate labels longer than 3 char
+	size_t pos = 0;
+	for (; pos < length; pos++) AtomLabels[AtomNum][pos] = (unsigned char) text[pos];
+	for (; pos < 3; pos++) AtomLabels[AtomNum][pos] = 0;
 }
 
 void WinPrefs::GetAtomLabel(long AtomNum, Str255 text) {
@@ -360,14 +343,6 @@ bool SurfaceOptions::Set2DHashMarks(bool State) {
 	return ((Options & (1<<2))?true:false);
 }
 
-void WinPrefs::ReadDefaultPrefs(void) {
-	//Read the application default preferences
-	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-	wxString pathname = gStdPaths.GetResourcesDir();
-	pathname += wxT("/MacMolPlt.Prefs.xml");
-	ReadDefaultPrefs(std::string(pathname.mb_str(wxConvUTF8)));
-}
-
 bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 	FILE * preffile = fopen(pathname.c_str(), "rb");
 	if (preffile) {
@@ -418,19 +393,11 @@ bool InitCorePreferences(const char * defaultsFile) {
 	return ok;
 }
 
-bool WinPrefs::ReadUserPrefs(void) {
-	//locate the user preferences file in the users's preferences folder, read it and parse it
+bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
+	//read and parse the user preferences file
 	bool result=false;
 
-	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-	wxString pathname = gStdPaths.GetUserConfigDir();
-#if defined(__WXMAC__) || defined(__WXMSW__)
-	pathname += wxT("/MacMolPlt.Prefs.xml");
-#else
-	//The standarad unix path is the user's home dir. Thus the file should be "hidden".
-	pathname += wxT("/.MacMolPlt.Prefs.xml");
-#endif	
-	FILE * preffile = fopen(pathname.mb_str(wxConvUTF8), "rb");
+	FILE * preffile = fopen(pathname.c_str(), "rb");
 	if (preffile) {
 		fseek(preffile, 0, SEEK_END);
 		long ByteCount = ftell(preffile);
@@ -469,7 +436,7 @@ bool WinPrefs::ReadUserPrefs(void) {
 		if ((AtomLabels[0][0]!='H')&&(AtomLabels[5][0]!='C')&&(AtomLabels[14][0]!='P')) {
 			std::ostringstream buf;
 			buf << "Warning! Your user preferences file may be corrupt. If you experience "
-				"trouble please delete the file: " << pathname.mb_str(wxConvUTF8) <<
+				"trouble please delete the file: " << pathname <<
 				" and restart the application.";
 			MessageAlert(buf.str().c_str());
 		}
@@ -620,9 +587,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 							break;
 						default:
 						{
-							wxString msg;
-							msg.Printf(_T("Unhandled CML element in ReadMMPPrefs: %s"), child->getName());
-							wxLogMessage(msg);
+							LogMessage("Unhandled CML element in ReadMMPPrefs: %s", child->getName());
 						}
 					}
 				}
@@ -731,9 +696,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 							break;
 						default:
 						{
-							wxString msg;
-							msg.Printf(_T("Unknown CML element in ReadMMPPrefs: %s"), child->getName());
-							wxLogMessage(msg);
+							LogMessage("Unknown CML element in ReadMMPPrefs: %s", child->getName());
 						}
 					}
 					if (echild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
@@ -814,9 +777,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 							break;
 						default:
 						{
-							wxString msg;
-							msg.Printf(_T("Unknown CML element in ReadMMPPrefs: %s"), child->getName());
-							wxLogMessage(msg);
+							LogMessage("Unknown CML element in ReadMMPPrefs: %s", child->getName());
 						}
 					}
 				}
@@ -828,9 +789,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 				break;
 			default:
 			{
-				wxString msg;
-				msg.Printf(_T("Unknown CML element in ReadMMPPrefs: %s"), child->getName());
-				wxLogMessage(msg);
+				LogMessage("Unknown CML element in ReadMMPPrefs: %s", child->getName());
 			}
 		}
 	}
@@ -838,17 +797,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 	return 1;
 }
 
-void WinPrefs::WriteUserPrefs(void) const {
-  wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-  wxString pathname = gStdPaths.GetUserConfigDir();
-#ifdef __WXMAC__
-  pathname += wxT("/MacMolPlt.Prefs.xml");
-#elif __UNIX__
-  //The standarad unix path is the user's home dir. Thus the file should be "hidden".
-  pathname += wxT("/.MacMolPlt.Prefs.xml");
-#else
-  pathname += wxT("/MacMolPlt.Prefs.xml");
-#endif
+void WinPrefs::WriteUserPrefs(const std::string & pathname) const {
 
   XMLSetup();
   XMLDocument * xDoc = new XMLDocument(MMPPref_convert(MMPPref_Wrapper), true, "MacMolPlt");
@@ -861,7 +810,7 @@ void WinPrefs::WriteUserPrefs(void) const {
   XMLShutdown();
 
   std::ofstream outFile;
-  outFile.open(pathname.mb_str(wxConvUTF8));
+  outFile.open(pathname.c_str());
   outFile<<Preftext.str();
   outFile.close();
 
@@ -1570,8 +1519,8 @@ WindowData::WindowData(void) {
 	PreferenceWinRect.x = PreferenceWinRect.y = PreferenceWinRect.width = PreferenceWinRect.height = -1;
 }
 
-void (*WindowData::RectValidator)(wxRect &) = NULL;
+void (*WindowData::RectValidator)(WindowRect &) = NULL;
 
-void WindowData::Validate(wxRect & testRect) {
+void WindowData::Validate(WindowRect & testRect) {
 	if (RectValidator) RectValidator(testRect);
 }

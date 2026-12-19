@@ -1,10 +1,8 @@
 # --- Core library -----------------------------------------------------------
 #
 # libmacmolplt: the molecule model, file readers, basis sets, orbitals and
-# surface grids, and the GAMESS input model. It must not use the app or the
-# renderer: their directories are not on its include path. It still uses
-# some of wxWidgets (wxFileOffset/wxFFile, wxThread, wxString/wxRect in the
-# preferences); the goal is to remove those.
+# surface grids, and the GAMESS input model. Plain C++17: it must not use
+# the app, the renderer or wxWidgets, none of which is on its include path.
 
 add_library(macmolplt_core STATIC
     core/model/AtomTypeList.cpp
@@ -39,12 +37,8 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/model
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io)
-target_compile_definitions(macmolplt_core PUBLIC
-    ${wxWidgets_DEFINITIONS}
-    $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>)
-target_include_directories(macmolplt_core SYSTEM PUBLIC ${wxWidgets_INCLUDE_DIRS})
-target_compile_options(macmolplt_core PUBLIC ${wxWidgets_CXX_FLAGS})
-target_link_libraries(macmolplt_core PUBLIC ${wxWidgets_LIBRARIES})
+find_package(Threads REQUIRED)
+target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
 # --- Application ------------------------------------------------------------
 #
@@ -155,11 +149,15 @@ target_include_directories(wxmacmolplt PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/app
     ${CMAKE_CURRENT_SOURCE_DIR}/render)
 target_compile_definitions(wxmacmolplt PRIVATE
+    ${wxWidgets_DEFINITIONS}
+    $<$<CONFIG:Debug>:${wxWidgets_DEFINITIONS_DEBUG}>
     INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX}"
     # Apple deprecated OpenGL; the renderer still relies on it.
     $<$<PLATFORM_ID:Darwin>:GL_SILENCE_DEPRECATION>)
+target_include_directories(wxmacmolplt SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
+target_compile_options(wxmacmolplt PRIVATE ${wxWidgets_CXX_FLAGS})
 target_link_libraries(wxmacmolplt PRIVATE
-    macmolplt_core OpenGL::GL OpenGL::GLU GLEW::GLEW)
+    macmolplt_core ${wxWidgets_LIBRARIES} OpenGL::GL OpenGL::GLU GLEW::GLEW)
 
 # --- Install ----------------------------------------------------------------
 

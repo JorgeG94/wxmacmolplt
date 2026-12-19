@@ -16,6 +16,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "SurfaceTypes.h"
@@ -882,7 +883,7 @@ void MolDisplayWin::DrawLabel() {
 
 			//!!! retrieve atom label
 			if ( Prefs->ShowAtomicSymbolLabels() )
-			Prefs->GetAtomLabel(CurrentAtomType, atomLabel);
+			atomLabel = AtomLabel(Prefs, CurrentAtomType);
 
 			if (Prefs->ShowAtomNumberLabels() ) {
 				wxString tmpStr;

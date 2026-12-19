@@ -219,45 +219,45 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 
 void WindowData::WriteXML(XMLElement * parent) const {
 	XMLElement * t = parent->addChildElement(CML_convert(MMP_WinDataMolWin));
-	t->addwxRectAttribute(MolWinRect);
+	t->addRectAttribute(MolWinRect);
 	if (BondsVis || (BondsWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataBondsWin));
-		t->addwxRectAttribute(BondsWinRect);
+		t->addRectAttribute(BondsWinRect);
 		t->addBoolAttribute(VISIBLE_XML, BondsVis);
 	}
 	if (CoordsVis || (CoordsWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataCoordsWin));
-		t->addwxRectAttribute(CoordsWinRect);
+		t->addRectAttribute(CoordsWinRect);
 		t->addBoolAttribute(VISIBLE_XML, CoordsVis);
 	}
 	if (EnergyVis || (EnergyWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataEnergyWin));
-		t->addwxRectAttribute(EnergyWinRect);
+		t->addRectAttribute(EnergyWinRect);
 		t->addBoolAttribute(VISIBLE_XML, EnergyVis);
 	}
 	if (FreqVis || (FreqWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataFreqWin));
-		t->addwxRectAttribute(FreqWinRect);
+		t->addRectAttribute(FreqWinRect);
 		t->addBoolAttribute(VISIBLE_XML, FreqVis);
 	}
 	if (SurfacesVis || (SurfacesWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataSurfacesWin));
-		t->addwxRectAttribute(SurfacesWinRect);
+		t->addRectAttribute(SurfacesWinRect);
 		t->addBoolAttribute(VISIBLE_XML, SurfacesVis);
 	}
 	if (InputBVis || (InputBuilderRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataInputBWin));
-		t->addwxRectAttribute(InputBuilderRect);
+		t->addRectAttribute(InputBuilderRect);
 		t->addBoolAttribute(VISIBLE_XML, InputBVis);
 	}
 	if (PrefVis || (PreferenceWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataPrefWin));
-		t->addwxRectAttribute(PreferenceWinRect);
+		t->addRectAttribute(PreferenceWinRect);
 		t->addBoolAttribute(VISIBLE_XML, PrefVis);
 	}
 	if (ZMatVis || (ZMatRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataZMatWin));
-		t->addwxRectAttribute(ZMatRect);
+		t->addRectAttribute(ZMatRect);
 		t->addBoolAttribute(VISIBLE_XML, ZMatVis);
 	}
 }
@@ -1246,53 +1246,53 @@ void WindowData::ReadXML(XMLElement * parent) {
 		if (CML_convert(child->getName(), childName)) {
 			switch (childName) {
 				case MMP_WinDataMolWin:
-					child->getwxRectAttribute(MolWinRect);
+					child->getRectAttribute(MolWinRect);
 					Validate(MolWinRect);
 					break;
 				case MMP_WinDataBondsWin:
-					child->getwxRectAttribute(BondsWinRect);
+					child->getRectAttribute(BondsWinRect);
 					Validate(BondsWinRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						BondsVis = temp;
 					break;
 				case MMP_WinDataCoordsWin:
-					child->getwxRectAttribute(CoordsWinRect);
+					child->getRectAttribute(CoordsWinRect);
 					Validate(CoordsWinRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						CoordsVis = temp;
 						break;
 				case MMP_WinDataEnergyWin:
-					child->getwxRectAttribute(EnergyWinRect);
+					child->getRectAttribute(EnergyWinRect);
 					Validate(EnergyWinRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						EnergyVis = temp;
 						break;
 				case MMP_WinDataFreqWin:
-					child->getwxRectAttribute(FreqWinRect);
+					child->getRectAttribute(FreqWinRect);
 					Validate(FreqWinRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						FreqVis = temp;
 						break;
 				case MMP_WinDataSurfacesWin:
-					child->getwxRectAttribute(SurfacesWinRect);
+					child->getRectAttribute(SurfacesWinRect);
 					Validate(SurfacesWinRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						SurfacesVis = temp;
 						break;
 				case MMP_WinDataInputBWin:
-					child->getwxRectAttribute(InputBuilderRect);
+					child->getRectAttribute(InputBuilderRect);
 					Validate(InputBuilderRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						InputBVis = temp;
 						break;
 				case MMP_WinDataPrefWin:
-					child->getwxRectAttribute(PreferenceWinRect);
+					child->getRectAttribute(PreferenceWinRect);
 					Validate(PreferenceWinRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						PrefVis = temp;
 						break;
 				case MMP_WinDataZMatWin:
-					child->getwxRectAttribute(ZMatRect);
+					child->getRectAttribute(ZMatRect);
 					Validate(ZMatRect);
 					if (child->getAttributeValue(VISIBLE_XML,temp))
 						ZMatVis = temp;

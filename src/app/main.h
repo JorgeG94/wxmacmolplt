@@ -154,5 +154,11 @@ DECLARE_APP(MpApp)
 /// True when running headless as "wxMacMolPlt --golden-dump <input> <output>".
 extern bool gGoldenDumpMode;
 
+#include <string>
+/// The app's default preferences file (in its resources).
+std::string DefaultPrefsPath(void);
+/// The user's preferences file.
+std::string UserPrefsPath(void);
+
 #endif /* #ifndef MAIN_H */
 

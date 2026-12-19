@@ -26,6 +26,7 @@
 #include "glf.h"
 #include "build_palette.h"
 #include "GoldenDump.h"
+#include "WxCoreConvert.h"
 #include "ProgressDialog.h"
 
 //The global preferences settings
@@ -101,6 +102,22 @@ static std::string WxChooseFileToOpen(const char * prompt) {
 
 void ValidateRectOnDisplays(wxRect & testRect);	// MolDisplayWin.cpp
 
+std::string DefaultPrefsPath(void) {
+	wxString path = wxStandardPaths::Get().GetResourcesDir() + wxT("/MacMolPlt.Prefs.xml");
+	return std::string(path.mb_str(wxConvUTF8));
+}
+
+std::string UserPrefsPath(void) {
+	wxString path = wxStandardPaths::Get().GetUserConfigDir();
+#if defined(__WXMAC__) || defined(__WXMSW__)
+	path += wxT("/MacMolPlt.Prefs.xml");
+#else
+	//The standard unix path is the user's home dir. Thus the file should be "hidden".
+	path += wxT("/.MacMolPlt.Prefs.xml");
+#endif
+	return std::string(path.mb_str(wxConvUTF8));
+}
+
 bool MpApp::OnInit() {
 	// Headless runs report messages on stderr, never in dialogs.
 	if (gGoldenDumpMode) delete wxLog::SetActiveTarget(new wxLogStderr);
@@ -112,7 +129,11 @@ bool MpApp::OnInit() {
 	if (!gGoldenDumpMode) {
 		Progress::SetFactory([]() -> Progress * { return new ProgressDialog; });
 		SetQuestionHandlers(WxAskYesNo, WxChooseFileToOpen);
-		WindowData::RectValidator = ValidateRectOnDisplays;
+		WindowData::RectValidator = [](WindowRect & r) {
+			wxRect w = ToWx(r);
+			ValidateRectOnDisplays(w);
+			r = FromWx(w);
+		};
 	}
 #ifdef __WXMAC__
 	menuHolder = NULL;
@@ -164,10 +185,10 @@ bool MpApp::OnInit() {
 	gPrefDefaults = new WinPrefs;
 
 	// Now read in the users preferences file from the system:preferences folder if present
-	gPrefDefaults->ReadDefaultPrefs();
+	gPrefDefaults->ReadDefaultPrefs(DefaultPrefsPath());
 	*gPreferences = *gPrefDefaults;
 	//attempt to read new xml pref file
-	if (!gGoldenDumpMode) gPreferences->ReadUserPrefs();
+	if (!gGoldenDumpMode) gPreferences->ReadUserPrefs(UserPrefsPath());
 
 	BuilderTool = new BuilderInterface;
 
@@ -622,9 +643,9 @@ bool MpAppNoGUI::OnInit() {
 		gPreferences = new WinPrefs;
 		gPrefDefaults = new WinPrefs;
 
-		gPrefDefaults->ReadDefaultPrefs();
+		gPrefDefaults->ReadDefaultPrefs(DefaultPrefsPath());
 		*gPreferences = *gPrefDefaults;
-		gPreferences->ReadUserPrefs();
+		gPreferences->ReadUserPrefs(UserPrefsPath());
 
 		// std::cout << "(int) rc: " << (int) rc << std::endl; 
 		// std::cout << "pov_file: " << pov_file << std::endl; 

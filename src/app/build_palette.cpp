@@ -1,4 +1,5 @@
 #include <iostream>
+#include "WxCoreConvert.h"
 
 #include "wx/sizer.h"
 #include <wx/stdpaths.h>
@@ -441,7 +442,7 @@ wxPanel *BuilderDlg::GetPeriodicPanel(void) {
 	for (i = 0; i < nelements; i++) {
 		wxString symbol;
 
-		gPreferences->GetAtomLabel(i, symbol);
+		symbol = AtomLabel(gPreferences, i);
 
 		NumberToTableCoords(i + 1, &row, &col);
 
@@ -667,7 +668,7 @@ void BuilderDlg::ElementSelected(wxCommandEvent& event) {
 //	}
 	if (prev_id >= 0) {
 		wxString symbol;
-		gPreferences->GetAtomLabel(prev_id, symbol);
+		symbol = AtomLabel(gPreferences, prev_id);
 		mTextArea->SetLabel(symbol);
 		
 		mCoordinationChoice->SetSelection(BuilderTool->GetSelectedCoordination());

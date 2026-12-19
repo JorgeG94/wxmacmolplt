@@ -16,8 +16,9 @@
 #ifndef __Prefs__
 #define __Prefs__
 
-#include "wx/wx.h"
 #include <string>
+#include "Globals.h"
+#include "MyTypes.h"
 
 
 class SurfaceOptions {
@@ -163,7 +164,6 @@ public:
 };
 
 typedef class XMLElement XMLElement;
-typedef class wxString wxString;
 
 class WinPrefs {
 	private:
@@ -206,15 +206,14 @@ class WinPrefs {
 	public:
 		WinPrefs(void);
 		~WinPrefs(void);
-		void WriteUserPrefs(void) const;
+		void WriteUserPrefs(const std::string & path) const;
 		long WriteMMPPrefs(XMLElement * root) const;
 		long ReadMMPPrefs(XMLElement * root);
-		/// Reads the defaults from MacMolPlt.Prefs.xml in the app's resources.
-		void ReadDefaultPrefs(void);
 		/// Reads the defaults from the given MacMolPlt.Prefs.xml.
 		bool ReadDefaultPrefs(const std::string & path);
 		void ReadUserPrefs_old(void);
-		bool ReadUserPrefs(void);
+		/// Reads the user's preferences file; false if missing or unreadable.
+		bool ReadUserPrefs(const std::string & path);
 		void resetAllDefaults(void);
 		void ReadAtomDefaults(void);
 		void ReadBondDefaults(void);
@@ -465,8 +464,9 @@ class WinPrefs {
 			return GradientScale;};
 		inline unsigned char * GetAtomLabelLoc(void) {return &(AtomLabels[0][0]);};
 		void GetAtomLabel(long AtomNum, Str255 text);
-		void GetAtomLabel(long AtomNum, wxString & text) const;
-		void SetAtomLabel(long AtomNum, const wxString& text);
+		/// The element symbol shown for atom type AtomNum (0-based).
+		std::string GetAtomLabel(long AtomNum) const;
+		void SetAtomLabel(long AtomNum, const std::string & text);
 		void SetAtomLabel(long AtomNum, Str255 text);
 		inline long * GetAtomSizeLoc(void) {return AtomSizes;};
 		inline long GetAtomSize(long AtomNum) const {return AtomSizes[AtomNum];};
@@ -492,8 +492,8 @@ public:
 	WindowData();
 	/// Fits a saved window rectangle to the displays, using RectValidator
 	/// (installed by the app; without one rectangles are left as read).
-	static void Validate(wxRect & t);
-	static void (*RectValidator)(wxRect &);
+	static void Validate(WindowRect & t);
+	static void (*RectValidator)(WindowRect &);
 	
 	void WriteXML(XMLElement * parent) const;
 	void ReadXML(XMLElement * parent);
@@ -515,34 +515,34 @@ public:
 	bool ZMatWindowVisible() const {return ZMatVis;}
 	void ZMatWindowVisible(bool v) {ZMatVis = v;}
 	
-	const wxRect & GetMolWinRect() const {return MolWinRect;}
-	void SetMolWinRect(const wxRect & v) {MolWinRect = v;}
-	const wxRect & GetBondsWinRect() const {return BondsWinRect;}
-	void SetBondsWinRect(const wxRect & v) {BondsWinRect = v;}
-	const wxRect & GetCoordsWinRect() const {return CoordsWinRect;}
-	void SetCoordsWinRect(const wxRect & v) {CoordsWinRect = v;}
-	const wxRect & GetEnergyWinRect() const {return EnergyWinRect;}
-	void SetEnergyWinRect(const wxRect & v) {EnergyWinRect = v;}
-	const wxRect & GetFrequencyWinRect() const {return FreqWinRect;}
-	void SetFrequencyWinRect(const wxRect & v) {FreqWinRect = v;}
-	const wxRect & GetSurfacesWinRect() const {return SurfacesWinRect;}
-	void SetSurfacesWinRect(const wxRect & v) {SurfacesWinRect = v;}
-	const wxRect & GetInputBWinRect() const {return InputBuilderRect;}
-	void SetInputBWinRect(const wxRect & v) {InputBuilderRect = v;}
-	const wxRect & GetPrefsWinRect() const {return PreferenceWinRect;}
-	void SetPrefsWinRect(const wxRect & v) {PreferenceWinRect = v;}
-	const wxRect & GetZMatWinRect() const {return ZMatRect;}
-	void SetZMatWinRect(const wxRect & v) {ZMatRect = v;}
+	const WindowRect & GetMolWinRect() const {return MolWinRect;}
+	void SetMolWinRect(const WindowRect & v) {MolWinRect = v;}
+	const WindowRect & GetBondsWinRect() const {return BondsWinRect;}
+	void SetBondsWinRect(const WindowRect & v) {BondsWinRect = v;}
+	const WindowRect & GetCoordsWinRect() const {return CoordsWinRect;}
+	void SetCoordsWinRect(const WindowRect & v) {CoordsWinRect = v;}
+	const WindowRect & GetEnergyWinRect() const {return EnergyWinRect;}
+	void SetEnergyWinRect(const WindowRect & v) {EnergyWinRect = v;}
+	const WindowRect & GetFrequencyWinRect() const {return FreqWinRect;}
+	void SetFrequencyWinRect(const WindowRect & v) {FreqWinRect = v;}
+	const WindowRect & GetSurfacesWinRect() const {return SurfacesWinRect;}
+	void SetSurfacesWinRect(const WindowRect & v) {SurfacesWinRect = v;}
+	const WindowRect & GetInputBWinRect() const {return InputBuilderRect;}
+	void SetInputBWinRect(const WindowRect & v) {InputBuilderRect = v;}
+	const WindowRect & GetPrefsWinRect() const {return PreferenceWinRect;}
+	void SetPrefsWinRect(const WindowRect & v) {PreferenceWinRect = v;}
+	const WindowRect & GetZMatWinRect() const {return ZMatRect;}
+	void SetZMatWinRect(const WindowRect & v) {ZMatRect = v;}
 private:
-	wxRect	MolWinRect;
-	wxRect	BondsWinRect;
-	wxRect	CoordsWinRect;
-	wxRect	EnergyWinRect;
-	wxRect	FreqWinRect;
-	wxRect	SurfacesWinRect;
-	wxRect	InputBuilderRect;
-	wxRect	PreferenceWinRect;
-	wxRect	ZMatRect;
+	WindowRect	MolWinRect;
+	WindowRect	BondsWinRect;
+	WindowRect	CoordsWinRect;
+	WindowRect	EnergyWinRect;
+	WindowRect	FreqWinRect;
+	WindowRect	SurfacesWinRect;
+	WindowRect	InputBuilderRect;
+	WindowRect	PreferenceWinRect;
+	WindowRect	ZMatRect;
 	bool	BondsVis, CoordsVis, EnergyVis, FreqVis, SurfacesVis, InputBVis, PrefVis, ZMatVis;
 };
 

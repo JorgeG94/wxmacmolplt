@@ -18,8 +18,8 @@
 #include "Math3D.h"
 
 /* Local routine */
-static void PointOnUnitSphere (const wxPoint &	p,
-							   const wxPoint &	cueCenter,
+static void PointOnUnitSphere (const ScreenPoint &	p,
+							   const ScreenPoint &	cueCenter,
 							   long		cueRadius,
 							   CPoint3D	*v);
 void Rotate3DPt(Matrix4D rotationMatrix, CPoint3D incoord, CPoint3D *outcoord);
@@ -31,9 +31,9 @@ void SetRotation4DMatrix (Matrix4D ModelRotation, Matrix4D rotationMatrix, const
  Determine the axis and angle of rotation from the last 2 locations of the mouse
  relative to the Virtual Sphere cue circle.  
 -------------------------------------------------------------------------------------------------*/
-void VirtualSphere (const wxPoint &	p,	
-					const wxPoint &	q,
-					const wxPoint &	cueCenter,
+void VirtualSphere (const ScreenPoint &	p,	
+					const ScreenPoint &	q,
+					const ScreenPoint &	cueCenter,
 					long		cueRadius,
 					Matrix4D rotationMatrix)
 {	CPoint3D		op, oq;
@@ -48,9 +48,9 @@ void VirtualSphere (const wxPoint &	p,
 	 * op to oq. */
 	SetRotationMatrix (rotationMatrix, &op, &oq);
 }
-void VirtualSphereQD3D (const wxPoint &	p,	
-						const wxPoint &	q,
-						const wxPoint &	cueCenter,
+void VirtualSphereQD3D (const ScreenPoint &	p,	
+						const ScreenPoint &	q,
+						const ScreenPoint &	cueCenter,
 						long	cueRadius,
 						Matrix4D rotationMatrix,
 						Matrix4D ModelRotation)
@@ -134,8 +134,8 @@ void SetRotation4DMatrix (Matrix4D ModelRotation, Matrix4D rotationMatrix, const
  Orthographic projection is used, though technically the field of view of the camera
  should be taken into account.  However, the discrepancy is neglegible.
 -------------------------------------------------------------------------------------------------*/
-static void PointOnUnitSphere (const wxPoint &	p,
-							   const wxPoint &	cueCenter,
+static void PointOnUnitSphere (const ScreenPoint &	p,
+							   const ScreenPoint &	cueCenter,
 							   long		cueRadius,
 							   CPoint3D	*v)
 {	float	length;

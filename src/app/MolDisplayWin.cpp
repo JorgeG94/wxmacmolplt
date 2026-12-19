@@ -9,6 +9,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 #include "GlobalExceptions.h"
 #include "MolDisplayWin.h"
 #include "FileReader.h"
@@ -239,7 +240,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	}
 
 //	SetClientSize(wxSize(400, 400));
-	SetSize(winData.GetMolWinRect());
+	SetSize(ToWx(winData.GetMolWinRect()));
 
 	if (!gGoldenDumpMode) Show();
 }
@@ -1653,7 +1654,7 @@ void MolDisplayWin::CopyCoordinates(short ctype) const {
 			wxString    Label;
 			for (long iatm=0; iatm<lFrame->NumAtoms; iatm++) {
 				if (mHighliteState && !lFrame->Atoms[iatm].GetSelectState()) continue;
-				Prefs->GetAtomLabel(lFrame->Atoms[iatm].GetType()-1, Label);
+				Label = AtomLabel(Prefs, lFrame->Atoms[iatm].GetType()-1);
 				textBuffer.Append(Label);
 				Label.Printf(wxT("   %5.1f  %13.8f  %13.8f  %13.8f\r"),
 								 (float) (lFrame->Atoms[iatm].GetType()), 
@@ -1679,7 +1680,7 @@ void MolDisplayWin::CopyCoordinates(short ctype) const {
 			wxString    Label;
 			for (long iatm=0; iatm<lFrame->NumAtoms; iatm++) {
 				if (mHighliteState && !lFrame->Atoms[iatm].GetSelectState()) continue;
-				Prefs->GetAtomLabel(lFrame->Atoms[iatm].GetType()-1, Label);
+				Label = AtomLabel(Prefs, lFrame->Atoms[iatm].GetType()-1);
 				textBuffer.Append(Label);
 				Label.Printf(wxT("   %13.8f  %13.8f  %13.8f\r"),
 							 lFrame->Atoms[iatm].Position.x, lFrame->Atoms[iatm].Position.y,
@@ -2512,14 +2513,14 @@ void MolDisplayWin::menuPreferences(wxCommandEvent &event)
 		prefsDlg = new setPreference(this, isGlobal);
 		if (!isGlobal) {
 			winData.PrefsWindowVisible(true);
-			prefsDlg->SetSize(winData.GetPrefsWinRect());
+			prefsDlg->SetSize(ToWx(winData.GetPrefsWinRect()));
 		}
 		prefsDlg->Show();
 	}
 }
 void MolDisplayWin::ClosePrefsWindow(void) {
 	if (prefsDlg) {
-		winData.SetPrefsWinRect(prefsDlg->GetRect());
+		winData.SetPrefsWinRect(FromWx(prefsDlg->GetRect()));
 		prefsDlg->Destroy();
 		prefsDlg = NULL;
 		winData.PrefsWindowVisible(false);
@@ -2856,7 +2857,7 @@ void MolDisplayWin::menuWindowBonds(wxCommandEvent &/*event*/) {
 	} else {
 		StopAnimations();	//Need to stop animations or a mode animation will cause the bond lengths to be incorrect
 		bondsWindow = new BondsDlg(this);
-		bondsWindow->SetSize(winData.GetBondsWinRect());
+		bondsWindow->SetSize(ToWx(winData.GetBondsWinRect()));
 		bondsWindow->Show();
 	}
 	winData.BondsWindowVisible(true);
@@ -2868,7 +2869,7 @@ void MolDisplayWin::menuWindowMoleculeDisplay(wxCommandEvent &/*event*/) {
 }
 void MolDisplayWin::CloseBondsWindow(void) {
 	if (bondsWindow) {
-		winData.SetBondsWinRect(bondsWindow->GetRect());
+		winData.SetBondsWinRect(FromWx(bondsWindow->GetRect()));
 		bondsWindow->Destroy();
 		bondsWindow = NULL;
 	}
@@ -2879,14 +2880,14 @@ void MolDisplayWin::menuWindowCoordinates(wxCommandEvent &/*event*/) {
 		coordsWindow->Raise();
 	} else {
 		coordsWindow = new CoordinatesWindow(this);
-		coordsWindow->SetSize(winData.GetCoordsWinRect());
+		coordsWindow->SetSize(ToWx(winData.GetCoordsWinRect()));
 		coordsWindow->Show();
 	}
 	winData.CoordsWindowVisible(true);
 }
 void MolDisplayWin::CloseCoordsWindow(void) {
 	if (coordsWindow) {
-		winData.SetCoordsWinRect(coordsWindow->GetRect());
+		winData.SetCoordsWinRect(FromWx(coordsWindow->GetRect()));
 		coordsWindow->Destroy();
 		coordsWindow = NULL;
 	}
@@ -2898,14 +2899,14 @@ void MolDisplayWin::menuWindowEnergy_plot(wxCommandEvent &/*event*/) {
 	}
 	else {
 		energyPlotWindow = new EnergyPlotDialog(this);
-		energyPlotWindow->SetSize(winData.GetEnergyWinRect());
+		energyPlotWindow->SetSize(ToWx(winData.GetEnergyWinRect()));
 		energyPlotWindow->Show();
 	}
 	winData.EnergyWindowVisible(true);
 }
 void MolDisplayWin::CloseEnergy_plotWindow(void) {
 	if(energyPlotWindow) {
-		winData.SetEnergyWinRect(energyPlotWindow->GetRect());
+		winData.SetEnergyWinRect(FromWx(energyPlotWindow->GetRect()));
 		energyPlotWindow->Destroy();
 		energyPlotWindow = NULL;
 	}
@@ -2917,14 +2918,14 @@ void MolDisplayWin::menuWindowFrequencies(wxCommandEvent &/*event*/) {
 	}
 	else {
 		frequenciesWindow = new FrequenciesDialog(this);
-		frequenciesWindow->SetSize(winData.GetFrequencyWinRect());
+		frequenciesWindow->SetSize(ToWx(winData.GetFrequencyWinRect()));
 		frequenciesWindow->Show();
 	}
 	winData.FreqWindowVisible(true);
 }
 void MolDisplayWin::CloseFrequenciesWindow(void) {
 	if(frequenciesWindow) {
-		winData.SetFrequencyWinRect(frequenciesWindow->GetRect());
+		winData.SetFrequencyWinRect(FromWx(frequenciesWindow->GetRect()));
 		frequenciesWindow->Destroy();
 		frequenciesWindow = NULL;
 	}
@@ -2944,7 +2945,7 @@ void MolDisplayWin::menuWindowInput_builder(wxCommandEvent &/*event*/) {
 
 void MolDisplayWin::CloseInputBuilderWindow(void) {
 	if(inputBuilderWindow) {
-		winData.SetInputBWinRect(inputBuilderWindow->GetRect());
+		winData.SetInputBWinRect(FromWx(inputBuilderWindow->GetRect()));
 		inputBuilderWindow->Destroy();
 		inputBuilderWindow = NULL;
 	}
@@ -2956,14 +2957,14 @@ void MolDisplayWin::menuWindowSurfaces(wxCommandEvent &/*event*/) {
 	}
 	else {
 		surfacesWindow = new SurfacesWindow(this);
-		surfacesWindow->SetSize(winData.GetSurfacesWinRect());
+		surfacesWindow->SetSize(ToWx(winData.GetSurfacesWinRect()));
 		surfacesWindow->Show();
 	}
 	winData.SurfacesWindowVisible(true);
 }
 void MolDisplayWin::CloseSurfacesWindow(void) {
 	if(surfacesWindow) {
-		winData.SetSurfacesWinRect(surfacesWindow->GetRect());
+		winData.SetSurfacesWinRect(FromWx(surfacesWindow->GetRect()));
 		surfacesWindow->Destroy();
 		surfacesWindow = NULL;
 	}
@@ -2975,7 +2976,7 @@ void MolDisplayWin::menuWindowZMatrixCalc(wxCommandEvent &/*event*/) {
 	} else {
 		zMatCalcDlg = new ZMatrixCalculator(this);
 		//Since this window is not resizeable leave the width and height alone
-		wxRect temp = winData.GetZMatWinRect();
+		wxRect temp = ToWx(winData.GetZMatWinRect());
 		temp.width = temp.height = -1;
 		zMatCalcDlg->SetSize(temp);
 		zMatCalcDlg->Show();
@@ -2984,7 +2985,7 @@ void MolDisplayWin::menuWindowZMatrixCalc(wxCommandEvent &/*event*/) {
 }
 void MolDisplayWin::CloseZMatrixCalc(void) {
 	if(zMatCalcDlg) {
-		winData.SetZMatWinRect(zMatCalcDlg->GetRect());
+		winData.SetZMatWinRect(FromWx(zMatCalcDlg->GetRect()));
 		zMatCalcDlg->Destroy();
 		zMatCalcDlg = NULL;
 	}
@@ -3475,7 +3476,7 @@ long MolDisplayWin::OpenCMLFile(BufferFile * Buffer, bool readPrefs, bool readWi
 		//a file to a new window.
 		test = MainData->OpenCMLFile(Buffer, Prefs, &winData, ProgressInd, readPrefs);
 		if (test) {
-			SetSize(winData.GetMolWinRect());
+			SetSize(ToWx(winData.GetMolWinRect()));
 			if (Prefs->ToolbarShown()) {
 				ShowToolbar();
 				menuBuild->Check(MMP_SHOW_TOOLBAR, Prefs->ToolbarShown());
@@ -3563,38 +3564,38 @@ void ValidateRectOnDisplays(wxRect & testRect) {
 	}
 }
 void MolDisplayWin::UpdateWindowData(void) {
-	winData.SetMolWinRect(GetRect());
+	winData.SetMolWinRect(FromWx(GetRect()));
 	if (bondsWindow != NULL) {
 		winData.BondsWindowVisible(true);
-		winData.SetBondsWinRect(bondsWindow->GetRect());
+		winData.SetBondsWinRect(FromWx(bondsWindow->GetRect()));
 	} else winData.BondsWindowVisible(false);
 	if (coordsWindow != NULL) {
 		winData.CoordsWindowVisible(true);
-		winData.SetCoordsWinRect(coordsWindow->GetRect());
+		winData.SetCoordsWinRect(FromWx(coordsWindow->GetRect()));
 	} else winData.CoordsWindowVisible(false);
 	if (energyPlotWindow != NULL) {
 		winData.EnergyWindowVisible(true);
-		winData.SetEnergyWinRect(energyPlotWindow->GetRect());
+		winData.SetEnergyWinRect(FromWx(energyPlotWindow->GetRect()));
 	} else winData.EnergyWindowVisible(false);
 	if (frequenciesWindow != NULL) {
 		winData.FreqWindowVisible(true);
-		winData.SetFrequencyWinRect(frequenciesWindow->GetRect());
+		winData.SetFrequencyWinRect(FromWx(frequenciesWindow->GetRect()));
 	} else winData.FreqWindowVisible(false);
 	if (surfacesWindow != NULL) {
 		winData.SurfacesWindowVisible(true);
-		winData.SetSurfacesWinRect(surfacesWindow->GetRect());
+		winData.SetSurfacesWinRect(FromWx(surfacesWindow->GetRect()));
 	} else winData.SurfacesWindowVisible(false);
 	if (inputBuilderWindow != NULL) {
 		winData.InputBWindowVisible(true);
-		winData.SetInputBWinRect(inputBuilderWindow->GetRect());
+		winData.SetInputBWinRect(FromWx(inputBuilderWindow->GetRect()));
 	} else winData.InputBWindowVisible(false);
 	if (prefsDlg != NULL) {
 		winData.PrefsWindowVisible(true);
-		winData.SetPrefsWinRect(prefsDlg->GetRect());
+		winData.SetPrefsWinRect(FromWx(prefsDlg->GetRect()));
 	} else winData.PrefsWindowVisible(false);
 	if (zMatCalcDlg != NULL) {
 		winData.ZMatWindowVisible(true);
-		winData.SetZMatWinRect(zMatCalcDlg->GetRect());
+		winData.SetZMatWinRect(FromWx(zMatCalcDlg->GetRect()));
 	} else winData.ZMatWindowVisible(false);
 }
 void MolDisplayWin::SetDefaultWindowData(void) {
@@ -3603,7 +3604,7 @@ void MolDisplayWin::SetDefaultWindowData(void) {
 	//copy it onto to the defaults
 	gWindowDefault = winData;
 	//Now save the user preferences (no way to save only the window data)
-	gPreferences->WriteUserPrefs();
+	gPreferences->WriteUserPrefs(UserPrefsPath());
 }
 
 void MolDisplayWin::OnRotateTimer(wxTimerEvent& /*event*/) {
@@ -3760,8 +3761,8 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 				
 				// Rotate.
 				else {
-					VirtualSphereQD3D(mouse_start, q,
-					                  sphereCenter, sphereRadius,
+					VirtualSphereQD3D(ToScreenPoint(mouse_start), ToScreenPoint(q),
+					                  ToScreenPoint(sphereCenter), sphereRadius,
 					                  rotationMatrix, MainData->TotalRotation);
 
 					// Concatenate the new rotation with the current rotation

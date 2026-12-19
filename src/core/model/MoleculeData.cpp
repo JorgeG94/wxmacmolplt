@@ -385,7 +385,7 @@ void MoleculeData::UnitConversion(bool AtoB) {
 //Rotate the molecule by 180 degrees about either the horizontal or vertical axis
 //Pass in 0 to flip about the horizontal axis, 1 for vertical
 void MoleculeData::FlipRotation(short theItem) {
-	wxPoint			p(0,0), q(10,10), sphereCenter(10,10);
+	ScreenPoint		p(0,0), q(10,10), sphereCenter(10,10);
 	long			sphereRadius=10;
 	Matrix4D		rotationMatrix, tempcopyMatrix;
 
@@ -2145,17 +2145,17 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 
 	if (Prefs->ShowAtomicSymbolLabels()) {
 		CPoint3D text_pos;
-		wxString atomic_symbol;
+		std::string atomic_symbol;
 		unsigned int i;
 
 		for (i = 0; i < kMaxAtomTypes; i++) {
-			Prefs->GetAtomLabel(i, atomic_symbol);
+			atomic_symbol = Prefs->GetAtomLabel(i);
 			sprintf(tmpStr,
 					"#declare Atom_%03d = "
 					"   text {"
 					"      ttf \"timrom.ttf\", \"%s\", 0.01, 0"
 					"   }\n\n",
-					i, (const char *) atomic_symbol.mb_str(wxConvUTF8));
+					i, atomic_symbol.c_str());
 			Buffer->PutText(tmpStr);
 		}
 

@@ -3,6 +3,7 @@
 #include "preview_canvas.h"
 #include "Math3D.h"
 #include "VirtualSphere.h"
+#include "WxCoreConvert.h"
 #include "Prefs.h"
 #include "MolDisplayWin.h"
 
@@ -460,7 +461,7 @@ void PreviewCanvas::OnMouseDrag(wxMouseEvent& event) {
 		Matrix4D local_rotation;
 		Matrix4D tempcopyMatrix;
 
-		VirtualSphereQD3D(prev_mouse, curr_mouse, sphere_center, sphere_radius,
+		VirtualSphereQD3D(ToScreenPoint(prev_mouse), ToScreenPoint(curr_mouse), ToScreenPoint(sphere_center), sphere_radius,
 						  local_rotation, global_rotation);
 		MultiplyMatrix(local_rotation, global_rotation, tempcopyMatrix);
 		CopyMatrix(tempcopyMatrix, global_rotation);

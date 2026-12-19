@@ -11,6 +11,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 #include "GlobalExceptions.h"
 #include "Progress.h"
 #include "MoleculeData.h"

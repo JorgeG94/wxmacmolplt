@@ -82,7 +82,7 @@ class XMLAttribute {
 
 std::ostream & operator << (std::ostream & target, const XMLAttribute & toWrite);
 class XMLElement;
-class wxRect;
+struct WindowRect;
 
 class XMLDocument {
 private:
@@ -170,7 +170,7 @@ class XMLElement {
 		bool getAttributeValue(const char * name, long & newvalue) const;
 		bool getAttributeValue(const char * name, float & newvalue) const;
 		bool getAttributeValue(const char * name, bool & result) const;
-		void getwxRectAttribute(wxRect & v) const;
+		void getRectAttribute(WindowRect & v) const;
 		XMLElementList * getChildren(void);
 		XMLElementList * getElementsByName(const char * name) const;
 		bool isName(const char * name) const;
@@ -182,7 +182,7 @@ class XMLElement {
 		void addAttribute(const char * name, const long & value);
 		void addFloatAttribute(const char * name, const float & value);
 		void addBoolAttribute(const char * name, bool value);
-		void addwxRectAttribute(const wxRect & v);
+		void addRectAttribute(const WindowRect & v);
 		void appendChild(XMLElement & child);
 		void prependChild(XMLElement & child);
 		void setNextChild(XMLElement & n) {nextChild = &n;};

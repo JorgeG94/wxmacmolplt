@@ -23,17 +23,18 @@
 #ifndef	__VIRTUALSPHERE__
 #define __VIRTUALSPHERE__
 
-#include "wx/wx.h"
+#include "Globals.h"
+#include "Math3D.h"
 
-void VirtualSphere (const wxPoint &	p,	
-					const wxPoint &	q,
-					const wxPoint &	cueCenter,
+void VirtualSphere (const ScreenPoint &	p,	
+					const ScreenPoint &	q,
+					const ScreenPoint &	cueCenter,
 					long		cueRadius,
 					Matrix4D rotationMatrix);
 
-void VirtualSphereQD3D (const wxPoint &	p,	
-						const wxPoint &	q,
-						const wxPoint &	cueCenter,
+void VirtualSphereQD3D (const ScreenPoint &	p,	
+						const ScreenPoint &	q,
+						const ScreenPoint &	cueCenter,
 						long	cueRadius,
 						Matrix4D rotationMatrix,
 						Matrix4D ModelRotation);

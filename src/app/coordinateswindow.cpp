@@ -12,6 +12,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
 
@@ -373,7 +374,7 @@ void CoordinatesWindow::FrameChanged(void) {
 		for (long i=0; i<natoms; i++) {
 			buf.Printf(wxT("%ld"), (i+1));
 			coordGrid->SetRowLabelValue((int)i, buf);
-			Prefs->GetAtomLabel(lFrame->GetAtomType(i)-1, buf);
+			buf = AtomLabel(Prefs, lFrame->GetAtomType(i)-1);
 			coordGrid->SetCellValue((int)i, 0, buf);
 			if (lFrame->GetAtomSelection(i)) coordGrid->SelectRow((int)i, true);
 			if (CoordType == 0) {
@@ -661,7 +662,7 @@ void CoordinatesWindow::OnCellChange( wxGridEvent& event )
 			lFrame->SetAtomType(row, atomnum);
 			Changed = true;
 		}
-		Prefs->GetAtomLabel(lFrame->GetAtomType(row)-1, val);
+		val = AtomLabel(Prefs, lFrame->GetAtomType(row)-1);
 		coordGrid->SetCellValue(row, 0, val);
 	} else {
 		if (CoordType == 0) {	//X, Y, Z cartesians

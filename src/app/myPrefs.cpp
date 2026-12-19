@@ -6,6 +6,7 @@
 
 #include "Globals.h"
 #include "mmp_gl.h"
+#include "WxCoreConvert.h"
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
@@ -217,7 +218,7 @@ void AtomPrefsPane::SetupPaneItems(MolDisplayWin* /*targetWindow*/) {
 
 	for (int i = 0; i < kMaxAtomTypes; i++) {
 		wxString tmp;
-		mTargetPrefs->GetAtomLabel(i, tmp);
+		tmp = AtomLabel(mTargetPrefs, i);
 		mEleNames[i] = new wxTextCtrl(scroll_win, wxID_ANY, tmp, wxDefaultPosition, wxSize(30, 20));
 		mMainSizer->Add(mEleNames[i], 0, wxALIGN_CENTER_HORIZONTAL | wxALL, 3);
 		tmp.Printf(wxT("%d"), i+1);
@@ -253,7 +254,7 @@ void AtomPrefsPane::saveToTempPrefs() {
 	wxString tmp;
 
 	for (int i = 0; i < kMaxAtomTypes; i++) {
-		mTargetPrefs->SetAtomLabel(i, mEleNames[i]->GetValue());
+		mTargetPrefs->SetAtomLabel(i, ToStd(mEleNames[i]->GetValue()));
 		(mEleSizes[i]->GetValue()).ToLong(&size);
 		mTargetPrefs->SetAtomSize(i, size);
 		(mEleMasses[i]->GetValue()).ToDouble(&mass);
