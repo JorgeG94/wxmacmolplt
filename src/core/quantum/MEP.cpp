@@ -251,7 +251,7 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
 		if (WorkerThread::GetCPUCount() > 1) {
-			int myCPUCount = WorkerThread::GetCPUCount();
+			int myCPUCount = WorkerThread::ThreadsFor(NumXGridPoints);
 			//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 			//not sure if this is needed. It appears the default is 1?
 			//		wxThread::SetConcurrency(myCPUCount);
@@ -264,8 +264,7 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 			for (i=0; i<myCPUCount; i++) {
 				DataPtrs[i].Surf = this;
 				DataPtrs[i].xStart = start;
-				start += NumXGridPoints/myCPUCount;
-				if (i+1 == myCPUCount) start = NumXGridPoints;
+				start = WorkerThread::SliceEnd(NumXGridPoints, i, myCPUCount);
 				DataPtrs[i].xEnd = start;
 				DataPtrs[i].lFrame = lFrame;
 				DataPtrs[i].Basis = Basis;
@@ -392,7 +391,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 	Contour = ContourHndl;
 	
 	if (WorkerThread::GetCPUCount() > 1) {
-		int myCPUCount = WorkerThread::GetCPUCount();
+		int myCPUCount = WorkerThread::ThreadsFor(NumVertices);
 		//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 		//not sure if this is needed. It appears the default is 1?
 		//		wxThread::SetConcurrency(myCPUCount);
@@ -406,8 +405,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 			DataPtrs[i].MolData = lData;
 			DataPtrs[i].TotalDensity = TotalAODensity;
 			DataPtrs[i].xStart = start;
-			start += NumVertices/myCPUCount;
-			if (i+1 == myCPUCount) start = NumVertices;
+			start = WorkerThread::SliceEnd(NumVertices, i, myCPUCount);
 			DataPtrs[i].xEnd = start;
 			DataPtrs[i].GHData = &GHData;
 			DataPtrs[i].grid = lGrid;

@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <thread>
 
 /**
@@ -41,10 +42,28 @@ public:
 
 	/// The WorkerThread running the calling code (NULL on other threads).
 	static WorkerThread * This(void) { return current; }
-	/// Number of hardware threads (at least 1).
+	/// Number of hardware threads (at least 1), or the MMP_THREADS
+	/// environment variable if it is set.
 	static int GetCPUCount(void) {
-		unsigned n = std::thread::hardware_concurrency();
-		return n ? (int) n : 1;
+		static const int count = [] {
+			const char * env = getenv("MMP_THREADS");
+			if (env && atoi(env) > 0) return atoi(env);
+			unsigned n = std::thread::hardware_concurrency();
+			return n ? (int) n : 1;
+		}();
+		return count;
+	}
+	/// Threads to use for work items: one per CPU, but no more than
+	/// items, so that every thread gets at least one.
+	static int ThreadsFor(long items) {
+		long n = GetCPUCount();
+		if (n > items) n = items;
+		return n < 1 ? 1 : (int) n;
+	}
+	/// End (exclusive) of thread i's share when items are split evenly
+	/// between count threads; thread i starts where thread i-1 ends.
+	static long SliceEnd(long items, int i, int count) {
+		return (items * (i + 1)) / count;
 	}
 
 private:

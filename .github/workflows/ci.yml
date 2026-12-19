@@ -55,6 +55,14 @@ jobs:
         working-directory: build
         run: ctest --output-on-failure
 
+      # Grids are split between threads; more threads than grid planes must
+      # give the same results (runners have few cores, so force it).
+      - name: Golden tests with 64 threads
+        working-directory: build
+        env:
+          MMP_THREADS: "64"
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}ctest --output-on-failure -R golden
+
       # On failure, keep the dumps this platform produced so they can be
       # compared with tests/golden/expected.
       - name: Collect dumps on failure

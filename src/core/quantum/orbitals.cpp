@@ -2670,7 +2670,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	
 //#if 0
 		if (WorkerThread::GetCPUCount() > 1) {
-			int myCPUCount = WorkerThread::GetCPUCount();
+			int myCPUCount = WorkerThread::ThreadsFor(NumXGridPoints);
 			//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 			//not sure if this is needed. It appears the default is 1?
 			//		wxThread::SetConcurrency(myCPUCount);
@@ -2682,8 +2682,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			for (i=0; i<myCPUCount; i++) {
 				DataPtrs[i].Surf = this;
 				DataPtrs[i].xStart = start;
-				start += NumXGridPoints/myCPUCount;
-				if (i+1 == myCPUCount) start = NumXGridPoints;
+				start = WorkerThread::SliceEnd(NumXGridPoints, i, myCPUCount);
 				DataPtrs[i].xEnd = start;
 				DataPtrs[i].Atoms = lFrame->Atoms;
 				DataPtrs[i].Basis = Basis;
@@ -3593,7 +3592,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
 		if (WorkerThread::GetCPUCount() > 1) {
-		int myCPUCount = WorkerThread::GetCPUCount();
+		int myCPUCount = WorkerThread::ThreadsFor(NumXGridPoints);
 		//Ok we have multiple CPUs so create a worker thread for each CPU and split up the grid calculation
 			//not sure if this is needed. It appears the default is 1?
 //		wxThread::SetConcurrency(myCPUCount);
@@ -3615,8 +3614,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		for (i=0; i<myCPUCount; i++) {
 			DataPtrs[i].Surf = this;
 			DataPtrs[i].xStart = start;
-			start += NumXGridPoints/myCPUCount;
-			if (i+1 == myCPUCount) start = NumXGridPoints;
+			start = WorkerThread::SliceEnd(NumXGridPoints, i, myCPUCount);
 			DataPtrs[i].xEnd = start;
 			DataPtrs[i].Atoms = lFrame->Atoms;
 			DataPtrs[i].Basis = Basis;
