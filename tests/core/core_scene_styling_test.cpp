@@ -69,8 +69,8 @@ int main(int argc, char ** argv) {
 	const SceneAtom * a1 = NULL;
 	const SceneAtom * a2 = NULL;
 	for (const SceneAtom & atom : plain.atoms) {
-		if (atom.id == bond.atom1) a1 = &atom;
-		if (atom.id == bond.atom2) a2 = &atom;
+		if (atom.index == bond.atom1) a1 = &atom;
+		if (atom.index == bond.atom2) a2 = &atom;
 	}
 	if (!a1 || !a2) return 3;
 	const float length = (a2->position - a1->position).Magnitude();
@@ -110,7 +110,7 @@ int main(int argc, char ** argv) {
 	Check(bondsOk, "bonds to a ghost are not pickable and are capped at the ghost");
 
 	// A single bond built for the preview matches the same bond in the scene.
-	const Bond & first = SceneBuilderTestAccess::GetBond(*frame, plain.bonds[0].id);
+	const Bond & first = SceneBuilderTestAccess::GetBond(*frame, plain.bonds[0].index);
 	const Scene preview = SceneBuilder::BuildBond(first, SceneBuilderTestAccess::Atom(*frame, first.Atom1),
 												  SceneBuilderTestAccess::Atom(*frame, first.Atom2), *gPreferences);
 	Check(preview.bonds.size() == 1 && preview.atoms.size() == 2 &&

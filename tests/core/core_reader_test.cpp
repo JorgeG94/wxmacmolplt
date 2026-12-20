@@ -154,7 +154,7 @@ int main(int argc, char ** argv) {
 			bool hasArrowWidth = false;
 			for (const SceneVector & vector : gradientScene.vectors) {
 				hasGradient = true;
-				includesHiddenAtom = includesHiddenAtom || vector.id == 0;
+				includesHiddenAtom = includesHiddenAtom || vector.atomIndex == 0;
 				hasArrowWidth = hasArrowWidth || vector.width > 0.0f;
 			}
 			Check(hasGradient, "gradient vectors are included in the scene");
@@ -192,7 +192,7 @@ int main(int argc, char ** argv) {
 			for (const SceneVector & vector : vibrationScene.vectors) {
 				if (vector.kind == SceneVectorKind::Gradient) continue;
 				hasModeVector = true;
-				includesHiddenAtom = includesHiddenAtom || vector.id == 0;
+				includesHiddenAtom = includesHiddenAtom || vector.atomIndex == 0;
 			}
 			Check(hasModeVector, "normal-mode vectors are included in the scene");
 			Check(!includesHiddenAtom, "hidden atoms do not emit normal-mode vectors");

@@ -50,6 +50,8 @@ public:
 		data.Annotations.push_back(new AnnotationMarker(0));
 		data.Annotations.push_back(new AnnotationLength(0, 1));
 		data.Annotations.push_back(new AnnotationAngle(0, 1, 2));
+		data.Annotations.push_back(new AnnotationLength(0, 99));	// no such atom
+		data.Annotations.push_back(new AnnotationMarker(1));
 	}
 };
 
@@ -117,6 +119,13 @@ static void CheckSurfaceKinds(MoleculeData & data) {
 		  "a 3D record holds the raw and the resolved mesh");
 	Check(lines->gridPoints == 4 && lines->grid.size() == 16 && !lines->contourLines.empty(),
 		  "a 2D record holds its grid and traced contour lines");
+	Check(SurfaceHeader(scene.surfaces[0]).index == 0 && SurfaceHeader(scene.surfaces[1]).index == 1 &&
+		  SurfaceHeader(scene.surfaces[2]).index == 2, "surfaces carry their position in the frame");
+	Check(SurfaceHandlePickId(scene.surfaces[2], 1) == ScenePickId::Surface(2, 1) &&
+		  SurfaceHandlePickId(scene.surfaces[2], kSurfaceHandleCount).IsNone() &&
+		  SurfaceHandlePickId(scene.surfaces[0], 0).IsNone() &&
+		  SurfaceHandlePickId(scene.surfaces[1], 0).IsNone(),
+		  "a 1D surface has two pickable handles; the other kinds none");
 	Check(plot->gridPoints == 5 && plot->grid.size() == 5 && plot->profile.segments.size() == 4,
 		  "a 1D record holds its grid and profile");
 }
@@ -169,7 +178,7 @@ static void CheckAtomRadii(MoleculeData & data) {
 static void CheckFindAtom(const MoleculeData & data) {
 	const Scene scene = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
 	bool found = !scene.atoms.empty();
-	for (const SceneAtom & atom : scene.atoms) found = found && scene.FindAtom(atom.id) == &atom;
+	for (const SceneAtom & atom : scene.atoms) found = found && scene.FindAtom(atom.index) == &atom;
 	Check(found, "FindAtom finds each atom by its model index");
 	Check(!scene.FindAtom(-1) && !scene.FindAtom(1000000), "and nothing for an index not in the scene");
 }
@@ -181,7 +190,7 @@ static void CheckVectorStart(MoleculeData & data) {
 	Scene scene = SceneBuilder::Build(data, *gPreferences);
 	bool inside = !scene.vectors.empty();
 	for (const SceneVector & vector : scene.vectors) {
-		const SceneAtom * atom = scene.FindAtom(vector.id);
+		const SceneAtom * atom = scene.FindAtom(vector.atomIndex);
 		inside = inside && atom && Same(vector.startOffset, 0.95f * atom->sphereRadius);
 	}
 	Check(inside, "a vector starts at 95% of its atom's sphere radius");
@@ -205,11 +214,101 @@ static void CheckAnnotationTypes(MoleculeData & data) {
 	SceneBuilderTestAccess::AddAnnotations(data);
 	const std::vector<SceneAnnotation> annotations =
 		SceneBuilder::BuildAnnotations(data, *gPreferences);
-	Check(annotations.size() == 3 &&
+	Check(annotations.size() == 4 &&
 		  annotations[0].type == SceneAnnotationType::Marker &&
 		  annotations[1].type == SceneAnnotationType::Length &&
-		  annotations[2].type == SceneAnnotationType::Angle,
-		  "built annotations carry their type");
+		  annotations[2].type == SceneAnnotationType::Angle &&
+		  annotations[3].type == SceneAnnotationType::Marker,
+		  "built annotations carry their type, and one on a missing atom is left out");
+	Check(annotations.size() == 4 && annotations[2].index == 2 && annotations[3].index == 4 &&
+		  annotations[3].PickId() == ScenePickId::Annotation(4),
+		  "an annotation keeps its model index although one before it was left out");
+}
+
+static void CheckPickIds(MoleculeData & data) {
+	Scene scene = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
+	bool atoms = !scene.atoms.empty();
+	for (const SceneAtom & atom : scene.atoms)
+		atoms = atoms && atom.PickId() == ScenePickId::Atom(static_cast<uint32_t>(atom.index)) &&
+			atom.IsPickable() == atom.visible;
+	Check(atoms, "an atom's pick id is its model index, and a drawn atom can be picked");
+	bool bonds = !scene.bonds.empty();
+	for (const SceneBond & bond : scene.bonds)
+		bonds = bonds && bond.PickId() == ScenePickId::Bond(static_cast<uint32_t>(bond.index)) &&
+			bond.IsPickable();
+	Check(bonds, "a bond's pick id is its model index");
+
+	SceneAtom blank;
+	Check(blank.PickId().IsNone() && SceneBond().PickId().IsNone() &&
+		  SceneAnnotation().PickId().IsNone(), "a record without an index has no pick id");
+	SceneAtom ghost = scene.atoms[0];
+	ghost.ghost = true;
+	SceneAtom hidden = scene.atoms[0];
+	hidden.sphereDrawn = false;
+	Check(!ghost.IsPickable() && !hidden.IsPickable(), "ghosts and atoms with no sphere cannot be picked");
+	SceneBond blocked = scene.bonds[0];
+	blocked.pickable = false;
+	Check(!blocked.IsPickable(), "a bond between symmetry ghosts cannot be picked");
+
+	gPreferences->DrawWireFrame(true);
+	scene = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
+	gPreferences->DrawWireFrame(false);
+	bool none = !scene.atoms.empty();
+	for (const SceneAtom & atom : scene.atoms) none = none && !atom.IsPickable();
+	Check(none, "wireframe draws no atom spheres, so none is picked");
+
+	gPreferences->ShowAtomNumberLabels(true);
+	const Scene labelled = SceneBuilder::Build(data, *gPreferences);
+	gPreferences->ShowAtomNumberLabels(false);
+	bool labels = !labelled.overlays.empty();
+	for (const SceneOverlay & overlay : labelled.overlays)
+		labels = labels && overlay.atomIndex >= 0 && labelled.FindAtom(overlay.atomIndex);
+	Check(labels, "an atom's label names its atom");
+}
+
+static void CheckSelectionNames() {
+	const ScenePickId ids[] = {
+		ScenePickId::Atom(0), ScenePickId::Atom(41), ScenePickId::Bond(7),
+		ScenePickId::Annotation(3), ScenePickId::Surface(2, 0), ScenePickId::Surface(2, 1),
+		ScenePickId::BondSite(5, 0), ScenePickId::BondSite(5, 5)};
+	bool roundTrip = true;
+	for (const ScenePickId & id : ids) {
+		const SelectionNames names = ToSelectionNames(id);
+		roundTrip = roundTrip && names.count >= 2 &&
+			FromSelectionNames(names.names, names.count) == id;
+	}
+	Check(roundTrip, "every pick id survives the trip through GL selection names");
+	Check(ToSelectionNames(ScenePickId()).count == 0 &&
+		  FromSelectionNames(nullptr, 0).IsNone(), "no id is no names");
+
+	// The names the renderer pushes and the canvas read before the pick id.
+	SelectionNames names = ToSelectionNames(ScenePickId::Atom(5));
+	Check(names.count == 2 && names.names[0] == MMP_ATOM && names.names[1] == 6,
+		  "an atom is (atom, index + 1)");
+	names = ToSelectionNames(ScenePickId::BondSite(3, 2));
+	Check(names.count == 3 && names.names[0] == MMP_ATOM && names.names[1] == 4 &&
+		  names.names[2] == 3, "a bond site is (atom, index + 1, site + 1)");
+	names = ToSelectionNames(ScenePickId::Surface(1, 1));
+	Check(names.count == 3 && names.names[0] == MMP_1DSURFACE && names.names[1] == 2 &&
+		  names.names[2] == 2, "a surface handle is (1D surface, index + 1, handle + 1)");
+	names = ToSelectionNames(ScenePickId::Bond(0));
+	Check(names.count == 2 && names.names[0] == MMP_BOND && names.names[1] == 1, "a bond");
+	names = ToSelectionNames(ScenePickId::Annotation(0));
+	Check(names.count == 2 && names.names[0] == MMP_ANNOTATION && names.names[1] == 1, "an annotation");
+
+	const uint32_t nothing[] = {MMP_NULL, 4};
+	const uint32_t noIndex[] = {MMP_ATOM, 0};
+	const uint32_t unknown[] = {99, 4};
+	const uint32_t farHandle[] = {MMP_1DSURFACE, 1, 3};
+	const uint32_t bareSurface[] = {MMP_1DSURFACE, 1};
+	const uint32_t lone[] = {MMP_ATOM};
+	const uint32_t plainAtom[] = {MMP_ATOM, 4, 0, 7};
+	Check(FromSelectionNames(nothing, 2).IsNone() && FromSelectionNames(noIndex, 2).IsNone() &&
+		  FromSelectionNames(unknown, 2).IsNone() && FromSelectionNames(farHandle, 3).IsNone() &&
+		  FromSelectionNames(bareSurface, 2).IsNone() && FromSelectionNames(lone, 1).IsNone(),
+		  "names that stand for nothing give no id");
+	Check(FromSelectionNames(plainAtom, 4) == ScenePickId::Atom(3),
+		  "an empty site name is a plain atom; extra names are ignored");
 }
 
 int main(int argc, char ** argv) {
@@ -225,6 +324,8 @@ int main(int argc, char ** argv) {
 	if (!data.GetCurrentFramePtr() || data.GetCurrentFramePtr()->GetNumAtoms() < 3) return 3;
 
 	CheckAtomRadii(data);
+	CheckPickIds(data);
+	CheckSelectionNames();
 	CheckFindAtom(data);
 	CheckAnnotationTypes(data);
 	CheckSurfaceKinds(data);

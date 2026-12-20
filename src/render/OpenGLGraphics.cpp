@@ -322,12 +322,12 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glPushMatrix();
 		glLoadIdentity();
 		glMatrixMode(GL_MODELVIEW);
-		glLoadName(MMP_ANNOTATION);
+		glLoadName(SelectionKindName(ScenePickId::Kind::Annotation));
 		glPushName(0);
 		glDisable(GL_BLEND);
 		glDisable(GL_LIGHTING);
 		for (const SceneAnnotation & annotation : annotations) {
-			glLoadName(GLuint(annotation.id + 1));
+			glLoadName(SelectionIndexName(static_cast<uint32_t>(annotation.index)));
 			SetSceneColor(annotation.color);
 			DrawSceneAnnotation(annotation, this);
 		}
@@ -819,7 +819,7 @@ void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
 	glTranslatef(x, y, 0.0f);
 	glScalef(300, 300, 1);
 	
-	glLoadName(MMP_NULL);
+	glLoadName(SelectionKindName(ScenePickId::Kind::None));
 
 	// glDisable(GL_DEPTH_TEST); 
 	glfStartBitmapDrawing();
@@ -846,7 +846,7 @@ void MolDisplayWin::DrawLabel(const Scene & scene) {
 	glfStringCentering(true);
 
 	CPoint3D origPt, transPt;
-	glLoadName(MMP_ATOM);
+	glLoadName(SelectionKindName(ScenePickId::Kind::Atom));
 	glPushName(0);
 	for (const SceneOverlay & overlay : scene.overlays) {
 		if (overlay.space != SceneOverlaySpace::World) continue;
@@ -861,7 +861,9 @@ void MolDisplayWin::DrawLabel(const Scene & scene) {
 				  1.0f - overlay.color.g,
 				  1.0f - overlay.color.b);
 		glScalef(overlay.scale, overlay.scale, 1.0f);
-		glLoadName(GLuint(overlay.id + 1));
+		// Picking a label picks its atom.
+		glLoadName(overlay.atomIndex >= 0
+			? SelectionIndexName(static_cast<uint32_t>(overlay.atomIndex)) : 0);
 		const wxString label = wxString::FromUTF8(overlay.text.c_str());
 		glfDrawSolidString(label.mb_str(wxConvUTF8));
 		glPopMatrix();
@@ -899,10 +901,10 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 
 	float Quality = Prefs->GetQD3DAtomQuality();
 	long NumAtoms = 0;	// one past the highest atom id in the scene
-	for (const SceneAtom & atom : scene.atoms) NumAtoms = std::max(NumAtoms, atom.id + 1);
+	for (const SceneAtom & atom : scene.atoms) NumAtoms = std::max(NumAtoms, atom.index + 1);
 	std::vector<const SceneAtom *> atomsById(static_cast<size_t>(NumAtoms), nullptr);
 	for (const SceneAtom & atom : scene.atoms) {
-		if (atom.id >= 0) atomsById[static_cast<size_t>(atom.id)] = &atom;
+		if (atom.index >= 0) atomsById[static_cast<size_t>(atom.index)] = &atom;
 	}
 	// For really large systems the size of the individual atoms and bonds gets small so there doesn't
 	// seem to be a need for the quality to remain high. This is an attempt to silently degrade the display quality
@@ -915,7 +917,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 
 	glEnable(GL_RESCALE_NORMAL);
 	if (scene.atomStyle != SceneAtomStyle::Wireframe) {
-		glLoadName(MMP_ATOM);
+		glLoadName(SelectionKindName(ScenePickId::Kind::Atom));
 		glPushName(0);
 		for (const SceneAtom & atom : scene.atoms) {
 
@@ -943,7 +945,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 				continue;
 			}
 
-			glLoadName(GLuint(atom.id + 1));
+			glLoadName(SelectionIndexName(static_cast<uint32_t>(atom.index)));
 			const bool draw_subdued = atom.subdued;
 
 			if (draw_subdued) {
@@ -997,7 +999,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 
 			if (InEditMode() && show_bond_sites) {
 				glPushMatrix();
-				DrawBondingSites(atom.id, radius, core_obj);
+				DrawBondingSites(atom.index, radius, core_obj);
 				glPopMatrix();
 			}
 
@@ -1019,7 +1021,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	// atom radius to the bond size and get a nice rounded end cap. If bonds
 	// are not colored by atom color then the sphere is skipped and a simple
 	// disk closes off the cylinder
-	glLoadName(MMP_BOND);
+	glLoadName(SelectionKindName(ScenePickId::Kind::Bond));
 	glPushName(0);
 	// Bond cylinders are drawn by scaling a unit cylinder non-uniformly,
 	// which GL_RESCALE_NORMAL can't correct for.
@@ -1031,8 +1033,8 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 		const SceneAtom * atom2 = atomsById[static_cast<size_t>(bond.atom2)];
 		if (!atom1 || !atom2) continue;
 
-		if (bond.pickable) {
-			glLoadName(GLuint(bond.id + 1));
+		if (bond.IsPickable()) {
+			glLoadName(SelectionIndexName(static_cast<uint32_t>(bond.index)));
 		} else {
 			glLoadName(0);
 		}
@@ -1060,8 +1062,8 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 30.0f);
 	const CPoint3D NormStart(0.0f, 0.0f, 1.0f);
 	for (const SceneVector & vector : scene.vectors) {
-		if (vector.id < 0 || vector.id >= NumAtoms) continue;
-		const SceneAtom * atom = atomsById[static_cast<size_t>(vector.id)];
+		if (vector.atomIndex < 0 || vector.atomIndex >= NumAtoms) continue;
+		const SceneAtom * atom = atomsById[static_cast<size_t>(vector.atomIndex)];
 		if (!atom) continue;
 
 		CPoint3D direction = vector.direction;
@@ -1297,11 +1299,11 @@ void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
 		glCallList(GetSphereList());
 		glPopMatrix();
 	};
-	glLoadName(MMP_1DSURFACE);
-	glPushName(static_cast<GLuint>(surface.id + 1));
-	glPushName(1);
+	glLoadName(SelectionKindName(ScenePickId::Kind::Surface));
+	glPushName(SelectionIndexName(static_cast<uint32_t>(surface.index)));
+	glPushName(SelectionPartName(0));
 	drawSphere(surface.origin, profile.endpointRadius);
-	glLoadName(2);
+	glLoadName(SelectionPartName(1));
 	drawSphere(surface.end, profile.endpointRadius);
 
 	// The one thing the camera decides: which way the plot stands off the

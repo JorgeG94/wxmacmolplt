@@ -315,8 +315,8 @@ void CopyGrid(const float * grid, long count, std::vector<float> & target) {
 const SceneAtom * Scene::FindAtom(long index) const {
 	// Atoms are in model order, so the indices ascend.
 	const auto found = std::lower_bound(atoms.begin(), atoms.end(), index,
-		[](const SceneAtom & atom, long wanted) {return atom.id < wanted;});
-	return (found != atoms.end() && found->id == index) ? &*found : nullptr;
+		[](const SceneAtom & atom, long wanted) {return atom.index < wanted;});
+	return (found != atoms.end() && found->index == index) ? &*found : nullptr;
 }
 
 std::string Scene::Dump(void) const {
@@ -338,7 +338,7 @@ std::string Scene::Dump(void) const {
 	out << "symmetry_edit: " << (symmetryEdit ? "true" : "false") << "\n";
 	out << "atoms: " << atoms.size() << "\n";
 	for (const SceneAtom & atom : atoms) {
-		out << "atom " << atom.id << " type " << atom.atomType
+		out << "atom " << atom.index << " type " << atom.atomType
 			<< " pos " << atom.position.x << " " << atom.position.y << " " << atom.position.z
 			<< " radius " << atom.drawnRadius
 			<< " color " << atom.color.r << " " << atom.color.g << " " << atom.color.b
@@ -351,7 +351,7 @@ std::string Scene::Dump(void) const {
 	}
 	out << "bonds: " << bonds.size() << "\n";
 	for (const SceneBond & bond : bonds) {
-		out << "bond " << bond.id << " " << bond.atom1 << " " << bond.atom2
+		out << "bond " << bond.index << " " << bond.atom1 << " " << bond.atom2
 			<< " order " << static_cast<int>(bond.order)
 			<< " radius " << bond.radius
 			<< " color1 " << bond.color1.r << " " << bond.color1.g << " " << bond.color1.b
@@ -365,7 +365,7 @@ std::string Scene::Dump(void) const {
 	}
 	out << "vectors: " << vectors.size() << "\n";
 	for (const SceneVector & vector : vectors) {
-		out << "vector " << vector.id << " kind " << (vector.kind == SceneVectorKind::Gradient ? "gradient" : "normal-mode")
+		out << "vector " << vector.atomIndex << " kind " << (vector.kind == SceneVectorKind::Gradient ? "gradient" : "normal-mode")
 			<< " origin ";
 		DumpPoint(out, vector.origin);
 		out << " direction ";
@@ -377,7 +377,7 @@ std::string Scene::Dump(void) const {
 	}
 	out << "annotations: " << annotations.size() << "\n";
 	for (const SceneAnnotation & annotation : annotations) {
-		out << "annotation " << annotation.id << " type " << static_cast<int>(annotation.type)
+		out << "annotation " << annotation.index << " type " << static_cast<int>(annotation.type)
 			<< " atoms";
 		for (long atomId : annotation.atomIds) out << " " << atomId;
 		out << " points " << annotation.points.size();
@@ -494,12 +494,12 @@ SceneColor FromRGB65536(const RGBColor & color) {
 /// renderer: a radius of exactly 0.01f is below it.)
 const double kMinimumSphereRadius = 0.01;
 
-SceneAtom MakeAtom(long id, const mpAtom & atom, const WinPrefs & prefs,
+SceneAtom MakeAtom(long index, const mpAtom & atom, const WinPrefs & prefs,
 				   const SceneDisplayState & state) {
 	const short atomType = atom.GetType();
 	const long typeIndex = atomType - 1;
 	SceneAtom built;
-	built.id = id;
+	built.index = index;
 	built.atomType = atomType;
 	built.position = atom.Position;
 	built.sphereRadius = prefs.GetAtomScale() * prefs.GetAtomSize(typeIndex);
@@ -532,12 +532,12 @@ float SplitFraction(const SceneAtom & atom1, const SceneAtom & atom2) {
 	return 0.5 + 0.5 * (percent1 - percent2);
 }
 
-SceneBond MakeBond(long id, long atom1Id, long atom2Id, const Bond & bond,
+SceneBond MakeBond(long index, long atom1Id, long atom2Id, const Bond & bond,
 				   const mpAtom & atom1, const mpAtom & atom2,
 				   const SceneAtom & sceneAtom1, const SceneAtom & sceneAtom2,
 				   const WinPrefs & prefs, const SceneDisplayState & state) {
 	SceneBond built;
-	built.id = id;
+	built.index = index;
 	built.atom1 = atom1Id;
 	built.atom2 = atom2Id;
 	built.order = bond.Order;
@@ -604,7 +604,7 @@ Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinP
 
 	// Atoms are skipped when untyped, so ids do not index scene.atoms.
 	std::vector<const SceneAtom *> atomsById(static_cast<size_t>(frame->GetNumAtoms()), nullptr);
-	for (const SceneAtom & atom : scene.atoms) atomsById[static_cast<size_t>(atom.id)] = &atom;
+	for (const SceneAtom & atom : scene.atoms) atomsById[static_cast<size_t>(atom.index)] = &atom;
 
 	for (long i = 0; i < frame->GetNumBonds(); i++) {
 		const Bond & bond = frame->Bonds[i];
@@ -820,10 +820,11 @@ void SceneBuilder::AddAtomLabels(const MoleculeData & data, const WinPrefs & pre
 			std::ostringstream label;
 			if (scene.symbolLabels) label << atom.elementLabel;
 			if (scene.numberLabels) {
-				label << (atom.id + 1);
+				label << (atom.index + 1);
 			}
 			SceneOverlay overlay;
-			overlay.id = atom.id;
+			overlay.id = atom.index;
+			overlay.atomIndex = atom.index;
 			overlay.space = SceneOverlaySpace::World;
 			overlay.text = label.str();
 			overlay.origin = atom.position;
@@ -848,7 +849,7 @@ void SceneBuilder::AddVibrationVectors(const MoleculeData & data, const WinPrefs
 				for (long i = 0; i < frame.GetNumAtoms(); i++) {
 					if (frame.Atoms[i].GetInvisibility()) continue;
 					SceneVector vector;
-					vector.id = i;
+					vector.atomIndex = i;
 					vector.origin = frame.Atoms[i].Position;
 					vibrations->GetModeOffset(start + i, vector.direction);
 					vector.direction *= prefs.GetVectorScale();
@@ -878,7 +879,7 @@ void SceneBuilder::AddGradientVectors(const WinPrefs & prefs, const Frame & fram
 				if (!frame.RetrieveAtomGradient(i, gradient)) continue;
 				gradient *= gradientScale;
 				SceneVector vector;
-				vector.id = i;
+				vector.atomIndex = i;
 				vector.origin = frame.Atoms[i].Position;
 				vector.direction = gradient;
 				CPoint3D scaledDirection = vector.direction;
@@ -1015,10 +1016,11 @@ SceneSurfaceType ToSceneSurfaceType(SurfaceType type) {
 
 namespace {
 
-SceneSurfaceHeader MakeSurfaceHeader(long id, unsigned long long surfaceId,
+SceneSurfaceHeader MakeSurfaceHeader(long index, long id, unsigned long long surfaceId,
 									 unsigned long long meshRevision, SurfaceType type,
 									 const char * label, bool visible) {
 	SceneSurfaceHeader header;
+	header.index = index;
 	header.id = id;
 	header.surfaceId = surfaceId;
 	header.meshRevision = meshRevision;
@@ -1030,12 +1032,12 @@ SceneSurfaceHeader MakeSurfaceHeader(long id, unsigned long long surfaceId,
 
 } // namespace
 
-std::optional<SceneSurface> SceneBuilder::BuildSurface(const Surface & base,
+std::optional<SceneSurface> SceneBuilder::BuildSurface(const Surface & base, long index,
 													   const WinPrefs & prefs,
 													   bool captureThreeDimensionalGrid,
 													   const Scene * previous) {
 	// The label is refreshed by MoleculeData::UpdateSurfacesForDisplay.
-	const SceneSurfaceHeader header = MakeSurfaceHeader(base.ID, base.GetUniqueID(),
+	const SceneSurfaceHeader header = MakeSurfaceHeader(index, base.ID, base.GetUniqueID(),
 		base.GetMeshRevision(), base.GetSurfaceType(), base.Label, base.Visible);
 	if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(&base)) {
 		SceneSurface1D built;
@@ -1084,7 +1086,7 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 		const Surface * base = frame->GetSurface(i);
 		if (!base) continue;
 		if (std::optional<SceneSurface> built =
-				BuildSurface(*base, prefs, captureThreeDimensionalGrid, previous)) {
+				BuildSurface(*base, i, prefs, captureThreeDimensionalGrid, previous)) {
 			scene.surfaces.push_back(std::move(*built));
 		}
 	}
@@ -1102,7 +1104,7 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 		if (!annotation) continue;
 
 		SceneAnnotation built;
-		built.id = i;
+		built.index = i;
 		built.type = ToSceneAnnotationType(annotation->getType());
 		bool valid = true;
 		for (long atomIndex = 0; atomIndex < 4; atomIndex++) {

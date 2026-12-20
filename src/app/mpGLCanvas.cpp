@@ -2106,7 +2106,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 		CPoint3D *end_point;
 		CPoint3D *other_end_point;
 
-		Surf1DBase *surf1D = dynamic_cast<Surf1DBase *>(mMainData->cFrame->GetSurfaceWithID(selected));
+		Surf1DBase *surf1D = dynamic_cast<Surf1DBase *>(mMainData->cFrame->GetSurface(selected));
 
 		if (!surf1D || selected_site == -1) {
 			return;
@@ -2295,20 +2295,20 @@ void MpGLCanvas::testPicking(int x, int y) {
 	unsigned int min_depth = 0xFFFFFFFF;
 
 	// Each hit record has number of names, min depth, max depth, and a list of
-	// names on the stack for the hit.  For atoms, bonds, and annotations,
-	// there'll be a type identifier and then an item identifier.  For 
-	// bonding sites, they'll be the atom type id, the element id, and then
-	// the bond id.
+	// names on the stack for the hit.  FromSelectionNames reads the names
+	// (see ScenePick.h); the nearest hit that names something is selected.
+	// A bonding site is an atom with a site; the canvas keeps those in
+	// selected and selected_site.
 	int i, j;
 	for (i = 0, j = 0; i < hits; i++) {
-		if (buff[j + 1] < min_depth && buff[j + 3] != MMP_NULL && buff[j + 4] != 0) {
+		const ScenePickId hit = FromSelectionNames(&buff[j + 3], buff[j]);
+		if (buff[j + 1] < min_depth && !hit.IsNone()) {
 			min_depth = buff[j + 1];
-			selected_type = buff[j + 3];
-			if (buff[j] > 1) {
-				selected = buff[j + 4] - 1;
-				if (buff[j] > 2) {
-					selected_site = buff[j + 5] - 1;	
-				}
+			selected_type = SelectionKindName(hit.kind);
+			selected = hit.index;
+			if (hit.kind == ScenePickId::Kind::BondSite ||
+				hit.kind == ScenePickId::Kind::Surface) {
+				selected_site = hit.part;
 			}
 		}
 		j += buff[j] + 3;

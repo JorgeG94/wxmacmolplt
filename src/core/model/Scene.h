@@ -3,6 +3,7 @@
 
 #include "Geometries.h"
 #include "MyTypes.h"
+#include "ScenePick.h"
 
 #include <cstdint>
 #include <optional>
@@ -32,7 +33,9 @@ struct SceneDisplayState {
 };
 
 struct SceneAtom {
-	long id = -1;
+	/// Index of the atom in the model's frame (Frame::Atoms). Atoms of no type
+	/// are left out of the scene, so this is not a position in Scene::atoms.
+	long index = -1;
 	long atomType = 0;
 	CPoint3D position;
 	/// The atom's display size: the element's radius times the atom scale
@@ -60,10 +63,18 @@ struct SceneAtom {
 	/// Symmetry editing is on and this atom is not symmetry unique: drawn as a
 	/// stippled outline in the scene's foreground colour, not pickable.
 	bool ghost = false;
+
+	ScenePickId PickId() const {
+		return index < 0 ? ScenePickId() : ScenePickId::Atom(static_cast<uint32_t>(index));
+	}
+	/// Clicking the atom picks it: its sphere is drawn and it is not a ghost.
+	bool IsPickable() const {return sphereDrawn && !ghost;}
 };
 
 struct SceneBond {
-	long id = -1;
+	/// Index of the bond in the model's frame (Frame::Bonds).
+	long index = -1;
+	/// Model indices of the two atoms (SceneAtom::index).
 	long atom1 = -1;
 	long atom2 = -1;
 	BondOrder order = kSingleBond;
@@ -86,6 +97,12 @@ struct SceneBond {
 	/// sphere there (wireframe, symmetry ghost or EFP wireframe).
 	bool capAtom1 = false;
 	bool capAtom2 = false;
+
+	ScenePickId PickId() const {
+		return index < 0 ? ScenePickId() : ScenePickId::Bond(static_cast<uint32_t>(index));
+	}
+	/// Clicking the bond picks it: it is drawn and not between symmetry ghosts.
+	bool IsPickable() const {return visible && pickable;}
 };
 
 /// What a vector arrow shows.
@@ -95,7 +112,9 @@ enum class SceneVectorKind {
 };
 
 struct SceneVector {
-	long id = -1;
+	/// Index of the atom (SceneAtom::index) the arrow belongs to. Arrows are
+	/// not picked.
+	long atomIndex = -1;
 	CPoint3D origin;
 	CPoint3D direction;
 	float width = 0.0f;
@@ -127,7 +146,9 @@ static_assert(static_cast<int>(SceneAnnotationType::Marker) == MP_ANNOTATION_MAR
 SceneAnnotationType ToSceneAnnotationType(int annotationType);
 
 struct SceneAnnotation {
-	long id = -1;
+	/// Index in the model's list of annotations (MoleculeData::Annotations);
+	/// invalid annotations are left out, so not a position in Scene::annotations.
+	long index = -1;
 	SceneAnnotationType type = SceneAnnotationType::Unknown;
 	std::vector<long> atomIds;
 	std::vector<CPoint3D> points;
@@ -140,6 +161,10 @@ struct SceneAnnotation {
 	/// Text scale of the value label.
 	float labelSize = 0.0f;
 	SceneColor color;
+
+	ScenePickId PickId() const {
+		return index < 0 ? ScenePickId() : ScenePickId::Annotation(static_cast<uint32_t>(index));
+	}
 };
 
 struct SceneLineSegment {
@@ -268,8 +293,12 @@ SceneSurfaceType ToSceneSurfaceType(SurfaceType type);
 /// What every kind of surface record carries. The kinds derive from it only to
 /// share these fields: nothing deletes or handles a record through the base.
 struct SceneSurfaceHeader {
-	/// The surface's id in the model (the key of Frame::GetSurfaceWithID), not
-	/// a position in the frame's list.
+	/// Position of the surface in the model's frame (Frame::GetSurface), which
+	/// names it uniquely.
+	long index = -1;
+	/// The surface's id in the model (Surface::ID), which links the same
+	/// surface across frames. Several surfaces can share one (it is often 0),
+	/// so it does not identify a surface within the scene: use index.
 	long id = -1;
 	/// Identity of the underlying Surface object: the same across scene
 	/// rebuilds, never reused by another surface. 0 means unknown.
@@ -370,6 +399,16 @@ inline const SceneSurfaceHeader & SurfaceHeader(const SceneSurface & surface) {
 					  surface);
 }
 
+/// A handle of a 1D surface: one of the spheres at its two ends, which can be
+/// picked and dragged. The other surfaces have no handles.
+inline ScenePickId SurfaceHandlePickId(const SceneSurface & surface, uint32_t handle) {
+	const long index = SurfaceHeader(surface).index;
+	return (index < 0 || !std::holds_alternative<SceneSurface1D>(surface) ||
+			handle >= kSurfaceHandleCount)
+		? ScenePickId()
+		: ScenePickId::Surface(static_cast<uint32_t>(index), handle);
+}
+
 /// 1, 2 or 3: the number of dimensions of the surface's grid.
 inline int SurfaceDimensions(const SceneSurface & surface) {
 	return static_cast<int>(surface.index()) + 1;
@@ -414,6 +453,9 @@ enum class SceneOverlaySpace {
 
 struct SceneOverlay {
 	long id = -1;
+	/// The atom a label belongs to (SceneAtom::index): picking the label
+	/// picks the atom. -1 for other overlays.
+	long atomIndex = -1;
 	SceneOverlaySpace space = SceneOverlaySpace::Screen;
 	std::string text;
 	float x = 0.0f;
@@ -507,7 +549,7 @@ private:
 	static void AddGradientVectors(const WinPrefs & prefs, const Frame & frame,
 								   Scene & scene);
 	/// The record for one model surface; none for a surface of no known kind.
-	static std::optional<SceneSurface> BuildSurface(const Surface & base,
+	static std::optional<SceneSurface> BuildSurface(const Surface & base, long index,
 													const WinPrefs & prefs,
 													bool captureThreeDimensionalGrid,
 													const Scene * previous);
