@@ -16,7 +16,10 @@
 #include "Scene.h"
 #include "SurfaceTypes.h"
 
+#include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <new>
 #include <string>
 
 static int gFailures = 0;
@@ -160,6 +163,16 @@ int main(int argc, char ** argv) {
 		  "a new mesh revision resolves the mesh again");
 	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &next);
 	Check(next.surfaces.size() == 2, "a scene can be rebuilt from itself");
+
+	// The colour scale of a new 3D surface is a constructor's job: build one
+	// in memory filled with NaN bytes, so a member the constructor leaves
+	// alone stays NaN and a reuse check comparing it never matches.
+	alignas(General3DSurface) unsigned char storage[sizeof(General3DSurface)];
+	std::memset(storage, 0xFF, sizeof(storage));
+	General3DSurface * poisoned = new (storage) General3DSurface(gPreferences);
+	Check(std::isfinite(poisoned->GetMaxSurfaceValue()) && poisoned->GetMaxSurfaceValue() > 0.0f,
+		  "a new 3D surface starts with a finite colour scale maximum");
+	poisoned->~General3DSurface();
 
 	std::printf("%d failure(s)\n", gFailures);
 	return gFailures ? 1 : 0;

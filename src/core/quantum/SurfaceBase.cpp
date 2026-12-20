@@ -662,6 +662,7 @@ Surf3DBase::Surf3DBase(WinPrefs * Prefs) {
 	Transparency = 0;
 	ContourValue = 0.1f;
 	GridSize = lOpts->GetGridSize();
+	MaxMEPValue = 0.1f;
 }
 Surf3DBase::Surf3DBase(void) : Surface() {
 	ContourHndl = NULL;
@@ -673,6 +674,7 @@ Surf3DBase::Surf3DBase(void) : Surface() {
 	NumVertices = NumPosContourTriangles = NumNegContourTriangles = 0;
 	GridMin = GridMax = 0;
 	Mode = 0;
+	MaxMEPValue = 0.1f;
 }
 Surf3DBase::~Surf3DBase(void) {
 	FreeContour();
