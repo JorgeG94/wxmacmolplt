@@ -117,83 +117,54 @@ void BasisSet::Normalize(bool /*InputNormed*/, bool /*NormOutput*/) {
 		}
 	}
 }
+namespace {
+/// Normalization constant of a primitive of angular momentum l (xx, xxx, ...
+/// type functions) with the given exponent: the factor BasisSet::Normalize
+/// applies to an input coefficient.
+double PrimitiveNormalization(int l, double exponent) {
+	double norm = sqrt(sqrt(pow(2.0/kPi, 3)));
+	for (int i = 1; i <= l; i++) norm *= 2.0/sqrt(2.0*i - 1.0);
+	return norm*pow(exponent, (2.0*l + 3.0)/4.0);
+}
+
+/// GAMESS shell letter. Spherical and Cartesian shells are written alike:
+/// ISPHER in $CONTRL chooses between them.
+char ShellLabelFor(short shellType) {
+	static const char labels[] = "SPDFGHI";
+	if (shellType == LShell || shellType == SHLShell) return 'L';
+	if (shellType >= SHSShell) shellType -= SHSShell;
+	return (shellType >= 0 && shellType < 7) ? labels[shellType] : '?';
+}
+
+/// Contraction coefficient of primitive iprim as GAMESS reads it in $DATA
+/// (it applies to a normalized primitive), for the s part of the shell, or
+/// for the p part of an L shell when pPart is set.
+double InputCoefficient(const BasisShell & shell, long iprim, bool pPart) {
+	const long index = pPart ? iprim + shell.NumPrims : iprim;
+	if (shell.InputCoef.size() > (size_t) index) return shell.InputCoef[index];
+	//Only the normalized coefficients are known: undo the normalization.
+	int l = 1;
+	if (!pPart) l = (shell.ShellType == LShell) ? 0 : shell.ShellType % SHSShell;
+	return shell.NormCoef[index]/PrimitiveNormalization(l, shell.Exponent[iprim]);
+}
+}
+
 void BasisSet::WriteBasis(BufferFile * File, long AtomNum) const {
-	double PI = acos(-1.0);
-	double PI32 = PI * sqrt(PI);
 	if ((AtomNum < MapLength)&&(AtomNum>=0)) {
 		long StartShell = BasisMap[2*AtomNum];
 		long EndShell = BasisMap[2*AtomNum + 1];
-			char	ShellLabel, Line[kMaxLineLength];
-			long	ishell, iprim;
-		for (ishell=StartShell; ishell<=EndShell; ishell++) {
-			switch (Shells[ishell].ShellType) {
-				case LShell:
-					ShellLabel = 'L';
-				break;
-				case SShell:
-					ShellLabel = 'S';
-				break;
-				case PShell:
-					ShellLabel = 'P';
-				break;
-				case DShell:
-					ShellLabel = 'D';
-				break;
-				case FShell:
-					ShellLabel = 'F';
-				break;
-				case GShell:
-					ShellLabel = 'G';
-				break;
-				case HShell:
-					ShellLabel = 'H';
-					break;
-				case IShell:
-					ShellLabel = 'I';
-					break;
-			}
-			sprintf(Line, "    %c %d", ShellLabel, Shells[ishell].NumPrims);
+		char	Line[kMaxLineLength];
+		for (long ishell=StartShell; ishell<=EndShell; ishell++) {
+			const BasisShell & shell = Shells[ishell];
+			const char ShellLabel = ShellLabelFor(shell.ShellType);
+			sprintf(Line, "    %c %d", ShellLabel, shell.NumPrims);
 			File->WriteLine(Line, true);
-			for (iprim=0; iprim<Shells[ishell].NumPrims; iprim++) {
-				double EE = Shells[ishell].Exponent[iprim] * Shells[ishell].Exponent[iprim];
-				double FACS = PI32/(EE*sqrt(EE));
-				double FACP =   0.5*FACS/EE;
-				double FACD =   0.75*FACS/(EE*EE);
-				double FACF =   1.875*FACS/(EE*EE*EE);
-				double FACG =   6.5625*FACS/(EE*EE*EE*EE);
-				double FACH =  29.53125*FACS/(EE*EE*EE*EE*EE);
-				double FACI = 162.421875*FACS/(EE*EE*EE*EE*EE*EE);
-				float backconv, backl;
-				switch (Shells[ishell].ShellType) {
-					case LShell:
-						backl = (float) sqrt(FACP);
-					case SShell:
-						backconv = (float) sqrt(FACS);
-					break;
-					case PShell:
-						backconv = (float) sqrt(FACP);
-					break;
-					case DShell:
-						backconv = (float) sqrt(FACD);
-					break;
-					case FShell:
-						backconv = (float) sqrt(FACF);
-					break;
-					case GShell:
-						backconv = (float) sqrt(FACG);
-					break;
-					case HShell:
-						backconv = (float) sqrt(FACH);
-						break;
-					case IShell:
-						backconv = (float) sqrt(FACI);
-						break;
-				}
-				sprintf(Line, "        %ld %f %f", iprim+1, Shells[ishell].Exponent[iprim],
-					Shells[ishell].NormCoef[iprim]*backconv);
+			for (long iprim=0; iprim<shell.NumPrims; iprim++) {
+				sprintf(Line, "        %ld %f %f", iprim+1, shell.Exponent[iprim],
+					InputCoefficient(shell, iprim, false));
 				File->WriteLine(Line, false);
-				if (Shells[ishell].ShellType == LShell) {
-					sprintf(Line, " %f", Shells[ishell].NormCoef[iprim+Shells[ishell].NumPrims]*backl);
+				if (shell.ShellType == LShell) {
+					sprintf(Line, " %f", InputCoefficient(shell, iprim, true));
 					File->WriteLine(Line, false);
 				}
 				File->WriteLine("", true);

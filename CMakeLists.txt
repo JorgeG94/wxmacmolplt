@@ -61,6 +61,16 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_camera_test PRIVATE -Werror)
     endif()
     add_test(NAME core/camera COMMAND core_camera_test)
+    add_executable(core_basis_test tests/core/core_basis_test.cpp)
+    target_link_libraries(core_basis_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_basis_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_basis_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/basis
+        COMMAND core_basis_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
     # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
