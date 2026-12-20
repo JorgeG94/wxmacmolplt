@@ -100,8 +100,8 @@ Each stage leaves the app working and is committed to main on its own.
 Status: every feature draws from the scene (commit 7cead11), and the images
 that exist match the pre-migration renderer. A design review of the scene
 layer found what remains; finish it in this order, each step checked against
-the images. Steps 1 to 3 are done (8cdfc3a, e53c637, f1703ca), except the
-two leftovers named in step 1:
+the images. Steps 1 to 4 are done (8cdfc3a, e53c637, f1703ca, 9114fed),
+except the two leftovers named in step 1:
 
 1. Image goldens for surfaces: 3D solid/wire/transparent, MEP colouring,
    2D contours, 1D plots, verified against the pre-migration renderer.
