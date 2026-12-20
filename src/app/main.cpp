@@ -196,6 +196,19 @@ static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 			return false;
 		}
 		surface->Update(data);
+	} else if (value == "orbital-2d-dashed" || value == "orbital-2d-wide") {
+		// The same contours with the negative ones dashed, or drawn as
+		// cylinders (the "cylinders for lines" preference).
+		prefs->DrawWireFrame(false);
+		Orb2DSurface * surface = AddOrbitalSurface<Orb2DSurface>(data, prefs, false);
+		if (!surface) {
+			fprintf(stderr, "render-image: style '%s' needs orbitals\n",
+					(const char *) style.mb_str(wxConvUTF8));
+			return false;
+		}
+		if (value == "orbital-2d-dashed") surface->SetDashLine(true);
+		else prefs->CylindersForLines(true);
+		surface->Update(data);
 	} else if (value == "density-1d") {
 		// Total electron density along the line through the first two atoms.
 		prefs->DrawWireFrame(false);

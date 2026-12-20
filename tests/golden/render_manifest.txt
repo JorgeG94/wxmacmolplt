@@ -18,3 +18,6 @@ tests/golden/inputs/gamess/exam02.log|orbital-solid|exam02-orbital-alpha|800x600
 tests/golden/inputs/gamess/exam02.log|orbital-beta|exam02-orbital-beta|800x600
 # Normal-mode arrows: the last (highest frequency) mode
 tests/golden/inputs/gamess/exam10.log|vibration|exam10-vibration|800x600
+# 2D orbital contours: negative ones dashed; all of them as cylinders
+samples/water.log|orbital-2d-dashed|water-orbital-2d-dashed|800x600
+samples/water.log|orbital-2d-wide|water-orbital-2d-wide|800x600

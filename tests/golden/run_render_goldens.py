@@ -30,7 +30,7 @@ MAX_MISMATCHED_PIXELS = 4
 # shift allowance absorbs (measured). Surface styles draw no labels.
 SHIFT_TOLERANT_STYLES = frozenset([
     "orbital-solid", "orbital-wire", "orbital-transparent", "orbital-beta",
-    "density-mep", "orbital-2d", "density-1d",
+    "density-mep", "orbital-2d", "density-1d", "orbital-2d-dashed", "orbital-2d-wide",
 ])
 # Styles compared by colour group instead of exact shade (owner-approved for
 # the wireframe orbital image only). Where wire lines of the two lobes and the
