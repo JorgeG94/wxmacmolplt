@@ -104,8 +104,8 @@ the images. Steps 1 to 6 are done (8cdfc3a, e53c637, f1703ca, 9114fed,
 34fd67a, 640640d) with their leftovers (image goldens for vibration arrows,
 dashed and wide contours, highlight, symmetry edit and hydrogen bonds, and a
 dark-mode test: 4309e65..e1754bd; surface mesh reuse, the smaller
-`GLRenderCache::Key` and the 1D plot in the scene: 8e2d474..4b6f2bc). Step 7
-remains. Step 5 is more cautious than written: many paths change the model
+`GLRenderCache::Key` and the 1D plot in the scene: 8e2d474..4b6f2bc), and
+step 7 is done (22458bc..3c60508): stage 3 is complete. Step 5 is more cautious than written: many paths change the model
 and only call `Draw()`, so every draw rebuilds the scene except the
 camera-only draws from `MolDisplayWin::Rotate`; paint, expose and resize still
 rebuild (cheap now that unchanged surface meshes are reused). Known oddities
@@ -150,6 +150,11 @@ value is non-zero. The steps:
   needed), with the camera; replace `GL_SELECT` in the main and preview
   canvases.
 - Done when: picking tests in CTest (known click -> known atom/bond).
+- Start from `ScenePickId` (`src/core/model/ScenePick.h`), which GL selection
+  names already map to, and `SceneAtom::drawnRadius` / `IsPickable()`.
+  Open: bond-site geometry is not in the scene yet (`DrawBondingSites` reads
+  the model in edit mode); in wireframe no atom is pickable, as with GL
+  today; surface handles are picked by position in the frame.
 - You check: selecting atoms and bonds, builder clicks, annotations, on
   msn.xyz too.
 
