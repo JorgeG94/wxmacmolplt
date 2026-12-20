@@ -26,12 +26,10 @@ static void Check(bool ok, const std::string & what) {
 /// x = 0.5625 + level.
 static const float kZeroLine = 0.5625f;
 
-static SceneSurface LinearSurface() {
-	SceneSurface surface;
-	surface.dimensions = 2;
+static SceneSurface2D LinearSurface() {
+	SceneSurface2D surface;
 	const long points = 9;
-	surface.xGridPoints = points;
-	surface.yGridPoints = points;
+	surface.gridPoints = points;
 	surface.xIncrement = CPoint3D(0.125f, 0.0f, 0.0f);
 	surface.yIncrement = CPoint3D(0.0f, 0.125f, 0.0f);
 	surface.grid.resize(static_cast<size_t>(points * points));
@@ -59,7 +57,7 @@ static bool AllAtX(const SceneLineSet & set, float x) {
 }
 
 static void TestLayout() {
-	const SceneSurface surface = LinearSurface();
+	const SceneSurface2D surface = LinearSurface();
 	const std::vector<SceneLineSet> sets = TraceContourLines(surface, 0.0f);
 	Check(sets.size() == 7, "zero contour plus three positive and three negative levels");
 	if (sets.size() != 7) return;
@@ -82,7 +80,7 @@ static void TestLayout() {
 }
 
 static void TestOptions() {
-	SceneSurface surface = LinearSurface();
+	SceneSurface2D surface = LinearSurface();
 	surface.contourBothPosNeg = false;
 	surface.showZeroContour = false;
 	Check(TraceContourLines(surface, 0.0f).size() == 3, "positive levels only");
@@ -95,7 +93,7 @@ static void TestInvalidIncrement() {
 	const float inf = std::numeric_limits<float>::infinity();
 	const float values[] = {0.0f, -0.4f, nan, inf, -inf};
 	for (float value : values) {
-		SceneSurface surface = LinearSurface();
+		SceneSurface2D surface = LinearSurface();
 		surface.contourValue = value;
 		surface.showZeroContour = false;
 		Check(TraceContourLines(surface, 0.0f).empty(),
@@ -105,7 +103,7 @@ static void TestInvalidIncrement() {
 		Check(sets.size() == 1 && AllAtX(sets[0], kZeroLine),
 			  "contour value " + std::to_string(value) + " keeps only the zero contour");
 	}
-	SceneSurface surface = LinearSurface();
+	SceneSurface2D surface = LinearSurface();
 	surface.contourCount = -1;	// a spacing of contourValue / 0
 	surface.showZeroContour = false;
 	Check(TraceContourLines(surface, 0.0f).empty(), "negative contour count gives no contours");
@@ -121,13 +119,13 @@ static void TestInvalidIncrement() {
 }
 
 static void TestBadGrid() {
-	SceneSurface surface = LinearSurface();
+	SceneSurface2D surface = LinearSurface();
 	surface.grid.pop_back();
 	Check(TraceContourLines(surface, 0.0f).empty(), "a grid shorter than it claims gives nothing");
 	surface = LinearSurface();
-	surface.xGridPoints = 1;
+	surface.gridPoints = 1;
 	Check(TraceContourLines(surface, 0.0f).empty(), "a one-point grid gives nothing");
-	surface.xGridPoints = -3;
+	surface.gridPoints = -3;
 	Check(TraceContourLines(surface, 0.0f).empty(), "a negative point count gives nothing");
 }
 

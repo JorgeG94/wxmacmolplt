@@ -24,10 +24,9 @@ static bool Near(float a, float b) {return std::fabs(a - b) < 1e-5f;}
 
 /// Two triangles sharing an edge (the positive lobe) and one more far away
 /// (the negative lobe), with surface normals and values.
-static SceneSurface Fixture() {
-	SceneSurface surface;
-	surface.dimensions = 3;
-	surface.surfaceType = kOrb3DType;
+static SceneSurface3D Fixture() {
+	SceneSurface3D surface;
+	surface.type = SceneSurfaceType::Orbital3D;
 	surface.targetOrb = 0;
 	surface.solid = true;
 	surface.useSurfaceNormals = true;
@@ -52,7 +51,7 @@ static bool IndicesInRange(const SceneMesh & mesh) {
 }
 
 static void TestLobes() {
-	SceneSurface surface = Fixture();
+	SceneSurface3D surface = Fixture();
 	SceneMesh mesh = BuildSurfaceMesh(surface, 2.0f);
 	Check(mesh.indices.size() == 9 && IndicesInRange(mesh), "orbital keeps both lobes");
 	Check(mesh.vertices.size() == 7, "smooth normals share vertices within a lobe");
@@ -60,22 +59,22 @@ static void TestLobes() {
 		  "each lobe has its own colour");
 	Check(!mesh.wireframe && !mesh.blended && mesh.lineWidth == 2.0f, "solid, opaque");
 
-	surface.surfaceType = kGeneral3DSurface;
+	surface.type = SceneSurfaceType::General3D;
 	surface.contourBothPosNeg = false;
 	mesh = BuildSurfaceMesh(surface, 2.0f);
 	Check(mesh.indices.size() == 6, "a general surface without both signs keeps the positive lobe");
 	surface.contourBothPosNeg = true;
 	Check(BuildSurfaceMesh(surface, 2.0f).indices.size() == 9, "and both with both signs");
-	surface.surfaceType = kMEP3D;
+	surface.type = SceneSurfaceType::Mep3D;
 	surface.contourBothPosNeg = false;
 	Check(BuildSurfaceMesh(surface, 2.0f).indices.size() == 9, "an MEP surface keeps both lobes");
-	surface.surfaceType = kOrb3DType;
+	surface.type = SceneSurfaceType::Orbital3D;
 	surface.targetOrb = -1;
 	Check(BuildSurfaceMesh(surface, 2.0f).indices.empty(), "an orbital without a target draws nothing");
 }
 
 static void TestNormals() {
-	SceneSurface surface = Fixture();
+	SceneSurface3D surface = Fixture();
 	surface.useSurfaceNormals = false;
 	surface.normals.clear();
 	const SceneMesh mesh = BuildSurfaceMesh(surface, 1.0f);
@@ -93,7 +92,7 @@ static void TestNormals() {
 }
 
 static void TestColoring() {
-	SceneSurface surface = Fixture();
+	SceneSurface3D surface = Fixture();
 	surface.vertexValues = {2.0f, 1.0f, -1.0f, 0.0f, 4.0f, -2.0f, 0.0f};
 	SceneMesh mesh = BuildSurfaceMesh(surface, 1.0f);
 	Check(Near(mesh.vertices[0].color.r, 1.0f) && Near(mesh.vertices[1].color.r, 0.5f),
@@ -113,7 +112,7 @@ static void TestColoring() {
 }
 
 static void TestAlphaAndFlags() {
-	SceneSurface surface = Fixture();
+	SceneSurface3D surface = Fixture();
 	surface.transparency = 25;
 	SceneMesh mesh = BuildSurfaceMesh(surface, 1.0f);
 	Check(mesh.blended && Near(mesh.vertices[0].color.a, 0.75f), "transparency becomes alpha and the blended flag");
@@ -124,7 +123,7 @@ static void TestAlphaAndFlags() {
 }
 
 static void TestBadData() {
-	SceneSurface surface = Fixture();
+	SceneSurface3D surface = Fixture();
 	surface.triangles[4] = 99;
 	surface.triangles[0] = -1;
 	const SceneMesh mesh = BuildSurfaceMesh(surface, 1.0f);
@@ -133,13 +132,10 @@ static void TestBadData() {
 	surface.negativeTriangles = 10;
 	Check(BuildSurfaceMesh(surface, 1.0f).indices.size() == 6,
 		  "a lobe larger than the triangle list is skipped as a whole, the other still drawn");
-	surface = Fixture();
-	surface.dimensions = 2;
-	Check(BuildSurfaceMesh(surface, 1.0f).indices.empty(), "only 3D surfaces get a mesh");
 }
 
 static void TestContentKey() {
-	SceneSurface surface = Fixture();
+	SceneSurface3D surface = Fixture();
 	const SceneMesh first = BuildSurfaceMesh(surface, 1.0f);
 	Check(first.contentKey == BuildSurfaceMesh(surface, 1.0f).contentKey, "the key is stable");
 	surface.positiveColor.g = 0.5f;
@@ -155,52 +151,50 @@ static void TestContentKey() {
 /// CanReuseSurfaceMesh must say no for every setting BuildSurfaceMesh reads:
 /// a stale mesh would be drawn otherwise.
 static void TestReuse() {
-	SceneSurface base = Fixture();
+	SceneSurface3D base = Fixture();
 	base.surfaceId = 7;
 	base.meshRevision = 3;
 	base.mesh = BuildSurfaceMesh(base, 1.0f);
 	Check(CanReuseSurfaceMesh(base, base, 1.0f), "an unchanged surface reuses its mesh");
 	Check(!CanReuseSurfaceMesh(base, base, 2.0f), "a new wire width does not");
-	const auto changed = [&](const std::string & what, void (*edit)(SceneSurface &)) {
-		SceneSurface other = base;
+	const auto changed = [&](const std::string & what, void (*edit)(SceneSurface3D &)) {
+		SceneSurface3D other = base;
 		edit(other);
 		Check(!CanReuseSurfaceMesh(base, other, 1.0f), what + " does not reuse");
 	};
-	changed("mesh revision", [](SceneSurface & s) {s.meshRevision++;});
-	changed("surface id", [](SceneSurface & s) {s.surfaceId++;});
-	changed("dimensions", [](SceneSurface & s) {s.dimensions = 2;});
-	changed("surface type", [](SceneSurface & s) {s.surfaceType = kGeneral3DSurface;});
-	changed("target orbital", [](SceneSurface & s) {s.targetOrb = 1;});
-	changed("solid", [](SceneSurface & s) {s.solid = false;});
-	changed("surface normals", [](SceneSurface & s) {s.useSurfaceNormals = false;});
-	changed("both signs", [](SceneSurface & s) {s.contourBothPosNeg = true;});
-	changed("rgb colouring", [](SceneSurface & s) {s.rgbColoration = true;});
-	changed("inverted colouring", [](SceneSurface & s) {s.invertColoration = true;});
-	changed("transparency", [](SceneSurface & s) {s.transparency = 20;});
-	changed("max value", [](SceneSurface & s) {s.maxValue = 3.0f;});
-	changed("positive count", [](SceneSurface & s) {s.positiveTriangles = 1;});
-	changed("negative count", [](SceneSurface & s) {s.negativeTriangles = 0;});
-	changed("positive colour", [](SceneSurface & s) {s.positiveColor.g = 0.5f;});
-	changed("negative colour", [](SceneSurface & s) {s.negativeColor.b = 0.5f;});
-	changed("vertex count", [](SceneSurface & s) {s.vertices.pop_back();});
-	changed("normal count", [](SceneSurface & s) {s.normals.pop_back();});
-	changed("value count", [](SceneSurface & s) {s.vertexValues.assign(7, 1.0f);});
-	SceneSurface unknown = base;
+	changed("mesh revision", [](SceneSurface3D & s) {s.meshRevision++;});
+	changed("surface id", [](SceneSurface3D & s) {s.surfaceId++;});
+	changed("surface type", [](SceneSurface3D & s) {s.type = SceneSurfaceType::General3D;});
+	changed("target orbital", [](SceneSurface3D & s) {s.targetOrb = 1;});
+	changed("solid", [](SceneSurface3D & s) {s.solid = false;});
+	changed("surface normals", [](SceneSurface3D & s) {s.useSurfaceNormals = false;});
+	changed("both signs", [](SceneSurface3D & s) {s.contourBothPosNeg = true;});
+	changed("rgb colouring", [](SceneSurface3D & s) {s.rgbColoration = true;});
+	changed("inverted colouring", [](SceneSurface3D & s) {s.invertColoration = true;});
+	changed("transparency", [](SceneSurface3D & s) {s.transparency = 20;});
+	changed("max value", [](SceneSurface3D & s) {s.maxValue = 3.0f;});
+	changed("positive count", [](SceneSurface3D & s) {s.positiveTriangles = 1;});
+	changed("negative count", [](SceneSurface3D & s) {s.negativeTriangles = 0;});
+	changed("positive colour", [](SceneSurface3D & s) {s.positiveColor.g = 0.5f;});
+	changed("negative colour", [](SceneSurface3D & s) {s.negativeColor.b = 0.5f;});
+	changed("vertex count", [](SceneSurface3D & s) {s.vertices.pop_back();});
+	changed("normal count", [](SceneSurface3D & s) {s.normals.pop_back();});
+	changed("value count", [](SceneSurface3D & s) {s.vertexValues.assign(7, 1.0f);});
+	SceneSurface3D unknown = base;
 	unknown.surfaceId = 0;
-	SceneSurface unknownBefore = unknown;
+	SceneSurface3D unknownBefore = unknown;
 	Check(!CanReuseSurfaceMesh(unknownBefore, unknown, 1.0f), "an unknown surface id never reuses");
-	SceneSurface notANumber = base;
+	SceneSurface3D notANumber = base;
 	notANumber.maxValue = std::nanf("");
-	SceneSurface notANumberBefore = notANumber;
+	SceneSurface3D notANumberBefore = notANumber;
 	Check(!CanReuseSurfaceMesh(notANumberBefore, notANumber, 1.0f), "a NaN setting never reuses");
 }
 
-static SceneSurface ProfileFixture() {
-	SceneSurface surface;
-	surface.dimensions = 1;
+static SceneSurface1D ProfileFixture() {
+	SceneSurface1D surface;
 	surface.origin = CPoint3D(0, 0, 0);
 	surface.end = CPoint3D(3, 0, 0);
-	surface.xGridPoints = 4;
+	surface.gridPoints = 4;
 	surface.grid = {0.0f, 1.0f, 3.0f, 0.5f};
 	surface.contourValue = 2.0f;
 	surface.gridMinimum = 0.0f;
@@ -210,7 +204,7 @@ static SceneSurface ProfileFixture() {
 }
 
 static void TestProfile() {
-	SceneSurface surface = ProfileFixture();
+	SceneSurface1D surface = ProfileFixture();
 	SceneProfile profile = BuildSurfaceProfile(surface);
 	Check(profile.segments.size() == 3, "one segment per grid interval");
 	if (profile.segments.size() != 3) return;
@@ -239,7 +233,7 @@ static void TestProfile() {
 		  "a non-zero start adds a rod at the origin and a marker at the last sample");
 
 	surface = ProfileFixture();
-	surface.xGridPoints = 1;
+	surface.gridPoints = 1;
 	Check(BuildSurfaceProfile(surface).segments.empty(), "one point draws nothing");
 	surface = ProfileFixture();
 	surface.grid.pop_back();

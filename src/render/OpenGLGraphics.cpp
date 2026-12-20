@@ -223,8 +223,10 @@ const Scene & MolDisplayWin::CurrentScene() {
 			const double milliseconds = std::chrono::duration<double, std::milli>(
 				std::chrono::steady_clock::now() - started).count();
 			size_t meshTriangles = 0;
-			for (const SceneSurface & surface : scene_.surfaces)
-				meshTriangles += surface.mesh.indices.size() / 3;
+			for (const SceneSurface & surface : scene_.surfaces) {
+				if (const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&surface))
+					meshTriangles += volume->mesh.indices.size() / 3;
+			}
 			fprintf(stderr, "scene: rebuilt, generation %llu, build %.3f ms, %zu mesh triangles\n",
 					(unsigned long long) sceneGeneration_, milliseconds, meshTriangles);
 		}
@@ -239,6 +241,12 @@ const Scene & MolDisplayWin::CurrentScene() {
 
 static void DrawSceneAnnotation(const SceneAnnotation & annotation,
 								const MolDisplayWin * win);
+
+/// A 3D surface whose mesh has alpha: drawn last, depth sorted.
+static bool IsTransparentSurface(const SceneSurface & surface) {
+	const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&surface);
+	return volume && volume->mesh.blended;
+}
 
 void MolDisplayWin::DrawGL(int do_shader) {
 	if (GLUpdateInProgress) return;	//a previous call in the stack is already updating this window. Do not repeat.
@@ -344,9 +352,8 @@ void MolDisplayWin::DrawGL(int do_shader) {
 
 	glEnable(GL_RESCALE_NORMAL);
 	for (const SceneSurface & surface : scene.surfaces) {
-		if (!surface.visible) continue;
-		const bool transparent = surface.dimensions == 3 && surface.mesh.blended;
-		if (transparent) {
+		if (!SurfaceHeader(surface).visible) continue;
+		if (IsTransparentSurface(surface)) {
 			haveTransparentSurfaces = true;
 		} else {
 			DrawSceneSurfaceGL(surface, NULL);
@@ -379,8 +386,9 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		if (! transpTriList) {
 			long totalTriCount = 0;
 			for (const SceneSurface & surface : scene.surfaces) {
-				if (surface.visible && surface.dimensions == 3 && surface.mesh.blended) {
-					totalTriCount += static_cast<long>(surface.mesh.indices.size() / 3);
+				if (SurfaceHeader(surface).visible && IsTransparentSurface(surface)) {
+					totalTriCount += static_cast<long>(
+						std::get<SceneSurface3D>(surface).mesh.indices.size() / 3);
 				}
 			}
 			transpTriList = new myGLTriangle[totalTriCount];
@@ -390,7 +398,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 			
 			long triStartCount = 0;
 			for (const SceneSurface & surface : scene.surfaces) {
-				if (surface.visible && surface.dimensions == 3 && surface.mesh.blended) {
+				if (SurfaceHeader(surface).visible && IsTransparentSurface(surface)) {
 					triStartCount += DrawSceneSurfaceGL(surface,
 						&(transpTriList[triStartCount]));
 				}
@@ -1198,7 +1206,7 @@ static void ExpandMeshTriangles(const SceneMesh & mesh, std::vector<SurfaceVerte
 /// Draws a resolved surface mesh, or copies its triangles into
 /// transparentTriangles (room for indices.size() / 3) when that is given.
 /// Returns the number of triangles copied.
-static long DrawSceneSurfaceMesh(const SceneSurface & surface,
+static long DrawSceneSurfaceMesh(const SceneSurface3D & surface,
 								 myGLTriangle * transparentTriangles) {
 	const SceneMesh & mesh = surface.mesh;
 	if (mesh.indices.empty()) return 0;
@@ -1245,7 +1253,7 @@ static long DrawSceneSurfaceMesh(const SceneSurface & surface,
 	return 0;
 }
 
-static void DrawSceneContourLines(const SceneSurface & surface) {
+static void DrawSceneContourLines(const SceneSurface2D & surface) {
 	if (surface.contourLines.empty()) return;
 	// The builder's width is 0 for hairlines, otherwise the cylinder radius.
 	const bool useLines = surface.contourLines.front().width <= 0.0001f;
@@ -1284,75 +1292,79 @@ static void DrawSceneContourLines(const SceneSurface & surface) {
 	}
 }
 
+void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
+	const SceneProfile & profile = surface.profile;
+	if (profile.segments.empty()) return;
+	const auto drawSphere = [this](const CPoint3D & center, float radius) {
+		glPushMatrix();
+		glTranslatef(center.x, center.y, center.z);
+		glScalef(radius, radius, radius);
+		glCallList(GetSphereList());
+		glPopMatrix();
+	};
+	glLoadName(MMP_1DSURFACE);
+	glPushName(static_cast<GLuint>(surface.id + 1));
+	glPushName(1);
+	drawSphere(surface.origin, profile.endpointRadius);
+	glLoadName(2);
+	drawSphere(surface.end, profile.endpointRadius);
+
+	// The one thing the camera decides: which way the plot stands off the
+	// line so that it faces the viewer. The axis and endpoint spheres keep
+	// the colour left in the GL state by what was drawn before them.
+	const Matrix4D & rotation = MainData->GetRotationMatrix();
+	const CPoint3D up = ProfileUpDirection(surface.origin, surface.end,
+		CPoint3D(rotation[0][2], rotation[1][2], rotation[2][2]));
+	GLUquadricObj * quadric = gluNewQuadric();
+	CreateCylinderFromLine(quadric, surface.origin, surface.end,
+						   profile.axisRadius, 5, 5, false);
+	glLoadName(0);
+	for (const SceneProfileSegment & segment : profile.segments) {
+		glColor3f(segment.color.r, segment.color.g, segment.color.b);
+		CreateCylinderFromLine(quadric,
+			segment.baseStart + up * segment.heightStart,
+			segment.baseEnd + up * segment.heightEnd,
+			profile.segmentRadius, 5, 5, true);
+	}
+	for (const SceneProfileMarker & marker : profile.markers) {
+		glColor3f(marker.color.r, marker.color.g, marker.color.b);
+		drawSphere(marker.position, profile.markerRadius);
+	}
+	for (const SceneProfileStub & stub : profile.stubs) {
+		glColor3f(stub.color.r, stub.color.g, stub.color.b);
+		CreateCylinderFromLine(quadric, stub.base, stub.base + up * stub.height,
+							   profile.stubRadius, 5, 5, true);
+	}
+	if (quadric) gluDeleteQuadric(quadric);
+	glPopName();
+	glPopName();
+}
+
 long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,
 									   myGLTriangle * transpTri) {
-	if (!surface.visible) return 0;
-	if (surface.dimensions == 1) {
-		const SceneProfile & profile = surface.profile;
-		if (profile.segments.empty()) return 0;
-		const auto drawSphere = [this](const CPoint3D & center, float radius) {
-			glPushMatrix();
-			glTranslatef(center.x, center.y, center.z);
-			glScalef(radius, radius, radius);
-			glCallList(GetSphereList());
-			glPopMatrix();
-		};
-		glLoadName(MMP_1DSURFACE);
-		glPushName(static_cast<GLuint>(surface.id + 1));
-		glPushName(1);
-		drawSphere(surface.origin, profile.endpointRadius);
-		glLoadName(2);
-		drawSphere(surface.end, profile.endpointRadius);
-
-		// The one thing the camera decides: which way the plot stands off the
-		// line so that it faces the viewer. The axis and endpoint spheres keep
-		// the colour left in the GL state by what was drawn before them.
-		const Matrix4D & rotation = MainData->GetRotationMatrix();
-		const CPoint3D up = ProfileUpDirection(surface.origin, surface.end,
-			CPoint3D(rotation[0][2], rotation[1][2], rotation[2][2]));
-		GLUquadricObj * quadric = gluNewQuadric();
-		CreateCylinderFromLine(quadric, surface.origin, surface.end,
-							   profile.axisRadius, 5, 5, false);
-		glLoadName(0);
-		for (const SceneProfileSegment & segment : profile.segments) {
-			glColor3f(segment.color.r, segment.color.g, segment.color.b);
-			CreateCylinderFromLine(quadric,
-				segment.baseStart + up * segment.heightStart,
-				segment.baseEnd + up * segment.heightEnd,
-				profile.segmentRadius, 5, 5, true);
-		}
-		for (const SceneProfileMarker & marker : profile.markers) {
-			glColor3f(marker.color.r, marker.color.g, marker.color.b);
-			drawSphere(marker.position, profile.markerRadius);
-		}
-		for (const SceneProfileStub & stub : profile.stubs) {
-			glColor3f(stub.color.r, stub.color.g, stub.color.b);
-			CreateCylinderFromLine(quadric, stub.base, stub.base + up * stub.height,
-								   profile.stubRadius, 5, 5, true);
-		}
-		if (quadric) gluDeleteQuadric(quadric);
-		glPopName();
-		glPopName();
+	if (!SurfaceHeader(surface).visible) return 0;
+	if (const SceneSurface1D * profile = std::get_if<SceneSurface1D>(&surface)) {
+		DrawSceneProfileGL(*profile);
 		return 0;
 	}
-	if (surface.dimensions == 2) {
-		DrawSceneContourLines(surface);
-		if (surface.showPlottingPlane) {
-			const float intervals = static_cast<float>(surface.xGridPoints - 1);
-			DrawTranslucentPlane(surface.origin,
-				surface.origin + surface.xIncrement * intervals,
-				surface.origin + surface.yIncrement * intervals);
+	if (const SceneSurface2D * contours = std::get_if<SceneSurface2D>(&surface)) {
+		DrawSceneContourLines(*contours);
+		if (contours->showPlottingPlane) {
+			const float intervals = static_cast<float>(contours->gridPoints - 1);
+			DrawTranslucentPlane(contours->origin,
+				contours->origin + contours->xIncrement * intervals,
+				contours->origin + contours->yIncrement * intervals);
 		}
 		return 0;
 	}
-	if (surface.dimensions != 3) return 0;
-	const SceneMesh & mesh = surface.mesh;
+	const SceneSurface3D & volume = std::get<SceneSurface3D>(surface);
+	const SceneMesh & mesh = volume.mesh;
 	if (mesh.wireframe) {
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 		glDisable(GL_LIGHTING);
 		glLineWidth(mesh.lineWidth);
 	}
-	const long drawn = DrawSceneSurfaceMesh(surface, transpTri);
+	const long drawn = DrawSceneSurfaceMesh(volume, transpTri);
 	if (mesh.wireframe) {
 		glEnable(GL_LIGHTING);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);

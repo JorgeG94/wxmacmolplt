@@ -51,7 +51,7 @@ class ExportOptionsDialog;
 class GLRenderCache;
 struct SceneAtom;
 struct SceneBond;
-struct SceneSurface;
+struct SceneSurface1D;
 
 //#define ID_LOCAL_PREFERENCES 501
 /** MMP_EventID contains a series of ids used mostly for menu items within the
@@ -709,6 +709,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void AddAxisGL(const Scene & scene);
 		void AddSymmetryOperators(const Scene & scene);
 		void DrawLabel(const Scene & scene);
+		void DrawSceneProfileGL(const SceneSurface1D & surface);
 		long DrawSceneSurfaceGL(const SceneSurface & surface, myGLTriangle * transpTri);
 		void ReleaseLists();
 		/// Marks the cached scene stale: the model or the display preferences

@@ -1,5 +1,5 @@
 /*
- * Checks the identity renderers cache surface meshes on: a SceneSurface names
+ * Checks the identity renderers cache surface meshes on: a scene surface record names
  * its Surface (surfaceId) and the revision of its mesh (meshRevision). The
  * scene is rebuilt on every draw, so both must survive rebuilds unchanged,
  * and the revision must change when the mesh does.
@@ -57,6 +57,15 @@ public:
 	static long VertexCount(const General3DSurface & surface) {return surface.NumVertices;}
 };
 
+/// The i-th surface of the scene, which these fixtures all make 3D.
+static const SceneSurface3D & Volume(const Scene & scene, size_t i) {
+	return std::get<SceneSurface3D>(scene.surfaces.at(i));
+}
+
+static SceneSurface3D & Volume(Scene & scene, size_t i) {
+	return std::get<SceneSurface3D>(scene.surfaces.at(i));
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <preferences> <input>\n", argv[0]);
@@ -93,31 +102,31 @@ int main(int argc, char ** argv) {
 	Check(a.surfaces.size() == 2 && b.surfaces.size() == 2, "both surfaces are in the scene");
 	if (a.surfaces.size() != 2 || b.surfaces.size() != 2) return 1;
 
-	Check(a.surfaces[0].surfaceId != 0, "surface id is assigned");
-	Check(a.surfaces[0].surfaceId == b.surfaces[0].surfaceId,
+	Check(Volume(a, 0).surfaceId != 0, "surface id is assigned");
+	Check(Volume(a, 0).surfaceId == Volume(b, 0).surfaceId,
 		  "surface id survives a scene rebuild");
-	Check(a.surfaces[0].meshRevision == b.surfaces[0].meshRevision,
+	Check(Volume(a, 0).meshRevision == Volume(b, 0).meshRevision,
 		  "mesh revision survives a rebuild of unchanged data");
-	Check(a.surfaces[0].surfaceId != a.surfaces[1].surfaceId,
+	Check(Volume(a, 0).surfaceId != Volume(a, 1).surfaceId,
 		  "two surfaces have different ids (the legacy ID is 0 for both)");
-	Check(a.surfaces[0].vertices.data() != b.surfaces[0].vertices.data() ||
-		  a.surfaces[0].vertices.empty(),
+	Check(Volume(a, 0).vertices.data() != Volume(b, 0).vertices.data() ||
+		  Volume(a, 0).vertices.empty(),
 		  "the scene copies mesh data, so its addresses are not an identity");
 
 	first->SetContourValue(0.8f);
 	first->Contour3DGrid(&progress);
 	const Scene c = SceneBuilder::Build(data, *gPreferences);
-	Check(c.surfaces[0].surfaceId == a.surfaces[0].surfaceId,
+	Check(Volume(c, 0).surfaceId == Volume(a, 0).surfaceId,
 		  "surface id is unchanged after contouring again");
-	Check(c.surfaces[0].meshRevision != a.surfaces[0].meshRevision,
+	Check(Volume(c, 0).meshRevision != Volume(a, 0).meshRevision,
 		  "mesh revision changes when the surface is contoured again");
-	Check(c.surfaces[1].meshRevision == a.surfaces[1].meshRevision,
+	Check(Volume(c, 1).meshRevision == Volume(a, 1).meshRevision,
 		  "another surface's revision is unaffected");
 
-	const unsigned long long beforeFree = c.surfaces[0].meshRevision;
+	const unsigned long long beforeFree = Volume(c, 0).meshRevision;
 	first->FreeContour();
 	const Scene d = SceneBuilder::Build(data, *gPreferences);
-	Check(d.surfaces[0].meshRevision != beforeFree, "freeing the mesh changes the revision");
+	Check(Volume(d, 0).meshRevision != beforeFree, "freeing the mesh changes the revision");
 
 	// Reusing the previous scene's mesh: a sentinel written into the previous
 	// mesh shows up in the new scene only when the mesh was taken, not rebuilt.
@@ -125,29 +134,29 @@ int main(int argc, char ** argv) {
 	first->Contour3DGrid(&progress);
 	const SceneDisplayState display;
 	Scene previous = SceneBuilder::BuildForDisplay(data, *gPreferences, display);
-	Check(!previous.surfaces[0].mesh.vertices.empty(), "the fixture has a resolved mesh");
-	const SceneMesh fresh = previous.surfaces[0].mesh;
-	previous.surfaces[0].mesh.vertices[0].color.r = 0.123f;
+	Check(!Volume(previous, 0).mesh.vertices.empty(), "the fixture has a resolved mesh");
+	const SceneMesh fresh = Volume(previous, 0).mesh;
+	Volume(previous, 0).mesh.vertices[0].color.r = 0.123f;
 	Scene next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
-	Check(next.surfaces[0].mesh.vertices[0].color.r == 0.123f,
+	Check(Volume(next, 0).mesh.vertices[0].color.r == 0.123f,
 		  "an unchanged surface takes its mesh from the previous scene");
 	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display);
-	Check(next.surfaces[0].mesh.contentKey == fresh.contentKey,
+	Check(Volume(next, 0).mesh.contentKey == fresh.contentKey,
 		  "without a previous scene the mesh is the same, resolved again");
 	first->SetTransparency(40);
 	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
-	Check(next.surfaces[0].mesh.vertices[0].color.r != 0.123f &&
-		  next.surfaces[0].mesh.blended, "a new transparency resolves the mesh again");
+	Check(Volume(next, 0).mesh.vertices[0].color.r != 0.123f &&
+		  Volume(next, 0).mesh.blended, "a new transparency resolves the mesh again");
 	first->SetTransparency(0);
 	RGBColor red = {12345, 2000, 3000};
 	first->SetPosColor(&red);
 	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
-	Check(next.surfaces[0].mesh.vertices[0].color.r != 0.123f, "a new colour resolves the mesh again");
+	Check(Volume(next, 0).mesh.vertices[0].color.r != 0.123f, "a new colour resolves the mesh again");
 	first->SetContourValue(0.8f);
 	first->Contour3DGrid(&progress);
 	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
-	Check(next.surfaces[0].mesh.vertices[0].color.r != 0.123f &&
-		  next.surfaces[0].mesh.contentKey != fresh.contentKey,
+	Check(Volume(next, 0).mesh.vertices[0].color.r != 0.123f &&
+		  Volume(next, 0).mesh.contentKey != fresh.contentKey,
 		  "a new mesh revision resolves the mesh again");
 	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &next);
 	Check(next.surfaces.size() == 2, "a scene can be rebuilt from itself");

@@ -35,7 +35,7 @@ void Cross(CellPoints & cell, int index, const CPoint3D & offset,
 								  offset.z - delta.z * t);
 }
 
-void TraceCell(const SceneSurface & surface, long n, long numPoints,
+void TraceCell(const SceneSurface2D & surface, long n, long numPoints,
 			   const CPoint3D & position, float level, SceneLineSet & out) {
 	const float values[4] = {
 		surface.grid[static_cast<size_t>(n)] - level,
@@ -77,13 +77,13 @@ void TraceCell(const SceneSurface & surface, long n, long numPoints,
 	if (cell.present[2] && cell.present[3]) add(2, 3);
 }
 
-SceneLineSet TraceLevel(const SceneSurface & surface, float level,
+SceneLineSet TraceLevel(const SceneSurface2D & surface, float level,
 						const SceneColor & color, bool dashed, float lineWidth) {
 	SceneLineSet set;
 	set.color = color;
 	set.width = lineWidth;
 	set.dashed = dashed;
-	const long numPoints = surface.xGridPoints;
+	const long numPoints = surface.gridPoints;
 	long n = numPoints;
 	for (long i = 1; i < numPoints; i++) {
 		float x = surface.origin.x + i * surface.xIncrement.x;
@@ -106,7 +106,7 @@ struct Rgb {
 };
 
 /// Colour for a vertex value already divided by the surface's maximum.
-Rgb ColorForValue(const SceneSurface & surface, float value,
+Rgb ColorForValue(const SceneSurface3D & surface, float value,
 				  const SceneColor & positive, const SceneColor & negative) {
 	Rgb out;
 	float local = value;
@@ -149,7 +149,7 @@ CPoint3D FaceNormal(const CPoint3D & a, const CPoint3D & b, const CPoint3D & c) 
 /// Builds one lobe (a range of the triangle list) into the mesh.
 class LobeBuilder {
 public:
-	LobeBuilder(const SceneSurface & surface, float alpha, SceneMesh & mesh)
+	LobeBuilder(const SceneSurface3D & surface, float alpha, SceneMesh & mesh)
 		: surface(surface), alpha(alpha), mesh(mesh),
 		  useNormals(surface.useSurfaceNormals &&
 					 surface.normals.size() >= surface.vertices.size()),
@@ -202,7 +202,7 @@ public:
 
 private:
 	static constexpr uint32_t kUnset = 0xFFFFFFFFu;
-	const SceneSurface & surface;
+	const SceneSurface3D & surface;
 	float alpha;
 	SceneMesh & mesh;
 	bool useNormals;
@@ -236,10 +236,10 @@ uint64_t ContentKey(const SceneMesh & mesh) {
 
 } // namespace
 
-std::vector<SceneLineSet> TraceContourLines(const SceneSurface & surface,
+std::vector<SceneLineSet> TraceContourLines(const SceneSurface2D & surface,
 											float lineWidth) {
 	std::vector<SceneLineSet> result;
-	const long numPoints = surface.xGridPoints;
+	const long numPoints = surface.gridPoints;
 	if (numPoints < 2 ||
 		surface.grid.size() < static_cast<size_t>(numPoints) * static_cast<size_t>(numPoints))
 		return result;
@@ -277,21 +277,21 @@ std::vector<SceneLineSet> TraceContourLines(const SceneSurface & surface,
 	return result;
 }
 
-SceneMesh BuildSurfaceMesh(const SceneSurface & surface, float wireLineWidth) {
+SceneMesh BuildSurfaceMesh(const SceneSurface3D & surface, float wireLineWidth) {
 	SceneMesh mesh;
 	mesh.blended = surface.solid && surface.transparency > 0;
 	mesh.wireframe = !surface.solid;
 	mesh.lineWidth = wireLineWidth;
-	if (surface.dimensions != 3 || surface.vertices.empty() || surface.triangles.empty() ||
+	if (surface.vertices.empty() || surface.triangles.empty() ||
 		surface.vertices.size() >= 0xFFFFFFFFu) return mesh;
-	if (surface.surfaceType == kOrb3DType && surface.targetOrb < 0) return mesh;
+	if (surface.type == SceneSurfaceType::Orbital3D && surface.targetOrb < 0) return mesh;
 
 	const float alpha = mesh.blended ? (100.0f - surface.transparency) / 100.0f : 1.0f;
 	LobeBuilder lobes(surface, alpha, mesh);
 	lobes.Add(0, surface.positiveTriangles, surface.positiveColor, surface.negativeColor);
-	const bool drawNegative = surface.surfaceType == kOrb3DType ||
-		surface.surfaceType == kMEP3D ||
-		(surface.surfaceType == kGeneral3DSurface && surface.contourBothPosNeg);
+	const bool drawNegative = surface.type == SceneSurfaceType::Orbital3D ||
+		surface.type == SceneSurfaceType::Mep3D ||
+		(surface.type == SceneSurfaceType::General3D && surface.contourBothPosNeg);
 	if (drawNegative) {
 		lobes.Add(surface.positiveTriangles, surface.negativeTriangles,
 				  surface.negativeColor, surface.positiveColor);
@@ -308,13 +308,12 @@ bool SameColor(const SceneColor & a, const SceneColor & b) {
 
 } // namespace
 
-bool CanReuseSurfaceMesh(const SceneSurface & previous, const SceneSurface & current,
+bool CanReuseSurfaceMesh(const SceneSurface3D & previous, const SceneSurface3D & current,
 						 float wireLineWidth) {
-	return current.surfaceId != 0 && current.dimensions == 3 &&
+	return current.surfaceId != 0 &&
 		previous.surfaceId == current.surfaceId &&
 		previous.meshRevision == current.meshRevision &&
-		previous.dimensions == current.dimensions &&
-		previous.surfaceType == current.surfaceType &&
+		previous.type == current.type &&
 		previous.targetOrb == current.targetOrb &&
 		previous.solid == current.solid &&
 		previous.useSurfaceNormals == current.useSurfaceNormals &&
@@ -334,9 +333,9 @@ bool CanReuseSurfaceMesh(const SceneSurface & previous, const SceneSurface & cur
 		previous.mesh.lineWidth == wireLineWidth;
 }
 
-SceneProfile BuildSurfaceProfile(const SceneSurface & surface) {
+SceneProfile BuildSurfaceProfile(const SceneSurface1D & surface) {
 	SceneProfile profile;
-	const long points = surface.xGridPoints;
+	const long points = surface.gridPoints;
 	if (points < 2 || surface.grid.size() < static_cast<size_t>(points)) return profile;
 	profile.endpointRadius = 0.05f;
 	profile.axisRadius = 0.02f;

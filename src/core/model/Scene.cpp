@@ -32,6 +32,271 @@ void DumpColor(std::ostream & out, const SceneColor & color) {
 	out << color.r << " " << color.g << " " << color.b << " " << color.a;
 }
 
+/// Every field the dump prints for a surface, whichever kind it is. A kind
+/// without a field prints the value a default-constructed record held before
+/// the kinds were split, so the dump format did not change.
+struct SurfaceDumpRow {
+	const SceneSurfaceHeader * header = nullptr;
+	int dimensions = 0;
+	bool solid = true;
+	bool colorByValue = false;
+	bool normals = false;
+	bool bothSigns = false;
+	bool zeroContour = false;
+	bool plottingPlane = false;
+	bool dashedContours = false;
+	bool rgbColoration = false;
+	bool invertColoration = false;
+	long targetOrb = -1;
+	int transparency = 0;
+	float contour = 0.0f;
+	float gridScale = 1.0f;
+	float maxValue = 0.0f;
+	float gridMinimum = 0.0f;
+	float gridMaximum = 0.0f;
+	CPoint3D origin;
+	CPoint3D end;
+	CPoint3D xIncrement;
+	CPoint3D yIncrement;
+	float zIncrement = 0.0f;
+	long xGridPoints = 0;
+	long yGridPoints = 0;
+	long zGridPoints = 0;
+	long contourCount = 0;
+	long positiveTriangles = 0;
+	long negativeTriangles = 0;
+	SceneColor positiveColor;
+	SceneColor negativeColor;
+	const std::vector<float> * grid = nullptr;
+	const std::vector<float> * vertexValues = nullptr;
+	const std::vector<CPoint3D> * vertices = nullptr;
+	const std::vector<CPoint3D> * normalVectors = nullptr;
+	const std::vector<long> * triangles = nullptr;
+};
+
+SurfaceDumpRow MakeDumpRow(const SceneSurface1D & surface) {
+	SurfaceDumpRow row;
+	row.header = &surface;
+	row.dimensions = 1;
+	row.bothSigns = surface.contourBothPosNeg;
+	row.gridScale = surface.gridScale;
+	row.maxValue = surface.maxValue;
+	row.contour = surface.contourValue;
+	row.gridMinimum = surface.gridMinimum;
+	row.gridMaximum = surface.gridMaximum;
+	row.origin = surface.origin;
+	row.end = surface.end;
+	row.xGridPoints = surface.gridPoints;
+	row.positiveColor = surface.positiveColor;
+	row.negativeColor = surface.negativeColor;
+	row.grid = &surface.grid;
+	return row;
+}
+
+SurfaceDumpRow MakeDumpRow(const SceneSurface2D & surface) {
+	SurfaceDumpRow row;
+	row.header = &surface;
+	row.dimensions = 2;
+	row.bothSigns = surface.contourBothPosNeg;
+	row.zeroContour = surface.showZeroContour;
+	row.plottingPlane = surface.showPlottingPlane;
+	row.dashedContours = surface.dashedContours;
+	row.maxValue = surface.maxValue;
+	row.contour = surface.contourValue;
+	row.gridMinimum = surface.gridMinimum;
+	row.gridMaximum = surface.gridMaximum;
+	row.origin = surface.origin;
+	row.xIncrement = surface.xIncrement;
+	row.yIncrement = surface.yIncrement;
+	row.xGridPoints = surface.gridPoints;
+	row.yGridPoints = surface.gridPoints;
+	row.contourCount = surface.contourCount;
+	row.positiveColor = surface.positiveColor;
+	row.negativeColor = surface.negativeColor;
+	row.grid = &surface.grid;
+	return row;
+}
+
+SurfaceDumpRow MakeDumpRow(const SceneSurface3D & surface) {
+	SurfaceDumpRow row;
+	row.header = &surface;
+	row.dimensions = 3;
+	row.solid = surface.solid;
+	row.colorByValue = surface.colorByValue;
+	row.normals = surface.useSurfaceNormals;
+	row.bothSigns = surface.contourBothPosNeg;
+	row.rgbColoration = surface.rgbColoration;
+	row.invertColoration = surface.invertColoration;
+	row.targetOrb = surface.targetOrb;
+	row.transparency = surface.transparency;
+	row.contour = surface.contourValue;
+	row.maxValue = surface.maxValue;
+	row.gridMinimum = surface.gridMinimum;
+	row.gridMaximum = surface.gridMaximum;
+	row.origin = surface.origin;
+	row.xIncrement.x = surface.xIncrement;
+	row.yIncrement.y = surface.yIncrement;
+	row.zIncrement = surface.zIncrement;
+	row.xGridPoints = surface.xGridPoints;
+	row.yGridPoints = surface.yGridPoints;
+	row.zGridPoints = surface.zGridPoints;
+	row.positiveTriangles = surface.positiveTriangles;
+	row.negativeTriangles = surface.negativeTriangles;
+	row.positiveColor = surface.positiveColor;
+	row.negativeColor = surface.negativeColor;
+	row.grid = &surface.grid;
+	row.vertexValues = &surface.vertexValues;
+	row.vertices = &surface.vertices;
+	row.normalVectors = &surface.normals;
+	row.triangles = &surface.triangles;
+	return row;
+}
+
+template <class T>
+void DumpList(std::ostream & out, const std::vector<T> * values) {
+	out << (values ? values->size() : 0);
+}
+
+void DumpSurfaceRow(std::ostream & out, const SurfaceDumpRow & row) {
+	const SceneSurfaceHeader & header = *row.header;
+	const auto flag = [](bool value) {return value ? "true" : "false";};
+	out << "surface " << header.id << " dimensions " << row.dimensions
+		<< " type " << static_cast<int>(header.type)
+		<< " label " << std::quoted(header.label)
+		<< " visible " << flag(header.visible)
+		<< " solid " << flag(row.solid)
+		<< " color_by_value " << flag(row.colorByValue)
+		<< " normals " << flag(row.normals)
+		<< " both_signs " << flag(row.bothSigns)
+		<< " zero_contour " << flag(row.zeroContour)
+		<< " plotting_plane " << flag(row.plottingPlane)
+		<< " dashed_contours " << flag(row.dashedContours)
+		<< " rgb_coloration " << flag(row.rgbColoration)
+		<< " invert_coloration " << flag(row.invertColoration)
+		<< " target_orb " << row.targetOrb
+		<< " transparency " << row.transparency
+		<< " contour " << row.contour
+		<< " grid_scale " << row.gridScale
+		<< " max_value " << row.maxValue
+		<< " grid_range " << row.gridMinimum << " " << row.gridMaximum
+		<< " origin ";
+	DumpPoint(out, row.origin);
+	out << " end ";
+	DumpPoint(out, row.end);
+	out << " x_increment ";
+	DumpPoint(out, row.xIncrement);
+	out << " y_increment ";
+	DumpPoint(out, row.yIncrement);
+	out << " z_increment " << row.zIncrement
+		<< " grid " << row.xGridPoints << " " << row.yGridPoints << " " << row.zGridPoints
+		<< " contours " << row.contourCount
+		<< " triangles " << row.positiveTriangles << " " << row.negativeTriangles
+		<< " colors ";
+	DumpColor(out, row.positiveColor);
+	out << " ";
+	DumpColor(out, row.negativeColor);
+	out << "\n";
+	out << "surface_grid " << header.id << " ";
+	DumpList(out, row.grid);
+	if (row.grid) for (float value : *row.grid) out << " " << value;
+	out << "\n";
+	out << "surface_vertex_values " << header.id << " ";
+	DumpList(out, row.vertexValues);
+	if (row.vertexValues) for (float value : *row.vertexValues) out << " " << value;
+	out << "\n";
+	out << "surface_vertices " << header.id << " ";
+	DumpList(out, row.vertices);
+	if (row.vertices) {
+		for (const CPoint3D & point : *row.vertices) {
+			out << " ";
+			DumpPoint(out, point);
+		}
+	}
+	out << "\n";
+	out << "surface_normals " << header.id << " ";
+	DumpList(out, row.normalVectors);
+	if (row.normalVectors) {
+		for (const CPoint3D & point : *row.normalVectors) {
+			out << " ";
+			DumpPoint(out, point);
+		}
+	}
+	out << "\n";
+	out << "surface_triangles " << header.id << " ";
+	DumpList(out, row.triangles);
+	if (row.triangles) for (long index : *row.triangles) out << " " << index;
+	out << "\n";
+}
+
+void DumpSurfaceDetail(std::ostream & out, const SceneSurface1D & surface) {
+	const SceneProfile & profile = surface.profile;
+	out << "surface_profile " << surface.id
+		<< " segments " << profile.segments.size()
+		<< " stubs " << profile.stubs.size()
+		<< " markers " << profile.markers.size()
+		<< " radii " << profile.endpointRadius << " " << profile.axisRadius
+		<< " " << profile.segmentRadius << " " << profile.stubRadius
+		<< " " << profile.markerRadius << "\n";
+	out << "profile_heights " << surface.id;
+	for (const SceneProfileSegment & segment : profile.segments)
+		out << " " << segment.heightStart;
+	if (!profile.segments.empty()) out << " " << profile.segments.back().heightEnd;
+	out << "\nprofile_reds " << surface.id;
+	for (const SceneProfileSegment & segment : profile.segments)
+		out << " " << segment.color.r;
+	out << "\n";
+	for (const SceneProfileStub & stub : profile.stubs) {
+		out << "profile_stub " << surface.id << " base ";
+		DumpPoint(out, stub.base);
+		out << " height " << stub.height << "\n";
+	}
+	for (const SceneProfileMarker & marker : profile.markers) {
+		out << "profile_marker " << surface.id << " at ";
+		DumpPoint(out, marker.position);
+		out << "\n";
+	}
+}
+
+void DumpSurfaceDetail(std::ostream & out, const SceneSurface2D & surface) {
+	out << "surface_contour_lines " << surface.id << " " << surface.contourLines.size() << "\n";
+	for (const SceneLineSet & set : surface.contourLines) {
+		out << "contour_set color ";
+		DumpColor(out, set.color);
+		out << " width " << set.width
+			<< " dashed " << (set.dashed ? "true" : "false")
+			<< " segments " << set.segments.size() << "\n";
+	}
+}
+
+void DumpSurfaceDetail(std::ostream & out, const SceneSurface3D & surface) {
+	// Counts and per-channel sums of the resolved mesh stand in for its
+	// vertices; colours are summed in 1/65535 steps.
+	unsigned long long sums[4] = {0, 0, 0, 0};
+	for (const SceneMeshVertex & vertex : surface.mesh.vertices) {
+		const float channels[4] = {vertex.color.r, vertex.color.g,
+								   vertex.color.b, vertex.color.a};
+		for (int k = 0; k < 4; k++) {
+			sums[k] += static_cast<unsigned long long>(
+				std::max(0.0f, std::min(channels[k], 1.0f)) * 65535.0f + 0.5f);
+		}
+	}
+	out << "surface_mesh " << surface.id
+		<< " vertices " << surface.mesh.vertices.size()
+		<< " triangles " << surface.mesh.indices.size() / 3
+		<< " wireframe " << (surface.mesh.wireframe ? "true" : "false")
+		<< " blended " << (surface.mesh.blended ? "true" : "false")
+		<< " line_width " << surface.mesh.lineWidth
+		<< " color_sums " << sums[0] << " " << sums[1] << " " << sums[2]
+		<< " " << sums[3] << "\n";
+}
+
+void DumpSurface(std::ostream & out, const SceneSurface & surface) {
+	std::visit([&out](const auto & kind) {
+		DumpSurfaceRow(out, MakeDumpRow(kind));
+		DumpSurfaceDetail(out, kind);
+	}, surface);
+}
+
 long SafeGridCount(long capacity, long x, long y = 1, long z = 1) {
 	if (capacity <= 0 || x <= 0 || y <= 0 || z <= 0) return 0;
 	if (x > capacity / y) return 0;
@@ -124,124 +389,7 @@ std::string Scene::Dump(void) const {
 		out << "\n";
 	}
 	out << "surfaces: " << surfaces.size() << "\n";
-	for (const SceneSurface & surface : surfaces) {
-		out << "surface " << surface.id << " dimensions " << surface.dimensions
-			<< " type " << surface.surfaceType
-			<< " label " << std::quoted(surface.label)
-			<< " visible " << (surface.visible ? "true" : "false")
-			<< " solid " << (surface.solid ? "true" : "false")
-			<< " color_by_value " << (surface.colorByValue ? "true" : "false")
-			<< " normals " << (surface.useSurfaceNormals ? "true" : "false")
-			<< " both_signs " << (surface.contourBothPosNeg ? "true" : "false")
-			<< " zero_contour " << (surface.showZeroContour ? "true" : "false")
-			<< " plotting_plane " << (surface.showPlottingPlane ? "true" : "false")
-			<< " dashed_contours " << (surface.dashedContours ? "true" : "false")
-			<< " rgb_coloration " << (surface.rgbColoration ? "true" : "false")
-			<< " invert_coloration " << (surface.invertColoration ? "true" : "false")
-			<< " target_orb " << surface.targetOrb
-			<< " transparency " << surface.transparency
-			<< " contour " << surface.contourValue
-			<< " grid_scale " << surface.gridScale
-			<< " max_value " << surface.maxValue
-			<< " grid_range " << surface.gridMinimum << " " << surface.gridMaximum
-			<< " origin ";
-		DumpPoint(out, surface.origin);
-		out << " end ";
-		DumpPoint(out, surface.end);
-		out << " x_increment ";
-		DumpPoint(out, surface.xIncrement);
-		out << " y_increment ";
-		DumpPoint(out, surface.yIncrement);
-		out << " z_increment " << surface.zIncrement
-			<< " grid " << surface.xGridPoints << " " << surface.yGridPoints << " " << surface.zGridPoints
-			<< " contours " << surface.contourCount
-			<< " triangles " << surface.positiveTriangles << " " << surface.negativeTriangles
-			<< " colors ";
-		DumpColor(out, surface.positiveColor);
-		out << " ";
-		DumpColor(out, surface.negativeColor);
-		out << "\n";
-		out << "surface_grid " << surface.id << " " << surface.grid.size();
-		for (float value : surface.grid) out << " " << value;
-		out << "\n";
-		out << "surface_vertex_values " << surface.id << " " << surface.vertexValues.size();
-		for (float value : surface.vertexValues) out << " " << value;
-		out << "\n";
-		out << "surface_vertices " << surface.id << " " << surface.vertices.size();
-		for (const CPoint3D & point : surface.vertices) {
-			out << " ";
-			DumpPoint(out, point);
-		}
-		out << "\n";
-		out << "surface_normals " << surface.id << " " << surface.normals.size();
-		for (const CPoint3D & point : surface.normals) {
-			out << " ";
-			DumpPoint(out, point);
-		}
-		out << "\n";
-		out << "surface_triangles " << surface.id << " " << surface.triangles.size();
-		for (long index : surface.triangles) out << " " << index;
-		out << "\n";
-		if (surface.dimensions == 3) {
-			// Counts and per-channel sums of the resolved mesh stand in for
-			// its vertices; colours are summed in 1/65535 steps.
-			unsigned long long sums[4] = {0, 0, 0, 0};
-			for (const SceneMeshVertex & vertex : surface.mesh.vertices) {
-				const float channels[4] = {vertex.color.r, vertex.color.g,
-										   vertex.color.b, vertex.color.a};
-				for (int k = 0; k < 4; k++) {
-					sums[k] += static_cast<unsigned long long>(
-						std::max(0.0f, std::min(channels[k], 1.0f)) * 65535.0f + 0.5f);
-				}
-			}
-			out << "surface_mesh " << surface.id
-				<< " vertices " << surface.mesh.vertices.size()
-				<< " triangles " << surface.mesh.indices.size() / 3
-				<< " wireframe " << (surface.mesh.wireframe ? "true" : "false")
-				<< " blended " << (surface.mesh.blended ? "true" : "false")
-				<< " line_width " << surface.mesh.lineWidth
-				<< " color_sums " << sums[0] << " " << sums[1] << " " << sums[2]
-				<< " " << sums[3] << "\n";
-		}
-		if (surface.dimensions == 1) {
-			const SceneProfile & profile = surface.profile;
-			out << "surface_profile " << surface.id
-				<< " segments " << profile.segments.size()
-				<< " stubs " << profile.stubs.size()
-				<< " markers " << profile.markers.size()
-				<< " radii " << profile.endpointRadius << " " << profile.axisRadius
-				<< " " << profile.segmentRadius << " " << profile.stubRadius
-				<< " " << profile.markerRadius << "\n";
-			out << "profile_heights " << surface.id;
-			for (const SceneProfileSegment & segment : profile.segments)
-				out << " " << segment.heightStart;
-			if (!profile.segments.empty()) out << " " << profile.segments.back().heightEnd;
-			out << "\nprofile_reds " << surface.id;
-			for (const SceneProfileSegment & segment : profile.segments)
-				out << " " << segment.color.r;
-			out << "\n";
-			for (const SceneProfileStub & stub : profile.stubs) {
-				out << "profile_stub " << surface.id << " base ";
-				DumpPoint(out, stub.base);
-				out << " height " << stub.height << "\n";
-			}
-			for (const SceneProfileMarker & marker : profile.markers) {
-				out << "profile_marker " << surface.id << " at ";
-				DumpPoint(out, marker.position);
-				out << "\n";
-			}
-		}
-		if (surface.dimensions == 2) {
-			out << "surface_contour_lines " << surface.id << " " << surface.contourLines.size() << "\n";
-			for (const SceneLineSet & set : surface.contourLines) {
-				out << "contour_set color ";
-				DumpColor(out, set.color);
-				out << " width " << set.width
-					<< " dashed " << (set.dashed ? "true" : "false")
-					<< " segments " << set.segments.size() << "\n";
-			}
-		}
-	}
+	for (const SceneSurface & surface : surfaces) DumpSurface(out, surface);
 	out << "symmetry_elements: " << symmetryElements.size() << "\n";
 	for (const SceneSymmetryElement & element : symmetryElements) {
 		out << "symmetry " << element.id << " origin ";
@@ -721,10 +869,10 @@ void SceneBuilder::AddGradientVectors(const WinPrefs & prefs, const Frame & fram
 	}
 }
 
-void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface & built) {
+void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface1D & built) {
 	built.origin = surface.Start;
 	built.end = surface.End;
-	built.xGridPoints = surface.NumGridPoints;
+	built.gridPoints = surface.NumGridPoints;
 	built.contourBothPosNeg = surface.ContourBothPosNeg();
 	built.gridScale = surface.GetScale();
 	built.maxValue = surface.GetMaxValue();
@@ -740,12 +888,11 @@ void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface & buil
 }
 
 void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,
-								 SceneSurface & built) {
+								 SceneSurface2D & built) {
 	built.origin = surface.Origin;
 	built.xIncrement = surface.XInc;
 	built.yIncrement = surface.YInc;
-	built.xGridPoints = surface.NumGridPoints;
-	built.yGridPoints = surface.NumGridPoints;
+	built.gridPoints = surface.NumGridPoints;
 	built.contourCount = surface.NumContours;
 	built.contourBothPosNeg = surface.ContourBothPosNeg();
 	built.showZeroContour = surface.GetShowZeroContour();
@@ -766,7 +913,7 @@ void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & pr
 
 void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & base,
 								 const WinPrefs & prefs, bool captureGrid,
-								 const Scene * previous, SceneSurface & built) {
+								 const Scene * previous, SceneSurface3D & built) {
 	built.solid = surface.SolidSurface();
 	built.colorByValue = surface.ColorByValue();
 	built.useSurfaceNormals = surface.UseSurfaceNormals();
@@ -779,8 +926,8 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 	built.gridMinimum = surface.GridMin;
 	built.gridMaximum = surface.GridMax;
 	built.origin = surface.Origin;
-	built.xIncrement.x = surface.XGridInc;
-	built.yIncrement.y = surface.YGridInc;
+	built.xIncrement = surface.XGridInc;
+	built.yIncrement = surface.YGridInc;
 	built.zIncrement = surface.ZGridInc;
 	built.xGridPoints = surface.NumXGridPoints;
 	built.yGridPoints = surface.NumYGridPoints;
@@ -827,8 +974,9 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 	// when nothing that goes into it changed.
 	if (previous) {
 		for (const SceneSurface & old : previous->surfaces) {
-			if (CanReuseSurfaceMesh(old, built, wireLineWidth)) {
-				built.mesh = old.mesh;
+			const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&old);
+			if (volume && CanReuseSurfaceMesh(*volume, built, wireLineWidth)) {
+				built.mesh = volume->mesh;
 				return;
 			}
 		}
@@ -836,26 +984,54 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 	built.mesh = BuildSurfaceMesh(built, wireLineWidth);
 }
 
-SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & prefs,
-										bool captureThreeDimensionalGrid,
-										const Scene * previous) {
-	SceneSurface built;
-	built.id = base.ID;
-	built.surfaceId = base.GetUniqueID();
-	built.meshRevision = base.GetMeshRevision();
-	built.dimensions = base.GetDimensions();
-	built.surfaceType = static_cast<int>(base.GetSurfaceType());
-	const char * label = base.Label;	// refreshed by MoleculeData::UpdateSurfacesForDisplay
-	built.label = label ? label : "";
-	built.visible = base.Visible;
+SceneSurfaceType ToSceneSurfaceType(SurfaceType type) {
+	if (type < kNone || type >= NumSurfaceTypes) return SceneSurfaceType::None;
+	return static_cast<SceneSurfaceType>(type);
+}
+
+namespace {
+
+SceneSurfaceHeader MakeSurfaceHeader(long id, unsigned long long surfaceId,
+									 unsigned long long meshRevision, SurfaceType type,
+									 const char * label, bool visible) {
+	SceneSurfaceHeader header;
+	header.id = id;
+	header.surfaceId = surfaceId;
+	header.meshRevision = meshRevision;
+	header.type = ToSceneSurfaceType(type);
+	header.label = label ? label : "";
+	header.visible = visible;
+	return header;
+}
+
+} // namespace
+
+std::optional<SceneSurface> SceneBuilder::BuildSurface(const Surface & base,
+													   const WinPrefs & prefs,
+													   bool captureThreeDimensionalGrid,
+													   const Scene * previous) {
+	// The label is refreshed by MoleculeData::UpdateSurfacesForDisplay.
+	const SceneSurfaceHeader header = MakeSurfaceHeader(base.ID, base.GetUniqueID(),
+		base.GetMeshRevision(), base.GetSurfaceType(), base.Label, base.Visible);
 	if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(&base)) {
+		SceneSurface1D built;
+		static_cast<SceneSurfaceHeader &>(built) = header;
 		FillSurface1D(*surface, built);
-	} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(&base)) {
-		FillSurface2D(*surface, prefs, built);
-	} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(&base)) {
-		FillSurface3D(*surface, base, prefs, captureThreeDimensionalGrid, previous, built);
+		return SceneSurface(std::move(built));
 	}
-	return built;
+	if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(&base)) {
+		SceneSurface2D built;
+		static_cast<SceneSurfaceHeader &>(built) = header;
+		FillSurface2D(*surface, prefs, built);
+		return SceneSurface(std::move(built));
+	}
+	if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(&base)) {
+		SceneSurface3D built;
+		static_cast<SceneSurfaceHeader &>(built) = header;
+		FillSurface3D(*surface, base, prefs, captureThreeDimensionalGrid, previous, built);
+		return SceneSurface(std::move(built));
+	}
+	return std::nullopt;
 }
 
 Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
@@ -883,7 +1059,10 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
 		const Surface * base = frame->GetSurface(i);
 		if (!base) continue;
-		scene.surfaces.push_back(BuildSurface(*base, prefs, captureThreeDimensionalGrid, previous));
+		if (std::optional<SceneSurface> built =
+				BuildSurface(*base, prefs, captureThreeDimensionalGrid, previous)) {
+			scene.surfaces.push_back(std::move(*built));
+		}
 	}
 	return scene;
 }

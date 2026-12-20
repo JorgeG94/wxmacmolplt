@@ -5,7 +5,9 @@
 #include "MyTypes.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 struct SceneColor {
@@ -161,7 +163,7 @@ struct SceneMesh {
 	/// depth sorted.
 	bool blended = false;
 	/// Names the vertex and index data; changes whenever they do. Together
-	/// with SceneSurface::surfaceId and meshRevision it is a cache key that
+	/// with SceneSurfaceHeader::surfaceId and meshRevision it is a cache key that
 	/// survives scene rebuilds.
 	uint64_t contentKey = 0;
 };
@@ -210,44 +212,126 @@ struct SceneProfile {
 	float markerRadius = 0.0f;
 };
 
-struct SceneSurface {
+/// The kind of quantity a surface shows. The values are those of SurfaceType
+/// (MyTypes.h), which scene dumps print.
+enum class SceneSurfaceType : int {
+	None = 0,
+	Orbital3D,
+	Orbital2D,
+	TotalDensity3D,
+	TotalDensity2D,
+	Mep2D,
+	Mep3D,
+	Solvent3D,
+	General2D,
+	General3D,
+	Orbital1D,
+	TotalDensity1D,
+	Mep1D,
+	General1D
+};
+
+static_assert(static_cast<int>(SceneSurfaceType::Orbital3D) == kOrb3DType &&
+			  static_cast<int>(SceneSurfaceType::Orbital2D) == kOrb2DType &&
+			  static_cast<int>(SceneSurfaceType::TotalDensity3D) == kTotalDensity3D &&
+			  static_cast<int>(SceneSurfaceType::TotalDensity2D) == kTotalDensity2D &&
+			  static_cast<int>(SceneSurfaceType::Mep2D) == kMEP2D &&
+			  static_cast<int>(SceneSurfaceType::Mep3D) == kMEP3D &&
+			  static_cast<int>(SceneSurfaceType::Solvent3D) == kSolventType3D &&
+			  static_cast<int>(SceneSurfaceType::General2D) == kGeneral2DSurface &&
+			  static_cast<int>(SceneSurfaceType::General3D) == kGeneral3DSurface &&
+			  static_cast<int>(SceneSurfaceType::Orbital1D) == kOrb1DType &&
+			  static_cast<int>(SceneSurfaceType::TotalDensity1D) == kTotalDensity1D &&
+			  static_cast<int>(SceneSurfaceType::Mep1D) == kMEP1D &&
+			  static_cast<int>(SceneSurfaceType::General1D) == kGeneral1D &&
+			  static_cast<int>(SceneSurfaceType::General1D) + 1 == NumSurfaceTypes,
+			  "SceneSurfaceType must follow SurfaceType");
+
+/// Converts the type of a model surface; one this scene does not know is None.
+SceneSurfaceType ToSceneSurfaceType(SurfaceType type);
+
+/// What every kind of surface record carries. The kinds derive from it only to
+/// share these fields: nothing deletes or handles a record through the base.
+struct SceneSurfaceHeader {
+	/// The surface's id in the model (the key of Frame::GetSurfaceWithID), not
+	/// a position in the frame's list.
 	long id = -1;
 	/// Identity of the underlying Surface object: the same across scene
 	/// rebuilds, never reused by another surface. 0 means unknown.
 	unsigned long long surfaceId = 0;
 	/// Changes whenever the surface's grid or mesh may have changed. Together
 	/// with surfaceId it names the mesh data, so renderers can cache on it
-	/// instead of on addresses of the vectors below (rebuilt every scene).
+	/// instead of on addresses of vectors in the record (rebuilt every scene).
 	unsigned long long meshRevision = 0;
-	short dimensions = 0;
-	int surfaceType = 0;
+	SceneSurfaceType type = SceneSurfaceType::None;
 	std::string label;
 	bool visible = true;
-	bool solid = true;
-	bool colorByValue = false;
-	bool useSurfaceNormals = false;
+};
+
+/// A value plotted along a line between two points.
+struct SceneSurface1D : SceneSurfaceHeader {
+	CPoint3D origin;
+	CPoint3D end;
+	long gridPoints = 0;
+	bool contourBothPosNeg = false;
+	float gridScale = 1.0f;
+	float maxValue = 0.0f;
+	float contourValue = 0.0f;
+	float gridMinimum = 0.0f;
+	float gridMaximum = 0.0f;
+	SceneColor positiveColor;
+	SceneColor negativeColor;
+	std::vector<float> grid;
+	/// The plot along the line, resolved.
+	SceneProfile profile;
+};
+
+/// Values on a square grid in a plane, drawn as contour lines.
+struct SceneSurface2D : SceneSurfaceHeader {
+	CPoint3D origin;
+	CPoint3D xIncrement;
+	CPoint3D yIncrement;
+	/// Points along each side of the (square) grid.
+	long gridPoints = 0;
+	long contourCount = 0;
 	bool contourBothPosNeg = false;
 	bool showZeroContour = false;
 	bool showPlottingPlane = false;
 	bool dashedContours = false;
+	float maxValue = 0.0f;
+	float contourValue = 0.0f;
+	float gridMinimum = 0.0f;
+	float gridMaximum = 0.0f;
+	SceneColor positiveColor;
+	SceneColor negativeColor;
+	std::vector<float> grid;
+	/// The contour lines, already traced and coloured. Empty when the contour
+	/// settings give no valid levels.
+	std::vector<SceneLineSet> contourLines;
+};
+
+/// An isosurface of a 3D grid: the raw contour mesh the model computed, and
+/// the triangle mesh resolved from it for drawing.
+struct SceneSurface3D : SceneSurfaceHeader {
+	bool solid = true;
+	bool colorByValue = false;
+	bool useSurfaceNormals = false;
+	bool contourBothPosNeg = false;
 	bool rgbColoration = false;
 	bool invertColoration = false;
 	int transparency = 0;
 	float contourValue = 0.0f;
-	float gridScale = 1.0f;
 	float maxValue = 0.0f;
 	float gridMinimum = 0.0f;
 	float gridMaximum = 0.0f;
 	long targetOrb = -1;
 	CPoint3D origin;
-	CPoint3D end;
-	CPoint3D xIncrement;
-	CPoint3D yIncrement;
+	float xIncrement = 0.0f;
+	float yIncrement = 0.0f;
 	float zIncrement = 0.0f;
 	long xGridPoints = 0;
 	long yGridPoints = 0;
 	long zGridPoints = 0;
-	long contourCount = 0;
 	long positiveTriangles = 0;
 	long negativeTriangles = 0;
 	SceneColor positiveColor;
@@ -257,14 +341,24 @@ struct SceneSurface {
 	std::vector<CPoint3D> vertices;
 	std::vector<CPoint3D> normals;
 	std::vector<long> triangles;
-	/// 2D surfaces: the contour lines, already traced and coloured. Empty for
-	/// other dimensions and when the contour settings give no valid levels.
-	std::vector<SceneLineSet> contourLines;
-	/// 3D surfaces: the resolved triangle mesh (empty when nothing is drawn).
+	/// The resolved triangle mesh (empty when nothing is drawn).
 	SceneMesh mesh;
-	/// 1D surfaces: the plot along the line, resolved.
-	SceneProfile profile;
 };
+
+/// One surface of the model, of whichever kind. Scene::surfaces keeps them in
+/// the model's order.
+using SceneSurface = std::variant<SceneSurface1D, SceneSurface2D, SceneSurface3D>;
+
+/// The fields every kind shares.
+inline const SceneSurfaceHeader & SurfaceHeader(const SceneSurface & surface) {
+	return std::visit([](const auto & kind) -> const SceneSurfaceHeader & {return kind;},
+					  surface);
+}
+
+/// 1, 2 or 3: the number of dimensions of the surface's grid.
+inline int SurfaceDimensions(const SceneSurface & surface) {
+	return static_cast<int>(surface.index()) + 1;
+}
 
 struct SceneSymmetryElement {
 	long id = -1;
@@ -392,15 +486,17 @@ private:
 									const Frame & frame, Scene & scene);
 	static void AddGradientVectors(const WinPrefs & prefs, const Frame & frame,
 								   Scene & scene);
-	static SceneSurface BuildSurface(const Surface & base, const WinPrefs & prefs,
-									 bool captureThreeDimensionalGrid,
-									 const Scene * previous);
-	static void FillSurface1D(const Surf1DBase & surface, SceneSurface & built);
+	/// The record for one model surface; none for a surface of no known kind.
+	static std::optional<SceneSurface> BuildSurface(const Surface & base,
+													const WinPrefs & prefs,
+													bool captureThreeDimensionalGrid,
+													const Scene * previous);
+	static void FillSurface1D(const Surf1DBase & surface, SceneSurface1D & built);
 	static void FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,
-							  SceneSurface & built);
+							  SceneSurface2D & built);
 	static void FillSurface3D(const Surf3DBase & surface, const Surface & base,
 							  const WinPrefs & prefs, bool captureGrid,
-							  const Scene * previous, SceneSurface & built);
+							  const Scene * previous, SceneSurface3D & built);
 };
 
 #endif

@@ -13,7 +13,7 @@
 /// a positive, finite level spacing yields no non-zero contours, and a grid
 /// smaller than 2x2 points (or one that holds fewer values than it claims)
 /// yields nothing. Returns one set per drawn level, in drawing order.
-std::vector<SceneLineSet> TraceContourLines(const SceneSurface & surface,
+std::vector<SceneLineSet> TraceContourLines(const SceneSurface2D & surface,
 											float lineWidth);
 
 /// Resolves the mesh of a 3D surface from its raw vertices, normals, triangle
@@ -22,7 +22,7 @@ std::vector<SceneLineSet> TraceContourLines(const SceneSurface & surface,
 /// Smooth (surface-normal) meshes share vertices within a lobe; flat ones get
 /// three vertices per triangle. wireLineWidth is the width used when the
 /// surface is drawn as wire.
-SceneMesh BuildSurfaceMesh(const SceneSurface & surface, float wireLineWidth);
+SceneMesh BuildSurfaceMesh(const SceneSurface3D & surface, float wireLineWidth);
 
 /// Resolves the plot of a 1D surface along the line from origin to end: one
 /// segment per grid interval (values above contourValue are cut off there,
@@ -30,7 +30,7 @@ SceneMesh BuildSurfaceMesh(const SceneSurface & surface, float wireLineWidth);
 /// at the top of the range), rods at the two ends when the value there is not
 /// (near) zero, and the radii. Fewer than two grid points, or a grid holding
 /// fewer values than it claims, give an empty profile.
-SceneProfile BuildSurfaceProfile(const SceneSurface & surface);
+SceneProfile BuildSurfaceProfile(const SceneSurface1D & surface);
 
 /// The direction in which a 1D plot's positive values stand off the line from
 /// origin to end, given the unit normal of the view plane (the camera's z
@@ -47,7 +47,7 @@ CPoint3D ProfileUpDirection(const CPoint3D & origin, const CPoint3D & end,
 /// solid or wire, transparency, normals, value colouring, target orbital).
 /// Comparisons are exact: a NaN setting never matches. previous.mesh must have
 /// been built with the same wireLineWidth. Keep in step with BuildSurfaceMesh.
-bool CanReuseSurfaceMesh(const SceneSurface & previous, const SceneSurface & current,
+bool CanReuseSurfaceMesh(const SceneSurface3D & previous, const SceneSurface3D & current,
 						 float wireLineWidth);
 
 #endif
