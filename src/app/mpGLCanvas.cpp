@@ -202,10 +202,41 @@ wxImage MpGLCanvas::getImage(const int width, const int height) {
 	GLint cwidth, cheight;
 	unsigned char *pixels;
 
+	GLint savedView[4];
+	glGetIntegerv(GL_VIEWPORT, savedView);
+
+	// An explicit size renders into an offscreen framebuffer, so the image
+	// does not depend on the window's size, its scale factor, or whether it
+	// is covered: reading back a window's own buffers is undefined then.
+	GLuint fbo = 0, colorBuffer = 0, depthBuffer = 0;
 	if (width > 0 && height > 0) {
-		SetSize(width, height);
 		cwidth = width;
 		cheight = height;
+		if (GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object) {
+			glGenFramebuffers(1, &fbo);
+			glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+			glGenRenderbuffers(1, &colorBuffer);
+			glBindRenderbuffer(GL_RENDERBUFFER, colorBuffer);
+			glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, cwidth, cheight);
+			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+									  GL_RENDERBUFFER, colorBuffer);
+			glGenRenderbuffers(1, &depthBuffer);
+			glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
+			glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, cwidth, cheight);
+			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+									  GL_RENDERBUFFER, depthBuffer);
+			if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+				glBindFramebuffer(GL_FRAMEBUFFER, 0);
+				glDeleteRenderbuffers(1, &depthBuffer);
+				glDeleteRenderbuffers(1, &colorBuffer);
+				glDeleteFramebuffers(1, &fbo);
+				fbo = 0;
+			}
+		}
+		if (!fbo) {
+			fprintf(stderr, "getImage: no offscreen framebuffer\n");
+			return wxImage();
+		}
 	} else {
 		glGetIntegerv(GL_VIEWPORT, view);
 		cwidth = view[2];
@@ -219,8 +250,8 @@ wxImage MpGLCanvas::getImage(const int width, const int height) {
 	memset(pixels, 0, 3 * cwidth * cheight * sizeof(GLbyte));
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 
-	// Draw into the back buffer.
-	glDrawBuffer(GL_BACK);
+	const GLenum buffer = fbo ? GL_COLOR_ATTACHMENT0 : GL_BACK;
+	glDrawBuffer(buffer);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
@@ -230,8 +261,18 @@ wxImage MpGLCanvas::getImage(const int width, const int height) {
 	MolWin->DrawGL();
 	glFinish();
 
-	glReadBuffer(GL_BACK);
+	glReadBuffer(buffer);
 	glReadPixels(0, 0, cwidth, cheight, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+
+	if (fbo) {
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glDeleteRenderbuffers(1, &depthBuffer);
+		glDeleteRenderbuffers(1, &colorBuffer);
+		glDeleteFramebuffers(1, &fbo);
+		glDrawBuffer(GL_BACK);
+		glReadBuffer(GL_BACK);
+		glViewport(savedView[0], savedView[1], savedView[2], savedView[3]);
+	}
 
 	// create a wxImage from the data, and mirror it vertically
 	return wxImage(cwidth, cheight, pixels).Mirror(false);

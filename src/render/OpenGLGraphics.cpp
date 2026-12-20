@@ -33,6 +33,7 @@
 #include "Gradient.h"
 #include "GLRenderCache.h"
 #include "Scene.h"
+#include "main.h"
 
 static unsigned long long PackColor(const RGBColor * c) {
 	return ((unsigned long long) c->red << 32) | ((unsigned long long) c->green << 16) | c->blue;
@@ -4303,9 +4304,11 @@ void MolDisplayWin::DoPrefDependent() {
 	red = (float) BackgroundColor->red / 65536;
 	green = (float) BackgroundColor->green / 65536;
 	blue = (float) BackgroundColor->blue / 65536;
-	//Handle dark mode by inverting the black/white of the graph, if needed
+	//Handle dark mode by inverting the black/white of the graph, if needed.
+	//Rendered reference images must not depend on the system appearance.
 	wxSystemAppearance appearance = wxSystemSettings::GetAppearance();
-	if (appearance.IsDark() && (red > 0.99) && (green > 0.99) && (blue > 0.99)) {
+	if (!gRenderImageMode && appearance.IsDark() &&
+		(red > 0.99) && (green > 0.99) && (blue > 0.99)) {
 		red = green = blue = 0.0;
 	}
 	glClearColor(red, green, blue, 1.0f);

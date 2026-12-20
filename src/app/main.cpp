@@ -146,7 +146,19 @@ static int RunRenderImage(std::list<MolDisplayWin *> & windows) {
 	}
 	if (!ApplyRenderStyle(win, gRenderStyle)) return 3;
 
-	win->GetCanvas()->SetSize(gRenderWidth, gRenderHeight);
+	// The GL context can only be made current on a window that is shown
+	// (wxGTK asserts, and its assert dialog then waits forever). The image
+	// itself is drawn offscreen at the requested size.
+	win->Show();
+	for (int i = 0; i < 100 && !win->GetCanvas()->IsShownOnScreen(); i++) {
+		wxYield();
+		wxMilliSleep(10);
+	}
+	wxYield();
+	if (!win->GetCanvas()->IsShownOnScreen()) {
+		fprintf(stderr, "render-image: the window could not be shown\n");
+		return 4;
+	}
 	wxImage image = win->GetCanvas()->getImage(gRenderWidth, gRenderHeight);
 	if (!image.IsOk()) {
 		fprintf(stderr, "render-image: cannot render %s\n",

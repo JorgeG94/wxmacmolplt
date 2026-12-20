@@ -14,6 +14,10 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 MANIFEST = os.path.join(HERE, "render_manifest.txt")
 EXPECTED = os.path.join(HERE, "render_expected")
 PIXEL_TOLERANCE = 24
+# GPUs may rasterize a few silhouette pixels differently (one pixel in
+# 800x600 between Linux llvmpipe and Apple GPUs); a missing atom, bond or
+# label changes hundreds.
+MISMATCH_ALLOWANCE = 0.0001
 
 
 def read_manifest():
@@ -137,7 +141,7 @@ def compare(expected_path, actual_path):
                 max_x = max(max_x, x)
                 max_y = max(max_y, y)
             maximum = max(maximum, difference)
-    if mismatched:
+    if mismatched > MISMATCH_ALLOWANCE * aw * ah:
         bounding = "none" if max_x < 0 else "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
         return ["pixels: %d mismatched; max channel difference %d; bounding box %s" %
                 (mismatched, maximum, bounding)]

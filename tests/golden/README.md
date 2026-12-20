@@ -52,6 +52,11 @@ python3 tests/golden/run_render_goldens.py \
 CTest runs the reference comparison automatically when the app and Python 3
 are available.
 
+Images are drawn into an offscreen framebuffer at the requested size, and the
+system's dark mode is ignored, so references made on any machine match. A
+channel may differ by up to 24, and up to 0.01% of pixels (edge pixels that
+GPUs rasterize differently) may differ by more.
+
 ## When output changes on purpose
 
 Regenerate the references and review the diff before committing it:
