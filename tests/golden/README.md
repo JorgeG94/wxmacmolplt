@@ -70,6 +70,20 @@ by more. The limit is an absolute count, not a fraction, so that it stays below
 what a small regression changes: a wrong atom-number label changes about 24
 pixels.
 
+Surface images (`SHIFT_TOLERANT_STYLES` in `run_render_goldens.py`: the
+`orbital-*` styles, `density-mep` and `density-1d`) get one more allowance,
+because contour and wire lines land one pixel apart on different GPUs (Linux
+llvmpipe vs an Apple GPU: 1361 and 826 pixels in `water-orbital-wire` and
+`water-orbital-2d`). A pixel that differs still matches if the actual pixel is
+within tolerance of an expected pixel in the 3x3 block around it, and the
+expected pixel is within tolerance of an actual pixel in that block. Both
+directions are required, so a missing line does not pass. All other styles are
+strict: a swapped label digit ("3" for "8") would be absorbed by the shift
+rule, and surface styles draw no labels. A failure message gives the count
+after the allowance and the direct count. Set `MMP_RENDER_FAILURES_DIR` to a
+directory and a failing comparison saves the actual image and a difference
+image (mismatches in red) there; CI uploads it.
+
 ## When output changes on purpose
 
 Regenerate the references and review the diff before committing it:

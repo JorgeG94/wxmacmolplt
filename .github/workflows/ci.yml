@@ -48,11 +48,15 @@ jobs:
       - name: Golden tests (Linux)
         if: runner.os == 'Linux'
         working-directory: build
+        env:
+          MMP_RENDER_FAILURES_DIR: ${{ github.workspace }}/render-failures
         run: xvfb-run -a ctest --output-on-failure
 
       - name: Golden tests (macOS)
         if: runner.os == 'macOS'
         working-directory: build
+        env:
+          MMP_RENDER_FAILURES_DIR: ${{ github.workspace }}/render-failures
         run: ctest --output-on-failure
 
       # Grids are split between threads; more threads than grid planes must
@@ -86,6 +90,15 @@ jobs:
         with:
           name: golden-dumps-${{ matrix.os }}
           path: dumps/
+
+      # Images the render comparison rejected, with difference images.
+      - name: Upload failing render images
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: render-failures-${{ matrix.os }}
+          path: render-failures/
+          if-no-files-found: ignore
 
   # The core library must build and pass its tests on a machine with only a
   # compiler: no wxWidgets, OpenGL or GLEW installed.

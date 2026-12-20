@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -14,12 +15,23 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 MANIFEST = os.path.join(HERE, "render_manifest.txt")
 EXPECTED = os.path.join(HERE, "render_expected")
 PIXEL_TOLERANCE = 24
-# The cross-GPU difference measured between Linux llvmpipe and an Apple GPU is
-# one pixel in 800x600. A wrong atom-number label ("H6" for "H8") changes about
-# 24 pixels, and a missing atom, bond or label changes hundreds, so the limit
-# is an absolute count, not a fraction of the image: it must stay far below
-# what the smallest real regression changes.
+# Between Linux llvmpipe and an Apple GPU, molecule images differ by about one
+# pixel in 800x600; surface images draw lines and edges one pixel apart, which
+# SHIFT_TOLERANT_STYLES below allows. A wrong atom-number label ("H6" for "H8")
+# changes about 24 pixels, and a missing atom, bond or label changes hundreds,
+# so the limit is an absolute count, not a fraction of the image: it must stay
+# far below what the smallest real regression changes.
 MAX_MISMATCHED_PIXELS = 4
+# Styles whose images are drawn with lines (contours, wire meshes) or smooth
+# shaded surfaces, which different GPUs place up to one pixel apart. For these
+# compare() also accepts a pixel that matches one in its 3x3 neighbourhood, in
+# both directions. Every other style is compared strictly: they carry atom
+# labels, and a swapped digit ("3" for "8") changes about 24 pixels that the
+# shift allowance absorbs (measured). Surface styles draw no labels.
+SHIFT_TOLERANT_STYLES = frozenset([
+    "orbital-solid", "orbital-wire", "orbital-transparent", "orbital-beta",
+    "density-mep", "orbital-2d", "density-1d",
+])
 
 
 def read_manifest():
@@ -120,13 +132,34 @@ def read_png(path):
     return width, height, pixels
 
 
-def compare(expected_path, actual_path):
+def channel_difference(first, second):
+    return max(abs(a - b) for a, b in zip(first, second))
+
+
+def within_tolerance(pixel, others, width, height, x, y):
+    """True if pixel is within tolerance of any pixel in the 3x3 block at x, y."""
+    for ny in range(max(y - 1, 0), min(y + 2, height)):
+        for nx in range(max(x - 1, 0), min(x + 2, width)):
+            if channel_difference(pixel, others[ny * width + nx]) <= PIXEL_TOLERANCE:
+                return True
+    return False
+
+
+def compare(expected_path, actual_path, allow_shift=False):
+    """Return (messages, mismatch indices); no messages means the images match.
+
+    With allow_shift, a pixel that differs directly still matches if the actual pixel is within
+    tolerance of an expected pixel in the 3x3 block around it and the expected
+    pixel is within tolerance of an actual pixel in that block. Lines and edges
+    that a GPU rasterizes one pixel off pass; a missing or added feature does
+    not, because the check must hold in both directions."""
     ew, eh, ep = read_png(expected_path)
     aw, ah, ap = read_png(actual_path)
     if (ew, eh) != (aw, ah):
-        return ["dimensions: expected %dx%d, got %dx%d" % (ew, eh, aw, ah)]
+        return ["dimensions: expected %dx%d, got %dx%d" % (ew, eh, aw, ah)], []
 
-    mismatched = 0
+    direct = 0
+    mismatched = []
     maximum = 0
     min_x = aw
     min_y = ah
@@ -135,19 +168,61 @@ def compare(expected_path, actual_path):
     for y in range(ah):
         for x in range(aw):
             i = y * aw + x
-            difference = max(abs(a - b) for a, b in zip(ep[i], ap[i]))
-            if difference > PIXEL_TOLERANCE:
-                mismatched += 1
-                min_x = min(min_x, x)
-                min_y = min(min_y, y)
-                max_x = max(max_x, x)
-                max_y = max(max_y, y)
+            difference = channel_difference(ep[i], ap[i])
+            if difference <= PIXEL_TOLERANCE:
+                continue
+            direct += 1
+            if (allow_shift and within_tolerance(ap[i], ep, aw, ah, x, y) and
+                    within_tolerance(ep[i], ap, aw, ah, x, y)):
+                continue
+            mismatched.append(i)
+            min_x = min(min_x, x)
+            min_y = min(min_y, y)
+            max_x = max(max_x, x)
+            max_y = max(max_y, y)
             maximum = max(maximum, difference)
-    if mismatched > MAX_MISMATCHED_PIXELS:
-        bounding = "none" if max_x < 0 else "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
-        return ["pixels: %d mismatched; max channel difference %d; bounding box %s" %
-                (mismatched, maximum, bounding)]
-    return []
+    if len(mismatched) > MAX_MISMATCHED_PIXELS:
+        bounding = "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
+        return (["pixels: %d mismatched%s (%d before); "
+                 "max channel difference %d; bounding box %s" %
+                 (len(mismatched), " after allowing a 1-pixel shift" if allow_shift else "",
+                  direct, maximum, bounding)], mismatched)
+    return [], mismatched
+
+
+def write_png(path, width, height, pixels):
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        for pixel in pixels[y * width:(y + 1) * width]:
+            rows.extend(pixel[:3])
+
+    def chunk(kind, payload):
+        body = kind + payload
+        return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+
+    with open(path, "wb") as target:
+        target.write(b"\x89PNG\r\n\x1a\n")
+        target.write(chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)))
+        target.write(chunk(b"IDAT", zlib.compress(bytes(rows))))
+        target.write(chunk(b"IEND", b""))
+
+
+def save_failure(name, actual_path, expected_path, mismatched):
+    """Keep the failing image, and a difference image, if the environment asks."""
+    directory = os.environ.get("MMP_RENDER_FAILURES_DIR")
+    if not directory:
+        return
+    os.makedirs(directory, exist_ok=True)
+    shutil.copyfile(actual_path, os.path.join(directory, name + ".png"))
+    if not mismatched:
+        return
+    # Actual image faded to grey, mismatched pixels in red.
+    width, height, pixels = read_png(actual_path)
+    faded = [bytes((200 + p[0] // 5, 200 + p[1] // 5, 200 + p[2] // 5, 255)) for p in pixels]
+    for i in mismatched:
+        faded[i] = b"\xff\x00\x00\xff"
+    write_png(os.path.join(directory, name + ".diff.png"), width, height, faded)
 
 
 def run(app, entry, output):
@@ -197,12 +272,13 @@ def main():
                 failures += 1
                 continue
             try:
-                differences = compare(expected, output)
+                differences, mismatched = compare(expected, output, entry[1] in SHIFT_TOLERANT_STYLES)
             except Exception as exc:
                 print("FAIL    %s/%s: %s" % (entry[0], entry[1], exc))
                 failures += 1
                 continue
             if differences:
+                save_failure(name, output, expected, mismatched)
                 print("FAIL    %s/%s:\n    %s" % (entry[0], entry[1], "\n    ".join(differences)))
                 failures += 1
             else:
