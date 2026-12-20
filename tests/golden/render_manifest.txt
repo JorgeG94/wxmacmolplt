@@ -25,3 +25,5 @@ samples/water.log|orbital-2d-wide|water-orbital-2d-wide|800x600
 # symmetry dependent atom is a ghost)
 tests/golden/inputs/ethanol.pdb|highlight|ethanol-pdb-highlight|800x600
 samples/water.log|symmetry-edit|water-symmetry-edit|800x600
+# Hydrogen bonds (dotted chains of spheres): water trimer next to formamide
+tests/golden/inputs/gamess/exam30.log|default|exam30-hbonds|800x600
