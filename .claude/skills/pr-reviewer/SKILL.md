@@ -90,11 +90,12 @@ file under `tests/golden/expected/`, `scene_expected/` or `render_expected/`:
   one, and describe the difference. If the renderer changed, render the same
   input and style with a build of the base commit and compare it with the
   head's render. The difference must be the intended one. Import
-  `run_render_goldens` and set `MISMATCH_ALLOWANCE = 0` before calling
-  `compare`, or it hides small differences. If the base cannot build or
+  `run_render_goldens` and set `MAX_MISMATCHED_PIXELS = 0` and
+  `PIXEL_TOLERANCE = 0` before calling `compare`, or it hides small
+  differences. If the base cannot build or
   render headless (sometimes that is what the change fixes), port the
   minimal fix onto the base, or use the last commit that renders, and say so.
-- Any change to tolerances (`PIXEL_TOLERANCE`, `MISMATCH_ALLOWANCE`, the
+- Any change to tolerances (`PIXEL_TOLERANCE`, `MAX_MISMATCHED_PIXELS`, the
   numeric tolerances in `run_goldens.py`), removed manifest entries, or
   skipped tests needs the owner's explicit go-ahead. Without it, that is a
   blocking finding. Test what a loosened tolerance would hide: make a small
