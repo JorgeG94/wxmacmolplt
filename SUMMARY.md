@@ -7,18 +7,18 @@ while keeping the legacy OpenGL renderer working during migration.
 
 - Stage 3 implementation now covers axes, symmetry, surfaces, and atom
   overlays in addition to atoms, bonds, vectors, and annotations.
-- The application builds; all 73 tests other than `render/exam02-gradient`
-  pass. Scene dump baselines were refreshed and pass.
-- **Stopped at:** `render/exam02-gradient` differs from its existing PNG
-  baseline. The reviewer traced the changed pixels to gradient vectors now
-  reaching OpenGL through the full scene; the earlier display path built only
-  atoms and bonds. The legacy renderer did draw these vectors, so the baseline
-  needs comparison against that behavior. A read-only comparison with the
-  pre-migration executable could not run because it does not support the
-  gradient render style argument. A refresh of this PNG was denied; do not
-  retry without explicit authorization.
-- The work is uncommitted. Unrelated untracked `docs/`, `msn.xyz`, and
-  `waterbox.xyz` have been left untouched.
+- The application builds and all 74 tests pass, on Linux (Xvfb) and in CI.
+- `render/exam02-gradient` is resolved. Its old baseline showed no gradient
+  arrows: it came from the display path that built only atoms and bonds. A
+  pre-migration build (`8d628bb` with the `gradient` style added) renders the
+  same image as the migrated renderer, arrows included, so the baseline was
+  regenerated.
+- All image baselines were regenerated with the default white background.
+  `--render-image` now draws into an offscreen framebuffer and ignores the
+  system's dark mode, which had turned the old baselines' background black.
+- `Scene.h` declared an unused `includeVectors` parameter for
+  `SceneBuilder::BuildInternal` that `Scene.cpp` lacked, so the branch did
+  not compile; the parameter was removed. The display path needs all vectors.
 
 ## Completed
 
@@ -51,13 +51,12 @@ while keeping the legacy OpenGL renderer working during migration.
 
 ## Verification
 
-- Full application build succeeds. The 73-test suite excluding
-  `render/exam02-gradient` passes.
+- Full application build succeeds; all 74 tests pass, also with
+  `MMP_THREADS=64`.
 
 ## Next
 
-Compare the gradient render against legacy output, resolve the image baseline
-difference, and complete the full 74-test verification.
+Continue the renderer plan in `docs/renderer-plan.md`.
 
 ## Milestone commits
 

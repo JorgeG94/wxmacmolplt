@@ -195,8 +195,7 @@ public:
 private:
 	static Scene BuildInternal(MoleculeData * data, WinPrefs * prefs,
 							   const std::vector<SceneOverlay> & overlays,
-							   bool captureThreeDimensionalGrid,
-							   bool includeVectors);
+							   bool captureThreeDimensionalGrid);
 };
 
 #endif
