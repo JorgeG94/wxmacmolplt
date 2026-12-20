@@ -123,7 +123,7 @@ int main(int argc, char ** argv) {
 			  molecularGeometry.bonds.size() == scene.bonds.size(),
 			  "molecular geometry scene contains atoms and bonds");
 		for (const SceneAtom & atom : scene.atoms) {
-			Check(atom.visible && atom.radius >= 0.0f, "scene atom is drawable");
+			Check(atom.visible && atom.drawnRadius >= 0.0f, "scene atom is drawable");
 		}
 		for (const SceneBond & bond : scene.bonds) {
 			Check(bond.atom1 != bond.atom2 && bond.visible, "scene bond is drawable");

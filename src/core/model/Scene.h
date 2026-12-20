@@ -35,7 +35,19 @@ struct SceneAtom {
 	long id = -1;
 	long atomType = 0;
 	CPoint3D position;
-	float radius = 0.0f;
+	/// The atom's display size: the element's radius times the atom scale
+	/// preference, whatever the style. Bonds are laid out against it.
+	float sphereRadius = 0.0f;
+	/// The radius of what the renderer draws at the atom, after the style: the
+	/// sphere radius in ball-and-stick; in wireframe the bond radius, which
+	/// rounds the ends of the bonds (the atom itself is not drawn). Labels
+	/// stand off from it and picking an atom uses it. The highlight and ghost
+	/// outlines are drawn a hair (1%) outside it.
+	float drawnRadius = 0.0f;
+	/// A sphere of drawnRadius is drawn for the atom: it is visible, big
+	/// enough to see, not left out as a wireframe EFP fragment, and the style
+	/// is not wireframe.
+	bool sphereDrawn = true;
 	SceneColor color;
 	bool visible = true;
 	bool selected = false;
@@ -89,6 +101,9 @@ struct SceneVector {
 	float width = 0.0f;
 	SceneColor color;
 	SceneVectorKind kind = SceneVectorKind::NormalMode;
+	/// Distance along the direction from origin to where the arrow starts, to
+	/// clear the atom's sphere (zero when no sphere is drawn, in wireframe).
+	float startOffset = 0.0f;
 };
 
 /// The kind of measurement or mark an annotation draws. The values are those
@@ -433,6 +448,11 @@ public:
 	std::vector<SceneSymmetryElement> symmetryElements;
 	std::vector<SceneSymmetryPrimitive> symmetryPrimitives;
 	std::vector<SceneOverlay> overlays;
+
+	/// The atom with this model index, or null when the model's atom is not in
+	/// the scene (untyped atoms are left out, so indices do not index `atoms`).
+	/// Needs `atoms` in ascending order of index, as the builder makes it.
+	const SceneAtom * FindAtom(long index) const;
 
 	std::string Dump(void) const;
 };

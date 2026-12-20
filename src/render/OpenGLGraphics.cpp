@@ -919,11 +919,9 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 		glPushName(0);
 		for (const SceneAtom & atom : scene.atoms) {
 
-			if (!atom.visible) continue;
-			if (scene.showEfpWireframe && atom.effectiveFragment) continue;
+			if (!atom.sphereDrawn) continue;
 
-			float radius = atom.radius;
-			if (radius < 0.01) continue;	//skip really small spheres
+			const float radius = atom.drawnRadius;
 
 			/* glPushMatrix(); // atom center */
 			/* glCallList(sphere_list); */
@@ -1071,10 +1069,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 		if (length <= 0.1f) continue;
 		direction *= 1.0f / length;
 
-		const float radius = scene.atomStyle == SceneAtomStyle::Wireframe
-			? 0.0f
-			: atom->radius;
-		const CPoint3D start = vector.origin + direction * (0.95f * radius);
+		const CPoint3D start = vector.origin + direction * vector.startOffset;
 		const float headRadius = std::min(2.0f * vector.width, length / 2.0f);
 		const GLfloat shaftLength = length - headRadius;
 		Matrix4D rotMat;

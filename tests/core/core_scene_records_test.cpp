@@ -3,6 +3,7 @@
  * codes, and what the builder puts in them for a small model.
  *
  * Usage: core_scene_records_test <MacMolPlt.Prefs.xml> <input file>
+ *            <input file with normal modes>
  */
 
 #include "Globals.h"
@@ -14,6 +15,7 @@
 #include "Scene.h"
 #include "SurfaceTypes.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <variant>
@@ -119,6 +121,78 @@ static void CheckSurfaceKinds(MoleculeData & data) {
 		  "a 1D record holds its grid and profile");
 }
 
+static bool Same(float a, float b) {return std::fabs(a - b) < 1e-6f;}
+
+/// The two radii of an atom per style: the sphere radius is the display size
+/// whatever the style; the drawn radius is that in ball-and-stick and the bond
+/// radius (the rounded end of the bonds) in wireframe.
+static void CheckAtomRadii(MoleculeData & data) {
+	const Scene ballAndStick = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
+	bool sphere = !ballAndStick.atoms.empty();
+	bool drawn = true;
+	for (const SceneAtom & atom : ballAndStick.atoms) {
+		const float size = gPreferences->GetAtomScale() * gPreferences->GetAtomSize(atom.atomType - 1);
+		sphere = sphere && Same(atom.sphereRadius, size);
+		drawn = drawn && Same(atom.drawnRadius, size) && atom.sphereDrawn == atom.visible;
+	}
+	Check(sphere, "the sphere radius is the atom scale times the element's size");
+	Check(drawn, "in ball-and-stick the drawn radius is the sphere radius, and a visible atom is drawn");
+
+	gPreferences->DrawWireFrame(true);
+	const Scene wireframe = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
+	gPreferences->DrawWireFrame(false);
+	bool unchanged = wireframe.atoms.size() == ballAndStick.atoms.size();
+	bool capped = unchanged;
+	for (size_t i = 0; unchanged && i < wireframe.atoms.size(); i++) {
+		unchanged = unchanged &&
+			Same(wireframe.atoms[i].sphereRadius, ballAndStick.atoms[i].sphereRadius);
+		capped = capped && Same(wireframe.atoms[i].drawnRadius, gPreferences->GetQD3DBondWidth()) &&
+			!wireframe.atoms[i].sphereDrawn;
+	}
+	Check(unchanged, "wireframe leaves the sphere radius alone");
+	Check(capped, "in wireframe the drawn radius is the bond radius and no sphere is drawn");
+
+	const long hydrogen = 0;
+	const long oldSize = gPreferences->GetAtomSize(hydrogen);
+	gPreferences->SetAtomSize(hydrogen, 0);
+	const Scene tiny = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
+	gPreferences->SetAtomSize(hydrogen, oldSize);
+	bool hiddenSphere = false;
+	bool otherSpheres = true;
+	for (const SceneAtom & atom : tiny.atoms) {
+		if (atom.atomType == 1) hiddenSphere = !atom.sphereDrawn && Same(atom.sphereRadius, 0.0f);
+		else otherSpheres = otherSpheres && atom.sphereDrawn == atom.visible;
+	}
+	Check(hiddenSphere && otherSpheres, "an atom too small to see is not drawn, the others still are");
+}
+
+static void CheckFindAtom(const MoleculeData & data) {
+	const Scene scene = SceneBuilder::BuildMolecularGeometry(data, *gPreferences);
+	bool found = !scene.atoms.empty();
+	for (const SceneAtom & atom : scene.atoms) found = found && scene.FindAtom(atom.id) == &atom;
+	Check(found, "FindAtom finds each atom by its model index");
+	Check(!scene.FindAtom(-1) && !scene.FindAtom(1000000), "and nothing for an index not in the scene");
+}
+
+/// The arrow of a normal mode starts inside the atom's sphere; with no sphere
+/// (wireframe) it starts at the atom's centre.
+static void CheckVectorStart(MoleculeData & data) {
+	data.SetDrawMode(true);
+	Scene scene = SceneBuilder::Build(data, *gPreferences);
+	bool inside = !scene.vectors.empty();
+	for (const SceneVector & vector : scene.vectors) {
+		const SceneAtom * atom = scene.FindAtom(vector.id);
+		inside = inside && atom && Same(vector.startOffset, 0.95f * atom->sphereRadius);
+	}
+	Check(inside, "a vector starts at 95% of its atom's sphere radius");
+	gPreferences->DrawWireFrame(true);
+	scene = SceneBuilder::Build(data, *gPreferences);
+	gPreferences->DrawWireFrame(false);
+	bool centred = !scene.vectors.empty();
+	for (const SceneVector & vector : scene.vectors) centred = centred && vector.startOffset == 0.0f;
+	Check(centred, "in wireframe it starts at the centre");
+}
+
 static void CheckAnnotationTypes(MoleculeData & data) {
 	Check(ToSceneAnnotationType(MP_ANNOTATION_MARKER) == SceneAnnotationType::Marker &&
 		  ToSceneAnnotationType(MP_ANNOTATION_LENGTH) == SceneAnnotationType::Length &&
@@ -139,8 +213,8 @@ static void CheckAnnotationTypes(MoleculeData & data) {
 }
 
 int main(int argc, char ** argv) {
-	if (argc != 3) {
-		std::fprintf(stderr, "usage: %s <preferences> <input>\n", argv[0]);
+	if (argc != 4) {
+		std::fprintf(stderr, "usage: %s <preferences> <input> <input with modes>\n", argv[0]);
 		return 2;
 	}
 	if (!InitCorePreferences(argv[1])) return 2;
@@ -150,8 +224,15 @@ int main(int argc, char ** argv) {
 	if (reader.ReadFile(std::string(argv[2])) <= 0) return 3;
 	if (!data.GetCurrentFramePtr() || data.GetCurrentFramePtr()->GetNumAtoms() < 3) return 3;
 
+	CheckAtomRadii(data);
+	CheckFindAtom(data);
 	CheckAnnotationTypes(data);
 	CheckSurfaceKinds(data);
+
+	MoleculeData vibrating(NULL);
+	FileReader modeReader(&vibrating, gPreferences, &progress);
+	if (modeReader.ReadFile(std::string(argv[3])) <= 0) return 3;
+	CheckVectorStart(vibrating);
 
 	std::printf("%s\n", gFailures == 0 ? "all checks passed" : "FAILED");
 	return gFailures == 0 ? 0 : 1;

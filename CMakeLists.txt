@@ -121,7 +121,8 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/scene-records
         COMMAND core_scene_records_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
-            ${PROJECT_SOURCE_DIR}/samples/water.log)
+            ${PROJECT_SOURCE_DIR}/samples/water.log
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs/gamess/exam10.log)
 
     # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)

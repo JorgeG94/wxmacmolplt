@@ -312,6 +312,13 @@ void CopyGrid(const float * grid, long count, std::vector<float> & target) {
 
 } // namespace
 
+const SceneAtom * Scene::FindAtom(long index) const {
+	// Atoms are in model order, so the indices ascend.
+	const auto found = std::lower_bound(atoms.begin(), atoms.end(), index,
+		[](const SceneAtom & atom, long wanted) {return atom.id < wanted;});
+	return (found != atoms.end() && found->id == index) ? &*found : nullptr;
+}
+
 std::string Scene::Dump(void) const {
 	std::ostringstream out;
 	out << std::setprecision(9);
@@ -333,7 +340,7 @@ std::string Scene::Dump(void) const {
 	for (const SceneAtom & atom : atoms) {
 		out << "atom " << atom.id << " type " << atom.atomType
 			<< " pos " << atom.position.x << " " << atom.position.y << " " << atom.position.z
-			<< " radius " << atom.radius
+			<< " radius " << atom.drawnRadius
 			<< " color " << atom.color.r << " " << atom.color.g << " " << atom.color.b
 			<< " visible " << (atom.visible ? "true" : "false")
 			<< " selected " << (atom.selected ? "true" : "false")
@@ -483,6 +490,10 @@ SceneColor FromRGB65536(const RGBColor & color) {
 	};
 }
 
+/// Atom spheres smaller than this are not drawn. (A double, as in the legacy
+/// renderer: a radius of exactly 0.01f is below it.)
+const double kMinimumSphereRadius = 0.01;
+
 SceneAtom MakeAtom(long id, const mpAtom & atom, const WinPrefs & prefs,
 				   const SceneDisplayState & state) {
 	const short atomType = atom.GetType();
@@ -491,9 +502,10 @@ SceneAtom MakeAtom(long id, const mpAtom & atom, const WinPrefs & prefs,
 	built.id = id;
 	built.atomType = atomType;
 	built.position = atom.Position;
-	built.radius = prefs.DrawWireFrame()
+	built.sphereRadius = prefs.GetAtomScale() * prefs.GetAtomSize(typeIndex);
+	built.drawnRadius = prefs.DrawWireFrame()
 		? prefs.GetQD3DBondWidth()
-		: prefs.GetAtomScale() * prefs.GetAtomSize(typeIndex);
+		: built.sphereRadius;
 	built.color = FromRGB(*prefs.GetAtomColorLoc(typeIndex));
 	built.visible = !atom.GetInvisibility();
 	built.selected = atom.GetSelectState();
@@ -503,19 +515,20 @@ SceneAtom MakeAtom(long id, const mpAtom & atom, const WinPrefs & prefs,
 	built.elementLabel = prefs.GetAtomLabel(typeIndex);
 	built.subdued = state.highlightSelection && !built.selected;
 	built.ghost = state.symmetryEdit && !built.symmetryUnique;
+	built.sphereDrawn = !prefs.DrawWireFrame() && built.visible &&
+		!(prefs.ShowEFPWireFrame() && built.effectiveFragment) &&
+		!(built.drawnRadius < kMinimumSphereRadius);
 	return built;
 }
 
 /// Position of the colour change along a bond, as a fraction of its length:
 /// the middle of the part between the two atom spheres. A bond too short to
 /// have a direction splits in the middle.
-float SplitFraction(const mpAtom & atom1, const mpAtom & atom2, const WinPrefs & prefs) {
-	const float length = (atom2.Position - atom1.Position).Magnitude();
+float SplitFraction(const SceneAtom & atom1, const SceneAtom & atom2) {
+	const float length = (atom2.position - atom1.position).Magnitude();
 	if (!(length > 0.00001f)) return 0.5f;
-	const float radius1 = prefs.GetAtomScale() * prefs.GetAtomSize(atom1.GetType() - 1);
-	const float radius2 = prefs.GetAtomScale() * prefs.GetAtomSize(atom2.GetType() - 1);
-	const float percent1 = radius1 / length;
-	const float percent2 = radius2 / length;
+	const float percent1 = atom1.sphereRadius / length;
+	const float percent2 = atom2.sphereRadius / length;
 	return 0.5 + 0.5 * (percent1 - percent2);
 }
 
@@ -542,7 +555,7 @@ SceneBond MakeBond(long id, long atom1Id, long atom2Id, const Bond & bond,
 	built.pickable = !state.symmetryEdit ||
 		(sceneAtom1.symmetryUnique && sceneAtom2.symmetryUnique);
 	built.sphereColor = FromRGB65536(*prefs.GetBondColorLoc(kHydrogenBond));
-	built.splitFraction = SplitFraction(atom1, atom2, prefs);
+	built.splitFraction = SplitFraction(sceneAtom1, sceneAtom2);
 	const bool wireframe = prefs.DrawWireFrame();
 	const bool efpWireframe = prefs.ShowEFPWireFrame();
 	built.capAtom1 = wireframe || sceneAtom1.ghost ||
@@ -550,6 +563,15 @@ SceneBond MakeBond(long id, long atom1Id, long atom2Id, const Bond & bond,
 	built.capAtom2 = wireframe || sceneAtom2.ghost ||
 		(efpWireframe && sceneAtom2.effectiveFragment);
 	return built;
+}
+
+/// Where the arrow of atom index's vector starts along its direction: just
+/// inside the atom's sphere (95% of its radius), so the shaft shows no gap and
+/// does not poke through; at the atom's centre when no sphere is drawn.
+float VectorStartOffset(const Scene & scene, long atomIndex) {
+	const SceneAtom * atom = scene.FindAtom(atomIndex);
+	if (!atom || scene.atomStyle == SceneAtomStyle::Wireframe) return 0.0f;
+	return 0.95f * atom->sphereRadius;
 }
 
 void SetSceneStyle(const WinPrefs & prefs, const SceneDisplayState & state, Scene & scene) {
@@ -794,7 +816,7 @@ void SceneBuilder::AddAtomLabels(const MoleculeData & data, const WinPrefs & pre
 		if (atom.visible && (scene.symbolLabels || scene.numberLabels) &&
 			(atom.atomType != 1 || data.DrawHLabels()) &&
 			(scene.atomStyle != SceneAtomStyle::Wireframe || scene.colorBondHalves) &&
-			atom.radius >= 0.01f) {
+			atom.drawnRadius >= 0.01f) {
 			std::ostringstream label;
 			if (scene.symbolLabels) label << atom.elementLabel;
 			if (scene.numberLabels) {
@@ -805,8 +827,8 @@ void SceneBuilder::AddAtomLabels(const MoleculeData & data, const WinPrefs & pre
 			overlay.space = SceneOverlaySpace::World;
 			overlay.text = label.str();
 			overlay.origin = atom.position;
-			overlay.offset = atom.radius + 0.01f;
-			overlay.scale = (0.1f + 0.08f * atom.radius) * prefs.GetAtomLabelSize();
+			overlay.offset = atom.drawnRadius + 0.01f;
+			overlay.scale = (0.1f + 0.08f * atom.drawnRadius) * prefs.GetAtomLabelSize();
 			overlay.color = atom.color;
 			scene.overlays.push_back(std::move(overlay));
 		}
@@ -833,6 +855,7 @@ void SceneBuilder::AddVibrationVectors(const MoleculeData & data, const WinPrefs
 					CPoint3D scaledDirection = vector.direction;
 					vector.width = 0.03f + 0.005f * scaledDirection.Magnitude();
 					vector.color = color;
+					vector.startOffset = VectorStartOffset(scene, i);
 					scene.vectors.push_back(vector);
 				}
 			}
@@ -862,6 +885,7 @@ void SceneBuilder::AddGradientVectors(const WinPrefs & prefs, const Frame & fram
 				vector.width = 0.02f + 0.03f * widthFactor +
 					0.005f * scaledDirection.Magnitude();
 				vector.color = color;
+				vector.startOffset = VectorStartOffset(scene, i);
 				vector.kind = SceneVectorKind::Gradient;
 				scene.vectors.push_back(vector);
 			}
