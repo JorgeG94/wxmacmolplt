@@ -20,8 +20,6 @@ the golden tests; `docs/renderer-plan.md` is the plan for the renderer work.
 | `samples/`, `tests/golden/inputs/` | Input files; `inputs/gamess/` holds the 49 GAMESS standard examples | |
 | `docs/renderer-plan.md` | Renderer refactor stages and the feature parity checklist | Update it when a stage changes. |
 
-Some dialog-generated files in `src/` are ignored on purpose (`.gitignore`).
-
 ## Build
 
 Linux (Ubuntu 24.04) needs
@@ -83,8 +81,7 @@ on both. For another branch, start it by hand:
 
 1. **Every commit builds and passes the full suite.** Run the build and
    `ctest` before each commit, not only at the end. Never commit work in
-   progress, and never declare a signature in a header without its
-   definition.
+   progress or a declaration without its definition.
 2. **Never update a reference to make a test pass.** A reference changes only
    when the output changed on purpose and you can say why. Before updating:
    - data and scene dumps: read the diff and explain every changed line;
@@ -92,7 +89,9 @@ on both. For another branch, start it by hand:
      the same input with a build of the previous commit and compare. The
      difference must be the one you intended;
    - say in the commit message what changed in the output and why.
-   Use the scripts' `--update` flag, never hand-edited files.
+   Produce references with the scripts' `--update`. The data dumps were made
+   on a Mac; on Linux `--update` also rewrites unrelated values (float noise
+   within tolerance): commit only the changed sections you can explain.
 3. **Do not loosen a test** (tolerances, `PIXEL_TOLERANCE`,
    `MAX_MISMATCHED_PIXELS`, skipped or deleted tests, removed manifest entries)
    without the owner's go-ahead, with the reason in the commit.
