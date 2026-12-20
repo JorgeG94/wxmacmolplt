@@ -327,8 +327,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	glEnable(GL_RESCALE_NORMAL);
 	for (const SceneSurface & surface : scene.surfaces) {
 		if (!surface.visible) continue;
-		const bool transparent = surface.dimensions == 3 && surface.solid &&
-			surface.transparency > 0;
+		const bool transparent = surface.dimensions == 3 && surface.mesh.blended;
 		if (transparent) {
 			haveTransparentSurfaces = true;
 		} else {
@@ -362,9 +361,8 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		if (! transpTriList) {
 			long totalTriCount = 0;
 			for (const SceneSurface & surface : scene.surfaces) {
-				if (surface.visible && surface.dimensions == 3 && surface.solid &&
-					surface.transparency > 0) {
-					totalTriCount += surface.positiveTriangles + surface.negativeTriangles;
+				if (surface.visible && surface.dimensions == 3 && surface.mesh.blended) {
+					totalTriCount += static_cast<long>(surface.mesh.indices.size() / 3);
 				}
 			}
 			transpTriList = new myGLTriangle[totalTriCount];
@@ -374,8 +372,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 			
 			long triStartCount = 0;
 			for (const SceneSurface & surface : scene.surfaces) {
-				if (surface.visible && surface.dimensions == 3 && surface.solid &&
-					surface.transparency > 0) {
+				if (surface.visible && surface.dimensions == 3 && surface.mesh.blended) {
 					triStartCount += DrawSceneSurfaceGL(surface,
 						&(transpTriList[triStartCount]));
 				}
@@ -1222,128 +1219,42 @@ void MolDisplayWin::AddSymmetryOperators(const Scene & scene) {
 	}
 }
 
-static void SetSceneSurfaceColor(const SceneSurface & surface, float value,
-								 const SceneColor & positive,
-								 const SceneColor & negative,
-								 float & red, float & green, float & blue) {
-	float localValue = value;
-	if (surface.rgbColoration) {
-		if (surface.invertColoration) localValue *= -1.0f;
-		if (localValue < 0.0f) {
-			localValue = std::max(localValue, -1.0f);
-			red = 0.0f;
-			green = localValue + 1.0f;
-			blue = -localValue;
-		} else {
-			localValue = std::min(localValue, 1.0f);
-			red = localValue;
-			green = 1.0f - localValue;
-			blue = 0.0f;
-		}
-		return;
+/// Unindexed vertices of the mesh's triangles: the layout the GPU buffers and
+/// the transparent triangle list use.
+static void ExpandMeshTriangles(const SceneMesh & mesh, std::vector<SurfaceVertex> & out) {
+	out.resize(mesh.indices.size());
+	for (size_t i = 0; i < mesh.indices.size(); i++) {
+		const SceneMeshVertex & vertex = mesh.vertices[mesh.indices[i]];
+		SurfaceVertex & target = out[i];
+		target.px = vertex.position.x;
+		target.py = vertex.position.y;
+		target.pz = vertex.position.z;
+		target.nx = vertex.normal.x;
+		target.ny = vertex.normal.y;
+		target.nz = vertex.normal.z;
+		target.r = vertex.color.r;
+		target.g = vertex.color.g;
+		target.b = vertex.color.b;
+		target.a = vertex.color.a;
 	}
-
-	const SceneColor & color = localValue >= 0.0f ? positive : negative;
-	localValue = std::min(std::fabs(localValue), 1.0f);
-	red = color.r * localValue;
-	green = color.g * localValue;
-	blue = color.b * localValue;
 }
 
-static unsigned long long PackSceneColor(const SceneColor & color) {
-	const auto component = [](float value) {
-		return static_cast<unsigned long long>(
-			std::max(0.0f, std::min(value, 1.0f)) * 65535.0f + 0.5f);
-	};
-	return (component(color.r) << 32) | (component(color.g) << 16) |
-		component(color.b);
-}
-
+/// Draws a resolved surface mesh, or copies its triangles into
+/// transparentTriangles (room for indices.size() / 3) when that is given.
+/// Returns the number of triangles copied.
 static long DrawSceneSurfaceMesh(const SceneSurface & surface,
-								 const std::vector<long> & indices,
-								 long firstTriangle, long triangleCount,
-								 const SceneColor & color,
-								 const SceneColor & otherColor,
-								 bool useValues, myGLTriangle * transparentTriangles) {
-	if (triangleCount <= 0 || surface.vertices.empty() ||
-		firstTriangle < 0 || firstTriangle + triangleCount >
-			static_cast<long>(indices.size() / 3)) return 0;
-	if (surface.solid && surface.transparency > 0 && !transparentTriangles) return 0;
+								 myGLTriangle * transparentTriangles) {
+	const SceneMesh & mesh = surface.mesh;
+	if (mesh.indices.empty()) return 0;
+	if (mesh.blended && !transparentTriangles) return 0;
 
-	const float alpha = surface.solid && surface.transparency > 0
-		? (100.0f - surface.transparency) / 100.0f
-		: 1.0f;
-	const bool useSurfaceValues = useValues &&
-		surface.vertexValues.size() >= surface.vertices.size();
-	const bool useNormals = surface.useSurfaceNormals &&
-		surface.normals.size() >= surface.vertices.size();
 	const GLRenderCache::Builder build = [&](std::vector<SurfaceVertex> & out) {
-		out.resize(static_cast<size_t>(3 * triangleCount));
-		float red = color.r;
-		float green = color.g;
-		float blue = color.b;
-		for (long triangle = 0; triangle < triangleCount; triangle++) {
-			const long triangleIndex = firstTriangle + triangle;
-			const long vertices[3] = {
-				indices[static_cast<size_t>(3 * triangleIndex)],
-				indices[static_cast<size_t>(3 * triangleIndex + 1)],
-				indices[static_cast<size_t>(3 * triangleIndex + 2)]
-			};
-			if (vertices[0] < 0 || vertices[1] < 0 || vertices[2] < 0 ||
-				vertices[0] >= static_cast<long>(surface.vertices.size()) ||
-				vertices[1] >= static_cast<long>(surface.vertices.size()) ||
-				vertices[2] >= static_cast<long>(surface.vertices.size())) {
-				continue;
-			}
-
-			const CPoint3D & a = surface.vertices[static_cast<size_t>(vertices[0])];
-			const CPoint3D & b = surface.vertices[static_cast<size_t>(vertices[1])];
-			const CPoint3D & c = surface.vertices[static_cast<size_t>(vertices[2])];
-			float nx = 0.0f, ny = 0.0f, nz = 0.0f;
-			if (!useNormals) {
-				const CPoint3D q = b - a;
-				const CPoint3D p = c - a;
-				nx = -(p.y * q.z - p.z * q.y);
-				ny = -(p.z * q.x - p.x * q.z);
-				nz = -(p.x * q.y - p.y * q.x);
-				const float length = 1.0f / std::sqrt(nx * nx + ny * ny + nz * nz);
-				nx *= length;
-				ny *= length;
-				nz *= length;
-			}
-			for (int corner = 0; corner < 3; corner++) {
-				const long vertexIndex = vertices[corner];
-				if (useNormals) {
-					const CPoint3D & normal = surface.normals[static_cast<size_t>(vertexIndex)];
-					nx = normal.x;
-					ny = normal.y;
-					nz = normal.z;
-				}
-				if (useSurfaceValues) {
-					const float normalized = surface.vertexValues[static_cast<size_t>(vertexIndex)] /
-						surface.maxValue;
-					SetSceneSurfaceColor(surface, normalized, color, otherColor,
-										 red, green, blue);
-				}
-				const CPoint3D & point = surface.vertices[static_cast<size_t>(vertexIndex)];
-				SurfaceVertex & vertex = out[static_cast<size_t>(3 * triangle + corner)];
-				vertex.px = point.x;
-				vertex.py = point.y;
-				vertex.pz = point.z;
-				vertex.nx = nx;
-				vertex.ny = ny;
-				vertex.nz = nz;
-				vertex.r = red;
-				vertex.g = green;
-				vertex.b = blue;
-				vertex.a = alpha;
-			}
-		}
+		ExpandMeshTriangles(mesh, out);
 	};
-
 	if (transparentTriangles) {
 		std::vector<SurfaceVertex> vertices;
 		build(vertices);
+		const long triangleCount = static_cast<long>(mesh.indices.size() / 3);
 		for (long triangle = 0; triangle < triangleCount; triangle++) {
 			const SurfaceVertex * vertex = &vertices[static_cast<size_t>(3 * triangle)];
 			myGLTriangle & out = transparentTriangles[triangle];
@@ -1360,12 +1271,13 @@ static long DrawSceneSurfaceMesh(const SceneSurface & surface,
 		return triangleCount;
 	}
 
-	// Identity and revision, not addresses: the scene is rebuilt per draw.
+	// Identity and revision, not addresses: the scene is rebuilt per draw. The
+	// mesh's content key stands for everything the builder resolved into it
+	// (lobes, colours, alpha, normals), so no other key field is needed.
 	const GLRenderCache::Key key = {
-		surface.surfaceId, surface.meshRevision, firstTriangle, triangleCount,
-		PackSceneColor(color), PackSceneColor(otherColor),
-		surface.maxValue, alpha, useNormals, useSurfaceValues,
-		surface.rgbColoration, surface.invertColoration};
+		surface.surfaceId, surface.meshRevision, 0,
+		static_cast<long>(mesh.indices.size() / 3),
+		mesh.contentKey, 0, 0.0f, 0.0f, false, false, false, false};
 	GLRenderCache * cache = GLRenderCache::Current();
 	if (cache) {
 		cache->DrawTriangles(key, build);
@@ -1509,46 +1421,19 @@ long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,
 		}
 		return 0;
 	}
-	if (surface.dimensions != 3 || surface.vertices.empty() ||
-		surface.triangles.empty()) return 0;
-	if (surface.surfaceType == kOrb3DType && surface.targetOrb < 0) return 0;
-
-	const long positiveCount = surface.positiveTriangles;
-	const long negativeCount = surface.negativeTriangles;
-	const bool useValues = !surface.vertexValues.empty();
-	long result = 0;
-	auto drawPart = [&](long firstTriangle, long count,
-						const SceneColor & color, const SceneColor & otherColor) {
-		myGLTriangle * target = transpTri ? transpTri + result : NULL;
-		const long drawn = DrawSceneSurfaceMesh(surface, surface.triangles,
-			firstTriangle, count, color, otherColor, useValues, target);
-		result += drawn;
-		return drawn;
-	};
-	if (surface.solid) {
-		drawPart(0, positiveCount, surface.positiveColor, surface.negativeColor);
-		const bool drawNegative = surface.surfaceType == kOrb3DType ||
-			surface.surfaceType == kMEP3D ||
-			(surface.surfaceType == kGeneral3DSurface && surface.contourBothPosNeg);
-		if (drawNegative) {
-			drawPart(positiveCount, negativeCount, surface.negativeColor, surface.positiveColor);
-		}
-	} else {
+	if (surface.dimensions != 3) return 0;
+	const SceneMesh & mesh = surface.mesh;
+	if (mesh.wireframe) {
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 		glDisable(GL_LIGHTING);
-		glLineWidth(Prefs->GetLineWidth());
-		drawPart(0, positiveCount, surface.positiveColor, surface.negativeColor);
-		const bool drawNegative = surface.surfaceType == kOrb3DType ||
-			surface.surfaceType == kMEP3D ||
-			(surface.surfaceType == kGeneral3DSurface && surface.contourBothPosNeg);
-		if (drawNegative) {
-			drawPart(positiveCount, negativeCount, surface.negativeColor,
-					 surface.positiveColor);
-		}
+		glLineWidth(mesh.lineWidth);
+	}
+	const long drawn = DrawSceneSurfaceMesh(surface, transpTri);
+	if (mesh.wireframe) {
 		glEnable(GL_LIGHTING);
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 	}
-	return result;
+	return drawn;
 }
 
 void CreateCylinderFromLine(GLUquadricObj *qobj, const CPoint3D& lineStart, const CPoint3D& lineEnd,

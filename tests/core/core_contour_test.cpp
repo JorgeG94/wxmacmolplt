@@ -7,7 +7,7 @@
  * Usage: core_contour_test (needs no input files)
  */
 
-#include "SceneContours.h"
+#include "SceneSurfaceGeometry.h"
 
 #include <cmath>
 #include <cstdio>

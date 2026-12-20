@@ -1,5 +1,5 @@
-#ifndef MACMOLPLT_SCENECONTOURS_H
-#define MACMOLPLT_SCENECONTOURS_H
+#ifndef MACMOLPLT_SCENESURFACEGEOMETRY_H
+#define MACMOLPLT_SCENESURFACEGEOMETRY_H
 
 #include "Scene.h"
 
@@ -15,5 +15,13 @@
 /// yields nothing. Returns one set per drawn level, in drawing order.
 std::vector<SceneLineSet> TraceContourLines(const SceneSurface & surface,
 											float lineWidth);
+
+/// Resolves the mesh of a 3D surface from its raw vertices, normals, triangle
+/// list and values: which lobes are drawn, flat or smooth normals, colour by
+/// value, alpha. Indices that point outside the vertices drop their triangle.
+/// Smooth (surface-normal) meshes share vertices within a lobe; flat ones get
+/// three vertices per triangle. wireLineWidth is the width used when the
+/// surface is drawn as wire.
+SceneMesh BuildSurfaceMesh(const SceneSurface & surface, float wireLineWidth);
 
 #endif

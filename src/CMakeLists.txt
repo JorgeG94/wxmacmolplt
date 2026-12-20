@@ -14,7 +14,7 @@ add_library(macmolplt_core STATIC
     core/model/Internals.cpp
     core/model/MMPPrefs.cpp
     core/model/Scene.cpp
-    core/model/SceneContours.cpp
+    core/model/SceneSurfaceGeometry.cpp
     core/model/Math3D.cpp
     core/model/Messages.cpp
     core/model/MoleculeData.cpp
@@ -53,7 +53,7 @@ if(MMP_WERROR_CHANGED_FILES)
         set(MMP_WERROR_OPTION -Werror)
     endif()
     if(MMP_WERROR_OPTION)
-        set_source_files_properties(core/model/Scene.cpp core/model/SceneContours.cpp
+        set_source_files_properties(core/model/Scene.cpp core/model/SceneSurfaceGeometry.cpp
             render/OpenGLGraphics.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()

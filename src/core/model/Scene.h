@@ -4,6 +4,7 @@
 #include "Geometries.h"
 #include "MyTypes.h"
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -81,6 +82,31 @@ struct SceneLineSet {
 	std::vector<SceneLineSegment> segments;
 };
 
+struct SceneMeshVertex {
+	CPoint3D position;
+	CPoint3D normal;
+	SceneColor color;
+};
+
+/// A triangle mesh with everything resolved for drawing: the lobes to show,
+/// normals, colours (by value where requested) and alpha. A renderer uploads
+/// the vertices and draws the indices; it makes no choices about them.
+struct SceneMesh {
+	std::vector<SceneMeshVertex> vertices;
+	/// Three per triangle, each below vertices.size().
+	std::vector<uint32_t> indices;
+	/// Draw as lines instead of filled triangles, unlit, at lineWidth.
+	bool wireframe = false;
+	float lineWidth = 0.0f;
+	/// Alpha below one in the vertices: draw after the opaque geometry,
+	/// depth sorted.
+	bool blended = false;
+	/// Names the vertex and index data; changes whenever they do. Together
+	/// with SceneSurface::surfaceId and meshRevision it is a cache key that
+	/// survives scene rebuilds.
+	uint64_t contentKey = 0;
+};
+
 struct SceneSurface {
 	long id = -1;
 	/// Identity of the underlying Surface object: the same across scene
@@ -131,6 +157,8 @@ struct SceneSurface {
 	/// 2D surfaces: the contour lines, already traced and coloured. Empty for
 	/// other dimensions and when the contour settings give no valid levels.
 	std::vector<SceneLineSet> contourLines;
+	/// 3D surfaces: the resolved triangle mesh (empty when nothing is drawn).
+	SceneMesh mesh;
 };
 
 struct SceneSymmetryElement {
@@ -244,7 +272,8 @@ private:
 	static void FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,
 							  SceneSurface & built);
 	static void FillSurface3D(const Surf3DBase & surface, const Surface & base,
-							  bool captureGrid, SceneSurface & built);
+							  const WinPrefs & prefs, bool captureGrid,
+							  SceneSurface & built);
 };
 
 #endif

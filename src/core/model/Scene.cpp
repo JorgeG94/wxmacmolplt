@@ -4,7 +4,7 @@
 #include "InputData.h"
 #include "MoleculeData.h"
 #include "Prefs.h"
-#include "SceneContours.h"
+#include "SceneSurfaceGeometry.h"
 #include "SurfaceTypes.h"
 
 #include <algorithm>
@@ -168,6 +168,27 @@ std::string Scene::Dump(void) const {
 		out << "surface_triangles " << surface.id << " " << surface.triangles.size();
 		for (long index : surface.triangles) out << " " << index;
 		out << "\n";
+		if (surface.dimensions == 3) {
+			// Counts and per-channel sums of the resolved mesh stand in for
+			// its vertices; colours are summed in 1/65535 steps.
+			unsigned long long sums[4] = {0, 0, 0, 0};
+			for (const SceneMeshVertex & vertex : surface.mesh.vertices) {
+				const float channels[4] = {vertex.color.r, vertex.color.g,
+										   vertex.color.b, vertex.color.a};
+				for (int k = 0; k < 4; k++) {
+					sums[k] += static_cast<unsigned long long>(
+						std::max(0.0f, std::min(channels[k], 1.0f)) * 65535.0f + 0.5f);
+				}
+			}
+			out << "surface_mesh " << surface.id
+				<< " vertices " << surface.mesh.vertices.size()
+				<< " triangles " << surface.mesh.indices.size() / 3
+				<< " wireframe " << (surface.mesh.wireframe ? "true" : "false")
+				<< " blended " << (surface.mesh.blended ? "true" : "false")
+				<< " line_width " << surface.mesh.lineWidth
+				<< " color_sums " << sums[0] << " " << sums[1] << " " << sums[2]
+				<< " " << sums[3] << "\n";
+		}
 		if (surface.dimensions == 2) {
 			out << "surface_contour_lines " << surface.id << " " << surface.contourLines.size() << "\n";
 			for (const SceneLineSet & set : surface.contourLines) {
@@ -605,7 +626,8 @@ void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & pr
 }
 
 void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & base,
-									 bool captureGrid, SceneSurface & built) {
+								 const WinPrefs & prefs, bool captureGrid,
+								 SceneSurface & built) {
 	built.solid = surface.SolidSurface();
 	built.colorByValue = surface.ColorByValue();
 	built.useSurfaceNormals = surface.UseSurfaceNormals();
@@ -660,6 +682,7 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 			built.vertexValues.assign(surface.List, surface.List + valueCount);
 		}
 	}
+	built.mesh = BuildSurfaceMesh(built, prefs.GetLineWidth());
 }
 
 SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & prefs,
@@ -678,7 +701,7 @@ SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & p
 	} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(&base)) {
 		FillSurface2D(*surface, prefs, built);
 	} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(&base)) {
-		FillSurface3D(*surface, base, captureThreeDimensionalGrid, built);
+		FillSurface3D(*surface, base, prefs, captureThreeDimensionalGrid, built);
 	}
 	return built;
 }
