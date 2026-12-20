@@ -212,8 +212,13 @@ void GoldenDump::Write(FILE * out, long openResult, MolDisplayWin * win) {
 		}
 
 		if (frame->Gradient) {
-			fprintf(out, "gradient: rms %.9g max %.9g\n",
-					frame->Gradient->GetRMS(), frame->Gradient->GetMaximum());
+			// "n/a" when neither the file nor the vectors give the value.
+			char rms[32] = "n/a", maximum[32] = "n/a";
+			if (frame->Gradient->HasRMS())
+				snprintf(rms, sizeof rms, "%.9g", frame->Gradient->GetRMS());
+			if (frame->Gradient->HasMaximum())
+				snprintf(maximum, sizeof maximum, "%.9g", frame->Gradient->GetMaximum());
+			fprintf(out, "gradient: rms %s max %s\n", rms, maximum);
 			if (frame->Gradient->GradientVectorAvailable(frame->NumAtoms)) {
 				for (long i = 0; i < frame->NumAtoms; i++) {
 					CPoint3D g;

@@ -219,6 +219,9 @@ class Frame {
 		void ReadGradient(BufferFile * Buffer, FileOffset SearchLength);
 		float GetRMSGradient(void) const;
 		float GetMaxGradient(void) const;
+		/// False when the file gave no value and none could be derived from vectors.
+		bool HasRMSGradient(void) const;
+		bool HasMaxGradient(void) const;
 		void SetRMSGradient(float val);
 		void SetMaximumGradient(float val);
 		inline VibRec * GetFrequencies(void) const {return Vibs;};

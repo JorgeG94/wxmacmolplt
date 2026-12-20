@@ -100,8 +100,8 @@ public:
 		}
 		if (f->Gradient) {
 			out.has_gradient = true;
-			out.gradient_rms = f->Gradient->GetRMS();
-			out.gradient_max = f->Gradient->GetMaximum();
+			if (f->Gradient->HasRMS()) out.gradient_rms = f->Gradient->GetRMS();
+			if (f->Gradient->HasMaximum()) out.gradient_max = f->Gradient->GetMaximum();
 			if (f->Gradient->GradientVectorAvailable(f->NumAtoms)) {
 				for (long i = 0; i < f->NumAtoms; i++) {
 					CPoint3D g;

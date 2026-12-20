@@ -12,6 +12,7 @@
 #define MMP_API_H
 
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -141,7 +142,8 @@ struct Frame {
 	std::vector<long> bonds;
 	std::vector<int> bond_orders;
 	bool has_gradient = false;
-	double gradient_rms = 0.0, gradient_max = 0.0;
+	/// Unset when neither the file nor the vectors give the value.
+	std::optional<double> gradient_rms, gradient_max;
 	/// Atoms x 3; empty if only the RMS/max were read.
 	std::vector<double> gradient;
 	bool has_vibrations = false;

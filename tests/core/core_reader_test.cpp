@@ -57,6 +57,29 @@ static bool Read(const std::string & path, MoleculeData & data) {
 	return result > 0;
 }
 
+/// Checks the gradient of frame `frameIndex` (1-based, -1 for the last).
+static void CheckGradientSummary(const std::string & path, long frameIndex,
+								 double rms, double maximum) {
+	MoleculeData data(NULL);
+	if (!Read(path, data)) {
+		Check(false, "gradient summary input reads: " + path);
+		return;
+	}
+	data.SetCurrentFrame(frameIndex > 0 ? frameIndex : data.GetNumFrames());
+	Frame * frame = data.GetCurrentFramePtr();
+	Check(frame && frame->GradientVectorAvailable(), "gradient vectors read: " + path);
+	if (!frame) return;
+	Check(frame->HasRMSGradient() && frame->HasMaxGradient(),
+		  "gradient summary is available: " + path);
+	char expected[64];
+	snprintf(expected, sizeof expected, "%.6g", rms);
+	Check(std::fabs(frame->GetRMSGradient() - rms) <= 1e-6 * rms + 1e-12,
+		  std::string("gradient RMS is ") + expected + ": " + path);
+	snprintf(expected, sizeof expected, "%.6g", maximum);
+	Check(std::fabs(frame->GetMaxGradient() - maximum) <= 1e-6 * maximum + 1e-12,
+		  std::string("gradient maximum is ") + expected + ": " + path);
+}
+
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,
 					  double energy = 0.0) {
 	MoleculeData data(NULL);
@@ -140,6 +163,17 @@ int main(int argc, char ** argv) {
 			gPreferences->DisplayGradient(false);
 		}
 	}
+
+	// Gradient summary values: read when the log prints them, otherwise derived
+	// from the vectors, and never reported as a number when neither is possible.
+	CheckGradientSummary(src + "/tests/golden/inputs/gamess/exam02.log", 1,
+						 0.027589766, 0.057578167);	// as printed by GAMESS
+	CheckGradientSummary(src + "/tests/golden/inputs/gamess/exam10.log", -1,
+						 1.1909333e-7, 2.52e-7);	// derived: no summary lines in the log
+	CheckGradientSummary(src + "/tests/golden/inputs/gamess/exam18.log", -1,
+						 9.4686e-8, 1.64e-7);
+	CheckGradientSummary(src + "/samples/water.log", -1,
+						 1.1909333e-7, 2.52e-7);	// GAMESS 2006 table without a units line
 
 	MoleculeData vibrationData(NULL);
 	if (!Read(src + "/tests/golden/inputs/gamess/exam10.log", vibrationData)) {

@@ -102,6 +102,29 @@ def test_types(water):
     assert macmolplt.EnergyType.CCSD_T == 11
 
 
+def test_gradient_summary_is_derived_or_none():
+    gamess = SOURCE / "tests/golden/inputs/gamess"
+    # Printed by GAMESS (MAXIMUM GRADIENT / RMS GRADIENT lines).
+    f = macmolplt.read(gamess / "exam02.log").frame(0)
+    assert f.gradient_rms == pytest.approx(0.027589766, rel=1e-6)
+    assert f.gradient_max == pytest.approx(0.057578167, rel=1e-6)
+    # Hessian runs print only the vectors: RMS over all 3N components and the
+    # largest absolute component, never the unset defaults (-1, 0).
+    for path, rms, maximum in [
+        (gamess / "exam10.log", 1.1909333e-7, 2.52e-7),
+        (gamess / "exam18.log", 9.4686e-8, 1.64e-7),
+        (WATER, 1.1909333e-7, 2.52e-7),  # GAMESS 2006 table without a units line
+    ]:
+        f = macmolplt.read(path).frame(-1)
+        assert f.gradient is not None
+        assert f.gradient_rms == pytest.approx(rms, rel=1e-6)
+        assert f.gradient_max == pytest.approx(maximum, rel=1e-6)
+        assert f.gradient_rms >= 0.0 and f.gradient_max >= f.gradient_rms
+    # No gradient at all: everything is None.
+    f = macmolplt.read(SOURCE / "tests/golden/inputs/ethanol.pdb").frame(0)
+    assert f.gradient is None and f.gradient_rms is None and f.gradient_max is None
+
+
 def test_multi_frame_xyz():
     mol = macmolplt.read(SOURCE / "tests/golden/inputs/ethanol_2frames.xyz")
     assert mol.num_frames == 2

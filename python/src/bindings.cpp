@@ -177,9 +177,9 @@ NB_MODULE(_core, m) {
 			if (f.gradient.empty()) return nb::none();
 			return (Array<double>(f.gradient, {f.gradient.size() / 3, 3})); })
 		.def_prop_ro("gradient_rms", [](const mmp::Frame & f) -> nb::object {
-			return f.has_gradient ? nb::cast(f.gradient_rms) : nb::none(); })
+			return f.gradient_rms ? nb::cast(*f.gradient_rms) : nb::none(); })
 		.def_prop_ro("gradient_max", [](const mmp::Frame & f) -> nb::object {
-			return f.has_gradient ? nb::cast(f.gradient_max) : nb::none(); })
+			return f.gradient_max ? nb::cast(*f.gradient_max) : nb::none(); })
 		.def_prop_ro("vibrations", [](const mmp::Frame & f) -> nb::object {
 			return f.has_vibrations ? nb::cast(f.vibrations) : nb::none(); })
 		.def_ro("orbital_sets", &mmp::Frame::orbital_sets);

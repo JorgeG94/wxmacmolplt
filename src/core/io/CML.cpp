@@ -2185,10 +2185,10 @@ void GradientData::ReadXML(XMLElement * grad) {
 								switch (titlename) {
 									double temp;
 									case MMP_RMSGradient:
-										if (child->getDoubleValue(temp)) RMS = temp;
+										if (child->getDoubleValue(temp)) SetRMS((float) temp);
 										break;
 									case MMP_MaxGradient:
-										if (child->getDoubleValue(temp)) Maximum = temp;
+										if (child->getDoubleValue(temp)) SetMaximum((float) temp);
 										break;
 									default:
 									{

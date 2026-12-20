@@ -16,8 +16,10 @@ typedef class XMLElement XMLElement;
 
 class GradientData {
 	private:
-		float		RMS;
-		float		Maximum;
+		float		RMS;		// valid only if HasRMS()
+		float		Maximum;	// valid only if HasMaximum()
+		bool		RMSKnown;
+		bool		MaximumKnown;
 		CPoint3D *	CartesianGradient;
 		long		CartAllocation;
 	public:
@@ -25,8 +27,20 @@ class GradientData {
 		~GradientData(void);
 		float GetRMS(void) const {return RMS;};
 		float GetMaximum(void) const {return Maximum;};
-		void SetRMS(float v) {RMS = v;};
-		void SetMaximum(float v) {Maximum = v;};
+		/* The summary values are either read from the file or derived from the
+		 * vectors; a value that is neither is reported as unavailable, never as
+		 * a number. GetRMS/GetMaximum return a placeholder (-1/0) in that case.
+		 */
+		bool HasRMS(void) const {return RMSKnown;};
+		bool HasMaximum(void) const {return MaximumKnown;};
+		void SetRMS(float v) {RMS = v; RMSKnown = true;};
+		void SetMaximum(float v) {Maximum = v; MaximumKnown = true;};
+		/* Fill in whichever of RMS and Maximum the file did not give, from the
+		 * Cartesian vectors: RMS = sqrt(sum of squared components / (3 N)) and
+		 * Maximum = largest absolute component (the GAMESS definitions).
+		 * Does nothing without vectors.
+		 */
+		void DeriveSummaryFromVectors(void);
 		bool ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms, FileOffset SearchLength,
 			int Style);
 		/* Retrive the gradient vector for theAtom, returns true if successful

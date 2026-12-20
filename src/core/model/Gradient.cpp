@@ -14,10 +14,14 @@
 #include "MyTypes.h"
 #include "Gradient.h"
 #include "BFiles.h"
+#include <algorithm>
+#include <cmath>
 
 GradientData::GradientData(void) {
-	RMS = -1.0f;	//init to an impossible value for the rms
-	Maximum = 0.0f;
+	RMS = -1.0f;	//placeholder only, see HasRMS
+	Maximum = 0.0f;	//placeholder only, see HasMaximum
+	RMSKnown = false;
+	MaximumKnown = false;
 	CartesianGradient = NULL;
 	CartAllocation = 0;
 }
@@ -85,19 +89,38 @@ bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
 	//read in the maximum and rms gradient
 	if (Buffer->LocateKeyWord("MAXIMUM GRADIENT", 16, SearchLength)) {
 		Buffer->GetLine(Line);
-		scanerr = sscanf(Line, "MAXIMUM GRADIENT = %f", &Maximum);
-		if (scanerr == 1) result = true;
+		float value;
+		scanerr = sscanf(Line, "MAXIMUM GRADIENT = %f", &value);
+		if (scanerr == 1) {
+			SetMaximum(value);
+			result = true;
+		}
 		Buffer->BackupnLines(2);
 	}
 	if (result && Buffer->LocateKeyWord("RMS GRADIENT", 12, SearchLength)) {
 		Buffer->GetLine(Line);
-		scanerr = sscanf(Line, "RMS GRADIENT = %f", &RMS);
-		if (scanerr == 1) result = true;
+		float value;
+		scanerr = sscanf(Line, "RMS GRADIENT = %f", &value);
+		if (scanerr == 1) SetRMS(value);
 		else result = false;
 	}
-	
+	if (result) DeriveSummaryFromVectors();
 
 	return result;
+}
+void GradientData::DeriveSummaryFromVectors(void) {
+	if (!CartesianGradient || CartAllocation <= 0) return;
+	double sumSquares = 0.0, largest = 0.0;
+	for (long i = 0; i < CartAllocation; i++) {
+		const float components[3] = {CartesianGradient[i].x, CartesianGradient[i].y,
+			CartesianGradient[i].z};
+		for (float component : components) {
+			sumSquares += (double) component * component;
+			largest = std::max(largest, (double) std::fabs(component));
+		}
+	}
+	if (!RMSKnown) SetRMS((float) std::sqrt(sumSquares / (3.0 * CartAllocation)));
+	if (!MaximumKnown) SetMaximum((float) largest);
 }
 bool GradientData::RetrieveAtomGradient(long theAtom, CPoint3D & GradientVector) const {
 	if ((CartesianGradient!=NULL)&&(theAtom<CartAllocation)) {

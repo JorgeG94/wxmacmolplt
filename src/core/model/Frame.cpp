@@ -246,6 +246,11 @@ void Frame::ReadGradient(BufferFile * Buffer, FileOffset SearchLength) {
 		Buffer->BackupnLines(6);
 		Style = 2;
 		found = true;
+	} else if (Buffer->LocateKeyWord("ATOM                 E'X", 24, SearchLength)) {
+		//GAMESS 2006 prints the same table without the units line
+		Buffer->BackupnLines(6);
+		Style = 2;
+		found = true;
 	}
 	if (found) {
 		Gradient = new GradientData;
@@ -290,6 +295,12 @@ float Frame::GetMaxGradient(void) const {
 		result = Gradient->GetMaximum();
 	}
 	return result;
+}
+bool Frame::HasRMSGradient(void) const {
+	return Gradient && Gradient->HasRMS();
+}
+bool Frame::HasMaxGradient(void) const {
+	return Gradient && Gradient->HasMaximum();
 }
 void Frame::SetRMSGradient(float v) {
 	if (!Gradient) Gradient = new GradientData;
