@@ -100,8 +100,13 @@ Each stage leaves the app working and is committed to main on its own.
 Status: every feature draws from the scene (commit 7cead11), and the images
 that exist match the pre-migration renderer. A design review of the scene
 layer found what remains; finish it in this order, each step checked against
-the images. Steps 1 to 4 are done (8cdfc3a, e53c637, f1703ca, 9114fed),
-except the two leftovers named in step 1:
+the images. Steps 1 to 5 are done (8cdfc3a, e53c637, f1703ca, 9114fed,
+34fd67a), except the two leftovers named in step 1. Step 5 is more cautious
+than written: many paths change the model and only call `Draw()`, so every
+draw rebuilds the scene except the camera-only draws from
+`MolDisplayWin::Rotate`; paint, expose and resize still rebuild until those
+paths are audited. The steps:
+
 
 1. Image goldens for surfaces: 3D solid/wire/transparent, MEP colouring,
    2D contours, 1D plots, verified against the pre-migration renderer.
