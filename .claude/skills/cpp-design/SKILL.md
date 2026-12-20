@@ -50,7 +50,13 @@ propose the refactor as its own step, with the tests that would protect it.
 - Prefer the rule of zero. If a class must manage a resource, define or
   delete all five special members deliberately.
 - Every pointer parameter or member states, by type or comment, whether it
-  owns, may be null, and must outlive what.
+  owns, may be null, and must outlive what. When a legacy API forces a
+  pointer (`Surface::Update(MoleculeData *)`), wrap it at the boundary and
+  keep the new interface `const &`.
+- Caches key on stable identity plus a revision or content, never on
+  addresses of short-lived data. The scene is rebuilt per draw, so a key
+  built from `&record` or `vector.data()` of scene data hits or misses at
+  the allocator's whim and can draw stale meshes.
 
 **Interfaces**
 - Make misuse hard: strong types or enums over `bool` parameters and
@@ -69,9 +75,11 @@ propose the refactor as its own step, with the tests that would protect it.
 **Layering**
 - Core code never includes wx, GL, `src/app` or `src/render` headers; the
   core-only CI job will catch it, but design for it rather than discover it.
-- Data flows core -> scene -> renderer. A renderer that reads `WinPrefs` or
-  `MoleculeData` directly is a step backwards from the plan; put the decision
-  in `SceneBuilder` and the drawing in the renderer.
+- Data flows core -> scene -> renderer. A renderer that makes a drawing
+  decision from `WinPrefs` or `MoleculeData` (colours, sizes, what is
+  visible, contouring) is a step backwards from the plan: put the decision
+  in `SceneBuilder` and only the drawing in the renderer. Backend quality
+  options (tessellation, shader mode) may stay renderer settings.
 - No new globals. If a mode flag is unavoidable, keep it at the app layer and
   pass decisions down as parameters.
 
@@ -116,7 +124,11 @@ When **writing** code:
 4. Reread your own diff as a reviewer would, against the standards above,
    before calling it done.
 
-When **reviewing** code, report design findings ordered by impact:
+When **reviewing** code, scope first. For a diff, the changed lines are
+"new" and the rest is context. For a subsystem, treat code written or
+rewritten in the recent commits that built it (`git log -- <paths>`) as new
+and label the rest as legacy. Report the dozen or so findings that matter
+most, ordered by impact:
 
 ```
 1. [design|correctness|testability|style] path/file.cpp:42 — the problem.

@@ -27,7 +27,8 @@ headless and scripting interfaces (build steps are in `AGENTS.md`):
   `mep_grid()`. A frame has `energy` (Hartree), `atomic_numbers`,
   `coordinates` (Angstrom), `bonds`, `bond_orders`, `gradient`,
   `gradient_rms`, `gradient_max`, `vibrations` (`frequencies` in cm^-1,
-  `frequency_labels`, `intensities`, `normal_modes`, ...) and
+  `frequency_labels`, `intensities`, `normal_modes` — mass-weighted, not
+  the Cartesian displacements GAMESS prints, ...) and
   `orbital_sets` (`energies`, `occupations`, `symmetries`, `coefficients`,
   `num_occupied_alpha/beta`, `wavefunction`). Grids have `values`, `origin`,
   `spacing` (Angstrom), `shape`.
@@ -36,10 +37,18 @@ headless and scripting interfaces (build steps are in `AGENTS.md`):
   suspicious with `CHECK:`. It is a starting point, not the whole job.
 - **Everything the app read:** `build/bin/wxmacmolplt --golden-dump <input>
   <out.dump>` (under `xvfb-run -a` on Linux) writes frames, basis, orbitals,
-  vibrations, grids and the regenerated GAMESS input deck.
+  vibrations, grids and, in its `gamess_input:` section, the GAMESS input
+  deck the program would save for this molecule. Compare that deck with the
+  log's own input and basis: a user who saves an input from a log expects the
+  same calculation back. (`xvfb-run` prints a harmless "problem while
+  cleaning up temporary directory" when the app exits non-zero.)
 - **Pictures:** `build/bin/wxmacmolplt --render-image <input> <style>
-  <out.png> 800x600` with styles such as `default`, `wireframe`, `labels`,
-  `vibration`, `gradient`, `surface-solid`; then look at the PNG.
+  <out.png> 800x600`, then look at the PNG. Styles are in `ApplyRenderStyle`
+  (`src/app/main.cpp`): `default`/`ballstick`, `wireframe`, `labels`,
+  `vibration`, `gradient`, `surface-solid`, `surface-wire`,
+  `surface-transparent`. They restyle what the file already provides: no
+  mode arrows are drawn for a chosen mode and no surface is created for a
+  log, so an image identical to `default` is expected there, not a finding.
 - **Inputs:** `samples/`, `tests/golden/inputs/` and
   `tests/golden/inputs/gamess/exam01.log` ... `exam49.log` (the GAMESS
   standard examples: RHF/UHF/ROHF/MCSCF/CI, optimizations, Hessians, IRC,
@@ -67,7 +76,9 @@ fixed list.
 - **Orbitals:** count equals the number of basis functions (fewer if linear
   dependencies were removed — the log says so); energies ascend; occupied
   count matches electrons; HOMO negative for a neutral closed-shell
-  molecule; orbital symmetry labels consistent with the point group.
+  molecule (ROHF open-shell orbital energies are not unique; natural
+  orbitals have occupations, not energies); orbital symmetry labels
+  consistent with the point group.
 - **Grids and surfaces:** total density integrates to the electron count
   (`sum(values) * dV`, with dV converted to bohr^3; ECP atoms carry fewer
   electrons); an orbital changes sign across its nodes; the MEP is positive
@@ -76,6 +87,9 @@ fixed list.
 - **Pictures:** the rendered molecule looks like the molecule: element
   colours, sensible relative atom sizes, bonds where they belong, labels
   legible, arrows pointing the right way.
+- **Saved inputs:** the regenerated deck keeps the method, basis (named
+  basis or the same contraction coefficients), ECP, solvation, active space,
+  and optimizer settings of the original run, or says what it dropped.
 - **Usability:** error messages for broken or unsupported files say what is
   wrong; file types are detected without asking; nothing silently produces
   nonsense (a placeholder value like -1 presented as data is a finding).

@@ -22,6 +22,9 @@ acceptable change, and most of this review checks them.
   build, pass, and do one thing (AGENTS.md rules 1 and 6); a message that
   claims something the diff does not do is a finding.
 - If the PR description or a commit says "tested", find out what was run.
+- The range may already be merged (a fast-forward to `main`). Then history
+  cannot change: report fixes as follow-up commits, and record the owner's
+  decisions in your report rather than "in the PR".
 
 ## 2. Build and test it yourself
 
@@ -86,12 +89,17 @@ file under `tests/golden/expected/`, `scene_expected/` or `render_expected/`:
 - Images: view the old PNG (`git show <base>:<path> > old.png`) and the new
   one, and describe the difference. If the renderer changed, render the same
   input and style with a build of the base commit and compare it with the
-  head's render (`run_render_goldens.py`'s `compare` gives pixel counts).
-  The difference must be the intended one.
+  head's render. The difference must be the intended one. Import
+  `run_render_goldens` and set `MISMATCH_ALLOWANCE = 0` before calling
+  `compare`, or it hides small differences. If the base cannot build or
+  render headless (sometimes that is what the change fixes), port the
+  minimal fix onto the base, or use the last commit that renders, and say so.
 - Any change to tolerances (`PIXEL_TOLERANCE`, `MISMATCH_ALLOWANCE`, the
   numeric tolerances in `run_goldens.py`), removed manifest entries, or
-  skipped tests needs the owner's explicit go-ahead in the PR. Without it,
-  that is a blocking finding.
+  skipped tests needs the owner's explicit go-ahead. Without it, that is a
+  blocking finding. Test what a loosened tolerance would hide: make a small
+  deliberate mistake in a scratch worktree (swap a label, nudge a colour,
+  drop a bond) and see whether the test still passes.
 
 ## 5. Check the rest of the contract
 
@@ -107,6 +115,8 @@ file under `tests/golden/expected/`, `scene_expected/` or `render_expected/`:
 - No status files, no stray debugging output, no commented-out code, no
   unrelated formatting churn (the code uses tabs).
 - Commit messages follow `Area: what changed` with a body that says why.
+- Rules in `AGENTS.md` that are newer than the commits under review are
+  reported as nits, not findings.
 
 ## 6. Verify before you report
 
