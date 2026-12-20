@@ -122,6 +122,15 @@ static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 		prefs->ShowAtomicSymbolLabels(false);
 		prefs->ShowAtomNumberLabels(false);
 		prefs->DisplayGradient(false);
+		// Show the arrows of the last normal mode (the highest frequency).
+		Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
+		VibRec * vibrations = frame ? frame->GetFrequencies() : NULL;
+		if (!vibrations || vibrations->GetNumModes() < 1) {
+			fprintf(stderr, "render-image: style 'vibration' needs normal modes\n");
+			return false;
+		}
+		vibrations->CurrentMode = vibrations->GetNumModes() - 1;
+		data->SetDrawMode(true);
 	} else if (value == "gradient") {
 		prefs->DrawWireFrame(false);
 		prefs->ShowAtomicSymbolLabels(false);

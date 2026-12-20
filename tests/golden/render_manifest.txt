@@ -16,3 +16,5 @@ samples/water.log|orbital-2d|water-orbital-2d|800x600
 samples/water.log|density-1d|water-density-1d|800x600
 tests/golden/inputs/gamess/exam02.log|orbital-solid|exam02-orbital-alpha|800x600
 tests/golden/inputs/gamess/exam02.log|orbital-beta|exam02-orbital-beta|800x600
+# Normal-mode arrows: the last (highest frequency) mode
+tests/golden/inputs/gamess/exam10.log|vibration|exam10-vibration|800x600
