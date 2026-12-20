@@ -67,6 +67,13 @@ struct SceneAnnotation {
 
 struct SceneSurface {
 	long id = -1;
+	/// Identity of the underlying Surface object: the same across scene
+	/// rebuilds, never reused by another surface. 0 means unknown.
+	unsigned long long surfaceId = 0;
+	/// Changes whenever the surface's grid or mesh may have changed. Together
+	/// with surfaceId it names the mesh data, so renderers can cache on it
+	/// instead of on addresses of the vectors below (rebuilt every scene).
+	unsigned long long meshRevision = 0;
 	short dimensions = 0;
 	int surfaceType = 0;
 	std::string label;

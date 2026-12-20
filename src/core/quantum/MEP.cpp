@@ -369,6 +369,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 	GaussHermiteData	GHData;
 
 	if (!ContourHndl) return;
+	MeshChanged();	// per-vertex values are rewritten below (also on the early returns)
 	InitGaussHermite(&GHData);	//setup the Gauss-Hermite roots and weights data
 
 	Frame *	lFrame = lData->GetCurrentFramePtr();
@@ -463,6 +464,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 		CalculateSurfaceValuesGrid(lData, lProgress, TotalAODensity, 0, NumVertices,
 							   &GHData, lGrid, Contour, &PercentDone, false);
 	}
+	MeshChanged();	// the values are complete now
 }
 void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lProgress,
 													AODensity * TotalAODensity, long start, long end,

@@ -174,6 +174,7 @@ class Surf2DBase : public Surface {
 		void Write2DXML(XMLElement * parent, bool writeGrid) const;
 		void Read2DXML(XMLElement * sxml);
 		inline void FreeGrid(void) {
+			MeshChanged();
 			if (Grid) {
 				delete [] Grid;
 				Grid=NULL; GridAllocation = 0;
@@ -296,6 +297,7 @@ class Surf3DBase : public Surface {
 			}
 		};
 		inline void FreeContour(void) {
+			MeshChanged();
 			if (ContourHndl) {
 				delete [] ContourHndl;
 				ContourHndl=NULL; ContourAllocation = 0;
@@ -309,12 +311,14 @@ class Surf3DBase : public Surface {
 			if (SurfaceNormals) FreeNormals();
 		};
 		inline void FreeList(void) {
+			MeshChanged();
 			if (List) {
 				delete [] List;
 				List=NULL; ListAllocation = 0;
 			}
 		};
 		inline void FreeNormals(void) {
+			MeshChanged();
 			if (SurfaceNormals) {
 				delete [] SurfaceNormals;
 				SurfaceNormals=NULL; SNormAllocation = 0;

@@ -563,6 +563,8 @@ Scene SceneBuilder::BuildInternal(MoleculeData * data, WinPrefs * prefs,
 		}
 		SceneSurface built;
 		built.id = base->ID;
+		built.surfaceId = base->GetUniqueID();
+		built.meshRevision = base->GetMeshRevision();
 		built.dimensions = base->GetDimensions();
 		built.surfaceType = static_cast<int>(base->GetSurfaceType());
 		const char * label = base->GetLabel();

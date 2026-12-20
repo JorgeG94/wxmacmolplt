@@ -609,6 +609,8 @@ class Surface {
 	friend class SceneBuilder;
 	protected:
 		long		ID;
+		unsigned long long	UniqueID;		//Assigned at construction, never reused
+		unsigned long long	MeshRevision;	//Bumped whenever the grid or mesh changes
 		Surface *	NextSurface;
 		char *		Label;
 		bool		Visible;
@@ -663,6 +665,18 @@ class Surface {
 
 		Surface(void);
 		virtual ~Surface(void);
+		//Identity is unique per object, so a surface must not be copied.
+		Surface(const Surface &) = delete;
+		Surface & operator=(const Surface &) = delete;
+		/// Process-wide unique identity of this surface object (not the legacy
+		/// ID above, which is shared between frames and is often 0). Stable
+		/// for the object's lifetime, so scene rebuilds can name the surface.
+		inline unsigned long long GetUniqueID(void) const {return UniqueID;};
+		/// Changes whenever the surface's grid, contour mesh or per-vertex
+		/// values may have changed; a cache of data derived from the mesh is
+		/// valid only for the revision it was built from.
+		inline unsigned long long GetMeshRevision(void) const {return MeshRevision;};
+		inline void MeshChanged(void) {++MeshRevision;};
 		virtual short GetDimensions(void) const=0;
 		Surface * GetNextSurface(void) const {return NextSurface;};
 		void SetNextSurface(Surface * target) {NextSurface = target;}

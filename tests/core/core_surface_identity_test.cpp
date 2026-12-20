@@ -1,0 +1,124 @@
+/*
+ * Checks the identity renderers cache surface meshes on: a SceneSurface names
+ * its Surface (surfaceId) and the revision of its mesh (meshRevision). The
+ * scene is rebuilt on every draw, so both must survive rebuilds unchanged,
+ * and the revision must change when the mesh does.
+ *
+ * Usage: core_surface_identity_test <MacMolPlt.Prefs.xml> <input file>
+ */
+
+#include "Globals.h"
+#include "FileReader.h"
+#include "Frame.h"
+#include "MoleculeData.h"
+#include "Prefs.h"
+#include "Progress.h"
+#include "Scene.h"
+#include "SurfaceTypes.h"
+
+#include <cstdio>
+#include <string>
+
+static int gFailures = 0;
+
+static void Check(bool ok, const std::string & what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
+	if (!ok) gFailures++;
+}
+
+class SceneBuilderTestAccess {
+public:
+	/// A cubic grid of 1 - r^2, so the contour is a sphere around the origin.
+	static void FillSphereGrid(General3DSurface & surface, long points) {
+		surface.SetNumXGridPoints(points);
+		surface.SetNumYGridPoints(points);
+		surface.SetNumZGridPoints(points);
+		surface.NumGridPoints = points;
+		const float increment = 0.4f;
+		surface.SetXGridInc(increment);
+		surface.SetYGridInc(increment);
+		surface.SetZGridInc(increment);
+		CPoint3D origin(-increment * (points - 1) / 2, -increment * (points - 1) / 2,
+						-increment * (points - 1) / 2);
+		surface.SetOrigin(&origin);
+		surface.AllocateGrid(points * points * points);
+		long n = 0;
+		for (long ix = 0; ix < points; ix++)
+			for (long iy = 0; iy < points; iy++)
+				for (long iz = 0; iz < points; iz++) {
+					const float x = origin.x + ix * increment;
+					const float y = origin.y + iy * increment;
+					const float z = origin.z + iz * increment;
+					surface.Grid[n++] = 1.0f - (x * x + y * y + z * z);
+				}
+		surface.GridMax = 1.0f;
+		surface.GridMin = -3.0f;
+	}
+	static long VertexCount(const General3DSurface & surface) {return surface.NumVertices;}
+};
+
+int main(int argc, char ** argv) {
+	if (argc != 3) {
+		std::fprintf(stderr, "usage: %s <preferences> <input>\n", argv[0]);
+		return 2;
+	}
+	if (!InitCorePreferences(argv[1])) {
+		std::fprintf(stderr, "unable to load preferences\n");
+		return 2;
+	}
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	if (reader.ReadFile(std::string(argv[2])) <= 0) {
+		std::fprintf(stderr, "unable to read %s\n", argv[2]);
+		return 3;
+	}
+	Frame * frame = data.GetCurrentFramePtr();
+	if (!frame) return 3;
+
+	General3DSurface * first = new General3DSurface(gPreferences);
+	first->SetVisibility(true);
+	first->SolidSurface(true);
+	first->SetContourValue(0.5f);
+	SceneBuilderTestAccess::FillSphereGrid(*first, 12);
+	first->Contour3DGrid(&progress);
+	frame->AppendSurface(first);
+	General3DSurface * second = new General3DSurface(gPreferences);
+	second->SetVisibility(true);
+	frame->AppendSurface(second);
+	Check(SceneBuilderTestAccess::VertexCount(*first) > 0, "the fixture contours to a mesh");
+
+	const Scene a = SceneBuilder::Build(&data, gPreferences);
+	const Scene b = SceneBuilder::Build(&data, gPreferences);
+	Check(a.surfaces.size() == 2 && b.surfaces.size() == 2, "both surfaces are in the scene");
+	if (a.surfaces.size() != 2 || b.surfaces.size() != 2) return 1;
+
+	Check(a.surfaces[0].surfaceId != 0, "surface id is assigned");
+	Check(a.surfaces[0].surfaceId == b.surfaces[0].surfaceId,
+		  "surface id survives a scene rebuild");
+	Check(a.surfaces[0].meshRevision == b.surfaces[0].meshRevision,
+		  "mesh revision survives a rebuild of unchanged data");
+	Check(a.surfaces[0].surfaceId != a.surfaces[1].surfaceId,
+		  "two surfaces have different ids (the legacy ID is 0 for both)");
+	Check(a.surfaces[0].vertices.data() != b.surfaces[0].vertices.data() ||
+		  a.surfaces[0].vertices.empty(),
+		  "the scene copies mesh data, so its addresses are not an identity");
+
+	first->SetContourValue(0.8f);
+	first->Contour3DGrid(&progress);
+	const Scene c = SceneBuilder::Build(&data, gPreferences);
+	Check(c.surfaces[0].surfaceId == a.surfaces[0].surfaceId,
+		  "surface id is unchanged after contouring again");
+	Check(c.surfaces[0].meshRevision != a.surfaces[0].meshRevision,
+		  "mesh revision changes when the surface is contoured again");
+	Check(c.surfaces[1].meshRevision == a.surfaces[1].meshRevision,
+		  "another surface's revision is unaffected");
+
+	const unsigned long long beforeFree = c.surfaces[0].meshRevision;
+	first->FreeContour();
+	const Scene d = SceneBuilder::Build(&data, gPreferences);
+	Check(d.surfaces[0].meshRevision != beforeFree, "freeing the mesh changes the revision");
+
+	std::printf("%d failure(s)\n", gFailures);
+	return gFailures ? 1 : 0;
+}

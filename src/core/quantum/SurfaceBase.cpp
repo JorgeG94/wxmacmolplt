@@ -27,6 +27,7 @@
 #include <cstdarg>
 #include <cstdlib>
 #include <ctime>
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -49,8 +50,15 @@ void NormalizeNormalArray(CPoint3D * ContourNorm, long &NumVertices);
 void ComputeTriangleNormals(CPoint3D * Contour, CPoint3D *ContourNorm, long * VertexList, long &NumTriangles);
 
 
+static unsigned long long NextSurfaceUniqueID(void) {
+	static std::atomic<unsigned long long> counter(0);
+	return ++counter;
+}
+
 Surface::Surface(void)
 	: OrbSet(-1) {
+	UniqueID = NextSurfaceUniqueID();
+	MeshRevision = 1;
 	ID = 0;		//Set this to something unique
 	NextSurface = NULL;
 	Label = NULL;
@@ -759,6 +767,7 @@ void Surf3DBase::SetupGridParameters(Frame * lFrame) {
 	}
 }
 void Surf3DBase::AllocateGrid(long NumPoints) {
+	MeshChanged();
 	if (NumPoints > 0) {
 		Grid = new float[NumPoints];
 		if (Grid) GridAllocation = NumPoints;
@@ -769,6 +778,7 @@ void Surf3DBase::AllocateGrid(long NumPoints) {
 	}
 };
 bool Surf3DBase::AllocateContour(long NumPoints) {
+	MeshChanged();
 	ContourHndl = new CPoint3D[NumPoints];
 	VertexList = new long[6*NumPoints];
 	if (ContourHndl) ContourAllocation = NumPoints;
@@ -776,6 +786,7 @@ bool Surf3DBase::AllocateContour(long NumPoints) {
 	return ((ContourHndl != NULL)&&(VertexList != NULL));
 };
 bool Surf3DBase::AllocateContour(long cNumVertices, long NumTriangles) {
+	MeshChanged();
 	ContourHndl = new CPoint3D[cNumVertices];
 	VertexList = new long[3*NumTriangles];
 	if (ContourHndl) ContourAllocation = cNumVertices;
@@ -783,11 +794,13 @@ bool Surf3DBase::AllocateContour(long cNumVertices, long NumTriangles) {
 	return ((ContourHndl != NULL)&&(VertexList != NULL));
 };
 void Surf3DBase::AllocateList(long NumPoints) {
+	MeshChanged();
 	if (NumPoints <= 0 ) NumPoints = ContourAllocation;
 	List = new float[NumPoints];
 	if (List) ListAllocation = NumPoints;
 };
 void Surf3DBase::AllocateNormals(long NumPoints) {
+	MeshChanged();
 	if (NumPoints <= 0 ) NumPoints = ContourAllocation;
 	SurfaceNormals = new CPoint3D[NumPoints];
 	if (SurfaceNormals) SNormAllocation = NumPoints;
@@ -1099,6 +1112,7 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 		if (!ContourBothPosNeg()) break;
 	}
 Exit:
+	MeshChanged();	// vertices, normals and triangle lists are final now
 	if (ComputeNormals) NormalizeNormalArray(ContourNorm, NumVertices);
 	if (PreviousYZz) delete [] PreviousYZz;	//free local storage
 	if (CurrentYZz) delete [] CurrentYZz;
