@@ -31,6 +31,10 @@ MAX_MISMATCHED_PIXELS = 4
 SHIFT_TOLERANT_STYLES = frozenset([
     "orbital-solid", "orbital-wire", "orbital-transparent", "orbital-beta",
     "density-mep", "orbital-2d", "density-1d", "orbital-2d-dashed", "orbital-2d-wide",
+    # Same drawing as "default", a separate name so only exam30-hbonds is
+    # shift tolerant: the Apple GPU puts 6 sphere/bond edge pixels one pixel
+    # off (2 left after the shift allowance). Owner-approved for that image only.
+    "hbonds",
 ])
 # Styles compared by colour group instead of exact shade (owner-approved for
 # the wireframe orbital image only). Where wire lines of the two lobes and the
@@ -41,16 +45,24 @@ SHIFT_TOLERANT_STYLES = frozenset([
 # pixels in both images with a different shade; radius 3 would still leave
 # 714, so it is shade, not position. Pixels are compared by colour_group()
 # with the same symmetric 3x3 shift allowance, against
-# MAX_MISMATCHED_PIXELS_COLOUR_GROUP. Swapped lobe colours, a missing surface or missing
+# the style's limit in STYLE_PIXEL_LIMITS. Swapped lobe colours, a missing surface or missing
 # triangles change the groups and still fail.
 COLOUR_GROUP_STYLES = frozenset(["orbital-wire"])
-# Limit for COLOUR_GROUP_STYLES, in place of MAX_MISMATCHED_PIXELS. An Apple GPU
-# draws 5 line tips one pixel short of the Linux reference (257,124; 542,124;
-# 475,131; 257,475; 542,475 in water-orbital-wire), which the shift allowance
-# cannot absorb, and the count varies by a few pixels from run to run. The
-# smallest real fault measured (every 10th triangle's lines missing) leaves 54
-# pixels. The repository owner approved this limit for these styles only.
-MAX_MISMATCHED_PIXELS_COLOUR_GROUP = 16
+# Limits in place of MAX_MISMATCHED_PIXELS, per style. The repository owner
+# approved each entry for its style only.
+STYLE_PIXEL_LIMITS = {
+    # An Apple GPU draws 5 line tips one pixel short of the Linux reference
+    # (257,124; 542,124; 475,131; 257,475; 542,475 in water-orbital-wire),
+    # which the shift allowance cannot absorb, and the count varies by a few
+    # pixels from run to run. The smallest real fault measured (every 10th
+    # triangle's lines missing) leaves 54 pixels. Owner-approved.
+    "orbital-wire": 16,
+    # An Apple GPU draws the outer tips of the thick contours one pixel longer
+    # or shorter (278,195; 278,404; 446,413; 542,100; 542,183; 566,164 in
+    # water-orbital-2d-wide): 6 pixels after the shift allowance, 9 direct.
+    # Owner-approved, the same limit as orbital-wire.
+    "orbital-2d-wide": 16,
+}
 # Pixels with max-min channel spread below this are neutral (grey, black,
 # grey-white). The reference has no pixel with a spread between 16 and 63:
 # neutral pixels are below 16, line colours at 64 and above.
@@ -192,7 +204,7 @@ def group_nearby(group, groups, width, height, x, y):
     return False
 
 
-def compare(expected_path, actual_path, allow_shift=False, by_group=False):
+def compare(expected_path, actual_path, allow_shift=False, by_group=False, style=None):
     """Return (messages, mismatch indices); no messages means the images match.
 
     With allow_shift, a pixel that differs directly still matches if the actual pixel is within
@@ -245,7 +257,7 @@ def compare(expected_path, actual_path, allow_shift=False, by_group=False):
             max_x = max(max_x, x)
             max_y = max(max_y, y)
             maximum = max(maximum, difference)
-    limit = MAX_MISMATCHED_PIXELS_COLOUR_GROUP if by_group else MAX_MISMATCHED_PIXELS
+    limit = STYLE_PIXEL_LIMITS.get(style, MAX_MISMATCHED_PIXELS)
     if len(mismatched) > limit:
         bounding = "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
         rule = (" by colour group with a 1-pixel shift allowed" if by_group else
@@ -339,7 +351,7 @@ def main():
                 continue
             try:
                 differences, mismatched = compare(expected, output, entry[1] in SHIFT_TOLERANT_STYLES,
-                                              entry[1] in COLOUR_GROUP_STYLES)
+                                              entry[1] in COLOUR_GROUP_STYLES, entry[1])
             except Exception as exc:
                 print("FAIL    %s/%s: %s" % (entry[0], entry[1], exc))
                 failures += 1

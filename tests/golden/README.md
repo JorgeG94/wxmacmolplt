@@ -78,7 +78,7 @@ what a small regression changes: a wrong atom-number label changes about 24
 pixels.
 
 Surface images (`SHIFT_TOLERANT_STYLES` in `run_render_goldens.py`: the
-`orbital-*` styles, `density-mep` and `density-1d`) get one more allowance,
+`orbital-*` styles, `density-mep` and `density-1d`, plus `hbonds`) get one more allowance,
 because contour and wire lines land one pixel apart on different GPUs (Linux
 llvmpipe vs an Apple GPU: 1361 and 826 pixels in `water-orbital-wire` and
 `water-orbital-2d`). A pixel that differs still matches if the actual pixel is
@@ -103,12 +103,22 @@ shade, not position). `colour_group()` puts each pixel in one of `background`
 has no spread between 16 and 63, so the threshold sits in a gap. A pixel
 matches if the groups are equal, with the same symmetric 3x3 shift allowance
 applied to groups. The limit for these styles is
-`MAX_MISMATCHED_PIXELS_COLOUR_GROUP = 16` instead of 4: the Apple GPU draws 5
+`STYLE_PIXEL_LIMITS["orbital-wire"] = 16` instead of 4: the Apple GPU draws 5
 line tips one pixel short (257,124; 542,124; 475,131; 257,475; 542,475) and the
 count varies by a few pixels per run. The repository owner approved the colour
 group rule and this limit for this style only. Swapped lobe colours (70694
 mismatches), erased lines (76047) and a render with every 10th triangle's lines
 skipped (54, 130 before the allowance) still fail.
+
+`hbonds` is `default` under another name, used only by `exam30-hbonds`, so that
+image alone gets the 1-pixel shift allowance (other `default` images stay
+strict). On an Apple GPU 6 sphere and bond edge pixels differ directly and 2
+after the allowance. The owner approved this.
+
+`orbital-2d-wide` has a limit of 16 mismatched pixels (`STYLE_PIXEL_LIMITS`),
+like `orbital-wire`: an Apple GPU draws the outer tips of the thick contours one
+pixel longer or shorter (9 direct, 6 after the shift allowance). The owner
+approved this limit for these two styles only.
 
 ## When output changes on purpose
 
