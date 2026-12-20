@@ -7,3 +7,12 @@ tests/golden/inputs/ethanol.mol|default|ethanol-mol-default|800x600
 tests/golden/inputs/ethanol_2frames.xyz|default|ethanol-xyz-default|800x600
 tests/golden/inputs/gamess/exam10.log|default|exam10-vibration-default|800x600
 tests/golden/inputs/gamess/exam02.log|gradient|exam02-gradient|800x600
+# Surfaces, created by the render style from the file's orbitals (HOMO, 40-point grids)
+samples/water.log|orbital-solid|water-orbital-solid|800x600
+samples/water.log|orbital-wire|water-orbital-wire|800x600
+samples/water.log|orbital-transparent|water-orbital-transparent|800x600
+samples/water.log|density-mep|water-density-mep|800x600
+samples/water.log|orbital-2d|water-orbital-2d|800x600
+samples/water.log|density-1d|water-density-1d|800x600
+tests/golden/inputs/gamess/exam02.log|orbital-solid|exam02-orbital-alpha|800x600
+tests/golden/inputs/gamess/exam02.log|orbital-beta|exam02-orbital-beta|800x600

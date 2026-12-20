@@ -38,8 +38,18 @@ backend:
 wxMacMolPlt --render-image <input> <style> <output.png> [WIDTHxHEIGHT]
 ```
 
-Supported styles are `default`, `ballstick`, `wireframe`, `labels`,
-`surface-solid`, `surface-wire`, and `surface-transparent`.
+Styles are the ones `ApplyRenderStyle` in `src/app/main.cpp` accepts:
+
+- Molecule: `default` (also `ballstick`), `wireframe`, `labels`, `vibration`,
+  `gradient`.
+- Restyle surfaces already in the file (log files have none, so these render
+  like `default`): `surface-solid`, `surface-wire`, `surface-transparent`.
+- Create a surface from the file's orbitals, with a 40-point grid:
+  `orbital-solid`, `orbital-wire`, `orbital-transparent` (3D surface of the
+  HOMO of the first orbital set), `orbital-beta` (the beta HOMO, solid),
+  `density-mep` (solid total-density surface coloured by the electrostatic
+  potential), `orbital-2d` (HOMO contours in the plane of the screen) and
+  `density-1d` (total density along the line from atom 1 to atom 2).
 
 The image manifest is `render_manifest.txt`; references live in
 `render_expected/`. Generate or update them with:

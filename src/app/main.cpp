@@ -73,6 +73,30 @@ static int RunGoldenDump(std::list<MolDisplayWin *> & windows) {
 	return (result > 0) ? 0 : 2;
 }
 
+/// The grid size used for rendered surfaces: small enough to compute in
+/// seconds, large enough to show a smooth surface.
+static const long kRenderSurfaceGridPoints = 40;
+
+/// Adds an orbital surface (the HOMO of the first orbital set) to the current
+/// frame. Returns the surface, owned by the frame, or NULL without orbitals.
+template <class SurfaceT>
+static SurfaceT * AddOrbitalSurface(MoleculeData * data, WinPrefs * prefs, bool beta) {
+	Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
+	const std::vector<OrbitalRec *> * orbSets = frame ? frame->GetOrbitalSetVector() : NULL;
+	if (!orbSets || orbSets->empty() || !data->GetBasisSet()) return NULL;
+	const OrbitalRec * orbs = (*orbSets)[0];
+	const long homo = (beta ? orbs->NumOccupiedBetaOrbs : orbs->NumOccupiedAlphaOrbs) - 1;
+	if (homo < 0) return NULL;
+	SurfaceT * surface = new SurfaceT(prefs);
+	surface->SetTargetSet(0);
+	surface->SetTargetOrb(homo);
+	surface->UseBetaSet(beta);
+	surface->SetNumGridPoints(kRenderSurfaceGridPoints);
+	surface->SetVisibility(true);
+	frame->AppendSurface(surface);
+	return surface;
+}
+
 static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 	WinPrefs * prefs = win->GetPrefs();
 	MoleculeData * data = win->GetData();
@@ -127,6 +151,57 @@ static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 				}
 			}
 		}
+	} else if (value == "orbital-solid" || value == "orbital-wire" ||
+			   value == "orbital-transparent" || value == "orbital-beta") {
+		// The HOMO of the first orbital set as a 3D surface.
+		prefs->DrawWireFrame(false);
+		Orb3DSurface * surface = AddOrbitalSurface<Orb3DSurface>(data, prefs, value == "orbital-beta");
+		if (!surface) {
+			fprintf(stderr, "render-image: style '%s' needs orbitals\n",
+					(const char *) style.mb_str(wxConvUTF8));
+			return false;
+		}
+		surface->SolidSurface(value != "orbital-wire");
+		surface->SetTransparency(value == "orbital-transparent" ? 50 : 0);
+		surface->Update(data);
+	} else if (value == "density-mep") {
+		// Total electron density, coloured by the electrostatic potential.
+		prefs->DrawWireFrame(false);
+		if (!data || !data->TotalDensityPossible() || !data->MEPCalculationPossible()) {
+			fprintf(stderr, "render-image: style 'density-mep' needs orbitals and a basis set\n");
+			return false;
+		}
+		TEDensity3DSurface * surface = new TEDensity3DSurface(prefs);
+		surface->SetNumGridPoints(kRenderSurfaceGridPoints);
+		surface->SetColorByValue(true);
+		surface->SolidSurface(true);
+		surface->SetVisibility(true);
+		data->GetCurrentFramePtr()->AppendSurface(surface);
+		surface->Update(data);
+	} else if (value == "orbital-2d") {
+		// Contours of the HOMO in the plane of the screen.
+		prefs->DrawWireFrame(false);
+		Orb2DSurface * surface = AddOrbitalSurface<Orb2DSurface>(data, prefs, false);
+		if (!surface) {
+			fprintf(stderr, "render-image: style 'orbital-2d' needs orbitals\n");
+			return false;
+		}
+		surface->Update(data);
+	} else if (value == "density-1d") {
+		// Total electron density along the line through the first two atoms.
+		prefs->DrawWireFrame(false);
+		Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
+		if (!frame || frame->GetNumAtoms() < 2 || !data->TotalDensityPossible()) {
+			fprintf(stderr, "render-image: style 'density-1d' needs two atoms and orbitals\n");
+			return false;
+		}
+		TEDensity1DSurface * surface = new TEDensity1DSurface(prefs);
+		surface->SetNumGridPoints(kRenderSurfaceGridPoints);
+		frame->GetAtomPosition(0, surface->Start);
+		frame->GetAtomPosition(1, surface->End);
+		surface->SetVisibility(true);
+		frame->AppendSurface(surface);
+		surface->Update(data);
 	} else {
 		fprintf(stderr, "render-image: unknown style '%s'\n",
 				(const char *) style.mb_str(wxConvUTF8));
