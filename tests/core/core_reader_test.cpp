@@ -22,6 +22,13 @@
 
 static int gFailures = 0;
 
+class SceneBuilderTestAccess {
+public:
+	static void HideAtom(Frame & frame, long atomId) {
+		frame.Atoms[atomId].SetInvisibility(true);
+	}
+};
+
 static void Check(bool ok, const std::string & what) {
 	printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
 	if (!ok) gFailures++;
@@ -100,6 +107,30 @@ int main(int argc, char ** argv) {
 		Check(wireframe.Dump().find("atom_style: wireframe") != std::string::npos,
 			  "scene dump wireframe style");
 		gPreferences->DrawWireFrame(false);
+	}
+
+	MoleculeData gradientData(NULL);
+	if (!Read(src + "/tests/golden/inputs/gamess/exam02.log", gradientData)) {
+		Check(false, "gradient scene input reads");
+	} else {
+		gradientData.SetCurrentFrame(1);
+		Frame * frame = gradientData.GetCurrentFramePtr();
+		if (!frame || frame->GetNumAtoms() == 0) {
+			Check(false, "gradient scene has atoms");
+		} else {
+			SceneBuilderTestAccess::HideAtom(*frame, 0);
+			gPreferences->DisplayGradient(true);
+			Scene gradientScene = SceneBuilder::Build(&gradientData, gPreferences);
+			bool hasGradient = false;
+			bool includesHiddenAtom = false;
+			for (const SceneVector & vector : gradientScene.vectors) {
+				hasGradient = true;
+				includesHiddenAtom = includesHiddenAtom || vector.id == 0;
+			}
+			Check(hasGradient, "gradient vectors are included in the scene");
+			Check(!includesHiddenAtom, "hidden atoms do not emit gradient vectors");
+			gPreferences->DisplayGradient(false);
+		}
 	}
 	return gFailures ? 1 : 0;
 }

@@ -314,6 +314,7 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
 	if (prefs->DisplayGradient() && frame->GradientVectorAvailable()) {
 		SceneColor color = FromRGB(*prefs->GetGradientColorLoc());
 		for (long i = 0; i < frame->GetNumAtoms(); i++) {
+			if (frame->Atoms[i].GetInvisibility()) continue;
 			CPoint3D gradient;
 			if (!frame->RetrieveAtomGradient(i, gradient)) continue;
 			if (prefs->InvertGradient()) gradient *= -1.0f;
