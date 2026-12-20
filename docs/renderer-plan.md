@@ -1,9 +1,11 @@
 # Renderer refactor plan
 
-Status: proposed, 2026-12-19. Goal: replace the legacy OpenGL renderer with a
-WebGPU one, by first separating *what to draw* from *how to draw it*.
+Status: in progress (updated 2026-12-20). Stages 0-2 are done; stage 3 has
+moved all drawing onto the scene, and the work needed to finish it is listed
+under stage 3. Goal: replace the legacy OpenGL renderer with a WebGPU one, by
+first separating *what to draw* from *how to draw it*.
 
-## Where we are
+## Where we started
 
 - About 10k lines of drawing code: `src/render/OpenGLGraphics.cpp` (4.3k),
   `src/render/glf.cpp` (1.7k, bitmap/texture fonts), `src/app/mpGLCanvas.cpp`
@@ -94,6 +96,42 @@ Each stage leaves the app working and is committed to main on its own.
   trust; differences are scene-builder bugs, not renderer bugs.
 - Done when: every feature goes through the scene; images match.
 - You check: each feature as it moves over (list below).
+
+Status: every feature draws from the scene (commit 7cead11), and the images
+that exist match the pre-migration renderer. A design review of the scene
+layer found what remains; finish it in this order, each step checked against
+the images:
+
+1. Image goldens for surfaces: 3D solid/wire/transparent, MEP colouring,
+   2D contours, 1D plots, verified against the pre-migration renderer.
+   Surface drawing was migrated without them. Also: the `exam10-vibration`
+   golden draws no vibration arrows, and the dark-mode guard has no test.
+2. Surface mesh cache key: `GLRenderCache` keys surface meshes on addresses of
+   the per-draw scene (`OpenGLGraphics.cpp`, `DrawSceneSurfaceMesh`), so hits
+   depend on the allocator and GPU memory grows. Key on a stable surface id
+   plus a mesh revision.
+3. Delete the dead legacy surface code (`Surf*::Draw3DGL`,
+   `Contour2DGrid3DGL`, `CreateSolidSurface`/`CreateWireSurface`, about 640
+   lines in `OpenGLGraphics.cpp`, still declared in `SurfaceTypes.h`).
+4. Builder reads, never writes: bring 1D/2D surface grids up to date before
+   building (where `ReleaseLists`/`UpdateSurface` already run) so
+   `SceneBuilder` takes `const MoleculeData &` and `const WinPrefs &`. Split
+   `BuildInternal` (about 350 lines; annotations are built twice).
+5. Keep the scene: the window owns a `Scene` and a generation counter,
+   rebuilt on the same signals as `ReleaseLists`, and the renderer takes
+   `const Scene &`. Rotating then changes only the camera, as designed above.
+6. Decisions out of the renderer: 2D contouring (with a guard for a zero
+   contour increment, now undefined behaviour), which lobes to draw, value
+   colouring, normals and alpha become resolved records (a mesh with
+   per-vertex position, normal and RGBA and `uint32_t` indices; line sets with
+   colour and dash). Hydrogen-bond colour, the bond-half split point, line
+   widths, label and annotation colours, and highlight / symmetry-edit state
+   move into the scene too. Backend quality options (tessellation, shaders)
+   may stay renderer settings.
+7. Clear record types: split `SceneSurface` (one struct for 1D, 2D and 3D)
+   into per-kind records with enums instead of `int`s; give `SceneAtom` both
+   the sphere radius and the drawn radius; make ids explicit (atom index vs a
+   typed pick id) before stage 4 relies on them.
 
 ### 4. CPU picking
 
