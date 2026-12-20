@@ -1378,132 +1378,41 @@ static long DrawSceneSurfaceMesh(const SceneSurface & surface,
 	return 0;
 }
 
-static void DrawSceneSurface2D(const SceneSurface & surface, WinPrefs * prefs) {
-	const long pointCount = surface.xGridPoints;
-	if (pointCount < 2 || surface.grid.size() <
-		static_cast<size_t>(pointCount * pointCount)) return;
-
-	const long numPoints = pointCount;
-	const float contourIncrement = surface.contourValue /
-		(static_cast<float>(surface.contourCount) + 1.0f);
-	const long positiveContours = static_cast<long>(
-		std::fabs(surface.gridMaximum) / contourIncrement) + 1;
-	const long negativeContours = static_cast<long>(
-		std::fabs(surface.gridMinimum) / contourIncrement) + 1;
-	const float lineWidth = prefs->GetQD3DLineWidth();
-	const bool useLines = lineWidth <= 0.0001f;
+static void DrawSceneContourLines(const SceneSurface & surface) {
+	if (surface.contourLines.empty()) return;
+	// The builder's width is 0 for hairlines, otherwise the cylinder radius.
+	const bool useLines = surface.contourLines.front().width <= 0.0001f;
 	GLUquadricObj * quadric = NULL;
 	if (!useLines) {
 		quadric = gluNewQuadric();
 		if (!quadric) throw std::bad_alloc();
-	}
-	if (useLines) {
+	} else {
 		glDisable(GL_LIGHTING);
 		glLineWidth(1);
 		glBegin(GL_LINES);
 	}
-	glColor3f(0.65f, 0.65f, 0.65f);
-
-	auto drawSegment = [&](CPoint3D start, CPoint3D end, bool dashed) {
-		if (dashed) {
-			end.x = start.x + (end.x - start.x) / 2.0f;
-			end.y = start.y + (end.y - start.y) / 2.0f;
-			end.z = start.z + (end.z - start.z) / 2.0f;
-		}
-		if (useLines) {
-			glVertex3d(start.x, start.y, start.z);
-			glVertex3d(end.x, end.y, end.z);
-		} else {
-			CreateCylinderFromLine(quadric, start, end, lineWidth);
-		}
-	};
-
-	float contourValue = 0.0f;
-	for (long contour = 0; contour <= surface.contourCount; contour++) {
-		for (int pass = 0; pass < 2; pass++) {
-			if (contour == 0) {
-				pass++;
-				if (!surface.showZeroContour) continue;
+	for (const SceneLineSet & set : surface.contourLines) {
+		glColor3f(set.color.r, set.color.g, set.color.b);
+		for (const SceneLineSegment & segment : set.segments) {
+			CPoint3D end = segment.end;
+			if (set.dashed) {
+				// A dashed line is the first half of each segment.
+				end.x = segment.start.x + (end.x - segment.start.x) / 2.0f;
+				end.y = segment.start.y + (end.y - segment.start.y) / 2.0f;
+				end.z = segment.start.z + (end.z - segment.start.z) / 2.0f;
+			}
+			if (useLines) {
+				glVertex3d(segment.start.x, segment.start.y, segment.start.z);
+				glVertex3d(end.x, end.y, end.z);
 			} else {
-				contourValue *= -1.0f;
-				if (pass == 0) {
-					if (!surface.contourBothPosNeg || contour > negativeContours) continue;
-					glColor3f(surface.negativeColor.r, surface.negativeColor.g,
-							  surface.negativeColor.b);
-				} else {
-					if (contour > positiveContours) continue;
-					glColor3f(surface.positiveColor.r, surface.positiveColor.g,
-							  surface.positiveColor.b);
-				}
-			}
-			long n = numPoints;
-			for (long i = 1; i < numPoints; i++) {
-				float x = surface.origin.x + i * surface.xIncrement.x;
-				float y = surface.origin.y + i * surface.xIncrement.y;
-				float z = surface.origin.z + i * surface.xIncrement.z;
-				for (long j = 1; j < numPoints; j++) {
-					x += surface.yIncrement.x;
-					y += surface.yIncrement.y;
-					z += surface.yIncrement.z;
-					n++;
-					const float values[4] = {
-						surface.grid[static_cast<size_t>(n)] - contourValue,
-						surface.grid[static_cast<size_t>(n - 1)] - contourValue,
-						surface.grid[static_cast<size_t>(n - numPoints)] - contourValue,
-						surface.grid[static_cast<size_t>(n - 1 - numPoints)] - contourValue
-					};
-					CPoint3D points[4];
-					bool hasPoint[4] = {false, false, false, false};
-					auto interpolate = [&](int index, float offsetX, float offsetY,
-										   float offsetZ, float deltaX, float deltaY,
-										   float deltaZ, float a, float b) {
-						hasPoint[index] = true;
-						const float t = a / (a - b);
-						points[index] = CPoint3D(offsetX - deltaX * t,
-							offsetY - deltaY * t, offsetZ - deltaZ * t);
-					};
-					if (values[0] * values[1] < 0.0f)
-						interpolate(0, x, y, z, surface.yIncrement.x,
-							surface.yIncrement.y, surface.yIncrement.z, values[0], values[1]);
-					if (values[0] * values[2] < 0.0f)
-						interpolate(1, x, y, z, surface.xIncrement.x,
-							surface.xIncrement.y, surface.xIncrement.z, values[0], values[2]);
-					if (values[1] * values[3] < 0.0f)
-						interpolate(2, x - surface.yIncrement.x,
-							y - surface.yIncrement.y, z - surface.yIncrement.z,
-							surface.xIncrement.x, surface.xIncrement.y,
-							surface.xIncrement.z, values[1], values[3]);
-					if (values[2] * values[3] < 0.0f)
-						interpolate(3, x - surface.xIncrement.x,
-							y - surface.xIncrement.y, z - surface.xIncrement.z,
-							surface.yIncrement.x, surface.yIncrement.y,
-							surface.yIncrement.z, values[2], values[3]);
-
-					const bool dashed = pass == 0 && surface.dashedContours;
-					if (hasPoint[0]) {
-						if (hasPoint[1] || hasPoint[2])
-							drawSegment(points[0], hasPoint[1] ? points[1] : points[2], dashed);
-						else if (hasPoint[3])
-							drawSegment(points[0], points[3], dashed);
-					}
-					if (hasPoint[1]) {
-						if (hasPoint[3])
-							drawSegment(points[1], points[3], dashed);
-						else if (hasPoint[2] && !hasPoint[0])
-							drawSegment(points[1], points[2], dashed);
-					}
-					if (hasPoint[2] && hasPoint[3])
-						drawSegment(points[2], points[3], dashed);
-				}
-				n++;
+				CreateCylinderFromLine(quadric, segment.start, end, set.width);
 			}
 		}
-		contourValue += contourIncrement;
 	}
 	if (useLines) {
 		glEnd();
 		glEnable(GL_LIGHTING);
-	} else if (quadric) {
+	} else {
 		gluDeleteQuadric(quadric);
 	}
 }
@@ -1591,7 +1500,7 @@ long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,
 		return 0;
 	}
 	if (surface.dimensions == 2) {
-		DrawSceneSurface2D(surface, Prefs);
+		DrawSceneContourLines(surface);
 		if (surface.showPlottingPlane) {
 			const float intervals = static_cast<float>(surface.xGridPoints - 1);
 			DrawTranslucentPlane(surface.origin,

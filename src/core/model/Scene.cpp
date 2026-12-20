@@ -4,6 +4,7 @@
 #include "InputData.h"
 #include "MoleculeData.h"
 #include "Prefs.h"
+#include "SceneContours.h"
 #include "SurfaceTypes.h"
 
 #include <algorithm>
@@ -167,6 +168,16 @@ std::string Scene::Dump(void) const {
 		out << "surface_triangles " << surface.id << " " << surface.triangles.size();
 		for (long index : surface.triangles) out << " " << index;
 		out << "\n";
+		if (surface.dimensions == 2) {
+			out << "surface_contour_lines " << surface.id << " " << surface.contourLines.size() << "\n";
+			for (const SceneLineSet & set : surface.contourLines) {
+				out << "contour_set color ";
+				DumpColor(out, set.color);
+				out << " width " << set.width
+					<< " dashed " << (set.dashed ? "true" : "false")
+					<< " segments " << set.segments.size() << "\n";
+			}
+		}
 	}
 	out << "symmetry_elements: " << symmetryElements.size() << "\n";
 	for (const SceneSymmetryElement & element : symmetryElements) {
@@ -568,7 +579,8 @@ void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface & buil
 			 built.grid);
 }
 
-void SceneBuilder::FillSurface2D(const Surf2DBase & surface, SceneSurface & built) {
+void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,
+								 SceneSurface & built) {
 	built.origin = surface.Origin;
 	built.xIncrement = surface.XInc;
 	built.yIncrement = surface.YInc;
@@ -589,6 +601,7 @@ void SceneBuilder::FillSurface2D(const Surf2DBase & surface, SceneSurface & buil
 			 SafeGridCount(surface.GridAllocation, surface.NumGridPoints,
 						   surface.NumGridPoints),
 			 built.grid);
+	built.contourLines = TraceContourLines(built, prefs.GetQD3DLineWidth());
 }
 
 void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & base,
@@ -649,7 +662,8 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 	}
 }
 
-SceneSurface SceneBuilder::BuildSurface(const Surface & base, bool captureThreeDimensionalGrid) {
+SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & prefs,
+										bool captureThreeDimensionalGrid) {
 	SceneSurface built;
 	built.id = base.ID;
 	built.surfaceId = base.GetUniqueID();
@@ -662,7 +676,7 @@ SceneSurface SceneBuilder::BuildSurface(const Surface & base, bool captureThreeD
 	if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(&base)) {
 		FillSurface1D(*surface, built);
 	} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(&base)) {
-		FillSurface2D(*surface, built);
+		FillSurface2D(*surface, prefs, built);
 	} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(&base)) {
 		FillSurface3D(*surface, base, captureThreeDimensionalGrid, built);
 	}
@@ -692,7 +706,7 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
 		const Surface * base = frame->GetSurface(i);
 		if (!base) continue;
-		scene.surfaces.push_back(BuildSurface(*base, captureThreeDimensionalGrid));
+		scene.surfaces.push_back(BuildSurface(*base, prefs, captureThreeDimensionalGrid));
 	}
 	return scene;
 }

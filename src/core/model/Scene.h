@@ -65,6 +65,22 @@ struct SceneAnnotation {
 	float markerRadius = 0.0f;
 };
 
+struct SceneLineSegment {
+	CPoint3D start;
+	CPoint3D end;
+};
+
+/// Segments that share a colour and style: one contour level of a 2D surface.
+struct SceneLineSet {
+	SceneColor color;
+	/// Thickness in scene units; 0 asks for a hairline of the backend's
+	/// thinnest line.
+	float width = 0.0f;
+	/// Each segment is drawn as its first half only.
+	bool dashed = false;
+	std::vector<SceneLineSegment> segments;
+};
+
 struct SceneSurface {
 	long id = -1;
 	/// Identity of the underlying Surface object: the same across scene
@@ -112,6 +128,9 @@ struct SceneSurface {
 	std::vector<CPoint3D> vertices;
 	std::vector<CPoint3D> normals;
 	std::vector<long> triangles;
+	/// 2D surfaces: the contour lines, already traced and coloured. Empty for
+	/// other dimensions and when the contour settings give no valid levels.
+	std::vector<SceneLineSet> contourLines;
 };
 
 struct SceneSymmetryElement {
@@ -219,10 +238,11 @@ private:
 									const Frame & frame, Scene & scene);
 	static void AddGradientVectors(const WinPrefs & prefs, const Frame & frame,
 								   Scene & scene);
-	static SceneSurface BuildSurface(const Surface & base,
+	static SceneSurface BuildSurface(const Surface & base, const WinPrefs & prefs,
 									 bool captureThreeDimensionalGrid);
 	static void FillSurface1D(const Surf1DBase & surface, SceneSurface & built);
-	static void FillSurface2D(const Surf2DBase & surface, SceneSurface & built);
+	static void FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,
+							  SceneSurface & built);
 	static void FillSurface3D(const Surf3DBase & surface, const Surface & base,
 							  bool captureGrid, SceneSurface & built);
 };
