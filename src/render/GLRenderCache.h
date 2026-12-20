@@ -36,34 +36,21 @@ struct SurfaceVertex {
 class GLRenderCache {
 public:
 	/// Identifies one surface mesh: which surface and revision of its data,
-	/// which part of the triangle list, and every parameter that affects the
-	/// generated vertices. Holds no addresses: the scene is rebuilt on every
-	/// draw, so only a surface id plus mesh revision (SceneSurface) names the
-	/// same data across frames.
+	/// and the content key the scene builder gave the resolved mesh (lobes,
+	/// colours, alpha, normals). Holds no addresses: the scene is rebuilt on
+	/// every draw, so only identity plus revision names the same data across
+	/// frames. The triangle count guards against a content-key collision
+	/// between meshes of different size.
 	struct Key {
 		unsigned long long surfaceId;
 		unsigned long long meshRevision;
-		long firstTriangle;			// start of this part in the triangle list
-		long triangleCount;
-		unsigned long long positiveColor;	// packed
-		unsigned long long negativeColor;	// packed
-		float maxValue;				// max surface value
-		float alpha;
-		bool useNormals;			// surface normals instead of face normals
-		bool useValues;				// colour per vertex by surface value
-		bool rgbColoration;
-		bool invertColoration;
+		unsigned long long triangleCount;
+		unsigned long long contentKey;
 
 		bool operator<(const Key & other) const {
-			return Tie() < other.Tie();
-		}
-	private:
-		std::tuple<unsigned long long, unsigned long long, long, long,
-				   unsigned long long, unsigned long long, float, float,
-				   bool, bool, bool, bool> Tie() const {
-			return std::make_tuple(surfaceId, meshRevision, firstTriangle,
-				triangleCount, positiveColor, negativeColor, maxValue, alpha,
-				useNormals, useValues, rgbColoration, invertColoration);
+			return std::tie(surfaceId, meshRevision, triangleCount, contentKey) <
+				std::tie(other.surfaceId, other.meshRevision, other.triangleCount,
+						 other.contentKey);
 		}
 	};
 
@@ -118,7 +105,7 @@ private:
 		unsigned long long lastUsedFrame;
 	};
 
-	static const unsigned long long kMaxUnusedFrames = 3;
+	static constexpr unsigned long long kMaxUnusedFrames = 3;
 
 	/// Frees the buffers queued by Invalidate() and eviction.
 	void DeletePendingBuffers();

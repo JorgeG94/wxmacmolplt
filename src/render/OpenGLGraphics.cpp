@@ -1230,9 +1230,8 @@ static long DrawSceneSurfaceMesh(const SceneSurface & surface,
 	// mesh's content key stands for everything the builder resolved into it
 	// (lobes, colours, alpha, normals), so no other key field is needed.
 	const GLRenderCache::Key key = {
-		surface.surfaceId, surface.meshRevision, 0,
-		static_cast<long>(mesh.indices.size() / 3),
-		mesh.contentKey, 0, 0.0f, 0.0f, false, false, false, false};
+		surface.surfaceId, surface.meshRevision,
+		static_cast<unsigned long long>(mesh.indices.size() / 3), mesh.contentKey};
 	GLRenderCache * cache = GLRenderCache::Current();
 	if (cache) {
 		cache->DrawTriangles(key, build);
