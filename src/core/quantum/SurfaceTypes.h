@@ -92,8 +92,6 @@ class Surf1DBase : public Surface {
 		inline void SetScale(float newVal) {Scale=newVal;};
 		void Write1DXML(XMLElement *parent, bool writeGrid) const;
 		void Read1DXML(XMLElement *sxml);
-		long Draw3DGL(MoleculeData * lData, WinPrefs * Prefs, myGLTriangle *,
-					  unsigned int shader_program = 0);
 		inline void FreeGrid(void) {
 			if (Grid) {
 				delete [] Grid;
@@ -192,8 +190,6 @@ class Surf2DBase : public Surface {
 		};
 		virtual void Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale);
 		void Contour2DGrid(MoleculeData * lData, long hoffset, long voffset, float scale);
-		long Draw3DGL(MoleculeData * lData, WinPrefs * Prefs, myGLTriangle *, unsigned int shader_program = 0);
-		void Contour2DGrid3DGL(MoleculeData * lData, WinPrefs * Prefs);
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
 };
 class Surf3DBase : public Surface {
@@ -334,16 +330,6 @@ class Surf3DBase : public Surface {
 		virtual void Export(BufferFile * Buffer, exportFileType eft);
 		virtual void RotateSurface(Matrix4D RotationMatrix);
 		void SetSurfaceColor(const float & surfaceValue, const RGBColor * pColor, const RGBColor * nColor, float & red, float & green, float & blue) const; //Pass the value/Max, does not need to between 1 and -1
-		long CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, long * VertexList,
-								long NumTriangles, RGBColor * SurfaceColor, float * SurfaceValue,
-								RGBColor * NegColor, float MaxSurfaceValue, MoleculeData *, myGLTriangle *);
-		
-		void CreateWireSurface(CPoint3D * Vertices, CPoint3D * Normals, long * VertexList,
-							   long NumTriangles, RGBColor * SurfaceColor, float * SurfaceValue,
-							   RGBColor * NegColor, float MaxSurfaceValue, MoleculeData *, const WinPrefs *);
-		long CreateWireFrameSurfaceWithLines(CPoint3D * Vertices, long * vList,
-								long NumTriangles, RGBColor * SurfaceColor, float * SurfaceValue,
-								RGBColor * NColor, float MaxSurfaceValue, MoleculeData * );
 			virtual long getTriangleCount(void) const {return (NumPosContourTriangles+NumNegContourTriangles);};
 		/* virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer) { */
 		/* } */
@@ -383,7 +369,6 @@ class General3DSurface : public Surf3DBase {
 		virtual SurfaceType GetSurfaceType(void) const {return kGeneral3DSurface;};
 			//pick and read a file containing the 3D grid
 		void ReadGrid(const bool Square, const bool UseValue, const double & MultValue);
-		long Draw3DGL(MoleculeData * lData, WinPrefs * Prefs, myGLTriangle *, unsigned int shader_program = 0);
 		virtual long getTriangleCount(void) const;
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
 		virtual void WriteXML(XMLElement * parent) const;
@@ -401,7 +386,6 @@ class TEDensity3DSurface : public Surf3DBase {
 		virtual SurfaceType GetSurfaceType(void) const {return kTotalDensity3D;};
 		void UpdateData(TEDensity3DSurface * target);
 		virtual void Update(MoleculeData * MainData);
-		long Draw3DGL(MoleculeData * lData, WinPrefs * Prefs, myGLTriangle *, unsigned int shader_program = 0);
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMOGrid(MoleculeData * MainData, Progress * progress);
@@ -459,7 +443,6 @@ class MEP3DSurface : public Surf3DBase {
 		virtual SurfaceType GetSurfaceType(void) const {return kMEP3D;};
 		void UpdateData(MEP3DSurface * target);
 		virtual void Update(MoleculeData * MainData);
-		long Draw3DGL(MoleculeData * lData, WinPrefs * Prefs, myGLTriangle *, unsigned int shader_program = 0);
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMEPGrid(MoleculeData * MainData, Progress * progress);
@@ -475,7 +458,6 @@ class Orb3DSurface : public Surf3DBase, public OrbSurfBase {
 		virtual char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kOrb3DType;};
 		virtual void Update(MoleculeData * MainData);
-		long Draw3DGL(MoleculeData * lData, WinPrefs * Prefs, myGLTriangle *, unsigned int shader_program = 0);
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMOGrid(MoleculeData * MainData, Progress * lProgress);

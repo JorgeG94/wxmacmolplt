@@ -707,8 +707,6 @@ class Surface {
 		virtual bool ExportPossible(void) const {return false;};
 		virtual bool NeedsUpdateDuringRotation(void) const {return false;};
 		virtual void Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale);
-		// Subclasses have Draw3DGL(), defined by the renderer and called through
-		// DrawSurface3DGL() there; not virtual so the core doesn't depend on it.
 		virtual long getTriangleCount(void) const {return 0;};
 		inline long getTargetOrbSet(void) const {return OrbSet;};
 		inline void setTargetOrbSet(const long & target) {OrbSet = target;};
