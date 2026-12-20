@@ -164,6 +164,8 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	edit_symmetrically = false;
 	do_rotate_annotation = false;
 	GLUpdateInProgress = false;
+	sceneValid_ = false;
+	sceneGeneration_ = 0;
 
 	toolbar = NULL;
 	lasso_has_area = false;
@@ -3753,14 +3755,14 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 			SortTransparentTriangles();
 		}
 		do_rotate_annotation = true;
-		glCanvas->Draw();
+		glCanvas->Draw(MpGLCanvas::SceneUse::Reuse);
 		do_rotate_annotation = false;
 		Dirtify();
 	}
 	
 	// Otherwise we do a plain drawing of the atoms.
 	else {
-		glCanvas->Draw();
+		glCanvas->Draw(MpGLCanvas::SceneUse::Reuse);
 	}
 
 }

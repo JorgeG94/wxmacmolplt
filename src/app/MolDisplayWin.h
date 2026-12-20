@@ -29,6 +29,7 @@
 #include "MoleculeOwner.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "Scene.h"
 #include <deque>
 #include <memory>
 #include "MyTypes.h"
@@ -48,7 +49,6 @@ typedef class UndoSnapShot UndoSnapShot;
 //typedef class ExportOptionsDialog ExportOptionsDialog;
 class ExportOptionsDialog;
 class GLRenderCache;
-class Scene;
 struct SceneAtom;
 struct SceneBond;
 struct SceneSurface;
@@ -325,6 +325,12 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		long *transpIndex;		///< The sorted triangle list
 		long triangleCount;		///< The number of transparent triangles
 		std::unique_ptr<GLRenderCache> renderCache;	///< GPU buffers for surface meshes
+
+		/// The scene drawn by DrawGL. Rebuilt by CurrentScene() after
+		/// InvalidateScene(); see DrawGL for what keeps it current.
+		Scene scene_;
+		bool sceneValid_;			///< scene_ matches the model and preferences
+		uint64_t sceneGeneration_;	///< Incremented each time scene_ is rebuilt
 		
 		GLuint MainDisplayList;	///< id for a main display list
 		GLuint SurfaceDisplayList;
@@ -705,6 +711,14 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void DrawLabel(const Scene & scene);
 		long DrawSceneSurfaceGL(const SceneSurface & surface, myGLTriangle * transpTri);
 		void ReleaseLists();
+		/// Marks the cached scene stale: the model or the display preferences
+		/// changed. The next DrawGL rebuilds it.
+		void InvalidateScene() { sceneValid_ = false; }
+		/// The scene to draw. Rebuilds it first if it is stale; otherwise the
+		/// cached scene is returned (the camera is not part of the scene).
+		const Scene & CurrentScene();
+		/// Number of times the scene has been rebuilt (for diagnostics and tests).
+		uint64_t SceneGeneration() const { return sceneGeneration_; }
 		void Rotate(wxMouseEvent&);
 		void ShowRotation(bool ShowAngles, bool ShowTrackball);
 		static void DrawHydrogenBond(const Bond& bond, const mpAtom& atom1,

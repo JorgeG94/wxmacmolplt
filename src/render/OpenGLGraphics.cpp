@@ -8,6 +8,8 @@
 	Corrected Create3DGLPICT for resolutions other than 72 dpi - BMB Feb 2002
 */
 
+#include <cstdio>
+#include <cstdlib>
 #include <new>
 #include <string.h>
 #include <iostream>
@@ -113,6 +115,7 @@ GLfloat l_ambient[] = {0.1f,0.1f,0.1f,0.8f};
  * has been altered.  It does not remake any lists.
  */
 void MolDisplayWin::ReleaseLists() {
+	InvalidateScene();
 	triangleCount = 0;
 
 	delete[] transpTriList;
@@ -196,6 +199,21 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
 	
 }
 
+const Scene & MolDisplayWin::CurrentScene() {
+	if (!sceneValid_) {
+		MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
+		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
+		sceneValid_ = true;
+		++sceneGeneration_;
+		static const bool log_builds = getenv("MMP_SCENE_LOG") != NULL;
+		if (log_builds) {
+			fprintf(stderr, "scene: rebuilt, generation %llu\n",
+					(unsigned long long) sceneGeneration_);
+		}
+	}
+	return scene_;
+}
+
 /**
  * Draws molecular structures, surfaces, and annotations.
  * @pre Context, projection, and viewport have been set. 
@@ -209,8 +227,9 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	// Callers make this window's GL context current before drawing.
 	GLRenderCache::Scope renderCacheScope(renderCache.get());
 	renderCache->BeginFrame();
-	MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
-	const Scene scene = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
+	// Rotating, translating and zooming change only the camera, so the scene
+	// built for the previous draw is reused unless something invalidated it.
+	const Scene & scene = CurrentScene();
 	
 	GLUpdateInProgress = true;	//set the flag to prevent calls from updating at the same time.
 

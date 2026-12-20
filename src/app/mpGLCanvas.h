@@ -184,7 +184,12 @@ class MpGLCanvas : public wxGLCanvas {
 		void FitToPlane(wxCommandEvent& event);
 		void SelectWholeFragments();
 
-		void Draw(void);
+		/// Whether Draw may show the scene built for the previous draw.
+		enum class SceneUse {
+			Rebuild,	///< The model or preferences may have changed (the default)
+			Reuse		///< Only the camera changed (rotate, translate, zoom)
+		};
+		void Draw(SceneUse use = SceneUse::Rebuild);
 		void SetProjection(float aspect_ratio);
 
 		MolDisplayWin *GetParent(void) { return MolWin; }

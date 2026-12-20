@@ -553,7 +553,11 @@ void MpGLCanvas::eventPaint(wxPaintEvent &event) {
  * your needs. If an operation is in progress, the screen is cleared and 
  * no other drawing is done.
  */
-void MpGLCanvas::Draw() {
+void MpGLCanvas::Draw(SceneUse use) {
+
+	// Any draw not known to be camera-only may follow a change to the model
+	// or the preferences, so the scene is rebuilt.
+	if (use == SceneUse::Rebuild) MolWin->InvalidateScene();
 
 	if (!IsShownOnScreen()) {
 		return;
