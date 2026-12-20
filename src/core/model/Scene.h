@@ -20,6 +20,15 @@ enum class SceneAtomStyle {
 	Wireframe
 };
 
+/// State of the window that changes how the same model is drawn. Not part of
+/// the model or the preferences, so the caller passes it to the builder.
+struct SceneDisplayState {
+	/// Some atoms or bonds are selected: draw the unselected ones subdued.
+	bool highlightSelection = false;
+	/// Editing symmetrically: atoms that are not symmetry unique are ghosts.
+	bool symmetryEdit = false;
+};
+
 struct SceneAtom {
 	long id = -1;
 	long atomType = 0;
@@ -32,6 +41,11 @@ struct SceneAtom {
 	bool effectiveFragment = false;
 	short patternIndex = 0;
 	std::string elementLabel;
+	/// Highlighting is on and this atom is not selected.
+	bool subdued = false;
+	/// Symmetry editing is on and this atom is not symmetry unique: drawn as a
+	/// stippled outline in the scene's foreground colour, not pickable.
+	bool ghost = false;
 };
 
 struct SceneBond {
@@ -44,6 +58,20 @@ struct SceneBond {
 	SceneColor color2;
 	bool selected = false;
 	bool visible = true;
+	/// Highlighting is on and this bond is not selected.
+	bool subdued = false;
+	/// False when symmetry editing is on and an end atom is not symmetry unique.
+	bool pickable = true;
+	/// Colour of the sphere chain that draws hydrogen bonds and the dotted
+	/// pipe of aromatic bonds.
+	SceneColor sphereColor;
+	/// Where along the bond (0 at atom1, 1 at atom2) color1 gives way to
+	/// color2: the middle of the part not hidden inside the two atoms.
+	float splitFraction = 0.5f;
+	/// Close the end at atom1 / atom2 with a cap: that atom is not drawn as a
+	/// sphere there (wireframe, symmetry ghost or EFP wireframe).
+	bool capAtom1 = false;
+	bool capAtom2 = false;
 };
 
 struct SceneVector {
@@ -64,6 +92,11 @@ struct SceneAnnotation {
 	float bondWidth = 0.0f;
 	float bondOffset = 0.0f;
 	float markerRadius = 0.0f;
+	/// Width of the lines and dashes the annotation is drawn with.
+	float lineWidth = 0.0f;
+	/// Text scale of the value label.
+	float labelSize = 0.0f;
+	SceneColor color;
 };
 
 struct SceneLineSegment {
@@ -220,6 +253,11 @@ public:
 	bool showEfpWireframe = false;
 	bool showAxes = false;
 	bool showSymmetryElements = false;
+	/// Black or white, whichever contrasts with the background: axes,
+	/// annotations and symmetry ghosts.
+	SceneColor foreground;
+	bool highlightSelection = false;
+	bool symmetryEdit = false;
 	std::vector<SceneAtom> atoms;
 	std::vector<SceneBond> bonds;
 	std::vector<SceneVector> vectors;
@@ -235,6 +273,8 @@ public:
 
 class MoleculeData;
 class WinPrefs;
+class Bond;
+class mpAtom;
 class Frame;
 class DataGroup;
 class Surface;
@@ -244,17 +284,25 @@ class Surf3DBase;
 
 class SceneBuilder {
 public:
-	static Scene BuildMolecularGeometry(const MoleculeData & data, const WinPrefs & prefs);
+	static Scene BuildMolecularGeometry(const MoleculeData & data, const WinPrefs & prefs,
+										const SceneDisplayState & state = SceneDisplayState());
+	/// A scene holding one bond and its two atoms (ids 0 and 1), for drawing a
+	/// bond that is not part of a model, such as the builder preview.
+	static Scene BuildBond(const Bond & bond, const mpAtom & atom1, const mpAtom & atom2,
+						   const WinPrefs & prefs,
+						   const SceneDisplayState & state = SceneDisplayState());
 	static std::vector<SceneAnnotation> BuildAnnotations(const MoleculeData & data,
 														 const WinPrefs & prefs);
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs);
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs,
 					   const std::vector<SceneOverlay> & overlays);
-	static Scene BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs);
+	static Scene BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs,
+								 const SceneDisplayState & state = SceneDisplayState());
 
 private:
 	static Scene BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
 							   const std::vector<SceneOverlay> & overlays,
+							   const SceneDisplayState & state,
 							   bool captureThreeDimensionalGrid);
 	static void AddAxes(const MoleculeData & data, Scene & scene);
 	static void AddSymmetryPrimitives(const DataGroup & group, float maxSize,

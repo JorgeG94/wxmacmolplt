@@ -59,6 +59,11 @@ std::string Scene::Dump(void) const {
 	out << "show_efp_wireframe: " << (showEfpWireframe ? "true" : "false") << "\n";
 	out << "show_axes: " << (showAxes ? "true" : "false") << "\n";
 	out << "show_symmetry_elements: " << (showSymmetryElements ? "true" : "false") << "\n";
+	out << "foreground: ";
+	DumpColor(out, foreground);
+	out << "\n";
+	out << "highlight_selection: " << (highlightSelection ? "true" : "false") << "\n";
+	out << "symmetry_edit: " << (symmetryEdit ? "true" : "false") << "\n";
 	out << "atoms: " << atoms.size() << "\n";
 	for (const SceneAtom & atom : atoms) {
 		out << "atom " << atom.id << " type " << atom.atomType
@@ -80,7 +85,11 @@ std::string Scene::Dump(void) const {
 			<< " color1 " << bond.color1.r << " " << bond.color1.g << " " << bond.color1.b
 			<< " color2 " << bond.color2.r << " " << bond.color2.g << " " << bond.color2.b
 			<< " selected " << (bond.selected ? "true" : "false")
-			<< " visible " << (bond.visible ? "true" : "false") << "\n";
+			<< " visible " << (bond.visible ? "true" : "false")
+			<< " split " << bond.splitFraction
+			<< " caps " << (bond.capAtom1 ? 1 : 0) << " " << (bond.capAtom2 ? 1 : 0)
+			<< " sphere_color " << bond.sphereColor.r << " " << bond.sphereColor.g
+			<< " " << bond.sphereColor.b << "\n";
 	}
 	out << "vectors: " << vectors.size() << "\n";
 	for (const SceneVector & vector : vectors) {
@@ -107,7 +116,12 @@ std::string Scene::Dump(void) const {
 		out << " value " << annotation.value
 			<< " bond_width " << annotation.bondWidth
 			<< " bond_offset " << annotation.bondOffset
-			<< " marker_radius " << annotation.markerRadius << "\n";
+			<< " marker_radius " << annotation.markerRadius
+			<< " line_width " << annotation.lineWidth
+			<< " label_size " << annotation.labelSize
+			<< " color ";
+		DumpColor(out, annotation.color);
+		out << "\n";
 	}
 	out << "surfaces: " << surfaces.size() << "\n";
 	for (const SceneSurface & surface : surfaces) {
@@ -261,40 +275,128 @@ Scene SceneBuilder::Build(const MoleculeData & data, const WinPrefs & prefs) {
 	return Build(data, prefs, std::vector<SceneOverlay>());
 }
 
-Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinPrefs & prefs) {
-	Scene scene;
+namespace {
+
+SceneColor ForegroundColor(const WinPrefs & prefs) {
+	// White or black, whichever has the better contrast with the background.
+	const RGBColor * background = prefs.GetBackgroundColorLoc();
+	const long magnitude = static_cast<long>(background->red) + background->green +
+		background->blue;
+	const float level = magnitude > 70000 ? 0.0f : 1.0f;
+	return SceneColor{level, level, level, 1.0f};
+}
+
+/// The colour glColor3f(red / 65536.0, ...) made of a preference colour; the
+/// legacy bond drawing divides by 65536, unlike FromRGB.
+SceneColor FromRGB65536(const RGBColor & color) {
+	return SceneColor{
+		static_cast<float>(color.red / 65536.0),
+		static_cast<float>(color.green / 65536.0),
+		static_cast<float>(color.blue / 65536.0),
+		1.0f
+	};
+}
+
+SceneAtom MakeAtom(long id, const mpAtom & atom, const WinPrefs & prefs,
+				   const SceneDisplayState & state) {
+	const short atomType = atom.GetType();
+	const long typeIndex = atomType - 1;
+	SceneAtom built;
+	built.id = id;
+	built.atomType = atomType;
+	built.position = atom.Position;
+	built.radius = prefs.DrawWireFrame()
+		? prefs.GetQD3DBondWidth()
+		: prefs.GetAtomScale() * prefs.GetAtomSize(typeIndex);
+	built.color = FromRGB(*prefs.GetAtomColorLoc(typeIndex));
+	built.visible = !atom.GetInvisibility();
+	built.selected = atom.GetSelectState();
+	built.symmetryUnique = atom.IsSymmetryUnique();
+	built.effectiveFragment = atom.IsEffectiveFragment();
+	built.patternIndex = prefs.GetAtomPattern(typeIndex);
+	built.elementLabel = prefs.GetAtomLabel(typeIndex);
+	built.subdued = state.highlightSelection && !built.selected;
+	built.ghost = state.symmetryEdit && !built.symmetryUnique;
+	return built;
+}
+
+/// Position of the colour change along a bond, as a fraction of its length:
+/// the middle of the part between the two atom spheres. A bond too short to
+/// have a direction splits in the middle.
+float SplitFraction(const mpAtom & atom1, const mpAtom & atom2, const WinPrefs & prefs) {
+	const float length = (atom2.Position - atom1.Position).Magnitude();
+	if (!(length > 0.00001f)) return 0.5f;
+	const float radius1 = prefs.GetAtomScale() * prefs.GetAtomSize(atom1.GetType() - 1);
+	const float radius2 = prefs.GetAtomScale() * prefs.GetAtomSize(atom2.GetType() - 1);
+	const float percent1 = radius1 / length;
+	const float percent2 = radius2 / length;
+	return 0.5 + 0.5 * (percent1 - percent2);
+}
+
+SceneBond MakeBond(long id, long atom1Id, long atom2Id, const Bond & bond,
+				   const mpAtom & atom1, const mpAtom & atom2,
+				   const SceneAtom & sceneAtom1, const SceneAtom & sceneAtom2,
+				   const WinPrefs & prefs, const SceneDisplayState & state) {
+	SceneBond built;
+	built.id = id;
+	built.atom1 = atom1Id;
+	built.atom2 = atom2Id;
+	built.order = bond.Order;
+	built.radius = prefs.GetQD3DBondWidth();
+	if (prefs.ColorBondHalves()) {
+		built.color1 = FromRGB(*prefs.GetAtomColorLoc(atom1.GetType() - 1));
+		built.color2 = FromRGB(*prefs.GetAtomColorLoc(atom2.GetType() - 1));
+	} else {
+		built.color1 = FromRGB(*prefs.GetBondColorLoc(bond.Order));
+		built.color2 = built.color1;
+	}
+	built.selected = bond.GetSelectState();
+	built.visible = !atom1.GetInvisibility() && !atom2.GetInvisibility();
+	built.subdued = state.highlightSelection && !built.selected;
+	built.pickable = !state.symmetryEdit ||
+		(sceneAtom1.symmetryUnique && sceneAtom2.symmetryUnique);
+	built.sphereColor = FromRGB65536(*prefs.GetBondColorLoc(kHydrogenBond));
+	built.splitFraction = SplitFraction(atom1, atom2, prefs);
+	const bool wireframe = prefs.DrawWireFrame();
+	const bool efpWireframe = prefs.ShowEFPWireFrame();
+	built.capAtom1 = wireframe || sceneAtom1.ghost ||
+		(efpWireframe && sceneAtom1.effectiveFragment);
+	built.capAtom2 = wireframe || sceneAtom2.ghost ||
+		(efpWireframe && sceneAtom2.effectiveFragment);
+	return built;
+}
+
+void SetSceneStyle(const WinPrefs & prefs, const SceneDisplayState & state, Scene & scene) {
 	scene.atomStyle = prefs.DrawWireFrame()
 		? SceneAtomStyle::Wireframe
 		: SceneAtomStyle::BallAndStick;
 	scene.showAtomPatterns = prefs.Show2DPattern();
 	scene.colorBondHalves = prefs.ColorBondHalves();
 	scene.showEfpWireframe = prefs.ShowEFPWireFrame();
+	scene.foreground = ForegroundColor(prefs);
+	scene.highlightSelection = state.highlightSelection;
+	scene.symmetryEdit = state.symmetryEdit;
+}
+
+} // namespace
+
+Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinPrefs & prefs,
+										   const SceneDisplayState & state) {
+	Scene scene;
+	SetSceneStyle(prefs, state, scene);
 
 	const Frame * frame = data.GetCurrentFramePtr();
 	if (!frame) return scene;
 
 	for (long i = 0; i < frame->GetNumAtoms(); i++) {
 		const mpAtom & atom = frame->Atoms[i];
-		const short atomType = atom.GetType();
-		if (atomType <= 0) continue;
-
-		const long typeIndex = atomType - 1;
-		SceneAtom built;
-		built.id = i;
-		built.atomType = atomType;
-		built.position = atom.Position;
-		built.radius = prefs.DrawWireFrame()
-			? prefs.GetQD3DBondWidth()
-			: prefs.GetAtomScale() * prefs.GetAtomSize(typeIndex);
-		built.color = FromRGB(*prefs.GetAtomColorLoc(typeIndex));
-		built.visible = !atom.GetInvisibility();
-		built.selected = atom.GetSelectState();
-		built.symmetryUnique = atom.IsSymmetryUnique();
-		built.effectiveFragment = atom.IsEffectiveFragment();
-		built.patternIndex = prefs.GetAtomPattern(typeIndex);
-		built.elementLabel = prefs.GetAtomLabel(typeIndex);
-		scene.atoms.push_back(built);
+		if (atom.GetType() <= 0) continue;
+		scene.atoms.push_back(MakeAtom(i, atom, prefs, state));
 	}
+
+	// Atoms are skipped when untyped, so ids do not index scene.atoms.
+	std::vector<const SceneAtom *> atomsById(static_cast<size_t>(frame->GetNumAtoms()), nullptr);
+	for (const SceneAtom & atom : scene.atoms) atomsById[static_cast<size_t>(atom.id)] = &atom;
 
 	for (long i = 0; i < frame->GetNumBonds(); i++) {
 		const Bond & bond = frame->Bonds[i];
@@ -302,40 +404,37 @@ Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinP
 			bond.Atom1 >= frame->GetNumAtoms() ||
 			bond.Atom2 >= frame->GetNumAtoms()) continue;
 
-		const mpAtom & atom1 = frame->Atoms[bond.Atom1];
-		const mpAtom & atom2 = frame->Atoms[bond.Atom2];
-		const short atom1Type = atom1.GetType();
-		const short atom2Type = atom2.GetType();
-		if (atom1Type <= 0 || atom2Type <= 0) continue;
-
-		SceneBond built;
-		built.id = i;
-		built.atom1 = bond.Atom1;
-		built.atom2 = bond.Atom2;
-		built.order = bond.Order;
-		built.radius = prefs.GetQD3DBondWidth();
-		if (prefs.ColorBondHalves()) {
-			built.color1 = FromRGB(*prefs.GetAtomColorLoc(atom1Type - 1));
-			built.color2 = FromRGB(*prefs.GetAtomColorLoc(atom2Type - 1));
-		} else {
-			built.color1 = FromRGB(*prefs.GetBondColorLoc(bond.Order));
-			built.color2 = built.color1;
-		}
-		built.selected = bond.GetSelectState();
-		built.visible = !atom1.GetInvisibility() && !atom2.GetInvisibility();
-		scene.bonds.push_back(built);
+		const SceneAtom * sceneAtom1 = atomsById[static_cast<size_t>(bond.Atom1)];
+		const SceneAtom * sceneAtom2 = atomsById[static_cast<size_t>(bond.Atom2)];
+		if (!sceneAtom1 || !sceneAtom2) continue;
+		scene.bonds.push_back(MakeBond(i, bond.Atom1, bond.Atom2, bond,
+									   frame->Atoms[bond.Atom1], frame->Atoms[bond.Atom2],
+									   *sceneAtom1, *sceneAtom2, prefs, state));
 	}
 
 	return scene;
 }
 
-Scene SceneBuilder::Build(const MoleculeData & data, const WinPrefs & prefs,
-						  const std::vector<SceneOverlay> & overlays) {
-	return BuildInternal(data, prefs, overlays, true);
+Scene SceneBuilder::BuildBond(const Bond & bond, const mpAtom & atom1, const mpAtom & atom2,
+							  const WinPrefs & prefs, const SceneDisplayState & state) {
+	Scene scene;
+	SetSceneStyle(prefs, state, scene);
+	if (atom1.GetType() <= 0 || atom2.GetType() <= 0) return scene;
+	scene.atoms.push_back(MakeAtom(0, atom1, prefs, state));
+	scene.atoms.push_back(MakeAtom(1, atom2, prefs, state));
+	scene.bonds.push_back(MakeBond(0, 0, 1, bond, atom1, atom2, scene.atoms[0],
+								   scene.atoms[1], prefs, state));
+	return scene;
 }
 
-Scene SceneBuilder::BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs) {
-	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), false);
+Scene SceneBuilder::Build(const MoleculeData & data, const WinPrefs & prefs,
+						  const std::vector<SceneOverlay> & overlays) {
+	return BuildInternal(data, prefs, overlays, SceneDisplayState(), true);
+}
+
+Scene SceneBuilder::BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs,
+									const SceneDisplayState & state) {
+	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), state, false);
 }
 
 void SceneBuilder::AddAxes(const MoleculeData & data, Scene & scene) {
@@ -708,8 +807,9 @@ SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & p
 
 Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
 								  const std::vector<SceneOverlay> & overlays,
+								  const SceneDisplayState & state,
 								  bool captureThreeDimensionalGrid) {
-	Scene scene = BuildMolecularGeometry(data, prefs);
+	Scene scene = BuildMolecularGeometry(data, prefs, state);
 	scene.symbolLabels = prefs.ShowAtomicSymbolLabels();
 	scene.numberLabels = prefs.ShowAtomNumberLabels();
 	scene.showAxes = data.ShowAxis();
@@ -766,6 +866,9 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 		if (!valid || built.atomIds.empty()) continue;
 
 		built.value = annotation->getParam(*frame);
+		built.lineWidth = prefs.GetQD3DBondWidth();
+		built.labelSize = prefs.GetAnnotationLabelSize();
+		built.color = ForegroundColor(prefs);
 		if (built.type == MP_ANNOTATION_LENGTH && built.atomIds.size() == 2) {
 			built.bondWidth = prefs.GetQD3DBondWidth();
 			const long bondId = frame->BondExists(built.atomIds[0], built.atomIds[1]);

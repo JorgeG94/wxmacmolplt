@@ -434,6 +434,7 @@ class WinPrefs {
 		inline RGBColor * GetGradientColorLoc(void) {return &GradientColor;};
 		inline const RGBColor * GetGradientColorLoc(void) const {return &GradientColor;};
 		inline RGBColor * GetBackgroundColorLoc(void) {return &BackColor;};
+		inline const RGBColor * GetBackgroundColorLoc(void) const {return &BackColor;};
 		inline void SetBackgroundColorLoc(const RGBColor & color) {BackColor = color;};
 		inline short * GetVectorPatternLoc(void) {return &VectorPattern;};
 		/// Changes the GL color to be the color for the specified bond order.

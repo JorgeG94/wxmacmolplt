@@ -43,14 +43,14 @@
 
 void DrawPipeCylinder(float length, GLUquadric *quadric, unsigned int ncaps,
 					  GLuint sphere_list, float radius, long quality);
-void DrawPipeSpheres(const WinPrefs& Prefs, float length, float scale_factor,
+void DrawPipeSpheres(const SceneColor & color, float length, float scale_factor,
 					 bool is_masked, GLuint sphere_list);
 void DashedQuadFromLine(const CPoint3D& pt1, const CPoint3D& pt2, float width,
 						float m[16], const CPoint3D& x_world, float offset,
-						GLuint length_anno_tex_id, const WinPrefs * Prefs,
+						GLuint length_anno_tex_id, float label_size,
 						bool draw_label = true);
 void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
-						 const CPoint3D *pt3, const WinPrefs *Prefs,
+						 const CPoint3D *pt3, float bond_width, float label_size,
 						 GLuint length_anno_tex_id, CPoint3D *ambig_axis = NULL);
 void CreateCylinderFromLine(GLUquadricObj * qobj, const CPoint3D & lineStart,
 							const CPoint3D & lineEnd, float lineWidth,
@@ -200,9 +200,18 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
 }
 
 const Scene & MolDisplayWin::CurrentScene() {
+	SceneDisplayState displayState;
+	displayState.highlightSelection = mHighliteState;
+	displayState.symmetryEdit = InSymmetryEditMode();
+	// The display state lives in the window, not the model: a change in it
+	// makes the scene stale even when nothing asked for a rebuild.
+	if (sceneValid_ && (scene_.highlightSelection != displayState.highlightSelection ||
+						scene_.symmetryEdit != displayState.symmetryEdit)) {
+		sceneValid_ = false;
+	}
 	if (!sceneValid_) {
 		MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
-		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
+		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs, displayState);
 		sceneValid_ = true;
 		++sceneGeneration_;
 		static const bool log_builds = getenv("MMP_SCENE_LOG") != NULL;
@@ -302,7 +311,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glDisable(GL_LIGHTING);
 		for (const SceneAnnotation & annotation : annotations) {
 			glLoadName(GLuint(annotation.id + 1));
-			glColor3fv(fg_color);
+			SetSceneColor(annotation.color);
 			DrawSceneAnnotation(annotation, this);
 		}
 		glPopName();
@@ -455,7 +464,6 @@ void MolDisplayWin::DrawGL(int do_shader) {
 
 static void DrawSceneLength(const SceneAnnotation & annotation,
 							const MolDisplayWin * win) {
-	WinPrefs * Prefs = win->GetPrefs();
 	if (annotation.points.size() != 2) return;
 
 	GLdouble modelview[16];
@@ -534,15 +542,15 @@ static void DrawSceneLength(const SceneAnnotation & annotation,
 	// Draw the dashed line and label.
 	DashedQuadFromLine(annotation.points[0], annotation.points[1],
 		annotation.bondWidth * 0.25f, m, x_world, annotation.bondOffset,
-		win->GetLengthTexId(), Prefs);
+		win->GetLengthTexId(), annotation.labelSize);
 }
 
 static void DrawSceneAngle(const SceneAnnotation & annotation,
 						   const MolDisplayWin * win) {
 	if (annotation.points.size() != 3) return;
 	DrawAngleAnnotation(&annotation.points[0], &annotation.points[1],
-						&annotation.points[2], win->GetPrefs(),
-						win->GetLengthTexId());
+						&annotation.points[2], annotation.lineWidth,
+						annotation.labelSize, win->GetLengthTexId());
 }
 
 static void DrawSceneDihedral(const SceneAnnotation & annotation,
@@ -655,8 +663,8 @@ static void DrawSceneDihedral(const SceneAnnotation & annotation,
 	glDisable(GL_BLEND);
 
 	glColor4f(color[0], color[1], color[2], 1.0f);
-	DrawAngleAnnotation(&pt1, &atom3_pos, &pt3, win->GetPrefs(),
-						win->GetLengthTexId(), &normal1);
+	DrawAngleAnnotation(&pt1, &atom3_pos, &pt3, annotation.lineWidth,
+						annotation.labelSize, win->GetLengthTexId(), &normal1);
 	
 }
 
@@ -872,14 +880,12 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	/* gluQuadricOrientation(core_obj, GLU_OUTSIDE); */
 	/* gluQuadricNormals(core_obj, GLU_SMOOTH); //GLU_FLAT GLU_NONE */
 
-	Frame *lFrame = MainData->cFrame;
-	long NumAtoms = lFrame->NumAtoms;
 	float Quality = Prefs->GetQD3DAtomQuality();
+	long NumAtoms = 0;	// one past the highest atom id in the scene
+	for (const SceneAtom & atom : scene.atoms) NumAtoms = std::max(NumAtoms, atom.id + 1);
 	std::vector<const SceneAtom *> atomsById(static_cast<size_t>(NumAtoms), nullptr);
 	for (const SceneAtom & atom : scene.atoms) {
-		if (atom.id >= 0 && atom.id < NumAtoms) {
-			atomsById[static_cast<size_t>(atom.id)] = &atom;
-		}
+		if (atom.id >= 0) atomsById[static_cast<size_t>(atom.id)] = &atom;
 	}
 	// For really large systems the size of the individual atoms and bonds gets small so there doesn't
 	// seem to be a need for the quality to remain high. This is an attempt to silently degrade the display quality
@@ -890,7 +896,6 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	Quality -= QualReduce;
 	Quality = MAX(Quality, 2);	//Don't go below 2
 
-	bool draw_subdued;
 	glEnable(GL_RESCALE_NORMAL);
 	if (scene.atomStyle != SceneAtomStyle::Wireframe) {
 		glLoadName(MMP_ATOM);
@@ -910,11 +915,11 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 			glPushMatrix(); // molecule origin
 			glTranslatef(atom.position.x, atom.position.y, atom.position.z);
 
-			if (InSymmetryEditMode() && !atom.symmetryUnique) {
+			if (atom.ghost) {
 				glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, d_specular);
 				glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, d_shininess);
 				glLoadName(0);
-				glColor3fv(fg_color);
+				SetSceneColor(scene.foreground);
 				glEnable(GL_POLYGON_STIPPLE);
 				glPolygonStipple(stippleMask);
 				gluSphere(core_obj, radius*1.01, (GLint)(1.5*Quality), (GLint)(Quality));
@@ -924,8 +929,8 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 			}
 
 			glLoadName(GLuint(atom.id + 1));
-			draw_subdued = mHighliteState && !atom.selected;
-			  
+			const bool draw_subdued = atom.subdued;
+
 			if (draw_subdued) {
 				glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, d_specular);
 				glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, d_shininess);
@@ -1011,14 +1016,13 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 		const SceneAtom * atom2 = atomsById[static_cast<size_t>(bond.atom2)];
 		if (!atom1 || !atom2) continue;
 
-		if (!InSymmetryEditMode() ||
-			(atom1->symmetryUnique && atom2->symmetryUnique)) {
+		if (bond.pickable) {
 			glLoadName(GLuint(bond.id + 1));
 		} else {
 			glLoadName(0);
 		}
 
-		if (mHighliteState && !bond.selected) {
+		if (bond.subdued) {
 			glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, d_specular);
 			glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, d_shininess);
 		} else {
@@ -1027,8 +1031,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 		}
 
 		DrawBond(scene, bond, *atom1, *atom2, *Prefs, core_obj,
-				 modelview, proj, viewport, sphere_list,
-				 mHighliteState, InSymmetryEditMode());
+				 modelview, proj, viewport, sphere_list);
 
 	}
 	glPopName();
@@ -1121,65 +1124,9 @@ void WinPrefs::GetAtomColorInverse(long atomtype, float rgb[3]) const {
 	rgb[2] = 1.0f - AtomColors[atomtype-1].blue / 65536.0f;
 }
 
-void MolDisplayWin::DrawHydrogenBond(const Bond& bond, const mpAtom& atom1,
-									 const mpAtom& atom2,
-									 const WinPrefs& Prefs,
-									 GLUquadric */*quadric*/, GLuint sphere_list,
-									 bool highlighting_on) {
-	CPoint3D	v1, v2, offset;
-
-	Prefs.ChangeColorBondColor(kHydrogenBond);
-	GLdouble BondSize = Prefs.GetQD3DBondWidth() * 0.5;
-	offset = atom2.Position - atom1.Position;
-	
-	//Plot as a series of spheres
-	CPoint3D	NormalOffset, NormEnd, NormStart = CPoint3D(0.0f, 0.0f, 1.0f);
-	Matrix4D	rotMat;
-	
-	float length = offset.Magnitude();
-	if (length>0.00001) {
-		NormalOffset.x = offset.x/length;
-		NormalOffset.y = offset.y/length;
-		NormalOffset.z = offset.z/length;
-	} else
-		NormalOffset.x=NormalOffset.y=NormalOffset.z=0.0;
-	NormEnd = v2;
-	Normalize3D(&NormEnd);
-	SetRotationMatrix(rotMat, &NormStart, &NormalOffset);
-	rotMat[3][0] = atom1.Position.x;
-	rotMat[3][1] = atom1.Position.y;
-	rotMat[3][2] = atom1.Position.z;
-	
-	glPushMatrix();
-	glMultMatrixf((const GLfloat *) &rotMat);
-	float pos=0.75*BondSize;
-	glTranslatef(0.0, 0.0, pos);
-	while (pos < length) {
-		glPushMatrix();
-		glScalef(BondSize, BondSize, BondSize);
-		Prefs.ChangeColorBondColor(kHydrogenBond);
-		glCallList(sphere_list);
-		if (highlighting_on && !bond.GetSelectState()) {
-			glColor3f(0.0f, 0.0f, 0.0f);
-			glEnable(GL_POLYGON_STIPPLE);
-			glPolygonStipple(stippleMask);
-
-			glPushMatrix();
-			glScalef(1.01f, 1.01f, 1.01f);
-			glCallList(sphere_list);
-			glPopMatrix();
-			glDisable(GL_POLYGON_STIPPLE);
-		}
-		glPopMatrix();
-		glTranslatef(0.0, 0.0, 2.5*BondSize);
-		pos += 2.5*BondSize;
-	}
-	glPopMatrix();
-}
-
 void MolDisplayWin::AddAxisGL(const Scene & scene) {
 	glEnable(GL_COLOR_MATERIAL);
-	glColor3fv(fg_color);
+	SetSceneColor(scene.foreground);
 
 	glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, l_emissive);
 	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
@@ -1474,7 +1421,7 @@ void DashedQuadFromLine(const CPoint3D& pt1,
 						const CPoint3D& pt2, float width, float m[16],
 						const CPoint3D& /*x_world*/, float offset,
 						GLuint length_anno_tex_id,
-						const WinPrefs * Prefs, bool draw_label) {
+						float LabelSize, bool draw_label) {
 
 	float len;
 	GLdouble scr_coords1[3];  // Screen coordinates of pt1
@@ -1562,7 +1509,6 @@ void DashedQuadFromLine(const CPoint3D& pt1,
 
 	if (draw_label) {
 		char len_label[40];
-		float LabelSize = Prefs->GetAnnotationLabelSize();
 
 		// We move the midpoint of the line and align the viewer to draw the 
 		// text.
@@ -1867,7 +1813,7 @@ void DrawArrow(const float & length, const float & width, const int & quality) {
  * so that it is aligned to the screen so the viewer can always see it.
  */
 void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
-						 const CPoint3D *pt3, const WinPrefs *Prefs,
+						 const CPoint3D *pt3, float bond_width, float label_size,
 						 GLuint length_anno_tex_id, CPoint3D *ambig_axis) {
 
 	CPoint3D vec1;
@@ -1966,7 +1912,7 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	y_eye[1] = m[5];
 	y_eye[2] = m[9];
 
-	GLdouble BondSize = Prefs->GetQD3DBondWidth();
+	GLdouble BondSize = bond_width;
 	CPoint3D origin(0.0f, 0.0f, 0.0f);
 
 	// How long should each dash be, and how often do we want them?
@@ -1980,11 +1926,11 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	DashedQuadFromLine(origin, CPoint3D(min_len, 0.0f, 0.0f),
 					   BondSize * 0.25f, m,
 					   CPoint3D(x_eye[0], x_eye[1], x_eye[2]),
-					   0.0f, length_anno_tex_id, Prefs, false);
+					   0.0f, length_anno_tex_id, label_size, false);
 	DashedQuadFromLine(CPoint3D(min_len * ca, min_len * sa, 0.0f), origin,
 					   BondSize * 0.25f, m,
 					   CPoint3D(x_eye[0], x_eye[1], x_eye[2]),
-					   0.0f, length_anno_tex_id, Prefs, false);
+					   0.0f, length_anno_tex_id, label_size, false);
 
 	// Then we draw a series of chords that approximates the angle's arc.
 	float next_delta;
@@ -2001,7 +1947,7 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 						   CPoint3D(min_len * cos(next_delta), min_len * sin(next_delta), 0.0f),
 						   BondSize * 0.25f, m,
 						   CPoint3D(x_eye[0], x_eye[1], x_eye[2]),
-						   0.0f, length_anno_tex_id, Prefs, false);
+						   0.0f, length_anno_tex_id, label_size, false);
 	}
 
 	CPoint3D lookat_eye = CPoint3D(0.0f, 0.0f, 1.0f);
@@ -2062,9 +2008,8 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	glTranslatef(min_len * cos(angle * 0.5f),
 				 min_len * sin(angle * 0.5f), 0.0f);
 	glMultMatrixf(m);
-	float LabelSize = Prefs->GetAnnotationLabelSize();
 	glTranslatef(-0.1f + chord_len, 0.0f, 0.0f);
-	glScalef(-5.0f * LabelSize, 5.0f * LabelSize, 0.1f);
+	glScalef(-5.0f * label_size, 5.0f * label_size, 0.1f);
 
 	// glfDrawSolidString(angle_label); 
 	DrawString(angle_label);
@@ -2963,14 +2908,12 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 							 const WinPrefs& Prefs,
 							 GLUquadric *quadric, GLdouble *modelview,
 							 GLdouble *proj, GLint *viewport,
-							 GLuint sphere_list, bool highlighting_on,
-							 bool cap_dependent) {
+							 GLuint sphere_list) {
 
 	CPoint3D v1, v2, offset, NormalOffset, NormEnd;
 	CPoint3D NormStart(0, 0, 1);
 	Matrix4D rotMat;
-	long Quality = (long) Prefs.GetQD3DAtomQuality();
-	float AtomScale = Prefs.GetAtomScale();
+	long Quality = (long) Prefs.GetQD3DAtomQuality();	// backend setting
 	GLdouble BondSize = bond.radius * 0.5;
 	
 	BondOrder logical_order = bond.order;
@@ -3062,8 +3005,7 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 		// as a line of spheres.
 		if (bond.order == kHydrogenBond ||
 			(bond.order == kAromaticBond && ipipe == 1)) {
-			DrawPipeSpheres(Prefs, length, BondSize,
-							highlighting_on && !bond.selected,
+			DrawPipeSpheres(bond.sphereColor, length, BondSize, bond.subdued,
 							sphere_list);
 			glPopMatrix(); // bond pipe
 			continue;
@@ -3071,7 +3013,7 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 		
 		// Now, if a bond is selected but not this one, we need to draw an
 		// encapsulating cylinder to mask it out.
-		if (highlighting_on && !bond.selected) {
+		if (bond.subdued) {
 
 			glEnable(GL_POLYGON_STIPPLE);
 			glPolygonStipple(stippleMask);
@@ -3090,19 +3032,12 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 		if (scene.colorBondHalves) {
 			// Center the color change at the middle of the visible part of the
 			// bond.
-			float radius1 = AtomScale*Prefs.GetAtomSize(atom1.atomType - 1);
-			float radius2 = AtomScale*Prefs.GetAtomSize(atom2.atomType - 1);
-			float percent1 = radius1/length;
-			float percent2 = radius2/length;
-			float centerPercent = 0.5 + 0.5 * (percent1 - percent2);
-			
+			const float centerPercent = bond.splitFraction;
+
 			// Draw first half.
 			SetSceneColor(bond.color1);
 			DrawPipeCylinder(length * centerPercent, quadric,
-							 (scene.atomStyle == SceneAtomStyle::Wireframe ||
-							  (cap_dependent && !atom1.symmetryUnique) ||
-							  (scene.showEfpWireframe &&
-							   atom1.effectiveFragment)) ? 1 : 0,
+							 bond.capAtom1 ? 1 : 0,
 							 sphere_list,
 							 tmpBondSize, Quality);
 
@@ -3111,10 +3046,7 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 			glTranslatef(0.0f, 0.0f, length * centerPercent);
 			SetSceneColor(bond.color2);
 			DrawPipeCylinder(length * (1.0f - centerPercent), quadric,
-							 (scene.atomStyle == SceneAtomStyle::Wireframe ||
-							  (cap_dependent && !atom2.symmetryUnique) ||
-							  (scene.showEfpWireframe &&
-							   atom2.effectiveFragment)) ? 2 : 0,
+							 bond.capAtom2 ? 2 : 0,
 							 sphere_list, tmpBondSize, Quality);
 			glPopMatrix(); // halfway point
 
@@ -3125,13 +3057,7 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 		else {
 			SetSceneColor(bond.color1);
 			DrawPipeCylinder(length, quadric,
-							 (scene.atomStyle == SceneAtomStyle::Wireframe ||
-							  (cap_dependent &&
-							   (!atom1.symmetryUnique ||
-							    !atom2.symmetryUnique)) ||
-							  (scene.showEfpWireframe &&
-							   (atom1.effectiveFragment ||
-								atom2.effectiveFragment))) ? 3 : 0,
+							 (bond.capAtom1 || bond.capAtom2) ? 3 : 0,
 							 sphere_list, tmpBondSize, Quality);
 		}
 
@@ -3146,50 +3072,13 @@ void MolDisplayWin::DrawBond(const Bond & bond, const mpAtom & atom1,
 							 GLdouble * proj, GLint * viewport,
 							 GLuint sphere_list, bool highlighting_on,
 							 bool cap_dependent) {
-	const auto sceneColor = [](const RGBColor & color) {
-		return SceneColor{
-			color.red / 65535.0f,
-			color.green / 65535.0f,
-			color.blue / 65535.0f,
-			1.0f
-		};
-	};
-	Scene scene;
-	scene.atomStyle = prefs.DrawWireFrame()
-		? SceneAtomStyle::Wireframe
-		: SceneAtomStyle::BallAndStick;
-	scene.colorBondHalves = prefs.ColorBondHalves();
-	scene.showEfpWireframe = prefs.ShowEFPWireFrame();
-
-	SceneAtom sceneAtom1;
-	sceneAtom1.atomType = atom1.GetType();
-	sceneAtom1.position = atom1.Position;
-	sceneAtom1.color = sceneColor(*prefs.GetAtomColorLoc(atom1.GetType() - 1));
-	sceneAtom1.symmetryUnique = atom1.IsSymmetryUnique();
-	sceneAtom1.effectiveFragment = atom1.IsEffectiveFragment();
-	SceneAtom sceneAtom2;
-	sceneAtom2.atomType = atom2.GetType();
-	sceneAtom2.position = atom2.Position;
-	sceneAtom2.color = sceneColor(*prefs.GetAtomColorLoc(atom2.GetType() - 1));
-	sceneAtom2.symmetryUnique = atom2.IsSymmetryUnique();
-	sceneAtom2.effectiveFragment = atom2.IsEffectiveFragment();
-
-	SceneBond sceneBond;
-	sceneBond.order = bond.Order;
-	sceneBond.radius = prefs.GetQD3DBondWidth();
-	sceneBond.selected = bond.GetSelectState();
-	sceneBond.visible = !atom1.GetInvisibility() && !atom2.GetInvisibility();
-	if (scene.colorBondHalves) {
-		sceneBond.color1 = sceneAtom1.color;
-		sceneBond.color2 = sceneAtom2.color;
-	} else {
-		sceneBond.color1 = sceneColor(*prefs.GetBondColorLoc(bond.Order));
-		sceneBond.color2 = sceneBond.color1;
-	}
-
-	DrawBond(scene, sceneBond, sceneAtom1, sceneAtom2, prefs, quadric,
-			 modelview, proj, viewport, sphere_list, highlighting_on,
-			 cap_dependent);
+	SceneDisplayState state;
+	state.highlightSelection = highlighting_on;
+	state.symmetryEdit = cap_dependent;
+	const Scene scene = SceneBuilder::BuildBond(bond, atom1, atom2, prefs, state);
+	if (scene.bonds.empty()) return;
+	DrawBond(scene, scene.bonds[0], scene.atoms[0], scene.atoms[1], prefs, quadric,
+			 modelview, proj, viewport, sphere_list);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -3197,7 +3086,7 @@ void MolDisplayWin::DrawBond(const Bond & bond, const mpAtom & atom1,
  * This function draws a series of spheres from the origin along the negative
  * z-axis for length units.  The spheres are optionally drawn with a hatching
  * mask.
- * @param Prefs Prefences used to determine sphere color.
+ * @param color Sphere color.
  * @param length Distance along z-axis along which to draw spheres.
  * @param scale_factor Size of spheres relative to current transform.
  * @param is_masked Flag indicating whether to draw stippled overlay to mask
@@ -3205,7 +3094,7 @@ void MolDisplayWin::DrawBond(const Bond & bond, const mpAtom & atom1,
  * @param sphere_list Preassembled display list that draws a sphere.
  */
 
-void DrawPipeSpheres(const WinPrefs& Prefs, float length, float scale_factor,
+void DrawPipeSpheres(const SceneColor & color, float length, float scale_factor,
 					 bool is_masked, GLuint sphere_list) {
 
 	glPushMatrix(); // offset from origin
@@ -3217,7 +3106,7 @@ void DrawPipeSpheres(const WinPrefs& Prefs, float length, float scale_factor,
 		glPushMatrix(); // scaled sphere location
 		glScalef(scale_factor, scale_factor, scale_factor);
 
-		Prefs.ChangeColorBondColor(kHydrogenBond);
+		SetSceneColor(color);
 		glCallList(sphere_list);
 
 		if (is_masked) {

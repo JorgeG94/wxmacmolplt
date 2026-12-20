@@ -721,18 +721,15 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		uint64_t SceneGeneration() const { return sceneGeneration_; }
 		void Rotate(wxMouseEvent&);
 		void ShowRotation(bool ShowAngles, bool ShowTrackball);
-		static void DrawHydrogenBond(const Bond& bond, const mpAtom& atom1,
-									 const mpAtom& atom2,
-									 const WinPrefs& Prefs,
-									 GLUquadric *quadric, GLuint sphere_list,
-									 bool highlighting_on = false);
 		static void DrawBond(const Scene & scene, const SceneBond & bond,
 							 const SceneAtom & atom1, const SceneAtom & atom2,
 							 const WinPrefs& Prefs,
 							 GLUquadric *quadric, GLdouble *modelview,
 							 GLdouble *proj, GLint *viewport,
-							 GLuint sphere_list, bool highlighting_on = false,
-							 bool cap_dependent = false);
+							 GLuint sphere_list);
+		/// Draws one bond that is not part of the displayed model (the builder
+		/// preview). The two flags are the display state the scene builder
+		/// otherwise takes from the window.
 		static void DrawBond(const Bond& bond, const mpAtom& atom1,
 							 const mpAtom& atom2, const WinPrefs& Prefs,
 							 GLUquadric *quadric, GLdouble *modelview,

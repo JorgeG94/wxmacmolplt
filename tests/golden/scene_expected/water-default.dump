@@ -7,13 +7,16 @@ color_bond_halves: true
 show_efp_wireframe: false
 show_axes: false
 show_symmetry_elements: false
+foreground: 0 0 0 1
+highlight_selection: false
+symmetry_edit: false
 atoms: 3
 atom 0 type 8 pos 0 0 0.0371914618 radius 0.36499998 color 1 0 0 visible true selected false symmetry_unique false efp false pattern 37 label "O"
 atom 1 type 1 pos 0 -0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
 atom 2 type 1 pos 0 0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
 bonds: 2
-bond 0 1 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true
-bond 1 2 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true
+bond 0 1 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true split 0.409036636 caps 0 0 sphere_color 0.260848999 0.260848999 0.260848999
+bond 1 2 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true split 0.409036636 caps 0 0 sphere_color 0.260848999 0.260848999 0.260848999
 vectors: 0
 annotations: 0
 surfaces: 0
