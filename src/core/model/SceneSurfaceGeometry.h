@@ -24,4 +24,14 @@ std::vector<SceneLineSet> TraceContourLines(const SceneSurface & surface,
 /// surface is drawn as wire.
 SceneMesh BuildSurfaceMesh(const SceneSurface & surface, float wireLineWidth);
 
+/// True when the mesh BuildSurfaceMesh(current, wireLineWidth) would produce is
+/// the one already resolved in previous.mesh: same surface (surfaceId, which
+/// must be known), same mesh revision, same sizes of the raw arrays, and equal
+/// values of every setting BuildSurfaceMesh reads (lobe counts and colours,
+/// solid or wire, transparency, normals, value colouring, target orbital).
+/// Comparisons are exact: a NaN setting never matches. previous.mesh must have
+/// been built with the same wireLineWidth. Keep in step with BuildSurfaceMesh.
+bool CanReuseSurfaceMesh(const SceneSurface & previous, const SceneSurface & current,
+						 float wireLineWidth);
+
 #endif

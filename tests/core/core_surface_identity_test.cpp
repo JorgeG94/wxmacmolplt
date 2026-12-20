@@ -119,6 +119,39 @@ int main(int argc, char ** argv) {
 	const Scene d = SceneBuilder::Build(data, *gPreferences);
 	Check(d.surfaces[0].meshRevision != beforeFree, "freeing the mesh changes the revision");
 
+	// Reusing the previous scene's mesh: a sentinel written into the previous
+	// mesh shows up in the new scene only when the mesh was taken, not rebuilt.
+	first->SetContourValue(0.5f);
+	first->Contour3DGrid(&progress);
+	const SceneDisplayState display;
+	Scene previous = SceneBuilder::BuildForDisplay(data, *gPreferences, display);
+	Check(!previous.surfaces[0].mesh.vertices.empty(), "the fixture has a resolved mesh");
+	const SceneMesh fresh = previous.surfaces[0].mesh;
+	previous.surfaces[0].mesh.vertices[0].color.r = 0.123f;
+	Scene next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
+	Check(next.surfaces[0].mesh.vertices[0].color.r == 0.123f,
+		  "an unchanged surface takes its mesh from the previous scene");
+	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display);
+	Check(next.surfaces[0].mesh.contentKey == fresh.contentKey,
+		  "without a previous scene the mesh is the same, resolved again");
+	first->SetTransparency(40);
+	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
+	Check(next.surfaces[0].mesh.vertices[0].color.r != 0.123f &&
+		  next.surfaces[0].mesh.blended, "a new transparency resolves the mesh again");
+	first->SetTransparency(0);
+	RGBColor red = {12345, 2000, 3000};
+	first->SetPosColor(&red);
+	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
+	Check(next.surfaces[0].mesh.vertices[0].color.r != 0.123f, "a new colour resolves the mesh again");
+	first->SetContourValue(0.8f);
+	first->Contour3DGrid(&progress);
+	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &previous);
+	Check(next.surfaces[0].mesh.vertices[0].color.r != 0.123f &&
+		  next.surfaces[0].mesh.contentKey != fresh.contentKey,
+		  "a new mesh revision resolves the mesh again");
+	next = SceneBuilder::BuildForDisplay(data, *gPreferences, display, &next);
+	Check(next.surfaces.size() == 2, "a scene can be rebuilt from itself");
+
 	std::printf("%d failure(s)\n", gFailures);
 	return gFailures ? 1 : 0;
 }

@@ -8,6 +8,7 @@
 	Corrected Create3DGLPICT for resolutions other than 72 dpi - BMB Feb 2002
 */
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <new>
@@ -211,13 +212,20 @@ const Scene & MolDisplayWin::CurrentScene() {
 	}
 	if (!sceneValid_) {
 		MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
-		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs, displayState);
+		static const bool log_builds = getenv("MMP_SCENE_LOG") != NULL;
+		const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
+		// The previous scene lets the builder keep surface meshes that did not change.
+		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs, displayState, &scene_);
 		sceneValid_ = true;
 		++sceneGeneration_;
-		static const bool log_builds = getenv("MMP_SCENE_LOG") != NULL;
 		if (log_builds) {
-			fprintf(stderr, "scene: rebuilt, generation %llu\n",
-					(unsigned long long) sceneGeneration_);
+			const double milliseconds = std::chrono::duration<double, std::milli>(
+				std::chrono::steady_clock::now() - started).count();
+			size_t meshTriangles = 0;
+			for (const SceneSurface & surface : scene_.surfaces)
+				meshTriangles += surface.mesh.indices.size() / 3;
+			fprintf(stderr, "scene: rebuilt, generation %llu, build %.3f ms, %zu mesh triangles\n",
+					(unsigned long long) sceneGeneration_, milliseconds, meshTriangles);
 		}
 	}
 	return scene_;

@@ -296,14 +296,20 @@ public:
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs);
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs,
 					   const std::vector<SceneOverlay> & overlays);
+	/// previous, when given, is the scene last built for the same model: 3D
+	/// surfaces whose id, mesh revision and every setting that shapes the mesh
+	/// are unchanged take their resolved mesh from it instead of resolving it
+	/// again (see CanReuseSurfaceMesh). It is only read, and may be null.
 	static Scene BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs,
-								 const SceneDisplayState & state = SceneDisplayState());
+								 const SceneDisplayState & state = SceneDisplayState(),
+								 const Scene * previous = nullptr);
 
 private:
 	static Scene BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
 							   const std::vector<SceneOverlay> & overlays,
 							   const SceneDisplayState & state,
-							   bool captureThreeDimensionalGrid);
+							   bool captureThreeDimensionalGrid,
+							   const Scene * previous);
 	static void AddAxes(const MoleculeData & data, Scene & scene);
 	static void AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 									  Scene & scene);
@@ -315,13 +321,14 @@ private:
 	static void AddGradientVectors(const WinPrefs & prefs, const Frame & frame,
 								   Scene & scene);
 	static SceneSurface BuildSurface(const Surface & base, const WinPrefs & prefs,
-									 bool captureThreeDimensionalGrid);
+									 bool captureThreeDimensionalGrid,
+									 const Scene * previous);
 	static void FillSurface1D(const Surf1DBase & surface, SceneSurface & built);
 	static void FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,
 							  SceneSurface & built);
 	static void FillSurface3D(const Surf3DBase & surface, const Surface & base,
 							  const WinPrefs & prefs, bool captureGrid,
-							  SceneSurface & built);
+							  const Scene * previous, SceneSurface & built);
 };
 
 #endif

@@ -151,6 +151,49 @@ static void TestContentKey() {
 	Check(first.contentKey != BuildSurfaceMesh(surface, 1.0f).contentKey, "moving a vertex changes the key");
 }
 
+/// CanReuseSurfaceMesh must say no for every setting BuildSurfaceMesh reads:
+/// a stale mesh would be drawn otherwise.
+static void TestReuse() {
+	SceneSurface base = Fixture();
+	base.surfaceId = 7;
+	base.meshRevision = 3;
+	base.mesh = BuildSurfaceMesh(base, 1.0f);
+	Check(CanReuseSurfaceMesh(base, base, 1.0f), "an unchanged surface reuses its mesh");
+	Check(!CanReuseSurfaceMesh(base, base, 2.0f), "a new wire width does not");
+	const auto changed = [&](const std::string & what, void (*edit)(SceneSurface &)) {
+		SceneSurface other = base;
+		edit(other);
+		Check(!CanReuseSurfaceMesh(base, other, 1.0f), what + " does not reuse");
+	};
+	changed("mesh revision", [](SceneSurface & s) {s.meshRevision++;});
+	changed("surface id", [](SceneSurface & s) {s.surfaceId++;});
+	changed("dimensions", [](SceneSurface & s) {s.dimensions = 2;});
+	changed("surface type", [](SceneSurface & s) {s.surfaceType = kGeneral3DSurface;});
+	changed("target orbital", [](SceneSurface & s) {s.targetOrb = 1;});
+	changed("solid", [](SceneSurface & s) {s.solid = false;});
+	changed("surface normals", [](SceneSurface & s) {s.useSurfaceNormals = false;});
+	changed("both signs", [](SceneSurface & s) {s.contourBothPosNeg = true;});
+	changed("rgb colouring", [](SceneSurface & s) {s.rgbColoration = true;});
+	changed("inverted colouring", [](SceneSurface & s) {s.invertColoration = true;});
+	changed("transparency", [](SceneSurface & s) {s.transparency = 20;});
+	changed("max value", [](SceneSurface & s) {s.maxValue = 3.0f;});
+	changed("positive count", [](SceneSurface & s) {s.positiveTriangles = 1;});
+	changed("negative count", [](SceneSurface & s) {s.negativeTriangles = 0;});
+	changed("positive colour", [](SceneSurface & s) {s.positiveColor.g = 0.5f;});
+	changed("negative colour", [](SceneSurface & s) {s.negativeColor.b = 0.5f;});
+	changed("vertex count", [](SceneSurface & s) {s.vertices.pop_back();});
+	changed("normal count", [](SceneSurface & s) {s.normals.pop_back();});
+	changed("value count", [](SceneSurface & s) {s.vertexValues.assign(7, 1.0f);});
+	SceneSurface unknown = base;
+	unknown.surfaceId = 0;
+	SceneSurface unknownBefore = unknown;
+	Check(!CanReuseSurfaceMesh(unknownBefore, unknown, 1.0f), "an unknown surface id never reuses");
+	SceneSurface notANumber = base;
+	notANumber.maxValue = std::nanf("");
+	SceneSurface notANumberBefore = notANumber;
+	Check(!CanReuseSurfaceMesh(notANumberBefore, notANumber, 1.0f), "a NaN setting never reuses");
+}
+
 int main() {
 	TestLobes();
 	TestNormals();
@@ -158,6 +201,7 @@ int main() {
 	TestAlphaAndFlags();
 	TestBadData();
 	TestContentKey();
+	TestReuse();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

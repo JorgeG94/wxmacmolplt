@@ -429,12 +429,13 @@ Scene SceneBuilder::BuildBond(const Bond & bond, const mpAtom & atom1, const mpA
 
 Scene SceneBuilder::Build(const MoleculeData & data, const WinPrefs & prefs,
 						  const std::vector<SceneOverlay> & overlays) {
-	return BuildInternal(data, prefs, overlays, SceneDisplayState(), true);
+	return BuildInternal(data, prefs, overlays, SceneDisplayState(), true, nullptr);
 }
 
 Scene SceneBuilder::BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs,
-									const SceneDisplayState & state) {
-	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), state, false);
+									const SceneDisplayState & state,
+									const Scene * previous) {
+	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), state, false, previous);
 }
 
 void SceneBuilder::AddAxes(const MoleculeData & data, Scene & scene) {
@@ -726,7 +727,7 @@ void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & pr
 
 void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & base,
 								 const WinPrefs & prefs, bool captureGrid,
-								 SceneSurface & built) {
+								 const Scene * previous, SceneSurface & built) {
 	built.solid = surface.SolidSurface();
 	built.colorByValue = surface.ColorByValue();
 	built.useSurfaceNormals = surface.UseSurfaceNormals();
@@ -781,11 +782,24 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 			built.vertexValues.assign(surface.List, surface.List + valueCount);
 		}
 	}
-	built.mesh = BuildSurfaceMesh(built, prefs.GetLineWidth());
+	const float wireLineWidth = prefs.GetLineWidth();
+	// Resolving the mesh costs far more than copying the raw arrays above, and
+	// the window rebuilds the scene on every paint: reuse the previous one
+	// when nothing that goes into it changed.
+	if (previous) {
+		for (const SceneSurface & old : previous->surfaces) {
+			if (CanReuseSurfaceMesh(old, built, wireLineWidth)) {
+				built.mesh = old.mesh;
+				return;
+			}
+		}
+	}
+	built.mesh = BuildSurfaceMesh(built, wireLineWidth);
 }
 
 SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & prefs,
-										bool captureThreeDimensionalGrid) {
+										bool captureThreeDimensionalGrid,
+										const Scene * previous) {
 	SceneSurface built;
 	built.id = base.ID;
 	built.surfaceId = base.GetUniqueID();
@@ -800,7 +814,7 @@ SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & p
 	} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(&base)) {
 		FillSurface2D(*surface, prefs, built);
 	} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(&base)) {
-		FillSurface3D(*surface, base, prefs, captureThreeDimensionalGrid, built);
+		FillSurface3D(*surface, base, prefs, captureThreeDimensionalGrid, previous, built);
 	}
 	return built;
 }
@@ -808,7 +822,8 @@ SceneSurface SceneBuilder::BuildSurface(const Surface & base, const WinPrefs & p
 Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
 								  const std::vector<SceneOverlay> & overlays,
 								  const SceneDisplayState & state,
-								  bool captureThreeDimensionalGrid) {
+								  bool captureThreeDimensionalGrid,
+								  const Scene * previous) {
 	Scene scene = BuildMolecularGeometry(data, prefs, state);
 	scene.symbolLabels = prefs.ShowAtomicSymbolLabels();
 	scene.numberLabels = prefs.ShowAtomNumberLabels();
@@ -829,7 +844,7 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
 		const Surface * base = frame->GetSurface(i);
 		if (!base) continue;
-		scene.surfaces.push_back(BuildSurface(*base, prefs, captureThreeDimensionalGrid));
+		scene.surfaces.push_back(BuildSurface(*base, prefs, captureThreeDimensionalGrid, previous));
 	}
 	return scene;
 }

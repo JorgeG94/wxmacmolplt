@@ -297,3 +297,37 @@ SceneMesh BuildSurfaceMesh(const SceneSurface & surface, float wireLineWidth) {
 	mesh.contentKey = ContentKey(mesh);
 	return mesh;
 }
+
+namespace {
+
+bool SameColor(const SceneColor & a, const SceneColor & b) {
+	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+}
+
+} // namespace
+
+bool CanReuseSurfaceMesh(const SceneSurface & previous, const SceneSurface & current,
+						 float wireLineWidth) {
+	return current.surfaceId != 0 && current.dimensions == 3 &&
+		previous.surfaceId == current.surfaceId &&
+		previous.meshRevision == current.meshRevision &&
+		previous.dimensions == current.dimensions &&
+		previous.surfaceType == current.surfaceType &&
+		previous.targetOrb == current.targetOrb &&
+		previous.solid == current.solid &&
+		previous.useSurfaceNormals == current.useSurfaceNormals &&
+		previous.contourBothPosNeg == current.contourBothPosNeg &&
+		previous.rgbColoration == current.rgbColoration &&
+		previous.invertColoration == current.invertColoration &&
+		previous.transparency == current.transparency &&
+		previous.maxValue == current.maxValue &&
+		previous.positiveTriangles == current.positiveTriangles &&
+		previous.negativeTriangles == current.negativeTriangles &&
+		SameColor(previous.positiveColor, current.positiveColor) &&
+		SameColor(previous.negativeColor, current.negativeColor) &&
+		previous.vertices.size() == current.vertices.size() &&
+		previous.normals.size() == current.normals.size() &&
+		previous.triangles.size() == current.triangles.size() &&
+		previous.vertexValues.size() == current.vertexValues.size() &&
+		previous.mesh.lineWidth == wireLineWidth;
+}
