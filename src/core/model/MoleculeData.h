@@ -208,6 +208,7 @@ class MoleculeData {
 		inline long GetCurrentFrame(void) {return CurrentFrame;};	
 		/// Return a pointer to the active frame.
 		inline Frame* GetCurrentFramePtr(void) {return cFrame;};
+		inline const Frame* GetCurrentFramePtr(void) const {return cFrame;};
 		/// Return a pointer to the first frame in a series.
 		inline Frame * GetFirstFrame(void) {return Frames;};
 		/// Increment the frame to the next one

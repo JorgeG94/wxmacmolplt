@@ -88,8 +88,8 @@ int main(int argc, char ** argv) {
 	frame->AppendSurface(second);
 	Check(SceneBuilderTestAccess::VertexCount(*first) > 0, "the fixture contours to a mesh");
 
-	const Scene a = SceneBuilder::Build(&data, gPreferences);
-	const Scene b = SceneBuilder::Build(&data, gPreferences);
+	const Scene a = SceneBuilder::Build(data, *gPreferences);
+	const Scene b = SceneBuilder::Build(data, *gPreferences);
 	Check(a.surfaces.size() == 2 && b.surfaces.size() == 2, "both surfaces are in the scene");
 	if (a.surfaces.size() != 2 || b.surfaces.size() != 2) return 1;
 
@@ -106,7 +106,7 @@ int main(int argc, char ** argv) {
 
 	first->SetContourValue(0.8f);
 	first->Contour3DGrid(&progress);
-	const Scene c = SceneBuilder::Build(&data, gPreferences);
+	const Scene c = SceneBuilder::Build(data, *gPreferences);
 	Check(c.surfaces[0].surfaceId == a.surfaces[0].surfaceId,
 		  "surface id is unchanged after contouring again");
 	Check(c.surfaces[0].meshRevision != a.surfaces[0].meshRevision,
@@ -116,7 +116,7 @@ int main(int argc, char ** argv) {
 
 	const unsigned long long beforeFree = c.surfaces[0].meshRevision;
 	first->FreeContour();
-	const Scene d = SceneBuilder::Build(&data, gPreferences);
+	const Scene d = SceneBuilder::Build(data, *gPreferences);
 	Check(d.surfaces[0].meshRevision != beforeFree, "freeing the mesh changes the revision");
 
 	std::printf("%d failure(s)\n", gFailures);

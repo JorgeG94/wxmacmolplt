@@ -125,8 +125,8 @@ int main(int argc, char ** argv) {
 	}
 	data.UpdateSurfacesForDisplay();
 	const Scene scene = overlays.empty()
-		? SceneBuilder::Build(&data, gPreferences)
-		: SceneBuilder::Build(&data, gPreferences, overlays);
+		? SceneBuilder::Build(data, *gPreferences)
+		: SceneBuilder::Build(data, *gPreferences, overlays);
 	std::cout << scene.Dump();
 	return std::cout.good() ? 0 : 4;
 }

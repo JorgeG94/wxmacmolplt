@@ -210,7 +210,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	GLRenderCache::Scope renderCacheScope(renderCache.get());
 	renderCache->BeginFrame();
 	MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
-	const Scene scene = SceneBuilder::BuildForDisplay(MainData, Prefs);
+	const Scene scene = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
 	
 	GLUpdateInProgress = true;	//set the flag to prevent calls from updating at the same time.
 

@@ -1927,6 +1927,11 @@ Surface * Frame::GetSurface(long SurfaceNum) {
 	for (long i=0; (i<SurfaceNum)&&result; i++) result = result->GetNextSurface();
 	return result;
 }
+const Surface * Frame::GetSurface(long SurfaceNum) const {
+	const Surface * result = SurfaceList;
+	for (long i=0; (i<SurfaceNum)&&result; i++) result = result->GetNextSurface();
+	return result;
+}
 Surface * Frame::GetSurfaceWithID(long SurfaceID) {
 	Surface * result = SurfaceList;
 	while (result) {
@@ -1964,9 +1969,9 @@ void Frame::AppendSurface(Surface * NewSurface) {
 		temp->SetNextSurface(NewSurface);
 	} else SurfaceList = NewSurface;
 }
-long Frame::GetNumSurfaces(void) {
+long Frame::GetNumSurfaces(void) const {
 	long result = 0;
-	Surface * temp = SurfaceList;
+	const Surface * temp = SurfaceList;
 	while (temp) {result++; temp = temp->GetNextSurface();}
 	return result;
 }

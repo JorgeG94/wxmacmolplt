@@ -114,9 +114,9 @@ int main(int argc, char ** argv) {
 		Check(false, "scene input reads");
 	} else {
 		sceneData.SetCurrentFrame(1);
-		Scene scene = SceneBuilder::Build(&sceneData, gPreferences);
+		Scene scene = SceneBuilder::Build(sceneData, *gPreferences);
 		Scene molecularGeometry =
-			SceneBuilder::BuildMolecularGeometry(&sceneData, gPreferences);
+			SceneBuilder::BuildMolecularGeometry(sceneData, *gPreferences);
 		Check(scene.atoms.size() == 9, "scene atoms == 9");
 		Check(scene.bonds.size() >= 8, "scene bonds >= 8");
 		Check(molecularGeometry.atoms.size() == scene.atoms.size() &&
@@ -129,7 +129,7 @@ int main(int argc, char ** argv) {
 			Check(bond.atom1 != bond.atom2 && bond.visible, "scene bond is drawable");
 		}
 		gPreferences->DrawWireFrame(true);
-		Scene wireframe = SceneBuilder::Build(&sceneData, gPreferences);
+		Scene wireframe = SceneBuilder::Build(sceneData, *gPreferences);
 		Check(wireframe.atomStyle == SceneAtomStyle::Wireframe,
 			  "scene wireframe style");
 		Check(wireframe.Dump().find("atom_style: wireframe") != std::string::npos,
@@ -148,7 +148,7 @@ int main(int argc, char ** argv) {
 		} else {
 			SceneBuilderTestAccess::HideAtom(*frame, 0);
 			gPreferences->DisplayGradient(true);
-			Scene gradientScene = SceneBuilder::Build(&gradientData, gPreferences);
+			Scene gradientScene = SceneBuilder::Build(gradientData, *gPreferences);
 			bool hasGradient = false;
 			bool includesHiddenAtom = false;
 			bool hasArrowWidth = false;
@@ -186,7 +186,7 @@ int main(int argc, char ** argv) {
 			Check(false, "vibration scene has atoms");
 		} else {
 			SceneBuilderTestAccess::HideAtom(*frame, 0);
-			Scene vibrationScene = SceneBuilder::Build(&vibrationData, gPreferences);
+			Scene vibrationScene = SceneBuilder::Build(vibrationData, *gPreferences);
 			bool hasModeVector = false;
 			bool includesHiddenAtom = false;
 			for (const SceneVector & vector : vibrationScene.vectors) {

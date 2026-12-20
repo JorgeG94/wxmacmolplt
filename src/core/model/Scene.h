@@ -191,16 +191,16 @@ class WinPrefs;
 
 class SceneBuilder {
 public:
-	static Scene BuildMolecularGeometry(MoleculeData * data, WinPrefs * prefs);
-	static std::vector<SceneAnnotation> BuildAnnotations(MoleculeData * data,
-														 WinPrefs * prefs);
-	static Scene Build(MoleculeData * data, WinPrefs * prefs);
-	static Scene Build(MoleculeData * data, WinPrefs * prefs,
+	static Scene BuildMolecularGeometry(const MoleculeData & data, const WinPrefs & prefs);
+	static std::vector<SceneAnnotation> BuildAnnotations(const MoleculeData & data,
+														 const WinPrefs & prefs);
+	static Scene Build(const MoleculeData & data, const WinPrefs & prefs);
+	static Scene Build(const MoleculeData & data, const WinPrefs & prefs,
 					   const std::vector<SceneOverlay> & overlays);
-	static Scene BuildForDisplay(MoleculeData * data, WinPrefs * prefs);
+	static Scene BuildForDisplay(const MoleculeData & data, const WinPrefs & prefs);
 
 private:
-	static Scene BuildInternal(MoleculeData * data, WinPrefs * prefs,
+	static Scene BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
 							   const std::vector<SceneOverlay> & overlays,
 							   bool captureThreeDimensionalGrid);
 };

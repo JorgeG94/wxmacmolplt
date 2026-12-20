@@ -100,12 +100,13 @@ class Frame {
 		Frame * GetNextFrame(void);
 		Frame * GetPreviousFrame(void);
 		Surface * GetSurface(long SurfaceNum);
+		const Surface * GetSurface(long SurfaceNum) const;
 		Surface * GetSurfaceWithID(long SurfaceID);
 		const std::vector<OrbitalRec *> * GetOrbitalSetVector(void) const {return &Orbs;};
 		void DeleteSurface(long SurfaceNum);
 		void DeleteSurfaceWithID(long SurfaceID);
 		void AppendSurface(Surface * NewSurface);
-		long GetNumSurfaces(void);
+		long GetNumSurfaces(void) const;
 		double GetEnergy(TypeOfEnergy t) const;
 		inline double GetEnergy(void) const {return Energy;};
 		void SetEnergy(const double & val, TypeOfEnergy t);

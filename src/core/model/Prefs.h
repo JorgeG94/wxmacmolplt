@@ -430,7 +430,9 @@ class WinPrefs {
 		inline const RGBColor * GetBondColorLoc(long BondOrder) const {return &(BondColors[BondOrder]);};
 		inline short * GetBondPatternLoc(long BondOrder) {return &(BondPatterns[BondOrder]);};
 		inline RGBColor * GetVectorColorLoc(void) {return &VectorColor;};
+		inline const RGBColor * GetVectorColorLoc(void) const {return &VectorColor;};
 		inline RGBColor * GetGradientColorLoc(void) {return &GradientColor;};
+		inline const RGBColor * GetGradientColorLoc(void) const {return &GradientColor;};
 		inline RGBColor * GetBackgroundColorLoc(void) {return &BackColor;};
 		inline void SetBackgroundColorLoc(const RGBColor & color) {BackColor = color;};
 		inline short * GetVectorPatternLoc(void) {return &VectorPattern;};
