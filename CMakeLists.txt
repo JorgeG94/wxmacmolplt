@@ -169,6 +169,20 @@ if(MMP_BUILD_TESTS)
                         ${name})
             endif()
         endforeach()
+        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            # --render-image must not depend on the system appearance: the same
+            # image, drawn under a dark GTK theme, matches the reference
+            # (OpenGLGraphics.cpp turns a white background black in dark mode
+            # unless gRenderImageMode is set).
+            add_test(NAME render/dark-mode-water-default
+                COMMAND Python3::Interpreter
+                    ${PROJECT_SOURCE_DIR}/tests/golden/run_render_goldens.py
+                    --app $<TARGET_FILE:wxmacmolplt>
+                    --check
+                    samples/water.log default water-default)
+            set_tests_properties(render/dark-mode-water-default PROPERTIES
+                ENVIRONMENT "GTK_THEME=Adwaita:dark")
+        endif()
     else()
         message(STATUS "Python 3 not found; golden tests disabled")
     endif()

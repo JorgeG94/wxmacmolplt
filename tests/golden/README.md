@@ -40,8 +40,10 @@ wxMacMolPlt --render-image <input> <style> <output.png> [WIDTHxHEIGHT]
 
 Styles are the ones `ApplyRenderStyle` in `src/app/main.cpp` accepts:
 
-- Molecule: `default` (also `ballstick`), `wireframe`, `labels`, `vibration`,
-  `gradient`.
+- Molecule: `default` (also `ballstick`), `wireframe`, `labels`, `vibration`
+  (arrows of the last normal mode), `gradient`, `highlight` (atoms 0 and 1
+  selected, highlighting on) and `symmetry-edit` (symmetry editing on, for a
+  file with a point group).
 - Restyle surfaces already in the file (log files have none, so these render
   like `default`): `surface-solid`, `surface-wire`, `surface-transparent`.
 - Create a surface from the file's orbitals, with a 40-point grid:
@@ -49,7 +51,9 @@ Styles are the ones `ApplyRenderStyle` in `src/app/main.cpp` accepts:
   HOMO of the first orbital set), `orbital-beta` (the beta HOMO, solid),
   `density-mep` (solid total-density surface coloured by the electrostatic
   potential), `orbital-2d` (HOMO contours in the plane of the screen) and
-  `density-1d` (total density along the line from atom 1 to atom 2).
+  `density-1d` (total density along the line from atom 1 to atom 2),
+  `orbital-2d-dashed` (as `orbital-2d`, negative contours dashed) and
+  `orbital-2d-wide` (as `orbital-2d`, contours as cylinders).
 
 The image manifest is `render_manifest.txt`; references live in
 `render_expected/`. Generate or update them with:
@@ -60,7 +64,10 @@ python3 tests/golden/run_render_goldens.py \
 ```
 
 CTest runs the reference comparison automatically when the app and Python 3
-are available.
+are available. On Linux `render/dark-mode-water-default` renders
+`water-default` under `GTK_THEME=Adwaita:dark` and compares it with the same
+reference, which fails if the dark-mode background inversion reaches
+`--render-image`.
 
 Images are drawn into an offscreen framebuffer at the requested size, and the
 system's dark mode is ignored, so references made on any machine match. A
