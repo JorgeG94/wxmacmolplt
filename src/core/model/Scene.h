@@ -188,6 +188,12 @@ public:
 
 class MoleculeData;
 class WinPrefs;
+class Frame;
+class DataGroup;
+class Surface;
+class Surf1DBase;
+class Surf2DBase;
+class Surf3DBase;
 
 class SceneBuilder {
 public:
@@ -203,6 +209,22 @@ private:
 	static Scene BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
 							   const std::vector<SceneOverlay> & overlays,
 							   bool captureThreeDimensionalGrid);
+	static void AddAxes(const MoleculeData & data, Scene & scene);
+	static void AddSymmetryPrimitives(const DataGroup & group, float maxSize,
+									  Scene & scene);
+	static void AddSymmetryElements(const MoleculeData & data, Scene & scene);
+	static void AddAtomLabels(const MoleculeData & data, const WinPrefs & prefs,
+							  Scene & scene);
+	static void AddVibrationVectors(const MoleculeData & data, const WinPrefs & prefs,
+									const Frame & frame, Scene & scene);
+	static void AddGradientVectors(const WinPrefs & prefs, const Frame & frame,
+								   Scene & scene);
+	static SceneSurface BuildSurface(const Surface & base,
+									 bool captureThreeDimensionalGrid);
+	static void FillSurface1D(const Surf1DBase & surface, SceneSurface & built);
+	static void FillSurface2D(const Surf2DBase & surface, SceneSurface & built);
+	static void FillSurface3D(const Surf3DBase & surface, const Surface & base,
+							  bool captureGrid, SceneSurface & built);
 };
 
 #endif

@@ -306,176 +306,172 @@ Scene SceneBuilder::BuildForDisplay(const MoleculeData & data, const WinPrefs & 
 	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), false);
 }
 
-Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
-								  const std::vector<SceneOverlay> & overlays,
-								  bool captureThreeDimensionalGrid) {
-	Scene scene = BuildMolecularGeometry(data, prefs);
-	scene.symbolLabels = prefs.ShowAtomicSymbolLabels();
-	scene.numberLabels = prefs.ShowAtomNumberLabels();
-	scene.showAxes = data.ShowAxis();
-	scene.showSymmetryElements = prefs.ShowSymmetryOperators();
-	scene.overlays = overlays;
-	scene.annotations = BuildAnnotations(data, prefs);
-	if (scene.showAxes) {
-		const float axisLength = 2.0f * data.MaxSize;
-		const CPoint3D axes[3] = {
-			CPoint3D(1.0f, 0.0f, 0.0f),
-			CPoint3D(0.0f, 1.0f, 0.0f),
-			CPoint3D(0.0f, 0.0f, 1.0f)
-		};
-		const CPoint3D starts[3] = {
-			CPoint3D(-data.MaxSize, 0.0f, 0.0f),
-			CPoint3D(0.0f, -data.MaxSize, 0.0f),
-			CPoint3D(0.0f, 0.0f, -data.MaxSize)
-		};
-		const char * labels[3] = {"x", "y", "z"};
-		for (long i = 0; i < 3; i++) {
-			SceneAxis axis;
-			axis.id = i;
-			axis.start = starts[i];
-			axis.direction = axes[i];
-			axis.length = axisLength;
-			axis.width = 0.02f;
-			axis.label = labels[i];
-			scene.axes.push_back(std::move(axis));
-		}
+void SceneBuilder::AddAxes(const MoleculeData & data, Scene & scene) {
+	if (!scene.showAxes) return;
+	const float axisLength = 2.0f * data.MaxSize;
+	const CPoint3D axes[3] = {
+		CPoint3D(1.0f, 0.0f, 0.0f),
+		CPoint3D(0.0f, 1.0f, 0.0f),
+		CPoint3D(0.0f, 0.0f, 1.0f)
+	};
+	const CPoint3D starts[3] = {
+		CPoint3D(-data.MaxSize, 0.0f, 0.0f),
+		CPoint3D(0.0f, -data.MaxSize, 0.0f),
+		CPoint3D(0.0f, 0.0f, -data.MaxSize)
+	};
+	const char * labels[3] = {"x", "y", "z"};
+	for (long i = 0; i < 3; i++) {
+		SceneAxis axis;
+		axis.id = i;
+		axis.start = starts[i];
+		axis.direction = axes[i];
+		axis.length = axisLength;
+		axis.width = 0.02f;
+		axis.label = labels[i];
+		scene.axes.push_back(std::move(axis));
 	}
+}
 
-	if (scene.showSymmetryElements && data.InputOptions && data.InputOptions->Data) {
-		const DataGroup * group = data.InputOptions->Data;
-		const GAMESSPointGroup pointGroup = group->GetPointGroup();
-		int order = group->GetPointGroupOrder();
-		if (order <= 2) order = 2;
-		const float maxSize = data.MaxSize;
-		const CPoint3D origin(0.0f, 0.0f, 0.0f);
-		auto addPlane = [&](const CPoint3D & planeOrigin, const CPoint3D & planeP1,
-							const CPoint3D & planeP2) {
-			SceneSymmetryPrimitive primitive;
-			primitive.id = static_cast<long>(scene.symmetryPrimitives.size());
-			primitive.type = SceneSymmetryPrimitiveType::Plane;
-			primitive.origin = planeOrigin;
-			primitive.p1 = planeP1;
-			primitive.p2 = planeP2;
-			scene.symmetryPrimitives.push_back(primitive);
-		};
-		auto addAxis = [&](const CPoint3D & axisOrigin, const CPoint3D & axisEnd,
-						   int axisOrder) {
-			SceneSymmetryPrimitive primitive;
-			primitive.id = static_cast<long>(scene.symmetryPrimitives.size());
-			primitive.type = SceneSymmetryPrimitiveType::RotationAxis;
-			primitive.origin = axisOrigin;
-			primitive.p1 = axisEnd;
-			primitive.order = axisOrder;
-			scene.symmetryPrimitives.push_back(primitive);
-		};
-		auto addInversionPoint = [&]() {
-			SceneSymmetryPrimitive primitive;
-			primitive.id = static_cast<long>(scene.symmetryPrimitives.size());
-			primitive.type = SceneSymmetryPrimitiveType::InversionPoint;
-			primitive.origin = origin;
-			scene.symmetryPrimitives.push_back(primitive);
-		};
-		auto addHorizontalPlane = [&]() {
-			const CPoint3D planeOrigin(-maxSize, -maxSize, 0.0f);
-			const CPoint3D planeP1(maxSize, -maxSize, 0.0f);
-			const CPoint3D planeP2(-maxSize, maxSize, 0.0f);
-			addPlane(planeOrigin, planeP1, planeP2);
-		};
-		switch (pointGroup) {
-			case GAMESS_CS:
-				addHorizontalPlane();
-				break;
-			case GAMESS_CI:
-				addInversionPoint();
-				break;
-			case GAMESS_CNH:
-				if ((order == 2) || (order == 4) || (order == 6)) addInversionPoint();
-				addHorizontalPlane();
-				addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
-						CPoint3D(0.0f, 0.0f, maxSize), order);
-				break;
-			case GAMESS_CNV:
-				for (int i = 0; i < order; i++) {
-					const float angle = static_cast<float>(kPi * i / order);
-					const CPoint3D planeOrigin(-std::cos(angle) * maxSize,
-						-std::sin(angle) * maxSize, -maxSize);
-					const CPoint3D planeP1(-planeOrigin.x, -planeOrigin.y, planeOrigin.z);
-					const CPoint3D planeP2(planeOrigin.x, planeOrigin.y, maxSize);
-					addPlane(planeOrigin, planeP1, planeP2);
-				}
-				addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
-						CPoint3D(0.0f, 0.0f, maxSize), order);
-				break;
-			case GAMESS_CN:
-				addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
-						CPoint3D(0.0f, 0.0f, maxSize), order);
-				break;
-			case GAMESS_DND:
-				if ((order == 3) || (order == 5)) addInversionPoint();
-				addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
-						CPoint3D(0.0f, 0.0f, maxSize), order);
-				for (int i = 0; i < order; i++) {
-					const float angle = static_cast<float>(kPi * i / order);
-					const CPoint3D axisOrigin(-std::cos(angle) * maxSize,
-						-std::sin(angle) * maxSize, 0.0f);
-					addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
-				}
-				for (int i = 0; i < order; i++) {
-					const float angle = static_cast<float>(kPi * i / order + kPi / (2 * order));
-					const CPoint3D planeOrigin(-std::cos(angle) * maxSize,
-						-std::sin(angle) * maxSize, -maxSize);
-					const CPoint3D planeP1(-planeOrigin.x, -planeOrigin.y, planeOrigin.z);
-					const CPoint3D planeP2(planeOrigin.x, planeOrigin.y, maxSize);
-					addPlane(planeOrigin, planeP1, planeP2);
-				}
-				break;
-			case GAMESS_DNH:
-				if ((order == 2) || (order == 4) || (order == 6)) addInversionPoint();
-				addHorizontalPlane();
-				addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
-						CPoint3D(0.0f, 0.0f, maxSize), order);
-				for (int i = 0; i < order; i++) {
-					const float angle = static_cast<float>(kPi * i / order);
-					const CPoint3D axisOrigin(-std::cos(angle) * maxSize,
-						-std::sin(angle) * maxSize, 0.0f);
-					addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
-				}
-				break;
-			case GAMESS_DN:
-				addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
-						CPoint3D(0.0f, 0.0f, maxSize), order);
-				for (int i = 0; i < order; i++) {
-					const float angle = static_cast<float>(kPi * i / order);
-					const CPoint3D axisOrigin(-std::cos(angle) * maxSize,
-						-std::sin(angle) * maxSize, 0.0f);
-					addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
-				}
-				break;
-			default:
-				break;
-		}
-
-		SymmetryOps operations(group->GetPointGroup(), group->GetPointGroupOrder());
-		const CPoint3D xAxis(1.0f, 0.0f, 0.0f);
-		const CPoint3D yAxis(0.0f, 1.0f, 0.0f);
-		const CPoint3D zAxis(0.0f, 0.0f, 1.0f);
-		for (long i = 0; i < operations.getOperationCount(); i++) {
-			SceneSymmetryElement element;
-			element.id = i;
-			operations.ApplyOperator(origin, element.origin, i);
-			operations.ApplyOperator(xAxis, element.xAxis, i);
-			operations.ApplyOperator(yAxis, element.yAxis, i);
-			operations.ApplyOperator(zAxis, element.zAxis, i);
-			element.xAxis -= element.origin;
-			element.yAxis -= element.origin;
-			element.zAxis -= element.origin;
-			scene.symmetryElements.push_back(element);
-		}
+void SceneBuilder::AddSymmetryPrimitives(const DataGroup & group, float maxSize,
+										  Scene & scene) {
+	const GAMESSPointGroup pointGroup = group.GetPointGroup();
+	int order = group.GetPointGroupOrder();
+	if (order <= 2) order = 2;
+	const CPoint3D origin(0.0f, 0.0f, 0.0f);
+	auto addPlane = [&](const CPoint3D & planeOrigin, const CPoint3D & planeP1,
+						const CPoint3D & planeP2) {
+		SceneSymmetryPrimitive primitive;
+		primitive.id = static_cast<long>(scene.symmetryPrimitives.size());
+		primitive.type = SceneSymmetryPrimitiveType::Plane;
+		primitive.origin = planeOrigin;
+		primitive.p1 = planeP1;
+		primitive.p2 = planeP2;
+		scene.symmetryPrimitives.push_back(primitive);
+	};
+	auto addAxis = [&](const CPoint3D & axisOrigin, const CPoint3D & axisEnd,
+					   int axisOrder) {
+		SceneSymmetryPrimitive primitive;
+		primitive.id = static_cast<long>(scene.symmetryPrimitives.size());
+		primitive.type = SceneSymmetryPrimitiveType::RotationAxis;
+		primitive.origin = axisOrigin;
+		primitive.p1 = axisEnd;
+		primitive.order = axisOrder;
+		scene.symmetryPrimitives.push_back(primitive);
+	};
+	auto addInversionPoint = [&]() {
+		SceneSymmetryPrimitive primitive;
+		primitive.id = static_cast<long>(scene.symmetryPrimitives.size());
+		primitive.type = SceneSymmetryPrimitiveType::InversionPoint;
+		primitive.origin = origin;
+		scene.symmetryPrimitives.push_back(primitive);
+	};
+	auto addHorizontalPlane = [&]() {
+		const CPoint3D planeOrigin(-maxSize, -maxSize, 0.0f);
+		const CPoint3D planeP1(maxSize, -maxSize, 0.0f);
+		const CPoint3D planeP2(-maxSize, maxSize, 0.0f);
+		addPlane(planeOrigin, planeP1, planeP2);
+	};
+	switch (pointGroup) {
+		case GAMESS_CS:
+			addHorizontalPlane();
+			break;
+		case GAMESS_CI:
+			addInversionPoint();
+			break;
+		case GAMESS_CNH:
+			if ((order == 2) || (order == 4) || (order == 6)) addInversionPoint();
+			addHorizontalPlane();
+			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
+					CPoint3D(0.0f, 0.0f, maxSize), order);
+			break;
+		case GAMESS_CNV:
+			for (int i = 0; i < order; i++) {
+				const float angle = static_cast<float>(kPi * i / order);
+				const CPoint3D planeOrigin(-std::cos(angle) * maxSize,
+					-std::sin(angle) * maxSize, -maxSize);
+				const CPoint3D planeP1(-planeOrigin.x, -planeOrigin.y, planeOrigin.z);
+				const CPoint3D planeP2(planeOrigin.x, planeOrigin.y, maxSize);
+				addPlane(planeOrigin, planeP1, planeP2);
+			}
+			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
+					CPoint3D(0.0f, 0.0f, maxSize), order);
+			break;
+		case GAMESS_CN:
+			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
+					CPoint3D(0.0f, 0.0f, maxSize), order);
+			break;
+		case GAMESS_DND:
+			if ((order == 3) || (order == 5)) addInversionPoint();
+			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
+					CPoint3D(0.0f, 0.0f, maxSize), order);
+			for (int i = 0; i < order; i++) {
+				const float angle = static_cast<float>(kPi * i / order);
+				const CPoint3D axisOrigin(-std::cos(angle) * maxSize,
+					-std::sin(angle) * maxSize, 0.0f);
+				addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
+			}
+			for (int i = 0; i < order; i++) {
+				const float angle = static_cast<float>(kPi * i / order + kPi / (2 * order));
+				const CPoint3D planeOrigin(-std::cos(angle) * maxSize,
+					-std::sin(angle) * maxSize, -maxSize);
+				const CPoint3D planeP1(-planeOrigin.x, -planeOrigin.y, planeOrigin.z);
+				const CPoint3D planeP2(planeOrigin.x, planeOrigin.y, maxSize);
+				addPlane(planeOrigin, planeP1, planeP2);
+			}
+			break;
+		case GAMESS_DNH:
+			if ((order == 2) || (order == 4) || (order == 6)) addInversionPoint();
+			addHorizontalPlane();
+			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
+					CPoint3D(0.0f, 0.0f, maxSize), order);
+			for (int i = 0; i < order; i++) {
+				const float angle = static_cast<float>(kPi * i / order);
+				const CPoint3D axisOrigin(-std::cos(angle) * maxSize,
+					-std::sin(angle) * maxSize, 0.0f);
+				addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
+			}
+			break;
+		case GAMESS_DN:
+			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
+					CPoint3D(0.0f, 0.0f, maxSize), order);
+			for (int i = 0; i < order; i++) {
+				const float angle = static_cast<float>(kPi * i / order);
+				const CPoint3D axisOrigin(-std::cos(angle) * maxSize,
+					-std::sin(angle) * maxSize, 0.0f);
+				addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
+			}
+			break;
+		default:
+			break;
 	}
+}
 
-	const Frame * frame = data.GetCurrentFramePtr();
-	if (!frame) return scene;
+void SceneBuilder::AddSymmetryElements(const MoleculeData & data, Scene & scene) {
+	if (!scene.showSymmetryElements || !data.InputOptions || !data.InputOptions->Data) return;
+	const DataGroup * group = data.InputOptions->Data;
+	AddSymmetryPrimitives(*group, data.MaxSize, scene);
+	const CPoint3D origin(0.0f, 0.0f, 0.0f);
 
+	SymmetryOps operations(group->GetPointGroup(), group->GetPointGroupOrder());
+	const CPoint3D xAxis(1.0f, 0.0f, 0.0f);
+	const CPoint3D yAxis(0.0f, 1.0f, 0.0f);
+	const CPoint3D zAxis(0.0f, 0.0f, 1.0f);
+	for (long i = 0; i < operations.getOperationCount(); i++) {
+		SceneSymmetryElement element;
+		element.id = i;
+		operations.ApplyOperator(origin, element.origin, i);
+		operations.ApplyOperator(xAxis, element.xAxis, i);
+		operations.ApplyOperator(yAxis, element.yAxis, i);
+		operations.ApplyOperator(zAxis, element.zAxis, i);
+		element.xAxis -= element.origin;
+		element.yAxis -= element.origin;
+		element.zAxis -= element.origin;
+		scene.symmetryElements.push_back(element);
+	}
+}
+
+void SceneBuilder::AddAtomLabels(const MoleculeData & data, const WinPrefs & prefs,
+									 Scene & scene) {
 	for (const SceneAtom & atom : scene.atoms) {
 		if (atom.visible && (scene.symbolLabels || scene.numberLabels) &&
 			(atom.atomType != 1 || data.DrawHLabels()) &&
@@ -497,20 +493,23 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 			scene.overlays.push_back(std::move(overlay));
 		}
 	}
+}
 
+void SceneBuilder::AddVibrationVectors(const MoleculeData & data, const WinPrefs & prefs,
+										   const Frame & frame, Scene & scene) {
 	if (data.ModeVisible()) {
-		VibRec * vibrations = frame->GetFrequencies();
+		VibRec * vibrations = frame.GetFrequencies();
 		if (vibrations) {
 			const long mode = vibrations->GetCurrentMode();
-			const long start = frame->GetNumAtoms() * mode;
+			const long start = frame.GetNumAtoms() * mode;
 			if (mode >= 0 && mode < vibrations->GetNumModes() &&
-				start >= 0 && start + frame->GetNumAtoms() <= static_cast<long>(vibrations->NormMode.size())) {
+				start >= 0 && start + frame.GetNumAtoms() <= static_cast<long>(vibrations->NormMode.size())) {
 				const SceneColor color = FromRGB(*prefs.GetVectorColorLoc());
-				for (long i = 0; i < frame->GetNumAtoms(); i++) {
-					if (frame->Atoms[i].GetInvisibility()) continue;
+				for (long i = 0; i < frame.GetNumAtoms(); i++) {
+					if (frame.Atoms[i].GetInvisibility()) continue;
 					SceneVector vector;
 					vector.id = i;
-					vector.origin = frame->Atoms[i].Position;
+					vector.origin = frame.Atoms[i].Position;
 					vibrations->GetModeOffset(start + i, vector.direction);
 					vector.direction *= prefs.GetVectorScale();
 					CPoint3D scaledDirection = vector.direction;
@@ -521,21 +520,25 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 			}
 		}
 	}
-	if (prefs.DisplayGradient() && frame->GradientVectorAvailable()) {
-		const float maximum = frame->GetMaxGradient();
+}
+
+void SceneBuilder::AddGradientVectors(const WinPrefs & prefs, const Frame & frame,
+										  Scene & scene) {
+	if (prefs.DisplayGradient() && frame.GradientVectorAvailable()) {
+		const float maximum = frame.GetMaxGradient();
 		if (maximum > 0.0f) {
 			const float gradientScale = prefs.GetGradientScale() * (0.01f / maximum) *
 				(prefs.InvertGradient() ? -1.0f : 1.0f);
 			const float widthFactor = std::max(0.0f, 5.0f + std::log10(maximum));
 			SceneColor color = FromRGB(*prefs.GetGradientColorLoc());
-			for (long i = 0; i < frame->GetNumAtoms(); i++) {
-				if (frame->Atoms[i].GetInvisibility()) continue;
+			for (long i = 0; i < frame.GetNumAtoms(); i++) {
+				if (frame.Atoms[i].GetInvisibility()) continue;
 				CPoint3D gradient;
-				if (!frame->RetrieveAtomGradient(i, gradient)) continue;
+				if (!frame.RetrieveAtomGradient(i, gradient)) continue;
 				gradient *= gradientScale;
 				SceneVector vector;
 				vector.id = i;
-				vector.origin = frame->Atoms[i].Position;
+				vector.origin = frame.Atoms[i].Position;
 				vector.direction = gradient;
 				CPoint3D scaledDirection = vector.direction;
 				vector.width = 0.02f + 0.03f * widthFactor +
@@ -546,114 +549,150 @@ Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & pr
 			}
 		}
 	}
+}
 
+void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface & built) {
+	built.origin = surface.Start;
+	built.end = surface.End;
+	built.xGridPoints = surface.NumGridPoints;
+	built.contourBothPosNeg = surface.ContourBothPosNeg();
+	built.gridScale = surface.GetScale();
+	built.maxValue = surface.GetMaxValue();
+	built.contourValue = surface.MaxContourValue;
+	built.gridMinimum = surface.GridMin;
+	built.gridMaximum = surface.GridMax;
+	built.positiveColor = FromRGB(surface.PosColor);
+	built.negativeColor = FromRGB(surface.NegColor);
+	CopyGrid(surface.Grid,
+			 SafeGridCount(surface.GridAllocation, surface.NumGridPoints),
+			 built.grid);
+}
+
+void SceneBuilder::FillSurface2D(const Surf2DBase & surface, SceneSurface & built) {
+	built.origin = surface.Origin;
+	built.xIncrement = surface.XInc;
+	built.yIncrement = surface.YInc;
+	built.xGridPoints = surface.NumGridPoints;
+	built.yGridPoints = surface.NumGridPoints;
+	built.contourCount = surface.NumContours;
+	built.contourBothPosNeg = surface.ContourBothPosNeg();
+	built.showZeroContour = surface.GetShowZeroContour();
+	built.showPlottingPlane = surface.ShowPlottingPlane();
+	built.dashedContours = surface.GetDashLine();
+	built.maxValue = surface.GetMaxValue();
+	built.contourValue = surface.MaxContourValue;
+	built.gridMinimum = surface.GridMin;
+	built.gridMaximum = surface.GridMax;
+	built.positiveColor = FromRGB(surface.PosColor);
+	built.negativeColor = FromRGB(surface.NegColor);
+	CopyGrid(surface.Grid,
+			 SafeGridCount(surface.GridAllocation, surface.NumGridPoints,
+						   surface.NumGridPoints),
+			 built.grid);
+}
+
+void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & base,
+									 bool captureGrid, SceneSurface & built) {
+	built.solid = surface.SolidSurface();
+	built.colorByValue = surface.ColorByValue();
+	built.useSurfaceNormals = surface.UseSurfaceNormals();
+	built.contourBothPosNeg = surface.ContourBothPosNeg();
+	built.rgbColoration = surface.UseRGBColoration();
+	built.invertColoration = surface.InvertRGBColoration();
+	built.transparency = surface.Transparency;
+	built.contourValue = surface.ContourValue;
+	built.maxValue = surface.MaxMEPValue;
+	built.gridMinimum = surface.GridMin;
+	built.gridMaximum = surface.GridMax;
+	built.origin = surface.Origin;
+	built.xIncrement.x = surface.XGridInc;
+	built.yIncrement.y = surface.YGridInc;
+	built.zIncrement = surface.ZGridInc;
+	built.xGridPoints = surface.NumXGridPoints;
+	built.yGridPoints = surface.NumYGridPoints;
+	built.zGridPoints = surface.NumZGridPoints;
+	built.positiveTriangles = surface.NumPosContourTriangles;
+	built.negativeTriangles = surface.NumNegContourTriangles;
+	built.positiveColor = FromRGB(surface.PosColor);
+	built.negativeColor = FromRGB(surface.NegColor);
+	if (const OrbSurfBase * orbital = dynamic_cast<const OrbSurfBase *>(&base)) {
+		built.targetOrb = orbital->GetTargetOrb();
+	}
+	if (captureGrid) {
+		CopyGrid(surface.Grid,
+				 SafeGridCount(surface.GridAllocation, surface.NumXGridPoints,
+							   surface.NumYGridPoints, surface.NumZGridPoints),
+				 built.grid);
+	}
+	if (surface.ContourHndl && surface.NumVertices > 0) {
+		const long vertexCount = std::min(std::max(0L, surface.NumVertices),
+										  std::max(0L, surface.ContourAllocation));
+		built.vertices.assign(surface.ContourHndl, surface.ContourHndl + vertexCount);
+		if (surface.SurfaceNormals) {
+			const long normalCount = std::min(vertexCount, std::max(0L, surface.SNormAllocation));
+			built.normals.assign(surface.SurfaceNormals, surface.SurfaceNormals + normalCount);
+		}
+		const long triangleSlots = std::max(0L, surface.VertexAllocation) / 3;
+		const long positiveTriangles = std::min(
+			std::max(0L, surface.NumPosContourTriangles), triangleSlots);
+		const long negativeTriangles = std::min(
+			std::max(0L, surface.NumNegContourTriangles), triangleSlots - positiveTriangles);
+		const long triangleIndexCount = (positiveTriangles + negativeTriangles) * 3;
+		if (surface.VertexList && triangleIndexCount > 0) {
+			built.triangles.assign(surface.VertexList,
+								   surface.VertexList + triangleIndexCount);
+		}
+		if (surface.List) {
+			const long valueCount = std::min(vertexCount, std::max(0L, surface.ListAllocation));
+			built.vertexValues.assign(surface.List, surface.List + valueCount);
+		}
+	}
+}
+
+SceneSurface SceneBuilder::BuildSurface(const Surface & base, bool captureThreeDimensionalGrid) {
+	SceneSurface built;
+	built.id = base.ID;
+	built.surfaceId = base.GetUniqueID();
+	built.meshRevision = base.GetMeshRevision();
+	built.dimensions = base.GetDimensions();
+	built.surfaceType = static_cast<int>(base.GetSurfaceType());
+	const char * label = base.Label;	// refreshed by MoleculeData::UpdateSurfacesForDisplay
+	built.label = label ? label : "";
+	built.visible = base.Visible;
+	if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(&base)) {
+		FillSurface1D(*surface, built);
+	} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(&base)) {
+		FillSurface2D(*surface, built);
+	} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(&base)) {
+		FillSurface3D(*surface, base, captureThreeDimensionalGrid, built);
+	}
+	return built;
+}
+
+Scene SceneBuilder::BuildInternal(const MoleculeData & data, const WinPrefs & prefs,
+								  const std::vector<SceneOverlay> & overlays,
+								  bool captureThreeDimensionalGrid) {
+	Scene scene = BuildMolecularGeometry(data, prefs);
+	scene.symbolLabels = prefs.ShowAtomicSymbolLabels();
+	scene.numberLabels = prefs.ShowAtomNumberLabels();
+	scene.showAxes = data.ShowAxis();
+	scene.showSymmetryElements = prefs.ShowSymmetryOperators();
+	scene.overlays = overlays;
 	scene.annotations = BuildAnnotations(data, prefs);
+	AddAxes(data, scene);
+	AddSymmetryElements(data, scene);
+
+	const Frame * frame = data.GetCurrentFramePtr();
+	if (!frame) return scene;
+
+	AddAtomLabels(data, prefs, scene);
+	AddVibrationVectors(data, prefs, *frame, scene);
+	AddGradientVectors(prefs, *frame, scene);
 
 	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
 		const Surface * base = frame->GetSurface(i);
 		if (!base) continue;
-		SceneSurface built;
-		built.id = base->ID;
-		built.surfaceId = base->GetUniqueID();
-		built.meshRevision = base->GetMeshRevision();
-		built.dimensions = base->GetDimensions();
-		built.surfaceType = static_cast<int>(base->GetSurfaceType());
-		const char * label = base->Label;	// refreshed by MoleculeData::UpdateSurfacesForDisplay
-		built.label = label ? label : "";
-		built.visible = base->Visible;
-		if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(base)) {
-			built.origin = surface->Start;
-			built.end = surface->End;
-			built.xGridPoints = surface->NumGridPoints;
-			built.contourBothPosNeg = surface->ContourBothPosNeg();
-			built.gridScale = surface->GetScale();
-			built.maxValue = surface->GetMaxValue();
-			built.contourValue = surface->MaxContourValue;
-			built.gridMinimum = surface->GridMin;
-			built.gridMaximum = surface->GridMax;
-			built.positiveColor = FromRGB(surface->PosColor);
-			built.negativeColor = FromRGB(surface->NegColor);
-			CopyGrid(surface->Grid,
-					 SafeGridCount(surface->GridAllocation, surface->NumGridPoints),
-					 built.grid);
-		} else if (const Surf2DBase * surface = dynamic_cast<const Surf2DBase *>(base)) {
-			built.origin = surface->Origin;
-			built.xIncrement = surface->XInc;
-			built.yIncrement = surface->YInc;
-			built.xGridPoints = surface->NumGridPoints;
-			built.yGridPoints = surface->NumGridPoints;
-			built.contourCount = surface->NumContours;
-			built.contourBothPosNeg = surface->ContourBothPosNeg();
-			built.showZeroContour = surface->GetShowZeroContour();
-			built.showPlottingPlane = surface->ShowPlottingPlane();
-			built.dashedContours = surface->GetDashLine();
-			built.maxValue = surface->GetMaxValue();
-			built.contourValue = surface->MaxContourValue;
-			built.gridMinimum = surface->GridMin;
-			built.gridMaximum = surface->GridMax;
-			built.positiveColor = FromRGB(surface->PosColor);
-			built.negativeColor = FromRGB(surface->NegColor);
-			CopyGrid(surface->Grid,
-					 SafeGridCount(surface->GridAllocation, surface->NumGridPoints,
-								   surface->NumGridPoints),
-					 built.grid);
-		} else if (const Surf3DBase * surface = dynamic_cast<const Surf3DBase *>(base)) {
-			built.solid = surface->SolidSurface();
-			built.colorByValue = surface->ColorByValue();
-			built.useSurfaceNormals = surface->UseSurfaceNormals();
-			built.contourBothPosNeg = surface->ContourBothPosNeg();
-			built.rgbColoration = surface->UseRGBColoration();
-			built.invertColoration = surface->InvertRGBColoration();
-			built.transparency = surface->Transparency;
-			built.contourValue = surface->ContourValue;
-			built.maxValue = surface->MaxMEPValue;
-			built.gridMinimum = surface->GridMin;
-			built.gridMaximum = surface->GridMax;
-			built.origin = surface->Origin;
-			built.xIncrement.x = surface->XGridInc;
-			built.yIncrement.y = surface->YGridInc;
-			built.zIncrement = surface->ZGridInc;
-			built.xGridPoints = surface->NumXGridPoints;
-			built.yGridPoints = surface->NumYGridPoints;
-			built.zGridPoints = surface->NumZGridPoints;
-			built.positiveTriangles = surface->NumPosContourTriangles;
-			built.negativeTriangles = surface->NumNegContourTriangles;
-			built.positiveColor = FromRGB(surface->PosColor);
-			built.negativeColor = FromRGB(surface->NegColor);
-			if (const OrbSurfBase * orbital = dynamic_cast<const OrbSurfBase *>(base)) {
-				built.targetOrb = orbital->GetTargetOrb();
-			}
-			if (captureThreeDimensionalGrid) {
-				CopyGrid(surface->Grid,
-						 SafeGridCount(surface->GridAllocation, surface->NumXGridPoints,
-									   surface->NumYGridPoints, surface->NumZGridPoints),
-						 built.grid);
-			}
-			if (surface->ContourHndl && surface->NumVertices > 0) {
-				const long vertexCount = std::min(std::max(0L, surface->NumVertices),
-												  std::max(0L, surface->ContourAllocation));
-				built.vertices.assign(surface->ContourHndl, surface->ContourHndl + vertexCount);
-				if (surface->SurfaceNormals) {
-					const long normalCount = std::min(vertexCount, std::max(0L, surface->SNormAllocation));
-					built.normals.assign(surface->SurfaceNormals, surface->SurfaceNormals + normalCount);
-				}
-				const long triangleSlots = std::max(0L, surface->VertexAllocation) / 3;
-				const long positiveTriangles = std::min(
-					std::max(0L, surface->NumPosContourTriangles), triangleSlots);
-				const long negativeTriangles = std::min(
-					std::max(0L, surface->NumNegContourTriangles), triangleSlots - positiveTriangles);
-				const long triangleIndexCount = (positiveTriangles + negativeTriangles) * 3;
-				if (surface->VertexList && triangleIndexCount > 0) {
-					built.triangles.assign(surface->VertexList,
-										   surface->VertexList + triangleIndexCount);
-				}
-				if (surface->List) {
-					const long valueCount = std::min(vertexCount, std::max(0L, surface->ListAllocation));
-					built.vertexValues.assign(surface->List, surface->List + valueCount);
-				}
-			}
-		}
-		scene.surfaces.push_back(std::move(built));
+		scene.surfaces.push_back(BuildSurface(*base, captureThreeDimensionalGrid));
 	}
 	return scene;
 }
