@@ -1,7 +1,8 @@
 /*
  * Checks the resolved 3D surface mesh (BuildSurfaceMesh): which lobes are
  * kept, flat and smooth normals, colouring by value, alpha, wire/blended
- * flags, dropped triangles and the content key.
+ * flags, dropped triangles, the content key, mesh reuse, and the 1D plot
+ * profile.
  *
  * Usage: core_surface_mesh_test (needs no input files)
  */
@@ -194,6 +195,70 @@ static void TestReuse() {
 	Check(!CanReuseSurfaceMesh(notANumberBefore, notANumber, 1.0f), "a NaN setting never reuses");
 }
 
+static SceneSurface ProfileFixture() {
+	SceneSurface surface;
+	surface.dimensions = 1;
+	surface.origin = CPoint3D(0, 0, 0);
+	surface.end = CPoint3D(3, 0, 0);
+	surface.xGridPoints = 4;
+	surface.grid = {0.0f, 1.0f, 3.0f, 0.5f};
+	surface.contourValue = 2.0f;
+	surface.gridMinimum = 0.0f;
+	surface.gridMaximum = 3.0f;
+	surface.gridScale = 2.0f;
+	return surface;
+}
+
+static void TestProfile() {
+	SceneSurface surface = ProfileFixture();
+	SceneProfile profile = BuildSurfaceProfile(surface);
+	Check(profile.segments.size() == 3, "one segment per grid interval");
+	if (profile.segments.size() != 3) return;
+	Check(Near(profile.segments[1].baseStart.x, 1.0f) && Near(profile.segments[1].baseEnd.x, 2.0f),
+		  "segments step along the line");
+	Check(Near(profile.segments[0].heightStart, 0.0f) && Near(profile.segments[0].heightEnd, 2.0f),
+		  "heights are value times scale");
+	Check(Near(profile.segments[1].heightEnd, 4.0f) && Near(profile.segments[2].heightStart, 4.0f),
+		  "values above the contour value are cut off there");
+	// Red at the contour value (the top of the range, as the grid maximum is
+	// above it), blue at the minimum.
+	Check(Near(profile.segments[0].color.r, 0.0f) && Near(profile.segments[0].color.b, 1.0f),
+		  "the lowest value is blue");
+	Check(Near(profile.segments[2].color.r, 1.0f) && Near(profile.segments[2].color.b, 0.0f),
+		  "a value at the contour value is red");
+	Check(profile.stubs.size() == 1 && Near(profile.stubs[0].base.x, 3.0f) &&
+		  Near(profile.stubs[0].height, 1.0f),
+		  "a non-zero value at the end gets a rod, none at a zero start");
+	Check(profile.markers.empty(), "and no marker");
+	Check(profile.axisRadius > 0.0f && profile.segmentRadius > 0.0f, "radii are resolved");
+
+	surface.grid[0] = 1.5f;
+	profile = BuildSurfaceProfile(surface);
+	Check(profile.stubs.size() == 2 && profile.markers.size() == 1 &&
+		  Near(profile.markers[0].position.x, 3.0f) && Near(profile.stubs[0].height, 3.0f),
+		  "a non-zero start adds a rod at the origin and a marker at the last sample");
+
+	surface = ProfileFixture();
+	surface.xGridPoints = 1;
+	Check(BuildSurfaceProfile(surface).segments.empty(), "one point draws nothing");
+	surface = ProfileFixture();
+	surface.grid.pop_back();
+	Check(BuildSurfaceProfile(surface).segments.empty(), "a short grid draws nothing");
+}
+
+static void TestProfileUp() {
+	const CPoint3D origin(0, 0, 0);
+	const CPoint3D end(3, 0, 0);
+	CPoint3D up = ProfileUpDirection(origin, end, CPoint3D(0, 0, 1));
+	Check(Near(up.x, 0.0f) && Near(up.y, -1.0f) && Near(up.z, 0.0f),
+		  "viewed along z, positive values stand off towards -y");
+	up = ProfileUpDirection(origin, end, CPoint3D(0, 1, 0));
+	Check(Near(up.z, 1.0f) && Near(up.x, 0.0f), "it turns with the view");
+	up = ProfileUpDirection(origin, end, CPoint3D(1, 0, 0));
+	Check(Near(up.x, 0.0f) && Near(up.y, 0.0f) && Near(up.z, 0.0f),
+		  "a line along the view normal gives no direction");
+}
+
 int main() {
 	TestLobes();
 	TestNormals();
@@ -202,6 +267,8 @@ int main() {
 	TestBadData();
 	TestContentKey();
 	TestReuse();
+	TestProfile();
+	TestProfileUp();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

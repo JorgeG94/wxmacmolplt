@@ -203,6 +203,34 @@ std::string Scene::Dump(void) const {
 				<< " color_sums " << sums[0] << " " << sums[1] << " " << sums[2]
 				<< " " << sums[3] << "\n";
 		}
+		if (surface.dimensions == 1) {
+			const SceneProfile & profile = surface.profile;
+			out << "surface_profile " << surface.id
+				<< " segments " << profile.segments.size()
+				<< " stubs " << profile.stubs.size()
+				<< " markers " << profile.markers.size()
+				<< " radii " << profile.endpointRadius << " " << profile.axisRadius
+				<< " " << profile.segmentRadius << " " << profile.stubRadius
+				<< " " << profile.markerRadius << "\n";
+			out << "profile_heights " << surface.id;
+			for (const SceneProfileSegment & segment : profile.segments)
+				out << " " << segment.heightStart;
+			if (!profile.segments.empty()) out << " " << profile.segments.back().heightEnd;
+			out << "\nprofile_reds " << surface.id;
+			for (const SceneProfileSegment & segment : profile.segments)
+				out << " " << segment.color.r;
+			out << "\n";
+			for (const SceneProfileStub & stub : profile.stubs) {
+				out << "profile_stub " << surface.id << " base ";
+				DumpPoint(out, stub.base);
+				out << " height " << stub.height << "\n";
+			}
+			for (const SceneProfileMarker & marker : profile.markers) {
+				out << "profile_marker " << surface.id << " at ";
+				DumpPoint(out, marker.position);
+				out << "\n";
+			}
+		}
 		if (surface.dimensions == 2) {
 			out << "surface_contour_lines " << surface.id << " " << surface.contourLines.size() << "\n";
 			for (const SceneLineSet & set : surface.contourLines) {
@@ -698,6 +726,7 @@ void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface & buil
 	CopyGrid(surface.Grid,
 			 SafeGridCount(surface.GridAllocation, surface.NumGridPoints),
 			 built.grid);
+	built.profile = BuildSurfaceProfile(built);
 }
 
 void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & prefs,

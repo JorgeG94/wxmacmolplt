@@ -36,6 +36,7 @@
 #include "Gradient.h"
 #include "GLRenderCache.h"
 #include "Scene.h"
+#include "SceneSurfaceGeometry.h"
 #include "main.h"
 
 // ----------------------------------------------------------------------------
@@ -1287,78 +1288,47 @@ long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,
 									   myGLTriangle * transpTri) {
 	if (!surface.visible) return 0;
 	if (surface.dimensions == 1) {
-		if (surface.xGridPoints < 2 ||
-			surface.grid.size() < static_cast<size_t>(surface.xGridPoints)) return 0;
+		const SceneProfile & profile = surface.profile;
+		if (profile.segments.empty()) return 0;
+		const auto drawSphere = [this](const CPoint3D & center, float radius) {
+			glPushMatrix();
+			glTranslatef(center.x, center.y, center.z);
+			glScalef(radius, radius, radius);
+			glCallList(GetSphereList());
+			glPopMatrix();
+		};
 		glLoadName(MMP_1DSURFACE);
 		glPushName(static_cast<GLuint>(surface.id + 1));
 		glPushName(1);
-		glPushMatrix();
-		glTranslatef(surface.origin.x, surface.origin.y, surface.origin.z);
-		glScalef(0.05f, 0.05f, 0.05f);
-		glCallList(GetSphereList());
-		glPopMatrix();
+		drawSphere(surface.origin, profile.endpointRadius);
 		glLoadName(2);
-		glPushMatrix();
-		glTranslatef(surface.end.x, surface.end.y, surface.end.z);
-		glScalef(0.05f, 0.05f, 0.05f);
-		glCallList(GetSphereList());
-		glPopMatrix();
+		drawSphere(surface.end, profile.endpointRadius);
 
-		CPoint3D vector = surface.end - surface.origin;
-		CPoint3D perpendicular;
-		OrthoVector(vector, perpendicular);
-		vector *= 1.0f / (surface.xGridPoints - 1);
-		CPoint3D currentPoint = surface.origin;
-		CPoint3D nextPoint;
+		// The one thing the camera decides: which way the plot stands off the
+		// line so that it faces the viewer. The axis and endpoint spheres keep
+		// the colour left in the GL state by what was drawn before them.
 		const Matrix4D & rotation = MainData->GetRotationMatrix();
-		const CPoint3D normal(rotation[0][2], rotation[1][2], rotation[2][2]);
-		CPoint3D projectedStart = surface.origin;
-		CPoint3D projectedEnd = surface.end;
-		ProjectToPlane(normal, surface.origin, projectedStart);
-		ProjectToPlane(normal, surface.origin, projectedEnd);
-		CPoint3D projectedVector = projectedEnd - projectedStart;
-		CrossProduct3D(&projectedVector, &normal, &perpendicular);
-		Normalize3D(&perpendicular);
-		const float rangeFactor = surface.gridMaximum > surface.contourValue
-			? 1.0f / (surface.contourValue - surface.gridMinimum)
-			: 1.0f / (surface.gridMaximum - surface.gridMinimum);
-		float currentValue = std::min(surface.grid.front(), surface.contourValue);
-		float nextValue = currentValue;
+		const CPoint3D up = ProfileUpDirection(surface.origin, surface.end,
+			CPoint3D(rotation[0][2], rotation[1][2], rotation[2][2]));
 		GLUquadricObj * quadric = gluNewQuadric();
 		CreateCylinderFromLine(quadric, surface.origin, surface.end,
-							   0.02f, 5, 5, false);
+							   profile.axisRadius, 5, 5, false);
 		glLoadName(0);
-		for (long i = 0; i < surface.xGridPoints - 1; i++) {
-			nextValue = std::min(surface.grid[static_cast<size_t>(i + 1)],
-								 surface.contourValue);
-			nextPoint = currentPoint + vector;
-			const float red = (currentValue - surface.gridMinimum) * rangeFactor;
-			glColor3f(red, 0.0f, 1.0f - red);
+		for (const SceneProfileSegment & segment : profile.segments) {
+			glColor3f(segment.color.r, segment.color.g, segment.color.b);
 			CreateCylinderFromLine(quadric,
-				currentPoint + perpendicular * (currentValue * surface.gridScale),
-				nextPoint + perpendicular * (nextValue * surface.gridScale),
-				0.05f, 5, 5, true);
-			currentValue = nextValue;
-			currentPoint = nextPoint;
+				segment.baseStart + up * segment.heightStart,
+				segment.baseEnd + up * segment.heightEnd,
+				profile.segmentRadius, 5, 5, true);
 		}
-		glColor3f(1.0f, 1.0f, 1.0f);
-		if (std::fabs(surface.grid.front()) > 1e-6f) {
-			glPushMatrix();
-			glTranslatef(nextPoint.x, nextPoint.y, nextPoint.z);
-			glScalef(0.05f, 0.05f, 0.05f);
-			glCallList(GetSphereList());
-			glPopMatrix();
-			currentValue = surface.gridScale *
-				std::min(surface.grid.front(), surface.contourValue);
-			CreateCylinderFromLine(quadric, surface.origin,
-				surface.origin + perpendicular * currentValue, 0.02f, 5, 5, true);
+		for (const SceneProfileMarker & marker : profile.markers) {
+			glColor3f(marker.color.r, marker.color.g, marker.color.b);
+			drawSphere(marker.position, profile.markerRadius);
 		}
-		if (std::fabs(surface.grid[static_cast<size_t>(surface.xGridPoints - 1)]) > 1e-6f) {
-			currentValue = surface.gridScale *
-				std::min(surface.grid[static_cast<size_t>(surface.xGridPoints - 1)],
-						 surface.contourValue);
-			CreateCylinderFromLine(quadric, surface.end,
-				surface.end + perpendicular * currentValue, 0.02f, 5, 5, true);
+		for (const SceneProfileStub & stub : profile.stubs) {
+			glColor3f(stub.color.r, stub.color.g, stub.color.b);
+			CreateCylinderFromLine(quadric, stub.base, stub.base + up * stub.height,
+								   profile.stubRadius, 5, 5, true);
 		}
 		if (quadric) gluDeleteQuadric(quadric);
 		glPopName();

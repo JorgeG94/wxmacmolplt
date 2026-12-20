@@ -5,6 +5,8 @@
 #include <cstring>
 #include <utility>
 
+#include "Math3D.h"
+
 namespace {
 
 /// How many levels of the given spacing the range reaches (the zero level
@@ -330,4 +332,68 @@ bool CanReuseSurfaceMesh(const SceneSurface & previous, const SceneSurface & cur
 		previous.triangles.size() == current.triangles.size() &&
 		previous.vertexValues.size() == current.vertexValues.size() &&
 		previous.mesh.lineWidth == wireLineWidth;
+}
+
+SceneProfile BuildSurfaceProfile(const SceneSurface & surface) {
+	SceneProfile profile;
+	const long points = surface.xGridPoints;
+	if (points < 2 || surface.grid.size() < static_cast<size_t>(points)) return profile;
+	profile.endpointRadius = 0.05f;
+	profile.axisRadius = 0.02f;
+	profile.segmentRadius = 0.05f;
+	profile.stubRadius = 0.02f;
+	profile.markerRadius = 0.05f;
+
+	CPoint3D step = surface.end - surface.origin;
+	step *= 1.0f / (points - 1);
+	const float rangeFactor = surface.gridMaximum > surface.contourValue
+		? 1.0f / (surface.contourValue - surface.gridMinimum)
+		: 1.0f / (surface.gridMaximum - surface.gridMinimum);
+	CPoint3D currentPoint = surface.origin;
+	CPoint3D nextPoint = currentPoint;
+	float currentValue = std::min(surface.grid.front(), surface.contourValue);
+	for (long i = 0; i < points - 1; i++) {
+		const float nextValue = std::min(surface.grid[static_cast<size_t>(i + 1)],
+										 surface.contourValue);
+		nextPoint = currentPoint + step;
+		const float red = (currentValue - surface.gridMinimum) * rangeFactor;
+		SceneProfileSegment segment;
+		segment.baseStart = currentPoint;
+		segment.baseEnd = nextPoint;
+		segment.heightStart = currentValue * surface.gridScale;
+		segment.heightEnd = nextValue * surface.gridScale;
+		segment.color = SceneColor{red, 0.0f, 1.0f - red, 1.0f};
+		profile.segments.push_back(segment);
+		currentValue = nextValue;
+		currentPoint = nextPoint;
+	}
+
+	const SceneColor white{1.0f, 1.0f, 1.0f, 1.0f};
+	const float first = surface.grid.front();
+	const float last = surface.grid[static_cast<size_t>(points - 1)];
+	if (std::fabs(first) > 1e-6f) {
+		// The sphere sits on the line at the last sample, as it always has,
+		// not at the rod it goes with.
+		profile.markers.push_back({nextPoint, white});
+		profile.stubs.push_back({surface.origin,
+			surface.gridScale * std::min(first, surface.contourValue), white});
+	}
+	if (std::fabs(last) > 1e-6f) {
+		profile.stubs.push_back({surface.end,
+			surface.gridScale * std::min(last, surface.contourValue), white});
+	}
+	return profile;
+}
+
+CPoint3D ProfileUpDirection(const CPoint3D & origin, const CPoint3D & end,
+							const CPoint3D & viewNormal) {
+	CPoint3D projectedStart = origin;
+	CPoint3D projectedEnd = end;
+	ProjectToPlane(viewNormal, origin, projectedStart);
+	ProjectToPlane(viewNormal, origin, projectedEnd);
+	CPoint3D projectedVector = projectedEnd - projectedStart;
+	CPoint3D up;
+	CrossProduct3D(&projectedVector, &viewNormal, &up);
+	Normalize3D(&up);
+	return up;
 }

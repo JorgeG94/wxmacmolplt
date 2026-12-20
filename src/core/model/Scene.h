@@ -140,6 +140,50 @@ struct SceneMesh {
 	uint64_t contentKey = 0;
 };
 
+/// One piece of the curve of a 1D surface plot. The curve stands off the line
+/// between the surface's origin and end by a height along the plot's "up"
+/// direction, which is perpendicular to the line and faces the viewer, so the
+/// renderer works it out from the camera (ProfileUpDirection); everything else
+/// is resolved. A point of the segment is base + up * height.
+struct SceneProfileSegment {
+	CPoint3D baseStart;
+	CPoint3D baseEnd;
+	float heightStart = 0.0f;
+	float heightEnd = 0.0f;
+	SceneColor color;
+};
+
+/// A rod standing on the line at base, of the given height along up (negative
+/// values point the other way), capped with a sphere.
+struct SceneProfileStub {
+	CPoint3D base;
+	float height = 0.0f;
+	SceneColor color;
+};
+
+/// A sphere on the line of a 1D plot.
+struct SceneProfileMarker {
+	CPoint3D position;
+	SceneColor color;
+};
+
+/// What a 1D surface (a value plotted along a line) is drawn from. Empty when
+/// the surface holds no usable grid. Radii are in scene units.
+struct SceneProfile {
+	/// Cylinders joining the curve's samples, in order along the line.
+	std::vector<SceneProfileSegment> segments;
+	/// Rods marking a non-zero value at the line's two ends.
+	std::vector<SceneProfileStub> stubs;
+	std::vector<SceneProfileMarker> markers;
+	/// Spheres at the line's origin and end (pickable handles).
+	float endpointRadius = 0.0f;
+	/// Thin cylinder along the line itself.
+	float axisRadius = 0.0f;
+	float segmentRadius = 0.0f;
+	float stubRadius = 0.0f;
+	float markerRadius = 0.0f;
+};
+
 struct SceneSurface {
 	long id = -1;
 	/// Identity of the underlying Surface object: the same across scene
@@ -192,6 +236,8 @@ struct SceneSurface {
 	std::vector<SceneLineSet> contourLines;
 	/// 3D surfaces: the resolved triangle mesh (empty when nothing is drawn).
 	SceneMesh mesh;
+	/// 1D surfaces: the plot along the line, resolved.
+	SceneProfile profile;
 };
 
 struct SceneSymmetryElement {
