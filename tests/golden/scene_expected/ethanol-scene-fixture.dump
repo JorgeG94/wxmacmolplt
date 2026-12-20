@@ -33,20 +33,22 @@ annotation 1 type 2 atoms 0 1 points 2 1.18799996 -0.382999986 0 0 0.552999973 0
 annotation 2 type 3 atoms 0 1 2 points 3 1.18799996 -0.382999986 0 0 0.552999973 0 -1.18700004 -0.246999994 0 value 107.787468 bond_width 0 bond_offset 0 marker_radius 0
 annotation 3 type 4 atoms 0 1 2 3 points 4 1.18799996 -0.382999986 0 0 0.552999973 0 -1.18700004 -0.246999994 0 2.09800005 0.207000002 0 value 0 bond_width 0 bond_offset 0 marker_radius 0
 surfaces: 1
-surface 0 dimensions 3 type 9 label "fixture mesh" visible true solid true color_by_value true normals true both_signs true zero_contour false plotting_plane false transparency 12 contour 0.5 grid_scale 1 max_value 1 origin 0 0 0 end 0 0 0 x_increment 0.100000001 0 0 y_increment 0 0.100000001 0 z_increment 0.100000001 grid 2 2 2 contours 0 triangles 1 0 colors 1 0 0 1 0 0 1 1
+surface 0 dimensions 3 type 9 label "fixture mesh" visible true solid true color_by_value true normals true both_signs true zero_contour false plotting_plane false dashed_contours false rgb_coloration true invert_coloration false target_orb -1 transparency 12 contour 0.5 grid_scale 1 max_value 1 grid_range 0 0 origin 0 0 0 end 0 0 0 x_increment 0.100000001 0 0 y_increment 0 0.100000001 0 z_increment 0.100000001 grid 2 2 2 contours 0 triangles 1 0 colors 1 0 0 1 0 0 1 1
 surface_grid 0 8 0 0.100000001 0.200000003 0.300000012 0.400000006 0.5 0.600000024 0.699999988
 surface_vertex_values 0 3 0.200000003 0.5 0.800000012
 surface_vertices 0 3 0 0 0 1 0 0 0 1 0
 surface_normals 0 3 0 0 1 0 0 1 0 0 1
 surface_triangles 0 3 0 1 2
 symmetry_elements: 0
+axes: 0
+symmetry_primitives: 0
 overlays: 9
-overlay 100 space screen text "fixture overlay" position 12 34 color 0 0 0 1
-overlay 0 space world text "C 1" origin 1.18799996 -0.382999986 0 color 0.269703209 0.269703209 0.269703209 1
-overlay 1 space world text "C 2" origin 0 0.552999973 0 color 0.269703209 0.269703209 0.269703209 1
-overlay 3 space world text "H 4" origin 2.09800005 0.207000002 0 color 1 1 1 1
-overlay 4 space world text "H 5" origin 1.17999995 -1.00899994 0.883000016 color 1 1 1 1
-overlay 5 space world text "H 6" origin 1.17999995 -1.00899994 -0.883000016 color 1 1 1 1
-overlay 6 space world text "H 7" origin 0 1.19599998 0.879999995 color 1 1 1 1
-overlay 7 space world text "H 8" origin 0 1.19599998 -0.879999995 color 1 1 1 1
-overlay 8 space world text "H 9" origin -1.94599998 0.323000014 0 color 1 1 1 1
+overlay 100 space screen text "fixture overlay" offset 0 scale 0 position 12 34 color 0 0 0 1
+overlay 0 space world text "C1" offset 0.394999981 scale 0.130799994 origin 1.18799996 -0.382999986 0 color 0.269703209 0.269703209 0.269703209 1
+overlay 1 space world text "C2" offset 0.394999981 scale 0.130799994 origin 0 0.552999973 0 color 0.269703209 0.269703209 0.269703209 1
+overlay 3 space world text "H4" offset 0.195000008 scale 0.114799999 origin 2.09800005 0.207000002 0 color 1 1 1 1
+overlay 4 space world text "H5" offset 0.195000008 scale 0.114799999 origin 1.17999995 -1.00899994 0.883000016 color 1 1 1 1
+overlay 5 space world text "H6" offset 0.195000008 scale 0.114799999 origin 1.17999995 -1.00899994 -0.883000016 color 1 1 1 1
+overlay 6 space world text "H7" offset 0.195000008 scale 0.114799999 origin 0 1.19599998 0.879999995 color 1 1 1 1
+overlay 7 space world text "H8" offset 0.195000008 scale 0.114799999 origin 0 1.19599998 -0.879999995 color 1 1 1 1
+overlay 8 space world text "H9" offset 0.195000008 scale 0.114799999 origin -1.94599998 0.323000014 0 color 1 1 1 1

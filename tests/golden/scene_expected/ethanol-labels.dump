@@ -30,13 +30,15 @@ vectors: 0
 annotations: 0
 surfaces: 0
 symmetry_elements: 0
+axes: 0
+symmetry_primitives: 0
 overlays: 9
-overlay 0 space world text "C 1" origin 1.18799996 -0.382999986 0 color 0.269703209 0.269703209 0.269703209 1
-overlay 1 space world text "C 2" origin 0 0.552999973 0 color 0.269703209 0.269703209 0.269703209 1
-overlay 2 space world text "O 3" origin -1.18700004 -0.246999994 0 color 1 0 0 1
-overlay 3 space world text "H 4" origin 2.09800005 0.207000002 0 color 1 1 1 1
-overlay 4 space world text "H 5" origin 1.17999995 -1.00899994 0.883000016 color 1 1 1 1
-overlay 5 space world text "H 6" origin 1.17999995 -1.00899994 -0.883000016 color 1 1 1 1
-overlay 6 space world text "H 7" origin 0 1.19599998 0.879999995 color 1 1 1 1
-overlay 7 space world text "H 8" origin 0 1.19599998 -0.879999995 color 1 1 1 1
-overlay 8 space world text "H 9" origin -1.94599998 0.323000014 0 color 1 1 1 1
+overlay 0 space world text "C1" offset 0.394999981 scale 0.130799994 origin 1.18799996 -0.382999986 0 color 0.269703209 0.269703209 0.269703209 1
+overlay 1 space world text "C2" offset 0.394999981 scale 0.130799994 origin 0 0.552999973 0 color 0.269703209 0.269703209 0.269703209 1
+overlay 2 space world text "O3" offset 0.37499997 scale 0.129199997 origin -1.18700004 -0.246999994 0 color 1 0 0 1
+overlay 3 space world text "H4" offset 0.195000008 scale 0.114799999 origin 2.09800005 0.207000002 0 color 1 1 1 1
+overlay 4 space world text "H5" offset 0.195000008 scale 0.114799999 origin 1.17999995 -1.00899994 0.883000016 color 1 1 1 1
+overlay 5 space world text "H6" offset 0.195000008 scale 0.114799999 origin 1.17999995 -1.00899994 -0.883000016 color 1 1 1 1
+overlay 6 space world text "H7" offset 0.195000008 scale 0.114799999 origin 0 1.19599998 0.879999995 color 1 1 1 1
+overlay 7 space world text "H8" offset 0.195000008 scale 0.114799999 origin 0 1.19599998 -0.879999995 color 1 1 1 1
+overlay 8 space world text "H9" offset 0.195000008 scale 0.114799999 origin -1.94599998 0.323000014 0 color 1 1 1 1

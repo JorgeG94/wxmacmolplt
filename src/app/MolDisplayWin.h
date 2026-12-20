@@ -51,6 +51,7 @@ class GLRenderCache;
 class Scene;
 struct SceneAtom;
 struct SceneBond;
+struct SceneSurface;
 
 //#define ID_LOCAL_PREFERENCES 501
 /** MMP_EventID contains a series of ids used mostly for menu items within the
@@ -698,9 +699,11 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void DrawGL(int do_shader = true);
 		void SortTransparentTriangles();
 		void DrawTransparentTriangles();
-		void DrawMoleculeCoreGL();
-		void AddAxisGL();
-		void AddSymmetryOperators();
+		void DrawMoleculeCoreGL(const Scene & scene);
+		void AddAxisGL(const Scene & scene);
+		void AddSymmetryOperators(const Scene & scene);
+		void DrawLabel(const Scene & scene);
+		long DrawSceneSurfaceGL(const SceneSurface & surface, myGLTriangle * transpTri);
 		void ReleaseLists();
 		void Rotate(wxMouseEvent&);
 		void ShowRotation(bool ShowAngles, bool ShowTrackball);
@@ -725,7 +728,6 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void PrintGL(wxDC * dc, const float & scaleFactor);
 		void SetHighliteMode(bool state) { mHighliteState = state; }
 		void DrawStaticLabel(const char* label, GLfloat x, GLfloat y);
-		void DrawLabel();
 		void SelectionChanged(bool mode);
 		GLuint GetLengthTexId() const {return length_anno_tex_id;}
 		GLuint GetSphereList() const { return sphere_list; }

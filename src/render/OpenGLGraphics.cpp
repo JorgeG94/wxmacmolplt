@@ -58,7 +58,7 @@ void CreateCylinderFromLine(GLUquadricObj * qobj, const CPoint3D & lineStart,
 							int nslices = 4, int nstacks = 1, bool cap = false);
 void DrawRotationAxis(const CPoint3D & lineStart, const CPoint3D & lineEnd,
 					  const int & order);
-void DrawInversionPoint(void);
+void DrawInversionPoint(const CPoint3D & origin);
 void DrawTranslucentPlane(const CPoint3D & origin, const CPoint3D & p1,
 						  const CPoint3D & p2);
 void DrawArrow(const float & length, const float & width, const int & quality);
@@ -207,38 +207,25 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
 static void DrawSceneAnnotation(const SceneAnnotation & annotation,
 								const MolDisplayWin * win);
 
-/// Draws a surface with the Draw3DGL() of its concrete type (not virtual, so
-/// the core library doesn't depend on the renderer). Returns the number of
-/// transparent triangles added, as Draw3DGL does.
-static long DrawSurface3DGL(Surface * surface, MoleculeData * data, WinPrefs * prefs,
-							myGLTriangle * transpTri, unsigned int shader_program = 0) {
-	if (Orb3DSurface * s = dynamic_cast<Orb3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
-	if (MEP3DSurface * s = dynamic_cast<MEP3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
-	if (TEDensity3DSurface * s = dynamic_cast<TEDensity3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
-	if (General3DSurface * s = dynamic_cast<General3DSurface *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
-	if (Surf2DBase * s = dynamic_cast<Surf2DBase *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
-	if (Surf1DBase * s = dynamic_cast<Surf1DBase *>(surface)) return s->Draw3DGL(data, prefs, transpTri, shader_program);
-	return 0;
-}
-
 void MolDisplayWin::DrawGL(int do_shader) {
 	if (GLUpdateInProgress) return;	//a previous call in the stack is already updating this window. Do not repeat.
 	// Callers make this window's GL context current before drawing.
 	GLRenderCache::Scope renderCacheScope(renderCache.get());
 	renderCache->BeginFrame();
+	const Scene scene = SceneBuilder::BuildForDisplay(MainData, Prefs);
 	
 	GLUpdateInProgress = true;	//set the flag to prevent calls from updating at the same time.
 
 	// Make (0, 0, WindowSize) the origin.  Moves geometry away from camera.
 	glTranslatef(0, 0, -MainData->WindowSize);
 
-	if ((Prefs->ShowAtomicSymbolLabels() || Prefs->ShowAtomNumberLabels()) &&
+	if ((scene.symbolLabels || scene.numberLabels) &&
 		(shader_program == 0 || do_shader)) {
 		glMatrixMode(GL_TEXTURE);
 		glPushMatrix();
 		glLoadIdentity();
 		glMatrixMode(GL_MODELVIEW);
-		DrawLabel();
+		DrawLabel(scene);
 		glMatrixMode(GL_TEXTURE);
 		glPopMatrix();
 		glMatrixMode(GL_MODELVIEW);
@@ -255,7 +242,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 
 	// We're in a good space to draw the axis.  We've rotated, but we haven't
 	// moved around for the molecule yet.
-	if (MainData->ShowAxis()) AddAxisGL();
+	if (scene.showAxes) AddAxisGL(scene);
 
 	if (GLEW_VERSION_2_0 && do_shader) {
 		GLint mode;
@@ -267,7 +254,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	}
 	
 	//Draw the main molecular geometry
-	if (MainData->cFrame->NumAtoms > 0) {
+	if (!scene.atoms.empty()) {
 		if (MainListActive) {
 			glCallList(MainDisplayList);
 		} else { // build the main display list
@@ -276,7 +263,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 			// transformation.
 			// MainDisplayList = glGenLists(1); 
 			// glNewList(MainDisplayList, GL_COMPILE_AND_EXECUTE); 
-			DrawMoleculeCoreGL();
+			DrawMoleculeCoreGL(scene);
 			// glEndList(); 
 			// MainListActive = true; 
 		}
@@ -286,8 +273,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glUseProgram(0);
 	}
 
-	const std::vector<SceneAnnotation> annotations =
-		SceneBuilder::BuildAnnotations(MainData, Prefs);
+	const std::vector<SceneAnnotation> & annotations = scene.annotations;
 	if (!annotations.empty()) {
 		glMatrixMode(GL_TEXTURE);
 		glPushMatrix();
@@ -315,7 +301,6 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	}
 
 	// Add any surfaces
-	Surface * lSurface = MainData->cFrame->SurfaceList;
 	haveTransparentSurfaces = false;
 
 	glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, l_emissive);
@@ -323,21 +308,19 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 30.0f);
 
 	glEnable(GL_RESCALE_NORMAL);
-	int surf_id = 0;
-	while (lSurface) {
-		++surf_id;
-		if (lSurface->GetVisibility()) {
-			if (!lSurface->isTransparent()) {
-				DrawSurface3DGL(lSurface, MainData, Prefs, NULL);
-			} else {
-				haveTransparentSurfaces = true;
-			}
+	for (const SceneSurface & surface : scene.surfaces) {
+		if (!surface.visible) continue;
+		const bool transparent = surface.dimensions == 3 && surface.solid &&
+			surface.transparency > 0;
+		if (transparent) {
+			haveTransparentSurfaces = true;
+		} else {
+			DrawSceneSurfaceGL(surface, NULL);
 		}
-		lSurface = lSurface->GetNextSurface();
 	}
 	glDisable(GL_RESCALE_NORMAL);
 
-	if (Prefs->ShowSymmetryOperators()) {
+	if (scene.showSymmetryElements) {
 		if (GLEW_VERSION_2_0) {
 			glUseProgram(0);
 		}
@@ -345,7 +328,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glPushMatrix();
 		glLoadIdentity();
 		glMatrixMode(GL_MODELVIEW);
-		AddSymmetryOperators();
+		AddSymmetryOperators(scene);
 		glMatrixMode(GL_TEXTURE);
 		glPopMatrix();
 		glMatrixMode(GL_MODELVIEW);
@@ -359,29 +342,28 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	if (haveTransparentSurfaces) {
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		lSurface = MainData->cFrame->SurfaceList;
 		if (! transpTriList) {
 			long totalTriCount = 0;
-			while (lSurface) {
-				if (lSurface->GetVisibility() && lSurface->isTransparent()) {
-					totalTriCount += lSurface->getTriangleCount();
+			for (const SceneSurface & surface : scene.surfaces) {
+				if (surface.visible && surface.dimensions == 3 && surface.solid &&
+					surface.transparency > 0) {
+					totalTriCount += surface.positiveTriangles + surface.negativeTriangles;
 				}
-				lSurface = lSurface->GetNextSurface();
 			}
 			transpTriList = new myGLTriangle[totalTriCount];
 			transpSortVertex = new float[totalTriCount];
 			transpIndex = new long[totalTriCount];
 			triangleCount = totalTriCount;
 			
-			lSurface = MainData->cFrame->SurfaceList;
 			long triStartCount = 0;
-			while (lSurface) {
-				if (lSurface->GetVisibility() && lSurface->isTransparent()) {
-					triStartCount += DrawSurface3DGL(lSurface, MainData, Prefs, 
-											&(transpTriList[triStartCount]));
+			for (const SceneSurface & surface : scene.surfaces) {
+				if (surface.visible && surface.dimensions == 3 && surface.solid &&
+					surface.transparency > 0) {
+					triStartCount += DrawSceneSurfaceGL(surface,
+						&(transpTriList[triStartCount]));
 				}
-				lSurface = lSurface->GetNextSurface();
 			}
+			triangleCount = triStartCount;
 			for (int i=0; i<triangleCount; i++) transpIndex[i] = i;
 			SortTransparentTriangles();
 		}
@@ -821,68 +803,31 @@ void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
 	glMatrixMode(matrixMode);
 }
 
-void MolDisplayWin::DrawLabel() {
-	Frame * lFrame=MainData->cFrame;
-	mpAtom * lAtoms = lFrame->Atoms;
-	long NumAtoms = lFrame->NumAtoms;
-	float AtomScale = Prefs->GetAtomScale();
-	GLdouble BondSize = Prefs->GetQD3DBondWidth();
-	float LabelSize = Prefs->GetAtomLabelSize();
+void MolDisplayWin::DrawLabel(const Scene & scene) {
 	glfStringCentering(true);
 
-	wxString atomLabel;
-	int CurrentAtomType;
 	CPoint3D origPt, transPt;
-	if (!Prefs->DrawWireFrame() || Prefs->ColorBondHalves()) {
-		glLoadName(MMP_ATOM);
-		glPushName(0);
-		for (long iatom=0; iatom<NumAtoms; iatom++) {
-			if (lAtoms[iatom].GetInvisibility()) continue;	//Atom is invisible so skip
+	glLoadName(MMP_ATOM);
+	glPushName(0);
+	for (const SceneOverlay & overlay : scene.overlays) {
+		if (overlay.space != SceneOverlaySpace::World) continue;
 
-			atomLabel.Clear();
+		origPt = overlay.origin;
+		origPt -= MainData->Centroid;
+		Rotate3DPt(MainData->TotalRotation, origPt, &transPt);
 
-			CurrentAtomType = lAtoms[iatom].GetType() - 1;
-
-			//!!! retrieve atom label
-			if ( Prefs->ShowAtomicSymbolLabels() )
-			atomLabel = AtomLabel(Prefs, CurrentAtomType);
-
-			if (Prefs->ShowAtomNumberLabels() ) {
-				wxString tmpStr;
-
-				tmpStr.Printf(wxT("%ld"), iatom+1);
-				atomLabel.Append(tmpStr);
-			}
-
-			float radius;
-			if (!Prefs->DrawWireFrame()) radius = AtomScale*Prefs->GetAtomSize(CurrentAtomType);
-			else radius = BondSize;
-
-			if (radius<0.01) continue;	//skip really small spheres
-
-			RGBColor * AtomColor = Prefs->GetAtomColorLoc(CurrentAtomType);
-			float red, green, blue;
-			red = AtomColor->red/65536.0;
-			green = AtomColor->green/65536.0;
-			blue = AtomColor->blue/65536.0;
-
-			// Find atom's position in world coordinates.  Move there for
-			// drawing label screen-aligned.
-			origPt = lAtoms[iatom].Position;
-			origPt -= MainData->Centroid;
-			Rotate3DPt(MainData->TotalRotation, origPt, &transPt);
-
-			glPushMatrix();
-			glTranslatef(transPt.x, transPt.y, transPt.z+(radius+0.01));
-
-			glColor3f(1-red, 1-green, 1-blue);
-			glScalef((0.1+0.08*radius)*LabelSize, (0.1+0.08*radius)*LabelSize, 1);
-			glLoadName(GLuint(iatom+1));
-			glfDrawSolidString(atomLabel.mb_str(wxConvUTF8));
-			glPopMatrix();
-		}
-		glPopName();
+		glPushMatrix();
+		glTranslatef(transPt.x, transPt.y, transPt.z + overlay.offset);
+		glColor3f(1.0f - overlay.color.r,
+				  1.0f - overlay.color.g,
+				  1.0f - overlay.color.b);
+		glScalef(overlay.scale, overlay.scale, 1.0f);
+		glLoadName(GLuint(overlay.id + 1));
+		const wxString label = wxString::FromUTF8(overlay.text.c_str());
+		glfDrawSolidString(label.mb_str(wxConvUTF8));
+		glPopMatrix();
 	}
+	glPopName();
 	glfStringCentering(false);
 }
 
@@ -905,9 +850,7 @@ void MolDisplayWin::DrawTransparentTriangles(void) {
 	renderCache->DrawTransparent(transpTriList, transpIndex, triangleCount);
 }
 
-void MolDisplayWin::DrawMoleculeCoreGL(void) {
-
-	const Scene scene = SceneBuilder::BuildMolecularGeometry(MainData, Prefs);
+void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	GLUquadric *core_obj;
 	core_obj = gluNewQuadric();
 
@@ -1220,7 +1163,7 @@ void MolDisplayWin::DrawHydrogenBond(const Bond& bond, const mpAtom& atom1,
 	glPopMatrix();
 }
 
-void MolDisplayWin::AddAxisGL(void) {
+void MolDisplayWin::AddAxisGL(const Scene & scene) {
 	glEnable(GL_COLOR_MATERIAL);
 	glColor3fv(fg_color);
 
@@ -1228,202 +1171,457 @@ void MolDisplayWin::AddAxisGL(void) {
 	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
 	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 30.0f);
 
-	int Quality = Prefs->GetQD3DAtomQuality();
-	float VectorWidth = 0.02;
-
-	CPoint3D vector = CPoint3D(1.0f, 0.0f, 0.0f);
-	CPoint3D NormStart = CPoint3D(0.0f, 0.0f, 1.0f);
-	
-	// Z-axis
-	glPushMatrix();
-	glTranslatef(0.0, 0.0, -MainData->MaxSize);
-	DrawArrow(2*MainData->MaxSize, VectorWidth, Quality);
-	glTranslatef(0.0, 0.0, 2.0f * MainData->MaxSize);
-	DrawSceneString(0.3f, 0.0f, 0.0f, 0.0f, wxT("z"));
-	glPopMatrix();
-
-	// X-axis
-	Matrix4D	rotMat;
-	SetRotationMatrix(rotMat, &NormStart, &vector);
-	rotMat[3][0] = -MainData->MaxSize;
-	glPushMatrix();
-	glMultMatrixf((const GLfloat *) &rotMat);
-	DrawArrow(2*MainData->MaxSize, VectorWidth, Quality);
-	glTranslatef(0.0, 0.0, 2.0f * MainData->MaxSize);
-	DrawSceneString(0.3f, 0.0f, 0.0f, 0.0f, wxT("x"));
-	glPopMatrix();
-
-	// Y-axis
-	vector.x = 0.0;
-	vector.y = 1.0;
-	SetRotationMatrix(rotMat, &NormStart, &vector);
-	rotMat[3][1] = -MainData->MaxSize;
-	glPushMatrix();
-	glMultMatrixf((const GLfloat *) &rotMat);
-	DrawArrow(2*MainData->MaxSize, VectorWidth, Quality);
-	glTranslatef(0.0, 0.0, 2.0f * MainData->MaxSize);
-	DrawSceneString(0.3f, 0.0f, 0.0f, 0.0f, wxT("y"));
-	glPopMatrix();
+	const int quality = Prefs->GetQD3DAtomQuality();
+	const CPoint3D normStart(0.0f, 0.0f, 1.0f);
+	for (const SceneAxis & axis : scene.axes) {
+		Matrix4D rotMat;
+		SetRotationMatrix(rotMat, &normStart, &axis.direction);
+		rotMat[3][0] = axis.start.x;
+		rotMat[3][1] = axis.start.y;
+		rotMat[3][2] = axis.start.z;
+		glPushMatrix();
+		glMultMatrixf((const GLfloat *) &rotMat);
+		DrawArrow(axis.length, axis.width, quality);
+		glTranslatef(0.0f, 0.0f, axis.length);
+		DrawSceneString(0.3f, 0.0f, 0.0f, 0.0f,
+						wxString::FromUTF8(axis.label.c_str()));
+		glPopMatrix();
+	}
 }
 
-void MolDisplayWin::AddSymmetryOperators(void) {
-	//Add planes, rotation axis's, etc as appropriate for the selected symmetry point group
-	//This routine attempts to match the GAMESS assumptions on symmetry
-	// z is the principle rotation axis (if any)
-	// x is a perpendicular two-fold axis (if any),
-	// xz is the sigma-v plane (if any), and
-	// xy is the sigma-h plane (if any).
-	
-	if (!MainData->InputOptions) return;
-	if (!MainData->InputOptions->Data) return;
-	CPoint3D origin = CPoint3D(0.0f, 0.0f, 0.0f);
-	CPoint3D p1 = CPoint3D(0.0f, 0.0f, 0.0f), p2 = CPoint3D(0.0f, 0.0f, 0.0f);
-	switch (MainData->InputOptions->Data->GetPointGroup()) {
-		case GAMESS_CS: //single sigma-h plane - XY plane
-			origin.x = origin.y = - MainData->MaxSize;
-			p1.x = MainData->MaxSize;
-			p1.y = - p1.x;
-			p2.x = -MainData->MaxSize;
-			p2.y = -p2.x;
-			DrawTranslucentPlane(origin, p1, p2);
-			break;
-		case GAMESS_CI:
-			DrawInversionPoint();
-			break;
-		case GAMESS_CNH:
-		{
-			int order = MainData->InputOptions->Data->GetPointGroupOrder();
-			if (order <= 2) order = 2;
-			if ((order == 2)||(order == 4)||(order == 6)) DrawInversionPoint();
-			origin.x = origin.y = - MainData->MaxSize;
-			p1.x = MainData->MaxSize;
-			p1.y = - p1.x;
-			p2.x = -MainData->MaxSize;
-			p2.y = -p2.x;
-			DrawTranslucentPlane(origin, p1, p2);
-			origin.x = origin.y = p1.x = p1.y = 0.0;
-			origin.z = -MainData->MaxSize;
-			p1.z = MainData->MaxSize;
-			DrawRotationAxis(origin, p1, order);
+void MolDisplayWin::AddSymmetryOperators(const Scene & scene) {
+	for (const SceneSymmetryPrimitive & primitive : scene.symmetryPrimitives) {
+		switch (primitive.type) {
+			case SceneSymmetryPrimitiveType::Plane:
+				DrawTranslucentPlane(primitive.origin, primitive.p1, primitive.p2);
+				break;
+			case SceneSymmetryPrimitiveType::RotationAxis:
+				DrawRotationAxis(primitive.origin, primitive.p1, primitive.order);
+				break;
+			case SceneSymmetryPrimitiveType::InversionPoint:
+				DrawInversionPoint(primitive.origin);
+				break;
 		}
-			break;
-		case GAMESS_CNV:	//CN axis plus N sigma-v planes
-		{
-			int order = MainData->InputOptions->Data->GetPointGroupOrder();
-			if (order <= 2) order = 2;
-			for (int i=0; i<order; i++) {
-				origin.x = - cos(kPi * i/order) * MainData->MaxSize;
-				origin.y = - sin(kPi * i/order) * MainData->MaxSize;
-				origin.z = - MainData->MaxSize;
-				p1.x = - origin.x;
-				p1.y = - origin.y;
-				p1.z = origin.z;
-				p2.x = origin.x;
-				p2.y = origin.y;
-				p2.z = - origin.z;
-				DrawTranslucentPlane(origin, p1, p2);
-			}
-			origin.x = origin.y = p1.x = p1.y = 0.0;
-		}
-		//	break;	//let this roll through to pick up the axis
-		case GAMESS_CN:
-		{
-			int order = MainData->InputOptions->Data->GetPointGroupOrder();
-			if (order <= 2) order = 2;
-			origin.z = -MainData->MaxSize;
-			p1.z = MainData->MaxSize;
-			DrawRotationAxis(origin, p1, order);
-		}
-			break;
-		case GAMESS_S2N:
-			break;
-		case GAMESS_DND:
-		{
-			int order = MainData->InputOptions->Data->GetPointGroupOrder();
-			if (order <= 2) order = 2;
-			if ((order == 3)||(order == 5)) DrawInversionPoint();
-			origin.x = origin.y = p1.x = p1.y = 0.0;
-			origin.z = -MainData->MaxSize;
-			p1.z = MainData->MaxSize;
-			DrawRotationAxis(origin, p1, order);
-			//Set of order C2 axis perpendicular to primary axis
-			for (int i=0; i<order; i++) {
-				origin.x = - cos(kPi * i/order) * MainData->MaxSize;
-				origin.y = - sin(kPi * i/order) * MainData->MaxSize;
-				origin.z = 0.0;
-				p1.x = - origin.x;
-				p1.y = - origin.y;
-				p1.z = origin.z;
-				DrawRotationAxis(origin, p1, 2);
-			}
-				//There are order count of planes bisecting the C2 axis
-			for (int i=0; i<order; i++) {
-				origin.x = - cos(kPi * i/order + kPi/(2*order)) * MainData->MaxSize;
-				origin.y = - sin(kPi * i/order + kPi/(2*order)) * MainData->MaxSize;
-				origin.z = -MainData->MaxSize;
-				p1.x = - origin.x;
-				p1.y = - origin.y;
-				p1.z = origin.z;
-				p2.x = origin.x;
-				p2.y = origin.y;
-				p2.z = - origin.z;
-				DrawTranslucentPlane(origin, p1, p2);
-			}
-		}
-			break;
-		case GAMESS_DNH:
-		{
-			int order = MainData->InputOptions->Data->GetPointGroupOrder();
-			if (order <= 2) order = 2;
-			if ((order == 2)||(order == 4)||(order == 6)) DrawInversionPoint();
-			origin.x = origin.y = - MainData->MaxSize;
-			p1.x = MainData->MaxSize;
-			p1.y = - p1.x;
-			p2.x = -MainData->MaxSize;
-			p2.y = -p2.x;
-			DrawTranslucentPlane(origin, p1, p2);
-		}
-//			break;
-		case GAMESS_DN:
-		{
-			int order = MainData->InputOptions->Data->GetPointGroupOrder();
-			if (order <= 2) order = 2;
-			origin.x = origin.y = p1.x = p1.y = 0.0;
-			origin.z = -MainData->MaxSize;
-			p1.z = MainData->MaxSize;
-			DrawRotationAxis(origin, p1, order);
-			//Set of order C2 axis perpendicular to primary axis
-			for (int i=0; i<order; i++) {
-				origin.x = - cos(kPi * i/order) * MainData->MaxSize;
-				origin.y = - sin(kPi * i/order) * MainData->MaxSize;
-				origin.z = 0.0;
-				p1.x = - origin.x;
-				p1.y = - origin.y;
-				p1.z = origin.z;
-				DrawRotationAxis(origin, p1, 2);
-			}
-		}
-			break;
-/*		case GAMESS_TD:
-			break;
-		case GAMESS_TH:
-		{
-			DrawInversionPoint();
-		}
-			break;
-		case GAMESS_T:
-			break;
-		case GAMESS_OH:
-		{
-			DrawInversionPoint();
-		}
-			break;
-		case GAMESS_O:
-			break;
-			*/
-		default:	//The rest are not implemented.
-			break;
 	}
+}
+
+static void SetSceneSurfaceColor(const SceneSurface & surface, float value,
+								 const SceneColor & positive,
+								 const SceneColor & negative,
+								 float & red, float & green, float & blue) {
+	float localValue = value;
+	if (surface.rgbColoration) {
+		if (surface.invertColoration) localValue *= -1.0f;
+		if (localValue < 0.0f) {
+			localValue = std::max(localValue, -1.0f);
+			red = 0.0f;
+			green = localValue + 1.0f;
+			blue = -localValue;
+		} else {
+			localValue = std::min(localValue, 1.0f);
+			red = localValue;
+			green = 1.0f - localValue;
+			blue = 0.0f;
+		}
+		return;
+	}
+
+	const SceneColor & color = localValue >= 0.0f ? positive : negative;
+	localValue = std::min(std::fabs(localValue), 1.0f);
+	red = color.r * localValue;
+	green = color.g * localValue;
+	blue = color.b * localValue;
+}
+
+static unsigned long long PackSceneColor(const SceneColor & color) {
+	const auto component = [](float value) {
+		return static_cast<unsigned long long>(
+			std::max(0.0f, std::min(value, 1.0f)) * 65535.0f + 0.5f);
+	};
+	return (component(color.r) << 32) | (component(color.g) << 16) |
+		component(color.b);
+}
+
+static long DrawSceneSurfaceMesh(const SceneSurface & surface,
+								 const std::vector<long> & indices,
+								 long firstTriangle, long triangleCount,
+								 const SceneColor & color,
+								 const SceneColor & otherColor,
+								 bool useValues, myGLTriangle * transparentTriangles) {
+	if (triangleCount <= 0 || surface.vertices.empty() ||
+		firstTriangle < 0 || firstTriangle + triangleCount >
+			static_cast<long>(indices.size() / 3)) return 0;
+	if (surface.solid && surface.transparency > 0 && !transparentTriangles) return 0;
+
+	const float alpha = surface.solid && surface.transparency > 0
+		? (100.0f - surface.transparency) / 100.0f
+		: 1.0f;
+	const bool useSurfaceValues = useValues &&
+		surface.vertexValues.size() >= surface.vertices.size();
+	const bool useNormals = surface.useSurfaceNormals &&
+		surface.normals.size() >= surface.vertices.size();
+	const GLRenderCache::Builder build = [&](std::vector<SurfaceVertex> & out) {
+		out.resize(static_cast<size_t>(3 * triangleCount));
+		float red = color.r;
+		float green = color.g;
+		float blue = color.b;
+		for (long triangle = 0; triangle < triangleCount; triangle++) {
+			const long triangleIndex = firstTriangle + triangle;
+			const long vertices[3] = {
+				indices[static_cast<size_t>(3 * triangleIndex)],
+				indices[static_cast<size_t>(3 * triangleIndex + 1)],
+				indices[static_cast<size_t>(3 * triangleIndex + 2)]
+			};
+			if (vertices[0] < 0 || vertices[1] < 0 || vertices[2] < 0 ||
+				vertices[0] >= static_cast<long>(surface.vertices.size()) ||
+				vertices[1] >= static_cast<long>(surface.vertices.size()) ||
+				vertices[2] >= static_cast<long>(surface.vertices.size())) {
+				continue;
+			}
+
+			const CPoint3D & a = surface.vertices[static_cast<size_t>(vertices[0])];
+			const CPoint3D & b = surface.vertices[static_cast<size_t>(vertices[1])];
+			const CPoint3D & c = surface.vertices[static_cast<size_t>(vertices[2])];
+			float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+			if (!useNormals) {
+				const CPoint3D q = b - a;
+				const CPoint3D p = c - a;
+				nx = -(p.y * q.z - p.z * q.y);
+				ny = -(p.z * q.x - p.x * q.z);
+				nz = -(p.x * q.y - p.y * q.x);
+				const float length = 1.0f / std::sqrt(nx * nx + ny * ny + nz * nz);
+				nx *= length;
+				ny *= length;
+				nz *= length;
+			}
+			for (int corner = 0; corner < 3; corner++) {
+				const long vertexIndex = vertices[corner];
+				if (useNormals) {
+					const CPoint3D & normal = surface.normals[static_cast<size_t>(vertexIndex)];
+					nx = normal.x;
+					ny = normal.y;
+					nz = normal.z;
+				}
+				if (useSurfaceValues) {
+					const float normalized = surface.vertexValues[static_cast<size_t>(vertexIndex)] /
+						surface.maxValue;
+					SetSceneSurfaceColor(surface, normalized, color, otherColor,
+										 red, green, blue);
+				}
+				const CPoint3D & point = surface.vertices[static_cast<size_t>(vertexIndex)];
+				SurfaceVertex & vertex = out[static_cast<size_t>(3 * triangle + corner)];
+				vertex.px = point.x;
+				vertex.py = point.y;
+				vertex.pz = point.z;
+				vertex.nx = nx;
+				vertex.ny = ny;
+				vertex.nz = nz;
+				vertex.r = red;
+				vertex.g = green;
+				vertex.b = blue;
+				vertex.a = alpha;
+			}
+		}
+	};
+
+	if (transparentTriangles) {
+		std::vector<SurfaceVertex> vertices;
+		build(vertices);
+		for (long triangle = 0; triangle < triangleCount; triangle++) {
+			const SurfaceVertex * vertex = &vertices[static_cast<size_t>(3 * triangle)];
+			myGLTriangle & out = transparentTriangles[triangle];
+			out.v1 = CPoint3D(vertex[0].px, vertex[0].py, vertex[0].pz);
+			out.n1 = CPoint3D(vertex[0].nx, vertex[0].ny, vertex[0].nz);
+			out.r1 = vertex[0].r; out.g1 = vertex[0].g; out.b1 = vertex[0].b; out.a1 = vertex[0].a;
+			out.v2 = CPoint3D(vertex[1].px, vertex[1].py, vertex[1].pz);
+			out.n2 = CPoint3D(vertex[1].nx, vertex[1].ny, vertex[1].nz);
+			out.r2 = vertex[1].r; out.g2 = vertex[1].g; out.b2 = vertex[1].b; out.a2 = vertex[1].a;
+			out.v3 = CPoint3D(vertex[2].px, vertex[2].py, vertex[2].pz);
+			out.n3 = CPoint3D(vertex[2].nx, vertex[2].ny, vertex[2].nz);
+			out.r3 = vertex[2].r; out.g3 = vertex[2].g; out.b3 = vertex[2].b; out.a3 = vertex[2].a;
+		}
+		return triangleCount;
+	}
+
+	const GLRenderCache::Key key(&surface, surface.vertices.data(),
+		useNormals ? surface.normals.data() : NULL, indices.data(),
+		useSurfaceValues ? surface.vertexValues.data() : NULL,
+		triangleCount, PackSceneColor(color), PackSceneColor(otherColor),
+		surface.maxValue, alpha);
+	GLRenderCache * cache = GLRenderCache::Current();
+	if (cache) {
+		cache->DrawTriangles(key, build);
+	} else {
+		std::vector<SurfaceVertex> vertices;
+		build(vertices);
+		GLRenderCache::DrawVertices(vertices.empty() ? NULL : vertices.data(),
+									static_cast<long>(vertices.size()));
+	}
+	return 0;
+}
+
+static void DrawSceneSurface2D(const SceneSurface & surface, WinPrefs * prefs) {
+	const long pointCount = surface.xGridPoints;
+	if (pointCount < 2 || surface.grid.size() <
+		static_cast<size_t>(pointCount * pointCount)) return;
+
+	const long numPoints = pointCount;
+	const float contourIncrement = surface.contourValue /
+		(static_cast<float>(surface.contourCount) + 1.0f);
+	const long positiveContours = static_cast<long>(
+		std::fabs(surface.gridMaximum) / contourIncrement) + 1;
+	const long negativeContours = static_cast<long>(
+		std::fabs(surface.gridMinimum) / contourIncrement) + 1;
+	const float lineWidth = prefs->GetQD3DLineWidth();
+	const bool useLines = lineWidth <= 0.0001f;
+	GLUquadricObj * quadric = NULL;
+	if (!useLines) {
+		quadric = gluNewQuadric();
+		if (!quadric) throw std::bad_alloc();
+	}
+	if (useLines) {
+		glDisable(GL_LIGHTING);
+		glLineWidth(1);
+		glBegin(GL_LINES);
+	}
+	glColor3f(0.65f, 0.65f, 0.65f);
+
+	auto drawSegment = [&](CPoint3D start, CPoint3D end, bool dashed) {
+		if (dashed) {
+			end.x = start.x + (end.x - start.x) / 2.0f;
+			end.y = start.y + (end.y - start.y) / 2.0f;
+			end.z = start.z + (end.z - start.z) / 2.0f;
+		}
+		if (useLines) {
+			glVertex3d(start.x, start.y, start.z);
+			glVertex3d(end.x, end.y, end.z);
+		} else {
+			CreateCylinderFromLine(quadric, start, end, lineWidth);
+		}
+	};
+
+	float contourValue = 0.0f;
+	for (long contour = 0; contour <= surface.contourCount; contour++) {
+		for (int pass = 0; pass < 2; pass++) {
+			if (contour == 0) {
+				pass++;
+				if (!surface.showZeroContour) continue;
+			} else {
+				contourValue *= -1.0f;
+				if (pass == 0) {
+					if (!surface.contourBothPosNeg || contour > negativeContours) continue;
+					glColor3f(surface.negativeColor.r, surface.negativeColor.g,
+							  surface.negativeColor.b);
+				} else {
+					if (contour > positiveContours) continue;
+					glColor3f(surface.positiveColor.r, surface.positiveColor.g,
+							  surface.positiveColor.b);
+				}
+			}
+			long n = numPoints;
+			for (long i = 1; i < numPoints; i++) {
+				float x = surface.origin.x + i * surface.xIncrement.x;
+				float y = surface.origin.y + i * surface.xIncrement.y;
+				float z = surface.origin.z + i * surface.xIncrement.z;
+				for (long j = 1; j < numPoints; j++) {
+					x += surface.yIncrement.x;
+					y += surface.yIncrement.y;
+					z += surface.yIncrement.z;
+					n++;
+					const float values[4] = {
+						surface.grid[static_cast<size_t>(n)] - contourValue,
+						surface.grid[static_cast<size_t>(n - 1)] - contourValue,
+						surface.grid[static_cast<size_t>(n - numPoints)] - contourValue,
+						surface.grid[static_cast<size_t>(n - 1 - numPoints)] - contourValue
+					};
+					CPoint3D points[4];
+					bool hasPoint[4] = {false, false, false, false};
+					auto interpolate = [&](int index, float offsetX, float offsetY,
+										   float offsetZ, float deltaX, float deltaY,
+										   float deltaZ, float a, float b) {
+						hasPoint[index] = true;
+						const float t = a / (a - b);
+						points[index] = CPoint3D(offsetX - deltaX * t,
+							offsetY - deltaY * t, offsetZ - deltaZ * t);
+					};
+					if (values[0] * values[1] < 0.0f)
+						interpolate(0, x, y, z, surface.yIncrement.x,
+							surface.yIncrement.y, surface.yIncrement.z, values[0], values[1]);
+					if (values[0] * values[2] < 0.0f)
+						interpolate(1, x, y, z, surface.xIncrement.x,
+							surface.xIncrement.y, surface.xIncrement.z, values[0], values[2]);
+					if (values[1] * values[3] < 0.0f)
+						interpolate(2, x - surface.yIncrement.x,
+							y - surface.yIncrement.y, z - surface.yIncrement.z,
+							surface.xIncrement.x, surface.xIncrement.y,
+							surface.xIncrement.z, values[1], values[3]);
+					if (values[2] * values[3] < 0.0f)
+						interpolate(3, x - surface.xIncrement.x,
+							y - surface.xIncrement.y, z - surface.xIncrement.z,
+							surface.yIncrement.x, surface.yIncrement.y,
+							surface.yIncrement.z, values[2], values[3]);
+
+					const bool dashed = pass == 0 && surface.dashedContours;
+					if (hasPoint[0]) {
+						if (hasPoint[1] || hasPoint[2])
+							drawSegment(points[0], hasPoint[1] ? points[1] : points[2], dashed);
+						else if (hasPoint[3])
+							drawSegment(points[0], points[3], dashed);
+					}
+					if (hasPoint[1]) {
+						if (hasPoint[3])
+							drawSegment(points[1], points[3], dashed);
+						else if (hasPoint[2] && !hasPoint[0])
+							drawSegment(points[1], points[2], dashed);
+					}
+					if (hasPoint[2] && hasPoint[3])
+						drawSegment(points[2], points[3], dashed);
+				}
+				n++;
+			}
+		}
+		contourValue += contourIncrement;
+	}
+	if (useLines) {
+		glEnd();
+		glEnable(GL_LIGHTING);
+	} else if (quadric) {
+		gluDeleteQuadric(quadric);
+	}
+}
+
+long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,
+									   myGLTriangle * transpTri) {
+	if (!surface.visible) return 0;
+	if (surface.dimensions == 1) {
+		if (surface.xGridPoints < 2 ||
+			surface.grid.size() < static_cast<size_t>(surface.xGridPoints)) return 0;
+		glLoadName(MMP_1DSURFACE);
+		glPushName(static_cast<GLuint>(surface.id + 1));
+		glPushName(1);
+		glPushMatrix();
+		glTranslatef(surface.origin.x, surface.origin.y, surface.origin.z);
+		glScalef(0.05f, 0.05f, 0.05f);
+		glCallList(GetSphereList());
+		glPopMatrix();
+		glLoadName(2);
+		glPushMatrix();
+		glTranslatef(surface.end.x, surface.end.y, surface.end.z);
+		glScalef(0.05f, 0.05f, 0.05f);
+		glCallList(GetSphereList());
+		glPopMatrix();
+
+		CPoint3D vector = surface.end - surface.origin;
+		CPoint3D perpendicular;
+		OrthoVector(vector, perpendicular);
+		vector *= 1.0f / (surface.xGridPoints - 1);
+		CPoint3D currentPoint = surface.origin;
+		CPoint3D nextPoint;
+		const Matrix4D & rotation = MainData->GetRotationMatrix();
+		const CPoint3D normal(rotation[0][2], rotation[1][2], rotation[2][2]);
+		CPoint3D projectedStart = surface.origin;
+		CPoint3D projectedEnd = surface.end;
+		ProjectToPlane(normal, surface.origin, projectedStart);
+		ProjectToPlane(normal, surface.origin, projectedEnd);
+		CPoint3D projectedVector = projectedEnd - projectedStart;
+		CrossProduct3D(&projectedVector, &normal, &perpendicular);
+		Normalize3D(&perpendicular);
+		const float rangeFactor = surface.gridMaximum > surface.contourValue
+			? 1.0f / (surface.contourValue - surface.gridMinimum)
+			: 1.0f / (surface.gridMaximum - surface.gridMinimum);
+		float currentValue = std::min(surface.grid.front(), surface.contourValue);
+		float nextValue = currentValue;
+		GLUquadricObj * quadric = gluNewQuadric();
+		CreateCylinderFromLine(quadric, surface.origin, surface.end,
+							   0.02f, 5, 5, false);
+		glLoadName(0);
+		for (long i = 0; i < surface.xGridPoints - 1; i++) {
+			nextValue = std::min(surface.grid[static_cast<size_t>(i + 1)],
+								 surface.contourValue);
+			nextPoint = currentPoint + vector;
+			const float red = (currentValue - surface.gridMinimum) * rangeFactor;
+			glColor3f(red, 0.0f, 1.0f - red);
+			CreateCylinderFromLine(quadric,
+				currentPoint + perpendicular * (currentValue * surface.gridScale),
+				nextPoint + perpendicular * (nextValue * surface.gridScale),
+				0.05f, 5, 5, true);
+			currentValue = nextValue;
+			currentPoint = nextPoint;
+		}
+		glColor3f(1.0f, 1.0f, 1.0f);
+		if (std::fabs(surface.grid.front()) > 1e-6f) {
+			glPushMatrix();
+			glTranslatef(nextPoint.x, nextPoint.y, nextPoint.z);
+			glScalef(0.05f, 0.05f, 0.05f);
+			glCallList(GetSphereList());
+			glPopMatrix();
+			currentValue = surface.gridScale *
+				std::min(surface.grid.front(), surface.contourValue);
+			CreateCylinderFromLine(quadric, surface.origin,
+				surface.origin + perpendicular * currentValue, 0.02f, 5, 5, true);
+		}
+		if (std::fabs(surface.grid[static_cast<size_t>(surface.xGridPoints - 1)]) > 1e-6f) {
+			currentValue = surface.gridScale *
+				std::min(surface.grid[static_cast<size_t>(surface.xGridPoints - 1)],
+						 surface.contourValue);
+			CreateCylinderFromLine(quadric, surface.end,
+				surface.end + perpendicular * currentValue, 0.02f, 5, 5, true);
+		}
+		if (quadric) gluDeleteQuadric(quadric);
+		glPopName();
+		glPopName();
+		return 0;
+	}
+	if (surface.dimensions == 2) {
+		DrawSceneSurface2D(surface, Prefs);
+		if (surface.showPlottingPlane) {
+			const float intervals = static_cast<float>(surface.xGridPoints - 1);
+			DrawTranslucentPlane(surface.origin,
+				surface.origin + surface.xIncrement * intervals,
+				surface.origin + surface.yIncrement * intervals);
+		}
+		return 0;
+	}
+	if (surface.dimensions != 3 || surface.vertices.empty() ||
+		surface.triangles.empty()) return 0;
+	if (surface.surfaceType == kOrb3DType && surface.targetOrb < 0) return 0;
+
+	const long positiveCount = surface.positiveTriangles;
+	const long negativeCount = surface.negativeTriangles;
+	const bool useValues = !surface.vertexValues.empty();
+	long result = 0;
+	auto drawPart = [&](long firstTriangle, long count,
+						const SceneColor & color, const SceneColor & otherColor) {
+		myGLTriangle * target = transpTri ? transpTri + result : NULL;
+		const long drawn = DrawSceneSurfaceMesh(surface, surface.triangles,
+			firstTriangle, count, color, otherColor, useValues, target);
+		result += drawn;
+		return drawn;
+	};
+	if (surface.solid) {
+		drawPart(0, positiveCount, surface.positiveColor, surface.negativeColor);
+		const bool drawNegative = surface.surfaceType == kOrb3DType ||
+			surface.surfaceType == kMEP3D ||
+			(surface.surfaceType == kGeneral3DSurface && surface.contourBothPosNeg);
+		if (drawNegative) {
+			drawPart(positiveCount, negativeCount, surface.negativeColor, surface.positiveColor);
+		}
+	} else {
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		glDisable(GL_LIGHTING);
+		glLineWidth(Prefs->GetLineWidth());
+		drawPart(0, positiveCount, surface.positiveColor, surface.negativeColor);
+		const bool drawNegative = surface.surfaceType == kOrb3DType ||
+			surface.surfaceType == kMEP3D ||
+			(surface.surfaceType == kGeneral3DSurface && surface.contourBothPosNeg);
+		if (drawNegative) {
+			drawPart(positiveCount, negativeCount, surface.negativeColor,
+					 surface.positiveColor);
+		}
+		glEnable(GL_LIGHTING);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	}
+	return result;
 }
 
 long Surf1DBase::Draw3DGL(MoleculeData *MainData, WinPrefs */*Prefs*/, myGLTriangle *, unsigned int /*shader_program*/) {
@@ -2402,9 +2600,11 @@ void DrawTranslucentPlane(const CPoint3D & origin, const CPoint3D & p1, const CP
 	glPopMatrix();
 }
 
-void DrawInversionPoint(void) {
+void DrawInversionPoint(const CPoint3D & origin) {
 	GLUquadricObj * qobj = NULL;
 	qobj = gluNewQuadric();
+	glPushMatrix();
+	glTranslatef(origin.x, origin.y, origin.z);
 //	float sphere_emissive[] = { 0.0, 0.3, 0.7, 0.2 };
 //	float sphere_diffuse[] = { 1.0, 1.0, 1.0, 1.0 };
 	float sphere_specular[] = { 1.0, 1.0, 1.0, 1.0 };
@@ -2471,6 +2671,7 @@ void DrawInversionPoint(void) {
 	glDisable(GL_BLEND);
 	glPopAttrib();
 	if (qobj) gluDeleteQuadric(qobj);	//finally delete the quadric object
+	glPopMatrix();
 }
 
 void DrawArrow(const float & length, const float & width, const int & quality) {

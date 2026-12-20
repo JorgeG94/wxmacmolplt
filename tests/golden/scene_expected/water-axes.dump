@@ -18,4 +18,9 @@ vectors: 0
 annotations: 0
 surfaces: 0
 symmetry_elements: 0
+axes: 3
+axis 0 start -0.758081615 0 0 direction 1 0 0 length 1.51616323 width 0.0199999996 label "x"
+axis 1 start 0 -0.758081615 0 direction 0 1 0 length 1.51616323 width 0.0199999996 label "y"
+axis 2 start 0 0 -0.758081615 direction 0 0 1 length 1.51616323 width 0.0199999996 label "z"
+symmetry_primitives: 0
 overlays: 0

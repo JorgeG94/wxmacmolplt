@@ -3,6 +3,23 @@
 The renderer refactor separates renderer-independent scene data from drawing,
 while keeping the legacy OpenGL renderer working during migration.
 
+## Current status
+
+- Stage 3 implementation now covers axes, symmetry, surfaces, and atom
+  overlays in addition to atoms, bonds, vectors, and annotations.
+- The application builds; all 73 tests other than `render/exam02-gradient`
+  pass. Scene dump baselines were refreshed and pass.
+- **Stopped at:** `render/exam02-gradient` differs from its existing PNG
+  baseline. The reviewer traced the changed pixels to gradient vectors now
+  reaching OpenGL through the full scene; the earlier display path built only
+  atoms and bonds. The legacy renderer did draw these vectors, so the baseline
+  needs comparison against that behavior. A read-only comparison with the
+  pre-migration executable could not run because it does not support the
+  gradient render style argument. A refresh of this PNG was denied; do not
+  retry without explicit authorization.
+- The work is uncommitted. Unrelated untracked `docs/`, `msn.xyz`, and
+  `waterbox.xyz` have been left untouched.
+
 ## Completed
 
 - **Stage 0 — image baselines:** added headless PNG rendering and tolerant
@@ -23,17 +40,24 @@ while keeping the legacy OpenGL renderer working during migration.
 - **Stage 3 — annotations:** moved OpenGL annotation drawing to scene records
   with validated atom positions and precomputed bond/marker dimensions. Added
   scene coverage for marker, length, angle, and dihedral annotations.
+- **Stage 3 — axes and symmetry:** added scene records for coordinate axes and
+  GAMESS symmetry planes, rotation axes, and inversion points; OpenGL draws
+  these records rather than reading point-group settings directly.
+- **Stage 3 — surfaces and overlays:** moved 1D/2D contour and 3D mesh drawing
+  to scene surface records, preserving transparent triangle sorting. Atom
+  labels now use world-space overlay records with their scale and offset.
+  Display scene construction omits unused 3D grid copies.
 - Changed renderer code and related test targets treat warnings as errors.
 
 ## Verification
 
-- Full application build: 74 CTests pass, including reader, scene, and image
-  goldens.
+- Full application build succeeds. The 73-test suite excluding
+  `render/exam02-gradient` passes.
 
 ## Next
 
-Continue Stage 3 by migrating axes/symmetry, surfaces, and overlays, checking
-image baselines after each feature.
+Compare the gradient render against legacy output, resolve the image baseline
+difference, and complete the full 74-test verification.
 
 ## Milestone commits
 

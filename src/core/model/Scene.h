@@ -77,10 +77,16 @@ struct SceneSurface {
 	bool contourBothPosNeg = false;
 	bool showZeroContour = false;
 	bool showPlottingPlane = false;
+	bool dashedContours = false;
+	bool rgbColoration = false;
+	bool invertColoration = false;
 	int transparency = 0;
 	float contourValue = 0.0f;
 	float gridScale = 1.0f;
 	float maxValue = 0.0f;
+	float gridMinimum = 0.0f;
+	float gridMaximum = 0.0f;
+	long targetOrb = -1;
 	CPoint3D origin;
 	CPoint3D end;
 	CPoint3D xIncrement;
@@ -109,6 +115,30 @@ struct SceneSymmetryElement {
 	CPoint3D zAxis;
 };
 
+struct SceneAxis {
+	long id = -1;
+	CPoint3D start;
+	CPoint3D direction;
+	float length = 0.0f;
+	float width = 0.0f;
+	std::string label;
+};
+
+enum class SceneSymmetryPrimitiveType {
+	Plane,
+	RotationAxis,
+	InversionPoint
+};
+
+struct SceneSymmetryPrimitive {
+	long id = -1;
+	SceneSymmetryPrimitiveType type = SceneSymmetryPrimitiveType::Plane;
+	CPoint3D origin;
+	CPoint3D p1;
+	CPoint3D p2;
+	int order = 0;
+};
+
 enum class SceneOverlaySpace {
 	Screen,
 	World
@@ -121,6 +151,8 @@ struct SceneOverlay {
 	float x = 0.0f;
 	float y = 0.0f;
 	CPoint3D origin;
+	float offset = 0.0f;
+	float scale = 0.0f;
 	SceneColor color;
 };
 
@@ -139,7 +171,9 @@ public:
 	std::vector<SceneVector> vectors;
 	std::vector<SceneAnnotation> annotations;
 	std::vector<SceneSurface> surfaces;
+	std::vector<SceneAxis> axes;
 	std::vector<SceneSymmetryElement> symmetryElements;
+	std::vector<SceneSymmetryPrimitive> symmetryPrimitives;
 	std::vector<SceneOverlay> overlays;
 
 	std::string Dump(void) const;
@@ -156,6 +190,13 @@ public:
 	static Scene Build(MoleculeData * data, WinPrefs * prefs);
 	static Scene Build(MoleculeData * data, WinPrefs * prefs,
 					   const std::vector<SceneOverlay> & overlays);
+	static Scene BuildForDisplay(MoleculeData * data, WinPrefs * prefs);
+
+private:
+	static Scene BuildInternal(MoleculeData * data, WinPrefs * prefs,
+							   const std::vector<SceneOverlay> & overlays,
+							   bool captureThreeDimensionalGrid,
+							   bool includeVectors);
 };
 
 #endif

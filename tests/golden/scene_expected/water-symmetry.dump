@@ -22,4 +22,9 @@ symmetry 0 origin 0 0 0 x_axis 1 0 0 y_axis 0 1 0 z_axis 0 0 1
 symmetry 1 origin 0 0 0 x_axis -1 -1.22464685e-16 0 y_axis 1.22464685e-16 -1 0 z_axis 0 0 1
 symmetry 2 origin 0 -0 0 x_axis 1 0 0 y_axis 0 -1 0 z_axis 0 0 1
 symmetry 3 origin 0 0 0 x_axis -1 1.22464685e-16 0 y_axis 1.22464685e-16 1 0 z_axis 0 0 1
+axes: 0
+symmetry_primitives: 3
+symmetry_primitive 0 type plane origin -0.758081615 -0 -0.758081615 p1 0.758081615 0 -0.758081615 p2 -0.758081615 -0 0.758081615 order 0
+symmetry_primitive 1 type plane origin 3.31368e-08 -0.758081615 -0.758081615 p1 -3.31368e-08 0.758081615 -0.758081615 p2 3.31368e-08 -0.758081615 0.758081615 order 0
+symmetry_primitive 2 type rotation_axis origin 0 0 -0.758081615 p1 0 0 0.758081615 p2 0 0 0 order 2
 overlays: 0
