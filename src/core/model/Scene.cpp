@@ -93,7 +93,7 @@ std::string Scene::Dump(void) const {
 	}
 	out << "vectors: " << vectors.size() << "\n";
 	for (const SceneVector & vector : vectors) {
-		out << "vector " << vector.id << " kind " << (vector.gradient ? "gradient" : "normal-mode")
+		out << "vector " << vector.id << " kind " << (vector.kind == SceneVectorKind::Gradient ? "gradient" : "normal-mode")
 			<< " origin ";
 		DumpPoint(out, vector.origin);
 		out << " direction ";
@@ -105,7 +105,7 @@ std::string Scene::Dump(void) const {
 	}
 	out << "annotations: " << annotations.size() << "\n";
 	for (const SceneAnnotation & annotation : annotations) {
-		out << "annotation " << annotation.id << " type " << annotation.type
+		out << "annotation " << annotation.id << " type " << static_cast<int>(annotation.type)
 			<< " atoms";
 		for (long atomId : annotation.atomIds) out << " " << atomId;
 		out << " points " << annotation.points.size();
@@ -297,6 +297,16 @@ std::string Scene::Dump(void) const {
 		out << "\n";
 	}
 	return out.str();
+}
+
+SceneAnnotationType ToSceneAnnotationType(int annotationType) {
+	switch (annotationType) {
+		case MP_ANNOTATION_MARKER: return SceneAnnotationType::Marker;
+		case MP_ANNOTATION_LENGTH: return SceneAnnotationType::Length;
+		case MP_ANNOTATION_ANGLE: return SceneAnnotationType::Angle;
+		case MP_ANNOTATION_DIHEDRAL: return SceneAnnotationType::Dihedral;
+		default: return SceneAnnotationType::Unknown;
+	}
 }
 
 Scene SceneBuilder::Build(const MoleculeData & data, const WinPrefs & prefs) {
@@ -704,7 +714,7 @@ void SceneBuilder::AddGradientVectors(const WinPrefs & prefs, const Frame & fram
 				vector.width = 0.02f + 0.03f * widthFactor +
 					0.005f * scaledDirection.Magnitude();
 				vector.color = color;
-				vector.gradient = true;
+				vector.kind = SceneVectorKind::Gradient;
 				scene.vectors.push_back(vector);
 			}
 		}
@@ -890,7 +900,7 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 
 		SceneAnnotation built;
 		built.id = i;
-		built.type = annotation->getType();
+		built.type = ToSceneAnnotationType(annotation->getType());
 		bool valid = true;
 		for (long atomIndex = 0; atomIndex < 4; atomIndex++) {
 			const long atomId = annotation->getAtom(atomIndex);
@@ -913,7 +923,7 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 		built.lineWidth = prefs.GetQD3DBondWidth();
 		built.labelSize = prefs.GetAnnotationLabelSize();
 		built.color = ForegroundColor(prefs);
-		if (built.type == MP_ANNOTATION_LENGTH && built.atomIds.size() == 2) {
+		if (built.type == SceneAnnotationType::Length && built.atomIds.size() == 2) {
 			built.bondWidth = prefs.GetQD3DBondWidth();
 			const long bondId = frame->BondExists(built.atomIds[0], built.atomIds[1]);
 			if (bondId >= 0) {
@@ -922,7 +932,7 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 					3.5f * order / 2.0f;
 				if (order > 1.0f) built.bondOffset *= 1.5f;
 			}
-		} else if (built.type == MP_ANNOTATION_MARKER && built.atomIds.size() == 1) {
+		} else if (built.type == SceneAnnotationType::Marker && built.atomIds.size() == 1) {
 			const short atomType = frame->GetAtomType(built.atomIds[0]);
 			if (atomType > 0) {
 				built.markerRadius = prefs.GetAtomScale() *

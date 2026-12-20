@@ -190,7 +190,7 @@ int main(int argc, char ** argv) {
 			bool hasModeVector = false;
 			bool includesHiddenAtom = false;
 			for (const SceneVector & vector : vibrationScene.vectors) {
-				if (vector.gradient) continue;
+				if (vector.kind == SceneVectorKind::Gradient) continue;
 				hasModeVector = true;
 				includesHiddenAtom = includesHiddenAtom || vector.id == 0;
 			}

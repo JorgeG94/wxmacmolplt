@@ -770,19 +770,19 @@ static void DrawSceneMarker(const SceneAnnotation & annotation) {
 static void DrawSceneAnnotation(const SceneAnnotation & annotation,
 								const MolDisplayWin * win) {
 	switch (annotation.type) {
-		case MP_ANNOTATION_LENGTH:
+		case SceneAnnotationType::Length:
 			DrawSceneLength(annotation, win);
 			break;
-		case MP_ANNOTATION_ANGLE:
+		case SceneAnnotationType::Angle:
 			DrawSceneAngle(annotation, win);
 			break;
-		case MP_ANNOTATION_DIHEDRAL:
+		case SceneAnnotationType::Dihedral:
 			DrawSceneDihedral(annotation, win);
 			break;
-		case MP_ANNOTATION_MARKER:
+		case SceneAnnotationType::Marker:
 			DrawSceneMarker(annotation);
 			break;
-		default:
+		case SceneAnnotationType::Unknown:
 			break;
 	}
 }

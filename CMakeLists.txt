@@ -111,6 +111,18 @@ if(MMP_BUILD_TESTS)
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
             ${PROJECT_SOURCE_DIR}/samples/water.log)
 
+    add_executable(core_scene_records_test tests/core/core_scene_records_test.cpp)
+    target_link_libraries(core_scene_records_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_scene_records_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_scene_records_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/scene-records
+        COMMAND core_scene_records_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/samples/water.log)
+
     # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)

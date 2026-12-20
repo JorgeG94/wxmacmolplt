@@ -74,18 +74,44 @@ struct SceneBond {
 	bool capAtom2 = false;
 };
 
+/// What a vector arrow shows.
+enum class SceneVectorKind {
+	NormalMode,
+	Gradient
+};
+
 struct SceneVector {
 	long id = -1;
 	CPoint3D origin;
 	CPoint3D direction;
 	float width = 0.0f;
 	SceneColor color;
-	bool gradient = false;
+	SceneVectorKind kind = SceneVectorKind::NormalMode;
 };
+
+/// The kind of measurement or mark an annotation draws. The values are those
+/// of AnnotationType (MyTypes.h), which scene dumps print.
+enum class SceneAnnotationType : int {
+	Unknown = 0,
+	Marker = 1,
+	Length = 2,
+	Angle = 3,
+	Dihedral = 4
+};
+
+static_assert(static_cast<int>(SceneAnnotationType::Marker) == MP_ANNOTATION_MARKER &&
+			  static_cast<int>(SceneAnnotationType::Length) == MP_ANNOTATION_LENGTH &&
+			  static_cast<int>(SceneAnnotationType::Angle) == MP_ANNOTATION_ANGLE &&
+			  static_cast<int>(SceneAnnotationType::Dihedral) == MP_ANNOTATION_DIHEDRAL,
+			  "SceneAnnotationType must follow AnnotationType");
+
+/// Converts the type of a model annotation; one this scene does not know is
+/// Unknown.
+SceneAnnotationType ToSceneAnnotationType(int annotationType);
 
 struct SceneAnnotation {
 	long id = -1;
-	int type = 0;
+	SceneAnnotationType type = SceneAnnotationType::Unknown;
 	std::vector<long> atomIds;
 	std::vector<CPoint3D> points;
 	float value = 0.0f;
