@@ -100,8 +100,14 @@ Each stage leaves the app working and is committed to main on its own.
 Status: every feature draws from the scene (commit 7cead11), and the images
 that exist match the pre-migration renderer. A design review of the scene
 layer found what remains; finish it in this order, each step checked against
-the images. Steps 1 to 5 are done (8cdfc3a, e53c637, f1703ca, 9114fed,
-34fd67a), except the two leftovers named in step 1. Step 5 is more cautious
+the images. Steps 1 to 6 are done (8cdfc3a, e53c637, f1703ca, 9114fed,
+34fd67a, 640640d), except the two leftovers named in step 1 and these from
+step 6: the 1D surface plot still reads the camera and hard-coded radii in the
+renderer; `GLRenderCache::Key` should shrink to surface id, mesh revision and
+the mesh content key; the builder now resolves surface meshes on every scene
+rebuild (reuse the previous mesh when id, revision and content key match);
+dashed and wide contours, hydrogen-bond spheres, highlight and symmetry-edit
+drawing have no image golden. Step 5 is more cautious
 than written: many paths change the model and only call `Draw()`, so every
 draw rebuilds the scene except the camera-only draws from
 `MolDisplayWin::Rotate`; paint, expose and resize still rebuild until those
