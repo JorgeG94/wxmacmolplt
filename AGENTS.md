@@ -123,10 +123,9 @@ updated, behaviour that changed, what is not covered).
 
 - **wxGTK asserts on a hidden GL window**, and the assert dialog then waits
   forever, so a headless run looks like a hang (the test script stops it
-  after 600 s).
-  `--render-image` shows its window for this reason; `--golden-dump` must not
-  touch GL. If a headless run hangs, run the command by hand with `timeout`
-  and read stderr.
+  after 600 s). `--render-image` shows its window for this reason;
+  `--golden-dump` must not touch GL. If a headless run hangs, run the command
+  by hand with `timeout` and read stderr.
 - **Linux needs `xvfb-run -a`** for any test that starts the app.
 - **System appearance:** the renderer turns a white background black in dark
   mode. References made on a dark-mode Mac differ from CI everywhere.
@@ -135,8 +134,6 @@ updated, behaviour that changed, what is not covered).
 - **A test can pass on a stale binary.** If the build failed, the tests ran
   against the previous binary. Check that the build succeeded before reading
   test results.
-- **`OpenGLGraphics.cpp`** (about 4k lines) and `Scene.cpp` are where the
-  renderer work concentrates; most conflicts happen there.
 
 ## Working with sub-agents
 
@@ -174,18 +171,14 @@ A brief answers these, in this order:
 
 Example:
 
-> Goal: add image goldens for 3D surfaces (renderer plan, stage 3).
-> Context: `--render-image` supports `surface-solid`, `surface-wire` and
-> `surface-transparent` (`src/app/main.cpp`), but `render_manifest.txt` has no
-> surface entries. Small GAMESS examples with orbitals are in
-> `tests/golden/inputs/gamess/`.
-> Scope: `tests/golden/render_manifest.txt`, new PNGs in
-> `tests/golden/render_expected/`, and `src/app/main.cpp` if a style needs a
-> surface created. Nothing in `src/render/` or `src/core/`.
-> Done when: `xvfb-run -a ctest --output-on-failure` passes in full, and you
-> have viewed each new PNG and describe what it shows.
-> Stop and ask if a surface does not draw or a test outside `render/` fails.
-> Report: entries added, what each image shows, commands and results.
+> Goal: image goldens for 3D surfaces (renderer plan, stage 3). Context:
+> `--render-image` has `surface-*` styles (`src/app/main.cpp`) but
+> `render_manifest.txt` has no surface entries. Scope: that manifest, new PNGs,
+> and `main.cpp` if a style must create a surface; not `src/render/` or
+> `src/core/`. Done when: the full `xvfb-run -a ctest` passes and you have
+> viewed each new PNG. Stop and ask if a surface does not draw or a test
+> outside `render/` fails. Report: entries added, what each image shows,
+> commands and results.
 
 ### Checking a sub-agent's work
 
