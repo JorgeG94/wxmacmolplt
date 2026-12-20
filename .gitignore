@@ -37,3 +37,5 @@ Thumbs.db
 *.swp
 build-python/
 __pycache__/
+# Agent worktrees (Claude Code)
+.claude/worktrees/
