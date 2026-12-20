@@ -92,8 +92,13 @@ int main(int argc, char ** argv) {
 	} else {
 		sceneData.SetCurrentFrame(1);
 		Scene scene = SceneBuilder::Build(&sceneData, gPreferences);
+		Scene molecularGeometry =
+			SceneBuilder::BuildMolecularGeometry(&sceneData, gPreferences);
 		Check(scene.atoms.size() == 9, "scene atoms == 9");
 		Check(scene.bonds.size() >= 8, "scene bonds >= 8");
+		Check(molecularGeometry.atoms.size() == scene.atoms.size() &&
+			  molecularGeometry.bonds.size() == scene.bonds.size(),
+			  "molecular geometry scene contains atoms and bonds");
 		for (const SceneAtom & atom : scene.atoms) {
 			Check(atom.visible && atom.radius >= 0.0f, "scene atom is drawable");
 		}
@@ -123,14 +128,42 @@ int main(int argc, char ** argv) {
 			Scene gradientScene = SceneBuilder::Build(&gradientData, gPreferences);
 			bool hasGradient = false;
 			bool includesHiddenAtom = false;
+			bool hasArrowWidth = false;
 			for (const SceneVector & vector : gradientScene.vectors) {
 				hasGradient = true;
 				includesHiddenAtom = includesHiddenAtom || vector.id == 0;
+				hasArrowWidth = hasArrowWidth || vector.width > 0.0f;
 			}
 			Check(hasGradient, "gradient vectors are included in the scene");
 			Check(!includesHiddenAtom, "hidden atoms do not emit gradient vectors");
+			Check(hasArrowWidth, "gradient vectors include render width");
 			gPreferences->DisplayGradient(false);
 		}
+	}
+
+	MoleculeData vibrationData(NULL);
+	if (!Read(src + "/tests/golden/inputs/gamess/exam10.log", vibrationData)) {
+		Check(false, "vibration scene input reads");
+	} else {
+		vibrationData.SetCurrentFrame(1);
+		vibrationData.SetDrawMode(true);
+		Frame * frame = vibrationData.GetCurrentFramePtr();
+		if (!frame || frame->GetNumAtoms() == 0) {
+			Check(false, "vibration scene has atoms");
+		} else {
+			SceneBuilderTestAccess::HideAtom(*frame, 0);
+			Scene vibrationScene = SceneBuilder::Build(&vibrationData, gPreferences);
+			bool hasModeVector = false;
+			bool includesHiddenAtom = false;
+			for (const SceneVector & vector : vibrationScene.vectors) {
+				if (vector.gradient) continue;
+				hasModeVector = true;
+				includesHiddenAtom = includesHiddenAtom || vector.id == 0;
+			}
+			Check(hasModeVector, "normal-mode vectors are included in the scene");
+			Check(!includesHiddenAtom, "hidden atoms do not emit normal-mode vectors");
+		}
+		vibrationData.SetDrawMode(false);
 	}
 	return gFailures ? 1 : 0;
 }

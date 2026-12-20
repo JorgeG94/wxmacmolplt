@@ -27,7 +27,9 @@ struct SceneAtom {
 	SceneColor color;
 	bool visible = true;
 	bool selected = false;
+	bool symmetryUnique = true;
 	bool effectiveFragment = false;
+	short patternIndex = 0;
 	std::string elementLabel;
 };
 
@@ -47,6 +49,7 @@ struct SceneVector {
 	long id = -1;
 	CPoint3D origin;
 	CPoint3D direction;
+	float width = 0.0f;
 	SceneColor color;
 	bool gradient = false;
 };
@@ -55,7 +58,11 @@ struct SceneAnnotation {
 	long id = -1;
 	int type = 0;
 	std::vector<long> atomIds;
+	std::vector<CPoint3D> points;
 	float value = 0.0f;
+	float bondWidth = 0.0f;
+	float bondOffset = 0.0f;
+	float markerRadius = 0.0f;
 };
 
 struct SceneSurface {
@@ -122,6 +129,7 @@ public:
 	SceneAtomStyle atomStyle = SceneAtomStyle::BallAndStick;
 	bool symbolLabels = false;
 	bool numberLabels = false;
+	bool showAtomPatterns = false;
 	bool colorBondHalves = false;
 	bool showEfpWireframe = false;
 	bool showAxes = false;
@@ -142,6 +150,9 @@ class WinPrefs;
 
 class SceneBuilder {
 public:
+	static Scene BuildMolecularGeometry(MoleculeData * data, WinPrefs * prefs);
+	static std::vector<SceneAnnotation> BuildAnnotations(MoleculeData * data,
+														 WinPrefs * prefs);
 	static Scene Build(MoleculeData * data, WinPrefs * prefs);
 	static Scene Build(MoleculeData * data, WinPrefs * prefs,
 					   const std::vector<SceneOverlay> & overlays);

@@ -13,18 +13,27 @@ while keeping the legacy OpenGL renderer working during migration.
   scene dumps for atoms, bonds, vectors, annotations, surfaces, symmetry
   operations, and overlays. Scene goldens cover styles, hidden atoms, labels,
   normal modes, symmetry, axes, annotations, and surface meshes.
+- **Stage 3 — atom and bond rendering:** migrated the OpenGL atom and bond
+  paths to consume scene records, including visibility, selection, symmetry
+  edit behavior, EFP wireframe, atom patterns, and bond coloring. The preview
+  canvas retains its existing bond API through a scene-backed adapter.
+- **Stage 3 — vectors:** migrated normal-mode and gradient arrows to scene
+  vectors, including hidden-atom filtering and render widths. Added gradient
+  scene and image goldens.
+- **Stage 3 — annotations:** moved OpenGL annotation drawing to scene records
+  with validated atom positions and precomputed bond/marker dimensions. Added
+  scene coverage for marker, length, angle, and dihedral annotations.
 - Changed renderer code and related test targets treat warnings as errors.
 
 ## Verification
 
-- Core-only build: 9 CTests pass.
-- Full application build: 72 CTests pass, including reader, scene, and image
+- Full application build: 74 CTests pass, including reader, scene, and image
   goldens.
 
 ## Next
 
-Stage 3 is to move legacy OpenGL drawing to consume `Scene`, feature by
-feature, checking the existing image baselines as each feature moves.
+Continue Stage 3 by migrating axes/symmetry, surfaces, and overlays, checking
+image baselines after each feature.
 
 ## Milestone commits
 

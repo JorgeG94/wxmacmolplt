@@ -48,6 +48,9 @@ typedef class UndoSnapShot UndoSnapShot;
 //typedef class ExportOptionsDialog ExportOptionsDialog;
 class ExportOptionsDialog;
 class GLRenderCache;
+class Scene;
+struct SceneAtom;
+struct SceneBond;
 
 //#define ID_LOCAL_PREFERENCES 501
 /** MMP_EventID contains a series of ids used mostly for menu items within the
@@ -706,6 +709,13 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 									 const WinPrefs& Prefs,
 									 GLUquadric *quadric, GLuint sphere_list,
 									 bool highlighting_on = false);
+		static void DrawBond(const Scene & scene, const SceneBond & bond,
+							 const SceneAtom & atom1, const SceneAtom & atom2,
+							 const WinPrefs& Prefs,
+							 GLUquadric *quadric, GLdouble *modelview,
+							 GLdouble *proj, GLint *viewport,
+							 GLuint sphere_list, bool highlighting_on = false,
+							 bool cap_dependent = false);
 		static void DrawBond(const Bond& bond, const mpAtom& atom1,
 							 const mpAtom& atom2, const WinPrefs& Prefs,
 							 GLUquadric *quadric, GLdouble *modelview,

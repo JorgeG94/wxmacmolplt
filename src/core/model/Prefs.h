@@ -424,8 +424,10 @@ class WinPrefs {
 			return 0;
 		};
 		inline RGBColor * GetAtomColorLoc(long AtomNum) {return &(AtomColors[AtomNum]);};
+		inline const RGBColor * GetAtomColorLoc(long AtomNum) const {return &(AtomColors[AtomNum]);};
 		inline short * GetAtomPatternLoc(long AtomNum) {return &(AtomPatterns[AtomNum]);};
 		inline RGBColor * GetBondColorLoc(long BondOrder) {return &(BondColors[BondOrder]);};
+		inline const RGBColor * GetBondColorLoc(long BondOrder) const {return &(BondColors[BondOrder]);};
 		inline short * GetBondPatternLoc(long BondOrder) {return &(BondPatterns[BondOrder]);};
 		inline RGBColor * GetVectorColorLoc(void) {return &VectorColor;};
 		inline RGBColor * GetGradientColorLoc(void) {return &GradientColor;};

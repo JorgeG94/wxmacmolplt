@@ -2,20 +2,21 @@ scene_version: 1
 atom_style: ball-and-stick
 symbol_labels: true
 number_labels: true
+show_atom_patterns: false
 color_bond_halves: true
 show_efp_wireframe: false
 show_axes: false
 show_symmetry_elements: false
 atoms: 9
-atom 0 type 6 pos 1.18799996 -0.382999986 0 radius 0.38499999 color 0.269703209 0.269703209 0.269703209 visible true selected false efp false label "C"
-atom 1 type 6 pos 0 0.552999973 0 radius 0.38499999 color 0.269703209 0.269703209 0.269703209 visible true selected false efp false label "C"
-atom 2 type 8 pos -1.18700004 -0.246999994 0 radius 0.36499998 color 1 0 0 visible false selected false efp false label "O"
-atom 3 type 1 pos 2.09800005 0.207000002 0 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
-atom 4 type 1 pos 1.17999995 -1.00899994 0.883000016 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
-atom 5 type 1 pos 1.17999995 -1.00899994 -0.883000016 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
-atom 6 type 1 pos 0 1.19599998 0.879999995 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
-atom 7 type 1 pos 0 1.19599998 -0.879999995 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
-atom 8 type 1 pos -1.94599998 0.323000014 0 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
+atom 0 type 6 pos 1.18799996 -0.382999986 0 radius 0.38499999 color 0.269703209 0.269703209 0.269703209 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 1 type 6 pos 0 0.552999973 0 radius 0.38499999 color 0.269703209 0.269703209 0.269703209 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 2 type 8 pos -1.18700004 -0.246999994 0 radius 0.36499998 color 1 0 0 visible false selected false symmetry_unique false efp false pattern 37 label "O"
+atom 3 type 1 pos 2.09800005 0.207000002 0 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 4 type 1 pos 1.17999995 -1.00899994 0.883000016 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 5 type 1 pos 1.17999995 -1.00899994 -0.883000016 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 6 type 1 pos 0 1.19599998 0.879999995 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 7 type 1 pos 0 1.19599998 -0.879999995 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 8 type 1 pos -1.94599998 0.323000014 0 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
 bonds: 8
 bond 0 1 0 order 1 radius 0.0680000037 color1 0.269703209 0.269703209 0.269703209 color2 0.269703209 0.269703209 0.269703209 selected false visible true
 bond 1 3 0 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269703209 0.269703209 0.269703209 selected false visible true
@@ -26,8 +27,11 @@ bond 5 6 1 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269703209 0.2697032
 bond 6 7 1 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269703209 0.269703209 0.269703209 selected false visible true
 bond 7 8 2 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible false
 vectors: 0
-annotations: 1
-annotation 0 type 2 atoms 0 1 value 1.5124284
+annotations: 4
+annotation 0 type 1 atoms 0 points 1 1.18799996 -0.382999986 0 value 0 bond_width 0 bond_offset 0 marker_radius 0.38499999
+annotation 1 type 2 atoms 0 1 points 2 1.18799996 -0.382999986 0 0 0.552999973 0 value 1.5124284 bond_width 0.0680000037 bond_offset 0.119000003 marker_radius 0
+annotation 2 type 3 atoms 0 1 2 points 3 1.18799996 -0.382999986 0 0 0.552999973 0 -1.18700004 -0.246999994 0 value 107.787468 bond_width 0 bond_offset 0 marker_radius 0
+annotation 3 type 4 atoms 0 1 2 3 points 4 1.18799996 -0.382999986 0 0 0.552999973 0 -1.18700004 -0.246999994 0 2.09800005 0.207000002 0 value 0 bond_width 0 bond_offset 0 marker_radius 0
 surfaces: 1
 surface 0 dimensions 3 type 9 label "fixture mesh" visible true solid true color_by_value true normals true both_signs true zero_contour false plotting_plane false transparency 12 contour 0.5 grid_scale 1 max_value 1 origin 0 0 0 end 0 0 0 x_increment 0.100000001 0 0 y_increment 0 0.100000001 0 z_increment 0.100000001 grid 2 2 2 contours 0 triangles 1 0 colors 1 0 0 1 0 0 1 1
 surface_grid 0 8 0 0.100000001 0.200000003 0.300000012 0.400000006 0.5 0.600000024 0.699999988

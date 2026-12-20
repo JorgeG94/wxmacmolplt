@@ -98,6 +98,13 @@ static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 		prefs->ShowAtomicSymbolLabels(false);
 		prefs->ShowAtomNumberLabels(false);
 		prefs->DisplayGradient(false);
+	} else if (value == "gradient") {
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+		prefs->DisplayGradient(true);
+		prefs->InvertGradient(false);
+		if (data) data->SetDrawMode(false);
 	} else if (value == "surface-solid" || value == "surface-wire" ||
 			   value == "surface-transparent") {
 		prefs->DrawWireFrame(false);

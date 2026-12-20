@@ -6,3 +6,4 @@ tests/golden/inputs/ethanol.pdb|labels|ethanol-pdb-labels|800x600
 tests/golden/inputs/ethanol.mol|default|ethanol-mol-default|800x600
 tests/golden/inputs/ethanol_2frames.xyz|default|ethanol-xyz-default|800x600
 tests/golden/inputs/gamess/exam10.log|default|exam10-vibration-default|800x600
+tests/golden/inputs/gamess/exam02.log|gradient|exam02-gradient|800x600

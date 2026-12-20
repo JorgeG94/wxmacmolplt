@@ -52,7 +52,7 @@ if(MMP_WERROR_CHANGED_FILES)
         set(MMP_WERROR_OPTION -Werror)
     endif()
     if(MMP_WERROR_OPTION)
-        set_source_files_properties(core/model/Scene.cpp
+        set_source_files_properties(core/model/Scene.cpp render/OpenGLGraphics.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()
 endif()

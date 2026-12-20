@@ -16,7 +16,10 @@
 class SceneBuilderTestAccess {
 public:
 	static void AddParityFixture(MoleculeData & data, Frame & frame) {
+		data.Annotations.push_back(new AnnotationMarker(0));
 		data.Annotations.push_back(new AnnotationLength(0, 1));
+		data.Annotations.push_back(new AnnotationAngle(0, 1, 2));
+		data.Annotations.push_back(new AnnotationDihedral(0, 1, 2, 3));
 		if (frame.NumAtoms > 2) frame.Atoms[2].SetInvisibility(true);
 
 		General3DSurface * surface = new General3DSurface(gPreferences);

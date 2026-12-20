@@ -52,6 +52,7 @@ std::string Scene::Dump(void) const {
 	out << "atom_style: " << (atomStyle == SceneAtomStyle::Wireframe ? "wireframe" : "ball-and-stick") << "\n";
 	out << "symbol_labels: " << (symbolLabels ? "true" : "false") << "\n";
 	out << "number_labels: " << (numberLabels ? "true" : "false") << "\n";
+	out << "show_atom_patterns: " << (showAtomPatterns ? "true" : "false") << "\n";
 	out << "color_bond_halves: " << (colorBondHalves ? "true" : "false") << "\n";
 	out << "show_efp_wireframe: " << (showEfpWireframe ? "true" : "false") << "\n";
 	out << "show_axes: " << (showAxes ? "true" : "false") << "\n";
@@ -64,7 +65,9 @@ std::string Scene::Dump(void) const {
 			<< " color " << atom.color.r << " " << atom.color.g << " " << atom.color.b
 			<< " visible " << (atom.visible ? "true" : "false")
 			<< " selected " << (atom.selected ? "true" : "false")
+			<< " symmetry_unique " << (atom.symmetryUnique ? "true" : "false")
 			<< " efp " << (atom.effectiveFragment ? "true" : "false")
+			<< " pattern " << atom.patternIndex
 			<< " label " << std::quoted(atom.elementLabel) << "\n";
 	}
 	out << "bonds: " << bonds.size() << "\n";
@@ -84,6 +87,7 @@ std::string Scene::Dump(void) const {
 		DumpPoint(out, vector.origin);
 		out << " direction ";
 		DumpPoint(out, vector.direction);
+		out << " width " << vector.width;
 		out << " color ";
 		DumpColor(out, vector.color);
 		out << "\n";
@@ -93,7 +97,15 @@ std::string Scene::Dump(void) const {
 		out << "annotation " << annotation.id << " type " << annotation.type
 			<< " atoms";
 		for (long atomId : annotation.atomIds) out << " " << atomId;
-		out << " value " << annotation.value << "\n";
+		out << " points " << annotation.points.size();
+		for (const CPoint3D & point : annotation.points) {
+			out << " ";
+			DumpPoint(out, point);
+		}
+		out << " value " << annotation.value
+			<< " bond_width " << annotation.bondWidth
+			<< " bond_offset " << annotation.bondOffset
+			<< " marker_radius " << annotation.markerRadius << "\n";
 	}
 	out << "surfaces: " << surfaces.size() << "\n";
 	for (const SceneSurface & surface : surfaces) {
@@ -184,41 +196,15 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs) {
 	return Build(data, prefs, std::vector<SceneOverlay>());
 }
 
-Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
-						  const std::vector<SceneOverlay> & overlays) {
+Scene SceneBuilder::BuildMolecularGeometry(MoleculeData * data, WinPrefs * prefs) {
 	Scene scene;
 	if (!data || !prefs) return scene;
 	scene.atomStyle = prefs->DrawWireFrame()
 		? SceneAtomStyle::Wireframe
 		: SceneAtomStyle::BallAndStick;
-	scene.symbolLabels = prefs->ShowAtomicSymbolLabels();
-	scene.numberLabels = prefs->ShowAtomNumberLabels();
+	scene.showAtomPatterns = prefs->Show2DPattern();
 	scene.colorBondHalves = prefs->ColorBondHalves();
 	scene.showEfpWireframe = prefs->ShowEFPWireFrame();
-	scene.showAxes = data->ShowAxis();
-	scene.showSymmetryElements = prefs->ShowSymmetryOperators();
-	scene.overlays = overlays;
-
-	if (scene.showSymmetryElements && data->InputOptions && data->InputOptions->Data) {
-		const DataGroup * group = data->InputOptions->Data;
-		SymmetryOps operations(group->GetPointGroup(), group->GetPointGroupOrder());
-		const CPoint3D origin(0.0f, 0.0f, 0.0f);
-		const CPoint3D xAxis(1.0f, 0.0f, 0.0f);
-		const CPoint3D yAxis(0.0f, 1.0f, 0.0f);
-		const CPoint3D zAxis(0.0f, 0.0f, 1.0f);
-		for (long i = 0; i < operations.getOperationCount(); i++) {
-			SceneSymmetryElement element;
-			element.id = i;
-			operations.ApplyOperator(origin, element.origin, i);
-			operations.ApplyOperator(xAxis, element.xAxis, i);
-			operations.ApplyOperator(yAxis, element.yAxis, i);
-			operations.ApplyOperator(zAxis, element.zAxis, i);
-			element.xAxis -= element.origin;
-			element.yAxis -= element.origin;
-			element.zAxis -= element.origin;
-			scene.symmetryElements.push_back(element);
-		}
-	}
 
 	Frame * frame = data->GetCurrentFramePtr();
 	if (!frame) return scene;
@@ -239,26 +225,11 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
 		built.color = FromRGB(*prefs->GetAtomColorLoc(typeIndex));
 		built.visible = !atom.GetInvisibility();
 		built.selected = atom.GetSelectState();
+		built.symmetryUnique = atom.IsSymmetryUnique();
 		built.effectiveFragment = atom.IsEffectiveFragment();
+		built.patternIndex = prefs->GetAtomPattern(typeIndex);
 		built.elementLabel = prefs->GetAtomLabel(typeIndex);
 		scene.atoms.push_back(built);
-
-		if (built.visible && (scene.symbolLabels || scene.numberLabels) &&
-			(atomType != 1 || data->DrawHLabels())) {
-			std::ostringstream label;
-			if (scene.symbolLabels) label << built.elementLabel;
-			if (scene.numberLabels) {
-				if (scene.symbolLabels) label << " ";
-				label << (i + 1);
-			}
-			SceneOverlay overlay;
-			overlay.id = i;
-			overlay.space = SceneOverlaySpace::World;
-			overlay.text = label.str();
-			overlay.origin = atom.Position;
-			overlay.color = built.color;
-			scene.overlays.push_back(std::move(overlay));
-		}
 	}
 
 	for (long i = 0; i < frame->GetNumBonds(); i++) {
@@ -291,6 +262,62 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
 		scene.bonds.push_back(built);
 	}
 
+	return scene;
+}
+
+Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
+						  const std::vector<SceneOverlay> & overlays) {
+	Scene scene = BuildMolecularGeometry(data, prefs);
+	if (!data || !prefs) return scene;
+	scene.symbolLabels = prefs->ShowAtomicSymbolLabels();
+	scene.numberLabels = prefs->ShowAtomNumberLabels();
+	scene.showAxes = data->ShowAxis();
+	scene.showSymmetryElements = prefs->ShowSymmetryOperators();
+	scene.overlays = overlays;
+
+	if (scene.showSymmetryElements && data->InputOptions && data->InputOptions->Data) {
+		const DataGroup * group = data->InputOptions->Data;
+		SymmetryOps operations(group->GetPointGroup(), group->GetPointGroupOrder());
+		const CPoint3D origin(0.0f, 0.0f, 0.0f);
+		const CPoint3D xAxis(1.0f, 0.0f, 0.0f);
+		const CPoint3D yAxis(0.0f, 1.0f, 0.0f);
+		const CPoint3D zAxis(0.0f, 0.0f, 1.0f);
+		for (long i = 0; i < operations.getOperationCount(); i++) {
+			SceneSymmetryElement element;
+			element.id = i;
+			operations.ApplyOperator(origin, element.origin, i);
+			operations.ApplyOperator(xAxis, element.xAxis, i);
+			operations.ApplyOperator(yAxis, element.yAxis, i);
+			operations.ApplyOperator(zAxis, element.zAxis, i);
+			element.xAxis -= element.origin;
+			element.yAxis -= element.origin;
+			element.zAxis -= element.origin;
+			scene.symmetryElements.push_back(element);
+		}
+	}
+
+	Frame * frame = data->GetCurrentFramePtr();
+	if (!frame) return scene;
+
+	for (const SceneAtom & atom : scene.atoms) {
+		if (atom.visible && (scene.symbolLabels || scene.numberLabels) &&
+			(atom.atomType != 1 || data->DrawHLabels())) {
+			std::ostringstream label;
+			if (scene.symbolLabels) label << atom.elementLabel;
+			if (scene.numberLabels) {
+				if (scene.symbolLabels) label << " ";
+				label << (atom.id + 1);
+			}
+			SceneOverlay overlay;
+			overlay.id = atom.id;
+			overlay.space = SceneOverlaySpace::World;
+			overlay.text = label.str();
+			overlay.origin = atom.position;
+			overlay.color = atom.color;
+			scene.overlays.push_back(std::move(overlay));
+		}
+	}
+
 	if (data->ModeVisible()) {
 		VibRec * vibrations = frame->GetFrequencies();
 		if (vibrations) {
@@ -300,11 +327,14 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
 				start >= 0 && start + frame->GetNumAtoms() <= static_cast<long>(vibrations->NormMode.size())) {
 				const SceneColor color = FromRGB(*prefs->GetVectorColorLoc());
 				for (long i = 0; i < frame->GetNumAtoms(); i++) {
+					if (frame->Atoms[i].GetInvisibility()) continue;
 					SceneVector vector;
 					vector.id = i;
 					vector.origin = frame->Atoms[i].Position;
 					vibrations->GetModeOffset(start + i, vector.direction);
 					vector.direction *= prefs->GetVectorScale();
+					CPoint3D scaledDirection = vector.direction;
+					vector.width = 0.03f + 0.005f * scaledDirection.Magnitude();
 					vector.color = color;
 					scene.vectors.push_back(vector);
 				}
@@ -312,37 +342,32 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
 		}
 	}
 	if (prefs->DisplayGradient() && frame->GradientVectorAvailable()) {
-		SceneColor color = FromRGB(*prefs->GetGradientColorLoc());
-		for (long i = 0; i < frame->GetNumAtoms(); i++) {
-			if (frame->Atoms[i].GetInvisibility()) continue;
-			CPoint3D gradient;
-			if (!frame->RetrieveAtomGradient(i, gradient)) continue;
-			if (prefs->InvertGradient()) gradient *= -1.0f;
-			gradient *= prefs->GetGradientScale();
-			SceneVector vector;
-			vector.id = i;
-			vector.origin = frame->Atoms[i].Position;
-			vector.direction = gradient;
-			vector.color = color;
-			vector.gradient = true;
-			scene.vectors.push_back(vector);
+		const float maximum = frame->GetMaxGradient();
+		if (maximum > 0.0f) {
+			const float gradientScale = prefs->GetGradientScale() * (0.01f / maximum) *
+				(prefs->InvertGradient() ? -1.0f : 1.0f);
+			const float widthFactor = std::max(0.0f, 5.0f + std::log10(maximum));
+			SceneColor color = FromRGB(*prefs->GetGradientColorLoc());
+			for (long i = 0; i < frame->GetNumAtoms(); i++) {
+				if (frame->Atoms[i].GetInvisibility()) continue;
+				CPoint3D gradient;
+				if (!frame->RetrieveAtomGradient(i, gradient)) continue;
+				gradient *= gradientScale;
+				SceneVector vector;
+				vector.id = i;
+				vector.origin = frame->Atoms[i].Position;
+				vector.direction = gradient;
+				CPoint3D scaledDirection = vector.direction;
+				vector.width = 0.02f + 0.03f * widthFactor +
+					0.005f * scaledDirection.Magnitude();
+				vector.color = color;
+				vector.gradient = true;
+				scene.vectors.push_back(vector);
+			}
 		}
 	}
 
-	for (long i = 0; i < static_cast<long>(data->Annotations.size()); i++) {
-		const Annotation * annotation = data->Annotations[static_cast<size_t>(i)];
-		if (!annotation) continue;
-		SceneAnnotation built;
-		built.id = i;
-		built.type = annotation->getType();
-		for (long atomIndex = 0; atomIndex < 4; atomIndex++) {
-			const long atomId = annotation->getAtom(atomIndex);
-			if (atomId < 0) break;
-			built.atomIds.push_back(atomId);
-		}
-		built.value = annotation->getParam(*frame);
-		scene.annotations.push_back(built);
-	}
+	scene.annotations = BuildAnnotations(data, prefs);
 
 	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
 		Surface * base = frame->GetSurface(i);
@@ -433,4 +458,58 @@ Scene SceneBuilder::Build(MoleculeData * data, WinPrefs * prefs,
 		scene.surfaces.push_back(std::move(built));
 	}
 	return scene;
+}
+
+std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(MoleculeData * data,
+															 WinPrefs * prefs) {
+	std::vector<SceneAnnotation> annotations;
+	if (!data || !prefs) return annotations;
+	Frame * frame = data->GetCurrentFramePtr();
+	if (!frame) return annotations;
+
+	for (long i = 0; i < static_cast<long>(data->Annotations.size()); i++) {
+		const Annotation * annotation = data->Annotations[static_cast<size_t>(i)];
+		if (!annotation) continue;
+
+		SceneAnnotation built;
+		built.id = i;
+		built.type = annotation->getType();
+		bool valid = true;
+		for (long atomIndex = 0; atomIndex < 4; atomIndex++) {
+			const long atomId = annotation->getAtom(atomIndex);
+			if (atomId < 0) break;
+			if (atomId >= frame->GetNumAtoms()) {
+				valid = false;
+				break;
+			}
+			CPoint3D position;
+			if (!frame->GetAtomPosition(atomId, position)) {
+				valid = false;
+				break;
+			}
+			built.atomIds.push_back(atomId);
+			built.points.push_back(position);
+		}
+		if (!valid || built.atomIds.empty()) continue;
+
+		built.value = annotation->getParam(*frame);
+		if (built.type == MP_ANNOTATION_LENGTH && built.atomIds.size() == 2) {
+			built.bondWidth = prefs->GetQD3DBondWidth();
+			const long bondId = frame->BondExists(built.atomIds[0], built.atomIds[1]);
+			if (bondId >= 0) {
+				const float order = frame->GetBondOrder(bondId);
+				built.bondOffset = built.bondWidth / std::max(order, 1.0f) *
+					3.5f * order / 2.0f;
+				if (order > 1.0f) built.bondOffset *= 1.5f;
+			}
+		} else if (built.type == MP_ANNOTATION_MARKER && built.atomIds.size() == 1) {
+			const short atomType = frame->GetAtomType(built.atomIds[0]);
+			if (atomType > 0) {
+				built.markerRadius = prefs->GetAtomScale() *
+					prefs->GetAtomSize(atomType - 1);
+			}
+		}
+		annotations.push_back(std::move(built));
+	}
+	return annotations;
 }

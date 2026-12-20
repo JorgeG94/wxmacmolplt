@@ -31,7 +31,6 @@ class Frame;
 class InputData;
 class Internals;
 class XMLElement;
-class MolDisplayWin;
 class MoleculeOwner;
 class mpAtom;
 
@@ -121,9 +120,6 @@ public:
 	// Define these in subclasses.
 	virtual void WriteXML(XMLElement *parent) const = 0;
 	virtual bool ReadXML(XMLElement *p) = 0;
-	// Subclasses also have draw(const MolDisplayWin *), defined by the
-	// renderer and called through DrawAnnotation() there; not virtual so the
-	// core doesn't depend on the renderer.
 	virtual float getParam(const Frame& frame) const = 0;
 	virtual void setParam(Frame& frame, float value) = 0;
 
@@ -138,7 +134,6 @@ public:
 	AnnotationLength(const long atom1_id = -1, const long atom2_id = -1);
 	~AnnotationLength() {};
 	
-	void draw(const MolDisplayWin * win) const;
 	bool isEquivalent(const long natoms, const long *new_list) const;
 	void WriteXML(XMLElement * parent) const;
 	bool ReadXML(XMLElement * p);
@@ -151,7 +146,6 @@ class AnnotationMarker : public Annotation {
 public:
 	AnnotationMarker(const long atom_id = -1);
 	~AnnotationMarker() {};
-	void draw(const MolDisplayWin * win) const;
 	bool isEquivalent(const long natoms, const long *new_list) const;
 	void WriteXML(XMLElement * parent) const;
 	bool ReadXML(XMLElement * p);
@@ -165,7 +159,6 @@ public:
 	AnnotationAngle(const long atom1_id = -1, const long atom2_id = -1,
 					const long atom3_id = -1);
 	~AnnotationAngle() {};
-	void draw(const MolDisplayWin * win) const;
 	bool isEquivalent(const long natoms, const long *new_list) const;
 	void WriteXML(XMLElement * parent) const;
 	bool ReadXML(XMLElement * p);
@@ -179,7 +172,6 @@ public:
 	AnnotationDihedral(const long atom1_id = -1, const long atom2_id = -1, 
 					   const long atom3_id = -1, const long atom4_id = -1);
 	~AnnotationDihedral(void) {};
-	void draw(const MolDisplayWin * win) const;
 	bool isEquivalent(const long natoms, const long *new_list) const;
 	void WriteXML(XMLElement * parent) const;
 	bool ReadXML(XMLElement * p);

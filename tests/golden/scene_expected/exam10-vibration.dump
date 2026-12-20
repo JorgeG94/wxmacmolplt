@@ -2,21 +2,22 @@ scene_version: 1
 atom_style: ball-and-stick
 symbol_labels: false
 number_labels: false
+show_atom_patterns: false
 color_bond_halves: true
 show_efp_wireframe: false
 show_axes: false
 show_symmetry_elements: false
 atoms: 3
-atom 0 type 8 pos 0 0 0.0371914618 radius 0.36499998 color 1 0 0 visible true selected false efp false label "O"
-atom 1 type 1 pos -0 -0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
-atom 2 type 1 pos 0 0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false efp false label "H"
+atom 0 type 8 pos 0 0 0.0371914618 radius 0.36499998 color 1 0 0 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 1 type 1 pos -0 -0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 2 type 1 pos 0 0.758081615 -0.598609567 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
 bonds: 2
 bond 0 1 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true
 bond 1 2 0 order 1 radius 0.0680000037 color1 1 1 1 color2 1 0 0 selected false visible true
 vectors: 3
-vector 0 kind normal-mode origin 0 0 0.0371914618 direction -0.167290613 0 -0 color 1 0 0 1
-vector 1 kind normal-mode origin -0 -0.758081615 -0.598609567 direction 0.333181053 -0 0 color 1 0 0 1
-vector 2 kind normal-mode origin 0 0.758081615 -0.598609567 direction 0.333181053 -0 -0 color 1 0 0 1
+vector 0 kind normal-mode origin 0 0 0.0371914618 direction -0.167290613 0 -0 width 0.0308364518 color 1 0 0 1
+vector 1 kind normal-mode origin -0 -0.758081615 -0.598609567 direction 0.333181053 -0 0 width 0.0316659063 color 1 0 0 1
+vector 2 kind normal-mode origin 0 0.758081615 -0.598609567 direction 0.333181053 -0 -0 width 0.0316659063 color 1 0 0 1
 annotations: 0
 surfaces: 0
 symmetry_elements: 0
