@@ -199,7 +199,7 @@ public:
 	}
 
 private:
-	static const uint32_t kUnset = 0xFFFFFFFFu;
+	static constexpr uint32_t kUnset = 0xFFFFFFFFu;
 	const SceneSurface & surface;
 	float alpha;
 	SceneMesh & mesh;
