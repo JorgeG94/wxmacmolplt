@@ -48,7 +48,7 @@ void FillTransparentVertices(const myGLTriangle * tris, long count,
 }  // namespace
 
 GLRenderCache::GLRenderCache()
-	: transparentSource(NULL), transparentCount(0), transparentOrderDirty(true),
+	: frameNumber(0), transparentSource(NULL), transparentCount(0), transparentOrderDirty(true),
 	  transparentVertexBuffer(0), transparentIndexBuffer(0) {
 }
 
@@ -60,12 +60,29 @@ bool GLRenderCache::HaveBuffers() const {
 	return GLEW_VERSION_1_5 != 0;
 }
 
-void GLRenderCache::BeginFrame() {
+void GLRenderCache::DeletePendingBuffers() {
 	if (!pendingDeletes.empty()) {
 		if (HaveBuffers())
 			glDeleteBuffers((GLsizei) pendingDeletes.size(), &pendingDeletes[0]);
 		pendingDeletes.clear();
 	}
+}
+
+void GLRenderCache::ReleaseMesh(const Mesh & mesh) {
+	if (mesh.buffer) pendingDeletes.push_back(mesh.buffer);
+}
+
+void GLRenderCache::BeginFrame() {
+	++frameNumber;
+	for (std::map<Key, Mesh>::iterator it = meshes.begin(); it != meshes.end();) {
+		if (frameNumber - it->second.lastUsedFrame > kMaxUnusedFrames) {
+			ReleaseMesh(it->second);
+			meshes.erase(it++);
+		} else {
+			++it;
+		}
+	}
+	DeletePendingBuffers();
 }
 
 void GLRenderCache::Invalidate() {
@@ -108,8 +125,20 @@ void GLRenderCache::DrawTriangles(const Key & key, const Builder & build) {
 		} else {
 			mesh.clientCopy.swap(verts);
 		}
+		// A new revision of a surface makes its older meshes unreachable.
+		for (std::map<Key, Mesh>::iterator old = meshes.begin(); old != meshes.end();) {
+			if (old->first.surfaceId == key.surfaceId &&
+				old->first.meshRevision != key.meshRevision) {
+				ReleaseMesh(old->second);
+				meshes.erase(old++);
+			} else {
+				++old;
+			}
+		}
+		mesh.lastUsedFrame = frameNumber;
 		it = meshes.insert(std::make_pair(key, mesh)).first;
 	}
+	it->second.lastUsedFrame = frameNumber;
 
 	const Mesh & mesh = it->second;
 	if (mesh.vertexCount <= 0) return;
@@ -134,7 +163,7 @@ void GLRenderCache::DrawTransparent(const myGLTriangle * tris, const long * orde
 		if (transparentVertexBuffer) pendingDeletes.push_back(transparentVertexBuffer);
 		if (transparentIndexBuffer) pendingDeletes.push_back(transparentIndexBuffer);
 		transparentVertexBuffer = transparentIndexBuffer = 0;
-		BeginFrame();
+		DeletePendingBuffers();
 
 		FillTransparentVertices(tris, count, transparentVertices);
 		if (buffers) {

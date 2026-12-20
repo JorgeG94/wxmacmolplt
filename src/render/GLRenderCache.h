@@ -10,13 +10,16 @@
  * One cache belongs to each MolDisplayWin (each window has its own GL
  * context). Entries are dropped by Invalidate(), which MolDisplayWin calls
  * from ReleaseLists(): the same signal the transparent triangle list already
- * depends on whenever surfaces change. Buffer deletion is deferred to
+ * depends on whenever surfaces change. Meshes are keyed on surface identity and
+ * mesh revision, so a changed surface misses the cache by itself; stale
+ * revisions and meshes unused for a few frames are evicted. Buffer deletion is deferred to
  * BeginFrame() so GL calls only happen while the window's context is current.
  */
 
 #ifndef GLRENDERCACHE_H
 #define GLRENDERCACHE_H
 
+#include <cstddef>
 #include <functional>
 #include <map>
 #include <tuple>
@@ -32,19 +35,37 @@ struct SurfaceVertex {
 
 class GLRenderCache {
 public:
-	/// Identifies one CreateSolidSurface call's mesh: the data it reads plus
-	/// every parameter that affects the generated vertices.
-	typedef std::tuple<const void *,	// surface
-					   const void *,	// vertices
-					   const void *,	// normals
-					   const void *,	// triangle index list
-					   const void *,	// per-vertex surface values
-					   long,			// triangle count
-					   unsigned long long,	// packed positive colour
-					   unsigned long long,	// packed negative colour (or ~0)
-					   float,			// max surface value
-					   float>			// alpha
-		Key;
+	/// Identifies one surface mesh: which surface and revision of its data,
+	/// which part of the triangle list, and every parameter that affects the
+	/// generated vertices. Holds no addresses: the scene is rebuilt on every
+	/// draw, so only a surface id plus mesh revision (SceneSurface) names the
+	/// same data across frames.
+	struct Key {
+		unsigned long long surfaceId;
+		unsigned long long meshRevision;
+		long firstTriangle;			// start of this part in the triangle list
+		long triangleCount;
+		unsigned long long positiveColor;	// packed
+		unsigned long long negativeColor;	// packed
+		float maxValue;				// max surface value
+		float alpha;
+		bool useNormals;			// surface normals instead of face normals
+		bool useValues;				// colour per vertex by surface value
+		bool rgbColoration;
+		bool invertColoration;
+
+		bool operator<(const Key & other) const {
+			return Tie() < other.Tie();
+		}
+	private:
+		std::tuple<unsigned long long, unsigned long long, long, long,
+				   unsigned long long, unsigned long long, float, float,
+				   bool, bool, bool, bool> Tie() const {
+			return std::make_tuple(surfaceId, meshRevision, firstTriangle,
+				triangleCount, positiveColor, negativeColor, maxValue, alpha,
+				useNormals, useValues, rgbColoration, invertColoration);
+		}
+	};
 
 	typedef std::function<void(std::vector<SurfaceVertex> &)> Builder;
 
@@ -52,7 +73,11 @@ public:
 	~GLRenderCache();	// makes no GL calls; buffers die with the context
 
 	/// Call at the start of drawing, with this window's context current.
+	/// Starts a new frame: meshes not drawn for kMaxUnusedFrames frames (a
+	/// deleted surface, a parameter set no longer used) are released.
 	void BeginFrame();
+	/// Meshes in the cache; for tests and diagnostics.
+	size_t MeshCount() const { return meshes.size(); }
 	/// Drop all cached meshes. Safe to call without a current context.
 	void Invalidate();
 
@@ -90,13 +115,21 @@ private:
 		unsigned int buffer;	// 0 when VBOs are unavailable
 		long vertexCount;
 		std::vector<SurfaceVertex> clientCopy;	// used only without VBOs
+		unsigned long long lastUsedFrame;
 	};
+
+	static const unsigned long long kMaxUnusedFrames = 3;
+
+	/// Frees the buffers queued by Invalidate() and eviction.
+	void DeletePendingBuffers();
+	void ReleaseMesh(const Mesh & mesh);
 
 	bool HaveBuffers() const;
 
 	std::map<Key, Mesh> meshes;
 	std::map<std::pair<int, int>, unsigned int> cylinderLists;
 	std::vector<unsigned int> pendingDeletes;
+	unsigned long long frameNumber;
 
 	const myGLTriangle * transparentSource;
 	long transparentCount;

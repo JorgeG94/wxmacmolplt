@@ -1344,11 +1344,12 @@ static long DrawSceneSurfaceMesh(const SceneSurface & surface,
 		return triangleCount;
 	}
 
-	const GLRenderCache::Key key(&surface, surface.vertices.data(),
-		useNormals ? surface.normals.data() : NULL, indices.data(),
-		useSurfaceValues ? surface.vertexValues.data() : NULL,
-		triangleCount, PackSceneColor(color), PackSceneColor(otherColor),
-		surface.maxValue, alpha);
+	// Identity and revision, not addresses: the scene is rebuilt per draw.
+	const GLRenderCache::Key key = {
+		surface.surfaceId, surface.meshRevision, firstTriangle, triangleCount,
+		PackSceneColor(color), PackSceneColor(otherColor),
+		surface.maxValue, alpha, useNormals, useSurfaceValues,
+		surface.rgbColoration, surface.invertColoration};
 	GLRenderCache * cache = GLRenderCache::Current();
 	if (cache) {
 		cache->DrawTriangles(key, build);
@@ -2182,9 +2183,14 @@ long Surf3DBase::CreateSolidSurface(CPoint3D * Vertices, CPoint3D * Normals, lon
 	GLRenderCache * cache = GLRenderCache::Current();
 	if (cache) {
 		const unsigned long long noColor = ~0ULL;
-		const GLRenderCache::Key key(this, Vertices, Normals, vList, SurfaceValue,
+		// Identity and revision of this long-lived surface; the part of the
+		// triangle list (positive or negative) is the offset of vList.
+		const GLRenderCache::Key key = {
+			GetUniqueID(), GetMeshRevision(),
+			(VertexList && vList >= VertexList) ? (long) ((vList - VertexList) / 3) : 0,
 			NumTriangles, PackColor(SurfaceColor), NColor ? PackColor(NColor) : noColor,
-			MaxSurfaceValue, alpha);
+			MaxSurfaceValue, alpha, Normals != NULL, SurfaceValue != NULL,
+			UseRGBColoration(), InvertRGBColoration()};
 		cache->DrawTriangles(key, build);
 	} else {
 		std::vector<SurfaceVertex> verts;
