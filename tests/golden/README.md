@@ -84,6 +84,25 @@ after the allowance and the direct count. Set `MMP_RENDER_FAILURES_DIR` to a
 directory and a failing comparison saves the actual image and a difference
 image (mismatches in red) there; CI uploads it.
 
+`orbital-wire` (`COLOUR_GROUP_STYLES`) is compared by colour group instead of
+exact shade. Where wire lines cross, which line wins a depth tie differs
+between Linux llvmpipe and an Apple GPU, so a crossing pixel is `ff4242` on one
+and `bf0303` on the other. In `water-orbital-wire` that gave 1361 direct
+mismatches and 1087 after the shift allowance, of which 1081 were line pixels in
+both images with a different shade (a radius of 3 would still leave 714: it is
+shade, not position). `colour_group()` puts each pixel in one of `background`
+(within 24 of the reference's corner pixel), `neutral` (channel spread below
+40: grey, black), `red`, `green` or `blue` (dominant channel); the reference
+has no spread between 16 and 63, so the threshold sits in a gap. A pixel
+matches if the groups are equal, with the same symmetric 3x3 shift allowance
+applied to groups. The limit for these styles is
+`MAX_MISMATCHED_PIXELS_COLOUR_GROUP = 16` instead of 4: the Apple GPU draws 5
+line tips one pixel short (257,124; 542,124; 475,131; 257,475; 542,475) and the
+count varies by a few pixels per run. The repository owner approved the colour
+group rule and this limit for this style only. Swapped lobe colours (70694
+mismatches), erased lines (76047) and a render with every 10th triangle's lines
+skipped (54, 130 before the allowance) still fail.
+
 ## When output changes on purpose
 
 Regenerate the references and review the diff before committing it:

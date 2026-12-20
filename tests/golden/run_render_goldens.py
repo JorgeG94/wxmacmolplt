@@ -32,6 +32,29 @@ SHIFT_TOLERANT_STYLES = frozenset([
     "orbital-solid", "orbital-wire", "orbital-transparent", "orbital-beta",
     "density-mep", "orbital-2d", "density-1d",
 ])
+# Styles compared by colour group instead of exact shade (owner-approved for
+# the wireframe orbital image only). Where wire lines of the two lobes and the
+# grid cross, which line wins a depth tie, and so the shade of the pixel
+# (ff4242 against bf0303, 0707e0 against 7171ff), differs between Linux
+# llvmpipe and an Apple GPU. Measured on water-orbital-wire: 1361 direct
+# mismatches, 1087 after the 1-pixel shift allowance, of which 1081 are line
+# pixels in both images with a different shade; radius 3 would still leave
+# 714, so it is shade, not position. Pixels are compared by colour_group()
+# with the same symmetric 3x3 shift allowance, against
+# MAX_MISMATCHED_PIXELS_COLOUR_GROUP. Swapped lobe colours, a missing surface or missing
+# triangles change the groups and still fail.
+COLOUR_GROUP_STYLES = frozenset(["orbital-wire"])
+# Limit for COLOUR_GROUP_STYLES, in place of MAX_MISMATCHED_PIXELS. An Apple GPU
+# draws 5 line tips one pixel short of the Linux reference (257,124; 542,124;
+# 475,131; 257,475; 542,475 in water-orbital-wire), which the shift allowance
+# cannot absorb, and the count varies by a few pixels from run to run. The
+# smallest real fault measured (every 10th triangle's lines missing) leaves 54
+# pixels. The repository owner approved this limit for these styles only.
+MAX_MISMATCHED_PIXELS_COLOUR_GROUP = 16
+# Pixels with max-min channel spread below this are neutral (grey, black,
+# grey-white). The reference has no pixel with a spread between 16 and 63:
+# neutral pixels are below 16, line colours at 64 and above.
+NEUTRAL_CHROMA = 40
 
 
 def read_manifest():
@@ -145,18 +168,51 @@ def within_tolerance(pixel, others, width, height, x, y):
     return False
 
 
-def compare(expected_path, actual_path, allow_shift=False):
+def colour_group(pixel, background):
+    """Classify a pixel: 'background' (within PIXEL_TOLERANCE of background),
+    'neutral' (channel spread below NEUTRAL_CHROMA: grey, black, grey-white),
+    otherwise the dominant channel: 'red', 'green' or 'blue'."""
+    if channel_difference(pixel, background) <= PIXEL_TOLERANCE:
+        return "background"
+    red, green, blue = pixel[0], pixel[1], pixel[2]
+    top = max(red, green, blue)
+    if top - min(red, green, blue) < NEUTRAL_CHROMA:
+        return "neutral"
+    if red == top:
+        return "red"
+    return "green" if green == top else "blue"
+
+
+def group_nearby(group, groups, width, height, x, y):
+    """True if group occurs in the 3x3 block at x, y of the grid of groups."""
+    for ny in range(max(y - 1, 0), min(y + 2, height)):
+        for nx in range(max(x - 1, 0), min(x + 2, width)):
+            if groups[ny * width + nx] == group:
+                return True
+    return False
+
+
+def compare(expected_path, actual_path, allow_shift=False, by_group=False):
     """Return (messages, mismatch indices); no messages means the images match.
 
     With allow_shift, a pixel that differs directly still matches if the actual pixel is within
     tolerance of an expected pixel in the 3x3 block around it and the expected
     pixel is within tolerance of an actual pixel in that block. Lines and edges
     that a GPU rasterizes one pixel off pass; a missing or added feature does
-    not, because the check must hold in both directions."""
+    not, because the check must hold in both directions.
+
+    With by_group, pixels are compared by colour_group() instead of by channel
+    values (background is the expected image's top-left pixel), with the same
+    3x3 allowance. See COLOUR_GROUP_STYLES."""
     ew, eh, ep = read_png(expected_path)
     aw, ah, ap = read_png(actual_path)
     if (ew, eh) != (aw, ah):
         return ["dimensions: expected %dx%d, got %dx%d" % (ew, eh, aw, ah)], []
+    if by_group:
+        allow_shift = True
+        background = ep[0]
+        egroups = [colour_group(p, background) for p in ep]
+        agroups = [colour_group(p, background) for p in ap]
 
     direct = 0
     mismatched = []
@@ -169,24 +225,34 @@ def compare(expected_path, actual_path, allow_shift=False):
         for x in range(aw):
             i = y * aw + x
             difference = channel_difference(ep[i], ap[i])
-            if difference <= PIXEL_TOLERANCE:
-                continue
-            direct += 1
-            if (allow_shift and within_tolerance(ap[i], ep, aw, ah, x, y) and
-                    within_tolerance(ep[i], ap, aw, ah, x, y)):
-                continue
+            if by_group:
+                if egroups[i] == agroups[i]:
+                    continue
+                direct += 1
+                if (group_nearby(agroups[i], egroups, aw, ah, x, y) and
+                        group_nearby(egroups[i], agroups, aw, ah, x, y)):
+                    continue
+            else:
+                if difference <= PIXEL_TOLERANCE:
+                    continue
+                direct += 1
+                if (allow_shift and within_tolerance(ap[i], ep, aw, ah, x, y) and
+                        within_tolerance(ep[i], ap, aw, ah, x, y)):
+                    continue
             mismatched.append(i)
             min_x = min(min_x, x)
             min_y = min(min_y, y)
             max_x = max(max_x, x)
             max_y = max(max_y, y)
             maximum = max(maximum, difference)
-    if len(mismatched) > MAX_MISMATCHED_PIXELS:
+    limit = MAX_MISMATCHED_PIXELS_COLOUR_GROUP if by_group else MAX_MISMATCHED_PIXELS
+    if len(mismatched) > limit:
         bounding = "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
+        rule = (" by colour group with a 1-pixel shift allowed" if by_group else
+                " after allowing a 1-pixel shift" if allow_shift else "")
         return (["pixels: %d mismatched%s (%d before); "
                  "max channel difference %d; bounding box %s" %
-                 (len(mismatched), " after allowing a 1-pixel shift" if allow_shift else "",
-                  direct, maximum, bounding)], mismatched)
+                 (len(mismatched), rule, direct, maximum, bounding)], mismatched)
     return [], mismatched
 
 
@@ -272,7 +338,8 @@ def main():
                 failures += 1
                 continue
             try:
-                differences, mismatched = compare(expected, output, entry[1] in SHIFT_TOLERANT_STYLES)
+                differences, mismatched = compare(expected, output, entry[1] in SHIFT_TOLERANT_STYLES,
+                                              entry[1] in COLOUR_GROUP_STYLES)
             except Exception as exc:
                 print("FAIL    %s/%s: %s" % (entry[0], entry[1], exc))
                 failures += 1
