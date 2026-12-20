@@ -554,20 +554,13 @@ Scene SceneBuilder::BuildInternal(MoleculeData * data, WinPrefs * prefs,
 	for (long i = 0; i < frame->GetNumSurfaces(); i++) {
 		Surface * base = frame->GetSurface(i);
 		if (!base) continue;
-		if (base->Visible) {
-			if (Surf1DBase * surface = dynamic_cast<Surf1DBase *>(base)) {
-				if (!surface->Grid) surface->Update(data);
-			} else if (Surf2DBase * surface = dynamic_cast<Surf2DBase *>(base)) {
-				if (!surface->Grid) surface->Update(data);
-			}
-		}
 		SceneSurface built;
 		built.id = base->ID;
 		built.surfaceId = base->GetUniqueID();
 		built.meshRevision = base->GetMeshRevision();
 		built.dimensions = base->GetDimensions();
 		built.surfaceType = static_cast<int>(base->GetSurfaceType());
-		const char * label = base->GetLabel();
+		const char * label = base->Label;	// refreshed by MoleculeData::UpdateSurfacesForDisplay
 		built.label = label ? label : "";
 		built.visible = base->Visible;
 		if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(base)) {

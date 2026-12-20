@@ -22,6 +22,7 @@
 #include "Camera.h"
 #include "Progress.h"
 #include "Prefs.h"
+#include "SurfaceTypes.h"
 #include "myFiles.h"
 #include <string.h>
 #include <new>
@@ -1730,6 +1731,22 @@ bool MoleculeData::SurfaceExportPossible(void) {
 }
 bool MoleculeData::ModeVisible(void) const {
 	return ((cFrame->Vibs)&&GetDrawMode());
+}
+void MoleculeData::UpdateSurfacesForDisplay(void) {
+	if (!cFrame) return;
+	for (long i = 0; i < cFrame->GetNumSurfaces(); i++) {
+		Surface * base = cFrame->GetSurface(i);
+		if (!base) continue;
+		if (base->GetVisibility()) {
+			if (Surf1DBase * surface = dynamic_cast<Surf1DBase *>(base)) {
+				if (!surface->HasGrid()) surface->Update(this);
+			} else if (Surf2DBase * surface = dynamic_cast<Surf2DBase *>(base)) {
+				if (!surface->HasGrid()) surface->Update(this);
+			}
+		}
+		// Some surfaces regenerate their default label when it is asked for.
+		base->GetLabel();
+	}
 }
 long MoleculeData::GetNumBonds(void) const {
 	return cFrame->GetNumBonds();

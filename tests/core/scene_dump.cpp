@@ -123,6 +123,7 @@ int main(int argc, char ** argv) {
 		overlay.y = 34.0f;
 		overlays.push_back(overlay);
 	}
+	data.UpdateSurfacesForDisplay();
 	const Scene scene = overlays.empty()
 		? SceneBuilder::Build(&data, gPreferences)
 		: SceneBuilder::Build(&data, gPreferences, overlays);

@@ -245,6 +245,13 @@ class MoleculeData {
 		inline bool DrawHLabels(void) const {return ((DrawLabels & 4) == 0);};
 		inline void SetHLabelMode(bool State) {DrawLabels = (DrawLabels & 0xFB) + (State ? 0: 4);};
 		bool ModeVisible(void) const;
+		/**
+		 * Brings the surfaces of the current frame up to date for drawing:
+		 * computes the grid of every visible 1D or 2D surface that has none
+		 * yet and refreshes default labels. Call it before building a
+		 * Scene: the scene builder only reads the model.
+		 */
+		void UpdateSurfacesForDisplay(void);
 		void SetDescription(char * NewLabel);
 		inline bool SetSpecialAtomDrawMode(bool State) {if (DrawMode&2) DrawMode-=2; if (State) DrawMode+=2; return State;};
 		inline bool GetSpecialAtomDrawMode(void) const {return ((DrawMode & 2)!=0);};

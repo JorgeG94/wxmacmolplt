@@ -70,6 +70,7 @@ class Surf1DBase : public Surface {
 		Surf1DBase(WinPrefs *);
 		virtual ~Surf1DBase(void);	
 		inline short GetDimensions(void) const {return 1;};
+		inline bool HasGrid(void) const {return Grid != NULL;};
 		inline void GetPosColor(RGBColor *temp) const {*temp=PosColor;};
 		inline void SetPosColor(const RGBColor *newColor) {PosColor=*newColor;};
 		inline void GetNegColor(RGBColor *temp) const {*temp=NegColor;};
@@ -134,6 +135,7 @@ class Surf2DBase : public Surface {
 		Surf2DBase(void);
 		virtual ~Surf2DBase(void);
 		inline short GetDimensions(void) const {return 2;};
+		inline bool HasGrid(void) const {return Grid != NULL;};
 		inline bool GetShowZeroContour(void) const {return (SurfOptions&1);};
 		inline void SetShowZeroContour(bool state) {if (SurfOptions&1) SurfOptions--; if (state) SurfOptions++;};
 		inline bool GetRotate2DMap(void) const {return ((SurfOptions&2)!=0);};
