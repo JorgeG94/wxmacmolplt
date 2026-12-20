@@ -131,6 +131,32 @@ static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 		}
 		vibrations->CurrentMode = vibrations->GetNumModes() - 1;
 		data->SetDrawMode(true);
+	} else if (value == "highlight") {
+		// Atoms 0 and 1 selected with highlighting on: the others are subdued.
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+		Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
+		if (!frame || frame->GetNumAtoms() < 3) {
+			fprintf(stderr, "render-image: style 'highlight' needs three atoms\n");
+			return false;
+		}
+		frame->SetAtomSelection(0, true);
+		frame->SetAtomSelection(1, true);
+		win->SetHighliteMode(true);
+	} else if (value == "symmetry-edit") {
+		// Symmetry editing on, through the menu handler. The symmetry unique
+		// atoms are those GenerateSymmetryUniqueAtoms finds for the file's
+		// point group; the others are drawn as ghosts.
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+		if (!data || !data->GenerateSymmetryUniqueAtoms(0.1)) {
+			fprintf(stderr, "render-image: style 'symmetry-edit' needs a point group\n");
+			return false;
+		}
+		wxCommandEvent event;
+		win->menuBuilderSymmetryEdit(event);
 	} else if (value == "gradient") {
 		prefs->DrawWireFrame(false);
 		prefs->ShowAtomicSymbolLabels(false);
