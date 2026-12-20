@@ -14,10 +14,12 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 MANIFEST = os.path.join(HERE, "render_manifest.txt")
 EXPECTED = os.path.join(HERE, "render_expected")
 PIXEL_TOLERANCE = 24
-# GPUs may rasterize a few silhouette pixels differently (one pixel in
-# 800x600 between Linux llvmpipe and Apple GPUs); a missing atom, bond or
-# label changes hundreds.
-MISMATCH_ALLOWANCE = 0.0001
+# The cross-GPU difference measured between Linux llvmpipe and an Apple GPU is
+# one pixel in 800x600. A wrong atom-number label ("H6" for "H8") changes about
+# 24 pixels, and a missing atom, bond or label changes hundreds, so the limit
+# is an absolute count, not a fraction of the image: it must stay far below
+# what the smallest real regression changes.
+MAX_MISMATCHED_PIXELS = 4
 
 
 def read_manifest():
@@ -141,7 +143,7 @@ def compare(expected_path, actual_path):
                 max_x = max(max_x, x)
                 max_y = max(max_y, y)
             maximum = max(maximum, difference)
-    if mismatched > MISMATCH_ALLOWANCE * aw * ah:
+    if mismatched > MAX_MISMATCHED_PIXELS:
         bounding = "none" if max_x < 0 else "%d,%d-%d,%d" % (min_x, min_y, max_x, max_y)
         return ["pixels: %d mismatched; max channel difference %d; bounding box %s" %
                 (mismatched, maximum, bounding)]

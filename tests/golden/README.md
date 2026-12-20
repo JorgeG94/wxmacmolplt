@@ -54,8 +54,11 @@ are available.
 
 Images are drawn into an offscreen framebuffer at the requested size, and the
 system's dark mode is ignored, so references made on any machine match. A
-channel may differ by up to 24, and up to 0.01% of pixels (edge pixels that
-GPUs rasterize differently) may differ by more.
+channel may differ by up to 24, and up to 4 pixels (silhouette pixels that GPUs
+rasterize differently; Linux llvmpipe and an Apple GPU differ by 1) may differ
+by more. The limit is an absolute count, not a fraction, so that it stays below
+what a small regression changes: a wrong atom-number label changes about 24
+pixels.
 
 ## When output changes on purpose
 

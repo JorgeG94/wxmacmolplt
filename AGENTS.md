@@ -94,7 +94,7 @@ on both. For another branch, start it by hand:
    - say in the commit message what changed in the output and why.
    Use the scripts' `--update` flag, never hand-edited files.
 3. **Do not loosen a test** (tolerances, `PIXEL_TOLERANCE`,
-   `MISMATCH_ALLOWANCE`, skipped or deleted tests, removed manifest entries)
+   `MAX_MISMATCHED_PIXELS`, skipped or deleted tests, removed manifest entries)
    without the owner's go-ahead, with the reason in the commit.
 4. **Image tests must be deterministic.** Anything machine-dependent (system
    dark mode, window size, display scale, user preferences) must not reach
