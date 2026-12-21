@@ -501,6 +501,20 @@ time as the named stages without sharing a file.
   `src/core/io/writers/` so they are testable in the core-only build and
   available to Python (`mmp::Molecule::Write*`, an API addition).
 
+### 10. Reformat everything with clang-format (small; after all the above)
+
+- Problem: the style is mixed; a full `clang-format` run would change about
+  33,000 of 97,500 lines today. Until then the pre-commit hook and the CI
+  check format only the lines a commit changes.
+- Target: one commit that runs `clang-format -i` over `src/`, `tests/` and
+  `python/src/` (not `third_party/`), with no other change, listed in
+  `.git-blame-ignore-revs`; then the CI check covers whole files.
+- Protects: every test; the commit must build and pass unchanged, and the
+  object files should be identical apart from line numbers in debug info.
+- Risks: it conflicts with every open branch, so it waits until stages 0-9
+  are merged and nothing else is in flight (the owner's decision). Settle the
+  remaining `.clang-format` choices (column limit, include sorting) first.
+
 ## Recommended order
 
 1. **Stage 0 and stage 1 together** (they run in parallel): real crashes and
@@ -512,7 +526,9 @@ time as the named stages without sharing a file.
    its own file.
 3. **Stage 4 steps 1-3**, with **stage 3** in parallel on other files, then
    stage 5. Stage 6 whenever an agent is free; stages 7 and 8 after 3 and 4;
-   stage 9 last.
+   stage 9 after them.
+4. **Stage 10** (the bulk reformat) at the very end, once no other branch is
+   open.
 
 Every stage ends with the `cpp-design` check on the lines it touched and with
 the sanitizer commands above run by the agent, with their output in the
