@@ -327,255 +327,8 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 											 const std::vector<int> * const /*atomScreen*/, const std::vector<int> * const /*shellScreen*/, const std::vector<int> & shellTypes, const std::vector<int> & shellIndex, const std::vector<short> & shellsPerAtom, bool MPTask) {
 	StopWatch timer;
 	long CheckTime = timer.Time();
-//	long selfTime = CheckTime;
-	//Set up normalization constants for d,f,g functions
-//	float sqrt3 = sqrt(3.0);
-//	float onedsqrt3 = 1/sqrt3;
-//	float sqrt5 = sqrt(5.0);
-//	float sqrt7 = sqrt(7.0);
-//	float sqrt9 = 3.0;
-//	float sqrt11 = sqrt(11.0);
-//	float sqrt13 = sqrt(13.0);
-	//this is a test fucntion for optimization ideas. If useful need to break down some of them in to separate levels.
-	//Start by creating a sorted, reduced atom, shell and vector
-//	std::vector<CPoint3D> atomList;
-//	std::vector<short> shellsPerAtom;
-//	atomList.reserve(NumAtoms);
-//	shellsPerAtom.reserve(NumAtoms);
-//	std::vector<float> reducedVector2;
-//	reducedVector2.reserve(Basis->GetNumBasisFuncs(false));
-//	std::vector<int> shellTypes2;
-//	std::vector<int> shellIndex2;
 	const std::vector<BasisShell> & Shells=Basis->Shells;
 	int nShell = 0, ivec=0;
-	//this may seem redundant but doing it once here pulls some logic out of the loop over grid points so saves a lot later.
-/*	for (int iatom=0; iatom<NumAtoms; iatom++) {
-		int shellpatom=0;
-		for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
-			//Now multiply by the appropriate x, y, z factors
-			int	type = Shells[ishell].ShellType;
-			if (UseSphericalHarmonics()) type += 10;
-			if (((*shellScreen)[nShell])==0) {
-				shellTypes2.push_back(type);
-				shellIndex2.push_back(ishell);
-				shellpatom++;
-			}
-			switch (type) {
-				case LShell:
-				case SHLShell:
-					//The p part of the L shell must be handled seperately since it has two
-					//normalization factors for the same shell
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-						reducedVector.push_back(MOVector[ivec+3]);
-					}
-					ivec += 4;
-					break;
-				case SShell:
-				case SHSShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-					}
-					ivec += 1;
-					break;
-				case PShell:
-				case SHPShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-					}
-					ivec += 3;
-					break;
-				case DShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-						reducedVector.push_back(sqrt3*MOVector[ivec+3]);
-						reducedVector.push_back(sqrt3*MOVector[ivec+4]);
-						reducedVector.push_back(sqrt3*MOVector[ivec+5]);
-					}
-					ivec += 6;
-					break;
-				case FShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-						reducedVector.push_back(sqrt5*MOVector[ivec+3]);
-						reducedVector.push_back(sqrt5*MOVector[ivec+4]);
-						reducedVector.push_back(sqrt5*MOVector[ivec+5]);
-						reducedVector.push_back(sqrt5*MOVector[ivec+6]);
-						reducedVector.push_back(sqrt5*MOVector[ivec+7]);
-						reducedVector.push_back(sqrt5*MOVector[ivec+8]);
-						reducedVector.push_back(sqrt5*sqrt3*MOVector[ivec+9]);
-					}
-					ivec += 10;
-					break;
-				case GShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-						reducedVector.push_back(sqrt7*MOVector[ivec+3]);
-						reducedVector.push_back(sqrt7*MOVector[ivec+4]);
-						reducedVector.push_back(sqrt7*MOVector[ivec+5]);
-						reducedVector.push_back(sqrt7*MOVector[ivec+6]);
-						reducedVector.push_back(sqrt7*MOVector[ivec+7]);
-						reducedVector.push_back(sqrt7*MOVector[ivec+8]);
-						reducedVector.push_back(sqrt7*sqrt5*onedsqrt3*MOVector[ivec+9]);
-						reducedVector.push_back(sqrt7*sqrt5*onedsqrt3*MOVector[ivec+10]);
-						reducedVector.push_back(sqrt7*sqrt5*onedsqrt3*MOVector[ivec+11]);
-						reducedVector.push_back(sqrt7*sqrt5*MOVector[ivec+12]);
-						reducedVector.push_back(sqrt7*sqrt5*MOVector[ivec+13]);
-						reducedVector.push_back(sqrt7*sqrt5*MOVector[ivec+14]);
-					}
-					ivec += 15;
-					break;
-				case HShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-						reducedVector.push_back(sqrt9*MOVector[ivec+3]);
-						reducedVector.push_back(sqrt9*MOVector[ivec+4]);
-						reducedVector.push_back(sqrt9*MOVector[ivec+5]);
-						reducedVector.push_back(sqrt9*MOVector[ivec+6]);
-						reducedVector.push_back(sqrt9*MOVector[ivec+7]);
-						reducedVector.push_back(sqrt9*MOVector[ivec+8]);
-						reducedVector.push_back(sqrt9*sqrt7*onedsqrt3*MOVector[ivec+9]);
-						reducedVector.push_back(sqrt9*sqrt7*onedsqrt3*MOVector[ivec+10]);
-						reducedVector.push_back(sqrt9*sqrt7*onedsqrt3*MOVector[ivec+11]);
-						reducedVector.push_back(sqrt9*sqrt7*onedsqrt3*MOVector[ivec+12]);
-						reducedVector.push_back(sqrt9*sqrt7*onedsqrt3*MOVector[ivec+13]);
-						reducedVector.push_back(sqrt9*sqrt7*onedsqrt3*MOVector[ivec+14]);
-						reducedVector.push_back(sqrt9*sqrt7*MOVector[ivec+15]);
-						reducedVector.push_back(sqrt9*sqrt7*MOVector[ivec+16]);
-						reducedVector.push_back(sqrt9*sqrt7*MOVector[ivec+17]);
-						reducedVector.push_back(sqrt9*sqrt7*sqrt5*onedsqrt3*MOVector[ivec+18]);
-						reducedVector.push_back(sqrt9*sqrt7*sqrt5*onedsqrt3*MOVector[ivec+19]);
-						reducedVector.push_back(sqrt9*sqrt7*sqrt5*onedsqrt3*MOVector[ivec+20]);
-					}
-					ivec += 21;
-					break;
-				case IShell:
-					if (((*shellScreen)[nShell])==0) {
-						reducedVector.push_back(MOVector[ivec]);
-						reducedVector.push_back(MOVector[ivec+1]);
-						reducedVector.push_back(MOVector[ivec+2]);
-						reducedVector.push_back(sqrt11*MOVector[ivec+3]);
-						reducedVector.push_back(sqrt11*MOVector[ivec+4]);
-						reducedVector.push_back(sqrt11*MOVector[ivec+5]);
-						reducedVector.push_back(sqrt11*MOVector[ivec+6]);
-						reducedVector.push_back(sqrt11*MOVector[ivec+7]);
-						reducedVector.push_back(sqrt11*MOVector[ivec+8]);
-						reducedVector.push_back(sqrt11*sqrt3*MOVector[ivec+9]);
-						reducedVector.push_back(sqrt11*sqrt3*MOVector[ivec+10]);
-						reducedVector.push_back(sqrt11*sqrt3*MOVector[ivec+11]);
-						reducedVector.push_back(sqrt11*sqrt3*MOVector[ivec+12]);
-						reducedVector.push_back(sqrt11*sqrt3*MOVector[ivec+13]);
-						reducedVector.push_back(sqrt11*sqrt3*MOVector[ivec+14]);
-						reducedVector.push_back(sqrt11*sqrt9*MOVector[ivec+15]);
-						reducedVector.push_back(sqrt11*sqrt9*MOVector[ivec+16]);
-						reducedVector.push_back(sqrt11*sqrt9*MOVector[ivec+17]);
-						reducedVector.push_back(sqrt11*(sqrt3*sqrt7/sqrt5)*MOVector[ivec+18]);
-						reducedVector.push_back(sqrt11*(sqrt3*sqrt7/sqrt5)*MOVector[ivec+19]);
-						reducedVector.push_back(sqrt11*(sqrt3*sqrt7/sqrt5)*MOVector[ivec+20]);
-						reducedVector.push_back(sqrt11*sqrt3*sqrt7*MOVector[ivec+21]);
-						reducedVector.push_back(sqrt11*sqrt3*sqrt7*MOVector[ivec+22]);
-						reducedVector.push_back(sqrt11*sqrt3*sqrt7*MOVector[ivec+23]);
-						reducedVector.push_back(sqrt11*sqrt3*sqrt7*MOVector[ivec+24]);
-						reducedVector.push_back(sqrt11*sqrt3*sqrt7*MOVector[ivec+25]);
-						reducedVector.push_back(sqrt11*sqrt3*sqrt7*MOVector[ivec+26]);
-						reducedVector.push_back(sqrt11*sqrt5*sqrt7*MOVector[ivec+27]);
-					}
-					ivec += 28;
-					break;
-				case SHDShell:	//normallized except for common 1/sqrt(4pi)
-//					VectorSum = sqrt5*(sqrt3*(x*y*MOVector[ivec]+y*z*MOVector[ivec+1])+
-//									   0.5*(3*z2-r2)*MOVector[ivec+2]+
-//									   sqrt3*(x*z*MOVector[ivec+3]+0.5*(x2-y2)*MOVector[ivec+4]));
-					ivec += 5;
-					break;
-				case SHFShell:
-//					VectorSum = sqrt7*((sqrt5/sqrt(8.0))*(x*x2-3*x*y2)*MOVector[ivec]+
-//									   (sqrt5*sqrt3*0.5)*(x2-y2)*z*MOVector[ivec+1]+
-//									   (sqrt3/sqrt(8.0))*x*(5*z2-r2)*MOVector[ivec+2]+
-//									   0.5*z*(5*z2-3*r2)*MOVector[ivec+3]+
-//									   (sqrt3/sqrt(8.0))*y*(5*z2-r2)*MOVector[ivec+4]+
-//									   (sqrt5*sqrt3)*x*y*z*MOVector[ivec+5]+
-//									   (sqrt5/sqrt(8.0))*y*(3*x2-y2)*MOVector[ivec+6]);
-					ivec += 7;
-					break;
-				case SHGShell:
-//					VectorSum = 3*((sqrt5*sqrt7/8.0)*(x2*x2+y2*y2-6*x2*y2)*MOVector[ivec]+
-//								   (sqrt5*sqrt7/sqrt(8.0))*(x2-3*y2)*x*z*MOVector[ivec+1]+
-//								   (sqrt5/4)*(x2-y2)*(7*z2-r2)*MOVector[ivec+2]+
-//								   (sqrt5/sqrt(8.0))*x*z*(7*z2-3*r2)*MOVector[ivec+3]+
-//								   ((35*z2*z2-30*z2*r2+3*r2*r2)/8.0)*MOVector[ivec+4]+
-//								   (sqrt5/sqrt(8.0))*y*z*(7*z2-3*r2)*MOVector[ivec+5]+
-//								   (sqrt5/2)*x*y*(7*z2-r2)*MOVector[ivec+6]+
-//								   (sqrt5*sqrt7/sqrt(8.0))*y*z*(3*x2-y2)*MOVector[ivec+7]+
-//								   (sqrt5*sqrt7/2)*x*y*(x2-y2)*MOVector[ivec+8]);
-					ivec += 9;
-					break;
-				case SHHShell:
-				{
-//					VectorSum = sqrt11*0.5*((sqrt9*sqrt7/(4.0*sqrt(2.0)))*(x5+5.0*x*y4-10.0*x3*y2)*MOVector[ivec]+
-//											(sqrt5*sqrt7*sqrt9/4.0)*(x4-6.0*x2*y2+y4)*z*MOVector[ivec+1]+
-//											(sqrt5*sqrt7/(4.0*sqrt(2.0)))*(x3-3.0*x*y2)*(9*z2-r2)*MOVector[ivec+2]+
-//											(sqrt7*sqrt5*sqrt3/2.0)*(x2-y2)*(3*z3-z*r2)*MOVector[ivec+3]+
-//											(sqrt5*sqrt3/4.0)*x*(21*z4-14.0*z2*r2+r2*r2)*MOVector[ivec+4]+
-//											((63*z5-70*z3*r2+15*z*r2*r2)/4.0)*MOVector[ivec+5]+
-//											(sqrt5*sqrt3/4.0)*y*(21*z4-14.0*z2*r2+r2*r2)*MOVector[ivec+6]+
-//											(sqrt7*sqrt5*sqrt3)*x*y*z*(3*z2-r2)*MOVector[ivec+7]+
-//											(sqrt5*sqrt7/(4.0*sqrt(2.0)))*(3.0*x2*y-y3)*(9*z2-r2)*MOVector[ivec+8]+
-//											(sqrt5*sqrt7*sqrt9/4.0)*(x2*y-y3)*x*z*MOVector[ivec+9]+
-//											(sqrt9*sqrt7/(4.0*sqrt(2.0)))*(5*x4*y-10.0*x2*y3+y5)*MOVector[ivec+10]);
-					ivec += 11;
-				}
-					break;
-				case SHIShell:
-				{
-//					float x3 = x*x2;
-//					float x4 = x2*x2;
-//					float x6 = x3*x3;
-//					float y3 = y*y2;
-//					float y4 = y2*y2;
-//					float y6 = y3*y3;
-//					float z3 = z*z2;
-//					float z4 = z2*z2;
-//					float z6 = z3*z3;
-//					VectorSum = sqrt13*0.25*((sqrt11*sqrt7*sqrt3/(4.0*sqrt(2.0)))*(x6-15.0*x4*y2+15*x2*y4-y6)*MOVector[ivec]+
-//											 (sqrt7*sqrt9*sqrt11/sqrt(8.0))*x*z*(x4-10.0*x2*y2+5.0*y4)*z*MOVector[ivec+1]+
-//											 (sqrt7*sqrt9/4.0)*(x4-6.0*x2*y2+y4)*(11*z2-r2)*MOVector[ivec+2]+
-//											 (sqrt7*sqrt5*sqrt3/sqrt(8.0))*z*(11*z2-3*r2)*(x3-3.0*x*y2)*MOVector[ivec+3]+
-//											 (sqrt7*sqrt5*sqrt3/sqrt(32.0))*(x2-y2)*(33*z4-18.0*z2*r2+r2*r2)*MOVector[ivec+4]+
-//											 (sqrt7*sqrt3/2.0)*x*z*(33*z4-30.0*z2*r2+5.0*r2*r2)*MOVector[ivec+5]+
-//											 ((231*z6-315*z4*r2+105*z2*r2*r2-5.0*r2*r2*r2)/4.0)*MOVector[ivec+6]+
-//											 (sqrt7*sqrt3/2.0)*y*z*(33*z4-30.0*z2*r2+5.0*r2*r2)*MOVector[ivec+7]+
-//											 (sqrt7*sqrt5*sqrt3/sqrt(8.0))*x*y*(33*z4-18.0*z2*r2+r2*r2)*MOVector[ivec+8]+
-//											 (sqrt7*sqrt5*sqrt3/sqrt(8.0))*z*(11*z2-3*r2)*(3*x2*y-y3)*MOVector[ivec+9]+
-//											 (sqrt7*sqrt9)*x*y*(x2-y2)*(11*z2-r2)*MOVector[ivec+10]+
-//											 (sqrt7*sqrt9*sqrt11/sqrt(8.0))*(y4+5*x4-10*x2*y2)*y*z*MOVector[ivec+11]+
-//											 (sqrt11*sqrt7*sqrt3/sqrt(8.0))*x*y*(3*x4-10.0*x2*y2+3*y4)*MOVector[ivec+12]);
-					ivec += 13;
-				}
-					break;
-			}
-	 
-			nShell++;
-		}
-		if (((*atomScreen)[iatom])==0) {
-//			atomList[numReducedAtoms] = Atoms[iatom].Position;
-//			numReducedAtoms++;
-//			atomList.push_back(Atoms[iatom].Position);
-//			shellsPerAtom.push_back(shellpatom);
-		}
-	}*/
  
 	
 	float lGridMax = -1.0e20;
@@ -589,7 +342,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 	if (GetPhaseChange()) PhaseChange = -1.0;
 	
 	float	x, y, z, x2, y2, z2, r2, VectorSum, expcr2, Amplitude=0.0;
-//	long skipcount=0, issuecount=0, okcount=0;
 	int NumPrims;
 	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
@@ -616,11 +368,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 			}
 			ZGridValue = Origin.z;
 			for (iZPt=0; iZPt<NumZGridPoints; iZPt++) {
-				//				lGrid[n] = PhaseChange * CalculateMOAmplitude(XGridValue, YGridValue, ZGridValue,
-				//					Atoms, Basis, MOVector, NumAtoms,UseSphericalHarmonics());
-//				lGrid[n] = PhaseChange * CalculateMOAmplitude2(XGridValue, YGridValue, ZGridValue,
-//															   Atoms, Basis, MOVector, NumAtoms,
-//															   atomScreen, shellScreen, UseSphericalHarmonics());
 				
 				//loop over the atoms/shells
 				nShell=0;
@@ -651,14 +398,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 											expcr2 += Shells[shellIndex[nShell]].NormCoef[iprim+NumPrims]*
 											expf(exptemp);
 										}
-					//					float temp2 = expf(exptemp);
-//										if (exptemp < -100.0){
-//											skipcount++;
-//											if (temp2< 1.0e-20) okcount++;
-//										}
-//										expcr2 += Shells[shellIndex[nShell]].NormCoef[iprim+NumPrims]*
-//										expf(exptemp);
-//										expf(-r2*Shells[shellIndex[nShell]].Exponent[iprim]);
 									}
 									Amplitude += expcr2*VectorSum;
 								}
@@ -833,14 +572,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 									expcr2 += Shells[shellIndex[nShell]].NormCoef[iprim]*
 									expf(exptemp);
 								}
-//								float temp2 = expf(exptemp);
-//								if (exptemp < -100.0){
-//									skipcount++;
-//									if (temp2< 1.0e-20) okcount++;
-//								}
-//								expcr2 += Shells[index].NormCoef[iprim]*
-//								expf(exptemp);
-//								expf(-r2*Shells[index].Exponent[iprim]);
 							}
 							Amplitude += expcr2*VectorSum;
 						}
@@ -858,13 +589,5 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 		XGridValue += XGridInc;
 	}
 	lGridMax = std::max(lGridMax, fabs(lGridMin));
-//	wxString foo;
-//	foo << wxT(" CalculateGridStreamLined selftime for ") << (xEnd-xStart)*NumYGridPoints*NumZGridPoints <<
-//	wxT(" points is ") << timer.Time() -selfTime;
-//	wxLogMessage(foo);
-//	foo.clear();
-//	foo << "CalculateGridStreamLined possible exp skips " << skipcount << " out of total " << issuecount <<
-//	" ok count " << okcount;
-//	wxLogMessage(foo);
 	return lGridMax;
 }
