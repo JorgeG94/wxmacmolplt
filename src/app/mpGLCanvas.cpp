@@ -119,9 +119,9 @@ void MpGLCanvas::SetPrefs(WinPrefs *newPrefs) {
 /// the given size, looking at the molecule the way its rotation and zoom say.
 Camera MpGLCanvas::MakeCamera(int viewWidth, int viewHeight) const {
 	Camera camera;
-	camera.SetViewSize(((float) viewWidth) / viewHeight, mMainData->WindowSize,
+	camera.SetViewSize(((float) viewWidth) / viewHeight, mMainData->GetMoleculeSize(),
 					   Prefs->GetGLFOV());
-	camera.SetView(mMainData->TotalRotation, mMainData->Centroid, mMainData->WindowSize);
+	camera.SetView(mMainData->GetRotationMatrix(), mMainData->GetCentroid(), mMainData->GetMoleculeSize());
 	return camera;
 }
 
@@ -147,11 +147,11 @@ FrameOptions MpGLCanvas::MakeFrameOptions() const {
 	}
 	if (mShaderMode == 2) {
 		// Where the light looks: the middle of the molecule, in eye space.
-		Rotate3DPt(mMainData->TotalRotation,
-				   mMainData->MolCentroid - mMainData->Centroid,
+		Rotate3DPt(mMainData->GetRotationMatrix(),
+				   mMainData->GetMolCentroid() - mMainData->GetCentroid(),
 				   &frame.shadowFocus);
-		frame.shadowFocus.z -= mMainData->WindowSize;
-		frame.shadowReach = 1.5f * sqrtf(3.0f * mMainData->MaxSize);
+		frame.shadowFocus.z -= mMainData->GetMoleculeSize();
+		frame.shadowReach = 1.5f * sqrtf(3.0f * mMainData->GetMaxSize());
 	}
 	return frame;
 }
@@ -200,7 +200,7 @@ Camera MpGLCanvas::MakeTileCamera(int tileWidth, int tileHeight, double scale,
 	Camera camera;
 	camera.SetFrustum((float) left, (float) right, (float) bottom, (float) top,
 					  (float) zNear, 1000.0f);
-	camera.SetView(mMainData->TotalRotation, mMainData->Centroid, mMainData->WindowSize);
+	camera.SetView(mMainData->GetRotationMatrix(), mMainData->GetCentroid(), mMainData->GetMoleculeSize());
 	return camera;
 }
 
@@ -416,7 +416,7 @@ void MpGLCanvas::Draw(SceneUse use) {
 	} else {
 		float near_z = 0.1f;
 		float far_z = 1000.0f;
-		float focal_length = 1.0f * mMainData->WindowSize;
+		float focal_length = 1.0f * mMainData->GetMoleculeSize();
 		float radians = Prefs->GetGLFOV() * kPi / 180.0f;
 		float half_width = near_z * tan(radians);
 		float ndfl = near_z / focal_length;
@@ -474,9 +474,9 @@ void MpGLCanvas::eventErase(wxEraseEvent &event) {
 void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 								   double z) {
 
-	Frame *lFrame = mMainData->cFrame;
-	mpAtom *lAtoms = mMainData->cFrame->Atoms.data();
-	Annotation *anno = mMainData->Annotations[anno_id];
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
+	mpAtom *lAtoms = mMainData->GetCurrentFramePtr()->GetAtomData();
+	Annotation *anno = mMainData->GetAnnotation(anno_id);
 
 	// If the lock annotation doesn't contain the clicked on atom, don't
 	// constrain its translation.
@@ -872,7 +872,7 @@ void MpGLCanvas::eventMouseEnterWindow(wxMouseEvent& event) {
 
 void MpGLCanvas::eventMouseLeftWentDown(wxMouseEvent& event) {
 
-	mpAtom *lAtoms = mMainData->cFrame->Atoms.data();
+	mpAtom *lAtoms = mMainData->GetCurrentFramePtr()->GetAtomData();
 
 	SetCurrent(*context);
 
@@ -938,7 +938,7 @@ void MpGLCanvas::eventMouseLeftWentDown(wxMouseEvent& event) {
 void MpGLCanvas::eventMouseRightWentDown(wxMouseEvent& event) {
 
 	bool deSelectAll = true;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 
 	SetCurrent(*context);
 
@@ -1027,7 +1027,7 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 	// This function handles all mouse movement, no matter the button being
 	// held (or even no button being down).
 	
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 
 	SetCurrent(*context);
 
@@ -1053,7 +1053,7 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 			}
 		} else if (selected_type == MMP_ATOM) {
 			wxString info, id;
-			info = AtomLabel(Prefs, lFrame->Atoms[selected].GetType() - 1);
+			info = AtomLabel(Prefs, lFrame->GetAtom(selected).GetType() - 1);
 			id.Printf(wxT(" (%ld)"), selected + 1);
 			info.Append(id);
 			MolWin->SetStatusText(info);
@@ -1126,9 +1126,9 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 void MpGLCanvas::SelectWholeFragments() {
 
 	//also check that only whole EFPs are selected
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	long NumAtoms = lFrame->GetNumAtoms();
-	mpAtom *lAtoms = lFrame->Atoms.data();
+	mpAtom *lAtoms = lFrame->GetAtomData();
 	select_stack_top = 5;
 
 	for (long i=0; i<NumAtoms; i++) {
@@ -1148,7 +1148,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 
 	bool deSelectAll = true;
 
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 
 	curr_mouse = event.GetPosition();
 	double scaleContent = GetContentScaleFactor();
@@ -1210,9 +1210,9 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 					mMainData->NewAtom(BuilderTool->GetSelectedElement(), origin + vector * 0.01 *
 					                   (Prefs->GetAtomSize(lFrame->GetAtomType(selected)-1) +
 					                   Prefs->GetAtomSize(BuilderTool->GetSelectedElement() - 1)));
-					lFrame->Atoms[lFrame->GetNumAtoms() - 1].SetCoordinationNumber(BuilderTool->GetSelectedCoordination());
-					lFrame->Atoms[lFrame->GetNumAtoms() - 1].SetLonePairCount(BuilderTool->GetSelectedLonePairCount());
-					lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
+					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetCoordinationNumber(BuilderTool->GetSelectedCoordination());
+					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetLonePairCount(BuilderTool->GetSelectedLonePairCount());
+					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
 					lFrame->AddBond(selected,lFrame->GetNumAtoms()-1,kSingleBond);
 					MolWin->SetStatusText(wxT("Added new atom."));
 
@@ -1245,7 +1245,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 							for (int i = 0; i < structure->GetNumAtoms(); i++) {
 								new_atom = mpAtom(structure->atoms[i]);
 								mMainData->NewAtom(new_atom);
-								lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
+								lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
 								lFrame->SetAtomSelection(lFrame->GetNumAtoms() - 1, true);
 							}
 
@@ -1282,10 +1282,10 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 				}
 				//Sort fragments to the end of the list
 				if (OrigAtomCount > 0 &&
-				    !lFrame->Atoms[OrigAtomCount].IsEffectiveFragment() &&
-				    lFrame->Atoms[OrigAtomCount-1].IsEffectiveFragment()) {
+				    !lFrame->GetAtom(OrigAtomCount).IsEffectiveFragment() &&
+				    lFrame->GetAtom(OrigAtomCount-1).IsEffectiveFragment()) {
 					long initialFragAtom = 0;
-					while (!lFrame->Atoms[initialFragAtom].IsEffectiveFragment() &&
+					while (!lFrame->GetAtom(initialFragAtom).IsEffectiveFragment() &&
 					       initialFragAtom < OrigAtomCount) initialFragAtom++;
 					for (long i=OrigAtomCount; i<lFrame->GetNumAtoms(); i++) {
 						mMainData->ReorderAtomList(i, initialFragAtom);
@@ -1318,9 +1318,9 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 				if (BuilderTool->InPeriodicMode()) {
 					type = BuilderTool->GetSelectedElement();
 					mMainData->NewAtom(type, newPnt);
-					lFrame->Atoms[lFrame->GetNumAtoms() - 1].SetCoordinationNumber(BuilderTool->GetSelectedCoordination());
-					lFrame->Atoms[lFrame->GetNumAtoms() - 1].SetLonePairCount(BuilderTool->GetSelectedLonePairCount());
-					lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
+					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetCoordinationNumber(BuilderTool->GetSelectedCoordination());
+					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetLonePairCount(BuilderTool->GetSelectedLonePairCount());
+					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
 
 					// Let's select the new atom.
 					selected = lFrame->GetNumAtoms() - 1;
@@ -1361,14 +1361,10 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 						long fragId=-1;
 
 						if (structure->FragName.size() > 0) {
-							fragId = mMainData->FragmentNames.size() + 1;
-							mMainData->FragmentNames.push_back(structure->FragName);
+							fragId = mMainData->GetFragmentNames().size() + 1;
+							mMainData->AddFragmentName(structure->FragName);
 							if (structure->frag_def.size()) {
-								std::map<std::string, EFrag>::iterator frag;
-								frag = mMainData->efrags.find(structure->FragName);
-								if (frag == mMainData->efrags.end()) {
-									mMainData->efrags.insert(std::pair<std::string, EFrag>(structure->FragName, structure->frag_def));
-								}
+								mMainData->AddEffectiveFragmentDefinition(structure->FragName, structure->frag_def);
 							}
 						}
 
@@ -1396,10 +1392,10 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 				}
 				//Sort fragments to the end of the list
 				if (OrigAtomCount > 0 &&
-				    !lFrame->Atoms[OrigAtomCount].IsEffectiveFragment() &&
-				    lFrame->Atoms[OrigAtomCount-1].IsEffectiveFragment()) {
+				    !lFrame->GetAtom(OrigAtomCount).IsEffectiveFragment() &&
+				    lFrame->GetAtom(OrigAtomCount-1).IsEffectiveFragment()) {
 					long initialFragAtom = 0;
-					while (!lFrame->Atoms[initialFragAtom].IsEffectiveFragment() &&
+					while (!lFrame->GetAtom(initialFragAtom).IsEffectiveFragment() &&
 					       initialFragAtom < OrigAtomCount) initialFragAtom++;
 					for (long i=OrigAtomCount; i<lFrame->GetNumAtoms(); i++) {
 						mMainData->ReorderAtomList(i, initialFragAtom);
@@ -1536,9 +1532,9 @@ void MpGLCanvas::eventMouseWheel(wxMouseEvent& event) {
 
 	SetCurrent(*context);
 
-	mMainData->WindowSize = Camera::ZoomFromWheel(mMainData->WindowSize,
+	mMainData->SetMoleculeSize(Camera::ZoomFromWheel(mMainData->GetMoleculeSize(),
 													 event.GetWheelRotation(),
-													 event.GetWheelDelta());
+													 event.GetWheelDelta()));
 	// The display window will calculate the appropriate action for mouse 
 	// wheel movement.
 	MolWin->Rotate(event);
@@ -1548,9 +1544,9 @@ void MpGLCanvas::eventMouseWheel(wxMouseEvent& event) {
 void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 		                       const wxPoint& prev_pt) {
 
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	long NumAtoms = lFrame->GetNumAtoms();
-	mpAtom *lAtoms = lFrame->Atoms.data();
+	mpAtom *lAtoms = lFrame->GetAtomData();
 	
 	/* if (selected_type != MMP_ATOM && selected_type != MMP_BOND) { */
 		/* mSelectState = -1; */
@@ -1650,10 +1646,12 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			// Now we assemble the rotation matrix and rotate all the selected
 			// atoms.
 			Matrix4D rot_matrix;
+			Matrix4D model_rotation;	//TrackballRotate takes a non-const matrix
+			mMainData->GetRotationMatrix(model_rotation);
 
 			Camera::TrackballRotate(ToScreenPoint(prev), ToScreenPoint(curr),
 									ToScreenPoint(cent), radius,
-									mMainData->TotalRotation, rot_matrix);
+									model_rotation, rot_matrix);
 
 			CPoint3D new_pt;
 			for (atom = atoms.begin(); atom != atoms.end(); atom++) {
@@ -1718,7 +1716,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			if (!event.ShiftDown() &&
 			    !event.MiddleIsDown() &&
 			    constrain_anno_id != -1 &&
-			    mMainData->Annotations[constrain_anno_id]->containsAtom(selected)) {
+			    mMainData->GetAnnotation(constrain_anno_id)->containsAtom(selected)) {
 				ConstrainPosition(constrain_anno_id, newX, newY, newZ);
 			}
 
@@ -1820,7 +1818,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 		CPoint3D *end_point;
 		CPoint3D *other_end_point;
 
-		Surf1DBase *surf1D = dynamic_cast<Surf1DBase *>(mMainData->cFrame->GetSurface(selected));
+		Surf1DBase *surf1D = dynamic_cast<Surf1DBase *>(mMainData->GetCurrentFramePtr()->GetSurface(selected));
 
 		if (!surf1D || selected_site == -1) {
 			return;
@@ -1889,8 +1887,8 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 void MpGLCanvas::HandleLassoing(wxMouseEvent& event, const wxPoint& curr_pt) {
 
 	double win[3];
-	Frame *lFrame = mMainData->cFrame;
-	mpAtom *lAtoms = lFrame->Atoms.data();
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
+	mpAtom *lAtoms = lFrame->GetAtomData();
 
 	const Camera camera = MakeCamera(width, std::max(height, 1));
 	const WindowProjection projection(camera, width, std::max(height, 1));
@@ -2007,16 +2005,16 @@ void MpGLCanvas::testPicking(int x, int y) {
 		}
 	}
 	if (selected_type == MMP_BOND) {
-		selectedBondAtom1 = mMainData->cFrame->GetBondAtom(selected, 1);
-		selectedBondAtom2 = mMainData->cFrame->GetBondAtom(selected, 2);
+		selectedBondAtom1 = mMainData->GetCurrentFramePtr()->GetBondAtom(selected, 1);
+		selectedBondAtom2 = mMainData->GetCurrentFramePtr()->GetBondAtom(selected, 2);
 	}
 }
 
 void MpGLCanvas::SelectObj(int cSelected_type, long select_id, bool unselect_all) {
 
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	long NumAtoms = lFrame->GetNumAtoms();
-	Bond *lBonds = lFrame->Bonds.data();
+	Bond *lBonds = lFrame->GetBondData();
 
 	if (unselect_all) {
 		lFrame->resetAllSelectState();
@@ -2118,9 +2116,9 @@ void MpGLCanvas::FitToPlane(wxCommandEvent& event) {
 	// called.
 
 	(void)event;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	long NumAtoms = lFrame->GetNumAtoms();
-	mpAtom *lAtoms = lFrame->Atoms.data();
+	mpAtom *lAtoms = lFrame->GetAtomData();
 	CPoint3D centroid = CPoint3D(0.0f, 0.0f, 0.0f);
 	int i;
 	Matrix2D locs;
@@ -2179,22 +2177,22 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 	wxMenu menu;
 	wxMenuItem *item;
 	wxMenu *submenu = NULL;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	int bond_order;
 	wxString length_label;
 
 	if (isAtom) {
 		insertAnnotationMenuItems(menu);
 
-		if (!lFrame->Atoms[selected].IsEffectiveFragment()) {
+		if (!lFrame->GetAtom(selected).IsEffectiveFragment()) {
 			// If the periodic table is shown and an atom is selected, offer an
 			// option to change the clicked-on atom to the selected type.
 			if (BuilderTool->GetSelectedElement() != 0 &&
-			    BuilderTool->GetSelectedElement() != lFrame->Atoms[selected].GetType()) {
+			    BuilderTool->GetSelectedElement() != lFrame->GetAtom(selected).GetType()) {
 
 				wxString label;
 				wxString atom_name;
-				atom_name = AtomLabel(Prefs, lFrame->Atoms[selected].GetType() - 1);
+				atom_name = AtomLabel(Prefs, lFrame->GetAtom(selected).GetType() - 1);
 				label = wxT("Change ") + atom_name + wxT(" to ");
 				atom_name = AtomLabel(Prefs, BuilderTool->GetSelectedElement() - 1);
 				label.Append(atom_name);
@@ -2202,7 +2200,7 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 			}
 
 			submenu = new wxMenu;
-			short cNum = lFrame->Atoms[selected].GetCoordinationNumber();
+			short cNum = lFrame->GetAtom(selected).GetCoordinationNumber();
 			item = submenu->AppendRadioItem(GL_Popup_To_Coordination_Zero, wxT("0"));
 			if (cNum == 0) item->Check(true);
 			item = submenu->AppendRadioItem(GL_Popup_To_Coordination_One, wxT("1"));
@@ -2219,7 +2217,7 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 			if (cNum == 6) item->Check(true);
 			menu.Append(GL_Popup_Change_Coord_Num, _("Change coordination #"), submenu);
 
-			short LPNum = lFrame->Atoms[selected].GetLonePairCount();
+			short LPNum = lFrame->GetAtom(selected).GetLonePairCount();
 			submenu = new wxMenu;
 			item = submenu->AppendRadioItem(GL_Popup_To_LPCount_Zero, wxT("0"));
 			if (LPNum == 0) item->Check(true);
@@ -2263,7 +2261,7 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 			lFrame->GetBondLength(selected));
 		item = menu.Append(wxID_ANY, length_label);
 		item->Enable(false);
-		bond_order = lFrame->Bonds[selected].Order;
+		bond_order = lFrame->GetBond(selected).Order;
 		item = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 			wxT("Hydrogen"));
 		if (bond_order == kHydrogenBond) {
@@ -2309,7 +2307,7 @@ void MpGLCanvas::ChangeAtom(wxCommandEvent& event) {
 	(void)event;
 
 	MolWin->CreateFrameSnapShot();
-	mMainData->cFrame->SetAtomType(selected, BuilderTool->GetSelectedElement());
+	mMainData->GetCurrentFramePtr()->SetAtomType(selected, BuilderTool->GetSelectedElement());
 	MolWin->AtomsChanged(true,false);
 
 }
@@ -2321,8 +2319,8 @@ void MpGLCanvas::ChangeAtom(wxCommandEvent& event) {
  */
 void MpGLCanvas::ChangeCoordinationNumber(wxCommandEvent& event) {
 	
-	Frame *lFrame = mMainData->cFrame;
-	lFrame->Atoms[selected].SetCoordinationNumber(event.GetId() - GL_Popup_To_Coordination_Zero);
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
+	lFrame->GetAtom(selected).SetCoordinationNumber(event.GetId() - GL_Popup_To_Coordination_Zero);
 	MolWin->AtomsChanged(true, true);
 	
 }
@@ -2333,8 +2331,8 @@ void MpGLCanvas::ChangeCoordinationNumber(wxCommandEvent& event) {
  */
 void MpGLCanvas::ChangeLPCount(wxCommandEvent& event) {
 	
-	Frame *lFrame = mMainData->cFrame;
-	lFrame->Atoms[selected].SetLonePairCount(event.GetId() - GL_Popup_To_LPCount_Zero);
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
+	lFrame->GetAtom(selected).SetLonePairCount(event.GetId() - GL_Popup_To_LPCount_Zero);
 	MolWin->AtomsChanged(true, true);
 	
 }
@@ -2342,29 +2340,29 @@ void MpGLCanvas::ChangeLPCount(wxCommandEvent& event) {
 void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 
 	wxMenuItem *item;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	bool already_exists = false;
 	std::vector<Annotation *>::const_iterator anno;
 	int anno_id = 0;
 
 	if (selected_type == MMP_ATOM) {
 		wxString aLabel, nItem;
-		nItem = AtomLabel(Prefs, lFrame->Atoms[selected].GetType()-1);
+		nItem = AtomLabel(Prefs, lFrame->GetAtom(selected).GetType()-1);
 		aLabel.Printf(wxT(" (%ld)"), (selected+1));
 		nItem.Append(aLabel);
 		item = menu.Append(wxID_ANY, nItem);
 		item->Enable(false);
 		
-		if (lFrame->Atoms[selected].IsEffectiveFragment()) {
-			wxString flabel(mMainData->FragmentNames[lFrame->Atoms[selected].GetFragmentNumber()-1].c_str(), wxConvUTF8);
-			aLabel.Printf(wxT("EFP (%ld) "), lFrame->Atoms[selected].GetFragmentNumber(), (selected+1));
+		if (lFrame->GetAtom(selected).IsEffectiveFragment()) {
+			wxString flabel(mMainData->GetFragmentName(lFrame->GetAtom(selected).GetFragmentNumber()-1), wxConvUTF8);
+			aLabel.Printf(wxT("EFP (%ld) "), lFrame->GetAtom(selected).GetFragmentNumber(), (selected+1));
 			aLabel.Append(flabel);
 			item = menu.Append(wxID_ANY, aLabel);
 			item->Enable(false);
 		}
 
-		for (anno = mMainData->Annotations.begin(), anno_id = 0;
-			 anno != mMainData->Annotations.end() && !already_exists;
+		for (anno = mMainData->GetAnnotations().begin(), anno_id = 0;
+			 anno != mMainData->GetAnnotations().end() && !already_exists;
 			 anno++) {
 			if ((*anno)->isEquivalent(1, &selected)) {
 				already_exists = true;
@@ -2399,10 +2397,10 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 				float length;
 				if (lFrame->GetBondLength(select_stack[0], select_stack[1], &length)) {
 					wxString lengthString, name;
-					lengthString = AtomLabel(Prefs, lFrame->Atoms[select_stack[0]].GetType()-1);
+					lengthString = AtomLabel(Prefs, lFrame->GetAtom(select_stack[0]).GetType()-1);
 					name.Printf(wxT(" (%ld) to "), (select_stack[0]+1));
 					lengthString.Append(name);
-					name = AtomLabel(Prefs, lFrame->Atoms[select_stack[1]].GetType()-1);
+					name = AtomLabel(Prefs, lFrame->GetAtom(select_stack[1]).GetType()-1);
 					lengthString.Append(name);
 					name.Printf(wxT(" (%ld)"), (select_stack[1]+1));
 					lengthString.Append(name);
@@ -2414,8 +2412,8 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 					item->Enable(false);
 				}
 
-				for (anno = mMainData->Annotations.begin(), anno_id = 0;
-					 anno != mMainData->Annotations.end() && !already_exists;
+				for (anno = mMainData->GetAnnotations().begin(), anno_id = 0;
+					 anno != mMainData->GetAnnotations().end() && !already_exists;
 					 anno++) {
 					if ((*anno)->isEquivalent(2, select_stack)) {
 						already_exists = true;
@@ -2440,7 +2438,7 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 					menu.Append(wxID_ANY, wxT("Add bond"), submenu);
 				} else {
 					wxMenuItem *lItem;
-					int bond_order = lFrame->Bonds[bond_id].Order;
+					int bond_order = lFrame->GetBond(bond_id).Order;
 					lItem = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 													wxT("Hydrogen"));
 					if (bond_order == kHydrogenBond) {
@@ -2472,8 +2470,8 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 			}
 				break;
 			case 3:
-				for (anno = mMainData->Annotations.begin(), anno_id = 0;
-					 anno != mMainData->Annotations.end() && !already_exists;
+				for (anno = mMainData->GetAnnotations().begin(), anno_id = 0;
+					 anno != mMainData->GetAnnotations().end() && !already_exists;
 					 anno++) {
 					if ((*anno)->isEquivalent(3, select_stack)) {
 						already_exists = true;
@@ -2486,8 +2484,8 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 
 				break;
 			case 4:
-				for (anno = mMainData->Annotations.begin(), anno_id = 0;
-					 anno != mMainData->Annotations.end() && !already_exists;
+				for (anno = mMainData->GetAnnotations().begin(), anno_id = 0;
+					 anno != mMainData->GetAnnotations().end() && !already_exists;
 					 anno++) {
 					if ((*anno)->isEquivalent(4, select_stack)) {
 						already_exists = true;
@@ -2522,18 +2520,18 @@ void MpGLCanvas::annoPopupMenu(int x, int y) {
 
 	wxMenu menu;
 	wxMenuItem *item;
-	mpAtom *lAtoms = mMainData->cFrame->Atoms.data();
+	mpAtom *lAtoms = mMainData->GetCurrentFramePtr()->GetAtomData();
 
 	if (MolWin->InEditMode() &&
-	    mMainData->Annotations[selected]->getType() != MP_ANNOTATION_MARKER &&
-	    !mMainData->Annotations[selected]->containsFragment(lAtoms)) {
+	    mMainData->GetAnnotation(selected)->getType() != MP_ANNOTATION_MARKER &&
+	    !mMainData->GetAnnotation(selected)->containsFragment(lAtoms)) {
 		item = menu.AppendCheckItem(GL_Popup_Lock_To_Annotation,
 				                    wxT("Constrain Annotation"));
 		if (selected == mMainData->GetConstrainAnnotation()) {
 			item->Check(true);
 		}
 
-		switch (mMainData->Annotations[selected]->getType()) {
+		switch (mMainData->GetAnnotation(selected)->getType()) {
 			case MP_ANNOTATION_LENGTH:
 				menu.Append(GL_Popup_Set_Anno_Param, wxT("Set Length"));
 				break;
@@ -2555,10 +2553,10 @@ void MpGLCanvas::SetAnnotationParameter(wxCommandEvent& event) {
 
 	wxTextEntryDialog *dlg;
 	double new_value;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	wxString default_value;
 	wxString prompt;
-	Annotation *anno = mMainData->Annotations[selected];
+	Annotation *anno = mMainData->GetAnnotation(selected);
 
 	// Markers have no parameter.
 	if (anno->getType() == MP_ANNOTATION_MARKER) {
@@ -2607,9 +2605,7 @@ void MpGLCanvas::ConstrainToAnnotation(wxCommandEvent& event) {
 void MpGLCanvas::DeleteAnnotation(wxCommandEvent& event) {
 	(void)event;
 
-	Annotation * t = mMainData->Annotations[selected];
-	mMainData->Annotations.erase(mMainData->Annotations.begin() + selected);
-	delete t;
+	delete mMainData->RemoveAnnotation(selected);
 
 	long constrain_anno_id = mMainData->GetConstrainAnnotation();
 	if (constrain_anno_id != -1) {
@@ -2646,7 +2642,7 @@ void MpGLCanvas::PasteAtMouse(wxCommandEvent& event) {
 	// the first atom in the selected list is placed at the mouse position and
 	// its fellow atoms are placed relatively.
 
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	long new_atom_idx = lFrame->GetNumAtoms();
 	CPoint3D pos;
 	CPoint3D offset;
@@ -2709,7 +2705,7 @@ void MpGLCanvas::bondPopupMenu(int x, int y) {
 	wxMenu menu;
 	wxMenuItem *item;
 	wxMenu *submenu;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	int bond_order;
 	submenu = new wxMenu();
 	wxString length_label;
@@ -2718,7 +2714,7 @@ void MpGLCanvas::bondPopupMenu(int x, int y) {
 					lFrame->GetBondLength(selected));
 	item = menu.Append(wxID_ANY, length_label);
 	item->Enable(false);
-	bond_order = lFrame->Bonds[selected].Order;
+	bond_order = lFrame->GetBond(selected).Order;
 	item = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 								wxT("Hydrogen"));
 	if (bond_order == kHydrogenBond) {
@@ -2757,11 +2753,11 @@ void MpGLCanvas::ChangeBonding(wxCommandEvent& event) {
 	// to the desired order, creating a new bond if one didn't exist.
 	
 	Bond *bond;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	BondOrder order = (BondOrder) ((event.GetId() - GL_Popup_To_Hydrogen_Bond) + kHydrogenBond);
 	
 	if (selected_type == MMP_BOND) {	//existing bond, change order
-		bond = &(lFrame->Bonds[selected]);
+		bond = &(lFrame->GetBond(selected));
 		bond->Order = order;
 		lFrame->resetAllSelectState();
 		bond->SetSelectState(true);
@@ -2773,29 +2769,29 @@ void MpGLCanvas::ChangeBonding(wxCommandEvent& event) {
 		if (order == kTripleBond) scale = 0.0079;
 		if (order == kAromaticBond) scale = 0.0093;
 		if (lFrame->GetAtomNumBonds(bond->Atom2) == 1) {
-			CPoint3D offset = lFrame->Atoms[bond->Atom2].Position - lFrame->Atoms[bond->Atom1].Position;
+			CPoint3D offset = lFrame->GetAtom(bond->Atom2).Position - lFrame->GetAtom(bond->Atom1).Position;
 			Normalize3D(&offset);
-			lFrame->Atoms[bond->Atom2].Position =
-			   lFrame->Atoms[bond->Atom1].Position + offset * scale *
-               (Prefs->GetAtomSize(lFrame->Atoms[bond->Atom1].Type-1) + Prefs->GetAtomSize(lFrame->Atoms[bond->Atom2].Type-1));
+			lFrame->GetAtom(bond->Atom2).Position =
+			   lFrame->GetAtom(bond->Atom1).Position + offset * scale *
+               (Prefs->GetAtomSize(lFrame->GetAtom(bond->Atom1).Type-1) + Prefs->GetAtomSize(lFrame->GetAtom(bond->Atom2).Type-1));
 		} else if (lFrame->GetAtomNumBonds(bond->Atom1) == 1) {
-			CPoint3D offset = lFrame->Atoms[bond->Atom1].Position - lFrame->Atoms[bond->Atom2].Position;
+			CPoint3D offset = lFrame->GetAtom(bond->Atom1).Position - lFrame->GetAtom(bond->Atom2).Position;
 			Normalize3D(&offset);
-			lFrame->Atoms[bond->Atom1].Position =
-			   lFrame->Atoms[bond->Atom2].Position + offset * scale *
-			   (Prefs->GetAtomSize(lFrame->Atoms[bond->Atom1].Type-1) + Prefs->GetAtomSize(lFrame->Atoms[bond->Atom2].Type-1));
+			lFrame->GetAtom(bond->Atom1).Position =
+			   lFrame->GetAtom(bond->Atom2).Position + offset * scale *
+			   (Prefs->GetAtomSize(lFrame->GetAtom(bond->Atom1).Type-1) + Prefs->GetAtomSize(lFrame->GetAtom(bond->Atom2).Type-1));
 		}
 		MolWin->BondsChanged();
 	} else if (select_stack_top == 2) { //new bond
 		long bond_id = lFrame->BondExists(select_stack[0], select_stack[1]);
 		if (bond_id >= 0) {
-			bond = &(lFrame->Bonds[bond_id]);
+			bond = &(lFrame->GetBond(bond_id));
 			bond->Order = order;
 		} else {
 			lFrame->AddBond(select_stack[0], select_stack[1], order);
 		}
 		lFrame->resetAllSelectState();
-		lFrame->Bonds[lFrame->GetNumBonds() - 1].SetSelectState(true);
+		lFrame->GetBond(lFrame->GetNumBonds() - 1).SetSelectState(true);
 		lFrame->SetAtomSelection(select_stack[0], true);
 		lFrame->SetAtomSelection(select_stack[1], true);
 		MolWin->BondsChanged();
@@ -2808,7 +2804,7 @@ void MpGLCanvas::DeleteBond(wxCommandEvent& event) {
 	MolWin->CreateFrameSnapShot();
 	// Delete the selected bond
 	
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	
 	if (selected_type == MMP_BOND) {
 		lFrame->DeleteBond(selected);
@@ -2820,7 +2816,7 @@ void MpGLCanvas::DeleteBond(wxCommandEvent& event) {
 void MpGLCanvas::AddPlaneNormal(wxCommandEvent& event) {
 	(void)event;
 
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	CPoint3D pos1;
 	CPoint3D pos2;
 	CPoint3D pos3;
@@ -2841,7 +2837,7 @@ void MpGLCanvas::AddPlaneNormal(wxCommandEvent& event) {
 	UnitCrossProduct3D(&vec1, &vec2, &normal);
 
 	mMainData->NewAtom(1, pos3 + normal);
-	lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
+	lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
 	lFrame->AddBond(select_stack[2], lFrame->GetNumAtoms() - 1);
 	MolWin->AtomsChanged();
 
@@ -2853,27 +2849,27 @@ void MpGLCanvas::AddAnnotation(wxCommandEvent& event) {
 		case GL_Popup_Mark_Atom:
 		{
 			AnnotationMarker * t = new AnnotationMarker(selected);
-			mMainData->Annotations.push_back(t);
+			mMainData->AddAnnotation(t);
 		}
 			break;
 		case GL_Popup_Measure_Length:
 		{
 			AnnotationLength * t = new AnnotationLength(select_stack[0], select_stack[1]);
-			mMainData->Annotations.push_back(t);
+			mMainData->AddAnnotation(t);
 		}
 			break;
 		case GL_Popup_Measure_Angle:
 		{
 			AnnotationAngle * t = new AnnotationAngle(select_stack[0], select_stack[1],
 													  select_stack[2]);
-			mMainData->Annotations.push_back(t);
+			mMainData->AddAnnotation(t);
 		}
 			break;
 		case GL_Popup_Measure_Dihedral:
 		{
 			AnnotationDihedral * t = new AnnotationDihedral(select_stack[0], select_stack[1],
 													  select_stack[2], select_stack[3]);
-			mMainData->Annotations.push_back(t);
+			mMainData->AddAnnotation(t);
 		}
 			break;
 		default:
@@ -2888,20 +2884,20 @@ void MpGLCanvas::AddAnnotation(wxCommandEvent& event) {
 
 void MpGLCanvas::On_Apply_All(wxCommandEvent& event) {
 	(void)event;
-	Frame *  lFrame = mMainData->cFrame;
+	Frame *  lFrame = mMainData->GetCurrentFramePtr();
 
-	Frame * cFrame = mMainData->Frames;
+	Frame * cFrame = mMainData->GetFirstFrame();
 
-	for (int i = 0; i < mMainData->NumFrames; i++) {
-		if (mMainData->CurrentFrame-1 != i) {
+	for (int i = 0; i < mMainData->GetNumFrames(); i++) {
+		if (mMainData->GetCurrentFrame()-1 != i) {
 			if (selected >= cFrame->GetNumAtoms()) {
-				mMainData->NewAtom(lFrame->Atoms[selected].Type, lFrame->Atoms[selected].Position);
-				lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
+				mMainData->NewAtom(lFrame->GetAtom(selected).Type, lFrame->GetAtom(selected).Position);
+				lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
 			} else
-				cFrame->Atoms[selected] = lFrame->Atoms[selected];
+				cFrame->GetAtom(selected) = lFrame->GetAtom(selected);
 		}
 
-		cFrame = cFrame->NextFrame;
+		cFrame = cFrame->GetNextFrame();
 	}
 
 	MolWin->UpdateModelDisplay();
@@ -2911,7 +2907,7 @@ void MpGLCanvas::On_Apply_All(wxCommandEvent& event) {
 void MpGLCanvas::On_Delete_Single_Frame(wxCommandEvent& event) {
 	(void)event;
 	MolWin->CreateFrameSnapShot();
-	Frame * lFrame = mMainData->cFrame;
+	Frame * lFrame = mMainData->GetCurrentFramePtr();
 
 	if (selected_type == MMP_ATOM) {
 
@@ -2947,7 +2943,7 @@ void MpGLCanvas::On_Delete_All_Frames(wxCommandEvent& event) {
 	(void)event;
 
 	MolWin->CreateFrameSnapShot();
-	Frame * lFrame = mMainData->Frames;
+	Frame * lFrame = mMainData->GetFirstFrame();
 
 	if (selected_type == MMP_ATOM)
 		mMainData->DeleteAtom(selected, true);
@@ -2956,7 +2952,7 @@ void MpGLCanvas::On_Delete_All_Frames(wxCommandEvent& event) {
 		while (lFrame) {
 			if (selected < lFrame->GetNumBonds())
 				lFrame->DeleteBond(selected);
-			lFrame = lFrame->NextFrame;
+			lFrame = lFrame->GetNextFrame();
 		}
 	}
 
@@ -2984,7 +2980,7 @@ void MpGLCanvas::ConnectSelectedToSite(long src_atom, int src_site,
 	CPoint3D dst_vec;
 	CPoint3D src_vec;
 	Matrix4D rotmat;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 
 	lFrame->GetAtomPosition(src_atom, atom_pos);
 	lFrame->GetAtomPosition(dst_atom, origin);
@@ -3025,35 +3021,33 @@ void MpGLCanvas::ConnectSelectedToSite(long src_atom, int src_site,
 
 void MpGLCanvas::ConvertEFPToAllElec(wxCommandEvent& event) {
 	(void)event;
-	Frame *lFrame = mMainData->cFrame;
+	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	//Convert all atoms in the selected effective fragment to all electron atoms.
-	if (lFrame->Atoms[selected].IsEffectiveFragment()) {
+	if (lFrame->GetAtom(selected).IsEffectiveFragment()) {
 		MolWin->CreateFrameSnapShot();
-		long fragId = lFrame->Atoms[selected].GetFragmentNumber();
+		long fragId = lFrame->GetAtom(selected).GetFragmentNumber();
 		long firstatm=-1;
 		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
-			if (lFrame->Atoms[iatom].IsEffectiveFragment()) {
-				if (lFrame->Atoms[iatom].GetFragmentNumber() == fragId) {
+			if (lFrame->GetAtom(iatom).IsEffectiveFragment()) {
+				if (lFrame->GetAtom(iatom).GetFragmentNumber() == fragId) {
 					if (firstatm < 0) firstatm = iatom;
-					lFrame->Atoms[iatom].IsEffectiveFragment(false);
-				} else if (lFrame->Atoms[iatom].GetFragmentNumber() > fragId)
-					lFrame->Atoms[iatom].SetFragmentNumber(lFrame->Atoms[iatom].GetFragmentNumber()-1);
+					lFrame->GetAtom(iatom).IsEffectiveFragment(false);
+				} else if (lFrame->GetAtom(iatom).GetFragmentNumber() > fragId)
+					lFrame->GetAtom(iatom).SetFragmentNumber(lFrame->GetAtom(iatom).GetFragmentNumber()-1);
 			}
 		}
 		//indexing is now up to date, pop the fragname out of the list
-		std::vector<std::string>::iterator iter = mMainData->FragmentNames.begin();
-		for (long i=1; i<fragId; i++) ++iter;
-		mMainData->FragmentNames.erase(iter);
+		mMainData->RemoveFragmentName(fragId);
 		//data is update, but need to make sure this does leave mixed all-electron and fragment blocks
-		if (firstatm > 0 && lFrame->Atoms[firstatm-1].IsEffectiveFragment()) {
+		if (firstatm > 0 && lFrame->GetAtom(firstatm-1).IsEffectiveFragment()) {
 			long firstfrag = -1;
 			for (long i=0; i<lFrame->GetNumAtoms(); i++)
-				if (lFrame->Atoms[i].IsEffectiveFragment()) {
+				if (lFrame->GetAtom(i).IsEffectiveFragment()) {
 					firstfrag = i;
 					break;
 				}
 			for (long i=firstfrag; i<lFrame->GetNumAtoms(); i++) {
-				if (!lFrame->Atoms[i].IsEffectiveFragment()) {
+				if (!lFrame->GetAtom(i).IsEffectiveFragment()) {
 					mMainData->ReorderAtomList(i, firstfrag);
 					firstfrag++;
 				}

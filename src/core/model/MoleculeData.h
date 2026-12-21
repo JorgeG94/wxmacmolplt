@@ -33,7 +33,6 @@ class MoleculeData {
 		friend class CoreAccess;
 		friend class Surf2DBase;
 		friend class Surf3DBase;
-		friend class MpGLCanvas;
 		friend class DataGroup;
 		friend class SceneBuilder;
 		friend class SceneBuilderTestAccess;
@@ -297,6 +296,38 @@ class MoleculeData {
 		/// The effective fragment name of each fragment instance (FRAGNAME), in fragment number order.
 		const std::vector<std::string> & GetFragmentNames(void) const {return FragmentNames;}
 		void SetFragmentNames(const std::vector<std::string> & names) {FragmentNames = names;}
+		/// Append the name of a new fragment instance; its fragment number is the new size.
+		void AddFragmentName(const std::string & name) {FragmentNames.push_back(name);}
+		/// Remove the name of the fragment with the given 1 based fragment number.
+		/// The caller renumbers the atoms (as before). Out of range numbers are ignored.
+		void RemoveFragmentName(long fragmentNumber) {
+			if (fragmentNumber >= 1 && fragmentNumber <= static_cast<long>(FragmentNames.size()))
+				FragmentNames.erase(FragmentNames.begin() + (fragmentNumber - 1));
+		}
+		/// Store the definition of an effective fragment type unless one of that name exists already.
+		void AddEffectiveFragmentDefinition(const std::string & name, const EFrag & definition) {
+			efrags.insert(std::make_pair(name, definition));
+		}
+		/// The definition of the named effective fragment type, or null.
+		const EFrag * GetEffectiveFragmentDefinition(const std::string & name) const {
+			std::map<std::string, EFrag>::const_iterator frag = efrags.find(name);
+			return (frag == efrags.end()) ? nullptr : &frag->second;
+		}
+		/// The geometric centre of the current frame and of the molecule, and the largest extent of any frame.
+		const CPoint3D & GetCentroid(void) const {return Centroid;}
+		const CPoint3D & GetMolCentroid(void) const {return MolCentroid;}
+		float GetMaxSize(void) const {return MaxSize;}
+		const std::vector<Annotation *> & GetAnnotations(void) const {return Annotations;}
+		/// The annotation at index (unchecked, as before); the molecule owns it.
+		Annotation * GetAnnotation(long index) const {return Annotations[index];}
+		/// Append an annotation; the molecule takes ownership (DeleteAllAnnotations deletes it).
+		void AddAnnotation(Annotation * annotation) {Annotations.push_back(annotation);}
+		/// Remove the annotation at index from the list and return it; the caller owns and deletes it.
+		Annotation * RemoveAnnotation(long index) {
+			Annotation * removed = Annotations[index];
+			Annotations.erase(Annotations.begin() + index);
+			return removed;
+		}
 		/**
 			Delete an atom.
 			The return value is the index of the next atom in the list. This routine may remove

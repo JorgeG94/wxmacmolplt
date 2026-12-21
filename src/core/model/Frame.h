@@ -52,7 +52,6 @@ class Frame {
 		friend class TEDensity1DSurface;
 		friend class MOPacInternals;
 		friend class DataGroup;
-		friend class MpGLCanvas;
 		friend class SceneBuilder;
 		friend class SceneBuilderTestAccess;
 	private:
@@ -113,6 +112,15 @@ class Frame {
 			return result;
 		}
 		long GetNumSurfaces(void) const;
+		/// Direct access to an atom or bond by index. The index is not checked (as before).
+		/// The reference is invalidated by AddAtom/DeleteAtom (AddBond/DeleteBond for bonds).
+		mpAtom & GetAtom(long index) {return Atoms[index];}
+		const mpAtom & GetAtom(long index) const {return Atoms[index];}
+		Bond & GetBond(long index) {return Bonds[index];}
+		const Bond & GetBond(long index) const {return Bonds[index];}
+		/// The atom or bond array (GetNumAtoms/GetNumBonds entries); same invalidation rules as GetAtom.
+		mpAtom * GetAtomData(void) {return Atoms.data();}
+		Bond * GetBondData(void) {return Bonds.data();}
 		/// Read-only views of the atom, bond and special atom offset lists (for undo snapshots).
 		const std::vector<mpAtom> & GetAtoms(void) const {return Atoms;}
 		const std::vector<Bond> & GetBonds(void) const {return Bonds;}
