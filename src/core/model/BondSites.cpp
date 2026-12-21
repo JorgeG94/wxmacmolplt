@@ -66,7 +66,10 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 		SetRotationMatrix(rot, &target, &b1Offset);
 	}
 
-#define DO_SITE(vec, vec_site) sites.push_back(BondSite{(vec_site) - 1, (vec)})
+	// Site numbers are counted from 1 in the cases below; BondSite counts from 0.
+	auto addSite = [&sites](const CPoint3D & vec, int vecSite) {
+		sites.push_back(BondSite{vecSite - 1, vec});
+	};
 
 	// If we get here, we know that there are some unbonded sites.
 	switch (coordination+lpCount) {
@@ -75,7 +78,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 		case 1:
 			{
 				CPoint3D v(0.0f, 1.0f, 0.0f);
-				DO_SITE(v, 1);
+				addSite(v, 1);
 			}
 			break;
 
@@ -86,12 +89,12 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 				// along the y-axis and its inverse.
 				if (bonds.size() == 0) {
 					CPoint3D v(0.0f, 1.0f, 0.0f);
-					DO_SITE(v, 1);
-					if (lpCount < 1) {DO_SITE(v * -1.0f, 2);}
+					addSite(v, 1);
+					if (lpCount < 1) {addSite(v * -1.0f, 2);}
 				}
 
 				else if (bonds.size() == 1) {
-					DO_SITE(vecs[0] * -1.0f, 2);
+					addSite(vecs[0] * -1.0f, 2);
 				}
 			}
 			break;
@@ -100,7 +103,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 		case 3:
 			if (bonds.size() == 0) {
 				CPoint3D v(0.0f, 1.0f, 0.0f);
-				DO_SITE(v, 1);
+				addSite(v, 1);
 			}
 
 			if (lpCount < 2) {
@@ -151,11 +154,11 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 						}
 					}
 					if (bonds.size() <= 1) {
-						DO_SITE(v2, 2);
+						addSite(v2, 2);
 					}
 				}
 				if (lpCount < 1) {
-					DO_SITE(v3, 3);
+					addSite(v3, 3);
 				}
 			}
 			break;
@@ -163,7 +166,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 		case 4:
 			if (bonds.size() == 0) {
 				CPoint3D v(0.0f, 1.0f, 0.0f);
-				DO_SITE(v, 1);
+				addSite(v, 1);
 			}
 			if (lpCount < 3) {
 
@@ -199,7 +202,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					sum += temp;
 					Normalize3D(&sum);
 					sum *= direction;
-					DO_SITE(sum, 4);
+					addSite(sum, 4);
 				}
 				
 				// If only one bond is already formed, we calculate the second, third
@@ -210,15 +213,15 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					b = s * sin(kPi/3.0);
 					CPoint3D v2, temp(0.0f, c, s), v3(b, c, -0.5*s), v4(-b, c, -0.5*s);
 					Rotate3DOffset(rot,temp,&v2);
-					DO_SITE(v2, 2);
+					addSite(v2, 2);
 					if (lpCount < 2) {
 						temp = v3;
 						Rotate3DOffset(rot,temp,&v3);
-						DO_SITE(v3, 3);
+						addSite(v3, 3);
 						if (lpCount < 1) {
 							temp = v4;
 							Rotate3DOffset(rot,temp,&v4);
-							DO_SITE(v4, 4);
+							addSite(v4, 4);
 						}
 					}
 				}
@@ -239,11 +242,11 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					float s2 = sqrt(1.0f-(c2*c2)); //sin(109.5/2)
 					v3t = offset*c2 + cross*s2;
 					Normalize3D(&v3t);
-					DO_SITE(v3t, 3);
+					addSite(v3t, 3);
 					if (lpCount == 0) {
 						v3t = offset*c2 - cross*s2;
 						Normalize3D(&v3t);
-						DO_SITE(v3t, 4);
+						addSite(v3t, 4);
 					}
 				}
 			}
@@ -263,14 +266,14 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 				CPoint3D equat2(c, 0.0f, 0.5f);
 				CPoint3D equat3(-c, 0.0f, 0.5f);
 
-				DO_SITE(axial, 4);
+				addSite(axial, 4);
 				if (lpCount < 4) {
-					DO_SITE(axial * -1.0f, 5);
+					addSite(axial * -1.0f, 5);
 					if (lpCount < 3) {
-						DO_SITE(equat1, 1);
+						addSite(equat1, 1);
 						if (lpCount < 2) {
-							DO_SITE(equat2, 2);
-							if (lpCount < 1) {DO_SITE(equat3, 3);}
+							addSite(equat2, 2);
+							if (lpCount < 1) {addSite(equat3, 3);}
 						}
 					}
 				}
@@ -290,12 +293,12 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 				equat3 = (equat1 + equat2) * -1.0f;
 				Normalize3D(&equat3);
 
-				DO_SITE(vecs[0] * -1.0f, 5);
+				addSite(vecs[0] * -1.0f, 5);
 				if (lpCount < 3) {
-					DO_SITE(equat1, 1);
+					addSite(equat1, 1);
 					if (lpCount < 2) {
-						DO_SITE(equat2, 2);
-						if (lpCount < 1) {DO_SITE(equat3, 3);}
+						addSite(equat2, 2);
+						if (lpCount < 1) {addSite(equat3, 3);}
 					}
 				}
 			}
@@ -312,7 +315,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					CPoint3D equat3;
 					
 					if (lpCount < 3) {
-						DO_SITE(vecs[0] * -1.0f, 5);
+						addSite(vecs[0] * -1.0f, 5);
 						if (lpCount < 2) {
 							RotateAroundAxis(rotate_mat, vecs[0], 120.0f);
 							Rotate3DPt(rotate_mat, vecs[1], &equat2);
@@ -320,8 +323,8 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 							equat3 = (vecs[1] + equat2) * -1.0f;
 							Normalize3D(&equat3);
 
-							DO_SITE(equat2, 2);
-							if (lpCount < 1) {DO_SITE(equat3, 3);}
+							addSite(equat2, 2);
+							if (lpCount < 1) {addSite(equat3, 3);}
 						}
 					}
 				} else {
@@ -338,10 +341,10 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 						equat3 = (equat1 + equat2) * -1.0f;
 						Normalize3D(&equat3);
 					
-						DO_SITE(equat1, 1);
+						addSite(equat1, 1);
 						if (lpCount < 2) {
-							DO_SITE(equat2, 2);
-							if (lpCount < 1) {DO_SITE(equat3, 3);}
+							addSite(equat2, 2);
+							if (lpCount < 1) {addSite(equat3, 3);}
 						}
 					}
 				}
@@ -385,8 +388,8 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					// Don't need to normalize equat3 since it is by
 					// construction.
 
-					DO_SITE(equat2, 4);
-					if (lpCount < 1) {DO_SITE(equat3, 5);}
+					addSite(equat2, 4);
+					if (lpCount < 1) {addSite(equat3, 5);}
 				}
 
 				else if (fabs(dot12) < 0.25f || fabs(dot13) < 0.25f ||
@@ -437,8 +440,8 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					equat3 = (vecs[equat1_id] + vecs[equat2_id]) * -1.0f;
 					Normalize3D(&equat3);
 
-					DO_SITE(cross, 5);
-					if (lpCount < 1) {DO_SITE(equat3, 4);}
+					addSite(cross, 5);
+					if (lpCount < 1) {addSite(equat3, 4);}
 				}
 
 				else {
@@ -447,8 +450,8 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					CrossProduct3D(&vecs[0], &vecs[1], &cross);
 					Normalize3D(&cross);
 
-					DO_SITE(cross, 4);
-					if (lpCount < 1) {DO_SITE(cross * -1.0f, 5);}
+					addSite(cross, 4);
+					if (lpCount < 1) {addSite(cross * -1.0f, 5);}
 				}
 
 			}
@@ -491,10 +494,10 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 						tmp = ids[1]; ids[1] = jj; ids[jj] = tmp;
 						equat3 = (vecs[ids[2]] + vecs[ids[3]]) * -1.0f;
 						Normalize3D(&equat3);
-						DO_SITE(equat3, 5);
+						addSite(equat3, 5);
 						break;
 					} else if (!is_equatorial) {
-						DO_SITE(vecs[i] * -1.0f, 5);
+						addSite(vecs[i] * -1.0f, 5);
 						break;
 					}
 				}
@@ -503,7 +506,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					CPoint3D cross;
 					CrossProduct3D(&vecs[0], &vecs[1], &cross);
 					Normalize3D(&cross);
-					DO_SITE(cross, 5);
+					addSite(cross, 5);
 				}
 			}
 
@@ -515,16 +518,16 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 				CPoint3D e2(0.0f, 1.0f, 0.0f);
 				CPoint3D e3(0.0f, 0.0f, 1.0f);
 
-				DO_SITE(e1, 1);
+				addSite(e1, 1);
 				if (lpCount < 5) {
-					DO_SITE(e1 * -1.0f, 2);
+					addSite(e1 * -1.0f, 2);
 					if (lpCount < 4) {
-						DO_SITE(e2, 3);
+						addSite(e2, 3);
 						if (lpCount < 3) {
-							DO_SITE(e2 * -1.0f, 4);
+							addSite(e2 * -1.0f, 4);
 							if (lpCount < 2) {
-								DO_SITE(e3, 5);
-								if (lpCount < 1) {DO_SITE(e3 * -1.0f, 6);}
+								addSite(e3, 5);
+								if (lpCount < 1) {addSite(e3 * -1.0f, 6);}
 							}
 						}
 					}
@@ -538,14 +541,14 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 				OrthoVector(vecs[0], ortho);
 				CrossProduct3D(&vecs[0], &ortho, &cross);
 
-				DO_SITE(vecs[0] * -1.0f, 2);
+				addSite(vecs[0] * -1.0f, 2);
 				if (lpCount < 4) {
-					DO_SITE(ortho, 3);
+					addSite(ortho, 3);
 					if (lpCount < 3) {
-						DO_SITE(ortho * -1.0f, 4);
+						addSite(ortho * -1.0f, 4);
 						if (lpCount < 2) {
-							DO_SITE(cross, 5);
-							if (lpCount < 1) {DO_SITE(cross * -1.0f, 6);}
+							addSite(cross, 5);
+							if (lpCount < 1) {addSite(cross * -1.0f, 6);}
 						}
 					}
 				}
@@ -578,12 +581,12 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 						cross2 *= -1.0f;
 					}
 
-					DO_SITE(vecs[0] * -1.0f, 3);
+					addSite(vecs[0] * -1.0f, 3);
 					if (lpCount < 3) {
-						DO_SITE(cross2, 4);
+						addSite(cross2, 4);
 						if (lpCount < 2) {
-							DO_SITE(cross, 5);
-							if (lpCount < 1) {DO_SITE(cross * -1.0f, 6);}
+							addSite(cross, 5);
+							if (lpCount < 1) {addSite(cross * -1.0f, 6);}
 						}
 					}
 				}
@@ -602,12 +605,12 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					CrossProduct3D(&vecs[0], &ortho, &cross);
 					Normalize3D(&cross);
 
-					DO_SITE(ortho, 3);
+					addSite(ortho, 3);
 					if (lpCount < 3) {
-						DO_SITE(ortho * -1.0f, 4);
+						addSite(ortho * -1.0f, 4);
 						if (lpCount < 2) {
-							DO_SITE(cross, 5);
-							if (lpCount < 1) {DO_SITE(cross * -1.0f, 6);}
+							addSite(cross, 5);
+							if (lpCount < 1) {addSite(cross * -1.0f, 6);}
 						}
 					}
 				}
@@ -648,10 +651,10 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 						cross2 = cross2 * -1.0f;
 					}
 
-					DO_SITE(vecs[0] * -1.0f, 4);
+					addSite(vecs[0] * -1.0f, 4);
 					if (lpCount < 2) {
-						DO_SITE(cross1, 5);
-						if (lpCount < 1) {DO_SITE(cross2, 6);}
+						addSite(cross1, 5);
+						if (lpCount < 1) {addSite(cross2, 6);}
 					}
 				}
 
@@ -680,10 +683,10 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					CrossProduct3D(&paired_vec, &ortho_vec, &cross);
 					Normalize3D(&cross);
 
-					DO_SITE(ortho_vec * -1.0f, 4);
+					addSite(ortho_vec * -1.0f, 4);
 					if (lpCount < 2) {
-						DO_SITE(cross, 5);
-						if (lpCount < 1) {DO_SITE(cross * -1.0f, 6);}
+						addSite(cross, 5);
+						if (lpCount < 1) {addSite(cross * -1.0f, 6);}
 					}
 				}
 
@@ -717,8 +720,8 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 				}
 
 				if (nuninverted == 2) {
-					DO_SITE(vecs[uninverted[0]] * -1.0f, 5);
-					if (lpCount == 0) {DO_SITE(vecs[uninverted[1]] * -1.0f, 6);}
+					addSite(vecs[uninverted[0]] * -1.0f, 5);
+					if (lpCount == 0) {addSite(vecs[uninverted[1]] * -1.0f, 6);}
 				}
 				
 				else {
@@ -726,8 +729,8 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					CrossProduct3D(&vecs[ortho1], &vecs[ortho2], &cross);
 					Normalize3D(&cross);
 
-					DO_SITE(cross, 5);
-					if (lpCount == 0) {DO_SITE(cross * -1.0f, 6);}
+					addSite(cross, 5);
+					if (lpCount == 0) {addSite(cross * -1.0f, 6);}
 				}
 
 			}
@@ -757,13 +760,12 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 					}
 				}
 
-				DO_SITE(vecs[uninverted] * -1.0f, 6);
+				addSite(vecs[uninverted] * -1.0f, 6);
 			}
 
 			break;
 	}
 
-#undef DO_SITE
 	return sites;
 }
 
