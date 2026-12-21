@@ -24,6 +24,7 @@
 #include "BasisSet.h"
 #include "Internals.h"
 #include "Prefs.h"
+#include "StringFormat.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -34,20 +35,15 @@
 
 
 void MOPacInternals::WriteZMATToFile(BufferFile * File) {
-	char	Out[133];
-
 	File->WriteLine(" $ZMAT IZMAT(1)=", false);
 	for (long i=3; i<Count; i+=3) {
 		if (i>9) File->WriteLine(", ", false);
-		sprintf(Out, "1,%ld,%ld, ", (i+3)/3, ConnectionAtoms[i]+1);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("1,%ld,%ld, ", (i+3)/3, ConnectionAtoms[i]+1), false);
 		if (i>3) {
-			sprintf(Out, "2,%ld,%ld,%ld, ", (i+3)/3, ConnectionAtoms[i]+1, ConnectionAtoms[i+1]+1);
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("2,%ld,%ld,%ld, ", (i+3)/3, ConnectionAtoms[i]+1, ConnectionAtoms[i+1]+1), false);
 			if (i>6) {
-				sprintf(Out, "3,%ld,%ld,%ld,%ld", (i+3)/3, ConnectionAtoms[i]+1,
-					ConnectionAtoms[i+1]+1, ConnectionAtoms[i+2]+1);
-				File->WriteLine(Out, false);
+				File->WriteLine(mmp::Format("3,%ld,%ld,%ld,%ld", (i+3)/3, ConnectionAtoms[i]+1,
+					ConnectionAtoms[i+1]+1, ConnectionAtoms[i+2]+1), false);
 			}
 		}
 	}
@@ -59,23 +55,23 @@ void MOPacInternals::WriteCoordinatesToFile(BufferFile * File, MoleculeData * Ma
 	float unitConversion = 1.0f;
 	InputData * lOptions = MainData->GetInputData();
 	if (lOptions && lOptions->Data->GetUnits()) unitConversion = kAng2BohrConversion;
-		char	Out[133];
 		Str255	AtomLabel;
 		Frame *	cFrame = MainData->GetCurrentFramePtr();
 
 	for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
 		Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
 		AtomLabel[AtomLabel[0]+1] = 0;
-		if (iatom==0) sprintf(Out, "%s", (char *) &(AtomLabel[1]));
+		std::string Out;
+		if (iatom==0) Out = mmp::Format("%s", (char *) &(AtomLabel[1]));
 		else if (iatom == 1)
-			sprintf(Out, "%s  %ld %10.5f", (char *) &(AtomLabel[1]),
+			Out = mmp::Format("%s  %ld %10.5f", (char *) &(AtomLabel[1]),
 				ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion);
 		else if (iatom == 2)
-			sprintf(Out, "%s   %ld %10.5f  %ld %8.4f",
+			Out = mmp::Format("%s   %ld %10.5f  %ld %8.4f",
 				(char *) &(AtomLabel[1]), ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion, 
 				ConnectionAtoms[3*iatom+1]+1, Values[3*iatom+1]);
 		else
-			sprintf(Out, "%s   %ld %10.5f  %ld %8.4f  %ld %8.4f",
+			Out = mmp::Format("%s   %ld %10.5f  %ld %8.4f  %ld %8.4f",
 				(char *) &(AtomLabel[1]), ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion, 
 				ConnectionAtoms[3*iatom+1]+1, Values[3*iatom+1],
 				ConnectionAtoms[3*iatom+2]+1, Values[3*iatom+2]);
@@ -89,23 +85,23 @@ void MOPacInternals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeDa
 	float unitConversion = 1.0f;
 	InputData * lOptions = MainData->GetInputData();
 	if (lOptions && lOptions->Data->GetUnits()) unitConversion = kAng2BohrConversion;
-	char	Out[133];
 	Str255	AtomLabel;
 	Frame *	cFrame = MainData->GetCurrentFramePtr();
 	
 	for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
 		Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
 		AtomLabel[AtomLabel[0]+1] = 0;
-		if (iatom==0) sprintf(Out, "%s", (char *) &(AtomLabel[1]));
+		std::string Out;
+		if (iatom==0) Out = mmp::Format("%s", (char *) &(AtomLabel[1]));
 		else if (iatom == 1)
-			sprintf(Out, "%s   %10.5f", (char *) &(AtomLabel[1]),
+			Out = mmp::Format("%s   %10.5f", (char *) &(AtomLabel[1]),
 					Values[3*iatom]*unitConversion);
 		else if (iatom == 2)
-			sprintf(Out, "%s   %10.5f 0 %8.4f 0 %ld %ld",
+			Out = mmp::Format("%s   %10.5f 0 %8.4f 0 %ld %ld",
 					(char *) &(AtomLabel[1]), Values[3*iatom]*unitConversion, 
 					Values[3*iatom+1], ConnectionAtoms[3*iatom]+1, ConnectionAtoms[3*iatom+1]+1);
 		else
-			sprintf(Out, "%s   %10.5f 0 %8.4f 0 %8.4f 0 %ld %ld %ld",
+			Out = mmp::Format("%s   %10.5f 0 %8.4f 0 %8.4f 0 %ld %ld %ld",
 					(char *) &(AtomLabel[1]), Values[3*iatom]*unitConversion, Values[3*iatom+1],
 					Values[3*iatom+2], ConnectionAtoms[3*iatom]+1,
 					ConnectionAtoms[3*iatom+1]+1, ConnectionAtoms[3*iatom+2]+1);
@@ -132,7 +128,6 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 		long iline, nVec, nn, nOrbs, pOrb;
 	if ((OrbCount > 0) && (OrbCount <= NumAlphaOrbs)) nOrbs = OrbCount;
 	else nOrbs = NumAlphaOrbs;
-		char	Line[kMaxLineLength];
 		const std::vector<float> * Target = &Vectors;
 	for (int ipass=0; ipass<2; ipass++) {
 		if (Target->empty()) {
@@ -145,18 +140,15 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 			iline = 1;	nVec = 0;
 			pOrb++;
 			if (pOrb>=100) pOrb -= 100;
-			sprintf(Line, "%2ld%3ld", pOrb, iline);
-			File->WriteLine(Line, false);
+			File->WriteLine(mmp::Format("%2ld%3ld", pOrb, iline), false);
 			for (long ivec=0; ivec<NumBasisFuncs; ivec++) {
-				sprintf(Line, "%15.8E", Vector[nn]);
+				File->WriteLine(mmp::Format("%15.8E", Vector[nn]), false);
 				nn++;
-				File->WriteLine(Line, false);
 				nVec++;
 				if ((nVec>=5)&&(ivec+1<NumBasisFuncs)) {//wrap line and start the next line
 					File->WriteLine("", true);
 					iline ++;
-					sprintf(Line, "%2ld%3ld", pOrb, iline);
-					File->WriteLine(Line, false);
+					File->WriteLine(mmp::Format("%2ld%3ld", pOrb, iline), false);
 					nVec = 0;
 				}
 			}
