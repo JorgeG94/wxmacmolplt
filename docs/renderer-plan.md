@@ -150,11 +150,14 @@ value is non-zero. The steps:
   needed), with the camera; replace `GL_SELECT` in the main and preview
   canvases.
 - Done when: picking tests in CTest (known click -> known atom/bond).
-- Start from `ScenePickId` (`src/core/model/ScenePick.h`), which GL selection
-  names already map to, and `SceneAtom::drawnRadius` / `IsPickable()`.
-  Open: bond-site geometry is not in the scene yet (`DrawBondingSites` reads
-  the model in edit mode); in wireframe no atom is pickable, as with GL
-  today; surface handles are picked by position in the frame.
+- Status: bond sites are scene records (98cf617..ea22ab3) and the core has a
+  CPU picker, `ScenePicker::Pick`, with `Camera::RayThroughPixel` and the
+  `core/picking` tests (b457927). Not yet wired into the canvases. Next:
+  compare it with `GL_SELECT` on the same clicks, add bond sites to it,
+  switch both canvases, delete `GL_SELECT`. Known differences: length and
+  angle annotations are picked as solid tubes (GL draws dashed screen-facing
+  strips); labels are not picked (GL picks a label as its atom); silhouettes
+  may differ by about a pixel. No spatial acceleration yet.
 - You check: selecting atoms and bonds, builder clicks, annotations, on
   msn.xyz too.
 
