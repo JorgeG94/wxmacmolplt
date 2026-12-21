@@ -170,6 +170,25 @@ Matrix2D Matrix2D::operator*(const Matrix2D& b) const {
 
 // --------------------------------------------------------------------------- 
 
+// Numerical Recipes helpers for SVD (all float, as the macros they replace).
+static inline float NR_SIGN(float a, float b) {
+   return b >= 0.0f ? fabs(a) : -fabs(a);
+}
+
+static inline float PYTHAG(float a, float b) {
+   const float at = fabs(a);
+   const float bt = fabs(b);
+   if (at > bt) {
+      const float ct = bt / at;
+      return at * sqrtf(1.0f + ct * ct);
+   }
+   if (bt) {
+      const float ct = at / bt;
+      return bt * sqrtf(1.0f + ct * ct);
+   }
+   return 0.0f;
+}
+
 void Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
 
    /* Decompose matrix a into its constituent u, w, and v matrices using
@@ -207,13 +226,6 @@ void Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
    a = out->data;
    w = gain->data;
    v = in->data;
-
-#define NR_SIGN(a, b) ((b) >= 0.0f ? fabs(a) : -fabs(a))
-   static float at, bt, ct;
-#define PYTHAG(a,b) \
-   ((at = fabs(a)) > (bt = fabs(b)) ? \
-      (ct = bt / at, at * sqrtf(1.0f + ct * ct)) : \
-      (bt ? (ct = at / bt, bt * sqrtf(1.0f + ct * ct)) : 0.0f))
 
    rv1 = new float[ncols];
 
