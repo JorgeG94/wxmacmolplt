@@ -49,15 +49,15 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 	bool firstFrame = true;
 	
 	FileOffset fsize = Buffer->GetFileSize();
-	char * xmlbuffer = new char[fsize+1];
+	auto xmlbuffer = std::make_unique<char[]>(fsize+1);
 	Buffer->SetFilePos(0);
-	Buffer->Read(xmlbuffer, fsize);
+	Buffer->Read(xmlbuffer.get(), fsize);
 
 	XMLSetup();
 	
 	XMLDocument * xDoc = NULL;
 	try{
-		xDoc = new XMLDocument(xmlbuffer, fsize, true);
+		xDoc = new XMLDocument(std::move(xmlbuffer), fsize, true);
 		if (ProgressInd) ProgressInd->ChangeText("Parsing CML...");
 		if (xDoc->parse()) {
 			XMLElement * root = xDoc->getDocumentRoot();

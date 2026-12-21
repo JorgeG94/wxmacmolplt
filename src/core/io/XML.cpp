@@ -64,9 +64,9 @@ void XMLShutdown(void) {
 
 //simple memory initializer
 void XMLDocument::clear(void) {
-	root = NULL;
-	Buffer = NULL;
-	uri = NULL;
+	root.reset();
+	Buffer.reset();
+	uri.clear();
 	bufferLength = 0;
 	useCustom = true;
 
@@ -88,20 +88,16 @@ XMLDocument::XMLDocument(const char * rootName,  bool custom, const char * uriRe
 	useCustom = custom;
 	
 	if (uriReq != NULL) {
-		size_t n = strlen(uriReq);
-		uri = new char[n+1];
-		strncpy(uri, uriReq, n);
+		uri = uriReq;
 	} else {	//add a default uri
-		int n = strlen("http://sss.scl.ameslab.gov/");
-		uri = new char[n+1];
-		strncpy(uri, "http://sss.scl.ameslab.gov/", n);
+		uri = "http://sss.scl.ameslab.gov/";
 	}
 
 #ifdef UseXERCESC
 	if (!custom) {
 #if (XERCES_VERSION_MAJOR > 1)
 			XMLCh * be = XMLString::transcode(rootName);
-			XMLCh * xuri = XMLString::transcode(uri);
+			XMLCh * xuri = XMLString::transcode(uri.c_str());
 			static const XMLCh gLS[] = { chLatin_L, chLatin_S, chNull };
 		DOMImplementation * di = DOMImplementationRegistry::getDOMImplementation(gLS);
 		doc = di->createDocument(xuri, be, NULL);
@@ -114,25 +110,25 @@ XMLDocument::XMLDocument(const char * rootName,  bool custom, const char * uriRe
 		delete xuri;
 #endif
 		
-		root = new XMLElement(doc->getDocumentElement(), doc);
+		root.reset(new XMLElement(doc->getDocumentElement(), doc));
 #else
 		DOM_DOMImplementation impl;
 		doc = impl.createDocument("http://sss.scl.ameslab.gov/", rootName, DOM_DocumentType());
 
 		DOM_Element t = doc.getDocumentElement();
-		root = new XMLElement(t, doc);
+		root.reset(new XMLElement(t, doc));
 #endif
 	} else
 #endif
 	{
-		root = new XMLElement(rootName);
+		root = std::make_unique<XMLElement>(rootName);
 	}
 }
 
-XMLDocument::XMLDocument(const char * MemBuffer, const long & bufLength, bool custom) {
+XMLDocument::XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufLength, bool custom) {
 	clear();
 	useCustom = custom;
-	Buffer = MemBuffer;
+	Buffer = std::move(MemBuffer);
 	bufferLength = bufLength;
 }
 
@@ -148,13 +144,12 @@ XMLDocument::~XMLDocument(void) {
 	if (lSrc != NULL) delete lSrc;
 	
 #endif
-	if(root != NULL) delete root;
-	if (uri) delete [] uri;
-	if (Buffer) delete [] Buffer;
+	//root, uri and Buffer free themselves
 }
 
 bool XMLDocument::parse(void) {
 	bool errorsOccurred = false;
+	if (!Buffer) return false;	//nothing to parse
 
 #ifdef UseXERCESC
 	if (!useCustom) {
@@ -164,7 +159,7 @@ bool XMLDocument::parse(void) {
 #else
 			parser = new DOMParser;
 #endif
-			lSrc = new MemBufInputSource((XMLByte *) Buffer, bufferLength,
+			lSrc = new MemBufInputSource((XMLByte *) Buffer.get(), bufferLength,
 				"ServerRequest", false);
 			parser->parse(*lSrc);
 			errorsOccurred = (parser->getErrorCount() > 0)?true:false;  
@@ -199,7 +194,7 @@ bool XMLDocument::parse(void) {
 			DOM_Element xroot = doc.getDocumentElement();
 #endif
 			if (xroot != NULL) {
-				root = new XMLElement(xroot, doc);
+				root.reset(new XMLElement(xroot, doc));
 			}
 		}
 	} else
@@ -223,7 +218,7 @@ bool XMLDocument::parse(void) {
 		}
 		try {
 			i=0;
-			root = new XMLElement(&(Buffer[p]), i, 0);
+			root = XMLElement::ParseElement(&(Buffer[p]), i, 0);
 			//Basic parsing is finished. Now process Namespace information
 			//I think I need something like two vectors, one for tags, one for namespace ids
 			std::vector<std::string> tagNames;
@@ -233,10 +228,7 @@ bool XMLDocument::parse(void) {
 			root->StripNamespaceTags();
 		}
 		catch (...) {
-			if (root!=NULL) {
-				delete root;
-				root = NULL;
-			}
+			root.reset();
 			errorsOccurred = true;
 		}
 	}
@@ -250,7 +242,7 @@ bool XMLDocument::parse(void) {
 }
 
 XMLElement * XMLDocument::getDocumentRoot(void) const {
-	return root;
+	return root.get();
 }
 
 std::ostream & operator << (std::ostream & target, const XMLDocument & toWrite) {
@@ -274,65 +266,37 @@ std::ostream & operator << (std::ostream & target, const XMLDocument & toWrite) 
 	return target;
 }
 
-//Allocate a new[] copy of a C string (the XML classes own their text and
-//delete[] it).
-static char * DuplicateCString(const char * source) {
-	const size_t length = strlen(source) + 1;
-	char * copy = new char[length];
-	memcpy(copy, source, length);
-	return copy;
-}
-
 XMLAttribute::XMLAttribute(void) {
-	name = value = NULL;
 	next = NULL;
 	namespaceID = 0;
 }
 
 
 XMLAttribute::XMLAttribute(const char * n, const char * v) {
-	name = value = NULL;
 	next = NULL;
 	namespaceID = 0;
 	if (n != NULL) {
-		name = DuplicateCString(n);
-		if (v != NULL) value = DuplicateCString(v);
+		name = n;
+		if (v != NULL) value = std::string(v);
 	}
-}
-
-XMLAttribute::~XMLAttribute(void) {
-	if (name) delete [] name;
-	if (value) delete [] value;
 }
 
 void XMLAttribute::setNextAttribute(XMLAttribute * n) {
 	if ((n != NULL)&&(next == NULL)) next = n;
 }
 
-void XMLAttribute::setName(char * n) {
-	if (n) {
-		if (name) {
-			delete [] name;
-			name = NULL;
-		}
-		name = DuplicateCString(n);
-	}
+void XMLAttribute::setName(const char * n) {
+	if (n) name = n;
 }
 
-void XMLAttribute::setValue(char * v) {
-	if (v) {
-		if (value) {
-			delete [] value;
-			value = NULL;
-		}
-		value = DuplicateCString(v);
-	}
+void XMLAttribute::setValue(const char * v) {
+	if (v) value = std::string(v);
 }
 
 bool XMLAttribute::isName(const char * target) const {
 	bool result = false;
 	
-	if (strcmp(name, target) == 0) result = true;
+	if (name == target) result = true;
 	
 	return result;
 }
@@ -354,29 +318,31 @@ static void WriteEscapedAttributeValue(std::ostream & target, const char * value
 		}
 	}
 }
-//Undo WriteEscapedAttributeValue in place. Anything else after an & is kept
+//Undo WriteEscapedAttributeValue. Anything else after an & is kept
 //as it is, so files written before values were escaped read as before.
-static void UnescapeAttributeValue(char * value) {
+static std::string UnescapeAttributeValue(const char * in, size_t length) {
 	static const struct {const char * entity; char character;} entities[] = {
 		{"&amp;", '&'}, {"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'}, {"&apos;", '\''},
 		{"&#xA;", '\n'}, {"&#xD;", '\r'}, {"&#x9;", '\t'}};
-	char * out = value;
-	for (const char * in = value; *in; ) {
+	std::string out;
+	out.reserve(length);
+	const char * end = in + length;
+	while (in < end) {
 		bool replaced = false;
 		if (*in == '&') {
 			for (const auto & e : entities) {
 				const size_t len = strlen(e.entity);
-				if (!strncmp(in, e.entity, len)) {
-					*out++ = e.character;
+				if ((size_t)(end - in) >= len && !strncmp(in, e.entity, len)) {
+					out += e.character;
 					in += len;
 					replaced = true;
 					break;
 				}
 			}
 		}
-		if (!replaced) *out++ = *in++;
+		if (!replaced) out += *in++;
 	}
-	*out = '\0';
+	return out;
 }
 
 std::ostream & operator << (std::ostream & target, const XMLAttribute & toWrite) {
@@ -387,9 +353,7 @@ std::ostream & operator << (std::ostream & target, const XMLAttribute & toWrite)
 }
 
 void XMLElement::Initialize(void) {
-	name = value = NULL;
-	first = last = NULL;
-	firstChild = lastChild = nextChild = NULL;
+	nextChild = NULL;
 	namespaceID = 0;
 	
 #ifdef UseXERCESC
@@ -412,9 +376,7 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 		i++;
 	}
 	if ((i-p)<=0) throw XMLParseError();
-	name = new char[(i-p)+1];
-	strncpy(name, &(Buffer[p]), (i-p));
-	name[(i-p)] = '\0';
+	name.assign(&(Buffer[p]), (size_t)(i-p));
 	p = i;
 	bool done=false;
 	while (!done) {
@@ -447,16 +409,9 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 			k++;
 		}
 		if ((i-p)>0) {
-			char * tname = new char[(i-p)+1];
-			strncpy(tname, &(Buffer[p]), (i-p));
-			tname[(i-p)] = '\0';
-			char * tval = new char[(k-j)+1];
-			strncpy(tval, &(Buffer[j]), (k-j));
-			tval[(k-j)] = '\0';
-			UnescapeAttributeValue(tval);
-			addAttribute(tname, tval);
-			delete [] tname;
-			delete [] tval;
+			const std::string tname(&(Buffer[p]), (size_t)(i-p));
+			const std::string tval = UnescapeAttributeValue(&(Buffer[j]), (size_t)(k-j));
+			addAttribute(tname.c_str(), tval.c_str());
 		}
 		p = k+1;
 	}
@@ -467,8 +422,7 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 		done = false;
 		while (!done) {
 			int b=0;
-			XMLElement * child = new XMLElement(&(Buffer[p]), b, recursionDepth+1);
-			appendChild(*child);
+			appendChild(ParseElement(&(Buffer[p]), b, recursionDepth+1));
 			p+=b;
 			while (std::isspace(Buffer[p])) p++;
 			if ((Buffer[p]=='<')&&(Buffer[p+1]=='/')) done=true;
@@ -477,32 +431,32 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 		int textEnd = p;
 		while ((Buffer[textEnd]!='<')&&(Buffer[textEnd]!='\0')) textEnd++;
 		if (Buffer[textEnd]=='\0') throw XMLParseError();
-		value = new char[(textEnd-cstart)+1];
+		std::string text;
+		text.reserve((size_t)(textEnd-cstart));
 		//copy string over and de-hash several special chars
-		int c, nc=0;
+		int c;
 		for (c=0; c<(textEnd-cstart); c++) {
 			if (Buffer[cstart+c]!='&') {
-				value[nc] = Buffer[cstart+c];
+				text += Buffer[cstart+c];
 			} else {
 				if (!strncmp("&amp;", &(Buffer[cstart+c]), 5)) {
-					value[nc] = '&';
+					text += '&';
 					c += 4;
 				} else if (!strncmp("&lt;", &(Buffer[cstart+c]), 4)) {
-					value[nc] = '<';
+					text += '<';
 					c += 3;
 				} else if (!strncmp("&gt;", &(Buffer[cstart+c]), 4)) {
-					value[nc] = '>';
+					text += '>';
 					c += 3;
 				} else if (!strncmp("&#xD;", &(Buffer[cstart+c]), 5)) {
-					value[nc] = '\r';
+					text += '\r';
 					c += 4;
 				} else {	//some other hash or an illegal char
-					value[nc] = '&';
+					text += '&';
 				}
 			}
-			nc++;
 		}
-		value[nc] = '\0';
+		value = std::move(text);
 		p = textEnd;
 	}
 	//should be at the beginning of the closing element
@@ -514,10 +468,10 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 		if (Buffer[i] == '\0') throw XMLParseError();
 		i++;
 	}
-	if (strncmp(name, &(Buffer[p]), (i-p))) {	//a closing tag doesn't match the opening!
+	if (strncmp(name.c_str(), &(Buffer[p]), (i-p))) {	//a closing tag doesn't match the opening!
 		throw XMLParseError();
 	}
-	p += strlen(name);
+	p += (int) name.size();
 	while (std::isspace(Buffer[p])) p++;
 	if (Buffer[p]=='>') p++;	//This should always be true!
 	
@@ -528,9 +482,12 @@ XMLElement::XMLElement(const char * n, const char * v) {
 	Initialize();
 	
 	if (n != NULL) {
-		name = DuplicateCString(n);
-		if (v != NULL) value = DuplicateCString(v);
+		name = n;
+		if (v != NULL) value = std::string(v);
 	}
+}
+std::unique_ptr<XMLElement> XMLElement::ParseElement(const char * buffer, int & bytesConsumed, int recursionDepth) {
+	return std::unique_ptr<XMLElement>(new XMLElement(buffer, bytesConsumed, recursionDepth));
 }
 #ifdef UseXERCESC
 #if (XERCES_VERSION_MAJOR > 1)
@@ -541,7 +498,9 @@ XMLElement::XMLElement(DOMElement * target, DOMDocument * d) {
 	doc = d;
 	const XMLCh * xName = xElement->getTagName();
 	if (xName != NULL) {
-		name = XMLString::transcode(xName);
+		char * sname = XMLString::transcode(xName);
+		name = sname;
+		XMLString::release(&sname);
 	}
 
 	DOMNamedNodeMap * attributes = xElement->getAttributes();
@@ -552,15 +511,9 @@ XMLElement::XMLElement(DOMElement * target, DOMDocument * d) {
 	    char * sname = XMLString::transcode(dsname);
 		const XMLCh * dsvalue =  attribute->getNodeValue();
 		char * svalue = XMLString::transcode(dsvalue);
-		XMLAttribute * a = new XMLAttribute(sname, svalue);
+		addAttributeLocal(sname, svalue);
 		if (sname) delete [] sname;
 		if (svalue) delete [] svalue;
-		if (first != NULL) {
-			last->setNextAttribute(a);
-			last = a;
-		} else {
-			first = last = a;
-		}
 	}
 
 	DOMNodeList * elist = xElement->getChildNodes();
@@ -571,18 +524,14 @@ XMLElement::XMLElement(DOMElement * target, DOMDocument * d) {
 				{
 					const XMLCh * xValue = node->getNodeValue();
 					if (xValue != NULL) {
-						value = XMLString::transcode(xValue);
+						char * svalue = XMLString::transcode(xValue);
+						value = std::string(svalue);
+						XMLString::release(&svalue);
 					}
 				}
 			break;
 			case DOMNode::ELEMENT_NODE :
-				XMLElement * xchild = new XMLElement((DOMElement *) node, doc);
-				if (firstChild != NULL) {
-					lastChild->setNextChild(*xchild);
-					lastChild = xchild;
-				} else {
-					firstChild = lastChild = xchild;
-				}
+				linkChild(std::unique_ptr<XMLElement>(new XMLElement((DOMElement *) node, doc)));
 			break;
 		}
 	}
@@ -619,7 +568,9 @@ XMLElement::XMLElement(DOM_Element & target, DOM_Document d) {
 	doc = d;
 	DOMString xName = xElement.getTagName();
 	if (xName != NULL) {
-		name = xName.transcode();
+		char * sname = xName.transcode();
+		name = sname;
+		delete [] sname;	//memory from the DOM library's transcode
 	}
 
 	DOM_NamedNodeMap attributes = xElement.getAttributes();
@@ -630,15 +581,9 @@ XMLElement::XMLElement(DOM_Element & target, DOM_Document d) {
 	    char * sname = dsname.transcode();
 		DOMString dsvalue =  attribute.getNodeValue();
 		char * svalue = dsvalue.transcode();
-		XMLAttribute * a = new XMLAttribute(sname, svalue);
+		addAttributeLocal(sname, svalue);
 		if (sname) delete [] sname;
 		if (svalue) delete [] svalue;
-		if (first != NULL) {
-			last->setNextAttribute(a);
-			last = a;
-		} else {
-			first = last = a;
-		}
 	}
 	
 	DOM_NodeList elist = xElement.getChildNodes();
@@ -649,18 +594,14 @@ XMLElement::XMLElement(DOM_Element & target, DOM_Document d) {
 				{
 					DOMString xValue = node.getNodeValue();
 					if (xValue != NULL) {
-						value = xValue.transcode();
+						char * svalue = xValue.transcode();
+						value = std::string(svalue);
+						delete [] svalue;	//memory from the DOM library's transcode
 					}
 				}
 			break;
 			case DOM_Node::ELEMENT_NODE:
-				XMLElement * xchild = new XMLElement((DOM_Element &) node, doc);
-				if (firstChild != NULL) {
-					lastChild->setNextChild(*xchild);
-					lastChild = xchild;
-				} else {
-					firstChild = lastChild = xchild;
-				}
+				linkChild(std::unique_ptr<XMLElement>(new XMLElement((DOM_Element &) node, doc)));
 			break;
 		}
 	}
@@ -679,34 +620,31 @@ XMLElement::XMLElement(DOM_Document d, const char * elementName, const char * el
 #endif
 #endif
 
-XMLElement::~XMLElement(void) {
-	if (name) delete [] name;
-	if (value) delete [] value;
-	XMLAttribute * a = first;
-	while (a != NULL) {
-		XMLAttribute * b = a->getNextAttribute();
-		delete a;
-		a = b;
-	}
-	while (firstChild != NULL) {
-		XMLElement * e = firstChild->getNextChild();
-		delete firstChild;
-		firstChild = e;
-	}
+void XMLElement::linkChild(std::unique_ptr<XMLElement> child) {
+	if (!children.empty()) children.back()->nextChild = child.get();
+	child->nextChild = NULL;
+	children.push_back(std::move(child));
+}
+
+void XMLElement::addAttributeLocal(const char * n, const char * v) {
+	auto a = std::make_unique<XMLAttribute>(n, v);
+	if (!attributes.empty()) attributes.back()->setNextAttribute(a.get());
+	attributes.push_back(std::move(a));
 }
 
 XMLElement * XMLElement::addChildElement(const char * elementName,
 		const char * elementValue) {
-	XMLElement * result = NULL;
+	std::unique_ptr<XMLElement> child;
 #ifdef UseXERCESC
 	if (doc != NULL) {
-		result = new XMLElement(doc, elementName, elementValue);
+		child.reset(new XMLElement(doc, elementName, elementValue));
 	} else
 #endif
 	{
-		result = new XMLElement(elementName, elementValue);
+		child = std::make_unique<XMLElement>(elementName, elementValue);
 	}
-	appendChild(*result);
+	XMLElement * result = child.get();
+	appendChild(std::move(child));
 	return result;
 }
 XMLElement * XMLElement::addBoolChildElement(const char * myName, bool myValue) {
@@ -717,30 +655,29 @@ XMLElement * XMLElement::addBoolChildElement(const char * myName, bool myValue) 
 }
 XMLElement * XMLElement::addChildElementToFront(const char * elementName, const char * elementValue)
 {
-	XMLElement * result = NULL;
+	std::unique_ptr<XMLElement> child;
 #ifdef UseXERCESC
 	if (doc != NULL) 
 	{
-		result = new XMLElement(doc, elementName, elementValue);
+		child.reset(new XMLElement(doc, elementName, elementValue));
 	} 
 	else
 #endif
 	{
-		result = new XMLElement(elementName, elementValue);
+		child = std::make_unique<XMLElement>(elementName, elementValue);
 	}
-	prependChild(*result);
+	XMLElement * result = child.get();
+	prependChild(std::move(child));
 	return result;
 }
 const char * XMLElement::getAttributeValue(const char * target) const {
 	const char * result = NULL;
 
-	XMLAttribute * a = first;
-	while (a != NULL) {
+	for (const auto & a : attributes) {
 		if (a->isName(target)) {
 			result = a->getValue();
 			break;
 		}
-		a = a->getNextAttribute();
 	}
 	
 	return result;
@@ -802,12 +739,13 @@ bool XMLElement::getAttributeValue(const char * target, bool & result) const {
 bool XMLElement::isName(const char * target) const {
 	bool result = false;
 	
-	if (strcmp(name, target) == 0) result = true;
+	if (name == target) result = true;
 	
 	return result;
 }
 
 bool XMLElement::getBoolValue(bool & b) const {
+	const char * value = getValue();
 	bool result = false;
 	if (value) {
 		if (!strcasecmp(value, trueXML)) {
@@ -821,6 +759,7 @@ bool XMLElement::getBoolValue(bool & b) const {
 	return result;
 }
 bool XMLElement::getDoubleValue(double & x) const {
+	const char * value = getValue();
 	bool result = false;
 	
 	if (value) {
@@ -834,6 +773,7 @@ bool XMLElement::getDoubleValue(double & x) const {
 	return result;
 }
 bool XMLElement::getLongValue(long & i) const {
+	const char * value = getValue();
 	bool result = false;
 	
 	if (value) {
@@ -848,6 +788,7 @@ bool XMLElement::getLongValue(long & i) const {
 }
 #define kMaxCopyBuffer	63
 long XMLElement::getFloatArray(const long & count, float * array) const {
+	const char * value = getValue();
 	long readsofar=0;
 	if ((array != NULL)&&(value!=NULL)) {
 		long pos=0;
@@ -886,6 +827,7 @@ long XMLElement::getFloatArray(const long & count, float * array) const {
 	return readsofar;
 }
 long XMLElement::getFloatArray(const long & count, std::vector<float> & array) const {
+	const char * value = getValue();
 	long readsofar=0;
 	if (value!=NULL) {
 		long pos=0;
@@ -921,6 +863,7 @@ long XMLElement::getFloatArray(const long & count, std::vector<float> & array) c
 	return readsofar;
 }
 long XMLElement::getLongArray(const long & count, long * array) const {
+	const char * value = getValue();
 	long readsofar=0;
 	if ((array != NULL)&&(value!=NULL)) {
 		long pos=0;
@@ -955,6 +898,7 @@ long XMLElement::getLongArray(const long & count, long * array) const {
 }
 
 long XMLElement::getLongArray(const long & numExpected, std::vector<long> & array) {
+	const char * value = getValue();
 	long readsofar=0;
 	long temp;
 	if (value!=NULL) {
@@ -1068,132 +1012,81 @@ void XMLElement::addAttribute(const char * n, const char * v) {
 	} else
 #endif
 	{
-		XMLAttribute * a = new XMLAttribute(n, v);
-		if (first == NULL) {
-			first = last = a;
-		} else {
-			last->setNextAttribute(a);
-			last = a;
-		}
+		addAttributeLocal(n, v);
 	}
 }
-void XMLElement::prependChild(XMLElement & child) {
-	
-	if (firstChild == NULL) 
-	{
-		firstChild = lastChild = &child;
-	}
-	else
-	{
-		child.setNextChild(*firstChild);
-		firstChild = &child;
-	}
-	#ifdef UseXERCESC
+void XMLElement::prependChild(std::unique_ptr<XMLElement> child) {
+	child->nextChild = children.empty() ? NULL : children.front().get();
+	XMLElement * c = child.get();
+	children.insert(children.begin(), std::move(child));
+#ifdef UseXERCESC
 	if (xElement != NULL) {	//prepend the element in the DOM tree
-	XMLElement * oldFirst = child.getNextChild();
-	#if (XERCES_VERSION_MAJOR > 1)
-			DOMElement * c = child.getDOMElement();
-			if(oldFirst != NULL)
-			{
-				DOMElement * oldFirstDOM = oldFirst->getDOMElement();
-				xElement->insertBefore(c,oldFirstDOM);
-			}
-			else
-			{
-				xElement->appendChild(c);
-			}
-	#else
-			const DOM_Element c = child.getDOMElement();
-			if(oldFirst != NULL)
-			{
-				DOM_Element  oldFirstDOM = oldFirst->getDOMElement();
-				xElement.insertBefore(c,oldFirstDOM);
-			}
-			else
-			{
-				xElement.appendChild(c);
-			}
-	#endif
+		XMLElement * oldFirst = c->getNextChild();
+#if (XERCES_VERSION_MAJOR > 1)
+		DOMElement * d = c->getDOMElement();
+		if(oldFirst != NULL)
+		{
+			DOMElement * oldFirstDOM = oldFirst->getDOMElement();
+			xElement->insertBefore(d,oldFirstDOM);
+		}
+		else
+		{
+			xElement->appendChild(d);
+		}
+#else
+		const DOM_Element d = c->getDOMElement();
+		if(oldFirst != NULL)
+		{
+			DOM_Element  oldFirstDOM = oldFirst->getDOMElement();
+			xElement.insertBefore(d,oldFirstDOM);
+		}
+		else
+		{
+			xElement.appendChild(d);
+		}
+#endif
 	}
-	#endif
+#endif
 }
 
 	
-void XMLElement::appendChild(XMLElement & child) {
-	if (firstChild == NULL) {
-		firstChild = lastChild = &child;
-	} else {
-		lastChild->setNextChild(child);
-		lastChild = &child;
-	}
+void XMLElement::appendChild(std::unique_ptr<XMLElement> child) {
+	XMLElement * c = child.get();
+	linkChild(std::move(child));
 #ifdef UseXERCESC
 	if (xElement != NULL) {	//append the element in the DOM tree
 #if (XERCES_VERSION_MAJOR > 1)
-		DOMElement * c = child.getDOMElement();
-		xElement->appendChild(c);
+		DOMElement * d = c->getDOMElement();
+		xElement->appendChild(d);
 #else
-		const DOM_Element c = child.getDOMElement();
-		xElement.appendChild(c);
+		const DOM_Element d = c->getDOMElement();
+		xElement.appendChild(d);
 #endif
 	}
+#else
+	(void) c;
 #endif
 }
 
 XMLElementList * XMLElement::getChildren(void) {
-	XMLElementList * result=NULL;
-	int count = 0;
-	XMLElement * f = firstChild;
-	while (f != NULL) {
-		count++;
-		f = f->getNextChild();
-	}
-	XMLElement ** p = new XMLElement*[count];
-	if (count>0) {
-		f = firstChild;
-		for (int i=0; i<count; i++) {
-			p[i] = f;
-			f = f->getNextChild();
-		}
-	}
-	result = new XMLElementList(p, count);
-	return result;
+	std::vector<XMLElement *> list;
+	list.reserve(children.size());
+	for (const auto & child : children) list.push_back(child.get());
+	return new XMLElementList(std::move(list));	// handed to the caller, who deletes it
 }
 
 XMLElementList * XMLElement::getElementsByName(const char * myName) const {
-	XMLElementList * result=NULL;
-	
-	XMLElement * le = firstChild;
-	int count = 0;
-	while (le != NULL) {
-		count++;
-		le = le->getNextChild();
+	std::vector<XMLElement *> list;
+	for (const auto & child : children) {
+		if (child->isName(myName)) list.push_back(child.get());
 	}
-	XMLElement ** list = new XMLElement*[count];
-	if (count > 0) {
-		le = firstChild;
-		count = 0;
-		while (le != NULL) {
-			if (le->isName(myName)) {
-				list[count] = le;
-				count++;
-			}
-			le = le->getNextChild();
-		}
-	}
-	result = new XMLElementList(list, count);
-	return result;
+	return new XMLElementList(std::move(list));	// handed to the caller, who deletes it
 }
 
 int XMLElement::getElementCount(const char * myName) const {
-	XMLElement * le = firstChild;
 	int count = 0;
-	le = firstChild;
-	count = 0;
-	while (le != NULL) {
-		if (le->isName(myName)) {
-			count++;
-		}
-		le = le->getNextChild();
+	for (const auto & child : children) {
+		if (child->isName(myName)) count++;
 	}
 	return count;
 }
@@ -1206,16 +1099,8 @@ void XMLElement::ParseNamespaceTags(std::vector<std::string> & /*tagNames*/, std
 
 void XMLElement::StripNamespaceTags(void) {
 	::StripNamespaceTag(name);
-	XMLAttribute * a = first;
-	while (a != NULL) {
-		a->StripNameSpaceTag();
-		a = a->getNextAttribute();
-	}
-	XMLElement * le = firstChild;
-	while (le != NULL) {
-		le->StripNamespaceTags();
-		le = le->getNextChild();
-	}
+	for (const auto & a : attributes) a->StripNameSpaceTag();
+	for (const auto & child : children) child->StripNamespaceTags();
 }
 
 std::ostream & operator << (std::ostream & target, const XMLElement & toWrite) {
@@ -1280,37 +1165,19 @@ std::ostream & operator << (std::ostream & target, const XMLElement & toWrite) {
 	return target;
 }
 
-XMLElementList::XMLElementList(XMLElement ** list, const int & count) {
-	first = list;
-	numElements = count;
-}
-
-XMLElementList::~XMLElementList(void) {
-	delete [] first;
+XMLElementList::XMLElementList(std::vector<XMLElement *> list) : elements(std::move(list)) {
 }
 
 XMLElement * XMLElementList::item(const int & index) const {
 	XMLElement * result = NULL;
-	if (index < numElements) {
-		result = first[index];
+	if ((index >= 0) && (index < length())) {
+		result = elements[index];
 	}
 	return result;
 }
 
 //Call to strip off a leading namespace qualifier
-//The change is made in place
-void StripNamespaceTag(char * name) {
-	int i=0;
-	while (name[i]!=':') {
-		if (name[i] == '\0') return;	//no namespace tag
-		i++;
-	}
-	i++;
-	int taglength = i;
-	while (name[i]!='\0') {
-		name[i-taglength] = name[i];
-		i++;
-	}
-	name[i-taglength] = '\0';
+void StripNamespaceTag(std::string & name) {
+	const size_t colon = name.find(':');
+	if (colon != std::string::npos) name.erase(0, colon + 1);
 }
-

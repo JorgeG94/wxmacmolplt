@@ -363,9 +363,9 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 		long ByteCount = ftell(preffile);
 		fseek(preffile, 0, SEEK_SET);
 		
-		char * buffer = new char[ByteCount + 1];
+		auto buffer = std::make_unique<char[]>(ByteCount + 1);
 		
-		long test = fread(buffer, 1, ByteCount, preffile);
+		long test = fread(buffer.get(), 1, ByteCount, preffile);
 		buffer[test] = '\0';
 	//This test doesn't work on Windoze
 	//	if (test != ByteCount) MessageAlert("Error reading the default prefs file. This is bad!");
@@ -375,7 +375,7 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 		
 		XMLDocument * xDoc = NULL;
 		try{
-			xDoc = new XMLDocument(buffer, test, true);
+			xDoc = new XMLDocument(std::move(buffer), test, true);
 			if (xDoc->parse()) {
 				XMLElement * root = xDoc->getDocumentRoot();
 				ReadMMPPrefs(root);
@@ -416,9 +416,9 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 		long ByteCount = ftell(preffile);
 		fseek(preffile, 0, SEEK_SET);
 		
-		char * buffer = new char[ByteCount + 1];
+		auto buffer = std::make_unique<char[]>(ByteCount + 1);
 		
-		long test = fread(buffer, 1, ByteCount, preffile);
+		long test = fread(buffer.get(), 1, ByteCount, preffile);
 		buffer[test] = '\0';
 //		if (test != ByteCount) {
 //			MessageAlert("Error reading the user prefs file.");
@@ -430,7 +430,7 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 		
 		XMLDocument * xDoc = NULL;
 		try{
-			xDoc = new XMLDocument(buffer, test, true);
+			xDoc = new XMLDocument(std::move(buffer), test, true);
 			if (xDoc->parse()) {
 				XMLElement * root = xDoc->getDocumentRoot();
 				ReadMMPPrefs(root);

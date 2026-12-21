@@ -17,6 +17,8 @@
 
 //#define UseXERCESC 1
 #include <iostream>
+#include <memory>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -59,27 +61,31 @@ public:
 
 //Call to strip off a leading namespace qualifier
 //The change is made in place
-void StripNamespaceTag(char * name);
+void StripNamespaceTag(std::string & name);
 
+/// A name="value" pair. Owned by the XMLElement that holds it.
 class XMLAttribute {
 	private:
-		char * name;
-		char * value;
+		std::string name;
+		std::optional<std::string> value;	///< unset for an attribute made without a value
 		int		namespaceID;
 		
-		XMLAttribute * next;
+		XMLAttribute * next;	///< Next attribute of the same element; not owned
+		friend class XMLElement;
+		void setNextAttribute(XMLAttribute * n);
 	public:
 		XMLAttribute(void);
 		XMLAttribute(const char * name, const char * value);
-		~XMLAttribute(void);
+		XMLAttribute(const XMLAttribute &) = delete;	// next points into the owning element
+		XMLAttribute & operator=(const XMLAttribute &) = delete;
 		
-		const char * getName(void) const {return name;};
-		const char * getValue(void) const {return value;};
-		void setName(char * name);
-		void setValue(char * value);
+		const char * getName(void) const {return name.c_str();};
+		/// The value, or NULL if the attribute has none. Valid until the value changes or the attribute is destroyed.
+		const char * getValue(void) const {return value ? value->c_str() : NULL;};
+		void setName(const char * name);
+		void setValue(const char * value);
 		bool isName(const char * name) const;
 		XMLAttribute * getNextAttribute(void) const {return next;};
-		void setNextAttribute(XMLAttribute * n);
 		void StripNameSpaceTag(void) {::StripNamespaceTag(name);};
 };
 
@@ -89,9 +95,9 @@ struct WindowRect;
 
 class XMLDocument {
 private:
-	XMLElement *	root;
-	const char *	Buffer;
-	char *			uri;
+	std::unique_ptr<XMLElement>	root;
+	std::unique_ptr<char[]>		Buffer;		///< Text to parse (NUL terminated); owned
+	std::string		uri;
 	long			bufferLength;
 	bool			useCustom;
 	
@@ -109,10 +115,13 @@ private:
 public:
 	XMLDocument(void);
 	XMLDocument(const char * rootName, bool custom, const char * uri=NULL);
-	//the XMLDocument assumes ownership of the MemBuffer and will delete it.
-	XMLDocument(const char * MemBuffer, const long & bufferLength, bool custom);
+	/// The document takes the buffer, which must hold bufferLength characters followed by a NUL.
+	XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufferLength, bool custom);
 	~XMLDocument(void);
+	XMLDocument(const XMLDocument &) = delete;
+	XMLDocument & operator=(const XMLDocument &) = delete;
 	
+	/// The root element, owned by the document; NULL before parse() succeeds.
 	XMLElement * getDocumentRoot(void) const;
 	bool Custom(void) const {return useCustom;};
 	
@@ -125,13 +134,11 @@ class XMLElementList;
 
 class XMLElement {
 	private:
-		char * 			name;
-		char * 			value;
-		XMLAttribute *	first;
-		XMLAttribute *	last;
-		XMLElement *	firstChild;
-		XMLElement *	lastChild;
-		XMLElement *	nextChild;
+		std::string		name;
+		std::optional<std::string>	value;	///< text content; unset when the element has none
+		std::vector<std::unique_ptr<XMLAttribute> >	attributes;	///< in document order
+		std::vector<std::unique_ptr<XMLElement> >	children;	///< in document order
+		XMLElement *	nextChild;	///< The following sibling, kept in step with the parent's children; not owned
 		int				namespaceID;
 
 #ifdef UseXERCESC
@@ -148,13 +155,21 @@ class XMLElement {
 		void Initialize(void);
 		friend bool XMLDocument::parse(void);
 		XMLElement(const char * buffer, int & bytesConsumed, int recursionDepth);
+		/// Parse the element starting at buffer (a std::make_unique cannot reach the private constructor).
+		static std::unique_ptr<XMLElement> ParseElement(const char * buffer, int & bytesConsumed, int recursionDepth);
+		/// Take the child into the list without touching any DOM tree
+		void linkChild(std::unique_ptr<XMLElement> child);
+		/// Add the attribute to the list without touching any DOM tree
+		void addAttributeLocal(const char * name, const char * value);
 	public:
 		XMLElement(void);
 		XMLElement(const char * name, const char * value=NULL);
-		~XMLElement(void);
+		XMLElement(const XMLElement &) = delete;	// children and siblings are linked by pointer
+		XMLElement & operator=(const XMLElement &) = delete;
 		
-		const char * getName(void) const {return name;};
-		const char * getValue(void) const {return value;};
+		const char * getName(void) const {return name.c_str();};
+		/// The text content, or NULL if there is none.
+		const char * getValue(void) const {return value ? value->c_str() : NULL;};
 		bool getBoolValue(bool & b) const;
 		bool getDoubleValue(double & x) const;
 		bool getLongValue(long & i) const;
@@ -174,21 +189,23 @@ class XMLElement {
 		bool getAttributeValue(const char * name, float & newvalue) const;
 		bool getAttributeValue(const char * name, bool & result) const;
 		void getRectAttribute(WindowRect & v) const;
+		/// The caller owns the returned list (delete it); the elements stay owned by this element.
 		XMLElementList * getChildren(void);
+		/// As getChildren, only the children with this name.
 		XMLElementList * getElementsByName(const char * name) const;
 		bool isName(const char * name) const;
 		inline XMLElement * getNextChild(void) const {return nextChild;};
-		inline XMLElement * getFirstChild(void) const {return firstChild;};
-		XMLAttribute * getFirstAttribute(void) const {return first;};
-		bool hasChildren(void) const {return ((firstChild != NULL)?true:false);};
+		inline XMLElement * getFirstChild(void) const {return children.empty() ? NULL : children.front().get();};
+		XMLAttribute * getFirstAttribute(void) const {return attributes.empty() ? NULL : attributes.front().get();};
+		bool hasChildren(void) const {return !children.empty();};
 		void addAttribute(const char * name, const char * value);
 		void addAttribute(const char * name, const long & value);
 		void addFloatAttribute(const char * name, const float & value);
 		void addBoolAttribute(const char * name, bool value);
 		void addRectAttribute(const WindowRect & v);
-		void appendChild(XMLElement & child);
-		void prependChild(XMLElement & child);
-		void setNextChild(XMLElement & n) {nextChild = &n;};
+		/// Add a child at the end / at the front; this element owns it from here on.
+		void appendChild(std::unique_ptr<XMLElement> child);
+		void prependChild(std::unique_ptr<XMLElement> child);
 		XMLElement * addChildElement(const char * name, const char * value=NULL);
 		XMLElement * addChildElementToFront(const char * name, const char * value=NULL);
 		/**
@@ -215,15 +232,14 @@ std::ostream & operator << (std::ostream & target, const XMLElement & toWrite);
 
 class XMLElementList {
 	private:
-		XMLElement **	first;
-		int				numElements;
+		std::vector<XMLElement *>	elements;	///< not owned; the elements belong to their parent
 
 	public:
-		XMLElementList(XMLElement ** list, const int & count);
-		~XMLElementList(void);
+		explicit XMLElementList(std::vector<XMLElement *> list);
 		
+		/// The element at index, or NULL if it is out of range.
 		XMLElement * item(const int & index) const;
-		int length(void) const {return numElements;};
+		int length(void) const {return (int) elements.size();};
 };
 
 #endif

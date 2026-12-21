@@ -97,15 +97,15 @@ long StructureGroup::ReadCMLFile(void) {
 	if (!fsize) {
 		return 0;
 	}
-	char *xmlbuffer = new char[fsize + 1];
+	auto xmlbuffer = std::make_unique<char[]>(fsize + 1);
 
 	Buffer->SetFilePos(0);
-	Buffer->Read(xmlbuffer, fsize);
+	Buffer->Read(xmlbuffer.get(), fsize);
 	XMLSetup();
 	XMLDocument *xDoc = NULL;
 
 	try {
-		xDoc = new XMLDocument(xmlbuffer, fsize, true);
+		xDoc = new XMLDocument(std::move(xmlbuffer), fsize, true);
 		if (xDoc->parse()) {
 			XMLElement *root = xDoc->getDocumentRoot();
 			CML_Element rootname;

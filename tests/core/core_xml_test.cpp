@@ -5,7 +5,9 @@
  */
 
 #include <ostream>
+#include <memory>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "XML.hpp"  // not self-contained: needs the standard headers above
@@ -14,6 +16,12 @@
 #include <cstring>
 #include <sstream>
 #include <string>
+
+// Siblings and attributes are linked by pointer into their owner.
+static_assert(!std::is_copy_constructible<XMLElement>::value, "XMLElement must not be copied");
+static_assert(!std::is_copy_assignable<XMLElement>::value, "XMLElement must not be copied");
+static_assert(!std::is_copy_constructible<XMLAttribute>::value, "XMLAttribute must not be copied");
+static_assert(!std::is_copy_constructible<XMLDocument>::value, "XMLDocument must not be copied");
 
 namespace {
 
@@ -44,9 +52,9 @@ void CheckText(const char * actual, const char * expected, const std::string & w
 
 /// Parse a document held in a string; the XMLDocument takes the buffer.
 XMLDocument * Parse(const std::string & text) {
-	char * buffer = new char[text.size() + 1];
-	memcpy(buffer, text.c_str(), text.size() + 1);
-	XMLDocument * doc = new XMLDocument(buffer, (long)text.size(), true);
+	auto buffer = std::make_unique<char[]>(text.size() + 1);
+	memcpy(buffer.get(), text.c_str(), text.size() + 1);
+	XMLDocument * doc = new XMLDocument(std::move(buffer), (long)text.size(), true);
 	if (!doc->parse() || doc->getDocumentRoot() == NULL) {
 		Check(false, "parse: " + text);
 		delete doc;
@@ -104,6 +112,96 @@ void CheckRoundTrip() {
 	delete doc;
 }
 
+/// Element trees: children and attributes in order, siblings linked, everything freed with the root.
+void CheckOwnershipTree() {
+	const int count = 20000;	// far more than any fixed initial capacity
+	{
+		XMLDocument doc("root", true);
+		XMLElement * root = doc.getDocumentRoot();
+		Check(root != NULL && strcmp(root->getName(), "root") == 0, "document root name");
+		Check(root->getValue() == NULL, "an element made without text has no value");
+		Check(!root->hasChildren() && root->getFirstAttribute() == NULL, "new root is empty");
+		for (int i = 0; i < 30; i++) root->addAttribute("n", (long) i);
+		root->addAttribute("name", "value");
+		for (int i = 0; i < count; i++) {
+			XMLElement * child = root->addChildElement("item", std::to_string(i).c_str());
+			child->addAttribute("id", (long) i);
+			child->addChildElement("leaf", "x")->addAttribute("k", "v");
+		}
+		XMLElement * first = root->addChildElementToFront("first", "f");
+		Check(root->getFirstChild() == first, "child added to the front is first");
+		Check(first->getNextChild() != NULL && strcmp(first->getNextChild()->getValue(), "0") == 0,
+			"front child links to the old first child");
+
+		int seen = 0;
+		bool inOrder = true;
+		for (XMLElement * c = first->getNextChild(); c != NULL; c = c->getNextChild(), seen++) {
+			if (strcmp(c->getValue(), std::to_string(seen).c_str()) != 0) inOrder = false;
+			long id = -1;
+			if (!c->getAttributeValue("id", id) || id != seen) inOrder = false;
+			if (c->getFirstChild() == NULL || c->getFirstChild()->getNextChild() != NULL) inOrder = false;
+		}
+		Check(seen == count && inOrder, "children in order with their attributes");
+
+		int attrs = 0;
+		for (XMLAttribute * a = root->getFirstAttribute(); a != NULL; a = a->getNextAttribute()) attrs++;
+		Check(attrs == 31, "attribute chain is complete");
+		CheckText(root->getAttributeValue("name"), "value", "attribute lookup");
+		Check(root->getAttributeValue("absent") == NULL, "missing attribute is NULL");
+
+		Check(root->getElementCount("item") == count, "element count by name");
+		std::unique_ptr<XMLElementList> items(root->getElementsByName("item"));
+		Check(items->length() == count && items->item(count - 1) != NULL && items->item(count) == NULL
+			&& items->item(-1) == NULL, "elements by name, item() out of range is NULL");
+		std::unique_ptr<XMLElementList> all(root->getChildren());
+		Check(all->length() == count + 1 && all->item(0) == first, "all children");
+	}	// the whole tree is freed here (checked by the leak sanitizer)
+
+	XMLElement top("a", "text");
+	CheckText(top.getValue(), "text", "value given at construction");
+	XMLAttribute attribute("n", "v");
+	CheckText(attribute.getName(), "n", "attribute name");
+	CheckText(attribute.getValue(), "v", "attribute value");
+	attribute.setValue("w");
+	attribute.setName("m");
+	CheckText(attribute.getValue(), "w", "attribute value replaced");
+	Check(attribute.isName("m") && !attribute.isName("n"), "attribute name replaced");
+	XMLAttribute bare("n", NULL);
+	Check(bare.getValue() == NULL, "an attribute made without a value has none");
+}
+
+/// A parsed document: many siblings (parsing must stay linear), and namespace tags stripped.
+void CheckParsedTree() {
+	std::string text = "<ns:top ns:a=\"1\">";
+	const int count = 50000;
+	for (int i = 0; i < count; i++) text += "<ns:c k=\"" + std::to_string(i) + "\">v</ns:c>";
+	text += "</ns:top>";
+	std::unique_ptr<XMLDocument> doc(Parse(text));
+	if (!doc) return;
+	XMLElement * root = doc->getDocumentRoot();
+	CheckText(root->getName(), "top", "namespace tag stripped from the element");
+	CheckText(root->getAttributeValue("a"), "1", "namespace tag stripped from the attribute");
+	Check(root->getElementCount("c") == count, "all siblings parsed");
+	std::unique_ptr<XMLElementList> kids(root->getChildren());
+	long k = -1;
+	Check(kids->item(count - 1)->getAttributeValue("k", k) && k == count - 1, "last sibling");
+	CheckText(kids->item(7)->getValue(), "v", "sibling text");
+
+	// Deep nesting: freed by the root's destructor.
+	std::string deep;
+	const int depth = 500;
+	for (int i = 0; i < depth; i++) deep += "<d>";
+	for (int i = 0; i < depth; i++) deep += "</d>";
+	std::unique_ptr<XMLDocument> nested(Parse(deep));
+	Check(nested != NULL, "deeply nested document parses");
+
+	// A document that fails to parse leaves no root and frees what it built.
+	auto buffer = std::make_unique<char[]>(32);
+	strcpy(buffer.get(), "<a><b></a>");
+	XMLDocument broken(std::move(buffer), 10, true);
+	Check(!broken.parse() && broken.getDocumentRoot() == NULL, "mismatched tags fail without a root");
+}
+
 }  // namespace
 
 int main() {
@@ -111,6 +209,8 @@ int main() {
 	CheckUnknownReference();
 	CheckAttributeEntities();
 	CheckRoundTrip();
+	CheckOwnershipTree();
+	CheckParsedTree();
 	if (gFailures == 0) printf("xml: all checks passed\n");
 	return gFailures == 0 ? 0 : 1;
 }
