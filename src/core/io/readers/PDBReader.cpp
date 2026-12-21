@@ -46,7 +46,7 @@
  */
 long FileReader::OpenPDBFile(BufferFile * Buffer) {
 	char Line[kMaxLineLength];
-	long	nAtoms, nModels = 0;
+	long	nAtoms;
 	short	scanerr;
 
 	ProgressInd->ChangeText("Reading PDB file...");
@@ -55,7 +55,6 @@ long FileReader::OpenPDBFile(BufferFile * Buffer) {
 	nAtoms = 0;
 	while (Buffer->GetFilePos() < Buffer->GetFileLength()) {
 		Buffer->GetLine(Line);
-		if (0==FindKeyWord(Line, "MODEL", 5)) ++nModels;
 		if (0==FindKeyWord(Line, "ATOM", 4)) ++nAtoms;
 		if (0==FindKeyWord(Line, "HETATM", 4)) ++nAtoms;
 	}

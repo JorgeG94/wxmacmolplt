@@ -1026,9 +1026,9 @@ void XMLElement::addAttribute(const char * n, const char * v) {
 }
 void XMLElement::prependChild(std::unique_ptr<XMLElement> child) {
 	child->nextChild = children.empty() ? NULL : children.front().get();
-	XMLElement * c = child.get();
 	children.insert(children.begin(), std::move(child));
 #ifdef UseXERCESC
+	XMLElement * c = children.front().get();
 	if (xElement != NULL) {	//prepend the element in the DOM tree
 		XMLElement * oldFirst = c->getNextChild();
 #if (XERCES_VERSION_MAJOR > 1)

@@ -62,7 +62,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 	// following.  Also used to enforce data parsing in-order (doesn't guarantee
 	// that the file's data was in-order, only that it is parsed in-order)
 	bool BasisDone = false, CoefAlphaDone = false, CoefBetaDone = false;
-	bool OccAlphaDone = false, OccBetaDone = false;
+	bool OccAlphaDone = false;
 	
 	ProgressInd->ChangeText("Reading MKL file...");
 	Frame * lFrame = MainData->cFrame;
@@ -121,7 +121,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 	if ((0<lFrame->GetNumAtoms())&&(Buffer->LocateKeyWord("$BASIS", 6))) {
 		bool error = false;
 		// totals counters
-		unsigned long nShells = 0, linesInBasis = 0;
+		unsigned long nShells = 0;
 		// other counters; may be set to -1 as a reset to offset an increment
 		// thus placing back at 0 for a subsequent iteration
 		long iShell = 0, iAtom = 0, shellsPeriAtom = 0;
@@ -136,7 +136,6 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		// the number of lines formatted according to the sscanf below
 		while ((Buffer->GetFilePos()<Buffer->GetFileSize())) {
 			Buffer->GetLine(Line);
-			++linesInBasis;
 			// continue until we find the end of the group / start of next
 			if (FindKeyWord(Line, "$END", 4)<0 && FindKeyWord(Line, "$COEFF", 6)<0 
 				&& FindKeyWord(Line, "$OCC", 4)<0) {
@@ -565,8 +564,6 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 			lFrame->Orbs[0]->OrbOccupationB = {};
 			MessageAlert("Error while reading. No Beta Occupations added.");
 		}
-		else
-			OccBetaDone = true;		
 	}// Occ_Beta Done
 
 	// now look for vibrational frequencies for the last frame (independent)

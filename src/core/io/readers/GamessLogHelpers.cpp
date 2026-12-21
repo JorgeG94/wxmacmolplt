@@ -275,10 +275,9 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 //routine to parse initial fragment coordinates which are in a real ugly
 //format with all of the multipole expantion points
 long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
-	long NumFragmentAtoms = 0, iatom, NumMultipoles=0, FragmentNumber=0;
+	long NumFragmentAtoms = 0, NumMultipoles=0, FragmentNumber=0;
 	char Label[kMaxLineLength], Line[kMaxLineLength];
 	Frame * lFrame = GetCurrentFramePtr();
-	iatom = lFrame->GetNumAtoms();
 	
 	//First read in the fragment names which are separate from the coordinates
 	//I am not sure why I originally pulled it as "FOR", but GAMESS hasn't used it for some time.

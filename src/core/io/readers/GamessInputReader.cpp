@@ -66,7 +66,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	int	scanerr;
 	long	nAtoms;
 	FileOffset StartPos, EndPos;
-	bool	BasisFound=false, BoolTest, EndOfGroup;
+	bool	BoolTest, EndOfGroup;
 
 	ProgressInd->ChangeText("Reading GAMESS input file...");
 
@@ -120,7 +120,6 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);	//restart search from beginning of file
 	EndOfGroup = false;
 	if (Buffer->FindGroup("BASIS")) {
-		BasisFound = true;
 		do {
 			Buffer->GetLine(Line);
 			if (ReadStringKeyword(Line, "GBASIS", token))
@@ -493,8 +492,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				pos.x = pos.y = pos.z = 0.0f;
 				//The form is token (skip) atomic charge or symbol, x y z coords
 				int linecount = sscanf(Line, "%s %s %f %f %f", token, token2, &pos.x, &pos.y, &pos.z);
-				int inum = 1;
-				if (isdigit(token2[0])) inum = sscanf(token2, "%f", &AtomType);
+				if (isdigit(token2[0])) sscanf(token2, "%f", &AtomType);
 				else AtomType = SetAtomType((unsigned char *) token2);
 				if ((linecount!=5)||(AtomType<1)) {
 					LogMessage("Warning: Parsing issue with the line: %s", Line);
@@ -528,7 +526,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 		if (ReadLongKeyword(Line, "NBUFFMO", &tag))
 			MainData->InputOptions->EFP.SetNumBufferMOs(tag);
 
-		FileOffset former_pos, start_pos, found_it;
+		FileOffset former_pos, found_it;
 		//Now tackle the individual fragment definitions
 		//These should consist of 4 line blocks of Fragname=xxx followed by three atom lines
 		//For now I am only going to deal with cartesian coordinates
@@ -611,8 +609,6 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 							LogMessage("Unable to locate correct EFP2 fragment definition group named %s", token);
 							throw DataError();
 						}
-						start_pos = Buffer->GetFilePos();
-
 						// get definition text
 						std::string running_text;
 						Buffer->GetLine(Line);

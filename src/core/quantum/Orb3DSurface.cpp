@@ -141,9 +141,6 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	}
 		//If the memory allocation failed the MO calculation can not be done
 	if (Grid.empty()) return;
-		//If sufficient memory is available then setup pointers for fast local use
-	float * lGrid;
-	lGrid = Grid.data();
 	GridMax = -1.0e20;	//init the Grid max to a value sure to be changed later
 	
 	std::vector<int> AtomScreen;

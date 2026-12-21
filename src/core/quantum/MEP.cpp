@@ -244,9 +244,6 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 	}
 		//If the memory allocation failed the MO calculation can not be done
 	if (Grid.empty()) return;
-		//If sufficient memory is available then setup pointers for fast local use
-	float * lGrid;
-	lGrid = Grid.data();
 		//Get the appropriate MO vector
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;

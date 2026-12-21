@@ -402,7 +402,7 @@ void BasisShell::GetLabel(char * label, short FuncNum, bool UseSphericalHarmonic
 //Read in a general basis set from a GAMESS log file
 BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, const mpAtom * Atoms) {
 	long NumShells=0, NextAtom=0, ShellStart=0,
-		fShellStart=0, BasisEndPos, nTotFuncs=0, LinePos, EndPos, iatom, items;
+		fShellStart=0, nTotFuncs=0, LinePos, EndPos, iatom, items;
 	char	LineText[kMaxLineLength+1];
 	Buffer->GetLine(LineText);
 	
@@ -414,7 +414,6 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 	bool ShellsFound = Buffer->LocateKeyWord("TOTAL NUMBER OF BASIS SET SHELLS", 32);
 	if (!ShellsFound) ShellsFound = Buffer->LocateKeyWord("TOTAL NUMBER OF SHELLS", 22);
 	if (ShellsFound) {
-		BasisEndPos = Buffer->GetFilePos();
 		Buffer->GetLine(LineText);
 		LinePos = FindKeyWord(LineText, "=", 1) + 1;
 		sscanf(&(LineText[LinePos]),"%ld",&NumShells);
@@ -433,7 +432,7 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 	for (long ishell=0; ishell<NumShells; ishell++) {
 		float	fExp, fCoef1, fCoef2, fCoef3, scrap;
 		char	ShellText[10];
-		long	fShell, scrapl, NumPrims, CoefsperPrim;
+		long	fShell, scrapl, NumPrims;
 		short	ShellType;
 		BasisShell	foo;
 
@@ -443,7 +442,6 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 		Buffer->GetLine(LineText);
 		items = sscanf(LineText, "%ld%5s",&fShell, ShellText);
 		if (items != 2) throw DataError();
-		CoefsperPrim = 1;
 		switch (ShellText[0]) {
 			case 'S':
 				ShellType=SShell;
@@ -468,7 +466,6 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 				break;
 			case 'L':
 				ShellType=LShell;
-				CoefsperPrim = 2;
 			break;
 			default:
 				LogMessage("Unknown shell type encountered, shell label = %s", ShellText);

@@ -392,20 +392,17 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 												long len = strlen(v);
 												if (Frequencies.empty()) {
 													Frequencies.reserve(NumModes);
-													int mode=0;
 													std::ostringstream buf;
 													for (int j=0; j<len; j++) {
 														if (v[j] != '|') {
 															buf << v[j];
 														} else {
 															Frequencies.push_back(buf.str());
-															mode ++;
 															buf.str("");
 														}
 													}
 													if (!buf.str().empty()) {
 														Frequencies.push_back(buf.str());
-														mode ++;
 													}
 												}
 											}

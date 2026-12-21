@@ -745,13 +745,11 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 	if (!GridAvailable()) return;	//Grid must be already read in before contouring is possible
 	const float	*Grid3D;
 	long	iXPt, iYPt, iZPt, NumTriangles;
-	bool	HasPoint[12];
 //	UseSurfaceNormals(true);//temporary
 //	bool ComputeNormals = UseSurfaceNormals();
 	bool ComputeNormals = true;
 	CPoint3D	*Contour, *ContourNorm = NULL;
-	long	Points[12], *tp,
-			v0, v1, v2, v3, v4, v5, v6, v7;
+	long	Points[12], *tp;
 	float	SideLength;
 		//Check for and dispose of previous contours
 	FreeContour();
@@ -813,15 +811,6 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 							ContourNorm = SurfaceNormals.data();
 						}
 					}
-					for (int i=0; i<12; i++) HasPoint[i]=false;
-					v0 = n;
-					v1 = n+1;
-					v2 = n+1+NumZGridPoints;
-					v3 = n+NumZGridPoints;
-					v4 = n+NumYGridPoints*NumZGridPoints;
-					v5 = n+1+NumYGridPoints*NumZGridPoints;
-					v6 = n+1+(1+NumYGridPoints)*NumZGridPoints;
-					v7 = n+(1+NumYGridPoints)*NumZGridPoints;
 						//Calculate the test values
 					TestPoint[0] = Grid3D[n] - lContourValue;
 					TestPoint[1] = Grid3D[n+1] - lContourValue;
@@ -1084,7 +1073,6 @@ void Surf3DBase::AdjustSurfaceNormals(void) {
 //			NumTriangles += NumNegContourTriangles;
 //		}
 //		NumTriangles = NumPosContourTriangles + NumNegContourTriangles;
-		unsigned long start=0;
 		NumTriangles = NumPosContourTriangles;
 		for (TestPt=0; TestPt<NumVertices; TestPt++) {
 			NumHits = 1;
@@ -1127,7 +1115,6 @@ void Surf3DBase::AdjustSurfaceNormals(void) {
 				ContourNorm[TestPt] = AveVec;
 			} else {	//switch to negative triangle set
 				TestPt--;
-				start = NumPosContourTriangles;
 				NumTriangles += NumNegContourTriangles;
 			}
 		}

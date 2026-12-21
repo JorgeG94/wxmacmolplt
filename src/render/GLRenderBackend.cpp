@@ -2150,7 +2150,6 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	float m[16];
 	float chord_len;
 	float x_eye[3];
-	float y_eye[3];
 	float delta;
 
 	// First we get vectors representing the angle.
@@ -2231,10 +2230,6 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	x_eye[0] = m[0];
 	x_eye[1] = m[4];
 	x_eye[2] = m[8];
-
-	y_eye[0] = m[1];
-	y_eye[1] = m[5];
-	y_eye[2] = m[9];
 
 	GLdouble BondSize = bond_width;
 	CPoint3D origin(0.0f, 0.0f, 0.0f);

@@ -717,7 +717,6 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 					std::vector<int> & ShellScreen, long NumAtoms, std::vector<CPoint3D> & reducedAtomPos,
 					std::vector<short> & shellsPerAtom, std::vector<float> & reducedVector, std::vector<int> & shellTypes, std::vector<int> &shellIndex, bool UseSphericalHarmonics) {
 	long ivec = 0, nshell=0;
-	long shellCounter=0, atomCounter=0;
 	long atomCount = NumAtoms;
 	if (atomCount > (Basis->BasisMap.size()/2)) atomCount = Basis->BasisMap.size()/2;
 	float VectorSum;
@@ -737,7 +736,6 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 				ivec++;
 			}
 			ShellScreen.push_back((fabs(VectorSum) > kShellScreenThreshold) ? 0 : numFunctions);
-			if (ShellScreen[nshell]) shellCounter++;
 			computeAtom = computeAtom || (ShellScreen[nshell] == 0);
 			if (!computeAtom) atomSkip += numFunctions;
 			nshell++;
@@ -746,12 +744,7 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 			AtomScreen.push_back(0);
 		else
 			AtomScreen.push_back(atomSkip);
-		if (!computeAtom) atomCounter++;
 	}
-//	wxString foo;
-//	foo << wxT(" Screens: saved ") << shellCounter << wxT(" out of ")  << nshell << wxT(" shells") <<
-//	wxT(" and ") << atomCounter << wxT(" out of ") << NumAtoms << wxT(" atoms");
-//	wxLogMessage(foo);
 	//Use the screening arrays to create reduced vectors of atoms/MOVector
 	//this may seem redundant but doing it once here pulls some logic out of the loop over grid points so saves a lot later.
 	nshell = 0;

@@ -968,10 +968,9 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 			if (it != idList.end()) {
 				id2 = it->second;
 			}
-			int n3;
 			BondOrder b = kSingleBond;
 			if (ordrref) {
-				n3 = sscanf(&(ordrref[ordpos]), "%s%n", ordr, &nchar);
+				sscanf(&(ordrref[ordpos]), "%s%n", ordr, &nchar);
 				ordpos += nchar;
 				if (! CML_convert(ordr, b)) {
 					if (b == kUnknownBond) continue;

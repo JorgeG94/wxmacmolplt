@@ -179,9 +179,6 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	}
 		//If the memory allocation failed the MO calculation can not be done
 	if (Grid.empty()) return;
-		//If sufficient memory is available then setup pointers for fast local use
-	float * lGrid;
-	lGrid = Grid.data();
 		//Get the appropriate MO vector
 	BasisSet * Basis = lData->GetBasisSet();
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
