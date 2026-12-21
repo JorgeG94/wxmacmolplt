@@ -1128,7 +1128,6 @@ long WinPrefs::WriteMMPPrefs(XMLElement * root) const {
 	return 1;
 }
 
-#pragma mark -
 const char * MMPPref_convert(MMPPref_Element t)
 {       
     switch(t)
