@@ -158,6 +158,26 @@ int main(int argc, char ** argv) {
 	});
 	Check(text == sixty + eol + "    " + sixty + eol, "wrap and indent");
 
+	// SetOutput(false) only counts: PutText, like Write and WriteLine, writes
+	// nothing and still reports the length. Output resumes after SetOutput(true).
+	long counted = 0;
+	text = WriteToTemp([&](BufferFile & out) {
+		out.SetOutput(false);
+		counted = out.PutText("not written");
+		out.SetOutput(true);
+		out.PutText("written");
+	});
+	Check(counted == 11, "PutText reports its length when output is off");
+	Check(text == "written", "PutText writes nothing when output is off");
+
+	// The clipboard path measures a size with a zero-length memory buffer and
+	// output off; a text write there must not touch the (absent) buffer.
+	{
+		BufferFile counter(static_cast<char *>(NULL), 0);
+		counter.SetOutput(false);
+		Check(counter.PutText(std::string(1000, 'c').c_str()) == 1000, "PutText counts into a null buffer");
+	}
+
 	// One line longer than the whole buffer is written intact.
 	const std::string huge(kBufferSize * 2 + 12345, 'h');
 	text = WriteToTemp([&](BufferFile & out) {

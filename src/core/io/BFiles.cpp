@@ -470,14 +470,8 @@ long BufferFile::GetLine(char * Line, bool warnOnLongLines)
 	return LineChars;	//Return the number of characters read (not including the NULL)
 }
 long BufferFile::PutText(const char * Text)	//This requires a NULL terminated string, but the nil is
-{	long	TextChars=0;				//not copied
-	while (Text[TextChars]) {
-		if (BufferPos>=BufferSize) AdvanceBuffer();	// Flush out the buffer
-		Buffer[BufferPos] = Text[TextChars];
-		TextChars++;
-		BufferPos ++;
-	}
-	return TextChars;	//Return the number of characters written
+{								//not copied
+	return Write(Text, (long) strlen(Text));	//Return the number of characters written
 }
 void BufferFile::BackupnLines(long nBack) {
 	if (nBack < 0 || GetFilePos() <= 0 || ByteCount <= 0) return;
