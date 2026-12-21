@@ -2,10 +2,13 @@
  * Reads small, hand-damaged inputs whose defects the whole-file harness
  * (core_reader_errors_test) does not reach, and checks what the reader does
  * with them: a field that fails to parse must not leak an uninitialised or
- * stale value into the result. The DRC case only shows under a build that
- * fills automatic variables with a pattern (-ftrivial-auto-var-init=pattern)
- * or under MemorySanitizer or Valgrind; elsewhere the old value happens to
- * be a time that is skipped anyway.
+ * stale value into the result, and an inconsistent basis set must not index
+ * past the atom list (run under AddressSanitizer for the overruns).
+ *
+ * The DRC case only shows under a build that fills automatic variables with
+ * a pattern (-ftrivial-auto-var-init=pattern) or under MemorySanitizer or
+ * Valgrind; elsewhere the old value happens to be a time that is skipped
+ * anyway.
  *
  * Usage: core_reader_input_defects_test <MacMolPlt.Prefs.xml> <source directory>
  */
@@ -17,6 +20,7 @@
 #include "Frame.h"
 #include "MoleculeData.h"
 #include "MyTypes.h"
+#include "BasisSet.h"
 #include "Prefs.h"
 #include "Progress.h"
 
@@ -170,6 +174,22 @@ static void CheckVibrations(const std::string & src) {
 	}
 }
 
+static void CheckBasis(const std::string & src) {
+	const std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam01.log");
+	const size_t at = log.find("ATOMIC BASIS SET");
+	Check(at != std::string::npos, "exam01.log has a basis set");
+	if (at == std::string::npos) return;
+	const std::string text = log.substr(at);
+
+	// exam01 has three atoms (C, H, H). Offering one: the second atom label
+	// of the basis has no atom to map to.
+	std::unique_ptr<mpAtom[]> atoms(new mpAtom[1]);
+	TextBuffer buffer(text);
+	BasisSet * basis = BasisSet::ParseGAMESSBasisSet(&buffer.file, 1, atoms.get());
+	Check(basis == NULL, "basis set naming more atoms than the molecule has is refused");
+	delete basis;
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -180,5 +200,6 @@ int main(int argc, char ** argv) {
 	CheckIRC(src);
 	CheckDRC();
 	CheckVibrations(src);
+	CheckBasis(src);
 	return gFailures ? 1 : 0;
 }

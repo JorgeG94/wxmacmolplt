@@ -572,7 +572,12 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 			long nMappedAtoms = (fShell-fShellStart-nGotShells)/nGotShells + 1;
 			Basis->NumFuncs += nMappedAtoms*nTotFuncs;
 			//skip over any MM atoms since they aren't included in the basis
-			while (Atoms[NextAtom].IsSIMOMMAtom() && (NextAtom < NumAtoms)) NextAtom++;
+			while ((NextAtom < NumAtoms) && Atoms[NextAtom].IsSIMOMMAtom()) NextAtom++;
+			//A basis that names more atoms than the molecule has cannot be mapped
+			if (nMappedAtoms > NumAtoms - NextAtom) {
+				delete Basis;
+				return NULL;
+			}
 			nTotFuncs = 0;	//reset the function counter for the next atom
 			for (iatom=0; iatom<nMappedAtoms; iatom++) {
 				Basis->BasisMap[2*NextAtom] = ShellStart;
