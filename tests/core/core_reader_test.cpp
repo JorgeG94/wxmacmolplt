@@ -440,6 +440,9 @@ static void CheckQMMMLog(const std::string & src, const std::string & dashes) {
 		Check(frame->GetAtomPosition(1, p) && fabs(p.x - 5.5) < 1e-5 && fabs(p.z - 7.5) < 1e-5,
 			  "bulk model coordinates are read");
 	}
+	Check(fabs(frame->GetEnergy() - (-99.5)) < 1e-9, "QM+MM energy of the first frame is read");
+	data.SetCurrentFrame(2);
+	Check(fabs(data.GetCurrentFramePtr()->GetEnergy() - (-99.25)) < 1e-9, "QM+MM energy of the second frame is read");
 }
 
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,

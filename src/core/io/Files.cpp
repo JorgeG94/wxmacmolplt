@@ -2542,10 +2542,10 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		}
 	}
 
-	if (Buffer->LocateKeyWord("QM+MM Energy (Hartree):", 23)) {
+	if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
 		Buffer->GetLine(LineText);
 			double FrameEnergy;
-		sscanf(&(LineText[24]), "%lf", &FrameEnergy);
+		sscanf(&(LineText[23]), "%lf", &FrameEnergy);
 		lFrame->Energy = FrameEnergy;
 	}
 
@@ -3293,10 +3293,10 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			}
 			if (SIMOMM) {	//See if we have MM energies and new coords
 				//could also grab the MM energy here
-				if (Buffer->LocateKeyWord("QM+MM Energy (Hartree):", 23)) {
+				if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
 					Buffer->GetLine(LineText);
 					double FrameEnergy;
-					sscanf(&(LineText[24]), "%lf", &FrameEnergy);
+					sscanf(&(LineText[23]), "%lf", &FrameEnergy);
 					lFrame->Energy = FrameEnergy;
 				}
 				//now update the coordinates with the new MM list
@@ -3511,9 +3511,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			if (SIMOMM) {
 				Buffer->SetFilePos(EnergyPos);
 				//could also grab the MM energy here
-				if (Buffer->LocateKeyWord("QM+MM Energy (Hartree):", 23)) {
+				if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
 					Buffer->GetLine(LineText);
-					sscanf(&(LineText[24]), "%lf", &FrameEnergy);
+					sscanf(&(LineText[23]), "%lf", &FrameEnergy);
 					lFrame->Energy = FrameEnergy;
 				}
 				//now update the coordinates with the new MM list
