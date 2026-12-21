@@ -739,7 +739,7 @@ AODensity * OrbitalRec::GetAODensity(BasisSet * lBasis, long NumAtoms) {
 			long * DensityIndex = TotalAODensity->GetDensityIndex();
 			short * DensityCheck = TotalAODensity->GetDensityCheck();
 			long iatom, jatom, TotalJShells, iang, jang, li, in, lj, jmax;
-			double	DensityFactorI, DensityFactorJ;
+			double	DensityFactorI = 0.0, DensityFactorJ = 0.0;
 			long CheckIndex=0;
 			long TotalIShells = -1;
 			double sqrt3 = sqrt(3.0);
