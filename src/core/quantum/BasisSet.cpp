@@ -15,6 +15,8 @@
 #include "BFiles.h"
 #include "MyTypes.h"
 #include "BasisSet.h"
+#include "StringFormat.h"
+#include <string>
 #include <math.h>
 #include <string.h>
 #include <cctype>
@@ -153,19 +155,15 @@ void BasisSet::WriteBasis(BufferFile * File, long AtomNum) const {
 	if ((AtomNum < MapLength)&&(AtomNum>=0)) {
 		long StartShell = BasisMap[2*AtomNum];
 		long EndShell = BasisMap[2*AtomNum + 1];
-		char	Line[kMaxLineLength];
 		for (long ishell=StartShell; ishell<=EndShell; ishell++) {
 			const BasisShell & shell = Shells[ishell];
 			const char ShellLabel = ShellLabelFor(shell.ShellType);
-			sprintf(Line, "    %c %d", ShellLabel, shell.NumPrims);
-			File->WriteLine(Line, true);
+			File->WriteLine(mmp::Format("    %c %d", ShellLabel, shell.NumPrims), true);
 			for (long iprim=0; iprim<shell.NumPrims; iprim++) {
-				sprintf(Line, "        %ld %f %f", iprim+1, shell.Exponent[iprim],
-					InputCoefficient(shell, iprim, false));
-				File->WriteLine(Line, false);
+				File->WriteLine(mmp::Format("        %ld %f %f", iprim+1, shell.Exponent[iprim],
+					InputCoefficient(shell, iprim, false)), false);
 				if (shell.ShellType == LShell) {
-					sprintf(Line, " %f", InputCoefficient(shell, iprim, true));
-					File->WriteLine(Line, false);
+					File->WriteLine(mmp::Format(" %f", InputCoefficient(shell, iprim, true)), false);
 				}
 				File->WriteLine("", true);
 			}
@@ -281,533 +279,124 @@ long BasisShell::GetAngularStart(bool UseSphericalHarmonics) const {
 	}
 	return ret;
 }
-void BasisShell::GetLabel(char * label, short FuncNum, bool UseSphericalHarmonics) const {
-	long type = ShellType;
-	if (UseSphericalHarmonics) type += 10;
+namespace {
+// Function labels per shell type, in the order of the angular momentum list. The
+// spherical shells carry their own names ("D3z2-r2" and so on).
+const char * const kPLabels[] = {
+	"Px", "Py", "Pz",
+};
+const char * const kDLabels[] = {
+	"Dx2", "Dy2", "Dz2", "Dxy",
+	"Dxz", "Dyz",
+};
+const char * const kFLabels[] = {
+	"Fx3", "Fy3", "Fz3", "Fx2y",
+	"Fx2z", "Fxy2", "Fy2z", "Fxz2",
+	"Fyz2", "Fxyz",
+};
+const char * const kGLabels[] = {
+	"Gx4", "Gy4", "Gz4", "Gx3y",
+	"Gx3z", "Gxy3", "Gy3z", "Gxz3",
+	"Gyz3", "Gx2y2", "Gx2z2", "Gy2z2",
+	"Gx2yz", "Gxy2z", "Gxyz2",
+};
+const char * const kHLabels[] = {
+	"Hx5", "Hy5", "Hz5", "Hx4y",
+	"Hx4z", "Hxy4", "Hy4z", "Hxz4",
+	"Hyz4", "Hx3y2", "Hx3z2", "Hx2y3",
+	"Hy3z2", "Hx2z3", "Hy2z3", "Hx3yz",
+	"Hxy3z", "Hxyz3", "Hx2y2z", "Hx2yz2",
+	"Hxy2z2",
+};
+const char * const kILabels[] = {
+	"Ix6", "Iy6", "Iz6", "Ix5y",
+	"Ix5z", "Ixy5", "Iy5z", "Ixz5",
+	"Iyz5", "Ix4y2", "Ix4z2", "Ix2y4",
+	"Iy4z2", "Ix2z4", "Iy2z4", "Ix4yz",
+	"Ixy4z", "Ixyz4", "Ix3y3", "Ix3z3",
+	"Iy3z3", "Ix3y2z", "Ix3yz2", "Ix2y3z",
+	"Ixy3z2", "Ix2yz3", "Ixy2z3", "Ix2y2z2",
+};
+const char * const kSHDLabels[] = {
+	"Dxy", "Dyz", "D3z2-r2", "Dxz",
+	"Dx2-y2",
+};
+const char * const kSHFLabels[] = {
+	"Fx3-3xy2", "Fx2z-y2z", "Fx(5z2-r2)", "Fz(5z2-3r2)",
+	"Fy(5z2-r2)", "Fxyz", "F3x2y-y3",
+};
+const char * const kSHGLabels[] = {
+	"Gx4+y4-6x2y2", "Gxz(x2-3y2)", "G(x2-y2)(7z2-r2)", "Gxz(7z2-3r2)",
+	"G35z4-30z2r2+3r4", "Gyz(7z2-3r2)", "Gxy(7z2-r2)", "Gyz(3x2-y2)",
+	"Gxy(x2-y2)",
+};
+const char * const kSHHLabels[] = {
+	"Hx5-10x3y2+5xy4", "Hz(x4+y4-6x2y2)", "H(x3-3xy2)(9z2-r2)", "H(x2-y2)(3z3-zr2)",
+	"H21xz4-14xz2r2+xr4", "H63z5-70z3r2+15zr4", "H21yz4-14yz2r2+yr4", "Hxyz(3z3-zr2)",
+	"H(3x2y-y3)(9z2-r2)", "Hz(x3y-xy3)", "H5x4y-10x2y3+5y5",
+};
+const char * const kSHILabels[] = {
+	"Ix6-15x4y2+15x2y4-y6", "Ixz(x4+5y4-10x2y2)", "I(x4+y4-6x2y2)(11z2-r2)", "I(x3-3xy2)z(11z2-3r2)",
+	"I(x2-y2)(33z4-18z2r2+r4)", "Ixz(33z4-30z2r2+5r4", "I231z6-315z4r2+105z2r4-5r6", "Iyz(33z4-30z2r2+5r4",
+	"Ixy(33z4-18z2r2+r4)", "Iz(11z2-3r2)(3x2y-y3)", "Ixy(x2-y2)(11z2-r2)", "Iyz(y4+5x4-10x2y2)",
+	"Ixy(3x4-10x2y2+3y4",
+};
+
+/// The label for function f of a table, or fallback (the shell letter) when f is
+/// outside the table.
+template <size_t N>
+std::string TableLabel(const char * const (&table)[N], long f, const char * fallback) {
+	if (f >= 0 && (size_t) f < N) return table[f];
+	return fallback;
+}
+
+/// Plain text label of one function of a shell. The shell letter alone is returned
+/// for a function number the shell does not have (H and I shells: nothing), and
+/// nothing for a shell type that has no labels.
+std::string FunctionLabel(long type, long FuncNum) {
 	switch (type) {
 		case LShell:
 		case SShell:
 		case SHLShell:
 		case SHSShell:
-			if (FuncNum==0) {	//s or s part of an L shell
-				label[0]='S';
-				label[1]=0;
-				break;
-			} else FuncNum--;
+			if (FuncNum == 0) return "S";	//s or s part of an L shell
+			return TableLabel(kPLabels, FuncNum - 1, "P");
 		case PShell:
 		case SHPShell:
-			label[0] = 'P';
-			switch (FuncNum) {
-				case 0:	//Px
-					label[1]='x';
-				break;
-				case 1:	//Py
-					label[1]='y';
-				break;
-				case 2:	//Pz
-					label[1]='z';
-				break;
-			}
-			label[2]=0;
-		break;
-		case DShell:		//D shell
-			label[0]='D';
-			switch (FuncNum) {
-				case 0:	//Dxx
-					label[1]='x';
-					label[2]='2';
-				break;
-				case 1:	//Dyy
-					label[1]='y';
-					label[2]='2';
-				break;
-				case 2:	//Dzz
-					label[1]='z';
-					label[2]='2';
-				break;
-				case 3:	//Dxy
-					label[1]='x';
-					label[2]='y';
-				break;
-				case 4:	//Dxz
-					label[1]='x';
-					label[2]='z';
-				break;
-				case 5:	//Dyz
-					label[1]='y';
-					label[2]='z';
-				break;
-			}
-			label[3]=0;
-		break;
-		case FShell:		//F shell
-			label[0]='F';
-			switch (FuncNum) {
-				case 0:	//Fxxx
-					label[1]='x';
-					label[2]='3';
-					label[3]=0;
-				break;
-				case 1:	//Fyyy
-					label[1]='y';
-					label[2]='3';
-					label[3]=0;
-				break;
-				case 2:	//Fzzz
-					label[1]='z';
-					label[2]='3';
-					label[3]=0;
-				break;
-				case 3:	//Fxxy
-					label[1]='x';
-					label[2]='2';
-					label[3]='y';
-				break;
-				case 4:	//Fxxz
-					label[1]='x';
-					label[2]='2';
-					label[3]='z';
-				break;
-				case 5:	//Fxyy
-					label[1]='x';
-					label[2]='y';
-					label[3]='2';
-				break;
-				case 6:	//Fyyz
-					label[1]='y';
-					label[2]='2';
-					label[3]='z';
-				break;
-				case 7:	//Fxzz
-					label[1]='x';
-					label[2]='z';
-					label[3]='2';
-				break;
-				case 8:	//Fyzz
-					label[1]='y';
-					label[2]='z';
-					label[3]='2';
-				break;
-				case 9:	//Fxyz
-					label[1]='x';
-					label[2]='y';
-					label[3]='z';
-				break;
-			}
-			label[4]=0;
-		break;
-		case GShell:		//G shell
-			label[0]='G';
-			switch (FuncNum) {
-				case 0:	//Gx4
-					label[1]='x';
-					label[2]='4';
-					label[3]=0;
-				break;
-				case 1:	//Gy4
-					label[1]='y';
-					label[2]='4';
-					label[3]=0;
-				break;
-				case 2:	//Gz4
-					label[1]='z';
-					label[2]='4';
-					label[3]=0;
-				break;
-				case 3:	//Gx3y
-					label[1]='x';
-					label[2]='3';
-					label[3]='y';
-					label[4]=0;
-				break;
-				case 4:	//Gx3z
-					label[1]='x';
-					label[2]='3';
-					label[3]='z';
-					label[4]=0;
-				break;
-				case 5:	//Gxy3
-					label[1]='x';
-					label[2]='y';
-					label[3]='3';
-					label[4]=0;
-				break;
-				case 6:	//Gy3z
-					label[1]='y';
-					label[2]='3';
-					label[3]='z';
-					label[4]=0;
-				break;
-				case 7:	//Gxz3
-					label[1]='x';
-					label[2]='z';
-					label[3]='3';
-					label[4]=0;
-				break;
-				case 8:	//Gyz3
-					label[1]='y';
-					label[2]='z';
-					label[3]='3';
-					label[4]=0;
-				break;
-				case 9:	//Gx2y2
-					label[1]='x';
-					label[2]='2';
-					label[3]='y';
-					label[4]='2';
-				break;
-				case 10://Gx2z2
-					label[1]='x';
-					label[2]='2';
-					label[3]='z';
-					label[4]='2';
-				break;
-				case 11://Gy2z2
-					label[1]='y';
-					label[2]='2';
-					label[3]='z';
-					label[4]='2';
-				break;
-				case 12://Gx2yz
-					label[1]='x';
-					label[2]='2';
-					label[3]='y';
-					label[4]='z';
-				break;
-				case 13://Gxy2z
-					label[1]='x';
-					label[2]='y';
-					label[3]='2';
-					label[4]='z';
-				break;
-				case 14://Gxyz2
-					label[1]='x';
-					label[2]='y';
-					label[3]='z';
-					label[4]='2';
-				break;
-			}
-			label[5]=0;
-		break;
+			return TableLabel(kPLabels, FuncNum, "P");
+		case DShell:
+			return TableLabel(kDLabels, FuncNum, "D");
+		case FShell:
+			return TableLabel(kFLabels, FuncNum, "F");
+		case GShell:
+			return TableLabel(kGLabels, FuncNum, "G");
 		case HShell:
-			switch (FuncNum) {
-				case 0:
-					strcpy(label, "Hx5");
-					break;
-				case 1:
-					strcpy(label, "Hy5");
-					break;
-				case 2:
-					strcpy(label, "Hz5");
-					break;
-				case 3:
-					strcpy(label, "Hx4y");
-					break;
-				case 4:
-					strcpy(label, "Hx4z");
-					break;
-				case 5:
-					strcpy(label, "Hxy4");
-					break;
-				case 6:
-					strcpy(label, "Hy4z");
-					break;
-				case 7:
-					strcpy(label, "Hxz4");
-					break;
-				case 8:
-					strcpy(label, "Hyz4");
-					break;
-				case 9:
-					strcpy(label, "Hx3y2");
-					break;
-				case 10:
-					strcpy(label, "Hx3z2");
-					break;
-				case 11:
-					strcpy(label, "Hx2y3");
-					break;
-				case 12:
-					strcpy(label, "Hy3z2");
-					break;
-				case 13:
-					strcpy(label, "Hx2z3");
-					break;
-				case 14:
-					strcpy(label, "Hy2z3");
-					break;
-				case 15:
-					strcpy(label, "Hx3yz");
-					break;
-				case 16:
-					strcpy(label, "Hxy3z");
-					break;
-				case 17:
-					strcpy(label, "Hxyz3");
-					break;
-				case 18:
-					strcpy(label, "Hx2y2z");
-					break;
-				case 19:
-					strcpy(label, "Hx2yz2");
-					break;
-				case 20:
-					strcpy(label, "Hxy2z2");
-					break;
-			}
-			break;
+			return TableLabel(kHLabels, FuncNum, "");
 		case IShell:
-			switch (FuncNum) {
-				case 0:
-					strcpy(label, "Ix6");
-					break;
-				case 1:
-					strcpy(label, "Iy6");
-					break;
-				case 2:
-					strcpy(label, "Iz6");
-					break;
-				case 3:
-					strcpy(label, "Ix5y");
-					break;
-				case 4:
-					strcpy(label, "Ix5z");
-					break;
-				case 5:
-					strcpy(label, "Ixy5");
-					break;
-				case 6:
-					strcpy(label, "Iy5z");
-					break;
-				case 7:
-					strcpy(label, "Ixz5");
-					break;
-				case 8:
-					strcpy(label, "Iyz5");
-					break;
-				case 9:
-					strcpy(label, "Ix4y2");
-					break;
-				case 10:
-					strcpy(label, "Ix4z2");
-					break;
-				case 11:
-					strcpy(label, "Ix2y4");
-					break;
-				case 12:
-					strcpy(label, "Iy4z2");
-					break;
-				case 13:
-					strcpy(label, "Ix2z4");
-					break;
-				case 14:
-					strcpy(label, "Iy2z4");
-					break;
-				case 15:
-					strcpy(label, "Ix4yz");
-					break;
-				case 16:
-					strcpy(label, "Ixy4z");
-					break;
-				case 17:
-					strcpy(label, "Ixyz4");
-					break;
-				case 18:
-					strcpy(label, "Ix3y3");
-					break;
-				case 19:
-					strcpy(label, "Ix3z3");
-					break;
-				case 20:
-					strcpy(label, "Iy3z3");
-					break;
-				case 21:
-					strcpy(label, "Ix3y2z");
-					break;
-				case 22:
-					strcpy(label, "Ix3yz2");
-					break;
-				case 23:
-					strcpy(label, "Ix2y3z");
-					break;
-				case 24:
-					strcpy(label, "Ixy3z2");
-					break;
-				case 25:
-					strcpy(label, "Ix2yz3");
-					break;
-				case 26:
-					strcpy(label, "Ixy2z3");
-					break;
-				case 27:
-					strcpy(label, "Ix2y2z2");
-					break;
-			}
-			break;
+			return TableLabel(kILabels, FuncNum, "");
 		case SHDShell:
-			label[0]='D';
-			switch (FuncNum) {
-				case 0:
-					strcpy((char *) &(label[1]), "xy");
-				break;
-				case 1:
-					strcpy((char *) &(label[1]), "yz");
-				break;
-				case 2:
-					strcpy((char *) &(label[1]), "3z2-r2");
-				break;
-				case 3:
-					strcpy((char *) &(label[1]), "xz");
-				break;
-				case 4:
-					strcpy((char *) &(label[1]), "x2-y2");
-				break;
-			}
-		break;
+			return TableLabel(kSHDLabels, FuncNum, "D");
 		case SHFShell:
-			label[0]='F';
-			switch (FuncNum) {
-				case 0:
-					strcpy((char *) &(label[1]), "x3-3xy2");
-				break;
-				case 1:
-					strcpy((char *) &(label[1]), "x2z-y2z");
-				break;
-				case 2:
-					strcpy((char *) &(label[1]), "x(5z2-r2)");
-				break;
-				case 3:
-					strcpy((char *) &(label[1]), "z(5z2-3r2)");
-				break;
-				case 4:
-					strcpy((char *) &(label[1]), "y(5z2-r2)");
-				break;
-				case 5:
-					strcpy((char *) &(label[1]), "xyz");
-				break;
-				case 6:
-					strcpy((char *) &(label[1]), "3x2y-y3");
-				break;
-			}
-		break;
+			return TableLabel(kSHFLabels, FuncNum, "F");
 		case SHGShell:
-			label[0]='G';
-			switch (FuncNum) {
-				case 0:
-					strcpy((char *) &(label[1]), "x4+y4-6x2y2");
-				break;
-				case 1:
-					strcpy((char *) &(label[1]), "xz(x2-3y2)");
-				break;
-				case 2:
-					strcpy((char *) &(label[1]), "(x2-y2)(7z2-r2)");
-				break;
-				case 3:
-					strcpy((char *) &(label[1]), "xz(7z2-3r2)");
-				break;
-				case 4:
-					strcpy((char *) &(label[1]), "35z4-30z2r2+3r4");
-				break;
-				case 5:
-					strcpy((char *) &(label[1]), "yz(7z2-3r2)");
-				break;
-				case 6:
-					strcpy((char *) &(label[1]), "xy(7z2-r2)");
-				break;
-				case 7:
-					strcpy((char *) &(label[1]), "yz(3x2-y2)");
-				break;
-				case 8:
-					strcpy((char *) &(label[1]), "xy(x2-y2)");
-				break;
-			}
-		break;
+			return TableLabel(kSHGLabels, FuncNum, "G");
 		case SHHShell:
-			label[0]='H';
-			switch (FuncNum) {
-				case 0:
-					strcpy((char *) &(label[1]), "x5-10x3y2+5xy4");
-					break;
-				case 1:
-					strcpy((char *) &(label[1]), "z(x4+y4-6x2y2)");
-					break;
-				case 2:
-					strcpy((char *) &(label[1]), "(x3-3xy2)(9z2-r2)");
-					break;
-				case 3:
-					strcpy((char *) &(label[1]), "(x2-y2)(3z3-zr2)");
-					break;
-				case 4:
-					strcpy((char *) &(label[1]), "21xz4-14xz2r2+xr4");
-					break;
-				case 5:
-					strcpy((char *) &(label[1]), "63z5-70z3r2+15zr4");
-					break;
-				case 6:
-					strcpy((char *) &(label[1]), "21yz4-14yz2r2+yr4");
-					break;
-				case 7:
-					strcpy((char *) &(label[1]), "xyz(3z3-zr2)");
-					break;
-				case 8:
-					strcpy((char *) &(label[1]), "(3x2y-y3)(9z2-r2)");
-					break;
-				case 9:
-					strcpy((char *) &(label[1]), "z(x3y-xy3)");
-					break;
-				case 10:
-					strcpy((char *) &(label[1]), "5x4y-10x2y3+5y5");
-					break;
-			}
-		break;
+			return TableLabel(kSHHLabels, FuncNum, "H");
 		case SHIShell:
-			label[0]='I';
-			switch (FuncNum) {
-				case 0:
-					strcpy((char *) &(label[1]), "x6-15x4y2+15x2y4-y6");
-					break;
-				case 1:
-					strcpy((char *) &(label[1]), "xz(x4+5y4-10x2y2)");
-					break;
-				case 2:
-					strcpy((char *) &(label[1]), "(x4+y4-6x2y2)(11z2-r2)");
-					break;
-				case 3:
-					strcpy((char *) &(label[1]), "(x3-3xy2)z(11z2-3r2)");
-					break;
-				case 4:
-					strcpy((char *) &(label[1]), "(x2-y2)(33z4-18z2r2+r4)");
-					break;
-				case 5:
-					strcpy((char *) &(label[1]), "xz(33z4-30z2r2+5r4");
-					break;
-				case 6:
-					strcpy((char *) &(label[1]), "231z6-315z4r2+105z2r4-5r6");
-					break;
-				case 7:
-					strcpy((char *) &(label[1]), "yz(33z4-30z2r2+5r4");
-					break;
-				case 8:
-					strcpy((char *) &(label[1]), "xy(33z4-18z2r2+r4)");
-					break;
-				case 9:
-					strcpy((char *) &(label[1]), "z(11z2-3r2)(3x2y-y3)");
-					break;
-				case 10:
-					strcpy((char *) &(label[1]), "xy(x2-y2)(11z2-r2)");
-					break;
-				case 11:
-					strcpy((char *) &(label[1]), "yz(y4+5x4-10x2y2)");
-					break;
-				case 12:
-					strcpy((char *) &(label[1]), "xy(3x4-10x2y2+3y4");
-					break;
-			}
-			break;
+			return TableLabel(kSHILabels, FuncNum, "I");
 		default:
 			LogMessage("Undefined shell type not implemented in BasisShell::GetLabel");
-			break;
+			return std::string();
 	}
+}
+}
+void BasisShell::GetLabel(char * label, short FuncNum, bool UseSphericalHarmonics) const {
+	long type = ShellType;
+	if (UseSphericalHarmonics) type += 10;
+	const std::string text = FunctionLabel(type, FuncNum);
+	// The caller supplies the buffer (a Pascal-era char array, see surfaceDlg.cpp);
+	// the longest label is 26 characters.
+	memcpy(label, text.c_str(), text.size() + 1);
 }
 //Read in a general basis set from a GAMESS log file
 BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, const mpAtom * Atoms) {
@@ -926,17 +515,17 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 				if (OldStyle) {
 					items = sscanf(LineText, "%ld%5s%ld%f%f (%f)%f (%f)",&fShell, ShellText,
 						&scrapl, &fExp, &fCoef1,&scrap,&fCoef2,&fCoef3);
+					if (items != 8) throw DataError();	// before fCoef2, fCoef3 and scrap are used
 					NormCoef[iprim+NumPrims] = fCoef2;
 					InputCoef[iprim+NumPrims] = fCoef3;
 					InputCoef[iprim] = scrap;
-					if (items != 8) throw DataError();
 				} else {
 					items = sscanf(LineText, "%ld%5s%ld%f%f %f",&fShell, ShellText,
 						&scrapl, &fExp, &fCoef1,&fCoef2);
+					if (items != 6) throw DataError();	// before fCoef2 is used
 					NormCoef[iprim+NumPrims] = fCoef2;	//This is not normalized, but we take care of that later
 					InputCoef[iprim+NumPrims] = fCoef2;
 					InputCoef[iprim] = fCoef1;
-					if (items != 6) throw DataError();
 				}
 			}
 			Exponent[iprim] = fExp;
