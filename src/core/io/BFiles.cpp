@@ -623,7 +623,7 @@ int BufferFile::LocateKeyWord(const std::vector<std::pair<std::string, int> > & 
 		 }
 		 FileOffset lineStartPos = GetFilePos();
 		 GetLine(LineText);
-		 for (int ik=0; ik < keywords.size(); ik++) {
+		 for (size_t ik=0; ik < keywords.size(); ik++) {
 			 long NumByte = keywords[ik].first.size();
 			 long Start = FindKeyWord(LineText, keywords[ik].first.c_str(), NumByte);
 			 if (Start > -1) {	//Found it!
