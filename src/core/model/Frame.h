@@ -104,9 +104,6 @@ class Frame {
 		Frame(const Frame &) = delete;
 		Frame & operator=(const Frame &) = delete;
 
-		//Frame& operator= (const Frame& f);
-		//assignment operator overload -- not needed currently
-
 		void SetNextFrame(Frame *);
 		void SetPreviousFrame(Frame *);
 		Frame * GetNextFrame(void);

@@ -50,30 +50,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	targeted_atom = -1;
 }
 
-/*
-Frame& Frame::operator= (const Frame& f)
-{
-  delete [] Atoms;
-  Atoms = NULL;
-  delete [] Bonds;
-  Bonds = NULL;
-
-  this->NumAtoms = 0;
-  this->NumBonds = 0;
-  this->AtomAllocation = 0;
-  this->BondAllocation = 0;
-
-  for ( int i = 0; i < f.GetNumAtoms(); i++)
-    AddAtom(f.Atoms[i].Type, f.Atoms[i].Position);
-
-  for ( int i = 0; i < f.GetNumBonds(); i++)
-    AddBond(f.Bonds[i].Atom1, f.Bonds[i].Atom2, f.Bonds[i].Order);
-
-  return *this;
-}
-*/
-//not needed currently
-
 Frame::~Frame(void) {
 	if (Vibs) delete Vibs;
 	if (Orbs.size() > 0) {
