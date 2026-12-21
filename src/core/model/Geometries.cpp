@@ -59,7 +59,7 @@ void Matrix2D::Init(const int inrows, const int incols, const float *indata) {
 	ncols = incols;
 
 	if (data) {
-		delete data;
+		delete[] data;
 	}
 
 	data = new float[nrows * ncols];
@@ -72,7 +72,7 @@ void Matrix2D::Init(const int inrows, const int incols, const float *indata) {
 // --------------------------------------------------------------------------- 
 
 Matrix2D::~Matrix2D() {
-	delete data;
+	delete[] data;
 	data = NULL;
 }
 

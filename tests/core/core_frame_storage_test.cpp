@@ -10,6 +10,7 @@
 
 #include "Globals.h"
 #include "Frame.h"
+#include "Geometries.h"
 #include "Gradient.h"
 #include "MoleculeData.h"
 #include "Prefs.h"
@@ -259,12 +260,28 @@ static void TestReorderAtomListMovesOffsets() {
 	Check(SceneBuilderTestAccess::SpecialAtoms(*frame).empty(), "reordering atoms without offsets stores none");
 }
 
+/// Matrix2D owns an array: it is released with delete[] (ASan reports a plain delete as
+/// alloc-dealloc-mismatch), and copying, assigning and re-initializing keep the values.
+static void TestMatrix2DStorage() {
+	const float values[6] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	Matrix2D a(2, 3, values);
+	Matrix2D b(a);
+	Matrix2D c;
+	c = a;
+	c.Init(3, 2, values);	//replaces the array it already holds
+	Matrix2D t = a.Transpose();
+	Check(b.nrows == 2 && b.ncols == 3 && b.data[5] == 6.0f, "Matrix2D copy keeps its shape and values");
+	Check(c.nrows == 3 && c.ncols == 2 && c.data[5] == 6.0f, "Matrix2D::Init replaces the contents");
+	Check(t.nrows == 3 && t.ncols == 2 && t.data[1] == 4.0f && t.data[2] == 2.0f, "Matrix2D::Transpose swaps rows and columns");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
 		return 2;
 	}
 	if (!InitCorePreferences(argv[1])) return 2;
+	TestMatrix2DStorage();
 	TestSurfaceList();
 	TestDeleteAtomsClearsSurfaces();
 	TestGradient();
