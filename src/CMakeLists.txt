@@ -43,6 +43,19 @@ add_library(macmolplt_core STATIC
     core/io/CMLWrite.cpp
     core/io/Files.cpp
     core/io/InputData.cpp
+    core/io/InputDataRead.cpp
+    core/io/ReaderUtil.cpp
+    core/io/readers/GamessInputReader.cpp
+    core/io/readers/GamessLogHelpers.cpp
+    core/io/readers/GamessLogReader.cpp
+    core/io/readers/GamessTrajectoryReader.cpp
+    core/io/readers/MDLReader.cpp
+    core/io/readers/MoldenReader.cpp
+    core/io/readers/MolekelReader.cpp
+    core/io/readers/MolPltReader.cpp
+    core/io/readers/MopacReader.cpp
+    core/io/readers/PDBReader.cpp
+    core/io/readers/XYZReader.cpp
     core/io/XML.cpp
 )
 set_target_properties(macmolplt_core PROPERTIES OUTPUT_NAME macmolplt)

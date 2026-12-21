@@ -1,0 +1,1402 @@
+/*
+ *  (c) 2004 Iowa State University
+ *      see the LICENSE file in the top level directory
+ */
+
+/* GAMESS log file reader.
+	Moved out of Files.cpp without changes to the code. */
+
+#include "Files.h"
+#include "Globals.h"
+#include "GlobalExceptions.h"
+#include "Progress.h"
+#include "MoleculeData.h"
+#include "Frame.h"
+#include "Gradient.h"
+#include "Internals.h"
+#include "BasisSet.h"
+#include "SurfaceTypes.h"
+#include "BFiles.h"
+#include "myFiles.h"
+#include "FileReader.h"
+#include <iostream>
+
+//#include "mat2quat.h"
+#include "InputData.h"
+#include "Prefs.h"
+#include <string.h>
+#include <string>
+#include <stdio.h>
+#include <cctype>
+#include <fstream>
+#include <iostream>
+//using namespace std;
+#include <new>
+
+#if defined(WIN32)
+#undef AddAtom
+#endif
+
+
+	//Local function definitions
+bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairOrbs, long MaxOrbs, float * Occupancy);
+
+long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset) {
+	Frame *			lpFrame;
+	long			test=0, numlines=0, OccupiedOrbCount=0, NumFragmentAtoms=0,
+					NumOccAlpha=0, NumOccBeta=0, NumBetaUHFOrbs=0, LinePos,
+					NumCoreOrbs, NumOpenOrbs, NumGVBPairs,
+					ReadMP2Orbitals=1;
+	FileOffset	EnergyPos, NextFinalPos, SavedPos, StartPos;
+	float			*Occupancy = NULL;
+	bool			KeyWordFound, SIMOMM=false;
+	char			LineText[kMaxLineLength], token[kMaxLineLength];
+	BufferFile *	DatBuffer=NULL;
+
+	ProgressInd->ChangeText("Reading GAMESS log file...");
+	Frame * lFrame = MainData->cFrame;
+
+	EnergyPos = -1;
+	NextFinalPos = -1;
+		//First Skip over all of the input card lines, the lines are near the beginning of the file and one after another
+	while (Buffer->LocateKeyWord("INPUT CARD>", 11, (Buffer->GetFilePos()+50000), false))
+		Buffer->SkipnLines(1);
+	FileOffset HeaderEndPos = Buffer->GetFilePos();	//We don't care about anything earlier than this pos.
+//	Buffer->LocateKeyWord("RUN TITLE", 9);	//find and skip over run title since
+//	Buffer->SkipnLines(3);					//it can contain any arbitrary text
+//	if (Buffer->LocateKeyWord("FINAL", 5)) {//locate initial energy since all options are before it
+//		EnergyPos = Buffer->GetFilePos();
+//		Buffer->SetFilePos(HeaderEndPos);
+//	}
+	std::vector<std::pair <std::string, int> > OptKeywords; //search tokens for optimizations
+	OptKeywords.push_back(make_pair (std::string("BEGINNING GEOMETRY SEARCH POINT"), 0));
+	OptKeywords.push_back(make_pair (std::string("1NSERCH"), 1));
+	
+	if (Append) {
+		Buffer->LocateKeyWord("RUN TITLE", 9);	//find and skip over run title since
+		Buffer->SkipnLines(3);					//it can contain any arbitrary text
+		if (Buffer->LocateFinalEnergy()) {//locate initial energy since all options are before it
+			EnergyPos = Buffer->GetFilePos();
+			Buffer->SetFilePos(HeaderEndPos);
+		}
+		if (!MainData->InputOptions) throw MemoryError();
+			//Determine the number of occupied alpha and beta orbitals
+		if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (ALPHA)", 35, EnergyPos)) {
+			Buffer->GetLine(LineText);
+			LinePos = FindKeyWord(LineText, "=", 1) + 1;
+			sscanf(&(LineText[LinePos]),"%ld", &NumOccAlpha);
+		}
+		if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (BETA )", 35, EnergyPos)) {
+			Buffer->GetLine(LineText);
+			LinePos = FindKeyWord(LineText, "=", 1) + 1;
+			sscanf(&(LineText[LinePos]),"%ld", &NumOccBeta);
+		}
+		SavedPos = Buffer->GetFilePos();
+			//Check for ECP/MCP type run which reduces the number of occupied orbitals
+		if (Buffer->LocateKeyWord("CP RUN REMOVES", 14, EnergyPos)) {
+			Buffer->GetLine(LineText);	//read in the number of electrons removed
+			sscanf(&(LineText[15]),"%ld", &test);
+			test /= 2;
+			NumOccAlpha -= test;
+			if (NumOccAlpha < 0) NumOccAlpha = 0;	//Oops!
+			if (NumOccBeta) NumOccBeta -= test;
+			if (NumOccBeta<0) NumOccBeta = 0;
+			Buffer->SetFilePos(SavedPos);
+		}
+		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {	//Calculate the # of occupied MOs by parsing the DRT info
+			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
+					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
+				if (Buffer->LocateKeyWord("NFZC=",5, EnergyPos)) {
+					Buffer->GetLine(LineText);
+					sscanf(&(LineText[6]), "%ld NDOC= %ld", &nfzc, &ndoc);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NMCC= %ld NAOS= %ld", &nmcc, &naos);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NBOS= %ld", &nbos);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NALP= %ld", &nalp);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NVAL= %ld", &nval);
+					OccupiedOrbCount = nfzc + ndoc + nmcc + naos + nbos + nalp + nval;
+				}
+			}//GAMESS wasn't nice enough to punch out the # of occupied MO's
+			if (!OccupiedOrbCount) OccupiedOrbCount = MainData->GetNumBasisFunctions();
+			NumOccAlpha = OccupiedOrbCount;	//setup for localized orbs
+		}
+	//	test = MainData->InputOptions->Control->SetSCFType(&(LineText[LinePos]));
+		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF)
+			NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
+		else NumOccBeta = 0;
+		if (IRCRun==MainData->InputOptions->Control->GetRunType())
+			return this->OpenGAMESSIRCLog(Buffer, flip, offset, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
+		if (DRCRun==MainData->InputOptions->Control->GetRunType())
+			return this->OpenGAMESSDRC(Buffer, true, Append, flip,offset);
+		else
+			while (lFrame->NextFrame) lFrame = lFrame->NextFrame;
+		if (MainData->InputOptions->Control->GetRunType() == GLOBOPRun)
+			return OpenGAMESSGlobOpLog(Buffer, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
+	} else {
+		MainData->InputOptions = new InputData;
+		if (!MainData->InputOptions) throw MemoryError();
+		enum {
+			final=0,
+			headerEnd,
+			basisOptions,
+			runTitle,
+			pointGroup,
+			QMMM,
+			coords,
+			EFRAG,
+			basisSet,
+			molCharge,
+			multiplicity,
+			occAlphaOrbs,
+			occBetaOrbs,
+			ECPoptions,
+			gridDFT,
+			gridFreeDFT,
+			controlOptions,
+			systemOptions,
+			GVBOptions,
+			abnormalTerm
+		};
+		std::vector<std::pair <std::string, int> > HeaderKeywords;
+//		HeaderKeywords.push_back(make_pair (std::string("FINAL"), (int) final));
+		HeaderKeywords.push_back(make_pair (std::string("DONE SETTING UP THE RUN"), (int) headerEnd));
+		HeaderKeywords.push_back(make_pair (std::string("BASIS OPTIONS"), (int) basisOptions));
+		HeaderKeywords.push_back(make_pair (std::string("RUN TITLE"), (int) runTitle));
+		HeaderKeywords.push_back(make_pair (std::string("POINT GROUP"), (int) pointGroup));
+		HeaderKeywords.push_back(make_pair (std::string("QMMM PROCEDURE IS ON"), (int) QMMM));
+		HeaderKeywords.push_back(make_pair (std::string("COORDINATES (BOHR)"), (int) coords));
+		HeaderKeywords.push_back(make_pair (std::string("READING $EFRAG GROUP"), (int) EFRAG));
+		HeaderKeywords.push_back(make_pair (std::string("ATOMIC BASIS SET"), (int) basisSet));
+		HeaderKeywords.push_back(make_pair (std::string("CHARGE OF MOLECULE"), (int) molCharge));
+		HeaderKeywords.push_back(make_pair (std::string("MULTIPLICITY"), (int) multiplicity));
+		HeaderKeywords.push_back(make_pair (std::string("NUMBER OF OCCUPIED ORBITALS (ALPHA)"), (int) occAlphaOrbs));
+		HeaderKeywords.push_back(make_pair (std::string("NUMBER OF OCCUPIED ORBITALS (BETA )"), (int) occBetaOrbs));
+		HeaderKeywords.push_back(make_pair (std::string("ECP POTENTIALS"), (int) ECPoptions));
+		HeaderKeywords.push_back(make_pair (std::string("MODEL-POTENTIALS"), (int) ECPoptions));
+		HeaderKeywords.push_back(make_pair (std::string("GRID-BASED DFT"), (int) gridDFT));
+		HeaderKeywords.push_back(make_pair (std::string("MODEL-POTENTIALS"), (int) gridFreeDFT));
+		HeaderKeywords.push_back(make_pair (std::string("CONTRL OPTIONS"), (int) controlOptions));
+		HeaderKeywords.push_back(make_pair (std::string("JOB OPTIONS"), (int) controlOptions));
+		HeaderKeywords.push_back(make_pair (std::string("SYSTEM OPTIONS"), (int) systemOptions));
+		HeaderKeywords.push_back(make_pair (std::string("EXECUTION OF GAMESS TERMINATED -ABNORMALLY- AT"), (int) abnormalTerm));
+
+		bool headerDone=false;
+		bool controlOptionsFound = false;
+		while (! Buffer->Eof() && ! headerDone) {
+			if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+			{ throw UserCancel();}
+			int kw;
+			if (-1 < (kw = Buffer->LocateKeyWord(HeaderKeywords))) {
+				FileOffset keywordPosition = Buffer->GetFilePos();
+				switch (kw) {
+					case final:
+						headerDone = true;
+						EnergyPos = Buffer->GetFilePos();
+						break;
+					case headerEnd:
+						//Until recently this was printed out at the beginning of the header output - useless!
+						//To account for that only consider this done if we've found the coordinates
+						if (lFrame->NumAtoms > 0) headerDone = true;
+						Buffer->SkipnLines(1);
+						break;
+					case basisOptions:
+	//					KeyWordFound = Buffer->LocateKeyWord("BASIS OPTIONS", 13, EnergyPos);
+	//					if (KeyWordFound) {	//Read in the basis set information (for user reference)
+							ProgressInd->ChangeText("Reading Basis information");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							MainData->ReadBasisOptions(Buffer);
+	//					}
+						break;
+					case runTitle:
+		//				if (Buffer->LocateKeyWord("RUN TITLE", 9, EnergyPos)) {	//Read the 1 line run label
+							Buffer->SkipnLines(2);
+							Buffer->GetLine(LineText);
+							MainData->InputOptions->Data->SetTitle(LineText, strlen(LineText));
+		//				}
+						break;
+					case pointGroup:
+//						if (Buffer->LocateKeyWord("POINT GROUP", 11, EnergyPos)) {	//Setup molecular point group
+							Buffer->GetLine(LineText);
+							LinePos = FindKeyWord(LineText, "MOLECULE IS", 11);
+							if (LinePos > -1) {
+								sscanf(&(LineText[LinePos+12]), "%s", token);
+								MainData->InputOptions->Data->SetPointGroup(token);
+							}
+							
+							Buffer->GetLine(LineText);
+							LinePos = FindKeyWord(LineText, "AXIS IS", 7);
+							if (LinePos > -1) {
+								sscanf(&(LineText[LinePos+8]),"%ld", &test);
+								MainData->InputOptions->Data->SetPointGroupOrder(test);
+							}
+//						}
+						break;
+					case QMMM:
+//						Buffer->SetFilePos(HeaderEndPos);
+//						if (Buffer->LocateKeyWord("QMMM PROCEDURE IS ON", 20, EnergyPos)) {
+							//If this is a simmom type run then switch to that routine since the format is
+							//significantly different
+							//			return (ParseSIMMOMLogFile(Buffer, EnergyPos));
+							SIMOMM=true;
+							ProgressInd->ChangeText("Reading Tinker Coordinates");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{throw UserCancel();}
+							MainData->ParseTinkerCoordinates(Buffer);
+							//The ab initio atoms will be added below
+//						}
+						break;
+					case coords:
+						//locate the input set of coordinates (present in every file)
+	//					if (Buffer->LocateKeyWord("COORDINATES (BOHR)", 16, EnergyPos)) {	//first normal (ab initio) atoms
+							ProgressInd->ChangeText("Reading Coordinates");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ AbortOpen("File open canceled by user"); return 0;}
+							
+							Buffer->SkipnLines(2);
+							StartPos = Buffer->GetFilePos();
+							test = Buffer->FindBlankLine() - StartPos;
+							numlines = Buffer->GetNumLines(test);
+							if (numlines > 0) {
+								if (!MainData->SetupFrameMemory(numlines+lFrame->NumAtoms, 0)) throw MemoryError();
+							} else {
+								LogMessage("Unable to locate coordinates in the file.");
+								throw DataError();
+							}
+							if (!ParseGLogLine(Buffer, lFrame, numlines, 0, &(MainData->MaxSize))) {
+								LogMessage("Unable to interpret coordinates.");
+								throw DataError();
+							}
+	//					}
+						break;
+					case EFRAG:
+//						StartPos = Buffer->GetFilePos();		//next look for fragments
+//						if (Buffer->LocateKeyWord("READING $EFRAG GROUP", 20, EnergyPos)) {	//ughh fragments!
+							NumFragmentAtoms = MainData->ReadInitialFragmentCoords(Buffer);
+//							Buffer->SetFilePos(StartPos);
+//						}
+						break;
+					case basisSet:
+						//Read in the atomic basis set (if present) and keep it in case we find MO vectors later
+						//if it is not located and read in correctly MO vectors will also be skipped
+	//					if (Buffer->LocateKeyWord("ATOMIC BASIS SET", 16, EnergyPos)) {
+					{
+							ProgressInd->ChangeText("Reading atomic basis set");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							try {
+								MainData->ParseGAMESSBasisSet(Buffer);
+								BasisSet * Basis = MainData->Basis;
+								if (Basis && SIMOMM) {	//generate the nuclear charge array
+									if (Basis->NuclearCharge[0] == -1) {
+										if (MainData->cFrame->NumAtoms == Basis->MapLength) {
+											//for the purpose of the basis set, set the charge of mm atoms to 0
+											for (long iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+												if (! MainData->cFrame->Atoms[iatom].IsSIMOMMAtom() )
+													Basis->NuclearCharge[iatom] = MainData->cFrame->Atoms[iatom].GetNuclearCharge();
+												else
+													Basis->NuclearCharge[iatom] = 0;
+											}
+										}
+									}
+								}
+							}
+							catch (MemoryError) {
+								if (MainData->Basis) delete MainData->Basis;
+								MainData->Basis = NULL;
+								MessageAlert("Insufficient Memory to read the Basis Set.");
+							}
+							catch (std::bad_alloc) {
+								if (MainData->Basis) delete MainData->Basis;
+								MainData->Basis = NULL;
+								MessageAlert("Insufficient Memory to read the Basis Set.");
+							}
+							catch (DataError) {
+								MessageAlert("An error occured while reading the basis set, basis set skipped.");
+								if (MainData->Basis) delete MainData->Basis;
+								MainData->Basis = NULL;
+							}
+						}
+						break;
+					case molCharge:
+						//Read in charge and multiplicity
+//						if (Buffer->LocateKeyWord("CHARGE OF MOLECULE", 18, EnergyPos)) {
+							Buffer->GetLine(LineText);
+							LinePos = FindKeyWord(LineText, "=", 1) + 1;
+							long charge;
+							sscanf(&(LineText[LinePos]),"%ld", &charge);
+							MainData->InputOptions->Control->SetCharge(charge);
+//						}
+						break;
+					case multiplicity:
+						//There are now two forms of this, "SPIN MULTIPLICITY" and "STATE MULTIPLICITY"
+						//however, either should appear soon after the CHARGE.
+//						if (Buffer->LocateKeyWord("MULTIPLICITY", 12, Buffer->GetFilePos()+100)) {
+							Buffer->GetLine(LineText);
+							LinePos = FindKeyWord(LineText, "=", 1) + 1;
+							long Multiplicity;
+							sscanf(&(LineText[LinePos]),"%ld", &Multiplicity);
+							MainData->InputOptions->Control->SetMultiplicity(Multiplicity);
+//						}
+						break;
+					case occAlphaOrbs:
+						//Determine the number of occupied alpha and beta orbitals
+//						if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (ALPHA)", 35, EnergyPos)) {
+							Buffer->GetLine(LineText);
+							LinePos = FindKeyWord(LineText, "=", 1) + 1;
+							sscanf(&(LineText[LinePos]),"%ld", &NumOccAlpha);
+//						}
+						break;
+					case occBetaOrbs:
+//						if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (BETA )", 35, EnergyPos)) {
+							Buffer->GetLine(LineText);
+							LinePos = FindKeyWord(LineText, "=", 1) + 1;
+							sscanf(&(LineText[LinePos]),"%ld", &NumOccBeta);
+//						}
+						break;
+					case ECPoptions:
+//						SavedPos = Buffer->GetFilePos();
+						//Check for ECP type run which reduces the number of occupied orbitals
+//						if (Buffer->LocateKeyWord("ECP POTENTIALS", 14, EnergyPos)||
+//							Buffer->LocateKeyWord("MODEL-POTENTIALS", 16, EnergyPos)) {
+							test = MainData->ParseECPotentials(Buffer);
+							test /= 2;
+							NumOccAlpha -= test;
+							if (NumOccAlpha < 0) NumOccAlpha = 0;	//Oops!
+							if (NumOccBeta) NumOccBeta -= test;
+							if (NumOccBeta<0) NumOccBeta = 0;
+//							Buffer->SetFilePos(SavedPos);
+//						}
+						break;
+					case gridDFT:
+						//DFT options
+	//					if (Buffer->LocateKeyWord("GRID-BASED DFT", 14, EnergyPos)) 
+					{
+							Buffer->SkipnLines(2);
+							Buffer->GetLine(LineText);
+							char DFTTYP[kMaxLineLength];
+							if (ReadStringKeyword(LineText, "DFTTYP", DFTTYP)) {
+								MainData->InputOptions->DFT.SetFunctional(DFTTYP);
+								if (MainData->InputOptions->DFT.GetFunctional() > 0)
+									MainData->InputOptions->Control->UseDFT(true);
+								else
+									LogMessage("Unknown DFTTYP detected, ignored.");
+							}
+					}
+							break;
+					case gridFreeDFT:
+					//	 else if (Buffer->LocateKeyWord("GRID-FREE DFT", 13, EnergyPos)) 
+					{
+							Buffer->SkipnLines(2);
+							Buffer->GetLine(LineText);
+							char DFTTYP[kMaxLineLength];
+							MainData->InputOptions->DFT.SetMethodGrid(false);
+							if (ReadStringKeyword(LineText, "DFTTYP", DFTTYP)) {
+								MainData->InputOptions->DFT.SetFunctional(DFTTYP);
+								if (MainData->InputOptions->DFT.GetFunctional() > 0)
+									MainData->InputOptions->Control->UseDFT(true);
+								else
+									LogMessage("Unknown DFTTYP detected, ignored.");
+							}
+						}
+						break;
+					case controlOptions:
+						//Now read other Control options
+//						if (!Buffer->LocateKeyWord("CONTRL OPTIONS", 14, EnergyPos)) {
+//							// $CONTRL OPTIONS used to be JOB OPTIONS so check for it too
+//							if (!Buffer->LocateKeyWord("JOB OPTIONS", 11, EnergyPos)) {
+//								//Unable to locate the job options, perhaps the run terminated abnormally?
+//								if (Buffer->LocateKeyWord("EXECUTION OF GAMESS TERMINATED -ABNORMALLY- AT", 46))
+//									wxLogMessage(_("GAMESS terminated abnormally. Please check the log file for details."));
+//								wxLogMessage(_("Unable to locate run options."));
+//								return 0;
+//							}
+//						}
+						MainData->ReadControlOptions(Buffer);
+						controlOptionsFound = true;
+						if (MainData->InputOptions->Control->GetSCFType()==GAMESS_GVB)
+							HeaderKeywords.push_back(make_pair (std::string("ROHF-GVB INPUT PARAMETERS"), (int) GVBOptions));
+						break;
+					case systemOptions:
+						//System group is immediately after the control group
+			//			if (Buffer->LocateKeyWord("SYSTEM OPTIONS", 14, EnergyPos)) {
+							MainData->InputOptions->System->ReadSystemOptions(Buffer);
+			//			}
+						break;
+					case GVBOptions:
+						Buffer->SkipnLines(3);
+						Buffer->GetLine(LineText);
+						sscanf(LineText, " NORB   =%ld NCO    =%ld", &test, &NumCoreOrbs);
+						MainData->InputOptions->SCF->SetGVBNumCoreOrbs(NumCoreOrbs);
+						NumOccAlpha = test;
+						Buffer->GetLine(LineText);
+						sscanf(LineText, " NPAIR  =%ld NSETO  =%ld", &NumGVBPairs, &NumOpenOrbs);
+						MainData->InputOptions->SCF->SetGVBNumPairs(NumGVBPairs);
+						if (NumOpenOrbs>0) {
+							//If there are Open Shells we need to parse the degeneracy of each shell
+							//This is a space separated list starting with NO =
+							//In theory it could be more than a line, but that is highly unlikely
+							Buffer->GetLine(LineText);
+							int nchar = 0;
+							if (sscanf(LineText, " NO   =%n", &nchar) == 0) {
+								for (int ishell=0; ishell<NumOpenOrbs; ishell++) {
+									int nchar2=0;
+									long shellDeg;
+									if (sscanf(&(LineText[nchar]), "%ld%n", &shellDeg, &nchar2) == 1) {
+										nchar += nchar2;
+										MainData->InputOptions->SCF->AddGVBOpenShellDeg(shellDeg);
+									} else
+										break;
+								}
+							}
+							//Set this after reading in NO so no need to clear the NO array
+							MainData->InputOptions->SCF->SetGVBNumOpenShells(NumOpenOrbs);
+						}
+							Occupancy = new float[MainData->GetNumBasisFunctions()];
+							if (!Occupancy) throw MemoryError();
+							for (test=0; test<MainData->GetNumBasisFunctions(); ++test) Occupancy[test] = 0.0f;
+							for (test=0; test<NumCoreOrbs; ++test) Occupancy[test] = 2.0f;
+							if (NumOpenOrbs > 0) {	//Parse the occupancies of the open shells
+								if (Buffer->LocateKeyWord("F VECTOR (OCCUPANCIES)", 23)) {
+									//Next find the first row indicating the doubly occupied orbitals
+									Buffer->SkipnLines(1);
+									bool foundPos=false;
+									int lineCount=0;
+									while (!foundPos) {
+										int coretest;
+										Buffer->GetLine(LineText);
+										sscanf(LineText, "%d", &coretest);
+										if (coretest == 1) {	//If there are no cores then the first line is needed below.
+											if (NumCoreOrbs<=0) {
+												Buffer->BackupnLines(1);
+											}
+											foundPos = true;
+										}
+										lineCount++;
+										if (lineCount > 10) {
+											LogMessage("Warning: Unable to parse GVB F Vector Occupancies.");
+											break;
+										}
+									}
+									if (foundPos) {
+										long iorb = NumCoreOrbs;
+										for (long nShell=0; nShell<NumOpenOrbs; ++nShell) {
+											Buffer->GetLine(LineText);
+											float occTemp;
+											sscanf(LineText, "%ld %f", &test, &occTemp);
+											for (long jj=0; jj<MainData->InputOptions->SCF->GetGVBOpenShellDeg(nShell); jj++) {
+												Occupancy[iorb] = occTemp * 2;	//occupancies are listed as % of orbital filled
+												iorb++;
+											}
+										}
+									}
+								}
+							}
+	//					}
+						break;
+					case abnormalTerm:
+					//		if (Buffer->LocateKeyWord("EXECUTION OF GAMESS TERMINATED -ABNORMALLY- AT", 46))
+						LogMessage("GAMESS terminated abnormally. Please check the log file for details.");
+						return 0;
+						break;
+				}
+					//If still positioned at the keyword, must advance or there will be a loop.
+				if (keywordPosition == Buffer->GetFilePos()) Buffer->SkipnLines(1);
+			} else break;
+		}
+		if (lFrame->NumAtoms <= 0) {	//initial coordinates not found! Abort!
+			LogMessage("Unable to locate coordinates in the file.");
+			throw DataError();
+		}
+		if (Prefs->GetAutoBond())
+			lFrame->SetBonds(Prefs, false, ProgressInd);
+		
+		if (!controlOptionsFound) LogMessage("Unable to locate run options. Attempting to continue");
+		
+			//Now that the $control options are read in normalize the basis set (normf and normp are needed)
+		if (MainData->Basis) MainData->Basis->Normalize(MainData->InputOptions->Control->GetNormP(),
+			MainData->InputOptions->Control->GetNormF());
+			//plot the rms gradient by default for run types: gradient, optimize, and sadpoint
+		if ((MainData->InputOptions->Control->GetRunType()==4)||
+	//		(MainData->InputOptions->Control->GetRunType()==2)|| could add gradient, but output is different
+			(MainData->InputOptions->Control->GetRunType()==6)) {
+			GraphOptions * lPOpts = Prefs->GetGraphOptions();
+			EnergyOptions * lEOpts = Prefs->GetEnergyOptions();
+			lEOpts->SetPlotOther(true);
+			lPOpts->SetPlotRMSGradient(true);
+		}
+		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF)
+				//Only seperate Beta spin orbs for UHF wavefunctions
+			NumBetaUHFOrbs = MainData->GetNumBasisFunctions();
+		else if (MainData->InputOptions->Control->GetSCFType()!=GAMESS_ROHF)
+			NumOccBeta = 0;
+
+		if (MainData->InputOptions->Control->GetRunType() == GLOBOPRun)
+			return OpenGAMESSGlobOpLog(Buffer, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
+
+		HeaderEndPos = Buffer->GetFilePos();
+		if (Buffer->LocateFinalEnergy()) {//locate initial energy
+			EnergyPos = Buffer->GetFilePos();
+			Buffer->SetFilePos(HeaderEndPos);
+		}
+
+		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {	//Calculate the # of occupied MOs by parsing the DRT info
+			FileOffset filePos = Buffer->GetFilePos();
+			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
+					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
+				if (Buffer->LocateKeyWord("NFZC=",5)) {
+					Buffer->GetLine(LineText);
+					sscanf(&(LineText[6]), "%ld NDOC= %ld", &nfzc, &ndoc);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NMCC= %ld NAOS= %ld", &nmcc, &naos);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NBOS= %ld", &nbos);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NALP= %ld", &nalp);
+					Buffer->GetLine(LineText);
+					sscanf(LineText, " NVAL= %ld", &nval);
+					OccupiedOrbCount = nfzc + ndoc + nmcc + naos + nbos + nalp + nval;
+				}
+			} else if ((Buffer->LocateKeyWord("AMES LABORATORY DETERMINANTAL FULL CI", 37,
+					EnergyPos))||(Buffer->LocateKeyWord("DIRECT DETERMINANT ORMAS-CI INPUT SORTER", 40, EnergyPos))) {
+				if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS",27,800+Buffer->GetFilePos())) {
+					Buffer->GetLine(LineText);
+					sscanf(&(LineText[30]), " = %ld", &OccupiedOrbCount);
+				}
+			}//GAMESS wasn't nice enough to punch out the # of occupied MO's
+			if (!OccupiedOrbCount) OccupiedOrbCount = MainData->GetNumBasisFunctions();
+			NumOccAlpha = OccupiedOrbCount;	//setup for localized orbs
+			Buffer->SetFilePos(filePos);	//reset the file position
+		}
+		//Could read GUESS options here...
+		//Look for the initial guess orbitals in case the user requested them
+		if (MainData->GetNumBasisFunctions() > 0) {
+			if (Buffer->LocateKeyWord("      INITIAL GUESS ORBITALS", 28, EnergyPos)) {
+				lFrame->ParseGAMESSGuessVectors(Buffer, MainData->GetNumBasisFunctions(),
+												(TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType(),
+												ProgressInd);
+			}
+		}
+
+	// Switch to DRC routine if neccessary
+		if (MainData->InputOptions->Control->GetRunType() == DRCRun) {
+			lFrame->NumAtoms = lFrame->NumBonds = 0;
+			return this->OpenGAMESSDRC(Buffer, true, Append, flip,offset);
+		} else if (MainData->InputOptions->Control->GetRunType() == IRCRun) {
+			//Confirm that the first energy is before the start of the IRC
+			if (Buffer->LocateKeyWord("JUMPING OFF SADDLE POINT ALONG THE IMAGINARY NORMAL MODE", 55)) {
+				if (EnergyPos > Buffer->GetFilePos()) {
+					return OpenGAMESSIRCLog(Buffer, flip, offset, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
+				}
+			}
+		} else if (MainData->InputOptions->Control->GetRunType() == VSCFRun) {
+			//Read in normal modes, if present
+			if (Buffer->LocateKeyWord("NORMAL COORDINATE ANALYSIS", 25, EnergyPos)) 
+				MainData->cFrame->ParseNormalModes(Buffer, ProgressInd, Prefs);
+		}
+		
+		if (EnergyPos > 0) {
+			Buffer->SetFilePos(EnergyPos);
+			Buffer->GetLine(LineText);
+			LinePos = FindKeyWord(LineText, "ENERGY", 6);
+			if (LinePos > -1) {
+				long k = sscanf(&(LineText[LinePos+10]), "%lf", &(lFrame->Energy));
+				if (k == 0) {	//Crappy fragment output is different
+					k = FindKeyWord(&(LineText[LinePos]), "=", 1);
+					if (LinePos > -1)
+						sscanf(&(LineText[LinePos+k+1]), "%lf", &(lFrame->Energy));
+				}
+				if (MainData->InputOptions->Control->GetMPLevel()) {	//MP2 run so look for MP2 energy
+					StartPos = Buffer->GetFilePos();
+					if (Buffer->LocateKeyWord("E(MP2)=", 7)) {
+						double mpE;
+						Buffer->GetLine(LineText);
+						sscanf(&(LineText[8]), "%lf", &(mpE));
+						lFrame->Energies.push_back(EnergyValue(mpE, PT2Energy));
+					}
+					Buffer->SetFilePos(StartPos);
+				}
+			}
+				//Attempt to read in orbitals for first geometry
+			SavedPos = Buffer->GetFilePos();
+			NextFinalPos = -1;
+			if (Buffer->LocateFinalEnergy()) NextFinalPos = Buffer->GetFilePos();
+			Buffer->SetFilePos(SavedPos);
+			if (MainData->Basis) {
+				try {
+					if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
+							bool ReadOrbs = false;
+						if (Buffer->LocateKeyWord("MCSCF NATURAL ORBITALS", 22, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("MCSCF OPTIMIZED ORBITALS", 24, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("-MCHF- NATURAL ORBITALS", 23, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("-MCHF- OPTIMIZED ORBITALS", 25, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos)) {
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
+								MainData->GetNumBasisFunctions(), 0, NumOccAlpha, NumOccBeta,
+								(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+		//					lFrame->ExchangeEigenVectors();
+						}
+						if (ReadOrbs)
+							lFrame->ParseGAMESSMCSCFVectors(Buffer, MainData->GetNumBasisFunctions(),
+								OccupiedOrbCount, ProgressInd);
+					} else {
+						if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
+							if (Buffer->LocateKeyWord("PAIR INFORMATION", 16, NextFinalPos)) {
+								ReadGVBOccupancy(Buffer, NumGVBPairs, MainData->GetNumBasisFunctions(),
+									Occupancy);
+							}
+						}
+//						if (MainData->InputOptions->Control->GetCIType() == CI_CIS) {
+//							//CIS output includes the EIGENVECTORS token
+//							//I think the regular EIGENVECTORS would be before the CIS line???
+//							long bp = Buffer->GetFilePos();
+//							KeyWordFound = Buffer->LocateKeyWord("EIGENVECTORS", 12, NextFinalPos);
+//							Buffer->BackupnLines(1);
+//							if (Buffer->LocateKeyWord("CIS EIGENVALUES", 14, 80+Buffer->GetFilePos())) {
+//								Buffer->SkipnLines(1);
+//								KeyWordFound = Buffer->LocateKeyWord("EIGENVECTORS", 12, NextFinalPos);
+//								if (!KeyWordFound) {
+//									Buffer->SetFilePos(bp);
+//									KeyWordFound = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+//									Buffer->BackupnLines(1);
+//									if (Buffer->LocateKeyWord("# MOLECULAR ORBITALS =", 22)) {
+//										Buffer->SkipnLines(1);
+//										KeyWordFound = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+//										if (!KeyWordFound) Buffer->SetFilePos(bp);
+//									}
+//								}
+//							}
+//						} else {
+							KeyWordFound = Buffer->LocateKeyWord("   EIGENVECTORS", 15, NextFinalPos);
+							if (!KeyWordFound)
+								KeyWordFound = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+//						}
+						if (KeyWordFound) {
+								//skip over the line to the start of the orbital blocks
+								//There is always a blank line before the orbs, but there may a '---' divider line after the key line just found
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos())) {
+								Buffer->SetFilePos(Buffer->FindBlankLine());
+								Buffer->SkipnLines(1);
+								ProgressInd->ChangeText("Reading eigenvectors");
+								if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+									{ AbortOpen("File open canceled by user"); return 0;}
+								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
+									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
+									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
+									//Add the Occupancy vector for GVB wavefunctions
+									OrbSet->SetOccupancy(Occupancy, MainData->GetNumBasisFunctions());
+								}
+							} else Buffer->SetFilePos(SavedPos);
+						}
+					}
+					if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
+						KeyWordFound = Buffer->LocateKeyWord("GI ORBITALS", 11, NextFinalPos);
+						if (KeyWordFound && ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))) {
+							Buffer->SkipnLines(4);
+							lFrame->ParseGVBGIOrbitals(Buffer, MainData->GetNumBasisFunctions(), NumGVBPairs, ProgressInd);
+						}
+					} else if (MainData->InputOptions->Control->GetSCFType() == GAMESS_UHF) {
+						if (Buffer->LocateKeyWord("UHF NATURAL ORBITALS AND OCCUPATION NUMBERS",
+												  43, NextFinalPos)) {
+							lFrame->ParseUHFNOs(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+						}
+					}
+					//			if (MainData->InputOptions->Control->GetSCFType() == GAMESS_TDDFT) {
+					//I don't have the right control keywords yet. Possibilities are TDDFT=EXCITE in 
+					//$CONTRL or TDPRP=.t. in $TDDFT
+					if (Buffer->LocateKeyWord("TDDFT NATURAL ORBITALS",
+											  23, NextFinalPos)) {
+						lFrame->ParseTDDFTNOs(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+					}
+					//			}
+					if (MainData->InputOptions->Control->GetMPLevel()) {
+						if (Buffer->LocateKeyWord("MP2 NATURAL ORBITAL OCCUPATION NUMBERS",
+							38, NextFinalPos) && ReadMP2Orbitals) {
+							lFrame->ReadMP2Vectors(Buffer, DatBuffer, MainData->GetNumBasisFunctions(),
+								ProgressInd, &ReadMP2Orbitals);
+						}
+					}
+					if (MainData->InputOptions->Control->GetCCType()) {
+						if (Buffer->LocateKeyWord("EOM-CC NATURAL ORBITALS",
+												  23, NextFinalPos)) {
+							lFrame->ParseGAMESSEOM_CC_Vectors(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+						}
+					}
+					if (MainData->InputOptions->Control->GetCIType()) {	//Look for CI Natural orbitals
+						//loop to add multiple CI NOs, one set for each eigenstate.
+						//This would be the place to read in each eigenstate's energy
+						if (MainData->InputOptions->Control->GetCIType() == CI_CIS) {
+								//The spaces are important since the phrase appears elsewhere....
+							if (Buffer->LocateKeyWord("      CIS NATURAL ORBITALS",
+													  26, NextFinalPos)) {
+								lFrame->ParseGAMESSCIVectors(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+							}
+						} else {
+							while (Buffer->LocateKeyWord("NATURAL ORBITALS IN ATOMIC ORBITAL BASIS",
+													  40, NextFinalPos)) {
+								lFrame->ParseGAMESSCIVectors(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+							}
+						}
+					}
+				}
+				catch (std::bad_alloc) {
+					MessageAlert("Insufficient memory to read in eigenvectors.");
+				}
+				catch (MemoryError) {
+					MessageAlert("Insufficient memory to read in eigenvectors.");
+				}
+				catch (DataError) {
+					MessageAlert("Error reading eigenvectors, orbitals skipped.");
+				}
+			}
+			//MRMP2 - Only energy is supported
+			if ((MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF)&&
+				(MainData->InputOptions->Control->GetMPLevel())) {	//MP2 run so look for MP2 energy
+				if (Buffer->LocateKeyWord("TOTAL MRPT2, E(MP2) 0TH + 1ST + 2ND ORDER ENERGY", 48)) {
+					double mpE;
+					Buffer->GetLine(LineText);
+					sscanf(&(LineText[51]), "%lf", &(mpE));
+					//This should be changed to MRMP2Energy, but that isn't recognized elsewhere currently
+					lFrame->Energies.push_back(EnergyValue(mpE, PT2Energy));
+				}
+			}
+			if (SIMOMM) {	//See if we have MM energies and new coords
+				//could also grab the MM energy here
+				if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
+					Buffer->GetLine(LineText);
+					double FrameEnergy;
+					sscanf(&(LineText[23]), "%lf", &FrameEnergy);
+					lFrame->Energy = FrameEnergy;
+				}
+				//now update the coordinates with the new MM list
+				Frame * preserve = MainData->cFrame;
+				lFrame = MainData->AddFrame(MainData->cFrame->NumAtoms,0);
+				MainData->ParseTinkerCoordinates(Buffer);
+				if (MainData->cFrame->NumAtoms > 0) {
+					//update the coordinates in the first frame
+					for (int iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+						if (MainData->cFrame->Atoms[iatom].IsSIMOMMAtom()) {
+							preserve->Atoms[iatom].Position.x = MainData->cFrame->Atoms[iatom].Position.x;
+							preserve->Atoms[iatom].Position.y = MainData->cFrame->Atoms[iatom].Position.y;
+							preserve->Atoms[iatom].Position.z = MainData->cFrame->Atoms[iatom].Position.z;
+						}
+					}
+				}
+				// delete off the temporary frame
+				MainData->DeleteFrame();
+				lFrame = preserve;
+			}
+				//look for gradient data
+			if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
+				KeyWordFound = true;
+				NextFinalPos = Buffer->GetFilePos();
+				Buffer->SetFilePos(EnergyPos);
+			}
+			lFrame->ReadGradient(Buffer, NextFinalPos);
+		} else if (NumFragmentAtoms > 0) {
+			if (Buffer->LocateKeyWord("TOT. INTER. ENERGY", 18, NextFinalPos)) {
+				Buffer->GetLine(LineText);
+				LinePos = FindKeyWord(LineText, "=", 1);
+				if (LinePos > -1) {
+					sscanf(&(LineText[LinePos+1]), "%lf", &(lFrame->Energy));
+				}
+			}
+		} else if (MainData->InputOptions->Control->GetCIType()) {
+			// If this is just a CI grab CI energy and orbitals
+			if (Buffer->LocateKeyWord("CI EIGENSTATE", 13)) {
+				Buffer->GetLine(LineText);
+				sscanf(&(LineText[35]), "%lf", &(lFrame->Energy));
+				while (Buffer->LocateKeyWord("NATURAL ORBITALS IN ATOMIC ORBITAL BASIS",
+											 40, NextFinalPos)) {
+					lFrame->ParseGAMESSCIVectors(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+				}
+			}
+		}
+	// Switch to IRC routine if neccessary
+		if (MainData->InputOptions->Control->GetRunType() == IRCRun) {
+			//If this is an MP2 run need to copy the MP2 energy to the total energy as the IRC
+			//parsing routine only finds the single total energy
+			if (MainData->InputOptions->Control->GetMPLevel()) {
+				lFrame->SetEnergy(lFrame->GetEnergy(PT2Energy));
+			}
+			return this->OpenGAMESSIRCLog(Buffer, flip, offset, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
+		}
+	}
+	KeyWordFound = true;
+//	if (SIMOMM) KeyWordFound = false;	//only grab a single geometry for SIMOMM
+	double	FrameEnergy, MP2FrameEnergy;
+//	bool NewStyleGeometryKeyWord=true;
+//	char GeoSearchToken[] = "BEGINNING GEOMETRY SEARCH POINT";
+//	if (!(Buffer->LocateKeyWord(GeoSearchToken, 31))) {
+//		NewStyleGeometryKeyWord = false;
+//		strcpy(GeoSearchToken, "1NSERCH");
+//	}
+	while (KeyWordFound) {
+		if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+			{ throw UserCancel();}
+		KeyWordFound = false;
+			//Advance to the start of the next geometry step BEGINNING GEOMETRY SEARCH POINT
+			//If there isn't one then we are done with the geometries
+		if (Buffer->LocateKeyWord(OptKeywords) < 0) break;
+		StartPos = Buffer->GetFilePos();
+		if (Buffer->LocateFinalEnergy()) {	//Search for final and energy on the same line
+			Buffer->GetLine(LineText);				//since final also appears in LMO calcs.
+			LinePos = FindKeyWord(LineText, "ENERGY", 6);
+			if (LinePos > -1) {
+				EnergyPos = Buffer->GetFilePos();
+				KeyWordFound = true;
+				long k = sscanf(&(LineText[LinePos+10]), "%lf", &FrameEnergy);
+				if (k == 0) {	//Crappy fragment output is different
+					k = FindKeyWord(&(LineText[LinePos]), "=", 1);
+					if (LinePos > -1)
+						sscanf(&(LineText[LinePos+k+1]), "%lf", &FrameEnergy);
+				}
+				if (MainData->InputOptions->Control->GetMPLevel()==2) {	//MP2 run so look for MP2 energy
+					FileOffset temp = Buffer->GetFilePos();
+					if (Buffer->LocateKeyWord("E(MP2)=", 7)) {
+						Buffer->GetLine(LineText);
+						sscanf(&(LineText[8]), "%lf", &MP2FrameEnergy);
+					}
+					Buffer->SetFilePos(temp);
+				} else MP2FrameEnergy = 0.0;
+			} else Buffer->SetFilePos(StartPos);
+		}
+		if (!KeyWordFound && (NumFragmentAtoms > 0)) { //Look for old style fragment output
+			if (Buffer->LocateKeyWord("TOT. INTER. ENERGY", 18)) {
+				Buffer->GetLine(LineText);
+				LinePos = FindKeyWord(LineText, "=", 1);
+				if (LinePos > -1) {
+					sscanf(&(LineText[LinePos+1]), "%lf", &FrameEnergy);
+					KeyWordFound = true;
+					EnergyPos = Buffer->GetFilePos();
+				}
+			}
+		}
+		if (!KeyWordFound) {	//This is a last resort in case normal GAMESS energies are missing
+			if (MainData->InputOptions->Control->GetRunType() == OptimizeRun) {
+				if (Buffer->LocateKeyWord("  NSERCH=", 9)) {
+					Buffer->GetLine(LineText);
+					LinePos = FindKeyWord(LineText, "ENERGY=", 7);
+					sscanf(&(LineText[LinePos+7]), "%lf", &FrameEnergy);
+					KeyWordFound = true;
+					EnergyPos = Buffer->GetFilePos();
+				}
+			}
+		}
+
+		if (KeyWordFound) {
+				//Let the user know we are still making progress
+			sprintf(LineText, "Reading Coordinates: frame %ld", MainData->NumFrames);
+			ProgressInd->ChangeText(LineText);
+			if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+				{ throw UserCancel();}
+			EnergyPos = Buffer->GetFilePos();
+
+			Buffer->SkipnLines(1);
+			NextFinalPos = -1;
+			if (lFrame->NumAtoms - NumFragmentAtoms > 0) {
+		//		if (NewStyleGeometryKeyWord&&Buffer->LocateKeyWord("BEGINNING GEOMETRY SEARCH POINT", 31)) {
+				if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
+		//			KeyWordFound = true;
+					NextFinalPos = Buffer->GetFilePos();
+					//this doesn't seem to be needed and it messes up the last point in a numerical opt.
+	//			} else {
+	//				KeyWordFound = Buffer->LocateKeyWord("FINAL", 5);
+				}
+	//			if (KeyWordFound) NextFinalPos = Buffer->GetFilePos();
+				Buffer->SetFilePos(EnergyPos);
+			}
+		// The output for optimizations was changed in 1/1998 to print all coordinates
+		// at the top of an optimization step, but the older style is also still possible
+		//Look for ab initio atoms first
+			Buffer->SetFilePos(StartPos);	//reset pos to last frame to begin search
+			if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
+				lpFrame = lFrame;
+				lFrame = MainData->AddFrame(lpFrame->NumAtoms,0);
+
+				if (SIMOMM) {	//copy over the MM atoms so that they will be in the same order
+					for (int iatom=0; iatom<lpFrame->NumAtoms; ++iatom) {
+						if (lpFrame->Atoms[iatom].IsSIMOMMAtom()) {
+							lFrame->AddAtom(lpFrame->Atoms[iatom].Type, 
+											lpFrame->Atoms[iatom].Position);
+							lFrame->Atoms[iatom].IsSIMOMMAtom(true);
+						}
+					}
+				}
+				
+				try {
+					if (lpFrame->NumAtoms-NumFragmentAtoms > 0) {
+
+						//Look for new style with all atoms at top of step first
+						if (Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS ARE (ANGS)", 35, EnergyPos)) {
+							Buffer->SkipnLines(3);
+							test = ParseGLogLine(Buffer, lFrame, lpFrame->NumAtoms-NumFragmentAtoms, 10, &(MainData->MaxSize));
+							if (test==-1) {	//Something was wrong with this set of coordinates
+								MainData->DeleteFrame();
+								break;
+							}
+						} else if (Buffer->LocateKeyWord(" NSERCH", 7, NextFinalPos)) {
+							//Otherwise look for the coordinates at the end of the
+							//geometry step (pre 1998 style)
+							FileOffset npos = Buffer->GetFilePos();
+							Buffer->SkipnLines(9);
+							test = ParseGLogLine(Buffer, lFrame, lpFrame->NumAtoms-NumFragmentAtoms, 1, &(MainData->MaxSize));
+							if (test==-1) {	//Something was wrong with this set of coordinates
+								MainData->DeleteFrame();
+								break;
+							}
+							Buffer->SetFilePos(npos);//reset position back to beginning of gradient data
+						}
+					}
+					if (NumFragmentAtoms > 0) {
+						FileOffset tempPos = Buffer->GetFilePos();
+						Buffer->SetFilePos(StartPos);
+						if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
+							if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 41, NextFinalPos)) {
+								Buffer->SkipnLines(3);
+								MainData->ReadFragmentCoordinates(Buffer, NumFragmentAtoms);
+							}
+							Buffer->SetFilePos(tempPos);
+						}
+					}
+					lFrame->ReadGradient(Buffer, NextFinalPos);
+				}
+				catch (...) {	//Error occured while parsing coordinates, delete this frame
+					MainData->DeleteFrame();
+					Buffer->SetFilePos(StartPos);
+					break;
+				}
+			} else {
+				Buffer->SetFilePos(StartPos);
+				break;
+			}	//Make sure we actually found the coordinates
+			if (lFrame->GetNumAtoms()==0) {Buffer->SetFilePos(StartPos); break;}
+			lFrame->Energy = FrameEnergy;
+			if (MainData->InputOptions->Control->GetMPLevel()==2)
+				lFrame->Energies.push_back(EnergyValue(MP2FrameEnergy, PT2Energy));
+			lFrame->IRCPt = lpFrame->IRCPt + flip;
+			lFrame->time = lpFrame->time + flip + offset;
+			
+			if (SIMOMM) {
+				Buffer->SetFilePos(EnergyPos);
+				//could also grab the MM energy here
+				if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
+					Buffer->GetLine(LineText);
+					sscanf(&(LineText[23]), "%lf", &FrameEnergy);
+					lFrame->Energy = FrameEnergy;
+				}
+				//now update the coordinates with the new MM list
+				Frame * preserve = MainData->cFrame;
+				lFrame = MainData->AddFrame(MainData->cFrame->NumAtoms,0);
+				MainData->ParseTinkerCoordinates(Buffer);
+				if (MainData->cFrame->NumAtoms > 0) {
+					//update the coordinates in the first frame
+					for (int iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+						if (MainData->cFrame->Atoms[iatom].IsSIMOMMAtom()) {
+							preserve->Atoms[iatom].Position.x = MainData->cFrame->Atoms[iatom].Position.x;
+							preserve->Atoms[iatom].Position.y = MainData->cFrame->Atoms[iatom].Position.y;
+							preserve->Atoms[iatom].Position.z = MainData->cFrame->Atoms[iatom].Position.z;
+						}
+					}
+				}
+				// delete off the temporary frame
+				MainData->DeleteFrame();
+				lFrame = preserve;
+			}
+
+			if (Prefs->GetAutoBond())
+				lFrame->SetBonds(Prefs, false, ProgressInd);
+//			NextFinalPos = -1;
+			Buffer->SetFilePos(EnergyPos);
+//			long SavedPos = Buffer->GetFilePos();
+//			if (lFrame->NumAtoms - NumFragmentAtoms > 0) {
+//				KeyWordFound = Buffer->LocateKeyWord("FINAL", 5);
+//				if (KeyWordFound) NextFinalPos = Buffer->GetFilePos();
+//				Buffer->SetFilePos(SavedPos);
+//			}
+				//Attempt to read in orbitals for this geometry
+			if (MainData->Basis) {
+				Buffer->SetFilePos(EnergyPos);
+				try {
+					if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
+							bool ReadOrbs = false;
+						if (Buffer->LocateKeyWord("MCSCF NATURAL ORBITALS", 22, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("MCSCF OPTIMIZED ORBITALS", 24, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("-MCHF- NATURAL ORBITALS", 23, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("-MCHF- OPTIMIZED ORBITALS", 25, NextFinalPos)) {
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
+								ReadOrbs = true;
+							else Buffer->SetFilePos(SavedPos);
+						} else if (Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos)) {
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
+								MainData->GetNumBasisFunctions(), 0, NumOccAlpha, NumOccBeta,
+								(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+	//						lFrame->ExchangeEigenVectors();
+						}
+						if (ReadOrbs)
+							lFrame->ParseGAMESSMCSCFVectors(Buffer, MainData->GetNumBasisFunctions(),
+								OccupiedOrbCount, ProgressInd);
+					} else {
+						if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
+							if (Buffer->LocateKeyWord("PAIR INFORMATION", 16, NextFinalPos)) {
+								ReadGVBOccupancy(Buffer, NumGVBPairs, MainData->GetNumBasisFunctions(),
+									Occupancy);
+							}
+						}
+						bool testForOrbs = false;
+						if (MainData->InputOptions->Control->GetCIType() == 4) {
+							//CIS output includes the EIGENVECTORS token
+							//I think the regular EIGENVECTORS would be before the CIS line???
+							FileOffset bp = Buffer->GetFilePos();
+							testForOrbs = Buffer->LocateKeyWord("EIGENVECTORS", 12, NextFinalPos);
+							Buffer->BackupnLines(1);
+							if (Buffer->LocateKeyWord("CIS EIGENVALUES", 14, 80+Buffer->GetFilePos())) {
+								Buffer->SkipnLines(1);
+								testForOrbs = Buffer->LocateKeyWord("EIGENVECTORS", 12, NextFinalPos);
+								if (!testForOrbs) {
+									Buffer->SetFilePos(bp);
+									testForOrbs = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+									Buffer->BackupnLines(1);
+									if (Buffer->LocateKeyWord("# MOLECULAR ORBITALS =", 22)) {
+										Buffer->SkipnLines(1);
+										testForOrbs = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+										if (!testForOrbs) Buffer->SetFilePos(bp);
+									}
+								}
+							}
+						} else {
+							testForOrbs = Buffer->LocateKeyWord("EIGENVECTORS", 12, NextFinalPos);
+							if (!testForOrbs) {
+								testForOrbs = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+								//for a while GAMESS printed out MOLECULAR ORBITALS with the LZ analysis
+								//so add a test to avoid that output
+								if (testForOrbs) {
+									Buffer->BackupnLines(0);
+									Buffer->GetLine(LineText);
+									LinePos = FindKeyWord(LineText, "LZ VALUE ANALYSIS", 16);
+									if (LinePos > -1) {
+										Buffer->SkipnLines(2);
+										testForOrbs = Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos);
+									}
+								}
+							}
+						}
+						if (testForOrbs) {
+								//skip over the line to the start of the orbital blocks
+								//There is always a blank line before the orbs, but there may a '---' divider line after the key line just found
+							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos())) {
+								Buffer->SetFilePos(Buffer->FindBlankLine());
+								Buffer->SkipnLines(1);
+								ProgressInd->ChangeText("Reading eigenvectors");
+								if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+									{throw UserCancel();}
+								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
+									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
+									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
+									//Add the Occupancy vector for GVB wavefunctions
+									OrbSet->SetOccupancy(Occupancy, MainData->GetNumBasisFunctions());
+								}
+							} else Buffer->SetFilePos(SavedPos);
+						}
+					}
+					// It doesn't appear that GVB orbitals are read in after the first set???
+					// It appears that GAMESS only prints the GI orbitals on the first iteration
+					if (MainData->InputOptions->Control->GetSCFType() == GAMESS_UHF) {
+						if (Buffer->LocateKeyWord("UHF NATURAL ORBITALS AND OCCUPATION NUMBERS",
+												  43, NextFinalPos)) {
+							lFrame->ParseUHFNOs(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+						}
+					}
+		//			if (MainData->InputOptions->Control->GetSCFType() == GAMESS_TDDFT) {
+					//I don't have the right control keywords yet. Possibilities are TDDFT=EXCITE in 
+					//$CONTRL or TDPRP=.t. in $TDDFT
+						if (Buffer->LocateKeyWord("TDDFT NATURAL ORBITALS",
+												  23, NextFinalPos)) {
+							lFrame->ParseTDDFTNOs(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+						}
+		//			}
+					if (MainData->InputOptions->Control->GetMPLevel()) {
+						if (Buffer->LocateKeyWord("MP2 NATURAL ORBITAL OCCUPATION NUMBERS",
+							38, NextFinalPos) && ReadMP2Orbitals) {
+							lFrame->ReadMP2Vectors(Buffer, DatBuffer, MainData->GetNumBasisFunctions(),
+								ProgressInd, &ReadMP2Orbitals);
+						}
+					}
+					if (MainData->InputOptions->Control->GetCIType()) {	//Look for CI Natural orbitals
+						//loop to add multiple CI NOs, one set for each eigenstate.
+						//This would be the place to read in each eigenstate's energy
+						while (Buffer->LocateKeyWord("NATURAL ORBITALS IN ATOMIC ORBITAL BASIS",
+													 40, NextFinalPos)) {
+							lFrame->ParseGAMESSCIVectors(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
+						}
+					}
+				}
+				catch (std::bad_alloc) {
+					MessageAlert("Insufficient memory to read in eigenvectors.");
+				}
+				catch (MemoryError) {
+					MessageAlert("Insufficient memory to read in eigenvectors.");
+				}
+				catch (DataError) {
+					MessageAlert("Error reading eigenvectors, orbitals skipped.");
+				}
+			}
+		}
+	}
+		//Read in normal modes, if present
+	MainData->cFrame->ParseNormalModes(Buffer, ProgressInd, Prefs);
+	
+	//I am not sure if tdhfx and localized orbitals can be mixed and if so which
+	//would be last so this might should move later.
+	//TDHF extended mode runs produce Raman Intensities in completely separate output
+	if (MainData->InputOptions->Control->GetRunType() == TDHFXRun)
+		MainData->cFrame->ParseTDHFXRaman(Buffer, ProgressInd);
+
+//Look for localized orbitals which appear only at the end of a log file
+	if (MainData->Basis) {
+		try {
+			enum {
+				CASSCFDiabatic=0,
+				FockLocalized,
+				DensityMatrixLocalized,
+				OrientedLocOrbs,
+				NonorthogLocOrbs,
+				PPASVDOrbs,
+				LocalizedOrbitals,
+				SVDExternalOrbs,
+				SplitQALocOrbs,
+				OrderedExternalLocOrbs
+			};
+			std::vector<std::pair <std::string, int> > LocOrbKeywords;
+			if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) 
+				LocOrbKeywords.push_back(make_pair (std::string("CAS-SCF DIABATIC MOLECULAR ORBITALS"), (int) CASSCFDiabatic));
+			LocOrbKeywords.push_back(make_pair (std::string("FOCK OPERATOR FOR THE LOCALIZED ORBITALS"), (int) FockLocalized));
+			if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF)
+				LocOrbKeywords.push_back(make_pair (std::string("DENSITY MATRIX FOR THE LOCALIZED ORBITALS"), (int) DensityMatrixLocalized));
+			LocOrbKeywords.push_back(make_pair (std::string("ORIENTED LOCALIZED ORBITALS"), (int) OrientedLocOrbs));
+			LocOrbKeywords.push_back(make_pair (std::string("NONORTHOGONAL PPA SVD LOCALIZED ORBITALS"), (int) NonorthogLocOrbs));
+			LocOrbKeywords.push_back(make_pair (std::string("PPA SVD LOCALIZED ORBITALS"), (int) PPASVDOrbs));
+//			LocOrbKeywords.push_back(make_pair (std::string("SVD EXTERNAL LOCALIZED ORBITALS"), (int) SVDExternalOrbs));
+			LocOrbKeywords.push_back(make_pair (std::string("SPLITQA LOCALIZED ORBITALS"), (int) SplitQALocOrbs));
+			LocOrbKeywords.push_back(make_pair (std::string("ORDERED EXTERNAL LOCALIZED ORBITALS"), (int) OrderedExternalLocOrbs));
+//Order is important, look for this last since it is a subset of some of the others
+			LocOrbKeywords.push_back(make_pair (std::string("LOCALIZED ORBITALS"), (int) LocalizedOrbitals));
+			
+			while (! Buffer->Eof()) {
+				int kw;
+				if (-1 < (kw = Buffer->LocateKeyWord(LocOrbKeywords))) {
+					FileOffset keywordPosition = Buffer->GetFilePos();
+					OrbitalRec * OrbSet;
+					switch (kw) {
+						case CASSCFDiabatic:
+							//MCSCF runs can potentially have diabatic orbitals at the end.
+							if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
+								lFrame->ParseGAMESSMCSCFDiabaticVectors(Buffer, MainData->GetNumBasisFunctions(),
+																		OccupiedOrbCount, ProgressInd);
+							}
+							break;
+						case FockLocalized:
+							Buffer->SkipnLines(1);
+							break;
+						case OrientedLocOrbs:
+							Buffer->SkipnLines(2);
+							ProgressInd->ChangeText("Reading oriented localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+															 NumBetaUHFOrbs, ProgressInd, true);
+							if (OrbSet != NULL) {
+								OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
+								if (MainData->InputOptions->Control->GetSCFType() != GAMESS_MCSCF) {
+									OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
+								}
+							}
+							break;
+						case NonorthogLocOrbs:
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							ProgressInd->ChangeText("Reading Nonorthogonal PPA SVD localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+															 NumBetaUHFOrbs, ProgressInd, true);
+							OrbSet->setOrbitalType(NonOrthogonalSVDLocalizedOrbital);
+							break;
+						case PPASVDOrbs:
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							ProgressInd->ChangeText("Reading PPA SVD localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+															 NumBetaUHFOrbs, ProgressInd, true);
+							OrbSet->setOrbitalType(PPASVDLocalizedOrbital);
+							break;
+						case LocalizedOrbitals:
+							Buffer->SkipnLines(2);
+							ProgressInd->ChangeText("Reading localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+																		  NumBetaUHFOrbs, ProgressInd, false);
+							if (OrbSet != NULL) {
+								OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
+								if (MainData->InputOptions->Control->GetSCFType() != GAMESS_MCSCF) {
+									OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
+								}
+							}
+							break;
+						case SVDExternalOrbs:
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							ProgressInd->ChangeText("Reading SVD External localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+															 NumBetaUHFOrbs, ProgressInd, true);
+							OrbSet->setOrbitalType(SVDExternalLocalizedOrbital);
+							break;
+						case SplitQALocOrbs:
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							ProgressInd->ChangeText("Reading SplitQA localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+															 NumBetaUHFOrbs, ProgressInd, true);
+							OrbSet->setOrbitalType(SplitQAExternalLocalizedOrbital);
+							break;
+						case OrderedExternalLocOrbs:
+							Buffer->SetFilePos(Buffer->FindBlankLine());
+							Buffer->SkipnLines(1);
+							ProgressInd->ChangeText("Reading Ordered External localized orbitals");
+							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+							{ throw UserCancel();}
+							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+															 NumBetaUHFOrbs, ProgressInd, true);
+							OrbSet->setOrbitalType(OrderedExternalLocalizedOrbital);
+							break;
+					}
+					//If still positioned at the keyword, must advance or there will be a loop.
+					if (keywordPosition == Buffer->GetFilePos()) Buffer->SkipnLines(1);
+				} else break;
+			}
+				//MCSCF runs can potentially have diabatic orbitals at the end.
+//			if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
+//				if (Buffer->LocateKeyWord("CAS-SCF DIABATIC MOLECULAR ORBITALS", 34)) {
+//					lFrame->ParseGAMESSMCSCFDiabaticVectors(Buffer, MainData->GetNumBasisFunctions(),
+//												OccupiedOrbCount, ProgressInd);
+//				}
+//			}
+				//GAMESS now punchs out the Fock operator for ruedenburg type localization
+				//which I need to skip if it is present
+//			if (Buffer->LocateKeyWord("FOCK OPERATOR FOR THE LOCALIZED ORBITALS",40))
+//				Buffer->SkipnLines(1);
+//			if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
+					//skip over the density matrix (present in Ruedenburg MCSCF runs)
+//				if (Buffer->LocateKeyWord("DENSITY MATRIX FOR THE LOCALIZED ORBITALS",41))
+//					Buffer->SkipnLines(1);
+//			}
+//			KeyWordFound = Buffer->LocateKeyWord("LOCALIZED ORBITALS",18);
+//			if (KeyWordFound) {
+//				Buffer->SkipnLines(2);
+//				ProgressInd->ChangeText("Reading localized orbitals");
+//				if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+//					{ throw UserCancel();}
+//				OrbitalRec * OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+//					NumBetaUHFOrbs, ProgressInd, false);
+//				if (OrbSet != NULL) {
+//					OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
+//					if (MainData->InputOptions->Control->GetSCFType() != GAMESS_MCSCF) {
+//						OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
+//					}
+//				}
+//				// There may also be oriented localized orbitals
+//				KeyWordFound = Buffer->LocateKeyWord("ORIENTED LOCALIZED ORBITALS",27);
+//				if (KeyWordFound) {
+//					Buffer->SkipnLines(2);
+//					ProgressInd->ChangeText("Reading oriented localized orbitals");
+//					if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
+//						{ throw UserCancel();}
+//					OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
+//						NumBetaUHFOrbs, ProgressInd, true);
+//					if (OrbSet != NULL) {
+//						OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
+//						if (MainData->InputOptions->Control->GetSCFType() != GAMESS_MCSCF) {
+//							OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
+//						}
+//					}
+//				}
+//			}
+		}
+		catch (std::bad_alloc) {
+			MessageAlert("Insufficient memory to read in the localized orbitals.");
+		}
+		catch (MemoryError) {
+			MessageAlert("Insufficient memory to read in the localized orbitals.");
+		}
+		catch (DataError) {
+			MessageAlert("Error reading localized orbitals, local orbs. skipped.");
+		}
+	}
+	if (DatBuffer) DatBuffer->CloseFile();
+	if (Occupancy) delete [] Occupancy;
+	MainData->cFrame = MainData->Frames;
+	MainData->CurrentFrame = 1;
+	if (MainData->InputOptions->Control->GetMPLevel()==2) {
+		EnergyOptions * lOpts = Prefs->GetEnergyOptions();
+		lOpts->SetPlotMPEnergy(true);
+		lOpts->SetPlotEnergy(false);
+	}
+	if ((MainData->InputOptions->Control->GetRunType()==4)||
+		(MainData->InputOptions->Control->GetRunType()==6)) {
+		MainData->SetCurrentFrame(MainData->GetNumFrames());
+	}
+	return 1;
+}	/*OpenGAMESSlog*/
+bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairs, long MaxOrbs, float * Occupancy) {
+		char Line[kMaxLineLength];
+		long	junk, Orb1, Orb2;
+		float	junkf, Occ1, Occ2;
+	if ((NumPairs <= 0)||(!Occupancy)) return false;	//no GVB pairs or no memory
+	Buffer->SkipnLines(4);
+	for (long i=0; i<NumPairs; ++i) {
+		Buffer->GetLine(Line);
+		sscanf(Line, "%ld %ld %ld %f %f %f %f", &junk, &Orb1, &Orb2, &junkf, &junkf,
+			&Occ1, &Occ2);
+		if ((Orb1<1)||(Orb1>MaxOrbs)||(Orb2<1)||(Orb2>MaxOrbs)) return false;//invalid orbital number
+		Occupancy[Orb1 - 1] = Occ1;
+		Occupancy[Orb2 - 1] = Occ2;
+	}
+	return true;
+}

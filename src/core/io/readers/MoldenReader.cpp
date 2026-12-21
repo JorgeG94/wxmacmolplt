@@ -1,0 +1,235 @@
+/*
+ *  (c) 2004 Iowa State University
+ *      see the LICENSE file in the top level directory
+ */
+
+/* Molden file reader.
+	Moved out of Files.cpp without changes to the code. */
+
+#include "Files.h"
+#include "Globals.h"
+#include "GlobalExceptions.h"
+#include "Progress.h"
+#include "MoleculeData.h"
+#include "Frame.h"
+#include "Gradient.h"
+#include "Internals.h"
+#include "BasisSet.h"
+#include "SurfaceTypes.h"
+#include "BFiles.h"
+#include "myFiles.h"
+#include "FileReader.h"
+#include <iostream>
+
+//#include "mat2quat.h"
+#include "InputData.h"
+#include "Prefs.h"
+#include <string.h>
+#include <string>
+#include <stdio.h>
+#include <cctype>
+#include <fstream>
+#include <iostream>
+//using namespace std;
+#include <new>
+
+#if defined(WIN32)
+#undef AddAtom
+#endif
+
+
+long FileReader::OpenMoldenFile(BufferFile * Buffer) {
+	char	LineText[kMaxLineLength];
+	Frame * lFrame = MainData->cFrame;
+	Buffer->SetFilePos(0);
+	if (Buffer->LocateKeyWord("[GEOMETRIES]", 12, -1)) {	//both formats use Angstroms
+		Buffer->GetLine(LineText);
+		if (FindKeyWord(LineText, "XYZ", 3) >= 0) { //cartesian coordinates
+												   // XYZ format looks like
+												   //   #_of_atoms
+												   //  title often containing "scf done: energy"
+												   //  one line for each atom in the form "symbol x y z"
+			while (Buffer->GetFilePos() < Buffer->GetFileSize()) {
+				Buffer->GetLine(LineText);
+				int atmCount=0;
+				if (sscanf(LineText, "%d", &atmCount) == 1) {
+					if (atmCount <= 0) break;
+					Buffer->GetLine(LineText);
+					if (lFrame->NumAtoms > 0) {
+						float t = lFrame->time;
+						lFrame = MainData->AddFrame(atmCount, 0);
+						lFrame->time = t+1;
+					}
+					long epos = FindKeyWord(LineText, "DONE:", 5);
+					if (epos > 0) {
+						sscanf(&(LineText[epos+5]), "%lf", &(lFrame->Energy));
+					}
+					for (int iatm=0; iatm<atmCount; ++iatm) {
+						unsigned char token[kMaxLineLength];
+						CPoint3D	pos;
+						Buffer->GetLine(LineText);
+						int rdcount = sscanf(LineText, "%s %f %f %f", token, &(pos.x), &(pos.y), &(pos.z));
+						if (rdcount == 4) {
+							int atomnum = SetAtomType(token);
+							if (atomnum>0)
+								lFrame->AddAtom(atomnum, pos);
+						}
+					}
+					if (Prefs->GetAutoBond())
+						lFrame->SetBonds(Prefs, false, ProgressInd);
+				} else break;
+			}
+		} else if (FindKeyWord(LineText, "ZMAT", 4) >= 0) {	//GAMESS-UK style z matrix
+			while (Buffer->GetFilePos() < Buffer->GetFileSize()) {
+				Buffer->GetLine(LineText);
+				if (FindKeyWord(LineText, "ZMAT", 4) >= 0) {
+					Buffer->BackupnLines(1);
+					if (lFrame->NumAtoms > 0) {
+						float t = lFrame->time;
+						lFrame = MainData->AddFrame(lFrame->NumAtoms, 0);
+						lFrame->time = t+1;
+					}
+					MainData->ParseGAMESSUKZMatrix(Buffer, Prefs);
+					if (lFrame->NumAtoms == 0) break;
+					if (Prefs->GetAutoBond())
+						lFrame->SetBonds(Prefs, false, ProgressInd);
+				} else break;
+			}
+		}	//else there is some undocumented type...
+		Buffer->SetFilePos(0);
+		if (Buffer->LocateKeyWord("[GEOCONV]", 9, -1)) {
+			Buffer->SkipnLines(1);
+			bool good = true;
+			while (good && (Buffer->GetFilePos() < Buffer->GetFileSize())) {
+				good = false;
+				Buffer->GetLine(LineText);
+				if (FindKeyWord(LineText, "ENERGY", 6) == 0) {
+					good = true;
+					int iframe = 1;
+					MainData->SetCurrentFrame(iframe);
+					Buffer->GetLine(LineText);
+					while (sscanf(LineText, "%lf", &MainData->cFrame->Energy) == 1) {
+						++iframe;
+						if (iframe > MainData->GetNumFrames()) break;
+						MainData->SetCurrentFrame(iframe);
+						Buffer->GetLine(LineText);
+					}
+					if (iframe <= MainData->GetNumFrames()) Buffer->BackupnLines(1);
+				} else if (FindKeyWord(LineText, "MAX-FORCE", 9) == 0) {
+					good = true;
+					int iframe = 1;
+					MainData->SetCurrentFrame(iframe);
+					Buffer->GetLine(LineText);
+					float val;
+					while (sscanf(LineText, "%f", &val) == 1) {
+						MainData->cFrame->SetMaximumGradient(val);
+						++iframe;
+						if (iframe > MainData->GetNumFrames()) break;
+						MainData->SetCurrentFrame(iframe);
+						Buffer->GetLine(LineText);
+					}
+					if (iframe <= MainData->GetNumFrames()) Buffer->BackupnLines(1);
+				} else if (FindKeyWord(LineText, "RMS-FORCE", 9) == 0) {
+					good = true;
+					int iframe = 1;
+					MainData->SetCurrentFrame(iframe);
+					Buffer->GetLine(LineText);
+					float val;
+					while (sscanf(LineText, "%f", &val) == 1) {
+						MainData->cFrame->SetRMSGradient(val);
+						++iframe;
+						if (iframe > MainData->GetNumFrames()) break;
+						MainData->SetCurrentFrame(iframe);
+						Buffer->GetLine(LineText);
+					}
+					if (iframe <= MainData->GetNumFrames()) Buffer->BackupnLines(1);
+				}
+			}
+			MainData->SetCurrentFrame(MainData->GetNumFrames());
+		}
+	}
+	Buffer->SetFilePos(0);
+	// Now look for the ATOMS keyword to use as coordinates for any MOs 
+	if (Buffer->LocateKeyWord("[ATOMS]", 7, -1)) {
+		float unitConv = 1.0f;	//default to angstroms
+		Buffer->GetLine(LineText);
+		if (FindKeyWord(LineText, "AU", 2) > 0) unitConv = kBohr2AngConversion;
+		if (lFrame->NumAtoms > 0) lFrame = MainData->AddFrame(lFrame->NumAtoms, 0);
+		//ugh why does everybody have to create their own cartesian format...
+		Buffer->GetLine(LineText);
+		while ((FindKeyWord(LineText, "[", 1) < 0)&&(Buffer->GetFilePos()<Buffer->GetFileSize())) {
+			char	token[kMaxLineLength];
+			int atomNum, junk;
+			CPoint3D pos;
+			//name # atomic_# x y z
+			int count = sscanf(LineText, "%s %d %d %f %f %f", token, &junk, &atomNum,
+							   &(pos.x), &(pos.y), &(pos.z));
+			pos *= unitConv;
+			if ((count == 6)&&((atomNum>0)&&(atomNum<120))) {
+				lFrame->AddAtom(atomNum, pos);
+			} else {
+				throw DataError();
+			}
+			Buffer->GetLine(LineText);
+		}
+		Buffer->SetFilePos(0);
+		if (Prefs->GetAutoBond())
+			lFrame->SetBonds(Prefs, false, ProgressInd);
+		//Now look for a basis set
+		//MacMolPlt only supports GTOs so we don't even look for the STO keyword
+		if (Buffer->LocateKeyWord("[GTO]", 5, -1)) {
+				//We really don't know how many shells there will be so this is just
+				//a rough estimate.
+			BasisSet * lbasis = new BasisSet(lFrame->NumAtoms, 5*lFrame->NumAtoms);
+			if (lbasis->ReadMolDenBasisSet(Buffer, lFrame->NumAtoms)) {
+				if (MainData->Basis) delete MainData->Basis;
+				MainData->Basis = lbasis;
+				lbasis->Normalize(false, false);
+			} else
+				delete lbasis;
+		}
+		bool sphericalHarmonics=false;
+		//Should look for [5D], [5D10F], [5D7F] to catch unsupported spherical harmonics
+		if (Buffer->LocateKeyWord("[5D]", 4, -1)||Buffer->LocateKeyWord("[5D7F]", 6, -1)) {
+			LogMessage("Spherical harmonic basis sets are not supported. Molecular orbitals will be skipped.");
+			sphericalHarmonics = true;
+		}
+		if (MainData->Basis && !sphericalHarmonics) {	//look for orbitals if we have a basis set
+			if (Buffer->LocateKeyWord("[MO]", 4, -1)) {
+				Buffer->SkipnLines(1);
+				lFrame->ReadMolDenOrbitals(Buffer, MainData->Basis->GetNumBasisFuncs(false));
+			}
+		}
+	}
+	Buffer->SetFilePos(0);
+	if (Buffer->LocateKeyWord("[FR-COORD]", 10, -1)) {	//FR-COORD section is coordinates for frequencies
+														//The units are bohr throughout
+		if (lFrame->NumAtoms > 0) lFrame = MainData->AddFrame(lFrame->NumAtoms, 0);
+		Buffer->SkipnLines(1);
+		Buffer->GetLine(LineText);
+		while ((LineText[0] != '[')&&(Buffer->GetFilePos()<Buffer->GetFileSize())) {
+			unsigned char	token[kMaxLineLength];
+			CPoint3D pos;
+			//name x y z
+			int rdcount = sscanf(LineText, "%s %f %f %f", token, &(pos.x), &(pos.y), &(pos.z));
+			pos *= kBohr2AngConversion;
+			if (rdcount == 4) {
+				int atomnum = SetAtomType(token);
+				if (atomnum>0)
+					lFrame->AddAtom(atomnum, pos);
+			}
+			Buffer->GetLine(LineText);
+		}
+		Buffer->SetFilePos(0);
+		if (lFrame->NumAtoms > 0) {
+			if (Prefs->GetAutoBond())
+				lFrame->SetBonds(Prefs, false, ProgressInd);
+			if (Buffer->LocateKeyWord("[FREQ]", 6, -1)) {
+				lFrame->ParseMolDenFrequencies(Buffer, Prefs);
+			}
+		}
+	}
+	
+	return 1;
+}
+
