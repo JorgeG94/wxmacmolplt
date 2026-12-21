@@ -47,6 +47,8 @@ public:
 	static VibRec * MutableVibs(Frame & frame) {return frame.Vibs;}
 	static GradientData * Gradient(Frame & frame) {return frame.Gradient;}
 	static const std::vector<EnergyValue> & Energies(const Frame & frame) {return frame.Energies;}
+	// GetInputData() creates the options when there are none, which the write would then carry.
+	static InputData * InputOptions(MoleculeData & data) {return data.InputOptions;}
 	static long IRCPoint(const Frame & frame) {return frame.IRCPt;}
 };
 
@@ -54,8 +56,8 @@ namespace {
 
 /// Defects that are known and not yet fixed; each entry goes with its fix.
 const std::set<std::string> kKnownBroken = {
-	"colours",			// bug 7c
-	"write-stable",		// bugs 7a, 7c, 7d
+	"colours",			// bug 7c: the reader truncates, in MMPPrefs.cpp
+	"write-stable",		// bug 7c, the only difference left
 };
 
 struct GroupResult {
@@ -277,8 +279,9 @@ void CompareMolecules(const std::string & name, MoleculeData & a, MoleculeData &
 	Check("frames", a.GetNumFrames() == b.GetNumFrames(), name + ": frame count");
 	if (a.GetNumFrames() != b.GetNumFrames()) return;
 	CompareBasis(name, a.GetBasisSet(), b.GetBasisSet());
-	InputData * ia = a.GetInputData();
-	InputData * ib = b.GetInputData();
+	InputData * ia = CoreAccess::InputOptions(a);
+	InputData * ib = CoreAccess::InputOptions(b);
+	Check("input-nosym", (ia == nullptr) == (ib == nullptr), name + ": input options present");
 	if (ia && ib && ia->Data && ib->Data)
 		Check("input-nosym", ia->Data->GetUseSym() == ib->Data->GetUseSym(), name + ": NoSym flag");
 	for (long f = 1; f <= a.GetNumFrames(); f++) {
@@ -323,7 +326,9 @@ void RoundTripInput(const std::string & source, const std::string & relative) {
 	const bool read = ReadCML(first, copy, true);
 	Check("read", read, name + ": CML read back");
 	if (!read) return;
+	const long shown = copy.GetCurrentFrame();	// the comparison walks the frames
 	CompareMolecules(name, original, copy);
+	copy.SetCurrentFrame(shown);
 	const std::string second = WriteCML(copy);
 	Check("write-stable", first == second,
 		  name + ": write after read differs at " + FirstDifference(first, second));
