@@ -729,26 +729,15 @@ float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
 	*NuclearMEP = NuclearPotential;
 	return (ElectronicPotential + NuclearPotential);
 }
-AODensity::AODensity(void) {
-	DensityArray = NULL;
-	IndexArray = NULL;
-	DensityCheckArray=NULL;
-	Dimension = 0;
-}
-AODensity::~AODensity(void) {
-	if (DensityArray) delete[] DensityArray;
-	if (IndexArray) delete[] IndexArray;
-	if (DensityCheckArray) delete[] DensityCheckArray;
-}
 void AODensity::SetupMemory(long NumBasisFunctions) {
-	if (DensityArray) {delete[] DensityArray; DensityArray = NULL;}
-	if (IndexArray) {delete[] IndexArray; IndexArray = NULL;}
-	if (DensityCheckArray) {delete[] DensityCheckArray; DensityCheckArray=NULL;}
+	DensityArray.clear();
+	IndexArray.clear();
+	DensityCheckArray.clear();
 	if (NumBasisFunctions > 0) {
-		DensityArray = new float[(NumBasisFunctions*(NumBasisFunctions+1))/2];
-		IndexArray = new long[NumBasisFunctions];
-		DensityCheckArray = new short[(NumBasisFunctions*(NumBasisFunctions+1))/2];
-		if (!DensityArray || !IndexArray || !DensityCheckArray) throw MemoryError();
+		const size_t triangle = (size_t) ((NumBasisFunctions*(NumBasisFunctions+1))/2);
+		DensityArray.resize(triangle);
+		IndexArray.resize((size_t) NumBasisFunctions);
+		DensityCheckArray.resize(triangle);
 		Dimension = NumBasisFunctions;
 	}
 }

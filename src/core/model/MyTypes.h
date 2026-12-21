@@ -16,6 +16,7 @@ Added OpenGL version of Draw3D to Surface 6/2001 BMB
 #endif
 #include <vector>
 #include <string>
+#include <memory>
 #include <map>
 #include "Math3D.h"
 /* General Use Types independant of my data structures */
@@ -470,18 +471,16 @@ class VibRec {
 
 class AODensity {
 	public:
-		AODensity(void);
-		~AODensity(void);
 		void SetupMemory(long NumBasisFunctions);
 		inline bool CheckDimension(long NumBasisFunctions) {return (NumBasisFunctions == Dimension);};
-		inline float * GetDensityArray(void) {return DensityArray;};
-		inline long * GetDensityIndex(void) {return IndexArray;};
-		inline short * GetDensityCheck(void) {return DensityCheckArray;};
+		inline float * GetDensityArray(void) {return DensityArray.data();};
+		inline long * GetDensityIndex(void) {return IndexArray.data();};
+		inline short * GetDensityCheck(void) {return DensityCheckArray.data();};
 	private:
-		float *		DensityArray;
-		long *		IndexArray;
-		short *		DensityCheckArray;
-		long		Dimension;		//Dimension of the matrix (should always be = to # of basis functions)
+		std::vector<float>	DensityArray;
+		std::vector<long>	IndexArray;
+		std::vector<short>	DensityCheckArray;
+		long		Dimension = 0;		//Dimension of the matrix (should always be = to # of basis functions)
 };
 
 typedef enum TypeOfWavefunction {
