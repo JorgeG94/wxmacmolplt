@@ -1,0 +1,141 @@
+/*
+ * Checks how a Frame owns its surfaces, gradient and special atom offsets:
+ * surfaces keep their order and IDs and can be found by index and by ID,
+ * deleting one in the middle leaves the others in place, everything the frame
+ * holds is released with it (run under ASan/LSan to see leaks), and the
+ * special atom vector grows with the atom allocation.
+ *
+ * Usage: core_frame_storage_test <MacMolPlt.Prefs.xml>
+ */
+
+#include "Globals.h"
+#include "Frame.h"
+#include "Gradient.h"
+#include "Prefs.h"
+#include "SurfaceTypes.h"
+
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <type_traits>
+
+static int gFailures = 0;
+
+static void Check(bool ok, const std::string & what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
+	if (!ok) gFailures++;
+}
+
+static_assert(!std::is_copy_constructible<Frame>::value, "a frame owns its surfaces and has an identity");
+static_assert(!std::is_copy_assignable<Frame>::value, "a frame owns its surfaces and has an identity");
+
+class SceneBuilderTestAccess {
+public:
+	static const std::vector<CPoint3D> & SpecialAtoms(const Frame & f) {return f.SpecialAtoms;}
+	static bool HasGradient(const Frame & f) {return f.Gradient != nullptr;}
+};
+
+/// A surface that reports its destruction.
+class Tracked : public General2DSurface {
+public:
+	Tracked(int & destroyed, long id) : General2DSurface(gPreferences), mDestroyed(destroyed) {SetSurfaceID(id);}
+	~Tracked() override {mDestroyed++;}
+private:
+	int & mDestroyed;
+};
+
+static void TestSurfaceList() {
+	int destroyed = 0;
+	{
+		Frame frame(nullptr);
+		Check(frame.GetNumSurfaces() == 0 && frame.GetSurface(0) == nullptr,
+			  "a new frame has no surfaces");
+
+		Tracked * a = frame.AppendSurface(std::make_unique<Tracked>(destroyed, 11));
+		Tracked * b = frame.AppendSurface(std::make_unique<Tracked>(destroyed, 22));
+		Tracked * c = frame.AppendSurface(std::make_unique<Tracked>(destroyed, 33));
+		Tracked * d = frame.AppendSurface(std::make_unique<Tracked>(destroyed, 44));
+		Check(frame.AppendSurface(std::unique_ptr<Tracked>()) == nullptr && frame.GetNumSurfaces() == 4,
+			  "appending a null surface changes nothing");
+		Check(frame.GetNumSurfaces() == 4, "four surfaces appended");
+		Check(frame.GetSurface(0) == a && frame.GetSurface(1) == b && frame.GetSurface(2) == c && frame.GetSurface(3) == d,
+			  "surfaces keep the order they were appended in");
+		Check(frame.GetSurface(4) == nullptr && frame.GetSurface(-1) == nullptr, "an index outside the list finds nothing");
+		const Frame & cframe = frame;
+		Check(cframe.GetSurface(2) == c, "the const accessor finds the same surface");
+		Check(frame.GetSurfaceWithID(33) == c && frame.GetSurfaceWithID(11) == a, "lookup by ID");
+		Check(frame.GetSurfaceWithID(99) == nullptr, "lookup of an unknown ID finds nothing");
+
+		frame.DeleteSurface(1);
+		Check(destroyed == 1 && frame.GetNumSurfaces() == 3, "deleting a surface in the middle destroys it");
+		Check(frame.GetSurface(0) == a && frame.GetSurface(1) == c && frame.GetSurface(2) == d,
+			  "the others keep their order after a middle deletion");
+		Check(frame.GetSurfaceWithID(22) == nullptr && frame.GetSurfaceWithID(33) == c,
+			  "IDs of the others are unchanged");
+
+		frame.DeleteSurfaceWithID(44);
+		Check(destroyed == 2 && frame.GetNumSurfaces() == 2 && frame.GetSurface(1) == c,
+			  "deleting the last surface by ID");
+		frame.DeleteSurfaceWithID(44);
+		frame.DeleteSurface(7);
+		frame.DeleteSurface(-1);
+		Check(destroyed == 2 && frame.GetNumSurfaces() == 2, "deleting what is not there does nothing");
+
+		Tracked * e = frame.AppendSurface(std::make_unique<Tracked>(destroyed, 55));
+		Check(frame.GetSurface(2) == e, "a new surface goes to the end after deletions");
+		frame.DeleteSurface(0);
+		Check(destroyed == 3 && frame.GetSurface(0) == c && frame.GetNumSurfaces() == 2, "deleting the first surface");
+	}
+	Check(destroyed == 5, "destroying the frame destroys the surfaces it still holds");
+}
+
+static void TestDeleteAtomsClearsSurfaces() {
+	int destroyed = 0;
+	Frame frame(nullptr);
+	frame.AppendSurface(std::make_unique<Tracked>(destroyed, 1));
+	frame.AppendSurface(std::make_unique<Tracked>(destroyed, 2));
+	frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 0.0f));
+	Check(destroyed == 2 && frame.GetNumSurfaces() == 0, "adding an atom discards the surfaces");
+}
+
+static void TestGradient() {
+	Frame frame(nullptr);
+	Check(!SceneBuilderTestAccess::HasGradient(frame) && !frame.HasRMSGradient(), "a new frame has no gradient");
+	frame.SetRMSGradient(0.25f);
+	Check(SceneBuilderTestAccess::HasGradient(frame) && frame.HasRMSGradient() && frame.GetRMSGradient() == 0.25f,
+		  "setting the RMS creates the gradient");
+	frame.SetMaximumGradient(0.5f);
+	Check(frame.HasMaxGradient() && frame.GetMaxGradient() == 0.5f && frame.GetRMSGradient() == 0.25f,
+		  "setting the maximum keeps the RMS");
+}
+
+static void TestSpecialAtoms() {
+	Frame frame(nullptr);
+	Check(SceneBuilderTestAccess::SpecialAtoms(frame).empty(), "a new frame has no special atoms");
+	Check(!frame.AddSpecialAtom(CPoint3D(1.0f, 2.0f, 3.0f), -1), "a negative atom number is refused");
+	for (int i = 0; i < 3; i++) frame.AddAtom(1, CPoint3D(float(i), 0.0f, 0.0f));
+	Check(frame.AddSpecialAtom(CPoint3D(1.0f, 2.0f, 3.0f), 2), "a special atom inside the allocation is stored");
+	const std::vector<CPoint3D> & special = SceneBuilderTestAccess::SpecialAtoms(frame);
+	Check(!special.empty() && special[2].x == 1.0f && special[2].y == 2.0f && special[2].z == 3.0f,
+		  "the offset is stored at the atom's index");
+	const std::size_t first = special.size();
+	Check(!frame.AddSpecialAtom(CPoint3D(), static_cast<long>(first)), "an atom number past the allocation is refused");
+	for (int i = 3; i < 40; i++) frame.AddAtom(1, CPoint3D(float(i), 0.0f, 0.0f));
+	Check(frame.AddSpecialAtom(CPoint3D(4.0f, 5.0f, 6.0f), 39), "a special atom past the first allocation, after growth, is stored");
+	Check(special.size() > first && special[39].z == 6.0f && special[2].x == 1.0f,
+		  "the vector grew with the allocation and kept earlier offsets");
+}
+
+int main(int argc, char ** argv) {
+	if (argc != 2) {
+		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+		return 2;
+	}
+	if (!InitCorePreferences(argv[1])) return 2;
+	TestSurfaceList();
+	TestDeleteAtomsClearsSurfaces();
+	TestGradient();
+	TestSpecialAtoms();
+	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
+	return gFailures ? 1 : 0;
+}
