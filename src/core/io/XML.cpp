@@ -28,8 +28,8 @@
 #endif
 #endif
 
-#ifdef _MSC_VER
-#define strcasecmp strcmp
+#ifndef _MSC_VER
+#include <strings.h>
 #endif
 
 using std::cerr;
@@ -744,14 +744,23 @@ bool XMLElement::isName(const char * target) const {
 	return result;
 }
 
+// Case-insensitive equality of two C strings (strcasecmp is not available on MSVC).
+static bool equalsIgnoreCase(const char * a, const char * b) {
+#ifdef _MSC_VER
+	return _stricmp(a, b) == 0;
+#else
+	return strcasecmp(a, b) == 0;
+#endif
+}
+
 bool XMLElement::getBoolValue(bool & b) const {
 	const char * value = getValue();
 	bool result = false;
 	if (value) {
-		if (!strcasecmp(value, trueXML)) {
+		if (equalsIgnoreCase(value, trueXML)) {
 			result = true;
 			b = true;
-		} else if (!strcasecmp(value, falseXML)) {
+		} else if (equalsIgnoreCase(value, falseXML)) {
 			result = true;
 			b = false;
 		}
