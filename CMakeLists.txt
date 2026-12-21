@@ -141,6 +141,15 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/frame-storage
         COMMAND core_frame_storage_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_memory_error_test tests/core/core_memory_error_test.cpp)
+    target_link_libraries(core_memory_error_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_memory_error_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_memory_error_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/memory-error COMMAND core_memory_error_test)
+
     add_executable(core_surface_text_test tests/core/core_surface_text_test.cpp)
     target_link_libraries(core_surface_text_test PRIVATE macmolplt_core)
     if(MSVC)

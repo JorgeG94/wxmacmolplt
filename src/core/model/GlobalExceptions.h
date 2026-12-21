@@ -17,16 +17,19 @@
 #ifndef __GLOBAL_EXCEPTIONS_H__
 #define __GLOBAL_EXCEPTIONS_H__
 
+#include <string>
+
 //The following are for non-Mac systems
 const int noErr = 0;
 const int eofErr = -39;
 
 class MemoryError {
 	private:
-		char *	ErrorMessage;
+		std::string	ErrorMessage;	//a copy per exception object, so copying a thrown MemoryError is safe
 	public:
 		MemoryError(void) {};
-		MemoryError(const char *Message);
+		MemoryError(const char *Message) : ErrorMessage(Message ? Message : "") {};
+		const std::string & GetMessage(void) const {return ErrorMessage;};
 };
 class DataError {
 	public:

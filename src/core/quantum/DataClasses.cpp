@@ -1866,9 +1866,4 @@ bool Frame::SurfaceExportPossible(void) {
 	for (const std::unique_ptr<Surface> & surface : Surfaces) result = (result || surface->ExportPossible());
 	return result;
 }
-MemoryError::MemoryError(const char *Message) {
-	long length = strlen(Message);
-	ErrorMessage = new char [length + 1];	//with the terminator
-	memcpy(ErrorMessage, Message, length + 1);
-};
 
