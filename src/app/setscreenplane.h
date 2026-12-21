@@ -26,7 +26,7 @@
 /*!
  * Forward declarations
  */
-typedef class MolDisplayWin MolDisplayWin;
+class MolDisplayWin;
 ////@begin forward declarations
 ////@end forward declarations
 

@@ -74,7 +74,7 @@
 
 class BuilderDlg;
 
-typedef class MolDisplayWin MolDisplayWin;
+class MolDisplayWin;
 /**
  * Defines a widget for displaying an OpenGL canvas.	At this time it is a
  * child of the wxGLCanvas widget class.

@@ -34,19 +34,17 @@
 #include <memory>
 #include "MyTypes.h"
 
-typedef class BondsDlg BondsDlg;
-typedef class CoordinatesWindow CoordinatesWindow;
-typedef class EnergyPlotDialog EnergyPlotDialog;
-typedef class FrequenciesDialog FrequenciesDialog;
-typedef class SurfacesWindow SurfacesWindow;
-typedef class InputBuilderWindow InputBuilderWindow;
-typedef class ModeAnimation ModeAnimation;
-typedef class ZMatrixCalculator ZMatrixCalculator;
-typedef class setPreference setPreference;
-typedef struct qtData qtData;
-typedef class MolStatusBar MolStatusBar;
-typedef class UndoSnapShot UndoSnapShot;
-//typedef class ExportOptionsDialog ExportOptionsDialog;
+class BondsDlg;
+class CoordinatesWindow;
+class EnergyPlotDialog;
+class FrequenciesDialog;
+class SurfacesWindow;
+class InputBuilderWindow;
+class ModeAnimation;
+class ZMatrixCalculator;
+class setPreference;
+class MolStatusBar;
+class UndoSnapShot;
 class ExportOptionsDialog;
 
 //#define ID_LOCAL_PREFERENCES 501
