@@ -35,12 +35,6 @@ ControlGroup::ControlGroup(void) {
 	InitProgPaneData();
 	NPrint=ITol=ICut=0;
 }
-ControlGroup::ControlGroup(ControlGroup *Copy) {
-	if (Copy == NULL) return;
-	*this = *Copy;
-}
-ControlGroup::~ControlGroup(void) {
-}
 void ControlGroup::InitControlPaneData(void) {
 	ExeType.reset();
 	SCFType=GAMESSDefaultSCFType;

@@ -33,22 +33,8 @@
 DataGroup::DataGroup(void) {
 	InitData();
 }
-DataGroup::DataGroup(DataGroup *Copy) {
-	if (Copy) {
-		*this = *Copy;
-		Title = NULL;
-		if (Copy->Title) {
-			const size_t titleSize = 1+strlen(Copy->Title);
-			Title = new char[titleSize];
-			memcpy(Title, Copy->Title, titleSize);
-		}
-	}
-}
-DataGroup::~DataGroup(void) {
-	if (Title) delete [] Title;
-}
 void DataGroup::InitData(void) {
-	Title = 0;
+	Title.clear();
 	Coord = NumZVar = 0;
 	PointGroup = 1;
 	PGroupOrder = Options = 0;
@@ -136,8 +122,7 @@ short DataGroup::SetPointGroupOrder(short NewOrder) {
 	return PGroupOrder;
 }
 short DataGroup::SetTitle(const char *NewTitle, long length) {
-	if (Title) delete[] Title;
-	Title = NULL;
+	Title.clear();
 
 	if (length == -1) length = strlen(NewTitle);
 
@@ -150,22 +135,16 @@ short DataGroup::SetTitle(const char *NewTitle, long length) {
 	if (length <= 0) return 0;
 	if (length > 132) return -1;	//Title card is limited to one line
 
-	Title = new char[length + 1];
-	if (Title == NULL) throw MemoryError();
 	j=0;
 	for (i=TitleStart; i<=TitleEnd; i++) {
-		if ((NewTitle[i] == '\n')||(NewTitle[i] == '\r')) {
-			Title[j] = 0;
-			break;
-		}
-		Title[j] = NewTitle[i];
+		if ((NewTitle[i] == '\n')||(NewTitle[i] == '\r')) break;
+		Title += NewTitle[i];
 		j++;
 	}
-	Title[j]=0;
 	return j;
 }
 const char * DataGroup::GetTitle(void) const {
-	return Title;
+	return Title.empty() ? NULL : Title.c_str();
 }
 CoordinateType DataGroup::GetCoordType(void) const {
 	return (CoordinateType) Coord;
@@ -248,8 +227,8 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 		File->WriteLine(" $CONTRL COORD=FRAGONLY $END", true);
 	File->WriteLine(" $DATA ", true);
 		//title
-	if (Title == NULL) File->WriteLine("Title goes here", true);
-	else File->WriteLine(Title, true);
+	if (Title.empty()) File->WriteLine("Title goes here", true);
+	else File->WriteLine(Title.c_str(), true);
 		//Point Group
 	if (((int) PointGroup > GAMESS_CI) && ((int) PointGroup < GAMESS_TD)) {
 		File->WriteLine(mmp::Format("%s %d", GetPointGroupText(), PGroupOrder), true);
@@ -393,7 +372,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 void DataGroup::WriteXML(XMLElement * parent) const {
 	char line[kMaxLineLength];
 	XMLElement * Ele = parent->addChildElement(CML_convert(MMP_IODataGroupElement));
-	if (Title) Ele->addChildElement(CML_convert(MMP_IODGTitle), Title);
+	if (!Title.empty()) Ele->addChildElement(CML_convert(MMP_IODGTitle), Title.c_str());
 	if (PointGroup) {
 		snprintf(line, kMaxLineLength, "%d", PointGroup);
 		XMLElement * t = Ele->addChildElement(CML_convert(MMP_IODGPointGroup), line);
@@ -512,16 +491,8 @@ const char * GuessGroup::ConvertGuessType(const int & type) {
 GuessGroup::GuessGroup(void) {
 	InitData();
 }
-GuessGroup::GuessGroup(GuessGroup *Copy) {	//copy constructor
-	if (Copy) {
-		*this = *Copy;
-		IOrder = JOrder = NULL;
-			//check and copy I & J order here
-	}
-}
 void GuessGroup::InitData(void) {
 	MOTolZ = MOTolEquil = 0.0f;
-	IOrder = JOrder = NULL;
 	NumOrbs = 0;
 	VecSource = 0;
 	GuessType = 0;

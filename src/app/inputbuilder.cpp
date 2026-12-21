@@ -2825,7 +2825,7 @@ void InputBuilderWindow::OnRevertbuttonClick( wxCommandEvent& /*event*/ )
             TmpInputRec->Control->RevertControlPane(OldData->Control.get());
             break;
         case DATA_PANE:
-            TmpInputRec->Data.reset(new DataGroup(OldData->Data.get()));
+            TmpInputRec->Data.reset(new DataGroup(*OldData->Data));
             break;
         case SYSTEM_PANE:
             *(TmpInputRec->System) = *(OldData->System);

@@ -40,7 +40,7 @@ namespace {
 /// A new group copied from the one in from, or null when from is null.
 template <class Group>
 std::unique_ptr<Group> CloneGroup(const std::unique_ptr<Group> & from) {
-	return from ? std::unique_ptr<Group>(new Group(from.get())) : std::unique_ptr<Group>();
+	return from ? std::unique_ptr<Group>(new Group(*from)) : std::unique_ptr<Group>();
 }
 }
 

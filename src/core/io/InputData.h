@@ -225,8 +225,6 @@ class ControlGroup {
 		CCRunType SetCCType(const char * n);
 				//other member functions
 		ControlGroup(void);
-		ControlGroup(ControlGroup *Copy);
-		~ControlGroup(void);
 		void InitControlPaneData(void);
 		void InitProgPaneData(void);
 		void WriteToFile(BufferFile *File, InputData *IData, long NumElectrons);
@@ -308,7 +306,6 @@ class SystemGroup {
 		bool SetParallel(bool State);
 				//other member functions
 		SystemGroup(void);
-		SystemGroup(SystemGroup *Copy);
 		void InitData(void);
 		void WriteToFile(BufferFile *File);
 		void WriteXML(XMLElement * parent) const;
@@ -429,7 +426,6 @@ class BasisGroup {
 		inline void CheckBasis(bool state) {Flags = (Flags& 0xFB) + (state?4:0);};
 				//other member functions
 		BasisGroup(void);
-		BasisGroup(BasisGroup *Copy);
 		void InitData(void);
 		long WriteToFile(BufferFile *File, MoleculeData * lData);
 		void WriteXML(XMLElement * parent) const;
@@ -448,7 +444,7 @@ enum CoordinateType {
 };
 class DataGroup {
 	private:
-		char		*Title;
+		std::string	Title;	///< empty when there is no title
 		short		Coord;
 		short		NumZVar;
 		char		PointGroup;
@@ -487,8 +483,6 @@ class DataGroup {
 		short SetNumZVar(short NewNum);
 				//other member functions
 		DataGroup(void);
-		DataGroup(DataGroup *Copy);
-		~DataGroup(void);
 		void InitData(void);
 		void WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs * Prefs, long BasisTest);
 		void WriteXML(XMLElement * parent) const;
@@ -571,8 +565,6 @@ class GuessGroup {
 	private:
 		float		MOTolZ;
 		float		MOTolEquil;
-		long		*IOrder;
-		long		*JOrder;
 		long		NumOrbs;
 		short		VecSource;
 		short		GuessType;
@@ -598,8 +590,6 @@ class GuessGroup {
 		static const char * ConvertGuessType(const int & type);
 				//other member functions
 		GuessGroup(void);
-		GuessGroup(GuessGroup *Copy);
-	//	~GuessGroup(void);	//not needed until iorder and jorder are used
 		void InitData(void);
 		void WriteToFile(BufferFile *File, InputData *IData, MoleculeData * orbdata);
 		void WriteVecGroup(BufferFile *File, MoleculeData * lData);
@@ -672,7 +662,6 @@ class SCFGroup {
 			/// Add a value to the end of the NPREO array
 		void AddNPREOValue(const long & d) {NPREOVector.push_back(d);};
 		SCFGroup(void);
-		SCFGroup(SCFGroup *Copy);
 		void InitData(void);
 			//no destructor for now
 		void WriteToFile(BufferFile *File, InputData *IData);
@@ -690,7 +679,6 @@ class MP2Group {
 		bool		MP2Prop;
 	public:
 		MP2Group(void);
-		MP2Group(MP2Group *Copy);
 		void InitData(void);
 
 		inline double GetIntCutoff(void) const {return CutOff;};
@@ -725,7 +713,6 @@ class HessianGroup {
 							//Bit 5: vibrational analysis
 	public:
 		HessianGroup(void) {InitData();};
-		HessianGroup(HessianGroup *Copy) {*this = *Copy;};
 		void InitData(void);
 
 		inline float GetDisplacementSize(void) const {return DisplacementSize;};
@@ -877,7 +864,6 @@ class DFTGroup {
 		char	BitFlags;
 	public:
 		DFTGroup(void) {InitData();};
-		DFTGroup(DFTGroup *Copy) {*this = *Copy;};
 		const DFTGroup & operator=(const DFTGroup & other) {
 			BitFlags=other.BitFlags; 
 			GridSwitch=other.GridSwitch; Threshold=other.Threshold; Functional=other.Functional; 
@@ -949,7 +935,6 @@ class StatPtGroup {
 		short		nRecalcHess;
 	public:
 		StatPtGroup(void) {InitData();};
-		StatPtGroup(StatPtGroup *Copy) {*this = *Copy;};
 		void InitData(void);
 
 		inline float GetOptConvergance(void) const {return OptConvergance;};

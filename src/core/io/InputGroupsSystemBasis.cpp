@@ -298,9 +298,6 @@ bool SystemGroup::SetParallel(bool State) {
 SystemGroup::SystemGroup(void) {
 	InitData();
 }
-SystemGroup::SystemGroup(SystemGroup *Copy) {
-	if (Copy) *this=*Copy;
-}
 void SystemGroup::InitData(void) {
 	TimeLimit = 0;
 	Memory = 0.0;
@@ -456,11 +453,6 @@ void SystemGroup::WriteToFile(BufferFile *File) {
 		//BasisGroup member functions
 BasisGroup::BasisGroup(void) {
 	InitData();
-}
-BasisGroup::BasisGroup(BasisGroup *Copy) {
-	if (Copy) {
-		*this = *Copy;
-	}
 }
 void BasisGroup::InitData(void) {
 	Split2[0]=Split2[1]=0.0f;

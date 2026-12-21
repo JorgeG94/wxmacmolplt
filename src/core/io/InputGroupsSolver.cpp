@@ -32,12 +32,6 @@
 SCFGroup::SCFGroup(void) {
 	InitData();
 }
-SCFGroup::SCFGroup(SCFGroup *Copy) {
-	if (Copy)
-		*this = *Copy;
-	else
-		SCFGroup();
-}
 void SCFGroup::InitData(void) {
 	SOGTolerance = EnErrThresh = DEMCutoff = DampCutoff = 0.0;
 	ConvCriteria = MaxDIISEq = MVOCharge = 0;
@@ -277,9 +271,6 @@ void SCFGroup::SetGVBNODegValue(int index, long value) {
 #pragma mark MP2Group
 MP2Group::MP2Group(void) {
 	InitData();
-}
-MP2Group::MP2Group(MP2Group *Copy) {
-	*this = *Copy;
 }
 void MP2Group::InitData(void) {
 	CutOff = 0.0;
