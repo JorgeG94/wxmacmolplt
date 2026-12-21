@@ -313,7 +313,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 					scanCount = sscanf(&Line[bytesRead], "%s%n", tmpStr, &bytesConsumed);
 					if (1==scanCount) {
 						tmpStr[4] = '\0'; // SymType is 5 chars wide and must be null-terminated
-						strncpy(&OrbSet->SymType[5*symCount], tmpStr, 4);
+						strncpy(&OrbSet->SymType[5*symCount], tmpStr, 5);
 						bytesRead+=bytesConsumed;
 						++iSymCount;
 						++symCount;
@@ -399,7 +399,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 					scanCount = sscanf(&Line[bytesRead], "%s%n", tmpStr, &bytesConsumed);
 					if (1==scanCount) {
 						tmpStr[4] = '\0'; // SymType is 5 chars wide and must be null-terminated
-						strncpy(&lFrame->Orbs[0]->SymTypeB[5*symCount], tmpStr, 4);
+						strncpy(&lFrame->Orbs[0]->SymTypeB[5*symCount], tmpStr, 5);
 						bytesRead+=bytesConsumed;
 						++iSymCount;
 						++symCount;

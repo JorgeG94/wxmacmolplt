@@ -624,16 +624,16 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 	Buffer->SetFilePos(FilePos);
 		//test for Q P since there are two possible formats (Q P... include some mode information)
 	if (QPpresent) {
-		strncpy(Etext, "ENERGY         ENERGY       ENERGY", 34);
+		memcpy(Etext, "ENERGY         ENERGY       ENERGY", 34);
 		Elength = 34;
 		EStartPos = 41;
 	} else if (newQPformat) {	//After Sep62001R5 the header changed a bit
-		strncpy(Etext, "E         ENERGY         ENERGY", 31);
+		memcpy(Etext, "E         ENERGY         ENERGY", 31);
 		Elength = 31;
 		EStartPos = 41;
 		QPpresent = true;
 	} else {
-		strncpy(Etext, "ENERGY        ENERGY          ENERGY", 36);
+		memcpy(Etext, "ENERGY        ENERGY          ENERGY", 36);
 		Elength = 36;
 		EStartPos = 12;
 	}
