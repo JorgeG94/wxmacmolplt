@@ -742,6 +742,9 @@ long BufferFile::WriteLine(const char *text, bool NewLine) {
 	}
 	return nchar;
 }
+long BufferFile::WriteLine(const std::string & text, bool NewLine) {
+	return WriteLine(text.c_str(), NewLine);
+}
 bool BufferFile::SetOutput(bool State) {
 	DoIt = State;
 	return DoIt;

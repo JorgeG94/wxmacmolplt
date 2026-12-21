@@ -218,6 +218,8 @@ class BufferFile {
 		 * @param newline Flag to force an EOL char after this text.
 		 */
 		long WriteLine(const char *text, bool newline);
+		/// As above for a std::string (written up to the first NUL, like the C version)
+		long WriteLine(const std::string & text, bool newline);
 		/** SetOutput allows you to turn off actual writing and just count the bytes output
 		 * to obtain the accurate output size (in a brute force fashion).
 		 * @param State true for normal output, false to just count bytes.

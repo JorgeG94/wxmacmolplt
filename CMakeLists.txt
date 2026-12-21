@@ -138,6 +138,15 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/bond-sites
         COMMAND core_bond_sites_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_string_format_test tests/core/core_string_format_test.cpp)
+    target_link_libraries(core_string_format_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_string_format_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_string_format_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/string-format COMMAND core_string_format_test)
+
     add_executable(core_text_test tests/core/core_text_test.cpp)
     target_link_libraries(core_text_test PRIVATE macmolplt_core)
     if(MSVC)

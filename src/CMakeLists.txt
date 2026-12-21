@@ -49,6 +49,7 @@ add_library(macmolplt_core STATIC
     core/io/CMLReadData.cpp
     core/io/CMLWrite.cpp
     core/io/Files.cpp
+    core/io/StringFormat.cpp
     core/io/InputData.cpp
     core/io/InputDataRead.cpp
     core/io/InputDeckWriter.cpp
@@ -98,6 +99,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
+            core/io/StringFormat.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
