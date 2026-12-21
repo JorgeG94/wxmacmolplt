@@ -53,6 +53,26 @@ int main() {
 		}
 	}
 
+	{
+		// SetView keeps its arguments, for renderers that place the model
+		// themselves.
+		Camera view;
+		Matrix4D rotation;
+		InitRotationMatrix(rotation);
+		rotation[0][0] = 0.0f;
+		rotation[0][1] = 1.0f;
+		rotation[1][0] = -1.0f;
+		rotation[1][1] = 0.0f;
+		view.SetView(rotation, CPoint3D(1.0f, 2.0f, 3.0f), 7.0f);
+		if (!Close(view.GetViewRotation()[0][1], 1.0f) ||
+			!Close(view.GetViewRotation()[1][0], -1.0f) ||
+			!Close(view.GetViewCentroid().y, 2.0f) ||
+			!Close(view.GetViewWindowSize(), 7.0f)) {
+			std::fprintf(stderr, "SetView arguments not kept\n");
+			return 4;
+		}
+	}
+
 	std::printf("camera tests passed\n");
 	return 0;
 }

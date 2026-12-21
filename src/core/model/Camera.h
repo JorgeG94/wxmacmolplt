@@ -41,6 +41,13 @@ public:
 	/// The model view matrix SetView made, in OpenGL's column major order
 	/// (identity until SetView is called).
 	const float *GetModelViewMatrix(void) const { return modelView; }
+	/// The arguments of the last SetView (identity, the origin and 0 before
+	/// it). A renderer that places the model step by step, or that needs the
+	/// molecule's orientation or the zoom, reads them here rather than from
+	/// the model, so that it draws from the scene and the camera alone.
+	const Matrix4D & GetViewRotation(void) const { return viewRotation; }
+	const CPoint3D & GetViewCentroid(void) const { return viewCentroid; }
+	float GetViewWindowSize(void) const { return viewWindowSize; }
 
 	/// Where a point of the model lands in the window: x and y in pixels from
 	/// the viewport's top left corner (the y axis wx uses; the viewport's own
@@ -67,6 +74,9 @@ public:
 private:
 	float projection[16];
 	float modelView[16];
+	Matrix4D viewRotation;
+	CPoint3D viewCentroid;
+	float viewWindowSize;
 };
 
 #endif

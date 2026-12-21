@@ -16,6 +16,11 @@ Camera::Camera() {
 	modelView[5] = 1.0f;
 	modelView[10] = 1.0f;
 	modelView[15] = 1.0f;
+	for (int column = 0; column < 4; column++) {
+		for (int row = 0; row < 4; row++) viewRotation[column][row] = (column == row) ? 1.0f : 0.0f;
+	}
+	viewCentroid = CPoint3D(0.0f, 0.0f, 0.0f);
+	viewWindowSize = 0.0f;
 }
 
 void Camera::SetPerspective(float fovDegrees, float aspectRatio,
@@ -100,6 +105,11 @@ void Camera::TrackballRotate(const ScreenPoint & from,
 }
 
 void Camera::SetView(const Matrix4D rotation, const CPoint3D & centroid, float windowSize) {
+	for (int column = 0; column < 4; column++) {
+		for (int row = 0; row < 4; row++) viewRotation[column][row] = rotation[column][row];
+	}
+	viewCentroid = centroid;
+	viewWindowSize = windowSize;
 	// OpenGL multiplies translate(0, 0, -windowSize) * rotation *
 	// translate(-centroid), with the rotation's memory read as column major
 	// (Matrix4D[i][j] is column i, row j).
