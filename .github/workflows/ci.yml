@@ -123,6 +123,37 @@ jobs:
         working-directory: build
         run: ctest --output-on-failure
 
+  # The core library under AddressSanitizer and UndefinedBehaviorSanitizer:
+  # leaks, heap overreads and undefined behaviour fail the job. UBSan does not
+  # recover, so the first report in a test ends it. Runs the golden dumps and
+  # the truncated-file reads, so it covers the readers on every input.
+  sanitizers:
+    name: Core library under ASan and UBSan (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMMP_BUILD_APP=OFF \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        working-directory: build
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=0
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --output-on-failure
+
   # pip install the Python package (core library only, no GUI dependencies)
   # and test it against the golden values.
   python:
