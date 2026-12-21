@@ -55,50 +55,7 @@ struct KnownFailure {
 	bool onlyUnderAsan;		// the bug is an overread that only a sanitizer sees
 };
 
-const KnownFailure kKnownFailures[] = {
-	// bug 1: BufferFile reads past the end of a file with no final newline (ASan only)
-	{"longline-no-eol.arc", 1, true},
-	{"longline-no-eol.irc", 1, true},
-	{"longline-no-eol.log", 1, true},
-	{"longline-no-eol.mol", 1, true},
-	{"longline-no-eol.molden", 1, true},
-	{"longline-no-eol.mop", 1, true},
-	{"longline-no-eol.txt", 1, true},
-	{"tests/golden/inputs/gamess/exam01.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam02.log@33%", 1, true},
-	{"tests/golden/inputs/gamess/exam04.log@33%", 1, true},
-	{"tests/golden/inputs/gamess/exam06.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam11.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam13.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam15.log@33%", 1, true},
-	{"tests/golden/inputs/gamess/exam20.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam23.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam25.log@3%", 1, true},
-	{"tests/golden/inputs/gamess/exam26.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam27.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam29.log@3%", 1, true},
-	{"tests/golden/inputs/gamess/exam30.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam32.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam33.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam35.log@3%", 1, true},
-	{"tests/golden/inputs/gamess/exam36.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam38.log@3%", 1, true},
-	{"tests/golden/inputs/gamess/exam39.log@3%", 1, true},
-	{"tests/golden/inputs/gamess/exam41.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam43.log@3%", 1, true},
-	{"tests/golden/inputs/gamess/exam46.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam47.log@10%", 1, true},
-	{"tests/golden/inputs/gamess/exam48.log@3%", 1, true},
-	{"tests/golden/inputs/molplt_no_atoms.txt@3%", 1, true},
-	// bug 3: OrbitalRec::ReSize frees new[] memory with delete (ASan only)
-	{"tests/golden/inputs/gamess/exam40.log@33%", 3, true},
-	{"tests/golden/inputs/gamess/exam40.log@50%", 3, true},
-	{"tests/golden/inputs/gamess/exam40.log@77%", 3, true},
-	// bug 4: exception swallowed, then OrbSet dereferenced (segfault)
-	{"tests/golden/inputs/gamess/exam32.log@77%", 4, false},
-	{"tests/golden/inputs/gamess/exam34.log@77%", 4, false},
-	{"tests/golden/inputs/gamess/exam45.log@77%", 4, false},
-};
+const std::vector<KnownFailure> kKnownFailures = {};
 
 const int kCutPercents[] = {3, 10, 33, 50, 77};
 const char * const kSyntheticExtensions[] = {
