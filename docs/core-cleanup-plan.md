@@ -4,8 +4,10 @@ Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
 `src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
-1-4 and 6 done, step 5 open (see its notes); stage 6 mostly done (see its
-notes). Goal: make the old part of `src/core/` safe, readable and testable without changing what it computes.
+1-4 and 6 done, step 5 open (see its notes); stage 6 done apart from
+`enum class` and `-Wswitch`; stages 7, 8 and 9 started (see their notes).
+Goal: make the old part of `src/core/` safe, readable and testable without
+changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
 builds and passes, no reference changes without an explanation, one owner per
 file).
@@ -516,9 +518,15 @@ time as the named stages without sharing a file.
   `inline constexpr char[]`; the 60 unused dialog-item macros in
   `InputData.h` are gone; `Ptr`, `Str255` (and the Pascal-string
   `GetAtomLabel`/`SetAtomLabel` overloads), `OSErr` and `Boolean` are gone.
-  The prefs are XML, so `Boolean` to `bool` changed no file format. Open: the
-  rest of the macros (`XML.hpp`, `BFiles.h`, `MyTypes.h`, `MEP.cpp`,
-  `Geometries.cpp`, ...), `enum class` for the stored enums, and `-Wswitch`.
+  The prefs are XML, so `Boolean` to `bool` changed no file format. Then the
+  rest: typed constants in `XML.hpp`, `BFiles.h`, `MyTypes.h`, `MEP.cpp` and
+  `OrbitalsInternal.h`, functions for `NR_SIGN`/`PYTHAG` and `MATCH`, a
+  lambda for `DO_SITE`; unused resource-string macros deleted. The macros
+  left are include guards, `MMP_PRINTF_FORMAT`/`MMP_PRINTF_LIKE`,
+  `MMP_FORCE_INLINE`, `wxMacMolPlt_VERSION` (pasted into string literals),
+  `ENABLE_INTERACTIVE_MODE` and `STB_TRUETYPE_IMPLEMENTATION`. Fixed on the
+  way: on MSVC, `XML.cpp` compared booleans case-sensitively. Open: `enum
+  class` for the stored enums, and `-Wswitch`.
 
 ### 7. `InputData` and the GAMESS deck writer (medium to large)
 
@@ -539,6 +547,14 @@ time as the named stages without sharing a file.
   setters (list them in the brief).
 - Size: large; one owner of `InputData.*`, so serial inside the stage, but
   parallel with 4 and 8.
+- Done (2026-12-21): no `MolDisplayWin` in a core signature (the
+  save-as and edit-deck dialogs are `MolDisplayWin` methods in the app);
+  `InputData` and `MoleculeData::InputOptions` own their groups through
+  `std::unique_ptr` with real copy operations (`core/inputdata-copy` writes
+  the deck of a copy and checks the original is unchanged); the groups copy
+  by default and `DataGroup::Title` is a `std::string`. Fixed on the way:
+  `FMOGroup`'s copy dropped the INDAT order flag. Open: the table-driven
+  writer and reader, and the `char *` text setters.
 
 ### 8. `orbitals.cpp` and `quantum/` (medium to large)
 
@@ -560,6 +576,24 @@ time as the named stages without sharing a file.
 - Risks: floating-point summation order (never reorder a sum without a
   test); `float`/`double` mixing (`-Wfloat-conversion` 105 here) is behaviour,
   not noise: change it only with a golden-checked reason.
+- Done (2026-12-21): `RotateVectors` (510 lines) is one generic rotation of
+  Cartesian shells; `CalculateGridStreamlined` (546 lines) and
+  `SetupMOScreens`/`CalculateMOAmplitude` are split into per-shell kernels.
+  The splits give bit-identical grids (checked on 62 inputs and synthetic
+  bases with every shell type, at 1, 4 and 64 threads) and are not slower.
+  New tests: `core/rotate-vectors` (rotating coordinates and coefficients
+  together leaves amplitudes unchanged), `core/basis-labels`,
+  `core/orbital-grid` (streamlined grid against `CalculateMOAmplitude` for
+  every shell type, with screening) and `core/grid-thread-invariance`
+  (bit-identical grids for 1, 2, 3, 7 and 64 threads). Bugs fixed:
+  `RotateVectors` gave wrong d, f and g coefficients; spherical g shells in
+  the 3D grid missed a factor x^2-y^2; a screened spherical shell shifted the
+  coefficients of the shells after it; reverse phase did nothing for 3D
+  orbitals; grids depended on the thread count; the progress counters raced
+  (ThreadSanitizer is now clean); a basis map entry of -1 read out of
+  bounds. `CalculateMOAmplitude2` (unused and wrong) is gone. Open:
+  `CalculateMOGrid`'s raw thread objects, the other unchecked `BasisMap`
+  loops, and the spherical layout in `RotateVectors`.
 
 ### 9. Globals, headers and layering (small to medium; last)
 
@@ -582,6 +616,10 @@ time as the named stages without sharing a file.
   XYZ, MDL mol, VRML, POV, energies, frequencies, GAMESS export) into
   `src/core/io/writers/` so they are testable in the core-only build and
   available to Python (`mmp::Molecule::Write*`, an API addition).
+- Done (2026-12-21): `CPoint3D` has defaulted copies (no
+  `-Wdeprecated-copy`), no `typedef class X X;` in `src/`, no
+  `using namespace std;`, `override` on the app's `wxApp` overrides (the
+  clang app build works). Open: the globals, the friends, include-what-you-use.
 
 ### 10. Reformat everything with clang-format (small; after all the above)
 
