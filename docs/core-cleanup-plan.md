@@ -2,7 +2,7 @@
 
 Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3 and 6 done, items 4 and 5 (format
-fixtures, writer tests) open. Goal: make the old part of
+fixtures, writer tests) open; stage 2 done (see its notes). Goal: make the old part of
 `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
 builds and passes, no reference changes without an explanation, one owner per
@@ -318,6 +318,25 @@ time as the named stages without sharing a file.
 - Parallel: the four splits touch different files and can be four agents;
   `src/CMakeLists.txt` has one owner, so the agents hand their file lists to
   one integrator, or work in sequence on that file.
+- Done (2026-12-21): `Files.cpp` became `Files.cpp` (dispatch only),
+  `ReaderUtil.cpp`, `InputDataRead.cpp` and eleven files in `io/readers/`
+  (the GAMESS log reader is three: `GamessLogReader`, `GamessLogHelpers`,
+  `GamessTrajectoryReader`); `InputData.cpp` became `InputGroups*.cpp` by
+  class family plus `InputDeckWriter.cpp`; `CML.cpp` became `CMLWrite`,
+  `CMLRead`, `CMLReadData`, `CMLNames`; `orbitals.cpp` became `OrbitalRec`,
+  `MOAmplitude`, `Orb2DSurface`, `Orb3DSurface`, `TEDensity3DSurface` (the
+  name tables stay in `orbitals.cpp`); `Frame.cpp` lost `FrameOrbitals` and
+  `FrameVibrations`. Every file is under 1500 lines; sorted-line diffs show
+  no removed line. Found while moving, not fixed: gcc `-Wformat-overflow` in
+  `InputDeckWriter.cpp` (MOPAC Z-matrix, `%s` up to 255 bytes into
+  `char[133]`) and `InputGroupsControl`/`InputGroupsDataGuess` (stage 3);
+  `InputGroupsSolver.cpp` compares the float `DisplacementSize != 0.01`, which
+  clang flags as always true, so `VIBSIZ` is always written (stage 5 or 7);
+  dead `temp.clear(); temp << num;` and a signed/unsigned compare in
+  `XMLElement::AddLongArray` (`CMLWrite.cpp`). The new files compile
+  warning-free on gcc and clang apart from those, but stay off the `-Werror`
+  list until stage 3: MSVC `/WX` would fail on their `sprintf`/`strcpy`
+  (C4996).
 
 ### 3. String and buffer safety (medium to large, parallel by file)
 
