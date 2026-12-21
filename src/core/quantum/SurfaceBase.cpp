@@ -23,6 +23,7 @@
 #include "Math3D.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include <algorithm>
 #include <string.h>
 #include <cstdarg>
 #include <cstdlib>
@@ -624,13 +625,7 @@ long Surf2DBase::ExportPOV(MoleculeData */*MainData*/, WinPrefs *Prefs,
 
 /* member functions for the base 3D surface class */
 Surf3DBase::Surf3DBase(WinPrefs * Prefs) {
-	ContourHndl = NULL;
-	VertexList = NULL;
-	List = NULL;
-	Grid = NULL;
-	SurfaceNormals = NULL;
 	GridMin = GridMax = 0;
-	GridAllocation = ContourAllocation = ListAllocation = SNormAllocation = VertexAllocation = 0;
 	NumVertices = NumPosContourTriangles = NumNegContourTriangles = 0;
 
 	SurfaceOptions * lOpts = Prefs->GetSurfaceOptions();
@@ -649,24 +644,13 @@ Surf3DBase::Surf3DBase(WinPrefs * Prefs) {
 	MaxMEPValue = 0.1f;
 }
 Surf3DBase::Surf3DBase(void) : Surface() {
-	ContourHndl = NULL;
-	List = NULL;
-	Grid = NULL;
-	SurfaceNormals = NULL;
-	VertexList = NULL;
-	GridAllocation = ContourAllocation = ListAllocation = SNormAllocation = VertexAllocation = 0;
 	NumVertices = NumPosContourTriangles = NumNegContourTriangles = 0;
 	GridMin = GridMax = 0;
 	Mode = 0;
 	MaxMEPValue = 0.1f;
 }
-Surf3DBase::~Surf3DBase(void) {
-	FreeContour();
-	FreeGrid();
-}
 void Surf3DBase::Export(BufferFile * Buffer, exportFileType eft) {
-	float * lGrid;
-	lGrid = Grid;
+	const float * lGrid = Grid.data();
 	char * label = GetLabel();
 	// our text file type
 	if (eft == 0) {
@@ -754,63 +738,51 @@ void Surf3DBase::SetupGridParameters(Frame * lFrame) {
 }
 void Surf3DBase::AllocateGrid(long NumPoints) {
 	MeshChanged();
-	if (NumPoints > 0) {
-		Grid = new float[NumPoints];
-		if (Grid) GridAllocation = NumPoints;
-	} else {
-		if (Grid) delete Grid;
-		Grid = NULL;
-		GridAllocation = 0;
-	}
+	ReleaseStorage(Grid);
+	if (NumPoints > 0) Grid.assign((size_t) NumPoints, 0.0f);
 };
 bool Surf3DBase::AllocateContour(long NumPoints) {
 	MeshChanged();
-	ContourHndl = new CPoint3D[NumPoints];
-	VertexList = new long[6*NumPoints];
-	if (ContourHndl) ContourAllocation = NumPoints;
-	if (VertexList) VertexAllocation = 6*NumPoints;
-	return ((ContourHndl != NULL)&&(VertexList != NULL));
+	ContourHndl.assign((size_t) std::max(0L, NumPoints), CPoint3D());
+	VertexList.assign((size_t) std::max(0L, 6*NumPoints), 0L);
+	return true;
 };
 bool Surf3DBase::AllocateContour(long cNumVertices, long NumTriangles) {
 	MeshChanged();
-	ContourHndl = new CPoint3D[cNumVertices];
-	VertexList = new long[3*NumTriangles];
-	if (ContourHndl) ContourAllocation = cNumVertices;
-	if (VertexList) VertexAllocation = 3*NumTriangles;
-	return ((ContourHndl != NULL)&&(VertexList != NULL));
+	ContourHndl.assign((size_t) std::max(0L, cNumVertices), CPoint3D());
+	VertexList.assign((size_t) std::max(0L, 3*NumTriangles), 0L);
+	return true;
 };
 void Surf3DBase::AllocateList(long NumPoints) {
 	MeshChanged();
-	if (NumPoints <= 0 ) NumPoints = ContourAllocation;
-	List = new float[NumPoints];
-	if (List) ListAllocation = NumPoints;
+	if (NumPoints <= 0 ) NumPoints = (long) ContourHndl.size();
+	List.assign((size_t) NumPoints, 0.0f);
 };
 void Surf3DBase::AllocateNormals(long NumPoints) {
 	MeshChanged();
-	if (NumPoints <= 0 ) NumPoints = ContourAllocation;
-	SurfaceNormals = new CPoint3D[NumPoints];
-	if (SurfaceNormals) SNormAllocation = NumPoints;
+	if (NumPoints <= 0 ) NumPoints = (long) ContourHndl.size();
+	SurfaceNormals.assign((size_t) NumPoints, CPoint3D());
 };
 //The grid and contour are not rotated, just cleared. Thus the
 //surface must be manually updated later.
 void Surf3DBase::RotateSurface(Matrix4D /*RotationMatrix*/) {
-	if (ContourHndl) FreeContour();
-	if (Grid) FreeGrid();
+	FreeContour();
+	FreeGrid();
 }
 void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 	if (!GridAvailable()) return;	//Grid must be already read in before contouring is possible
-	float	*Grid3D;
+	const float	*Grid3D;
 	long	iXPt, iYPt, iZPt, NumTriangles;
 	bool	HasPoint[12];
 //	UseSurfaceNormals(true);//temporary
 //	bool ComputeNormals = UseSurfaceNormals();
 	bool ComputeNormals = true;
 	CPoint3D	*Contour, *ContourNorm = NULL;
-	long	Points[12], * PreviousYZz, * CurrentYZz, *PreviousYZy, *CurrentYZy, *PreviousZ, *CurrentZ, *tp,
+	long	Points[12], *tp,
 			v0, v1, v2, v3, v4, v5, v6, v7;
 	float	SideLength;
 		//Check for and dispose of previous contours
-	if (ContourHndl) FreeContour();
+	FreeContour();
 	NumVertices = 0;
 	NumPosContourTriangles=0;
 	NumNegContourTriangles=0;
@@ -818,32 +790,28 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 		//Attempt to allocate memory for the 3D contour
 	long MaxContourPts = NumXGridPoints*NumYGridPoints;
 	if (ContourBothPosNeg()) MaxContourPts *= 2;
-	if (!AllocateContour(MaxContourPts)) return;	//return if memory allocation failed
+	AllocateContour(MaxContourPts);
 	if (ComputeNormals) AllocateNormals(MaxContourPts);
 
-	if (ComputeNormals && (SurfaceNormals == NULL)) return;
-		//Allocate memory for local arrays
-	PreviousYZz = new long[NumYGridPoints*NumZGridPoints];
-	CurrentYZz = new long[NumYGridPoints*NumZGridPoints];
-	PreviousYZy = new long[NumYGridPoints*NumZGridPoints];
-	CurrentYZy = new long[NumYGridPoints*NumZGridPoints];
-	PreviousZ = new long[NumZGridPoints];
-	CurrentZ = new long[NumZGridPoints];
-	if (!PreviousYZz || !CurrentYZz || !PreviousYZy || !CurrentYZy
-			|| !PreviousZ || !CurrentZ) {
-		FreeContour();
-		if (PreviousYZz) delete [] PreviousYZz;
-		if (CurrentYZz) delete [] CurrentYZz;
-		if (PreviousYZy) delete [] PreviousYZy;
-		if (CurrentYZy) delete [] CurrentYZy;
-		if (PreviousZ) delete [] PreviousZ;
-		if (CurrentZ) delete [] CurrentZ;
-		return;
-	}
+		//Local work arrays; the loops swap the Previous and Current pointers
+	std::vector<long> PreviousYZzStore((size_t) (NumYGridPoints*NumZGridPoints));
+	std::vector<long> CurrentYZzStore((size_t) (NumYGridPoints*NumZGridPoints));
+	std::vector<long> PreviousYZyStore((size_t) (NumYGridPoints*NumZGridPoints));
+	std::vector<long> CurrentYZyStore((size_t) (NumYGridPoints*NumZGridPoints));
+	std::vector<long> PreviousZStore((size_t) NumZGridPoints);
+	std::vector<long> CurrentZStore((size_t) NumZGridPoints);
+	long * PreviousYZz = PreviousYZzStore.data();
+	long * CurrentYZz = CurrentYZzStore.data();
+	long * PreviousYZy = PreviousYZyStore.data();
+	long * CurrentYZy = CurrentYZyStore.data();
+	long * PreviousZ = PreviousZStore.data();
+	long * CurrentZ = CurrentZStore.data();
 
-	Contour = ContourHndl;
-	if (ComputeNormals) ContourNorm = SurfaceNormals;
-	Grid3D = Grid;
+		//Raw pointers for the loops; refreshed whenever an array is regrown
+	Contour = ContourHndl.data();
+	if (ComputeNormals) ContourNorm = SurfaceNormals.data();
+	long * Vertices = VertexList.data();
+	Grid3D = Grid.data();
 
 	float TestPoint[8];
 	
@@ -864,28 +832,14 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 				for (iZPt=0; iZPt<(NumZGridPoints-1); iZPt++) {
 						//make sure there is enough room for the maximum number of vertices from
 						//this cube in the vertexarrays
-					if ((NumVertices+12)>=ContourAllocation) {
-						MaxContourPts = ContourAllocation + NumGridPoints*NumGridPoints;
-						CPoint3D * tempC = new CPoint3D[MaxContourPts];
-						if (tempC) {
-							for (long i=0; i<NumVertices; i++)
-								tempC[i] = Contour[i];
-							delete [] ContourHndl;
-							ContourHndl = Contour = tempC;
-							ContourAllocation = MaxContourPts;
-						}
+					if ((NumVertices+12)>=(long) ContourHndl.size()) {
+						MaxContourPts = (long) ContourHndl.size() + NumGridPoints*NumGridPoints;
+						ContourHndl.resize((size_t) MaxContourPts);
+						Contour = ContourHndl.data();
 						if (ComputeNormals) {
-							tempC = new CPoint3D[MaxContourPts];
-							if (tempC) {
-								for (long i=0; i<NumVertices; i++)
-									tempC[i] = ContourNorm[i];
-								delete [] SurfaceNormals;
-								SurfaceNormals = ContourNorm = tempC;
-								SNormAllocation = MaxContourPts;
-							} else ContourAllocation = SNormAllocation;	//increase failed so set the contour size back
+							SurfaceNormals.resize((size_t) MaxContourPts);
+							ContourNorm = SurfaceNormals.data();
 						}
-						if ((NumVertices+12)>=ContourAllocation)
-							goto Exit;	//Allocation failed so bail
 					}
 					for (int i=0; i<12; i++) HasPoint[i]=false;
 					v0 = n;
@@ -1056,22 +1010,13 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 					}
 					if ((index>0)&&(index<255)) {
 							//Check on memory and attempt to add if needed
-						if ((3*nContourTriangles+30)>=VertexAllocation) {
-							long NewNumVertexes = VertexAllocation + NumGridPoints*NumGridPoints;
-							long * tempV = new long[NewNumVertexes];
-							if (tempV) {
-								for (long i=0; i<(3*nContourTriangles); i++)
-									tempV[i] = VertexList[i];
-								delete [] VertexList;
-								VertexList = tempV;
-								VertexAllocation = NewNumVertexes;
-							}
-							if ((3*nContourTriangles+30)>=VertexAllocation)
-								goto Exit;	//Allocation failed so bail
+						if ((3*nContourTriangles+30)>=(long) VertexList.size()) {
+							VertexList.resize(VertexList.size() + (size_t) (NumGridPoints*NumGridPoints));
+							Vertices = VertexList.data();
 						}
-						SortContourPoints(Points, index, &(VertexList[3*nContourTriangles]), &NumTriangles);
+						SortContourPoints(Points, index, &(Vertices[3*nContourTriangles]), &NumTriangles);
 						if (ComputeNormals)
-							ComputeTriangleNormals(Contour, ContourNorm, &(VertexList[3*nContourTriangles]), NumTriangles);
+							ComputeTriangleNormals(Contour, ContourNorm, &(Vertices[3*nContourTriangles]), NumTriangles);
 						nContourTriangles += NumTriangles;
 					}
 					n++;
@@ -1100,12 +1045,6 @@ void Surf3DBase::Contour3DGrid(Progress * lProgress) {
 Exit:
 	MeshChanged();	// vertices, normals and triangle lists are final now
 	if (ComputeNormals) NormalizeNormalArray(ContourNorm, NumVertices);
-	if (PreviousYZz) delete [] PreviousYZz;	//free local storage
-	if (CurrentYZz) delete [] CurrentYZz;
-	if (PreviousYZy) delete [] PreviousYZy;
-	if (CurrentYZy) delete [] CurrentYZy;
-	if (PreviousZ) delete [] PreviousZ;
-	if (CurrentZ) delete [] CurrentZ;
 	return;
 }
 void NormalizeNormalArray(CPoint3D * ContourNorm, long &NumVertices)
@@ -1162,8 +1101,8 @@ void Surf3DBase::AdjustSurfaceNormals(void) {
 	CPoint3D	AveVec;
 	CPoint3D *	ContourNorm;
 	
-	if (!VertexList || !SurfaceNormals) return;
-	ContourNorm = SurfaceNormals;
+	if (VertexList.empty() || SurfaceNormals.empty()) return;
+	ContourNorm = SurfaceNormals.data();
 
 //	for (unsigned int pass=0; pass < 2; pass++) {
 //		if (pass == 0) {
@@ -1230,26 +1169,26 @@ long General3DSurface::ExportPOV(MoleculeData *MainData, WinPrefs */*Prefs*/,
 
 	long result=0;
 	if (Visible) {
-		if (ContourHndl && VertexList) {
-			if (UseSurfaceNormals() && SurfaceNormals) {
-				result = ExportPOVSurface(ContourHndl, SurfaceNormals,
-										  VertexList, NumPosContourTriangles,
+		if (!ContourHndl.empty() && !VertexList.empty()) {
+			if (UseSurfaceNormals() && !SurfaceNormals.empty()) {
+				result = ExportPOVSurface(ContourHndl.data(), SurfaceNormals.data(),
+										  VertexList.data(), NumPosContourTriangles,
 										  &PosColor, NULL, NULL, 1.0, MainData,
 										  Buffer);
 				if ((Mode & 4) && NumNegContourTriangles > 0)
-					result += ExportPOVSurface(ContourHndl,
-											   SurfaceNormals,
-											   &VertexList[3 * NumPosContourTriangles],
+					result += ExportPOVSurface(ContourHndl.data(),
+											   SurfaceNormals.data(),
+											   (VertexList.data() + 3*NumPosContourTriangles),
 											   NumNegContourTriangles,
 											   &NegColor, NULL, NULL, 1.0,
 											   MainData, Buffer);
 			} else {
-				result = ExportPOVSurface(ContourHndl, NULL, VertexList,
+				result = ExportPOVSurface(ContourHndl.data(), NULL, VertexList.data(),
 										  NumPosContourTriangles, &PosColor,
 										  NULL, NULL, 1.0, MainData, Buffer);
 				if ((Mode & 4) && NumNegContourTriangles > 0)
-					result += ExportPOVSurface(ContourHndl, NULL,
-											   &VertexList[3 * NumPosContourTriangles],
+					result += ExportPOVSurface(ContourHndl.data(), NULL,
+											   (VertexList.data() + 3*NumPosContourTriangles),
 											   NumNegContourTriangles,
 											   &NegColor, NULL, NULL, 1.0,
 											   MainData, Buffer);
@@ -1268,16 +1207,16 @@ long TEDensity3DSurface::ExportPOV(MoleculeData *MainData, WinPrefs */*Prefs*/,
 
 	long result = 0;
 	if (Visible) {
-		if (ContourHndl && VertexList) {
-			if ((UseSurfaceNormals())&&SurfaceNormals) {
-				result = ExportPOVSurface(ContourHndl, SurfaceNormals, VertexList,
+		if (!ContourHndl.empty() && !VertexList.empty()) {
+			if ((UseSurfaceNormals())&&!SurfaceNormals.empty()) {
+				result = ExportPOVSurface(ContourHndl.data(), SurfaceNormals.data(), VertexList.data(),
 										  NumPosContourTriangles,
-										  &PosColor, List, &NegColor, MaxMEPValue,
+										  &PosColor, DataOrNull(List), &NegColor, MaxMEPValue,
 										  MainData, Buffer);
 			} else {
-				result = ExportPOVSurface(ContourHndl, NULL, VertexList,
+				result = ExportPOVSurface(ContourHndl.data(), NULL, VertexList.data(),
 										  NumPosContourTriangles,
-										  &PosColor, List, &NegColor, MaxMEPValue,
+										  &PosColor, DataOrNull(List), &NegColor, MaxMEPValue,
 										  MainData, Buffer);
 			}
 		}
@@ -1294,22 +1233,22 @@ long Orb3DSurface::ExportPOV(MoleculeData *MainData, WinPrefs */*Prefs*/,
 
 	long result=0;
 	if (Visible && PlotOrb >=0) {
-		if (ContourHndl && VertexList) {
-			if ((UseSurfaceNormals())&&SurfaceNormals) {
-				result = ExportPOVSurface(ContourHndl,
-										  SurfaceNormals, VertexList, NumPosContourTriangles,
+		if (!ContourHndl.empty() && !VertexList.empty()) {
+			if ((UseSurfaceNormals())&&!SurfaceNormals.empty()) {
+				result = ExportPOVSurface(ContourHndl.data(),
+										  SurfaceNormals.data(), VertexList.data(), NumPosContourTriangles,
 										  &PosColor, NULL, NULL, 1.0, MainData, Buffer);
-				result += ExportPOVSurface(ContourHndl,
-										   SurfaceNormals,
-										   &(VertexList[3*NumPosContourTriangles]),
+				result += ExportPOVSurface(ContourHndl.data(),
+										   SurfaceNormals.data(),
+										   (VertexList.data() + 3*NumPosContourTriangles),
 										   NumNegContourTriangles, &NegColor,
 										   NULL, NULL, 1.0, MainData, Buffer);
 			} else {
-				result = ExportPOVSurface(ContourHndl, NULL, VertexList,
+				result = ExportPOVSurface(ContourHndl.data(), NULL, VertexList.data(),
 										  NumPosContourTriangles,
 										  &PosColor, NULL, NULL, 1.0, MainData, Buffer);
-				result += ExportPOVSurface(ContourHndl,
-										   NULL, &(VertexList[3*NumPosContourTriangles]),
+				result += ExportPOVSurface(ContourHndl.data(),
+										   NULL, (VertexList.data() + 3*NumPosContourTriangles),
 										   NumNegContourTriangles, &NegColor, NULL, NULL,
 										   1.0, MainData, Buffer);
 			}
@@ -1327,21 +1266,21 @@ long MEP3DSurface::ExportPOV(MoleculeData *MainData, WinPrefs */*Prefs*/,
 
 	long result=0;
 	if (Visible) {
-		if (ContourHndl && VertexList) {
-			if (UseSurfaceNormals() && SurfaceNormals) {
-				result = ExportPOVSurface(ContourHndl, SurfaceNormals,
-										  VertexList, NumPosContourTriangles,
+		if (!ContourHndl.empty() && !VertexList.empty()) {
+			if (UseSurfaceNormals() && !SurfaceNormals.empty()) {
+				result = ExportPOVSurface(ContourHndl.data(), SurfaceNormals.data(),
+										  VertexList.data(), NumPosContourTriangles,
 										  &PosColor, NULL, NULL, 1.0, MainData,
 										  Buffer);
-				result += ExportPOVSurface(ContourHndl, SurfaceNormals,
-										   &(VertexList[3*NumPosContourTriangles]), 
+				result += ExportPOVSurface(ContourHndl.data(), SurfaceNormals.data(),
+										   (VertexList.data() + 3*NumPosContourTriangles), 
 										   NumNegContourTriangles, &NegColor, NULL,
 										   NULL, 1.0, MainData, Buffer);
 			} else {
-				result = ExportPOVSurface(ContourHndl, NULL, VertexList, NumPosContourTriangles,
+				result = ExportPOVSurface(ContourHndl.data(), NULL, VertexList.data(), NumPosContourTriangles,
 										  &PosColor, NULL, NULL, 1.0, MainData, Buffer);
-				result += ExportPOVSurface(ContourHndl,
-										   NULL, &(VertexList[3*NumPosContourTriangles]),
+				result += ExportPOVSurface(ContourHndl.data(),
+										   NULL, (VertexList.data() + 3*NumPosContourTriangles),
 										   NumNegContourTriangles, &NegColor, NULL, NULL,
 										   1.0, MainData, Buffer);
 			}
@@ -1377,9 +1316,7 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 	red = MAX(red, 0.0);
 	blue = MAX(blue, 0.0);
 	green = MAX(green, 0.0);
-	myGLTriangle *transpTri;
-
-	transpTri = new myGLTriangle[NumTriangles];
+	std::vector<myGLTriangle> transpTri((size_t) std::max(0L, NumTriangles));
 
 	if (isTransparent()) {
 		alpha = (100 - Transparency) / 100.0f;
@@ -1519,8 +1456,6 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 	}
 	Buffer->PutText("\n\t}\n");
 	Buffer->PutText("}\n");
-
-	delete[] transpTri;
 
 	return result;
 

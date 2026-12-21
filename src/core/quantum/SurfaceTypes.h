@@ -181,16 +181,13 @@ class Surf3DBase : public Surface {
 		friend class SceneBuilder;
 		friend class SceneBuilderTestAccess;
 	protected:
-		CPoint3D *	ContourHndl;	//Actual vertex
-		long *		VertexList;	//Triangle vertex list
-		float *		List;
-		float *		Grid;
-		CPoint3D *	SurfaceNormals;
-		long		GridAllocation;
-		long		ContourAllocation;
-		long		VertexAllocation;
-		long		ListAllocation;
-		long		SNormAllocation;
+		//Each array is empty until it is allocated; its size is the allocation. NumVertices
+		//and the triangle counts say how much of ContourHndl/VertexList is in use.
+		std::vector<CPoint3D>	ContourHndl;	//Actual vertex
+		std::vector<long>		VertexList;		//Triangle vertex list
+		std::vector<float>		List;			//Per vertex surface value
+		std::vector<float>		Grid;
+		std::vector<CPoint3D>	SurfaceNormals;
 		long		NumVertices;
 		long		NumPosContourTriangles;
 		long		NumNegContourTriangles;
@@ -219,7 +216,6 @@ class Surf3DBase : public Surface {
 	public:
 		Surf3DBase(WinPrefs * Prefs);
 		Surf3DBase(void);
-		virtual ~Surf3DBase(void);
 		inline void SetMaxSurfaceValue(float NewVal) {MaxMEPValue = NewVal;};
 		inline float GetMaxSurfaceValue(void) const {return MaxMEPValue;};
 		inline short GetDimensions(void) const {return 3;};
@@ -268,47 +264,29 @@ class Surf3DBase : public Surface {
 		inline void SetXGridInc(float NewVal) {XGridInc = NewVal;};
 		inline void SetYGridInc(float NewVal) {YGridInc = NewVal;};
 		inline void SetZGridInc(float NewVal) {ZGridInc = NewVal;};
-		inline bool GridAvailable(void) const {return (Grid!=NULL);};
-		inline void FreeGrid(void) {
-			if (Grid) {
-				delete [] Grid;
-				Grid=NULL; GridAllocation = 0;
-			}
-		};
+		inline bool GridAvailable(void) const {return !Grid.empty();};
+		inline void FreeGrid(void) {ReleaseStorage(Grid);};
 		inline void FreeContour(void) {
 			MeshChanged();
-			if (ContourHndl) {
-				delete [] ContourHndl;
-				ContourHndl=NULL; ContourAllocation = 0;
-			}
-			if (VertexList) {
-				delete [] VertexList;
-				VertexList=NULL;
-				VertexAllocation = 0;
-			}
-			if (List) FreeList();
-			if (SurfaceNormals) FreeNormals();
+			ReleaseStorage(ContourHndl);
+			ReleaseStorage(VertexList);
+			FreeList();
+			FreeNormals();
 		};
 		inline void FreeList(void) {
 			MeshChanged();
-			if (List) {
-				delete [] List;
-				List=NULL; ListAllocation = 0;
-			}
+			ReleaseStorage(List);
 		};
 		inline void FreeNormals(void) {
 			MeshChanged();
-			if (SurfaceNormals) {
-				delete [] SurfaceNormals;
-				SurfaceNormals=NULL; SNormAllocation = 0;
-			}
+			ReleaseStorage(SurfaceNormals);
 		};
 		void AllocateGrid(long NumPoints);
 		bool AllocateContour(long NumPoints);
 		bool AllocateContour(long NumVertices, long NumTriangles);
 		void AllocateList(long NumPoints);
 		void AllocateNormals(long NumPoints);
-		inline bool ContourAvail(void) const {return (ContourHndl != NULL);};
+		inline bool ContourAvail(void) const {return !ContourHndl.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
 		virtual void Export(BufferFile * Buffer, exportFileType eft);
 		virtual void RotateSurface(Matrix4D RotationMatrix);

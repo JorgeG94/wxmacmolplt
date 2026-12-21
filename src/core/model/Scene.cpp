@@ -1006,32 +1006,32 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 		built.targetOrb = orbital->GetTargetOrb();
 	}
 	if (captureGrid) {
-		CopyGrid(surface.Grid,
-				 SafeGridCount(surface.GridAllocation, surface.NumXGridPoints,
+		CopyGrid(surface.Grid.data(),
+				 SafeGridCount((long) surface.Grid.size(), surface.NumXGridPoints,
 							   surface.NumYGridPoints, surface.NumZGridPoints),
 				 built.grid);
 	}
-	if (surface.ContourHndl && surface.NumVertices > 0) {
+	if (!surface.ContourHndl.empty() && surface.NumVertices > 0) {
 		const long vertexCount = std::min(std::max(0L, surface.NumVertices),
-										  std::max(0L, surface.ContourAllocation));
-		built.vertices.assign(surface.ContourHndl, surface.ContourHndl + vertexCount);
-		if (surface.SurfaceNormals) {
-			const long normalCount = std::min(vertexCount, std::max(0L, surface.SNormAllocation));
-			built.normals.assign(surface.SurfaceNormals, surface.SurfaceNormals + normalCount);
+										  (long) surface.ContourHndl.size());
+		built.vertices.assign(surface.ContourHndl.begin(), surface.ContourHndl.begin() + vertexCount);
+		if (!surface.SurfaceNormals.empty()) {
+			const long normalCount = std::min(vertexCount, (long) surface.SurfaceNormals.size());
+			built.normals.assign(surface.SurfaceNormals.begin(), surface.SurfaceNormals.begin() + normalCount);
 		}
-		const long triangleSlots = std::max(0L, surface.VertexAllocation) / 3;
+		const long triangleSlots = (long) surface.VertexList.size() / 3;
 		const long positiveTriangles = std::min(
 			std::max(0L, surface.NumPosContourTriangles), triangleSlots);
 		const long negativeTriangles = std::min(
 			std::max(0L, surface.NumNegContourTriangles), triangleSlots - positiveTriangles);
 		const long triangleIndexCount = (positiveTriangles + negativeTriangles) * 3;
-		if (surface.VertexList && triangleIndexCount > 0) {
-			built.triangles.assign(surface.VertexList,
-								   surface.VertexList + triangleIndexCount);
+		if (triangleIndexCount > 0) {
+			built.triangles.assign(surface.VertexList.begin(),
+								   surface.VertexList.begin() + triangleIndexCount);
 		}
-		if (surface.List) {
-			const long valueCount = std::min(vertexCount, std::max(0L, surface.ListAllocation));
-			built.vertexValues.assign(surface.List, surface.List + valueCount);
+		if (!surface.List.empty()) {
+			const long valueCount = std::min(vertexCount, (long) surface.List.size());
+			built.vertexValues.assign(surface.List.begin(), surface.List.begin() + valueCount);
 		}
 	}
 	const float wireLineWidth = prefs.GetLineWidth();

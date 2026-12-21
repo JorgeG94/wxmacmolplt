@@ -80,7 +80,7 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 	float * lGrid;
 	StopWatch timer;
 	long CheckTime = timer.Time();
-	lGrid = Grid;
+	lGrid = Grid.data();
 
 	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
@@ -172,16 +172,16 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		//allocate the memory needed for the grid
 	long		NumPoints = NumXGridPoints*NumYGridPoints*NumZGridPoints;
 
-	if (Grid && (GridAllocation != NumPoints)) FreeGrid();
-	if (!Grid) {
+	if (!Grid.empty() && ((long) Grid.size() != NumPoints)) FreeGrid();
+	if (Grid.empty()) {
 			//Attempt to allocate memory for the 3D grid
 		AllocateGrid(NumPoints);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if (Grid == NULL) return;
+	if (Grid.empty()) return;
 		//If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 		//Get the appropriate MO vector
 	BasisSet * Basis = lData->GetBasisSet();
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);

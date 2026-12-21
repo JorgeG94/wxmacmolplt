@@ -36,25 +36,20 @@ public:
 		surface->SetNumYGridPoints(2);
 		surface->SetNumZGridPoints(2);
 		surface->NumGridPoints = 8;
-		surface->GridAllocation = 8;
-		surface->Grid = new float[8]{0.0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f};
+		surface->Grid = {0.0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f};
 		surface->NumVertices = 3;
-		surface->ContourAllocation = 3;
-		surface->ContourHndl = new CPoint3D[3]{
+		surface->ContourHndl = {
 			CPoint3D(0.0f, 0.0f, 0.0f),
 			CPoint3D(1.0f, 0.0f, 0.0f),
 			CPoint3D(0.0f, 1.0f, 0.0f)};
 		surface->NumPosContourTriangles = 1;
 		surface->NumNegContourTriangles = 0;
-		surface->VertexAllocation = 3;
-		surface->VertexList = new long[3]{0, 1, 2};
-		surface->SNormAllocation = 3;
-		surface->SurfaceNormals = new CPoint3D[3]{
+		surface->VertexList = {0, 1, 2};
+		surface->SurfaceNormals = {
 			CPoint3D(0.0f, 0.0f, 1.0f),
 			CPoint3D(0.0f, 0.0f, 1.0f),
 			CPoint3D(0.0f, 0.0f, 1.0f)};
-		surface->ListAllocation = 3;
-		surface->List = new float[3]{0.2f, 0.5f, 0.8f};
+		surface->List = {0.2f, 0.5f, 0.8f};
 		frame.AppendSurface(surface);
 	}
 };

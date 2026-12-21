@@ -133,18 +133,18 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		//allocate the memory needed for the grid
 	long		NumPoints = NumXGridPoints*NumYGridPoints*NumZGridPoints;
 
-	if (Grid && (GridAllocation != NumPoints)) {
+	if (!Grid.empty() && ((long) Grid.size() != NumPoints)) {
 		FreeGrid();
 	}
-	if (!Grid) {
+	if (Grid.empty()) {
 			//Attempt to allocate memory for the 3D grid
 		AllocateGrid(NumPoints);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if (Grid == NULL) return;
+	if (Grid.empty()) return;
 		//If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 	GridMax = -1.0e20;	//init the Grid max to a value sure to be changed later
 	
 	std::vector<int> AtomScreen;
@@ -274,7 +274,7 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 	StopWatch timer;
 	long CheckTime = timer.Time();
 //	long selfTime = CheckTime;
-	lGrid = Grid;
+	lGrid = Grid.data();
 	float PhaseChange = 1.0;
 	if (GetPhaseChange()) PhaseChange = -1.0;
 
@@ -587,7 +587,7 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 	long	iXPt, iYPt, iZPt;
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 	float PhaseChange = 1.0;
 	if (GetPhaseChange()) PhaseChange = -1.0;
 	

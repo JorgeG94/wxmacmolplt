@@ -669,13 +669,13 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 	} else
 		return;
 
-	bool FirstFile = (Grid == NULL);
+	bool FirstFile = Grid.empty();
 
 //Ok got a file, create a buffer for it and then attempt to read it in
 	if (FirstFile) {	//shouldn't have old data if the first file...
 		if (Label) {delete [] Label; Label = NULL;}
-		if (Grid) FreeGrid();
-		if (ContourHndl) FreeContour();
+		FreeGrid();
+		FreeContour();
 	}
 
 	BufferFile * Buffer = NULL;
@@ -739,9 +739,8 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 			//allocate memory for the grid (if needed)
 		long TotalPoints = NumXGridPoints*NumYGridPoints*NumZGridPoints;
 		if (FirstFile) AllocateGrid(TotalPoints);
-		if (!Grid) throw MemoryError();
-			float * lGrid;
-		lGrid = Grid;
+		if (Grid.empty()) throw MemoryError();	//no points to read
+			float * lGrid = Grid.data();
 		if (FirstFile) for (LinePos=0; LinePos<TotalPoints; ++LinePos)
 			lGrid[LinePos] = 0.0;
 		Buffer->GetLine(Line);
@@ -783,7 +782,7 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
 		if (Label) {delete [] Label; Label = NULL;}
-		if (Grid) FreeGrid();
+		FreeGrid();
 	}
 	if (Buffer) delete Buffer;
 	fclose(myfile);

@@ -37,13 +37,11 @@ public:
 		surface->UseSurfaceNormals(false);
 		surface->SetContourValue(0.5f);
 		surface->NumVertices = 3;
-		surface->ContourAllocation = 3;
-		surface->ContourHndl = new CPoint3D[3]{
+		surface->ContourHndl = {
 			CPoint3D(0.0f, 0.0f, 0.0f), CPoint3D(1.0f, 0.0f, 0.0f), CPoint3D(0.0f, 1.0f, 0.0f)};
 		surface->NumPosContourTriangles = 1;
 		surface->NumNegContourTriangles = 0;
-		surface->VertexAllocation = 3;
-		surface->VertexList = new long[3]{0, 1, 2};
+		surface->VertexList = {0, 1, 2};
 		return surface;
 	}
 	static void AddAnnotations(MoleculeData & data) {

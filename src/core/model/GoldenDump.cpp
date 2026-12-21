@@ -124,7 +124,7 @@ void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
 
 void GoldenDump::DumpGrid(FILE * out, const char * name, Surf3DBase * surf) {
 	fprintf(out, "grid %s:", name);
-	if (!surf->Grid) {
+	if (surf->Grid.empty()) {
 		fprintf(out, " none\n");
 		return;
 	}
@@ -132,7 +132,7 @@ void GoldenDump::DumpGrid(FILE * out, const char * name, Surf3DBase * surf) {
 	fprintf(out, "  origin: %.9g %.9g %.9g\n", surf->Origin.x, surf->Origin.y, surf->Origin.z);
 	fprintf(out, "  increments: %.9g %.9g %.9g\n", surf->XGridInc, surf->YGridInc, surf->ZGridInc);
 	fprintf(out, "  range: %.9g %.9g\n", surf->GridMin, surf->GridMax);
-	PrintFloats(out, "  values", surf->Grid,
+	PrintFloats(out, "  values", surf->Grid.data(),
 				surf->NumXGridPoints * surf->NumYGridPoints * surf->NumZGridPoints);
 
 	std::unique_ptr<Progress> progress(new Progress);

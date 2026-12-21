@@ -177,12 +177,14 @@ public:
 
 	static mmp::Grid Convert(const Surf3DBase & s) {
 		mmp::Grid out;
-		if (!s.Grid) throw mmp::Error("grid calculation failed or was canceled");
+		if (s.Grid.empty()) throw mmp::Error("grid calculation failed or was canceled");
 		out.nx = s.NumXGridPoints; out.ny = s.NumYGridPoints; out.nz = s.NumZGridPoints;
 		out.origin[0] = s.Origin.x; out.origin[1] = s.Origin.y; out.origin[2] = s.Origin.z;
 		out.spacing[0] = s.XGridInc; out.spacing[1] = s.YGridInc; out.spacing[2] = s.ZGridInc;
 		out.min = s.GridMin; out.max = s.GridMax;
-		out.values.assign(s.Grid, s.Grid + out.nx * out.ny * out.nz);
+		const size_t count = (size_t) out.nx * (size_t) out.ny * (size_t) out.nz;
+		if (count > s.Grid.size()) throw mmp::Error("grid size does not match its dimensions");
+		out.values.assign(s.Grid.begin(), s.Grid.begin() + count);
 		return out;
 	}
 };

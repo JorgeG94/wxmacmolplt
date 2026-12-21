@@ -1149,14 +1149,14 @@ void Surf3DBase::Write3DXML(XMLElement * parent, bool writeGrid) const {
 	sElem->addChildElement(CML_convert(MMP_SurfFixedGrid), (GetFixGrid()?trueXML:falseXML));
 	sElem->addChildElement(CML_convert(MMP_SurfContourPosNeg), (ContourBothPosNeg()?trueXML:falseXML));
 
-	if (writeGrid && Grid) {
+	if (writeGrid && !Grid.empty()) {
 		std::ostringstream buf;
 		long len = NumGridPoints*NumGridPoints*NumGridPoints;
 		for (int i=0; i<len; i++)
 			buf << Grid[i] << " ";
 		sElem->addChildElement(CML_convert(MMP_SurfGrid), buf.str().c_str());
 	}
-	if (ContourHndl) {
+	if (!ContourHndl.empty()) {
 		snprintf(line, kMaxLineLength, "%ld", NumVertices);
 		sElem->addChildElement(CML_convert(MMP_SurfNumVertices), line);
 		snprintf(line, kMaxLineLength, "%ld", NumPosContourTriangles);
@@ -1172,14 +1172,14 @@ void Surf3DBase::Write3DXML(XMLElement * parent, bool writeGrid) const {
 			vbuf << VertexList[j] << " ";
 		sElem->addChildElement(CML_convert(MMP_SurfVertices), buf.str().c_str());
 		sElem->addChildElement(CML_convert(MMP_SurfVerticesList), vbuf.str().c_str());
-		if (SurfaceNormals) {
+		if (!SurfaceNormals.empty()) {
 			std::ostringstream sbuf;
 			 for (int i=0; i<NumVertices; i++)
 				 sbuf << SurfaceNormals[i].x << " " << SurfaceNormals[i].y << " "
 					 << SurfaceNormals[i].z << " ";
 			 sElem->addChildElement(CML_convert(MMP_SurfNormals), sbuf.str().c_str());
 		}
-		if (List) {
+		if (!List.empty()) {
 			std::ostringstream lbuf;
 			for (int i=0; i<NumVertices; i++)
 				lbuf << List[i] << " ";
@@ -1305,7 +1305,7 @@ void Surf3DBase::Read3DXML(XMLElement * parent) {
 					if (NumGridPoints > 0) {
 						long count = NumGridPoints*NumGridPoints*NumGridPoints;
 						AllocateGrid(count);
-						long test = child->getFloatArray(count, Grid);
+						long test = child->getFloatArray(count, Grid.data());
 						if (test != count) FreeGrid();
 					}
 					break;
@@ -1324,28 +1324,28 @@ void Surf3DBase::Read3DXML(XMLElement * parent) {
 				case MMP_SurfVertices:
 					if (NumVertices > 0) {
 						AllocateContour(NumVertices, NumPosContourTriangles+NumNegContourTriangles);
-						long test = child->getFloatArray(3*NumVertices, (float *) ContourHndl);
+						long test = child->getFloatArray(3*NumVertices, (float *) ContourHndl.data());
 						if (test != (3*NumVertices)) FreeContour();
 					}
 					break;
 				case MMP_SurfVerticesList:
-					if (VertexAllocation > 0) {
+					if (!VertexList.empty()) {
 						long length = 3*(NumPosContourTriangles + NumNegContourTriangles);
-						long test = child->getLongArray(length, VertexList);
+						long test = child->getLongArray(length, VertexList.data());
 						if (test != length) FreeContour();
 					}
 					break;
 				case MMP_SurfNormals:
 					if (NumVertices > 0) {
 						AllocateNormals(NumVertices);
-						long test = child->getFloatArray(NumVertices*3, (float *) SurfaceNormals);
+						long test = child->getFloatArray(NumVertices*3, (float *) SurfaceNormals.data());
 						if (test != 3*NumVertices) FreeNormals();
 					}
 					break;
 				case MMP_SurfSurfaceValues:
 					if (NumVertices > 0) {
 						AllocateList(NumVertices);
-						long test = child->getFloatArray(NumVertices, List);
+						long test = child->getFloatArray(NumVertices, List.data());
 						if (test != NumVertices) FreeList();
 					}
 					break;

@@ -181,7 +181,7 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 	float XGridValue, YGridValue, ZGridValue;
 	long	iXPt, iYPt, iZPt;
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
-	float * lGrid = Grid;
+	float * lGrid = Grid.data();
 
 	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
@@ -237,16 +237,16 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 		//allocate the memory needed for the grid
 	long		NumPoints = NumXGridPoints*NumYGridPoints*NumZGridPoints;
 
-	if (Grid && (GridAllocation != NumPoints)) FreeGrid();
-	if (!Grid) {
+	if (!Grid.empty() && ((long) Grid.size() != NumPoints)) FreeGrid();
+	if (Grid.empty()) {
 			//Attempt to allocate memory for the 2D grid
 		AllocateGrid(NumPoints);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if (Grid == NULL) return;
+	if (Grid.empty()) return;
 		//If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 		//Get the appropriate MO vector
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
@@ -368,7 +368,7 @@ typedef TEDMEP3DThread * TEDMEP3DThreadPtr;
 void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgress) {
 	GaussHermiteData	GHData;
 
-	if (!ContourHndl) return;
+	if (ContourHndl.empty()) return;
 	MeshChanged();	// per-vertex values are rewritten below (also on the early returns)
 	InitGaussHermite(&GHData);	//setup the Gauss-Hermite roots and weights data
 
@@ -376,20 +376,20 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 	BasisSet * Basis = lData->GetBasisSet();
 	AODensity * TotalAODensity = lFrame->GetAODensity(Basis, OrbSet);
 
-	if ((List && (ListAllocation != NumVertices))||!TotalAODensity)
+	if ((!List.empty() && ((long) List.size() != NumVertices))||!TotalAODensity)
 		FreeList();
 
-	if (!List) {
+	if (List.empty()) {
 			//Attempt to allocate memory for the psuedo 2D grid
 		AllocateList(NumVertices);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if (List == NULL) return;
+	if (List.empty()) return;
 		//If sufficient memory is available then setup pointers for fast local use
 		float * lGrid;
 		CPoint3D * Contour;
-	lGrid = List;
-	Contour = ContourHndl;
+	lGrid = List.data();
+	Contour = ContourHndl.data();
 	
 	if (WorkerThread::GetCPUCount() > 1) {
 		int myCPUCount = WorkerThread::ThreadsFor(NumVertices);
