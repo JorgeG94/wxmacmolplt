@@ -208,6 +208,33 @@ static void TestInsertAtomInMiddle() {
 		  "copying an atom of the frame into the frame survives the storage growing");
 }
 
+static void TestSpecialAtomsFollowTheirAtoms() {
+	Frame frame(nullptr);
+	for (int i = 0; i < 5; i++) frame.AddAtom(1, CPoint3D(float(i), 0.0f, 0.0f));
+	frame.AddSpecialAtom(CPoint3D(0.0f, 0.0f, 100.0f), 0);
+	frame.AddSpecialAtom(CPoint3D(0.0f, 0.0f, 103.0f), 3);
+	frame.AddSpecialAtom(CPoint3D(0.0f, 0.0f, 104.0f), 4);
+	const std::vector<CPoint3D> & special = SceneBuilderTestAccess::SpecialAtoms(frame);
+	Check(special.size() == 5, "the offsets cover every atom once there is one");
+
+	//Inserting at 2 moves old atoms 2, 3, 4 to 3, 4, 5: their offsets move with them
+	frame.AddAtom(1, CPoint3D(9.0f, 0.0f, 0.0f), 2);
+	Check(special.size() == 6 && special[0].z == 100.0f && special[2].z == 0.0f && special[4].z == 103.0f && special[5].z == 104.0f,
+		  "inserting an atom in the middle inserts an empty offset for it and moves the later offsets up");
+
+	//Deleting atom 0 moves everything down, deleting atom 4 (old atom 3) takes its offset with it
+	frame.DeleteAtom(0);
+	Check(special.size() == 5 && special[0].z == 0.0f && special[3].z == 103.0f && special[4].z == 104.0f,
+		  "deleting the first atom removes its offset and moves the others down");
+	frame.DeleteAtom(3);
+	Check(special.size() == 4 && special[3].z == 104.0f && special[2].z == 0.0f,
+		  "deleting an atom in the middle removes its own offset, not the last one");
+
+	frame.AddAtom(1, CPoint3D(), -1);
+	Check(special.size() == 5 && special[4].z == 0.0f && special[3].z == 104.0f, "appending an atom appends an empty offset");
+	Check(frame.AddSpecialAtom(CPoint3D(1.0f, 1.0f, 1.0f), 4) && special[4].x == 1.0f, "the appended atom can have an offset");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
@@ -221,6 +248,7 @@ int main(int argc, char ** argv) {
 	TestDeleteAtomInMiddle();
 	TestAllocationGrowthKeepsAtomsAndBonds();
 	TestInsertAtomInMiddle();
+	TestSpecialAtomsFollowTheirAtoms();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

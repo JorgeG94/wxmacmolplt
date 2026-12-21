@@ -120,7 +120,7 @@ mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
 		result = &Atoms.back();
 	} else {	//insert the atom into the middle of the list
 		result = &*Atoms.insert(Atoms.begin() + index, atom);
-		if (!SpecialAtoms.empty()) SpecialAtoms.push_back(CPoint3D());
+		if (index < static_cast<long>(SpecialAtoms.size())) SpecialAtoms.insert(SpecialAtoms.begin() + index, CPoint3D());
 
 		// Adjust bonds that connect higher-numbered atoms.
 		for (Bond & bond : Bonds) {
@@ -403,7 +403,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 			natoms_selected--;
 		}
 		Atoms.erase(Atoms.begin() + AtomNum);
-		if (!SpecialAtoms.empty()) SpecialAtoms.pop_back();
+		if (AtomNum < static_cast<long>(SpecialAtoms.size())) SpecialAtoms.erase(SpecialAtoms.begin() + AtomNum);
 
 		if (targeted_atom == AtomNum) {
 			targeted_atom = -1;
