@@ -1766,7 +1766,7 @@ void TEDensity2DSurface::UpdateData(TEDensity2DSurface * target) {
 	target->GetOrigin(&Origin);
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
-	target->setTargetOrbSet(OrbSet);
+	OrbSet = target->getTargetOrbSet();
 	CopyLabelFrom(*target);
 }
 
@@ -1802,7 +1802,7 @@ void TEDensity1DSurface::UpdateData(TEDensity1DSurface *target) {
 	/* target->GetOrigin(&Origin); */
 	/* target->GetXIncrement(&XInc); */
 	/* target->GetYIncrement(&YInc); */
-	target->setTargetOrbSet(OrbSet);
+	OrbSet = target->getTargetOrbSet();
 	CopyLabelFrom(*target);
 }
 
