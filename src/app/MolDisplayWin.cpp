@@ -864,7 +864,7 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 										OrbSet = NULL;
 									}
 								}
-								catch (std::bad_alloc) {
+								catch (const std::bad_alloc &) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
 									if (OrbSet) {
 										delete OrbSet;
@@ -1781,7 +1781,7 @@ void MolDisplayWin::PasteText(void) {
 		if (wxTheClipboard->IsSupported(wxDF_TEXT)||
 			wxTheClipboard->IsSupported(wxDF_UNICODETEXT)) {
 			if (InEditMode()) CreateFrameSnapShot();
-			long        iline;
+			long        iline = 0;
 			int			test, Type;
 			CPoint3D    Position, offset;
 			long initialAtomCount = MainData->GetCurrentFramePtr()->GetNumAtoms();
@@ -1793,7 +1793,7 @@ void MolDisplayWin::PasteText(void) {
 			strncpy(tbuf, text.ToAscii(), text.Length()+1);
 			//Clean up the unicode to 7 bit ASCII conversion. WX replaces anything non
 			//7-bit with an '_' so convert those into line feeds as the only possible guess.
-			for (int i=0; i<=text.Length(); i++) if (tbuf[i]=='_') tbuf[i] = '\n';
+			for (size_t i=0; i<=text.Length(); i++) if (tbuf[i]=='_') tbuf[i] = '\n';
 			BufferFile * TextBuffer=NULL;
 			try {
 				TextBuffer = new BufferFile(tbuf, text.Length());
@@ -2471,7 +2471,7 @@ void MolDisplayWin::menuMoleculeSetBondLength(wxCommandEvent &/*event*/) {
 
 void MolDisplayWin::menuPreferences(wxCommandEvent &event) 
 {
-		bool isGlobal;
+		bool isGlobal = true;
 		int id = event.GetId();
 
 	if ( id == wxID_PREFERENCES )
@@ -3243,7 +3243,7 @@ void MolDisplayWin::AbortOpen(const char * msg) {
 long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool append) {
 	//This is modeled on OpenTextFile in the Mac version
 	long                test=0;
-	TextFileType type;
+	TextFileType type = kUnknown;
 	
 	FILE * myfile = fopen(fileName.mb_str(wxConvUTF8), "rb");
 	if (myfile == NULL) {
@@ -3310,7 +3310,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		// A reader that gave up leaves closing or resetting the window to us.
 		if (reader.Aborted()) AbortOpen(reader.AbortMessage());
 	}
-	catch (std::bad_alloc) {//Out of memory error
+	catch (const std::bad_alloc &) {//Out of memory error
 		if (!append)
 			AbortOpen("Not enough memory to open the file. Aborted!");
 	}
@@ -3521,7 +3521,7 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	int dx, dy;
 	Matrix4D rotationMatrix, tempcopyMatrix;
 	wxRect sphereRect;
-	int hsize, vsize, width, hoffset, sphereRadius;
+	int hsize, vsize, sphereRadius;
 	bool UpdateSurface = false;
 
 	/* glCanvas->SetCurrent(); */
@@ -3535,14 +3535,12 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	vsize = DisplayRect.GetHeight();
 
 	/* Figure out where to place the Virtual Sphere cue. */
-	width = hsize;
 	sphereCenter.x = hsize/2;
 	sphereCenter.y = vsize/2;
 	if (sphereCenter.x >= sphereCenter.y)
 		sphereRadius   = ((float) (sphereCenter.x)*0.9);
 	else
 		sphereRadius   = ((float) (sphereCenter.y)*0.9);
-	hoffset = sphereCenter.x;
 	hsize = std::max(hsize, vsize);
 	sphereRect.SetHeight(sphereRadius);
 	sphereRect.SetWidth(sphereRadius);
@@ -3752,8 +3750,8 @@ void MolDisplayWin::SelectionChanged(bool mode) {
 //many window maangers that takes some space away from the client area.
 #define kMOLSCROLLOFFSET 16
 #define kMOLSCROLLWIDTH	120
-MolStatusBar::MolStatusBar(MolDisplayWin * p) : wxStatusBar(p, wxID_ANY), myScroll(NULL),
-				myParent(p) {
+MolStatusBar::MolStatusBar(MolDisplayWin * p) : wxStatusBar(p, wxID_ANY), myParent(p),
+				myScroll(NULL) {
 	SetFieldsCount(2);
 	const int widths[2] = {-1, kMOLSCROLLWIDTH + kMOLSCROLLOFFSET};
 	SetStatusWidths(2, widths);
@@ -3952,14 +3950,14 @@ void UndoData::Clear(void) {
 }
 
 void UndoData::UndoOperation(void) {
-	if ((position > 0)&&(position<=UndoList.size())) {
+	if ((position > 0)&&(position<=static_cast<int>(UndoList.size()))) {
 		UndoList[position-1]->Restore();
 		position --;
 	}
 }
 
 void UndoData::RedoOperation(void) {
-	if ((position >= 0)&&((position+1)<UndoList.size())) {
+	if ((position >= 0)&&((position+1)<static_cast<int>(UndoList.size()))) {
 		position++;
 		UndoList[position]->Restore();
 	}

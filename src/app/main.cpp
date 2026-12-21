@@ -367,12 +367,12 @@ static int RunRenderImage(std::list<MolDisplayWin *> & windows) {
 
 static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
 	{ wxCMD_LINE_SWITCH, "h", "help",
-		"displays help on the command line parameters" },
-	{ wxCMD_LINE_SWITCH, "v", "version", "print version" },
-	{ wxCMD_LINE_OPTION, "b", "batch", "export POV-Ray scene", wxCMD_LINE_VAL_STRING},
+		"displays help on the command line parameters", wxCMD_LINE_VAL_NONE, 0 },
+	{ wxCMD_LINE_SWITCH, "v", "version", "print version", wxCMD_LINE_VAL_NONE, 0 },
+	{ wxCMD_LINE_OPTION, "b", "batch", "export POV-Ray scene", wxCMD_LINE_VAL_STRING, 0},
 	{ wxCMD_LINE_PARAM, NULL, NULL, "input file",
 		wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE },
-	{ wxCMD_LINE_NONE }
+	{ wxCMD_LINE_NONE, NULL, NULL, NULL, wxCMD_LINE_VAL_NONE, 0 }
 };
 
 #ifndef __WXMSW__
@@ -558,7 +558,7 @@ bool MpApp::OnInit() {
 		//Interesingly it appears OS X is grabbing the command line file arguements and issuing
 		//Open file apple events for them. That duplicates this code so deactivate it for OS X.
 #ifndef __WXMAC__
-		for (int i = 0; i < cmdParser.GetParamCount(); ++i) {
+		for (size_t i = 0; i < cmdParser.GetParamCount(); ++i) {
 			cmdFilename = cmdParser.GetParam(i); 
 			// Under Windows when invoking via a document 
 			// in Explorer, we are passed the short form. 
