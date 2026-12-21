@@ -220,6 +220,23 @@ static void CheckBasis(const std::string & src) {
 	BasisSet * basis = BasisSet::ParseGAMESSBasisSet(&buffer.file, 1, atoms.get());
 	Check(basis == NULL, "basis set naming more atoms than the molecule has is refused");
 	delete basis;
+
+	// A shell label that is not a shell type: the parse throws DataError after
+	// the BasisSet is allocated, which must not leak it (reported by
+	// LeakSanitizer in the sanitizer build).
+	std::string unknown = text;
+	Check(Replace(unknown, " S ", " Z "), "damage a shell label");
+	std::unique_ptr<mpAtom[]> threeAtoms(new mpAtom[3]);
+	TextBuffer damaged(unknown);
+	bool threw = false;
+	BasisSet * parsed = NULL;
+	try {
+		parsed = BasisSet::ParseGAMESSBasisSet(&damaged.file, 3, threeAtoms.get());
+	} catch (const DataError &) {
+		threw = true;
+	}
+	delete parsed;
+	Check(threw, "basis set with an unknown shell type throws DataError");
 }
 
 int main(int argc, char ** argv) {

@@ -16,6 +16,7 @@
 #include "MyTypes.h"
 #include "BasisSet.h"
 #include "StringFormat.h"
+#include <memory>
 #include <string>
 #include <math.h>
 #include <string.h>
@@ -420,8 +421,8 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 	} else return NULL;
 	if (NumShells<=0) return NULL;	//invalid number of shells
 	if (NumAtoms <= 0) return NULL;
-	BasisSet * Basis = new BasisSet(NumAtoms, NumShells);
-	if (Basis == NULL) return NULL;//No memory!
+	//Owned until returned: the DataErrors below must not leak it
+	std::unique_ptr<BasisSet> Basis(new BasisSet(NumAtoms, NumShells));
 
 	Buffer->SetFilePos(StartPos);
 	Buffer->SkipnLines(2);	//advance to the first primitive line
@@ -575,7 +576,6 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 			while ((NextAtom < NumAtoms) && Atoms[NextAtom].IsSIMOMMAtom()) NextAtom++;
 			//A basis that names more atoms than the molecule has cannot be mapped
 			if (nMappedAtoms > NumAtoms - NextAtom) {
-				delete Basis;
 				return NULL;
 			}
 			nTotFuncs = 0;	//reset the function counter for the next atom
@@ -589,7 +589,7 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 		}
 		if (fShell >= NumShells) break;
 	}
-	return Basis;
+	return Basis.release();
 }	/*ParseGAMESSBasisSet*/
 
 #include <iostream>
