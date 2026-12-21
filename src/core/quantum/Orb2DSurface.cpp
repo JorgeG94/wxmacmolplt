@@ -409,6 +409,7 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		if (OccupancyB) {
 			for (MONum=0; MONum<MOs->NumOccupiedBetaOrbs; MONum++) {
 				MOVector = &(VectorsB[NumBasisFuncs*MONum]);
+				Density = 0.0;
 				for (long ivec=0; ivec<NumBasisFuncs; ivec++)
 					Density += MOVector[ivec]*AOVector[ivec];
 				Sum += Density*Density*OccupancyB[MONum];

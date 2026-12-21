@@ -167,8 +167,6 @@ void TestDensity(const char * input) {
 		const double m2 = Mismatch(SceneBuilderTestAccess::Grid(ted2), ref2);
 		Check(m2 < 1.0e-4, name + " 2D grid matches the direct sum (relative error " + std::to_string(m2) + ")");
 
-		// The 1D grid of a UHF set adds the beta orbitals to a stale density: not compared.
-		if (c.type == UHF) continue;
 		TEDensity1DSurface ted1(gPreferences);
 		ted1.SetNumGridPoints(kPoints * 2);
 		CPoint3D start(-1.0f, 0.2f, 0.0f), end(0.5f, -0.4f, 0.8f);
