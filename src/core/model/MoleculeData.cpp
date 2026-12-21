@@ -255,11 +255,7 @@ void MoleculeData::StickCoordinates(void) {
 			(*OrbSet)->RotateVectors(TotalRotation, Basis, cFrame->NumAtoms);
 			OrbSet++;
 		}
-			Surface * lSurface = cFrame->SurfaceList;
-		while (lSurface) {
-			lSurface->RotateSurface(TotalRotation);
-			lSurface = lSurface->GetNextSurface();
-		}
+		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces) lSurface->RotateSurface(TotalRotation);
 	}
 		// rotate any frequencies
 	if (cFrame->Vibs) {
@@ -2128,13 +2124,11 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 	}
 
 	// Export any surfaces.
-	Surface *lSurface = lFrame->SurfaceList;
-	while (lSurface) {
+	for (const std::unique_ptr<Surface> & lSurface : lFrame->Surfaces) {
 		Buffer->PutText("// ");
 		Buffer->PutText(lSurface->GetLabel());
 		Buffer->PutText("\n");
 		lSurface->ExportPOV(this, Prefs, Buffer);
-		lSurface = lSurface->GetNextSurface();
 	}
 
 	// Now, transform scene to mimic current rotation and translation.

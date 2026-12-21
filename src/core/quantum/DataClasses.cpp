@@ -1539,7 +1539,6 @@ MEP2DSurface::MEP2DSurface(MEP2DSurface * target) {
 	target->GetYIncrement(&YInc);
 	CopyLabelFrom(*target);
 	OrbSet = target->getTargetOrbSet();
-	NextSurface = NULL;
 }
 
 void MEP2DSurface::UpdateData(MEP2DSurface * target) {
@@ -1614,7 +1613,6 @@ Orb2DSurface::Orb2DSurface(Orb2DSurface * target) {
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
 	CopyLabelFrom(*target);
-	NextSurface = NULL;
 }
 
 
@@ -1733,7 +1731,6 @@ TEDensity2DSurface::TEDensity2DSurface(TEDensity2DSurface * target) {
 	target->GetYIncrement(&YInc);
 	OrbSet = target->getTargetOrbSet();
 	CopyLabelFrom(*target);
-	NextSurface = NULL;
 }
 
 TEDensity2DSurface::TEDensity2DSurface(WinPrefs * Prefs) : Surf2DBase(Prefs) {
@@ -1820,7 +1817,6 @@ TEDensity1DSurface::TEDensity1DSurface(TEDensity1DSurface *target) {
 	/* target->GetYIncrement(&YInc); */
 	OrbSet = target->getTargetOrbSet();
 	CopyLabelFrom(*target);
-	NextSurface = NULL;
 }
 
 //Calculate the sum of the squares of the change in position of each atom between
@@ -1836,62 +1832,37 @@ float CalculateSquaresValue(long NumOptAtoms, mpAtom CoordSetA[], CPoint3D Coord
 	return result;
 }	/*CalculateSquaresValue*/
 Surface * Frame::GetSurface(long SurfaceNum) {
-	Surface * result = SurfaceList;
-	for (long i=0; (i<SurfaceNum)&&result; i++) result = result->GetNextSurface();
-	return result;
+	if ((SurfaceNum < 0)||(SurfaceNum >= GetNumSurfaces())) return NULL;
+	return Surfaces[SurfaceNum].get();
 }
 const Surface * Frame::GetSurface(long SurfaceNum) const {
-	const Surface * result = SurfaceList;
-	for (long i=0; (i<SurfaceNum)&&result; i++) result = result->GetNextSurface();
-	return result;
+	if ((SurfaceNum < 0)||(SurfaceNum >= GetNumSurfaces())) return NULL;
+	return Surfaces[SurfaceNum].get();
 }
 Surface * Frame::GetSurfaceWithID(long SurfaceID) {
-	Surface * result = SurfaceList;
-	while (result) {
-		if (result->GetSurfaceID() == SurfaceID) break;
-		result = result->GetNextSurface();
+	for (const std::unique_ptr<Surface> & surface : Surfaces) {
+		if (surface->GetSurfaceID() == SurfaceID) return surface.get();
 	}
-	return result;
+	return NULL;
 }
 void Frame::DeleteSurface(long SurfaceNum) {
-	Surface * previous=NULL, * target=SurfaceList;
-	for (long i=0; (i<SurfaceNum)&&target; i++) {previous=target; target=target->GetNextSurface();}
-	if (target) {
-		if (previous) previous->SetNextSurface(target->GetNextSurface());
-		else SurfaceList = target->GetNextSurface();
-		delete target;
-	}
+	if ((SurfaceNum < 0)||(SurfaceNum >= GetNumSurfaces())) return;
+	Surfaces.erase(Surfaces.begin() + SurfaceNum);
 }
 void Frame::DeleteSurfaceWithID(long SurfaceID) {
-	Surface * previous=NULL, * target=SurfaceList;
-	while (target) {
-		if (target->GetSurfaceID() == SurfaceID) break;
-		previous = target;
-		target=target->GetNextSurface();
+	for (std::vector<std::unique_ptr<Surface>>::iterator it = Surfaces.begin(); it != Surfaces.end(); ++it) {
+		if ((*it)->GetSurfaceID() == SurfaceID) {
+			Surfaces.erase(it);
+			return;
+		}
 	}
-	if (target) {
-		if (previous) previous->SetNextSurface(target->GetNextSurface());
-		else SurfaceList = target->GetNextSurface();
-		delete target;
-	}
-}
-void Frame::AppendSurface(Surface * NewSurface) {
-	if (SurfaceList) {
-		Surface * temp = SurfaceList;
-		while (temp->NextSurface) temp = temp->NextSurface;
-		temp->SetNextSurface(NewSurface);
-	} else SurfaceList = NewSurface;
 }
 long Frame::GetNumSurfaces(void) const {
-	long result = 0;
-	const Surface * temp = SurfaceList;
-	while (temp) {result++; temp = temp->GetNextSurface();}
-	return result;
+	return static_cast<long>(Surfaces.size());
 }
 bool Frame::SurfaceExportPossible(void) {
 	bool result = false;
-	Surface * temp = SurfaceList;
-	while (temp) {result = (result || temp->ExportPossible()); temp = temp->GetNextSurface();}
+	for (const std::unique_ptr<Surface> & surface : Surfaces) result = (result || surface->ExportPossible());
 	return result;
 }
 MemoryError::MemoryError(const char *Message) {

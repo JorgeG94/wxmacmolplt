@@ -555,8 +555,7 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 									break;
 								case MMP_SurfaceDescription:
 								{
-									Surface * newSurf = Surface::ReadSurface(listChild);
-									if (newSurf) AppendSurface(newSurf);
+									AppendSurface(std::unique_ptr<Surface>(Surface::ReadSurface(listChild)));
 								}
 									break;
 								default:

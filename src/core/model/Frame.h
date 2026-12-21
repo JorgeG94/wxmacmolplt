@@ -32,6 +32,7 @@ typedef class OBMol OBMol;
 #undef AddAtom
 #endif
 
+#include <memory>
 #include <vector>
 #include <map>
 
@@ -78,7 +79,8 @@ class Frame {
 		CPoint3D *	SpecialAtoms;
 		VibRec *	Vibs;
 		std::vector<OrbitalRec *> Orbs;
-		Surface *	SurfaceList;
+		/// Owned surfaces in display order (the order they were appended in).
+		std::vector<std::unique_ptr<Surface>> Surfaces;
 		GradientData *	Gradient;
 
 		Frame *		NextFrame;
@@ -91,6 +93,8 @@ class Frame {
 	public:
 		Frame(MoleculeOwner *MolWin);
 		~Frame(void);
+		Frame(const Frame &) = delete;
+		Frame & operator=(const Frame &) = delete;
 
 		//Frame& operator= (const Frame& f);
 		//assignment operator overload -- not needed currently
@@ -105,7 +109,14 @@ class Frame {
 		const std::vector<OrbitalRec *> * GetOrbitalSetVector(void) const {return &Orbs;};
 		void DeleteSurface(long SurfaceNum);
 		void DeleteSurfaceWithID(long SurfaceID);
-		void AppendSurface(Surface * NewSurface);
+		/// The frame takes ownership of the surface and returns it (non-owning,
+		/// valid until it is deleted or the frame is destroyed). A null surface is ignored.
+		template <class SurfaceT>
+		SurfaceT * AppendSurface(std::unique_ptr<SurfaceT> NewSurface) {
+			SurfaceT * result = NewSurface.get();
+			if (result) Surfaces.push_back(std::move(NewSurface));
+			return result;
+		}
 		long GetNumSurfaces(void) const;
 		double GetEnergy(TypeOfEnergy t) const;
 		inline double GetEnergy(void) const {return Energy;};

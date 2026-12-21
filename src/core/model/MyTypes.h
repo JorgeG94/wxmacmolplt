@@ -613,7 +613,6 @@ class Surface {
 		long		ID;
 		unsigned long long	UniqueID;		//Assigned at construction, never reused
 		unsigned long long	MeshRevision;	//Bumped whenever the grid or mesh changes
-		Surface *	NextSurface;
 		std::string	Label;			//Empty until GetLabel() or SetLabel() makes it
 		bool		Visible;
 		bool		has_default_label;
@@ -686,8 +685,6 @@ class Surface {
 		inline unsigned long long GetMeshRevision(void) const {return MeshRevision;};
 		inline void MeshChanged(void) {++MeshRevision;};
 		virtual short GetDimensions(void) const=0;
-		Surface * GetNextSurface(void) const {return NextSurface;};
-		void SetNextSurface(Surface * target) {NextSurface = target;}
 		/// The label, valid until the label or the surface changes. Surfaces with
 		/// the default label make it again when asked, so it follows their settings.
 		virtual const char * GetLabel(void);

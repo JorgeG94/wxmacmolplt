@@ -123,11 +123,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				
 				MainData->SetCurrentFrame(i);
 				
-				Surface *temp = MainData->cFrame->SurfaceList;
-				while(temp) {
-					temp->RotateEvent(MainData);
-					temp = temp->GetNextSurface();
-				}
+				for (const std::unique_ptr<Surface> & temp : MainData->cFrame->Surfaces) temp->RotateEvent(MainData);
 				MainData->ResetRotation();
 				ReleaseLists();
 					//Generate the possibly hi-res image

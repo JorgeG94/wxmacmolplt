@@ -1515,8 +1515,7 @@ void Orbital2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			SurfaceID = mTarget->SetSurfaceID();
 			while (lFrame) {
 				if (lFrame != data->GetCurrentFramePtr()) {
-					Orb2DSurface * NewSurface = new Orb2DSurface(mTarget);
-					lFrame->AppendSurface(NewSurface);
+					lFrame->AppendSurface(std::make_unique<Orb2DSurface>(mTarget));
 				}
 				lFrame = lFrame->GetNextFrame();
 			}
@@ -2125,8 +2124,7 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			SurfaceID = mTarget->SetSurfaceID();
 			while (lFrame) {
 				if (lFrame != mData->GetCurrentFramePtr()) {
-					Orb3DSurface * NewSurface = new Orb3DSurface(mTarget);
-					lFrame->AppendSurface(NewSurface);
+					lFrame->AppendSurface(std::make_unique<Orb3DSurface>(mTarget));
 				}
 				lFrame = lFrame->GetNextFrame();
 			}
@@ -3169,8 +3167,7 @@ void TEDensity1DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			SurfaceID = mTarget->SetSurfaceID();
 			while (lFrame) {
 				if (lFrame != mData->GetCurrentFramePtr()) {
-					TEDensity1DSurface * NewSurface = new TEDensity1DSurface(mTarget);
-					lFrame->AppendSurface(NewSurface);
+					lFrame->AppendSurface(std::make_unique<TEDensity1DSurface>(mTarget));
 				}
 				lFrame = lFrame->GetNextFrame();
 			}
@@ -3392,8 +3389,7 @@ void TEDensity2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			SurfaceID = mTarget->SetSurfaceID();
 			while (lFrame) {
 				if (lFrame != mData->GetCurrentFramePtr()) {
-					TEDensity2DSurface * NewSurface = new TEDensity2DSurface(mTarget);
-					lFrame->AppendSurface(NewSurface);
+					lFrame->AppendSurface(std::make_unique<TEDensity2DSurface>(mTarget));
 				}
 				lFrame = lFrame->GetNextFrame();
 			}
@@ -3606,11 +3602,7 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			SurfaceID = mTarget->SetSurfaceID();
 			while (lFrame) {
 				if (lFrame != data->GetCurrentFramePtr()) {
-					TEDensity3DSurface * NewSurface = new TEDensity3DSurface(Prefs);
-					if (NewSurface) {
-						NewSurface->SetSurfaceID(SurfaceID);
-						lFrame->AppendSurface(NewSurface);
-					}
+					lFrame->AppendSurface(std::make_unique<TEDensity3DSurface>(Prefs))->SetSurfaceID(SurfaceID);
 				}
 				lFrame = lFrame->GetNextFrame();
 			}
@@ -4094,8 +4086,7 @@ void MEP2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			while (lFrame) {
 				if (lFrame != mData->GetCurrentFramePtr()) {
 					try {
-						MEP2DSurface * NewSurface = new MEP2DSurface(mTarget);
-						lFrame->AppendSurface(NewSurface);
+						lFrame->AppendSurface(std::make_unique<MEP2DSurface>(mTarget));
 					} catch (...) {
 					}
 				}
@@ -4292,11 +4283,7 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			SurfaceID = mTarget->SetSurfaceID();
 			while (lFrame) {
 				if (lFrame != data->GetCurrentFramePtr()) {
-					MEP3DSurface * NewSurface = new MEP3DSurface(Prefs);
-					if (NewSurface) {
-						NewSurface->SetSurfaceID(SurfaceID);
-						lFrame->AppendSurface(NewSurface);
-					}
+					lFrame->AppendSurface(std::make_unique<MEP3DSurface>(Prefs))->SetSurfaceID(SurfaceID);
 				}
 				lFrame = lFrame->GetNextFrame();
 			}

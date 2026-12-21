@@ -91,13 +91,12 @@ static SurfaceT * AddOrbitalSurface(MoleculeData * data, WinPrefs * prefs, bool 
 	const OrbitalRec * orbs = (*orbSets)[0];
 	const long homo = (beta ? orbs->NumOccupiedBetaOrbs : orbs->NumOccupiedAlphaOrbs) - 1;
 	if (homo < 0) return NULL;
-	SurfaceT * surface = new SurfaceT(prefs);
+	SurfaceT * surface = frame->AppendSurface(std::make_unique<SurfaceT>(prefs));
 	surface->SetTargetSet(0);
 	surface->SetTargetOrb(homo);
 	surface->UseBetaSet(beta);
 	surface->SetNumGridPoints(kRenderSurfaceGridPoints);
 	surface->SetVisibility(true);
-	frame->AppendSurface(surface);
 	return surface;
 }
 
@@ -231,12 +230,11 @@ static bool ApplyBaseRenderStyle(MolDisplayWin * win, const wxString & style) {
 			fprintf(stderr, "render-image: style 'density-mep' needs orbitals and a basis set\n");
 			return false;
 		}
-		TEDensity3DSurface * surface = new TEDensity3DSurface(prefs);
+		TEDensity3DSurface * surface = data->GetCurrentFramePtr()->AppendSurface(std::make_unique<TEDensity3DSurface>(prefs));
 		surface->SetNumGridPoints(kRenderSurfaceGridPoints);
 		surface->SetColorByValue(true);
 		surface->SolidSurface(true);
 		surface->SetVisibility(true);
-		data->GetCurrentFramePtr()->AppendSurface(surface);
 		surface->Update(data);
 	} else if (value == "orbital-2d") {
 		// Contours of the HOMO in the plane of the screen.
@@ -268,12 +266,11 @@ static bool ApplyBaseRenderStyle(MolDisplayWin * win, const wxString & style) {
 			fprintf(stderr, "render-image: style 'density-1d' needs two atoms and orbitals\n");
 			return false;
 		}
-		TEDensity1DSurface * surface = new TEDensity1DSurface(prefs);
+		TEDensity1DSurface * surface = frame->AppendSurface(std::make_unique<TEDensity1DSurface>(prefs));
 		surface->SetNumGridPoints(kRenderSurfaceGridPoints);
 		frame->GetAtomPosition(0, surface->Start);
 		frame->GetAtomPosition(1, surface->End);
 		surface->SetVisibility(true);
-		frame->AppendSurface(surface);
 		surface->Update(data);
 	} else {
 		fprintf(stderr, "render-image: unknown style '%s'\n",

@@ -246,61 +246,61 @@ void SurfacesWindow::addNewPane(int type) {
 	}
 
 	BaseSurfacePane* tempPane = NULL;
-	Surface* newSurface = NULL;
+	std::unique_ptr<Surface> newSurface;	// handed to the frame below
 	
 	switch (type) {
 		case ID_2D_ORBITAL_PANE:
-			newSurface = new Orb2DSurface(mPrefs);
-			tempPane = new Orbital2DSurfPane(book, dynamic_cast<Orb2DSurface*>(newSurface), this);
+			newSurface = std::make_unique<Orb2DSurface>(mPrefs);
+			tempPane = new Orbital2DSurfPane(book, dynamic_cast<Orb2DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_3D_ORBITAL_PANE:
-			newSurface = new Orb3DSurface(mPrefs);
-			tempPane = new Orbital3DSurfPane(book, dynamic_cast<Orb3DSurface*>(newSurface), this);
+			newSurface = std::make_unique<Orb3DSurface>(mPrefs);
+			tempPane = new Orbital3DSurfPane(book, dynamic_cast<Orb3DSurface*>(newSurface.get()), this);
 			break;
 
 		case ID_1D_TE_DENSITY_PANE:
-			newSurface = new TEDensity1DSurface(mPrefs);
-			tempPane = new TEDensity1DSurfPane(book, dynamic_cast<TEDensity1DSurface*>(newSurface), this);
+			newSurface = std::make_unique<TEDensity1DSurface>(mPrefs);
+			tempPane = new TEDensity1DSurfPane(book, dynamic_cast<TEDensity1DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_2D_TE_DENSITY_PANE:
-			newSurface = new TEDensity2DSurface(mPrefs);
-			tempPane = new TEDensity2DSurfPane(book, dynamic_cast<TEDensity2DSurface*>(newSurface), this);
+			newSurface = std::make_unique<TEDensity2DSurface>(mPrefs);
+			tempPane = new TEDensity2DSurfPane(book, dynamic_cast<TEDensity2DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_3D_TE_DENSITY_PANE:
-			newSurface = new TEDensity3DSurface(mPrefs);
-			tempPane = new TEDensity3DSurfPane(book, dynamic_cast<TEDensity3DSurface*>(newSurface), this);
+			newSurface = std::make_unique<TEDensity3DSurface>(mPrefs);
+			tempPane = new TEDensity3DSurfPane(book, dynamic_cast<TEDensity3DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_2D_ME_POTENTIAL_PANE:
-			newSurface = new MEP2DSurface(mPrefs);
-			tempPane = new MEP2DSurfPane(book, dynamic_cast<MEP2DSurface*>(newSurface), this);
+			newSurface = std::make_unique<MEP2DSurface>(mPrefs);
+			tempPane = new MEP2DSurfPane(book, dynamic_cast<MEP2DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_3D_ME_POTENTIAL_PANE:
-			newSurface = new MEP3DSurface(mPrefs);
-			tempPane = new MEP3DSurfPane(book, dynamic_cast<MEP3DSurface*>(newSurface), this);
+			newSurface = std::make_unique<MEP3DSurface>(mPrefs);
+			tempPane = new MEP3DSurfPane(book, dynamic_cast<MEP3DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_2D_FILE_PANE:
-			newSurface = new General2DSurface(mPrefs);
-			tempPane = new General2DSurfPane(book, dynamic_cast<General2DSurface*>(newSurface), this);
+			newSurface = std::make_unique<General2DSurface>(mPrefs);
+			tempPane = new General2DSurfPane(book, dynamic_cast<General2DSurface*>(newSurface.get()), this);
 			break;
 			
 		case ID_3D_FILE_PANE:
-			newSurface = new General3DSurface(mPrefs);
-			tempPane = new General3DSurfPane(book, dynamic_cast<General3DSurface*>(newSurface), this);
+			newSurface = std::make_unique<General3DSurface>(mPrefs);
+			tempPane = new General3DSurfPane(book, dynamic_cast<General3DSurface*>(newSurface.get()), this);
 			break;
 	}
 	
 	if (tempPane && newSurface) {
 		Frame * lFrame = mData->GetCurrentFramePtr();
-		lFrame->AppendSurface(newSurface);
+		Surface * surface = lFrame->AppendSurface(std::move(newSurface));
 		
 		tempPane->SetVisibility(true);
-		tempPane->setAllFrames(newSurface->GetSurfaceID() != 0);
+		tempPane->setAllFrames(surface->GetSurfaceID() != 0);
 	}
 	
 	if (type != -1) {

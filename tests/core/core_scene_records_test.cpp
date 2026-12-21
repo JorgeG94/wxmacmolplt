@@ -17,6 +17,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <string>
 #include <variant>
 
@@ -29,8 +30,8 @@ static void Check(bool ok, const std::string & what) {
 
 class SceneBuilderTestAccess {
 public:
-	static General3DSurface * MakeTriangleSurface() {
-		General3DSurface * surface = new General3DSurface(gPreferences);
+	static std::unique_ptr<General3DSurface> MakeTriangleSurface() {
+		std::unique_ptr<General3DSurface> surface = std::make_unique<General3DSurface>(gPreferences);
 		surface->SetLabel("triangle");
 		surface->SetVisibility(true);
 		surface->SolidSurface(true);
@@ -92,10 +93,9 @@ public:
 
 static void CheckSurfaceKinds(MoleculeData & data) {
 	Frame * frame = data.GetCurrentFramePtr();
-	General3DSurface * volume = SceneBuilderTestAccess::MakeTriangleSurface();
-	frame->AppendSurface(volume);
-	frame->AppendSurface(new Fixture2D);
-	frame->AppendSurface(new Fixture1D);
+	General3DSurface * volume = frame->AppendSurface(SceneBuilderTestAccess::MakeTriangleSurface());
+	frame->AppendSurface(std::make_unique<Fixture2D>());
+	frame->AppendSurface(std::make_unique<Fixture1D>());
 	const Scene scene = SceneBuilder::Build(data, *gPreferences);
 	Check(scene.surfaces.size() == 3, "all three surfaces are in the scene");
 	if (scene.surfaces.size() != 3) return;

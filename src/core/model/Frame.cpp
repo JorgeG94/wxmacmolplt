@@ -48,7 +48,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	BondAllocation = 0;
 	SpecialAtoms = NULL;
 	Vibs = NULL;
-	SurfaceList = NULL;
 	Gradient = NULL;
 
 	NextFrame = NULL;
@@ -93,11 +92,6 @@ Frame::~Frame(void) {
 			delete (*OrbSet);
 			OrbSet++;
 		}
-	}
-	while (SurfaceList) {
-		Surface * temp = SurfaceList->NextSurface;
-		delete SurfaceList;
-		SurfaceList = temp;
 	}
 	if (Gradient) delete Gradient;
 	if (NextFrame) {
@@ -173,7 +167,7 @@ mpAtom *Frame::AddAtom(int AtomType, const CPoint3D & AtomPosition,
 		Vibs = NULL;
 	}
 	DeleteOrbitals();
-	while (SurfaceList) DeleteSurface(0);
+	Surfaces.clear();
 	return result;
 
 }
@@ -218,7 +212,7 @@ mpAtom * Frame::AddAtom(const mpAtom& atm, long index, const CPoint3D *pos) {
 		Vibs = NULL;
 	}
 	DeleteOrbitals();
-	while (SurfaceList) DeleteSurface(0);
+	Surfaces.clear();
 	return result;
 }
 
@@ -524,7 +518,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 			Vibs = NULL;
 		}
 		DeleteOrbitals();
-		while (SurfaceList) DeleteSurface(0);
+		Surfaces.clear();
 	}
 }
 bool Frame::SetAtomType(long theAtom, short atmType) {

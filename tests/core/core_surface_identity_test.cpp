@@ -18,6 +18,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <cstring>
 #include <new>
 #include <string>
@@ -88,16 +89,14 @@ int main(int argc, char ** argv) {
 	Frame * frame = data.GetCurrentFramePtr();
 	if (!frame) return 3;
 
-	General3DSurface * first = new General3DSurface(gPreferences);
+	General3DSurface * first = frame->AppendSurface(std::make_unique<General3DSurface>(gPreferences));
 	first->SetVisibility(true);
 	first->SolidSurface(true);
 	first->SetContourValue(0.5f);
 	SceneBuilderTestAccess::FillSphereGrid(*first, 12);
 	first->Contour3DGrid(&progress);
-	frame->AppendSurface(first);
-	General3DSurface * second = new General3DSurface(gPreferences);
+	General3DSurface * second = frame->AppendSurface(std::make_unique<General3DSurface>(gPreferences));
 	second->SetVisibility(true);
-	frame->AppendSurface(second);
 	Check(SceneBuilderTestAccess::VertexCount(*first) > 0, "the fixture contours to a mesh");
 
 	const Scene a = SceneBuilder::Build(data, *gPreferences);

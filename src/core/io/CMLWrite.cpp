@@ -370,7 +370,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 					//These are non-standard XML extensions to CML
 		XMLElement * listElement = NULL;
 		if ((Orbs.size() > 0)||(Energy != 0.0)||(Energies.size() > 0) ||
-			(time != 0.0)||(IRCPt != 0)||Gradient||Vibs||SurfaceList||NonCMLBonds||
+			(time != 0.0)||(IRCPt != 0)||Gradient||Vibs||!Surfaces.empty()||NonCMLBonds||
 			 AtomAttributes) {
 			listElement = molElement->addChildElement(CML_convert(ListElement));
 		}
@@ -426,7 +426,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 			}
 		}
 		//items: gradient, SpecialAtoms, KE, Energy, MP2Energy, IRCPt, time, Vibs,
-		//       MOVectors, SurfaceList
+		//       MOVectors, Surfaces
 		if (Energy != 0.0) {
 			std::ostringstream rbuf;
 			rbuf.setf(std::ios::scientific, std::ios::floatfield);
@@ -501,14 +501,8 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 				OrbSet++;
 			}
 		}
-		//SurfaceList
-		if (SurfaceList) {
-			Surface * surf = SurfaceList;
-			while (surf != NULL) {
-				surf->WriteXML(listElement);
-				surf = surf->GetNextSurface();
-			}
-		}
+		//Surfaces
+		for (const std::unique_ptr<Surface> & surf : Surfaces) surf->WriteXML(listElement);
 	}
 	return 1;
 }

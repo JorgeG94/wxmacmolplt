@@ -3043,11 +3043,7 @@ void MolDisplayWin::BondsChanged(void) {
 //scan the new frame changing any mode bits for consistency
 void MolDisplayWin::FrameChanged(void) {
 	//Check for and update any surfaces depending on the screen plane
-	Surface * temp = MainData->cFrame->SurfaceList;
-	while (temp) {
-		temp->RotateEvent(MainData);
-		temp = temp->GetNextSurface();
-	}
+	for (const std::unique_ptr<Surface> & temp : MainData->cFrame->Surfaces) temp->RotateEvent(MainData);
 	UpdateModelDisplay();
 	Dirtify();
 	AdjustMenus();
@@ -3186,11 +3182,7 @@ void MolDisplayWin::UpdateModelDisplay(void) {
 
 void MolDisplayWin::ResetView(void) {
 	//Check for and update any surfaces depending on the screen plane
-	Surface * lSurface = MainData->cFrame->SurfaceList;
-	while (lSurface) {
-		lSurface->RotateEvent(MainData);
-		lSurface = lSurface->GetNextSurface();
-	}
+	for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces) lSurface->RotateEvent(MainData);
 	//Check the select state
 	mHighliteState = false;
 	for (long i=0; i<MainData->cFrame->NumAtoms; i++) {
@@ -3210,11 +3202,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	}
 	MainData->ResetRotation();
 	//Check for and update any surfaces depending on the screen plane
-	Surface * lSurface = MainData->cFrame->SurfaceList;
-	while (lSurface) {
-		lSurface->RotateEvent(MainData);
-		lSurface = lSurface->GetNextSurface();
-	}
+	for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces) lSurface->RotateEvent(MainData);
 	ReleaseLists();
 	// Reset the frame scroll bar
 	myStatus->SetScrollBar((int)MainData->CurrentFrame-1, (int)MainData->NumFrames);
@@ -3558,17 +3546,13 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	Matrix4D rotationMatrix, tempcopyMatrix;
 	wxRect sphereRect;
 	int hsize, vsize, width, hoffset, sphereRadius;
-	Surface *lSurface;
 	bool UpdateSurface = false;
 
 	/* glCanvas->SetCurrent(); */
 	
 	// Some surfaces need to be adjusted for the new screen plane.
-	lSurface = MainData->cFrame->SurfaceList;
-	while (lSurface) {
+	for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces)
 		UpdateSurface = UpdateSurface || lSurface->NeedsUpdateDuringRotation();
-		lSurface = lSurface->GetNextSurface();
-	}
 
 	wxRect DisplayRect = glCanvas->GetRect();
 	hsize = DisplayRect.GetWidth();
@@ -3728,11 +3712,7 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	// any surfaces that depend on the screen plane.
 	// This may update a little more than needed, but it needs to be here to handle the mouse wheel event
 	if (UpdateSurface) {
-		lSurface = MainData->cFrame->SurfaceList;
-		while (lSurface) {
-			lSurface->RotateEvent(MainData);
-			lSurface = lSurface->GetNextSurface();
-		}
+		for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces) lSurface->RotateEvent(MainData);
 	}
 	
 	/* Update the window */

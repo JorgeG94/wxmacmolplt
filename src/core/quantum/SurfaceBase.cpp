@@ -50,7 +50,6 @@ Surface::Surface(void)
 	UniqueID = NextSurfaceUniqueID();
 	MeshRevision = 1;
 	ID = 0;		//Set this to something unique
-	NextSurface = NULL;
 	Visible = false;
 	has_default_label = true;
 }

@@ -10,6 +10,7 @@
 
 #include <cstdio>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -22,7 +23,7 @@ public:
 		data.Annotations.push_back(new AnnotationDihedral(0, 1, 2, 3));
 		if (frame.NumAtoms > 2) frame.Atoms[2].SetInvisibility(true);
 
-		General3DSurface * surface = new General3DSurface(gPreferences);
+		std::unique_ptr<General3DSurface> surface = std::make_unique<General3DSurface>(gPreferences);
 		surface->SetLabel("fixture mesh");
 		surface->SetVisibility(true);
 		surface->SolidSurface(true);
@@ -50,7 +51,7 @@ public:
 			CPoint3D(0.0f, 0.0f, 1.0f),
 			CPoint3D(0.0f, 0.0f, 1.0f)};
 		surface->List = {0.2f, 0.5f, 0.8f};
-		frame.AppendSurface(surface);
+		frame.AppendSurface(std::move(surface));
 	}
 };
 
