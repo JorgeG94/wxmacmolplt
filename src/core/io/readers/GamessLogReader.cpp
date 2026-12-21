@@ -200,7 +200,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					case headerEnd:
 						//Until recently this was printed out at the beginning of the header output - useless!
 						//To account for that only consider this done if we've found the coordinates
-						if (lFrame->NumAtoms > 0) headerDone = true;
+						if (lFrame->GetNumAtoms() > 0) headerDone = true;
 						Buffer->SkipnLines(1);
 						break;
 					case basisOptions:
@@ -262,7 +262,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							test = Buffer->FindBlankLine() - StartPos;
 							numlines = Buffer->GetNumLines(test);
 							if (numlines > 0) {
-								if (!MainData->SetupFrameMemory(numlines+lFrame->NumAtoms, 0)) throw MemoryError();
+								if (!MainData->SetupFrameMemory(numlines+lFrame->GetNumAtoms(), 0)) throw MemoryError();
 							} else {
 								LogMessage("Unable to locate coordinates in the file.");
 								throw DataError();
@@ -293,9 +293,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								BasisSet * Basis = MainData->Basis;
 								if (Basis && SIMOMM) {	//generate the nuclear charge array
 									if (Basis->NuclearCharge[0] == -1) {
-										if (MainData->cFrame->NumAtoms == Basis->MapLength) {
+										if (MainData->cFrame->GetNumAtoms() == Basis->MapLength) {
 											//for the purpose of the basis set, set the charge of mm atoms to 0
-											for (long iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+											for (long iatom=0; iatom<MainData->cFrame->GetNumAtoms(); ++iatom) {
 												if (! MainData->cFrame->Atoms[iatom].IsSIMOMMAtom() )
 													Basis->NuclearCharge[iatom] = MainData->cFrame->Atoms[iatom].GetNuclearCharge();
 												else
@@ -508,7 +508,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				if (keywordPosition == Buffer->GetFilePos()) Buffer->SkipnLines(1);
 			} else break;
 		}
-		if (lFrame->NumAtoms <= 0) {	//initial coordinates not found! Abort!
+		if (lFrame->GetNumAtoms() <= 0) {	//initial coordinates not found! Abort!
 			LogMessage("Unable to locate coordinates in the file.");
 			throw DataError();
 		}
@@ -789,11 +789,11 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				}
 				//now update the coordinates with the new MM list
 				Frame * preserve = MainData->cFrame;
-				lFrame = MainData->AddFrame(MainData->cFrame->NumAtoms,0);
+				lFrame = MainData->AddFrame(MainData->cFrame->GetNumAtoms(),0);
 				MainData->ParseTinkerCoordinates(Buffer);
-				if (MainData->cFrame->NumAtoms > 0) {
+				if (MainData->cFrame->GetNumAtoms() > 0) {
 					//update the coordinates in the first frame
-					for (int iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+					for (int iatom=0; iatom<MainData->cFrame->GetNumAtoms(); ++iatom) {
 						if (MainData->cFrame->Atoms[iatom].IsSIMOMMAtom()) {
 							preserve->Atoms[iatom].Position.x = MainData->cFrame->Atoms[iatom].Position.x;
 							preserve->Atoms[iatom].Position.y = MainData->cFrame->Atoms[iatom].Position.y;
@@ -906,7 +906,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 
 			Buffer->SkipnLines(1);
 			NextFinalPos = -1;
-			if (lFrame->NumAtoms - NumFragmentAtoms > 0) {
+			if (lFrame->GetNumAtoms() - NumFragmentAtoms > 0) {
 		//		if (NewStyleGeometryKeyWord&&Buffer->LocateKeyWord("BEGINNING GEOMETRY SEARCH POINT", 31)) {
 				if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
 		//			KeyWordFound = true;
@@ -924,10 +924,10 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			Buffer->SetFilePos(StartPos);	//reset pos to last frame to begin search
 			if (Buffer->LocateKeyWord(OptKeywords) >= 0) {
 				lpFrame = lFrame;
-				lFrame = MainData->AddFrame(lpFrame->NumAtoms,0);
+				lFrame = MainData->AddFrame(lpFrame->GetNumAtoms(),0);
 
 				if (SIMOMM) {	//copy over the MM atoms so that they will be in the same order
-					for (int iatom=0; iatom<lpFrame->NumAtoms; ++iatom) {
+					for (int iatom=0; iatom<lpFrame->GetNumAtoms(); ++iatom) {
 						if (lpFrame->Atoms[iatom].IsSIMOMMAtom()) {
 							lFrame->AddAtom(lpFrame->Atoms[iatom].Type, 
 											lpFrame->Atoms[iatom].Position);
@@ -937,12 +937,12 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				}
 				
 				try {
-					if (lpFrame->NumAtoms-NumFragmentAtoms > 0) {
+					if (lpFrame->GetNumAtoms()-NumFragmentAtoms > 0) {
 
 						//Look for new style with all atoms at top of step first
 						if (Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS ARE (ANGS)", 35, EnergyPos)) {
 							Buffer->SkipnLines(3);
-							test = ParseGLogLine(Buffer, lFrame, lpFrame->NumAtoms-NumFragmentAtoms, 10, &(MainData->MaxSize));
+							test = ParseGLogLine(Buffer, lFrame, lpFrame->GetNumAtoms()-NumFragmentAtoms, 10, &(MainData->MaxSize));
 							if (test==-1) {	//Something was wrong with this set of coordinates
 								MainData->DeleteFrame();
 								break;
@@ -952,7 +952,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							//geometry step (pre 1998 style)
 							FileOffset npos = Buffer->GetFilePos();
 							Buffer->SkipnLines(9);
-							test = ParseGLogLine(Buffer, lFrame, lpFrame->NumAtoms-NumFragmentAtoms, 1, &(MainData->MaxSize));
+							test = ParseGLogLine(Buffer, lFrame, lpFrame->GetNumAtoms()-NumFragmentAtoms, 1, &(MainData->MaxSize));
 							if (test==-1) {	//Something was wrong with this set of coordinates
 								MainData->DeleteFrame();
 								break;
@@ -999,11 +999,11 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				}
 				//now update the coordinates with the new MM list
 				Frame * preserve = MainData->cFrame;
-				lFrame = MainData->AddFrame(MainData->cFrame->NumAtoms,0);
+				lFrame = MainData->AddFrame(MainData->cFrame->GetNumAtoms(),0);
 				MainData->ParseTinkerCoordinates(Buffer);
-				if (MainData->cFrame->NumAtoms > 0) {
+				if (MainData->cFrame->GetNumAtoms() > 0) {
 					//update the coordinates in the first frame
-					for (int iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+					for (int iatom=0; iatom<MainData->cFrame->GetNumAtoms(); ++iatom) {
 						if (MainData->cFrame->Atoms[iatom].IsSIMOMMAtom()) {
 							preserve->Atoms[iatom].Position.x = MainData->cFrame->Atoms[iatom].Position.x;
 							preserve->Atoms[iatom].Position.y = MainData->cFrame->Atoms[iatom].Position.y;
@@ -1021,7 +1021,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 //			NextFinalPos = -1;
 			Buffer->SetFilePos(EnergyPos);
 //			long SavedPos = Buffer->GetFilePos();
-//			if (lFrame->NumAtoms - NumFragmentAtoms > 0) {
+//			if (lFrame->GetNumAtoms() - NumFragmentAtoms > 0) {
 //				KeyWordFound = Buffer->LocateKeyWord("FINAL", 5);
 //				if (KeyWordFound) NextFinalPos = Buffer->GetFilePos();
 //				Buffer->SetFilePos(SavedPos);

@@ -283,7 +283,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 									throw DataError();
 								}
 								
-								fstart = lFrame->NumAtoms;
+								fstart = lFrame->GetNumAtoms();
 								const std::vector<EFragAtom>& labeled_atoms = frag->second.GetAtoms();
 								std::vector<EFragAtom>::const_iterator efrag_atom;
 								
@@ -292,13 +292,13 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 									 ++efrag_atom) {
 									
 									if (efrag_atom->GetLabel().compare(labels[0]) == 0) {
-										match[0] = lFrame->NumAtoms;
+										match[0] = lFrame->GetNumAtoms();
 										src_locs[0] = efrag_atom->GetCoords();
 									} else if (efrag_atom->GetLabel().compare(labels[1]) == 0) {
-										match[1] = lFrame->NumAtoms;
+										match[1] = lFrame->GetNumAtoms();
 										src_locs[1] = efrag_atom->GetCoords();
 									} else if (efrag_atom->GetLabel().compare(labels[2]) == 0) {
-										match[2] = lFrame->NumAtoms;
+										match[2] = lFrame->GetNumAtoms();
 										src_locs[2] = efrag_atom->GetCoords();
 									}
 									
@@ -352,7 +352,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 								// translate to make the base fragment atom the origin and
 								// then rotate to align the fragment with the destination
 								// plane, and then translate by the base destination atom.
-								for (long ifrag = fstart; ifrag < lFrame->NumAtoms; ++ifrag) {
+								for (long ifrag = fstart; ifrag < lFrame->GetNumAtoms(); ++ifrag) {
 									lFrame->GetAtomPosition(ifrag, curr_pos);
 									new_pos = curr_pos - orig;
 									Rotate3DOffset(transform, new_pos, &rot_pos);
@@ -422,7 +422,7 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 		if (Prefs->GetAutoBond())
 			lFrame->SetBonds(Prefs, false, ProgressInd);
 	}
-	NumAtoms = lFrame->NumAtoms;
+	NumAtoms = lFrame->GetNumAtoms();
 	KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
 	while (KeyWordFound) {
 		if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
@@ -478,7 +478,7 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 	long IRCnSkip = Prefs->GetDRCSkip();
 	long nSkip = 0;
 
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	long NumExpectedAtoms = NumAtoms;
 	if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF) NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
 	const char * NextPointKeyword = "* NEXT POINT ON IRC FOUND *";
@@ -529,8 +529,8 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 
 				ParseGLogLine(Buffer, lFrame, NumAtoms, 10, &(MainData->MaxSize));
 
-				if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->NumAtoms))
-					NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->NumAtoms;
+				if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->GetNumAtoms()))
+					NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->GetNumAtoms();
 				if (NumFragmentAtoms > 0) {
 					Buffer->BackupnLines(2);
 					if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 41)) {
@@ -666,7 +666,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 		KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
 	}
 
-	NumAtoms = lFrame->NumAtoms;
+	NumAtoms = lFrame->GetNumAtoms();
 	long DRCnSkip = Prefs->GetDRCSkip();
 	while (KeyWordFound) {
 		Buffer->SkipnLines(1);
@@ -727,7 +727,7 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 	ProgressInd->ChangeText("Reading GAMESS GlobOp log file...");
 	Frame * lFrame = MainData->cFrame;
 	
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	long NumExpectedAtoms = NumAtoms;
 	MainData->SetCurrentFrame(MainData->GetNumFrames());
 		//Setup a new frame for the initial geometry.
@@ -793,7 +793,7 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 					break;
 				case NonOptGeometry:	// set of coordinates, MCMIN=false, these coords seem to be in an odd format
 					if (state == 1) {
-						if (lFrame->NumAtoms > 0) {
+						if (lFrame->GetNumAtoms() > 0) {
 							MainData->DeleteFrame();
 							lFrame = MainData->GetCurrentFramePtr();
 							lFrame = MainData->AddFrame(NumExpectedAtoms, lFrame->GetNumBonds());
@@ -835,8 +835,8 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 							}
 						}
 						
-						if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->NumAtoms))
-							NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->NumAtoms;
+						if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->GetNumAtoms()))
+							NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->GetNumAtoms();
 						if (NumFragmentAtoms > 0) {
 							Buffer->BackupnLines(2);
 							if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 41)) {
@@ -875,8 +875,8 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 
 						ParseGLogLine(Buffer, lFrame, NumAtoms, 10, &(MainData->MaxSize));
 						
-						if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->NumAtoms))
-							NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->NumAtoms;
+						if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->GetNumAtoms()))
+							NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->GetNumAtoms();
 						if (NumFragmentAtoms > 0) {
 							Buffer->BackupnLines(2);
 							if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 41)) {
@@ -924,8 +924,8 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 							Buffer->SkipnLines(3);
 							ParseGLogLine(Buffer, lFrame, NumAtoms, 10, &(MainData->MaxSize));
 							
-							if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->NumAtoms))
-								NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->NumAtoms;
+							if ((NumFragmentAtoms <= 0)&&(NumExpectedAtoms > MainData->cFrame->GetNumAtoms()))
+								NumFragmentAtoms = NumExpectedAtoms - MainData->cFrame->GetNumAtoms();
 							if (NumFragmentAtoms > 0) {
 								Buffer->BackupnLines(2);
 								if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 41)) {

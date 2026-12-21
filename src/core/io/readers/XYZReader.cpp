@@ -54,7 +54,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 	}
 	Buffer->GetLine(Line);
 		//allocate memory for the atoms
-	if (lFrame->NumAtoms > 0) {	//If there are already atoms treat as an append
+	if (lFrame->GetNumAtoms() > 0) {	//If there are already atoms treat as an append
 		lFrame = MainData->AddFrame(nAtoms,0);
 	} else {
 		if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();

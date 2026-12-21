@@ -246,7 +246,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 	//Check the number of ab initio atoms. If zero and we have effective fragments force
 	//Coord = fragonly
 	long abInitioCount=0, fragAtomCount=0;
-	for (long iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+	for (long iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 		if (cFrame->Atoms[iatom].IsEffectiveFragment()) fragAtomCount++;
 		else abInitioCount++;
 	}
@@ -279,7 +279,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 			if (IntCoords) IntCoords->WriteMPCZMatCoordinatesToFile(File, MainData, Prefs);
 		} else {
 			if (Coord <= UniqueCoordType) MainData->GenerateSymmetryUniqueAtoms(1.0E-3);
-			for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+			for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 				if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
 					if ((Coord > UniqueCoordType)||(cFrame->Atoms[iatom].IsSymmetryUnique())) {
 						Str255 AtomLabel;
@@ -299,7 +299,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 		//For FMO runs instead of the coordinates emit one line per atom type
 		//First determine the list of unique atom types
 		std::vector<int>	atomTypes;
-		for (long i=0; i<cFrame->NumAtoms; i++) {
+		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			bool unique=true;
 			int atomT = cFrame->Atoms[i].GetType();
 			for (int j=0; j<atomTypes.size(); j++) {
@@ -332,7 +332,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 		long curr_frag;
 		long atomsWritten=0, HydrogenIndex;
 		const char *frag_name;
-		for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+		for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 			if (cFrame->Atoms[iatom].IsEffectiveFragment()) {
 				curr_frag = cFrame->Atoms[iatom].GetFragmentNumber();
 				frag_name = MainData->GetFragmentName(curr_frag - 1);
@@ -387,7 +387,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 	if (MainData->InputOptions->FMO.IsFMOActive()) {
 		//FMO runs place all the coordinates in the FMOXYZ group
 		File->WriteLine(" $FMOXYZ ", true);
-		for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+		for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 			if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
 				Str255 AtomLabel;
 				Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);

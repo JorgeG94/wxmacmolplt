@@ -79,10 +79,10 @@ bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 		return false;
 	}
 	//The arrays of a new frame are null; a null source must not reach the copy even for zero elements
-	if (cFrame->Atoms && cFrame->NumAtoms > 0)
-		std::copy(cFrame->Atoms, cFrame->Atoms+cFrame->NumAtoms, tempAtoms);
-	if (cFrame->Bonds && cFrame->NumBonds > 0)
-		std::copy(cFrame->Bonds, cFrame->Bonds+cFrame->NumBonds, tempBonds);
+	if (cFrame->Atoms && cFrame->GetNumAtoms() > 0)
+		std::copy(cFrame->Atoms, cFrame->Atoms+cFrame->GetNumAtoms(), tempAtoms);
+	if (cFrame->Bonds && cFrame->GetNumBonds() > 0)
+		std::copy(cFrame->Bonds, cFrame->Bonds+cFrame->GetNumBonds(), tempBonds);
 	if (cFrame->Atoms) delete [] cFrame->Atoms;	//delete old arrays, if any
 	if (cFrame->Bonds) delete [] cFrame->Bonds;
 	cFrame->Atoms = tempAtoms;
@@ -206,7 +206,7 @@ void MoleculeData::CenterModelWindow(void) {
 	Frame *	lFrame = Frames;
 //Now find the min and max in each direction	
 	while (lFrame) {
-		for (long iatom=0; iatom<lFrame->NumAtoms; iatom++) {
+		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
 			XMin = MIN(XMin, lFrame->Atoms[iatom].Position.x);
 			XMax = MAX(XMax, lFrame->Atoms[iatom].Position.x);
 			YMin = MIN(YMin, lFrame->Atoms[iatom].Position.y);
@@ -228,19 +228,19 @@ void MoleculeData::CenterModelWindow(void) {
 }	/*CenterModelWindow*/
 
 void MoleculeData::ResetRotation(void) {
-	if ((cFrame->NumAtoms > MaxAtoms)||(RotCoords==NULL)) {
+	if ((cFrame->GetNumAtoms() > MaxAtoms)||(RotCoords==NULL)) {
 		if (RotCoords != NULL) {
 			delete [] RotCoords;
 			RotCoords = NULL;
 		}
-		RotCoords = new CPoint3D[cFrame->NumAtoms];
-		MaxAtoms = cFrame->NumAtoms;
+		RotCoords = new CPoint3D[cFrame->GetNumAtoms()];
+		MaxAtoms = cFrame->GetNumAtoms();
 	}
-	for (long i=0; i<cFrame->NumAtoms; i++) {
+	for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 		Rotate3DPt(TotalRotation, (cFrame->Atoms[i].Position), &(RotCoords[i]));
 	}
 		//Now sort the Z Buffer
-//	SortzBuffer(RotCoords, zBuffer, cFrame->NumAtoms);
+//	SortzBuffer(RotCoords, zBuffer, cFrame->GetNumAtoms());
 }
 void MoleculeData::InitializeInternals(void) {
 	if (!IntCoords) IntCoords = std::make_unique<Internals>();
@@ -253,7 +253,7 @@ void MoleculeData::StickCoordinates(void) {
 	if (cFrame->Orbs.size() > 0) {	// rotate any MO vectors and update the surface list
 		std::vector<OrbitalRec *>::const_iterator OrbSet = cFrame->Orbs.begin();
 		while (OrbSet != cFrame->Orbs.end()) {
-			(*OrbSet)->RotateVectors(TotalRotation, Basis, cFrame->NumAtoms);
+			(*OrbSet)->RotateVectors(TotalRotation, Basis, cFrame->GetNumAtoms());
 			OrbSet++;
 		}
 		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces) lSurface->RotateSurface(TotalRotation);
@@ -263,19 +263,19 @@ void MoleculeData::StickCoordinates(void) {
 		std::vector<CPoint3D> & Modes = cFrame->Vibs->NormMode;
 		CPoint3D NMode;
 		for (long imode=0; imode < cFrame->Vibs->NumModes; imode++) {
-			long cmode = imode*cFrame->NumAtoms;
-			for (long iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+			long cmode = imode*cFrame->GetNumAtoms();
+			for (long iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 				Rotate3DOffset(TotalRotation, Modes[iatom+cmode], &NMode);
 				Modes[iatom+cmode] = NMode;
 			}
 		}
 	}
 		long i;
-	for (i=0; i<cFrame->NumAtoms; i++) {
+	for (i=0; i<cFrame->GetNumAtoms(); i++) {
 		Rotate3DPt(TotalRotation, cFrame->Atoms[i].Position - Centroid,
 				   &(RotCoords[i]));
 	}
-	for (i=0; i<cFrame->NumAtoms; i++) {
+	for (i=0; i<cFrame->GetNumAtoms(); i++) {
 		cFrame->Atoms[i].Position = RotCoords[i];
 	}
 	Centroid = CPoint3D(0.0f, 0.0f, 0.0f);
@@ -286,7 +286,7 @@ void MoleculeData::NewAtom(const mpAtom& atom, bool updateGlobal, long index, co
 	cFrame->AddAtom(atom, index, pos);
 
 	// Adjust annotations that connect higher-numbered atoms.
-	if (index >= 0 && index < cFrame->NumAtoms - 1) {
+	if (index >= 0 && index < cFrame->GetNumAtoms() - 1) {
 		std::vector<Annotation *>::iterator anno;
 		for (anno = Annotations.begin(); anno != Annotations.end(); ++anno) {
 			(*anno)->adjustIds(index - 1, 1);
@@ -304,7 +304,7 @@ void MoleculeData::NewAtom(int AtomType, const CPoint3D & AtomPosition, bool upd
 	cFrame->AddAtom(AtomType, AtomPosition, index);
 
 	// Adjust annotations that connect higher-numbered atoms.
-	if (index >= 0 && index < cFrame->NumAtoms - 1) {
+	if (index >= 0 && index < cFrame->GetNumAtoms() - 1) {
 		std::vector<Annotation *>::iterator anno;
 		for (anno = Annotations.begin(); anno != Annotations.end(); ++anno) {
 			(*anno)->adjustIds(index - 1, 1);
@@ -330,7 +330,7 @@ void MoleculeData::AtomAdded(void) {
 	XMin=YMin=ZMin=1.0E10;
 	XMax=YMax=ZMax=-1.0E10;
 	
-	for (long iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+	for (long iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 		XMin = MIN(XMin, cFrame->Atoms[iatom].Position.x);
 		XMax = MAX(XMax, cFrame->Atoms[iatom].Position.x);
 		YMin = MIN(YMin, cFrame->Atoms[iatom].Position.y);
@@ -357,8 +357,8 @@ void MoleculeData::SetDescription(char * NewLabel) {
 void MoleculeData::InvertMode(void) {
 	if (!cFrame->Vibs) return;
 	
-	CPoint3D * Freq = &(cFrame->Vibs->NormMode[cFrame->NumAtoms*cFrame->Vibs->CurrentMode]);
-	for (long iatm=0; iatm<cFrame->NumAtoms; iatm++) {
+	CPoint3D * Freq = &(cFrame->Vibs->NormMode[cFrame->GetNumAtoms()*cFrame->Vibs->CurrentMode]);
+	for (long iatm=0; iatm<cFrame->GetNumAtoms(); iatm++) {
 		Freq[iatm] *= -1.0;
 	}
 }	/*InvertMode*/
@@ -371,7 +371,7 @@ void MoleculeData::UnitConversion(bool AtoB) {
 	Frame * lFrame = Frames;
 //Now scale the permenant set of coordinates (for all frames)
 	while (lFrame) {
-		for (long iatm=0; iatm < lFrame->NumAtoms; iatm++) {
+		for (long iatm=0; iatm < lFrame->GetNumAtoms(); iatm++) {
 			lFrame->Atoms[iatm].Position *= factor;
 		}
 		lFrame = lFrame->NextFrame;
@@ -479,8 +479,8 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 //First run through the frame list and make sure that each frame has the same number
 //and order for the atoms. If not this routine will not work correctly!
 	while (l2Frame) {
-		if (lFrame->NumAtoms != l2Frame->NumAtoms) goto FrameIncorrect;
-		for (long iatom=0; iatom<lFrame->NumAtoms; iatom++) {
+		if (lFrame->GetNumAtoms() != l2Frame->GetNumAtoms()) goto FrameIncorrect;
+		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
 			if (lFrame->Atoms[iatom].Type != l2Frame->Atoms[iatom].Type) goto FrameIncorrect;
 		}
 		l2Frame = l2Frame->NextFrame;
@@ -503,7 +503,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		FitMatrix[3][0] = -l2Frame->Atoms[0].Position.x;
 		FitMatrix[3][1] = -l2Frame->Atoms[0].Position.y;
 		FitMatrix[3][2] = -l2Frame->Atoms[0].Position.z;
-		for (long iatom=0; iatom<lFrame->NumAtoms; iatom++) {
+		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
 			l2Frame->Atoms[iatom].Position.x += FitMatrix[3][0];
 			l2Frame->Atoms[iatom].Position.y += FitMatrix[3][1];
 			l2Frame->Atoms[iatom].Position.z += FitMatrix[3][2];
@@ -515,9 +515,9 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		for (long ipass=0; ipass<4; ipass++) {
 			if (ipass<3) {
 				RotAngle = 10.0f;	TransAmount=0.1f;
-				if (ipass == 0) iOptAtoms = MIN(2, lFrame->NumAtoms);
-				else if (ipass == 1) iOptAtoms = MIN(3, lFrame->NumAtoms);
-				else iOptAtoms = lFrame->NumAtoms;
+				if (ipass == 0) iOptAtoms = MIN(2, lFrame->GetNumAtoms());
+				else if (ipass == 1) iOptAtoms = MIN(3, lFrame->GetNumAtoms());
+				else iOptAtoms = lFrame->GetNumAtoms();
 				for (int ii=0; ii<iOptAtoms; ii++)
 					Rotate3DPt(FitMatrix, l2Frame->Atoms[ii].Position, &(RotCoords[ii]));
 				SquaresValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms, RotCoords);
@@ -641,11 +641,11 @@ bool MoleculeData::MEPCalculationPossible(void) const {
 //Read in a general basis set from a GAMESS log file
 void MoleculeData::ParseGAMESSBasisSet(BufferFile * Buffer) {
 
-	Basis = BasisSet::ParseGAMESSBasisSet(Buffer, cFrame->NumAtoms, cFrame->Atoms);
+	Basis = BasisSet::ParseGAMESSBasisSet(Buffer, cFrame->GetNumAtoms(), cFrame->Atoms);
 	if (Basis) {	//Setup the default nuclear charge array. This will be changed if
 					//ECP's are used.
 			long iatom;
-		for (iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+		for (iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 			Basis->NuclearCharge[iatom] = cFrame->Atoms[iatom].GetNuclearCharge();
 			if (Basis->NuclearCharge[iatom] == 115)	//dummy atom/no charge
 				Basis->NuclearCharge[iatom] = 0;
@@ -863,7 +863,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 		iline++;
 	}
 	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (iline > cFrame->NumAtoms) cFrame->DeleteAtom(iline-1);
+	if (iline > cFrame->GetNumAtoms()) cFrame->DeleteAtom(iline-1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }
@@ -1019,7 +1019,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		iline++;
 	}
 	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (iline > cFrame->NumAtoms) cFrame->DeleteAtom(iline-1);
+	if (iline > cFrame->GetNumAtoms()) cFrame->DeleteAtom(iline-1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 	Buffer->SetFilePos(EndPos);
@@ -1081,7 +1081,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		iline++;
 	}
 		//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (iline > cFrame->NumAtoms) cFrame->DeleteAtom(iline-1);
+	if (iline > cFrame->GetNumAtoms()) cFrame->DeleteAtom(iline-1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }
@@ -1584,7 +1584,7 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	Frame * lEndFrame = lFrame->NextFrame;
 	//saniety check
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	
 	CPoint3D * offset = new CPoint3D[NumAtoms];
 	if (!offset) throw MemoryError();
@@ -1597,7 +1597,7 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	NumPts--;
 	NewFrame2 = lFrame;
 	for (long counter=0; counter<NumPts; counter++) {
-		NewFrame = AddFrame(NumAtoms, lFrame->NumBonds);
+		NewFrame = AddFrame(NumAtoms, lFrame->GetNumBonds());
 		for (long iatm=0; iatm<NumAtoms; iatm++) {
 			NewFrame->Atoms[iatm].Type = lFrame->Atoms[iatm].Type;
 			NewFrame->Atoms[iatm].Position.x = NewFrame2->Atoms[iatm].Position.x + offset[iatm].x;
@@ -1626,7 +1626,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	//saniety check
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	long SavedFrameNum = CurrentFrame;
 
 	if (NumAtoms <= 2) {	//No point to using internals when there are less than 3 atoms!
@@ -1667,7 +1667,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	NewFrame2 = lFrame;
 	for (long counter=0; counter<NumPts; counter++) {
 			//add a new frame and copy the coordinates from the previous frame
-		NewFrame = AddFrame(NumAtoms, lFrame->NumBonds);
+		NewFrame = AddFrame(NumAtoms, lFrame->GetNumBonds());
 		for (long iatm=0; iatm<NumAtoms; iatm++) {
 			NewFrame->Atoms[iatm].Type = lFrame->Atoms[iatm].Type;
 			NewFrame->Atoms[iatm].Position.x = NewFrame2->Atoms[iatm].Position.x;
@@ -1778,7 +1778,7 @@ long MoleculeData::DeleteAtom(long AtomNum, bool allFrames) {
 	}
 	
 	if (fragId > 0) { //recurse to delete the other atoms in the same fragment
-		for (long i=0; i<cFrame->NumAtoms; i++) {
+		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			if (cFrame->Atoms[i].IsEffectiveFragment() &&
 				cFrame->Atoms[i].GetFragmentNumber() == fragId) {
 				//turn off fragment bit to prevent multilevel recursion
@@ -1800,8 +1800,8 @@ long MoleculeData::DeleteAtom(long AtomNum, bool allFrames) {
 }
 void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 	//Sanity check the move
-	if ((index1 < 0)||(targetindex < 0)||(index1 >= cFrame->NumAtoms)||
-		(targetindex >= cFrame->NumAtoms)||(index1 == targetindex)) return;
+	if ((index1 < 0)||(targetindex < 0)||(index1 >= cFrame->GetNumAtoms())||
+		(targetindex >= cFrame->GetNumAtoms())||(index1 == targetindex)) return;
 	//This should really remove basis set, orbitals, etc unless they are also updated
 	//Move the atom
 	mpAtom temp;
@@ -1812,7 +1812,7 @@ void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 		}
 		cFrame->Atoms[targetindex] = temp;
 		//update the bonds list
-		for (long i=0; i<cFrame->NumBonds; i++) {
+		for (long i=0; i<cFrame->GetNumBonds(); i++) {
 			if (cFrame->Bonds[i].Atom1 == index1)
 				cFrame->Bonds[i].Atom1 = targetindex;
 			else if ((cFrame->Bonds[i].Atom1 > index1)&&(cFrame->Bonds[i].Atom1 <= targetindex))
@@ -1829,7 +1829,7 @@ void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 		}
 		cFrame->Atoms[targetindex] = temp;
 		//update the bonds list
-		for (long i=0; i<cFrame->NumBonds; i++) {
+		for (long i=0; i<cFrame->GetNumBonds(); i++) {
 			if (cFrame->Bonds[i].Atom1 == index1)
 				cFrame->Bonds[i].Atom1 = targetindex;
 			else if ((cFrame->Bonds[i].Atom1 < index1)&&(cFrame->Bonds[i].Atom1 >= targetindex))
@@ -1846,7 +1846,7 @@ void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 	}
 }
 bool MoleculeData::ValidAtom(long AtomNum) {
-	return ((AtomNum>=0)&&(AtomNum<cFrame->NumAtoms));
+	return ((AtomNum>=0)&&(AtomNum<cFrame->GetNumAtoms()));
 }
 AtomTypeList * MoleculeData::GetAtomTypes(void) {return cFrame->GetAtomTypes();}
 long MoleculeData::GetNumBasisFunctions(void) const {
@@ -2018,7 +2018,7 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 	Frame *lFrame = GetCurrentFramePtr();
 	mpAtom *lAtoms = lFrame->Atoms;
 
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	float AtomScale = Prefs->GetAtomScale();
 	int curAtomType;
 	RGBColor * AtomColor;
@@ -2075,7 +2075,7 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 	}
 
 	Bond *lBonds = lFrame->Bonds;
-	long NumBonds = lFrame->NumBonds;
+	long NumBonds = lFrame->GetNumBonds();
 	double BondSize = Prefs->GetQD3DBondWidth();
 	for (long ibond = 0; ibond < NumBonds; ibond++) {
 		const mpAtom& atom1 = lAtoms[lBonds[ibond].Atom1];

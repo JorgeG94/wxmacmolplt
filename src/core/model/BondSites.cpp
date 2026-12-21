@@ -10,7 +10,7 @@
 std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long iatom) {
 	const mpAtom *lAtoms = frame.Atoms;
 	const Bond *lBonds = frame.Bonds;
-	const long NumBonds = frame.NumBonds;
+	const long NumBonds = frame.GetNumBonds();
 
 	std::vector<BondSite> sites;
 	const short coordination = lAtoms[iatom].GetCoordinationNumber();

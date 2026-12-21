@@ -573,7 +573,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 	if ((0<lFrame->GetNumAtoms())&&(Buffer->LocateKeyWord("$FREQ", 5))) {
 		Buffer->SkipnLines(1);	// skip $FREQ line
 		// create the VibRec
-		lFrame->Vibs = new VibRec(3*lFrame->NumAtoms, lFrame->NumAtoms);
+		lFrame->Vibs = new VibRec(3*lFrame->GetNumAtoms(), lFrame->GetNumAtoms());
 		//continue only if we're successful
 		if (lFrame->Vibs != NULL) {
 			long nModes=0;
@@ -600,7 +600,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 							break;
 					}
 					//Next come the vibrational offsets
-					for (long iatm=0; iatm<lFrame->NumAtoms; ++iatm) {
+					for (long iatm=0; iatm<lFrame->GetNumAtoms(); ++iatm) {
 						Buffer->GetLine(Line);
 						//each line will normally contain x, y, z for one atom for 3 modes
 						bytesRead = 0;
@@ -609,7 +609,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 							scanCount = sscanf(&Line[bytesRead], "%f %f %f%n",
 												   &temp.x, &temp.y, &temp.z, &bytesConsumed);
 							if (scanCount == 3) {
-								lFrame->Vibs->NormMode[iatm + lFrame->NumAtoms*(nModes+imode)] = temp;
+								lFrame->Vibs->NormMode[iatm + lFrame->GetNumAtoms()*(nModes+imode)] = temp;
 								bytesRead += bytesConsumed;
 							} else {
 								lineModes = imode;

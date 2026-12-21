@@ -180,7 +180,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 					if (iscanerr != 1)
 						return 1;
 					LinePos += nchar;
-					if ((temp >= 1)&&(temp <= lFrame->NumAtoms)) {
+					if ((temp >= 1)&&(temp <= lFrame->GetNumAtoms())) {
 						temp--;
 						if (ibond == -1) ibond = temp;
 						else {
@@ -200,7 +200,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		lFrame->SetBonds(Prefs, false, ProgressInd);
 	}
 	if (Mode > 0) {
-		nkinds = 3*(lFrame->NumAtoms);		/* In general there will be 3N normal modes */
+		nkinds = 3*(lFrame->GetNumAtoms());		/* In general there will be 3N normal modes */
 		VibRec * lVibs = MainData->cFrame->Vibs = new VibRec(nkinds, fileAtoms);
 		if (!lVibs) throw MemoryError();
 		catm = 0;
@@ -215,7 +215,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 			}
 			Buffer->SetFilePos(CurrentPos);
 
-			for (; ii < (3*(lFrame->NumAtoms)); ++ii) {
+			for (; ii < (3*(lFrame->GetNumAtoms())); ++ii) {
 				/* Allow user cancels */
 				if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 					{ throw UserCancel();}
@@ -230,7 +230,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 				if (KeyWord[0] == '-') KeyWord[0] = 'i';
 				lVibs->Frequencies.push_back(std::string(KeyWord));
 
-				for (j=0; j < (lFrame->NumAtoms); ++j) {
+				for (j=0; j < (lFrame->GetNumAtoms()); ++j) {
 					Buffer->GetLine(LineText);
 					iscanerr = sscanf(LineText, "%f%f%f", &((lVibs->NormMode[catm]).x),
 						&((lVibs->NormMode[catm]).y), &((lVibs->NormMode[catm]).z));
@@ -248,8 +248,8 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		catch (FileError) {	//We've hit the end of file so truncate the Mode list
 		}
 		lVibs->NumModes = ii;
-		if (lVibs->NumModes < 3*lFrame->NumAtoms)	/* Downsize the frequency storage to the size actually used */
-			lVibs->Resize(lFrame->NumAtoms);
+		if (lVibs->NumModes < 3*lFrame->GetNumAtoms())	/* Downsize the frequency storage to the size actually used */
+			lVibs->Resize(lFrame->GetNumAtoms());
 	}
 	if (lFrame->Vibs) {
 		lFrame->Vibs->CurrentMode = Mode - 1;

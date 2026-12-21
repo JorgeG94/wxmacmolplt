@@ -174,7 +174,7 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 		return 0; // failure due to an error: quit!
 	// if we punted after the AddAtom call delete off the 
 	// atom without internal coordinate information
-	if (iLine > lFrame->NumAtoms) 
+	if (iLine > lFrame->GetNumAtoms()) 
 		lFrame->DeleteAtom(iLine-1);
 	// now convert the set of internals into cartesians
 	// this caused some segfaults in testing, but probably due to bad files

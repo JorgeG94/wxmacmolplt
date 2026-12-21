@@ -1127,7 +1127,7 @@ void MpGLCanvas::SelectWholeFragments() {
 
 	//also check that only whole EFPs are selected
 	Frame *lFrame = mMainData->cFrame;
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	mpAtom *lAtoms = lFrame->Atoms;
 	select_stack_top = 5;
 
@@ -1217,7 +1217,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 					MolWin->SetStatusText(wxT("Added new atom."));
 
 					// Let's select the new atom.
-					selected = lFrame->NumAtoms - 1;
+					selected = lFrame->GetNumAtoms() - 1;
 					deSelectAll = true;
 					SelectObj(selected_type, selected, deSelectAll);
 
@@ -1229,7 +1229,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 				} else {
 
 					mpAtom new_atom;
-					long prev_natoms = lFrame->NumAtoms;
+					long prev_natoms = lFrame->GetNumAtoms();
 					Structure *structure;
 
 					structure = BuilderTool->GetSelectedStructure();
@@ -1246,7 +1246,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 								new_atom = mpAtom(structure->atoms[i]);
 								mMainData->NewAtom(new_atom);
 								lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
-								lFrame->SetAtomSelection(lFrame->NumAtoms - 1, true);
+								lFrame->SetAtomSelection(lFrame->GetNumAtoms() - 1, true);
 							}
 
 							Bond *bond;
@@ -1323,7 +1323,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 					lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
 
 					// Let's select the new atom.
-					selected = lFrame->NumAtoms - 1;
+					selected = lFrame->GetNumAtoms() - 1;
 					deSelectAll = true;
 					selected_type = MMP_ATOM;
 					SelectObj(selected_type, selected, deSelectAll);
@@ -1354,7 +1354,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 						mouse_pos = CPoint3D(mouse_x, mouse_y, mouse_z);
 						offset = mouse_pos - pos;
 
-						long prev_natoms = lFrame->NumAtoms;
+						long prev_natoms = lFrame->GetNumAtoms();
 
 						lFrame->resetAllSelectState();
 						MolWin->SetHighliteMode(true);
@@ -1376,9 +1376,9 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 							new_atom = mpAtom(structure->atoms[i]);
 							if (fragId > 0) new_atom.SetFragmentNumber(fragId);
 							mMainData->NewAtom(new_atom);
-							lFrame->GetAtomPosition(lFrame->NumAtoms - 1, pos);
-							lFrame->SetAtomPosition(lFrame->NumAtoms - 1, pos + offset);
-							lFrame->SetAtomSelection(lFrame->NumAtoms - 1, true);
+							lFrame->GetAtomPosition(lFrame->GetNumAtoms() - 1, pos);
+							lFrame->SetAtomPosition(lFrame->GetNumAtoms() - 1, pos + offset);
+							lFrame->SetAtomSelection(lFrame->GetNumAtoms() - 1, true);
 						}
 
 						Bond *bond;
@@ -1549,7 +1549,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 		                       const wxPoint& prev_pt) {
 
 	Frame *lFrame = mMainData->cFrame;
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	mpAtom *lAtoms = lFrame->Atoms;
 	
 	/* if (selected_type != MMP_ATOM && selected_type != MMP_BOND) { */
@@ -2015,7 +2015,7 @@ void MpGLCanvas::testPicking(int x, int y) {
 void MpGLCanvas::SelectObj(int cSelected_type, long select_id, bool unselect_all) {
 
 	Frame *lFrame = mMainData->cFrame;
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	Bond *lBonds = lFrame->Bonds;
 
 	if (unselect_all) {
@@ -2064,7 +2064,7 @@ void MpGLCanvas::SelectObj(int cSelected_type, long select_id, bool unselect_all
 			// } 
 
 			// If atom selections change, so might their bonds.
-			for (int i = 0; i < lFrame->NumBonds; i++) {
+			for (int i = 0; i < lFrame->GetNumBonds(); i++) {
 				long atom1 = lBonds[i].Atom1;
 				long atom2 = lBonds[i].Atom2;
 
@@ -2119,7 +2119,7 @@ void MpGLCanvas::FitToPlane(wxCommandEvent& event) {
 
 	(void)event;
 	Frame *lFrame = mMainData->cFrame;
-	long NumAtoms = lFrame->NumAtoms;
+	long NumAtoms = lFrame->GetNumAtoms();
 	mpAtom *lAtoms = lFrame->Atoms;
 	CPoint3D centroid = CPoint3D(0.0f, 0.0f, 0.0f);
 	int i;
@@ -2647,7 +2647,7 @@ void MpGLCanvas::PasteAtMouse(wxCommandEvent& event) {
 	// its fellow atoms are placed relatively.
 
 	Frame *lFrame = mMainData->cFrame;
-	long new_atom_idx = lFrame->NumAtoms;
+	long new_atom_idx = lFrame->GetNumAtoms();
 	CPoint3D pos;
 	CPoint3D offset;
 	CPoint3D mouse_pos;
@@ -2661,7 +2661,7 @@ void MpGLCanvas::PasteAtMouse(wxCommandEvent& event) {
 	MolWin->menuEditPaste(event);
 
 	// Make sure some atoms were added.
-	if (new_atom_idx >= lFrame->NumAtoms) {
+	if (new_atom_idx >= lFrame->GetNumAtoms()) {
 		return;
 	}
 
@@ -2678,7 +2678,7 @@ void MpGLCanvas::PasteAtMouse(wxCommandEvent& event) {
 	offset = mouse_pos - pos;
 
 	// Now we offset all the new atoms.
-	for (long i = new_atom_idx; i < lFrame->NumAtoms; i++) {
+	for (long i = new_atom_idx; i < lFrame->GetNumAtoms(); i++) {
 		lFrame->GetAtomPosition(i, pos);
 		lFrame->SetAtomPosition(i, pos + offset);
 	}
@@ -2842,7 +2842,7 @@ void MpGLCanvas::AddPlaneNormal(wxCommandEvent& event) {
 
 	mMainData->NewAtom(1, pos3 + normal);
 	lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
-	lFrame->AddBond(select_stack[2], lFrame->NumAtoms - 1);
+	lFrame->AddBond(select_stack[2], lFrame->GetNumAtoms() - 1);
 	MolWin->AtomsChanged();
 
 }
@@ -2894,7 +2894,7 @@ void MpGLCanvas::On_Apply_All(wxCommandEvent& event) {
 
 	for (int i = 0; i < mMainData->NumFrames; i++) {
 		if (mMainData->CurrentFrame-1 != i) {
-			if (selected >= cFrame->NumAtoms) {
+			if (selected >= cFrame->GetNumAtoms()) {
 				mMainData->NewAtom(lFrame->Atoms[selected].Type, lFrame->Atoms[selected].Position);
 				lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
 			} else
@@ -2917,7 +2917,7 @@ void MpGLCanvas::On_Delete_Single_Frame(wxCommandEvent& event) {
 
 		// If the clicked-on atom is selected, delete all selected atoms.
 		if (lFrame->GetAtomSelection(selected)) {
-			for (long i = 0; i < lFrame->NumAtoms; i++) {
+			for (long i = 0; i < lFrame->GetNumAtoms(); i++) {
 				if (lFrame->GetAtomSelection(i)) {
 					 i = mMainData->DeleteAtom(i);
 					// Deleting an atom will shift its successor to current
@@ -2954,7 +2954,7 @@ void MpGLCanvas::On_Delete_All_Frames(wxCommandEvent& event) {
 
 	else if (selected_type == MMP_BOND) {
 		while (lFrame) {
-			if (selected < lFrame->NumBonds)
+			if (selected < lFrame->GetNumBonds())
 				lFrame->DeleteBond(selected);
 			lFrame = lFrame->NextFrame;
 		}
@@ -3012,7 +3012,7 @@ void MpGLCanvas::ConnectSelectedToSite(long src_atom, int src_site,
 	// translation.
 	origin = atom_pos;
 	MolWin->CreateFrameSnapShot();
-	for (int i = 0; i < lFrame->NumAtoms; i++) {
+	for (int i = 0; i < lFrame->GetNumAtoms(); i++) {
 		if (lFrame->GetAtomSelection(i)) {
 			lFrame->GetAtomPosition(i, atom_pos);
 			atom_pos = atom_pos - origin;

@@ -631,7 +631,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						frag = MainData->efrags.find(token);
 					}
 
-					fstart = lFrame->NumAtoms;
+					fstart = lFrame->GetNumAtoms();
 					const std::vector<EFragAtom>& labeled_atoms = frag->second.GetAtoms();
 					std::vector<EFragAtom>::const_iterator efrag_atom;
 
@@ -640,13 +640,13 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						 ++efrag_atom) {
 
 						if (efrag_atom->GetLabel().compare(labels[0]) == 0) {
-							match[0] = lFrame->NumAtoms;
+							match[0] = lFrame->GetNumAtoms();
 							src_locs[0] = efrag_atom->GetCoords();
 						} else if (efrag_atom->GetLabel().compare(labels[1]) == 0) {
-							match[1] = lFrame->NumAtoms;
+							match[1] = lFrame->GetNumAtoms();
 							src_locs[1] = efrag_atom->GetCoords();
 						} else if (efrag_atom->GetLabel().compare(labels[2]) == 0) {
-							match[2] = lFrame->NumAtoms;
+							match[2] = lFrame->GetNumAtoms();
 							src_locs[2] = efrag_atom->GetCoords();
 						}
 
@@ -700,7 +700,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					// translate to make the base fragment atom the origin and
 					// then rotate to align the fragment with the destination
 					// plane, and then translate by the base destination atom.
-					for (long ii = fstart; ii < lFrame->NumAtoms; ++ii) {
+					for (long ii = fstart; ii < lFrame->GetNumAtoms(); ++ii) {
 						lFrame->GetAtomPosition(ii, curr_pos);
 						new_pos = curr_pos - orig;
 						Rotate3DOffset(transform, new_pos, &rot_pos);

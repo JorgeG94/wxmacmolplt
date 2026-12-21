@@ -266,7 +266,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			DataPtrs[i].OccupancyB = OccupancyB;
 			DataPtrs[i].NumOccupiedAlphaOrbs = MOs->NumOccupiedAlphaOrbs;
 			DataPtrs[i].NumOccupiedBetaOrbs = MOs->NumOccupiedBetaOrbs;
-			DataPtrs[i].NumAtoms = lFrame->NumAtoms;
+			DataPtrs[i].NumAtoms = lFrame->GetNumAtoms();
 			DataPtrs[i].PercentDone = 0;
 			
 			//Create the actual thread
@@ -324,7 +324,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		if (AOVector == NULL) throw MemoryError();
 		GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms,  Basis,
 			Vectors, VectorsB, OccupancyA, OccupancyB, AOVector,
-			MOs->NumOccupiedAlphaOrbs, MOs->NumOccupiedBetaOrbs, lFrame->NumAtoms, lProgress, &junk, false);
+			MOs->NumOccupiedAlphaOrbs, MOs->NumOccupiedBetaOrbs, lFrame->GetNumAtoms(), lProgress, &junk, false);
 		delete [] AOVector;
 	}
 		//Unlock the grid handle and return

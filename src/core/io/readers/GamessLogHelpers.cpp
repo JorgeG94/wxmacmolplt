@@ -41,13 +41,13 @@
 long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 	long	ElectronsRemoved = 0, ProtonsRemoved=0, LinePos, atom;
 	char	LineText[kMaxLineLength];
-	if (cFrame->NumAtoms <= 0) {
+	if (cFrame->GetNumAtoms() <= 0) {
 		Buffer->SkipnLines(1);
 		return 0;
 	}
-	long *	zcore = new long[cFrame->NumAtoms];
+	long *	zcore = new long[cFrame->GetNumAtoms()];
 	if (!zcore) throw MemoryError();
-	for (atom=0; atom<cFrame->NumAtoms; ++atom) zcore[atom]=0;
+	for (atom=0; atom<cFrame->GetNumAtoms(); ++atom) zcore[atom]=0;
 	
 	FileOffset StartPos = Buffer->GetFilePos();
 	//This works for both ECPs and MCPs
@@ -67,7 +67,7 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 			LinePos = FindKeyWord(LineText, "ON ATOM", 7)+7;
 			sscanf(&(LineText[LinePos]), "%ld", &atom);
 			atom--;
-			if (atom>=0 && atom<cFrame->NumAtoms) {
+			if (atom>=0 && atom<cFrame->GetNumAtoms()) {
 				LinePos = FindKeyWord(LineText, "REMOVES ZCORE=", 14)+14;
 				if (LinePos>=14) {
 					sscanf(&(LineText[LinePos]), "%ld", &(zcore[atom]));
@@ -84,7 +84,7 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 			LinePos = FindKeyWord(LineText, "ON ATOM", 7)+7;
 			sscanf(&(LineText[LinePos]), "%ld", &atom);
 			atom--;
-			if (atom>=0 && atom<cFrame->NumAtoms) {
+			if (atom>=0 && atom<cFrame->GetNumAtoms()) {
 				LinePos = FindKeyWord(LineText, "WITH ZCORE", 10)+10;
 				if (LinePos>=10) {
 					sscanf(&(LineText[LinePos]), "%ld", &(zcore[atom]));
@@ -207,7 +207,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		test = Buffer->FindBlankLine() - StartPos;
 		numlines = Buffer->GetNumLines(test);
 		if (numlines > 0) {
-			if (!MainData->SetupFrameMemory(numlines+lFrame->NumAtoms, 0)) throw MemoryError();
+			if (!MainData->SetupFrameMemory(numlines+lFrame->GetNumAtoms(), 0)) throw MemoryError();
 		} else {
 			LogMessage("Unable to locate coordinates in the file.");
 			throw DataError();
@@ -230,9 +230,9 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 			BasisSet * Basis = MainData->Basis;
 			if (Basis) {	//generate the nuclear charge array
 				if (Basis->NuclearCharge[0] == -1) {
-					if (MainData->cFrame->NumAtoms == Basis->MapLength) {
+					if (MainData->cFrame->GetNumAtoms() == Basis->MapLength) {
 						//for the purpose of the basis set, set the charge of mm atoms to 0
-						for (long iatom=0; iatom<MainData->cFrame->NumAtoms; ++iatom) {
+						for (long iatom=0; iatom<MainData->cFrame->GetNumAtoms(); ++iatom) {
 							if (! MainData->cFrame->Atoms[iatom].IsSIMOMMAtom() )
 								Basis->NuclearCharge[iatom] = MainData->cFrame->Atoms[iatom].GetNuclearCharge();
 							else
@@ -301,7 +301,7 @@ long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
 	if ((NumMultipoles>0) && (Buffer->LocateKeyWord("MULTIPOLE COORDINATES", 20, Buffer->GetFilePos()+10000) ||
 			Buffer->LocateKeyWord("MULTIPOLE CORDINATES", 19, Buffer->GetFilePos()+10000))) {
 		Buffer->SkipnLines(3);
-		SetupFrameMemory(lFrame->NumAtoms + 10, 0);
+		SetupFrameMemory(lFrame->GetNumAtoms() + 10, 0);
 		bool workingFragment=false;
 		for (int i=0; i<NumMultipoles; ++i) {
 				CPoint3D	Pos;
@@ -336,8 +336,8 @@ long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
 					if ((std::toupper(Label[0]) == 'A')&&(AtomType < 0)) {
 						AtomType = nCharge;
 					}
-					if (lFrame->NumAtoms + 1 > lFrame->AtomAllocation)
-						SetupFrameMemory(lFrame->NumAtoms + 10, 0);
+					if (lFrame->GetNumAtoms() + 1 > lFrame->AtomAllocation)
+						SetupFrameMemory(lFrame->GetNumAtoms() + 10, 0);
 					if (AtomType > 0) {
 						if (!workingFragment) {
 							++FragmentNumber;

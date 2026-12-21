@@ -55,7 +55,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 				if (sscanf(LineText, "%d", &atmCount) == 1) {
 					if (atmCount <= 0) break;
 					Buffer->GetLine(LineText);
-					if (lFrame->NumAtoms > 0) {
+					if (lFrame->GetNumAtoms() > 0) {
 						float t = lFrame->time;
 						lFrame = MainData->AddFrame(atmCount, 0);
 						lFrame->time = t+1;
@@ -84,13 +84,13 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 				Buffer->GetLine(LineText);
 				if (FindKeyWord(LineText, "ZMAT", 4) >= 0) {
 					Buffer->BackupnLines(1);
-					if (lFrame->NumAtoms > 0) {
+					if (lFrame->GetNumAtoms() > 0) {
 						float t = lFrame->time;
-						lFrame = MainData->AddFrame(lFrame->NumAtoms, 0);
+						lFrame = MainData->AddFrame(lFrame->GetNumAtoms(), 0);
 						lFrame->time = t+1;
 					}
 					MainData->ParseGAMESSUKZMatrix(Buffer, Prefs);
-					if (lFrame->NumAtoms == 0) break;
+					if (lFrame->GetNumAtoms() == 0) break;
 					if (Prefs->GetAutoBond())
 						lFrame->SetBonds(Prefs, false, ProgressInd);
 				} else break;
@@ -154,7 +154,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 		float unitConv = 1.0f;	//default to angstroms
 		Buffer->GetLine(LineText);
 		if (FindKeyWord(LineText, "AU", 2) > 0) unitConv = kBohr2AngConversion;
-		if (lFrame->NumAtoms > 0) lFrame = MainData->AddFrame(lFrame->NumAtoms, 0);
+		if (lFrame->GetNumAtoms() > 0) lFrame = MainData->AddFrame(lFrame->GetNumAtoms(), 0);
 		//ugh why does everybody have to create their own cartesian format...
 		Buffer->GetLine(LineText);
 		while ((FindKeyWord(LineText, "[", 1) < 0)&&(Buffer->GetFilePos()<Buffer->GetFileSize())) {
@@ -180,8 +180,8 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 		if (Buffer->LocateKeyWord("[GTO]", 5, -1)) {
 				//We really don't know how many shells there will be so this is just
 				//a rough estimate.
-			BasisSet * lbasis = new BasisSet(lFrame->NumAtoms, 5*lFrame->NumAtoms);
-			if (lbasis->ReadMolDenBasisSet(Buffer, lFrame->NumAtoms)) {
+			BasisSet * lbasis = new BasisSet(lFrame->GetNumAtoms(), 5*lFrame->GetNumAtoms());
+			if (lbasis->ReadMolDenBasisSet(Buffer, lFrame->GetNumAtoms())) {
 				if (MainData->Basis) delete MainData->Basis;
 				MainData->Basis = lbasis;
 				lbasis->Normalize(false, false);
@@ -204,7 +204,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);
 	if (Buffer->LocateKeyWord("[FR-COORD]", 10, -1)) {	//FR-COORD section is coordinates for frequencies
 														//The units are bohr throughout
-		if (lFrame->NumAtoms > 0) lFrame = MainData->AddFrame(lFrame->NumAtoms, 0);
+		if (lFrame->GetNumAtoms() > 0) lFrame = MainData->AddFrame(lFrame->GetNumAtoms(), 0);
 		Buffer->SkipnLines(1);
 		Buffer->GetLine(LineText);
 		while ((LineText[0] != '[')&&(Buffer->GetFilePos()<Buffer->GetFileSize())) {
@@ -221,7 +221,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 			Buffer->GetLine(LineText);
 		}
 		Buffer->SetFilePos(0);
-		if (lFrame->NumAtoms > 0) {
+		if (lFrame->GetNumAtoms() > 0) {
 			if (Prefs->GetAutoBond())
 				lFrame->SetBonds(Prefs, false, ProgressInd);
 			if (Buffer->LocateKeyWord("[FREQ]", 6, -1)) {

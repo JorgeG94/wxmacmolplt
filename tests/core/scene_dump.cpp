@@ -21,7 +21,7 @@ public:
 		data.Annotations.push_back(new AnnotationLength(0, 1));
 		data.Annotations.push_back(new AnnotationAngle(0, 1, 2));
 		data.Annotations.push_back(new AnnotationDihedral(0, 1, 2, 3));
-		if (frame.NumAtoms > 2) frame.Atoms[2].SetInvisibility(true);
+		if (frame.GetNumAtoms() > 2) frame.Atoms[2].SetInvisibility(true);
 
 		std::unique_ptr<General3DSurface> surface = std::make_unique<General3DSurface>(gPreferences);
 		surface->SetLabel("fixture mesh");

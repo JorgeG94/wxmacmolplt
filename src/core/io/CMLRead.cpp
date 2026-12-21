@@ -87,7 +87,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 							switch (elName) {
 								case MoleculeElement:
 									if (!firstFrame) {	//Add new frame
-										lFrame = AddFrame(lFrame->NumAtoms,0);
+										lFrame = AddFrame(lFrame->GetNumAtoms(),0);
 									}
 									firstFrame = false;
 									lFrame->ReadCMLMolecule(child);

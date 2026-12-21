@@ -59,9 +59,9 @@ void Internals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeData * 
 //Guess the connection atom set, then setup the values
 void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepOld) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	if (3*lFrame->NumAtoms > Capacity()) return;
-	if (lFrame->NumAtoms < 2) return;
-	long StartAtom=1, EndAtom=lFrame->NumAtoms;
+	if (3*lFrame->GetNumAtoms() > Capacity()) return;
+	if (lFrame->GetNumAtoms() < 2) return;
+	long StartAtom=1, EndAtom=lFrame->GetNumAtoms();
 	//Nothing to do for the first atom
 	if (theAtom == 0) return;
 	if (theAtom>0) {
@@ -183,7 +183,7 @@ void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepO
 	if (theAtom > 0)
 		UpdateInternalValuesAtom(MainData, theAtom);
 	else {	//update all the atoms
-		Count = 3*lFrame->NumAtoms;
+		Count = 3*lFrame->GetNumAtoms();
 		CartesiansToInternals(MainData);
 	}
 }
@@ -199,10 +199,10 @@ void MOPacInternals::AddInternalCoordinate(long whichAtom, long connectedAtom, s
 //the values of each internal coordinate
 void MOPacInternals::CartesiansToInternals(MoleculeData * MainData) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	if (3*lFrame->NumAtoms > Count) return;
-	if (lFrame->NumAtoms < 2) return;
+	if (3*lFrame->GetNumAtoms() > Count) return;
+	if (lFrame->GetNumAtoms() < 2) return;
 	
-	for (long i=1; i<lFrame->NumAtoms; i++) {
+	for (long i=1; i<lFrame->GetNumAtoms(); i++) {
 		UpdateInternalValuesAtom(MainData, i);
 	}
 }
@@ -285,11 +285,11 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 	double DegToRad = acos(-1.0)/180.0;
 
-	if (lFrame->NumAtoms>1) {
-		std::vector<mpAtom> tempAtomList(static_cast<size_t>(lFrame->NumAtoms));
+	if (lFrame->GetNumAtoms()>1) {
+		std::vector<mpAtom> tempAtomList(static_cast<size_t>(lFrame->GetNumAtoms()));
 		mpAtom * tempAtoms = tempAtomList.data();
 				long i;
-			for (i=0; i<lFrame->NumAtoms; i++) tempAtoms[i].Type = lFrame->Atoms[i].Type;
+			for (i=0; i<lFrame->GetNumAtoms(); i++) tempAtoms[i].Type = lFrame->Atoms[i].Type;
 			if (ChangedAtom < 3) {
 				tempAtoms[0].Position.x = tempAtoms[0].Position.y = tempAtoms[0].Position.z = 0;
 				tempAtoms[1].Position.x = tempAtoms[1].Position.y = 0.0;
@@ -302,7 +302,7 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 				tempAtoms[1].Position.y = lFrame->Atoms[1].Position.y;
 				tempAtoms[1].Position.z = lFrame->Atoms[1].Position.z;
 			}
-			if (lFrame->NumAtoms > 2) {
+			if (lFrame->GetNumAtoms() > 2) {
 				if (ChangedAtom < 3) {
 					tempAtoms[2].Position.x = Values[6]*sin(Values[7]*DegToRad);
 					tempAtoms[2].Position.y = 0.0;
@@ -311,7 +311,7 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 					else tempAtoms[2].Position.z = tempAtoms[1].Position.z - 
 						Values[6]*cos(Values[7]*DegToRad);
 					i=3;	//add atoms using simple formula as long as molecule is linear
-					while ((tempAtoms[i-1].Position.x <= 1.0e-5)&&(i<lFrame->NumAtoms)) {
+					while ((tempAtoms[i-1].Position.x <= 1.0e-5)&&(i<lFrame->GetNumAtoms())) {
 						tempAtoms[i].Position.x = Values[3*i]*sin(Values[3*i+1]*DegToRad);
 						tempAtoms[i].Position.y = 0.0;
 						float test = tempAtoms[ConnectionAtoms[3*i]].Position.z -
@@ -328,7 +328,7 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 					}
 					i = ChangedAtom;
 				}	//Now for general 3D molecules
-				for (; i<lFrame->NumAtoms; i++) {
+				for (; i<lFrame->GetNumAtoms(); i++) {
 						long j, k, l;
 					j = ConnectionAtoms[3*i];
 					k = ConnectionAtoms[3*i+1];
@@ -376,20 +376,20 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 			}	//rotate/translate the new coordinates to match the existing coords
 				//note this only attempts to match the first four atoms, the others
 				//will be allowed to wander
-//			MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->NumAtoms, Prefs,
-//				MAX(lFrame->NumAtoms, 4));
+//			MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->GetNumAtoms(), Prefs,
+//				MAX(lFrame->GetNumAtoms(), 4));
 			if (ChangedAtom < 4)
-				MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->NumAtoms, Prefs,
-					lFrame->NumAtoms);
-			for (i=0; i<lFrame->NumAtoms; i++)
+				MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->GetNumAtoms(), Prefs,
+					lFrame->GetNumAtoms());
+			for (i=0; i<lFrame->GetNumAtoms(); i++)
 				lFrame->Atoms[i].Position = tempAtoms[i].Position;
 	}
 }
 
 void MOPacInternals::AppendAtom(MoleculeData * MainData) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	if (3*lFrame->NumAtoms > Capacity()) {
-		const size_t newSize = static_cast<size_t>(3*lFrame->NumAtoms + 12);
+	if (3*lFrame->GetNumAtoms() > Capacity()) {
+		const size_t newSize = static_cast<size_t>(3*lFrame->GetNumAtoms() + 12);
 		ConnectionAtoms.resize(newSize);
 		Values.resize(newSize);
 		Type.resize(newSize);
@@ -402,7 +402,7 @@ void MOPacInternals::AppendAtom(MoleculeData * MainData) {
 }
 void MOPacInternals::DeleteAtom(MoleculeData * MainData, long WhichAtom) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	for (long i=WhichAtom; i<lFrame->NumAtoms; i++) {	//pull down the atoms higher in the list
+	for (long i=WhichAtom; i<lFrame->GetNumAtoms(); i++) {	//pull down the atoms higher in the list
 		bool update = false;
 		for (long j=0; j<3; j++) {
 			ConnectionAtoms[3*i+j] = ConnectionAtoms[3*i+j+3];
@@ -421,11 +421,11 @@ void MOPacInternals::DeleteAtom(MoleculeData * MainData, long WhichAtom) {
 }
 void MOPacInternals::UpdateAtoms(MoleculeData * MainData) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	while (lFrame->NumAtoms*3 > Count) {	//More atoms, just append atoms to the end of the list
+	while (lFrame->GetNumAtoms()*3 > Count) {	//More atoms, just append atoms to the end of the list
 		AppendAtom(MainData);
 	}
-	while (lFrame->NumAtoms*3 < Count) {
-		DeleteAtom(MainData, lFrame->NumAtoms+1);
+	while (lFrame->GetNumAtoms()*3 < Count) {
+		DeleteAtom(MainData, lFrame->GetNumAtoms()+1);
 	}
 }
 void MOPacInternals::ChangeAtomIndex(MoleculeData * MainData, long OldPosition, long NewPosition) {

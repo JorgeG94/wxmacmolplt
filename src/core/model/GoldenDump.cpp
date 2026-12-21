@@ -233,14 +233,14 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 		}
 		fprintf(out, "time: %.9g irc_point: %ld\n", frame->time, frame->IRCPt);
 
-		fprintf(out, "atoms: %ld\n", frame->NumAtoms);
-		for (long i = 0; i < frame->NumAtoms; i++) {
+		fprintf(out, "atoms: %ld\n", frame->GetNumAtoms());
+		for (long i = 0; i < frame->GetNumAtoms(); i++) {
 			const mpAtom & a = frame->Atoms[i];
 			fprintf(out, "  %d %.9g %.9g %.9g\n", (int) a.GetType(),
 					a.Position.x, a.Position.y, a.Position.z);
 		}
-		fprintf(out, "bonds: %ld\n", frame->NumBonds);
-		for (long i = 0; i < frame->NumBonds; i++) {
+		fprintf(out, "bonds: %ld\n", frame->GetNumBonds());
+		for (long i = 0; i < frame->GetNumBonds(); i++) {
 			const Bond & b = frame->Bonds[i];
 			fprintf(out, "  %ld %ld %d\n", b.Atom1, b.Atom2, (int) b.Order);
 		}
@@ -253,8 +253,8 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 			if (frame->Gradient->HasMaximum())
 				snprintf(maximum, sizeof maximum, "%.9g", frame->Gradient->GetMaximum());
 			fprintf(out, "gradient: rms %s max %s\n", rms, maximum);
-			if (frame->Gradient->GradientVectorAvailable(frame->NumAtoms)) {
-				for (long i = 0; i < frame->NumAtoms; i++) {
+			if (frame->Gradient->GradientVectorAvailable(frame->GetNumAtoms())) {
+				for (long i = 0; i < frame->GetNumAtoms(); i++) {
 					CPoint3D g;
 					frame->Gradient->RetrieveAtomGradient(i, g);
 					fprintf(out, "  %.9g %.9g %.9g\n", g.x, g.y, g.z);

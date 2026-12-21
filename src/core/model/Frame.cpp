@@ -69,10 +69,10 @@ Frame& Frame::operator= (const Frame& f)
   this->AtomAllocation = 0;
   this->BondAllocation = 0;
 
-  for ( int i = 0; i < f.NumAtoms; i++)
+  for ( int i = 0; i < f.GetNumAtoms(); i++)
     AddAtom(f.Atoms[i].Type, f.Atoms[i].Position);
 
-  for ( int i = 0; i < f.NumBonds; i++)
+  for ( int i = 0; i < f.GetNumBonds(); i++)
     AddBond(f.Bonds[i].Atom1, f.Bonds[i].Atom2, f.Bonds[i].Order);
 
   return *this;

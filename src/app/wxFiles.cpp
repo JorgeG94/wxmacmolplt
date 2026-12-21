@@ -164,16 +164,16 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 			}
 			Frame * lFrame = MainData->cFrame;
 			
-			long cmode = (lFrame->NumAtoms) * (lFrame->Vibs->CurrentMode);
+			long cmode = (lFrame->GetNumAtoms()) * (lFrame->Vibs->CurrentMode);
 			long AnimationSpeed = Prefs->GetAnimationSpeed();
 			float offsetFactor = 1.0f/(4.5f*AnimationSpeed);
 			float VectorScale = Prefs->GetVectorScale();
-			CPoint3D *ModeOffset = new CPoint3D[lFrame->NumAtoms];
+			CPoint3D *ModeOffset = new CPoint3D[lFrame->GetNumAtoms()];
 			if(!ModeOffset) {
 				wxLogMessage(_("Unable to allocate memory for ModeOffset. Aborted!"));
 				throw UserCancel();
 			}
-			CPoint3D *SavedAtoms = new CPoint3D[lFrame->NumAtoms];
+			CPoint3D *SavedAtoms = new CPoint3D[lFrame->GetNumAtoms()];
 			if(!SavedAtoms) {
 				wxLogMessage(_("Unable to allocate memory for SavedAtoms. Aborted!"));
 				delete[] ModeOffset;
@@ -186,7 +186,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 
 			mpAtom *lAtoms = lFrame->Atoms;
 			long iatm;
-			for(iatm = 0; iatm < (lFrame->NumAtoms); ++iatm) {
+			for(iatm = 0; iatm < (lFrame->GetNumAtoms()); ++iatm) {
 				SavedAtoms[iatm] = lAtoms[iatm].Position;
 				ModeOffset[iatm] = lFrame->Vibs->NormMode[iatm + cmode];
 				ModeOffset[iatm] *= VectorScale;
@@ -203,7 +203,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 			
 			for(long i = 0; i < (4 * AnimationSpeed); i++) {
 				if(!ProgressInd->UpdateProgress((float)i)) {
-					for (iatm=0; iatm<(lFrame->NumAtoms); iatm++) {
+					for (iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 						lAtoms[iatm].Position = SavedAtoms[iatm];
 					}
 					MainData->ResetRotation();
@@ -224,7 +224,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				
 				if (!glCanvas->GenerateHiResImageForExport(&memDC)) {
 					// The user has been told: put the model back as for a cancel.
-					for (iatm=0; iatm<(lFrame->NumAtoms); iatm++) {
+					for (iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 						lAtoms[iatm].Position = SavedAtoms[iatm];
 					}
 					MainData->ResetRotation();
@@ -242,7 +242,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 
 				images.push_back(frame);
 				
-				for (iatm=0; iatm<(lFrame->NumAtoms); iatm++) {
+				for (iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 					lAtoms[iatm].Position.x += offsetFactor * (ModeOffset[iatm].x);
 					lAtoms[iatm].Position.y += offsetFactor * (ModeOffset[iatm].y);
 					lAtoms[iatm].Position.z += offsetFactor * (ModeOffset[iatm].z);
@@ -252,7 +252,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				ReleaseLists();
 			}
 
-			for (iatm=0; iatm<(lFrame->NumAtoms); iatm++) {
+			for (iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 				lAtoms[iatm].Position = SavedAtoms[iatm];
 			}
 			MainData->ResetRotation();

@@ -155,7 +155,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	std::vector<int> shellTypes;
 	std::vector<int> shellIndex;
 	
-	SetupMOScreens(Basis, MOVector, lFrame->Atoms, AtomScreen, ShellScreen, lFrame->NumAtoms, atomList, shellsPerAtom, reducedVector, shellTypes, shellIndex, UseSphericalHarmonics());
+	SetupMOScreens(Basis, MOVector, lFrame->Atoms, AtomScreen, ShellScreen, lFrame->GetNumAtoms(), atomList, shellsPerAtom, reducedVector, shellTypes, shellIndex, UseSphericalHarmonics());
 	
 //#if 0
 		if (WorkerThread::GetCPUCount() > 1) {
@@ -176,7 +176,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				DataPtrs[i].Atoms = lFrame->Atoms;
 				DataPtrs[i].Basis = Basis;
 				DataPtrs[i].MOVector = MOVector;
-				DataPtrs[i].NumAtoms = lFrame->NumAtoms;
+				DataPtrs[i].NumAtoms = lFrame->GetNumAtoms();
 				DataPtrs[i].PercentDone = 0;
 				DataPtrs[i].atomScreen = &AtomScreen;
 				DataPtrs[i].shellScreen = &ShellScreen;
@@ -241,14 +241,14 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			long junk;	//just a placeholder, not used for cooperative tasks
 #ifdef UseSimpleCode
 			GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms, Basis, MOVector,
-									lFrame->NumAtoms, lProgress, &junk, &AtomScreen, &ShellScreen, false);
+									lFrame->GetNumAtoms(), lProgress, &junk, &AtomScreen, &ShellScreen, false);
 //			wxString foo2;
 //			CheckTime =timer.Time();
 //			foo2 << wxT(" CalculateGrid selftime is ") << CheckTime -selfTime << wxT(" GridMax = ") << GridMax;
 #else
 			//			wxLogMessage(foo2);
 			GridMax = CalculateGridStreamlined(0,NumXGridPoints, atomList, Basis, reducedVector,
-					lFrame->NumAtoms, lProgress, &junk, &AtomScreen, &ShellScreen, shellTypes, shellIndex, shellsPerAtom, false);
+					lFrame->GetNumAtoms(), lProgress, &junk, &AtomScreen, &ShellScreen, shellTypes, shellIndex, shellsPerAtom, false);
 //			wxString foo;
 //			foo << wxT(" CalculateGridStreamLined selftime is ") << timer.Time() -CheckTime << wxT(" GridMax = ") << GridMax;
 //			wxLogMessage(foo);

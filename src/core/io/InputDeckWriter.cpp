@@ -58,7 +58,7 @@ void MOPacInternals::WriteCoordinatesToFile(BufferFile * File, MoleculeData * Ma
 		Str255	AtomLabel;
 		Frame *	cFrame = MainData->GetCurrentFramePtr();
 
-	for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+	for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 		Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
 		AtomLabel[AtomLabel[0]+1] = 0;
 		std::string Out;
@@ -88,7 +88,7 @@ void MOPacInternals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeDa
 	Str255	AtomLabel;
 	Frame *	cFrame = MainData->GetCurrentFramePtr();
 	
-	for (int iatom=0; iatom<cFrame->NumAtoms; iatom++) {
+	for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 		Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
 		AtomLabel[AtomLabel[0]+1] = 0;
 		std::string Out;

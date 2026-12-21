@@ -113,7 +113,7 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		ZGridValue = lOrigin.z + iXPt*lXInc.z;
 		for (long iYPt=0; iYPt<NumGridPoints; iYPt++) {
 			lGrid[n] = PhaseChange * CalculateMOAmplitude(XGridValue, YGridValue, ZGridValue,
-						lFrame->Atoms, Basis, MOVector, lFrame->NumAtoms,UseSphericalHarmonics());
+						lFrame->Atoms, Basis, MOVector, lFrame->GetNumAtoms(),UseSphericalHarmonics());
 			
 			GridMax = MAX(GridMax, lGrid[n]);
 			GridMin = MIN(GridMin, lGrid[n]);
@@ -240,7 +240,7 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		for (long iYPt=0; iYPt<NumGridPoints; iYPt++) {
 				//First calculate the ampiltude of each AO at the current grid point
 			CalculateAOAmplitudeVector(XGridValue, YGridValue, ZGridValue,
-				lFrame->Atoms, Basis, AOVector, lFrame->NumAtoms);
+				lFrame->Atoms, Basis, AOVector, lFrame->GetNumAtoms());
 			
 				float *MOVector, Density, Sum;
 			Sum = 0.0;
@@ -409,7 +409,7 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 
 		//First calculate the ampiltude of each AO at the current grid point
 		CalculateAOAmplitudeVector(XGridValue, YGridValue, ZGridValue,
-			lFrame->Atoms, Basis, AOVector, lFrame->NumAtoms);
+			lFrame->Atoms, Basis, AOVector, lFrame->GetNumAtoms());
 		
 		float *MOVector, Density, Sum;
 		Sum = 0.0;

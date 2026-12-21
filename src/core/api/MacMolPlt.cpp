@@ -86,14 +86,14 @@ public:
 		for (const auto & e : f->Energies) out.energies.push_back({(mmp::EnergyType) e.type, e.value});
 		out.time = f->time;
 		out.irc_point = f->IRCPt;
-		for (long i = 0; i < f->NumAtoms; i++) {
+		for (long i = 0; i < f->GetNumAtoms(); i++) {
 			const mpAtom & a = f->Atoms[i];
 			out.atomic_numbers.push_back(a.GetType());
 			out.coordinates.push_back(a.Position.x);
 			out.coordinates.push_back(a.Position.y);
 			out.coordinates.push_back(a.Position.z);
 		}
-		for (long i = 0; i < f->NumBonds; i++) {
+		for (long i = 0; i < f->GetNumBonds(); i++) {
 			out.bonds.push_back(f->Bonds[i].Atom1);
 			out.bonds.push_back(f->Bonds[i].Atom2);
 			out.bond_orders.push_back((int) f->Bonds[i].Order);
@@ -102,8 +102,8 @@ public:
 			out.has_gradient = true;
 			if (f->Gradient->HasRMS()) out.gradient_rms = f->Gradient->GetRMS();
 			if (f->Gradient->HasMaximum()) out.gradient_max = f->Gradient->GetMaximum();
-			if (f->Gradient->GradientVectorAvailable(f->NumAtoms)) {
-				for (long i = 0; i < f->NumAtoms; i++) {
+			if (f->Gradient->GradientVectorAvailable(f->GetNumAtoms())) {
+				for (long i = 0; i < f->GetNumAtoms(); i++) {
 					CPoint3D g;
 					f->Gradient->RetrieveAtomGradient(i, g);
 					out.gradient.push_back(g.x);
