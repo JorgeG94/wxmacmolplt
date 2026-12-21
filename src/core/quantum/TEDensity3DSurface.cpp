@@ -40,7 +40,7 @@ typedef struct TE3DGridData {
 	long		NumOccupiedAlphaOrbs;
 	long		NumOccupiedBetaOrbs;
 	long		NumAtoms;
-	long		PercentDone;
+	std::atomic<long>		PercentDone;
 	float		GridMax;
 } TE3DGridData;
 //derive a class from WorkerThread that we will use to create the child threads
@@ -71,7 +71,7 @@ typedef TED3DThread * TED3DThreadPtr;
 float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, BasisSet * Basis,
 			float * Vectors, float * VectorsB, float * OccupancyA, float * OccupancyB, float * AOVector,
 			long NumOccupiedAlphaOrbs, long NumOccupiedBetaOrbs, long NumAtoms, Progress * lProgress,
-			long * PercentDone, bool MPTask) {
+			std::atomic<long> * PercentDone, bool MPTask) {
 	float lGridMax = -1.0e20;
 	float lGridMin = 1.0e20;
 	float XGridValue, YGridValue, ZGridValue;
@@ -320,7 +320,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		delete[] myThreads;
 	} else
 	{
-		long junk;	//just a placeholder when cooperative task
+		std::atomic<long> junk;	//just a placeholder when cooperative task
 		float * AOVector = new float[NumBasisFuncs];
 		if (AOVector == NULL) throw MemoryError();
 		GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms.data(),  Basis,

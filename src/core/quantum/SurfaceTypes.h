@@ -16,6 +16,7 @@
 #ifndef __MyTypes__
 #include "MyTypes.h"
 #endif
+#include <atomic>
 #include <iostream>
 
 class OrbSurfBase {
@@ -309,7 +310,7 @@ class Surf3DBase : public Surface {
 		void CalculateSurfaceValuesGrid(MoleculeData * MainData, Progress * progress,
 										AODensity * TotalDensity, long start, long end,
 										GaussHermiteData * GHData, float * grid,
-										CPoint3D * Contour, long * PercentDone, bool MPTask);
+										CPoint3D * Contour, std::atomic<long> * PercentDone, bool MPTask);
 };
 
 class General2DSurface : public Surf2DBase {
@@ -355,7 +356,7 @@ class TEDensity3DSurface : public Surf3DBase {
 		float CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, BasisSet * Basis,
 			float * Vectors, float * VectorsB, float * OccupancyA, float * OccupancyB, float * AOVector,
 			long NumOccupiedAlphaOrbs, long NumOccupiedBetaOrbs, long NumAtoms, Progress * progress,
-			long * PercentDone, bool MPTask);
+			std::atomic<long> * PercentDone, bool MPTask);
 };
 class TEDensity2DSurface : public Surf2DBase {
 	private:
@@ -411,7 +412,7 @@ class MEP3DSurface : public Surf3DBase {
 		void CalculateMEPGrid(MoleculeData * MainData, Progress * progress);
 		float CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisSet * Basis,
 			AODensity * TotalAODensity, GaussHermiteData * GHData,
-			Progress * progress, long * PercentDone, bool MPTask);
+			Progress * progress, std::atomic<long> * PercentDone, bool MPTask);
 };
 class Orb3DSurface : public Surf3DBase, public OrbSurfBase {
 	public:
@@ -425,10 +426,10 @@ class Orb3DSurface : public Surf3DBase, public OrbSurfBase {
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMOGrid(MoleculeData * MainData, Progress * lProgress);
 		float CalculateGrid(long xStart, long xEnd, const mpAtom * const Atoms, const BasisSet * const Basis,
-			const float * const MOVector, long NumAtoms, Progress * lProgress, long * PercentDone,
+			const float * const MOVector, long NumAtoms, Progress * lProgress, std::atomic<long> * PercentDone,
 							const std::vector<int> * const atomScreen, const std::vector<int> * const shellScreen, bool MPTask);
 	float CalculateGridStreamlined(long xStart, long xEnd, const std::vector<CPoint3D> & atomList, const BasisSet * const Basis,
-						const std::vector<float> & reducedVector, long NumAtoms, Progress * lProgress, long * PercentDone,
+						const std::vector<float> & reducedVector, long NumAtoms, Progress * lProgress, std::atomic<long> * PercentDone,
 								   const std::vector<int> * const atomScreen, const std::vector<int> * const shellScreen, 	const std::vector<int> & shellTypes, const std::vector<int> & shellIndex, const std::vector<short> & shellsPerAtom, bool MPTask);
 		void UpdateData(Orb3DSurface * Original);
 };

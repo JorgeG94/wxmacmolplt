@@ -147,7 +147,7 @@ typedef struct MEP3DGridData {
 	BasisSet *	Basis;
 	AODensity	*	TotalAODensity;
 	GaussHermiteData *	GHData;
-	long		PercentDone;
+	std::atomic<long>		PercentDone;
 	float		GridMax;
 } MEP3DGridData;
 //derive a class from WorkerThread that we will use to create the child threads
@@ -175,7 +175,7 @@ typedef MEP3DThread * MEP3DThreadPtr;
 
 float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisSet * Basis,
 			AODensity * TotalAODensity, GaussHermiteData * GHData,
-			Progress * lProgress, long * PercentDone, bool MPTask) {
+			Progress * lProgress, std::atomic<long> * PercentDone, bool MPTask) {
 	float lGridMax = -1.0e20, junk1, junk2;
 	float lGridMin = 1.0e20;
 	float XGridValue, YGridValue, ZGridValue;
@@ -321,7 +321,7 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 			delete [] myThreads;
 		} else
 		{
-		long junk;	//just a placeholder when cooperative task
+		std::atomic<long> junk;	//just a placeholder when cooperative task
 		GridMax = CalculateGrid(0,NumXGridPoints,lFrame,  Basis,
 			TotalAODensity, &GHData, lProgress, &junk, false);
 	}
@@ -337,7 +337,7 @@ typedef struct TED3DSurfGridData {
 	AODensity *				TotalDensity;
 	long					xStart;
 	long					xEnd;
-	long					PercentDone;
+	std::atomic<long>					PercentDone;
 	GaussHermiteData *		GHData;
 	float *					grid;
 	CPoint3D *				Contour;
@@ -460,7 +460,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 		delete[] myThreads;
 	} else
 	{
-		long PercentDone;
+		std::atomic<long> PercentDone;
 		CalculateSurfaceValuesGrid(lData, lProgress, TotalAODensity, 0, NumVertices,
 							   &GHData, lGrid, Contour, &PercentDone, false);
 	}
@@ -469,7 +469,7 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lProgress,
 													AODensity * TotalAODensity, long start, long end,
 													GaussHermiteData * GHData, float * lGrid,
-													CPoint3D * Contour, long * PercentDone, bool MPTask) {
+													CPoint3D * Contour, std::atomic<long> * PercentDone, bool MPTask) {
 	Frame *	lFrame = lData->GetCurrentFramePtr();
 	BasisSet * Basis = lData->GetBasisSet();
 	StopWatch timer;

@@ -36,7 +36,7 @@ typedef struct Orb3DGridData {
 	const float	*	MOVector;
 	long		NumAtoms;
 	float		GridMax;
-	long		PercentDone;
+	std::atomic<long>		PercentDone;
 	const std::vector<int> * atomScreen;
 	const std::vector<int> * shellScreen;
 	const std::vector<int> * shellIndex;
@@ -236,7 +236,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 //			StopWatch timer;
 //			long CheckTime = timer.Time();
 //			long selfTime = CheckTime;
-			long junk;	//just a placeholder, not used for cooperative tasks
+			std::atomic<long> junk;	//just a placeholder, not used for cooperative tasks
 #ifdef UseSimpleCode
 			GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms.data(), Basis, MOVector,
 									lFrame->GetNumAtoms(), lProgress, &junk, &AtomScreen, &ShellScreen, false);
@@ -260,7 +260,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	ZGridInc *= kBohr2AngConversion;
 }
 float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const Atoms, const BasisSet * const Basis,
-		const float * const MOVector, long NumAtoms, Progress * lProgress, long * PercentDone, 
+		const float * const MOVector, long NumAtoms, Progress * lProgress, std::atomic<long> * PercentDone, 
 								  const std::vector<int> * const /*atomScreen*/, const std::vector<int> * const /*shellScreen*/, bool MPTask) {
 	float lGridMax = -1.0e20;
 	float lGridMin = 1.0e20;
@@ -637,7 +637,7 @@ inline float PointAmplitude(float XGridValue, float YGridValue, float ZGridValue
 }	//namespace
 
 float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::vector<CPoint3D> & atomList, const BasisSet * const Basis,
-								  const std::vector<float> & reducedVector, long /*NumAtoms*/, Progress * lProgress, long * PercentDone,
+								  const std::vector<float> & reducedVector, long /*NumAtoms*/, Progress * lProgress, std::atomic<long> * PercentDone,
 											 const std::vector<int> * const /*atomScreen*/, const std::vector<int> * const /*shellScreen*/, const std::vector<int> & shellTypes, const std::vector<int> & shellIndex, const std::vector<short> & shellsPerAtom, bool MPTask) {
 	StopWatch timer;
 	long CheckTime = timer.Time();
