@@ -256,7 +256,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 			lVibs->NumModes = LastPass;
 		}
 	}	//trap errors here and delete the VibRec
-	catch (std::bad_alloc) {//Memory error, cleanup and return.
+	catch (const std::bad_alloc &) {//Memory error, cleanup and return.
 		if (Vibs) { delete Vibs; Vibs = NULL; }
 		MessageAlert("Insufficient memory to read normal modes. Normal Modes will be skipped!");
 	}
@@ -368,7 +368,7 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 			lVibs->NumModes = NumModes;
 		}
 	}	//trap errors here and delete the VibRec
-	catch (std::bad_alloc) {//Memory error, cleanup and return.
+	catch (const std::bad_alloc &) {//Memory error, cleanup and return.
 		if (Vibs) { delete Vibs; Vibs = NULL; }
 		MessageAlert("Insufficient memory to read normal modes. Normal Modes will be skipped!");
 	}
