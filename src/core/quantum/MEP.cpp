@@ -897,10 +897,10 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 	const float	*OccupancyA=NULL, *OccupancyB=NULL;
 	float	*LocalOccA=NULL, *LocalOccB=NULL;	//computed occupations, owned here
 	bool OccMemIsLocal = false;
-	OccupancyA = OrbOccupation.data();
-	OccupancyB = OrbOccupationB.data();
-	const float * AlphaVectors = Vectors.data();
-	const float * BetaVectors = VectorsB.data();
+	OccupancyA = DataOrNull(OrbOccupation);
+	OccupancyB = DataOrNull(OrbOccupationB);
+	const float * AlphaVectors = DataOrNull(Vectors);
+	const float * BetaVectors = DataOrNull(VectorsB);
 	if (OrbOccupation.empty()) {
 		if (BaseWavefunction == RHF) {
 			LocalOccA = new float[NumOccAlpha];

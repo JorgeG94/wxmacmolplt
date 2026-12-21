@@ -19,6 +19,10 @@ Added OpenGL version of Draw3D to Surface 6/2001 BMB
 #include <memory>
 #include <map>
 #include "Math3D.h"
+/// Pointer to the first element, or NULL for an empty vector. The standard does not say what
+/// data() of an empty vector returns, and the numeric code uses a NULL pointer for "absent".
+template <class V>
+inline auto DataOrNull(V & v) -> decltype(v.data()) {return v.empty() ? nullptr : v.data();}
 /* General Use Types independant of my data structures */
 #define kMaxAtomTypes		130
 #define kMaxBondTypes		4
@@ -473,9 +477,9 @@ class AODensity {
 	public:
 		void SetupMemory(long NumBasisFunctions);
 		inline bool CheckDimension(long NumBasisFunctions) {return (NumBasisFunctions == Dimension);};
-		inline float * GetDensityArray(void) {return DensityArray.data();};
-		inline long * GetDensityIndex(void) {return IndexArray.data();};
-		inline short * GetDensityCheck(void) {return DensityCheckArray.data();};
+		inline float * GetDensityArray(void) {return DataOrNull(DensityArray);};
+		inline long * GetDensityIndex(void) {return DataOrNull(IndexArray);};
+		inline short * GetDensityCheck(void) {return DataOrNull(DensityCheckArray);};
 	private:
 		std::vector<float>	DensityArray;
 		std::vector<long>	IndexArray;

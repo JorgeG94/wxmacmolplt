@@ -569,7 +569,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 									if (child->getAttributeValue(CML_convert(rowsAttr), nb)) {
 										if ((na == NumAlphaOrbs)&&(nb == NumBasisFunctions)) {
 											Vectors.assign(NumAlphaOrbs*NumBasisFunctions, 0.0f);
-											long test = child->getFloatArray(na*nb, Vectors.data());
+											long test = child->getFloatArray(na*nb, DataOrNull(Vectors));
 											if (test != na*nb) {
 												Vectors = {};
 											}
@@ -585,7 +585,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 									if (child->getAttributeValue(CML_convert(rowsAttr), nbf)) {
 										if ((nb == NumBetaOrbs)&&(nbf == NumBasisFunctions)) {
 											VectorsB.assign(NumBetaOrbs*NumBasisFunctions, 0.0f);
-											long test = child->getFloatArray(nb*nbf, VectorsB.data());
+											long test = child->getFloatArray(nb*nbf, DataOrNull(VectorsB));
 											if (test != nb*nbf) {
 												VectorsB = {};
 											}
@@ -600,7 +600,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								if (child->getAttributeValue(CML_convert(sizeAttr), na)) {
 									if (na == NumAlphaOrbs) {
 										Energy.assign(NumAlphaOrbs, 0.0f);
-										long test = child->getFloatArray(na, Energy.data());
+										long test = child->getFloatArray(na, DataOrNull(Energy));
 										if (test != na) {
 											Energy = {};
 										}
@@ -614,7 +614,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								if (child->getAttributeValue(CML_convert(sizeAttr), nb)) {
 									if (nb == NumBetaOrbs) {
 										EnergyB.assign(NumBetaOrbs, 0.0f);
-										long test = child->getFloatArray(nb, EnergyB.data());
+										long test = child->getFloatArray(nb, DataOrNull(EnergyB));
 										if (test != nb) {
 											EnergyB = {};
 										}
@@ -628,7 +628,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								if (child->getAttributeValue(CML_convert(sizeAttr), na)) {
 									if (na == NumAlphaOrbs) {
 										OrbOccupation.assign(NumAlphaOrbs, 0.0f);
-										long test = child->getFloatArray(na, OrbOccupation.data());
+										long test = child->getFloatArray(na, DataOrNull(OrbOccupation));
 										if (test != na) {
 											OrbOccupation = {};
 										}
@@ -642,7 +642,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								if (child->getAttributeValue(CML_convert(sizeAttr), nb)) {
 									if (nb == NumBetaOrbs) {
 										OrbOccupationB.assign(NumBetaOrbs, 0.0f);
-										long test = child->getFloatArray(nb, OrbOccupationB.data());
+										long test = child->getFloatArray(nb, DataOrNull(OrbOccupationB));
 										if (test != nb) {
 											OrbOccupationB = {};
 										}

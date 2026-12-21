@@ -81,7 +81,7 @@ void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
 	if (!o->EnergyB.empty()) PrintFloats(out, "  energy_beta", o->EnergyB.data(), o->NumBetaOrbs);
 	if (!o->OrbOccupation.empty()) PrintFloats(out, "  occupation_alpha", o->OrbOccupation.data(), o->NumAlphaOrbs);
 	if (!o->OrbOccupationB.empty()) PrintFloats(out, "  occupation_beta", o->OrbOccupationB.data(), o->NumBetaOrbs);
-	PrintChars(out, "  symmetry_alpha", o->SymType.empty() ? NULL : o->SymType.data(), o->NumAlphaOrbs);
+	PrintChars(out, "  symmetry_alpha", DataOrNull(o->SymType), o->NumAlphaOrbs);
 	if (!o->SymTypeB.empty()) PrintChars(out, "  symmetry_beta", o->SymTypeB.data(), o->NumBetaOrbs);
 	if (!o->Vectors.empty()) PrintFloats(out, "  vectors_alpha", o->Vectors.data(), o->NumAlphaOrbs * o->NumBasisFunctions);
 	if (!o->VectorsB.empty()) PrintFloats(out, "  vectors_beta", o->VectorsB.data(), o->NumBetaOrbs * o->NumBasisFunctions);

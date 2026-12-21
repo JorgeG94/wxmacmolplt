@@ -520,15 +520,15 @@ void OrbSurfacePane::makeMOList() {
 
 			if (Alpha) {
 				NumMOs=lMOs->NumAlphaOrbs;
-				SymLabel = lMOs->SymType.empty() ? NULL : lMOs->SymType.data();
-				Energy = lMOs->Energy.empty() ? NULL : lMOs->Energy.data();
-				OccNum = lMOs->OrbOccupation.empty() ? NULL : lMOs->OrbOccupation.data();
+				SymLabel = DataOrNull(lMOs->SymType);
+				Energy = DataOrNull(lMOs->Energy);
+				OccNum = DataOrNull(lMOs->OrbOccupation);
 				defaultOrb = lMOs->getNumOccupiedAlphaOrbitals()-lMOs->getStartingOrbitalOffset()-1;
 			} else {
 				NumMOs=lMOs->NumBetaOrbs;
-				SymLabel = lMOs->SymTypeB.empty() ? NULL : lMOs->SymTypeB.data();
-				Energy = lMOs->EnergyB.empty() ? NULL : lMOs->EnergyB.data();
-				OccNum = lMOs->OrbOccupationB.empty() ? NULL : lMOs->OrbOccupationB.data();
+				SymLabel = DataOrNull(lMOs->SymTypeB);
+				Energy = DataOrNull(lMOs->EnergyB);
+				OccNum = DataOrNull(lMOs->OrbOccupationB);
 				defaultOrb = lMOs->getNumOccupiedBetaOrbitals()-lMOs->getStartingOrbitalOffset()-1;
 			}
 			int OrbOffset = (int) lMOs->getStartingOrbitalOffset();
