@@ -640,6 +640,8 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 	long CheckTime = timer.Time();
 	const std::vector<BasisShell> & Shells=Basis->Shells;
 
+	//Reverse phase flips the sign of the orbital (a multiplication by -1 is exact)
+	const float PhaseChange = GetPhaseChange() ? -1.0f : 1.0f;
 	float lGridMax = -1.0e20;
 	float lGridMin = 1.0e20;
 	float XGridValue, YGridValue, ZGridValue;
@@ -673,7 +675,7 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 			}
 			ZGridValue = Origin.z;
 			for (iZPt=0; iZPt<NumZGridPoints; iZPt++) {
-				lGrid[n] = PointAmplitude(XGridValue, YGridValue, ZGridValue, atomList, Shells, reducedVector,
+				lGrid[n] = PhaseChange * PointAmplitude(XGridValue, YGridValue, ZGridValue, atomList, Shells, reducedVector,
 										  shellTypes, shellIndex, shellsPerAtom);
 				lGridMax = std::max(lGridMax, lGrid[n]);
 				lGridMin = std::min(lGridMin, lGrid[n]);

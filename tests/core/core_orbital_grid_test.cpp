@@ -4,10 +4,12 @@
  * plain evaluation at one point, on a synthetic basis, so that the shells and
  * atoms the screening removes are exactly known.
  *
- * Usage: core_orbital_grid_test <MacMolPlt.Prefs.xml>
+ * Usage: core_orbital_grid_test <MacMolPlt.Prefs.xml> <input with orbitals>
  */
 
 #include "Globals.h"
+#include "FileReader.h"
+#include "Frame.h"
 #include "MoleculeData.h"
 #include "BasisSet.h"
 #include "Prefs.h"
@@ -47,6 +49,7 @@ public:
 		surface.AllocateGrid(kPoints * kPoints * kPoints);
 	}
 	static const std::vector<float> & Grid(const Orb3DSurface & surface) {return surface.Grid;}
+	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {return frame.Orbs;}
 };
 
 namespace {
@@ -182,11 +185,50 @@ void TestScreenedShells() {
 	}
 }
 
+/// "Reverse phase" flips the sign of the orbital: the grid is the negative of
+/// the plain one. (The streamlined path used to ignore the flag.)
+void TestPhaseChange(const char * input) {
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	if (reader.ReadFile(std::string(input)) <= 0) {
+		Check(false, std::string("read ") + input);
+		return;
+	}
+	Frame * frame = data.GetCurrentFramePtr();
+	if (CoreAccess::Orbitals(*frame).empty()) {
+		Check(false, std::string(input) + " has orbitals");
+		return;
+	}
+	std::vector<float> grids[2];
+	float gridMax[2] = {0.0f, 0.0f};
+	for (int reversed = 0; reversed < 2; reversed++) {
+		Orb3DSurface surface(gPreferences);
+		surface.SetNumGridPoints(12);
+		surface.SetTargetSet(0);
+		surface.SetTargetOrb(CoreAccess::Orbitals(*frame)[0]->NumOccupiedAlphaOrbs - 1);
+		surface.SetPhaseChange(reversed != 0);
+		Progress p;
+		surface.CalculateMOGrid(&data, &p);
+		grids[reversed] = CoreAccess::Grid(surface);
+		gridMax[reversed] = surface.GetGridMax();
+	}
+	bool negated = !grids[0].empty() && grids[0].size() == grids[1].size();
+	bool nonzero = false;
+	for (size_t i = 0; negated && i < grids[0].size(); i++) {
+		if (grids[0][i] != 0.0f) nonzero = true;
+		if (grids[1][i] != -grids[0][i]) negated = false;
+	}
+	Check(nonzero, "the HOMO grid is not zero");
+	Check(negated, "reversed phase grid is the negative of the plain grid");
+	Check(gridMax[0] == gridMax[1] && gridMax[0] > 0.0f, "reversing the phase keeps GridMax");
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
-	if (argc != 2) {
-		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+	if (argc != 3) {
+		std::fprintf(stderr, "usage: %s <preferences> <input>\n", argv[0]);
 		return 2;
 	}
 	if (!InitCorePreferences(argv[1])) {
@@ -195,6 +237,7 @@ int main(int argc, char ** argv) {
 	}
 	TestEveryShellType();
 	TestScreenedShells();
+	TestPhaseChange(argv[2]);
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

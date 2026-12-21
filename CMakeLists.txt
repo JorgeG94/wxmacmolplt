@@ -239,7 +239,8 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_orbital_grid_test PRIVATE -Werror)
     endif()
     add_test(NAME core/orbital-grid
-        COMMAND core_orbital_grid_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+        COMMAND core_orbital_grid_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/samples/water.log)
 
     add_executable(core_bond_sites_test tests/core/core_bond_sites_test.cpp)
     target_link_libraries(core_bond_sites_test PRIVATE macmolplt_core)
