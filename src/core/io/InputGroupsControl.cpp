@@ -27,6 +27,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include "StringFormat.h"
 #include "XML.hpp"
 #include "CML.h"
 #include <cctype>
@@ -35,7 +36,6 @@
 
 	//ControlGroup functions
 ControlGroup::ControlGroup(void) {
-	ExeType = NULL;
 	Options=0;
 	InitControlPaneData();
 	InitProgPaneData();
@@ -44,20 +44,11 @@ ControlGroup::ControlGroup(void) {
 ControlGroup::ControlGroup(ControlGroup *Copy) {
 	if (Copy == NULL) return;
 	*this = *Copy;
-	ExeType = NULL;
-	if (Copy->ExeType) {
-		ExeType = new char[1+strlen(Copy->ExeType)];
-		if (ExeType) strcpy(ExeType, Copy->ExeType);
-	}
 }
 ControlGroup::~ControlGroup(void) {
-	if (ExeType) delete [] ExeType;
 }
 void ControlGroup::InitControlPaneData(void) {
-	if (ExeType) {
-		delete [] ExeType;
-		ExeType = NULL;
-	}
+	ExeType.reset();
 	SCFType=GAMESSDefaultSCFType;
 	MPLevelCIType=MaxIt=Charge=Multiplicity=0;
 	Local=GAMESS_No_Localization;
@@ -302,34 +293,23 @@ CCRunType ControlGroup::GetCCType(void) const {
 	return result;
 }
 short ControlGroup::GetExeType(void) {
-	if ((ExeType==NULL)||(0<=LocateKeyWord(ExeType, "RUN", 3,3))) return 0;	//Normal run
-	if (0<=LocateKeyWord(ExeType, "CHECK", 5,5)) return 1;
-	if (0<=LocateKeyWord(ExeType, "DEBUG", 5,5)) return 2;
+	if ((!ExeType)||(0<=LocateKeyWord(ExeType->c_str(), "RUN", 3,3))) return 0;	//Normal run
+	if (0<=LocateKeyWord(ExeType->c_str(), "CHECK", 5,5)) return 1;
+	if (0<=LocateKeyWord(ExeType->c_str(), "DEBUG", 5,5)) return 2;
 	return 3;
 }
 short ControlGroup::SetExeType(const char *ExeText) {
 	if (ExeText==NULL) return 0;
-	long nchar = strlen(ExeText);
-	if (ExeType) {
-		delete [] ExeType;
-		ExeType = NULL;
-	}
-	ExeType = new char[nchar+1];
-	strcpy(ExeType, ExeText);
-	return nchar;
+	ExeType = ExeText;
+	return static_cast<short>(ExeType->size());
 }
 short ControlGroup::SetExeType(short NewType) {
 	if ((NewType < 0)||(NewType > 2)) return -1;
-	if (ExeType) {
-		delete [] ExeType;
-		ExeType = NULL;
-	}
+	ExeType.reset();
 	if (NewType==1) {
-		ExeType = new char[6];
-		strcpy(ExeType, "CHECK");
+		ExeType = "CHECK";
 	} else if (NewType == 2) {
-		ExeType = new char[6];
-		strcpy(ExeType, "DEBUG");
+		ExeType = "DEBUG";
 	}
 	return NewType;
 }
@@ -360,13 +340,6 @@ const char * ControlGroup::GetCIType(const CIRunType & citype) const {
 		case CI_GENCI:
 			return "GENCI";
 	}
-}
-CIRunType ControlGroup::GetCIType(char * outText) const {
-	CIRunType temp = GetCIType();
-	if (outText != NULL) {
-		strcpy(outText, GetCIType(temp));
-	}
-	return temp;
 }
 short ControlGroup::SetMaxIt(short NewVal) {
 	if (NewVal>=0) MaxIt = NewVal;
@@ -527,8 +500,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int mpl;
-							sscanf(v, "%d", &mpl);
-							SetMPLevel(mpl);
+							if (1 == sscanf(v, "%d", &mpl)) SetMPLevel(mpl);
 						}
 					}
 						break;
@@ -549,8 +521,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int mit;
-							sscanf(v, "%d", &mit);
-							SetMaxIt(mit);
+							if (1 == sscanf(v, "%d", &mit)) SetMaxIt(mit);
 						}
 					}
 						break;
@@ -559,8 +530,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int chg;
-							sscanf(v, "%d", &chg);
-							SetCharge(chg);
+							if (1 == sscanf(v, "%d", &chg)) SetCharge(chg);
 						}
 					}
 						break;
@@ -569,8 +539,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int mul;
-							sscanf(v, "%d", &mul);
-							SetMultiplicity(mul);
+							if (1 == sscanf(v, "%d", &mul)) SetMultiplicity(mul);
 						}
 					}
 						break;
@@ -591,8 +560,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int np;
-							sscanf(v, "%d", &np);
-							NPrint = np;
+							if (1 == sscanf(v, "%d", &np)) NPrint = np;
 						}
 					}
 						break;
@@ -601,8 +569,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int it;
-							sscanf(v, "%d", &it);
-							ITol = it;
+							if (1 == sscanf(v, "%d", &it)) ITol = it;
 						}
 					}
 						break;
@@ -611,8 +578,7 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 						const char * v = child->getValue();
 						if (v) {
 							int it;
-							sscanf(v, "%d", &it);
-							ICut = it;
+							if (1 == sscanf(v, "%d", &it)) ICut = it;
 						}
 					}
 						break;
@@ -663,7 +629,7 @@ void ControlGroup::WriteXML(XMLElement * parent) const {
 	XMLElement * Ele = parent->addChildElement(CML_convert(MMP_IOControlGroupElement));
 	if (SCFType)
 		Ele->addChildElement(CML_convert(MMP_IOCGSCFType), GetSCFTypeText());
-	if (ExeType) Ele->addChildElement(CML_convert(MMP_IOCGExeType), ExeType);
+	if (ExeType) Ele->addChildElement(CML_convert(MMP_IOCGExeType), ExeType->c_str());
 	Ele->addChildElement(CML_convert(MMP_IOCGCIType), GetCIType(GetCIType()));
 	Ele->addChildElement(CML_convert(MMP_IOCGRunType), GetGAMESSRunText(GetRunType()));
 	snprintf(line, kMaxLineLength, "%d", GetMPLevel());
@@ -710,69 +676,51 @@ void ControlGroup::WriteXML(XMLElement * parent) const {
 	if (GetNormP()) Ele->addChildElement(CML_convert(MMP_IOCGNormP), trueXML);
 }
 void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElectrons) {
-	char	Out[133], textVal[133];
-
 		//Punch the group label
 	File->WriteLine(" $CONTRL ", false);
 		//punch the SCF type and Run type
 	if (SCFType) {
-		sprintf(Out,"SCFTYP=%s ",GetSCFTypeText());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("SCFTYP=%s ",GetSCFTypeText()), false);
 	} else {	//Punch out the default RHF/ROHF wavefunction
-		if (NumElectrons & 1) sprintf(Out, "SCFTYP=ROHF ");
-		else sprintf(Out, "SCFTYP=RHF ");
-		File->WriteLine(Out, false);
+		File->WriteLine((NumElectrons & 1) ? "SCFTYP=ROHF " : "SCFTYP=RHF ", false);
 	}
 	TypeOfRun t = GetRunType();
 	if (t <= InvalidRunType) t = Energy;
-	sprintf(Out,"RUNTYP=%s ", GetGAMESSRunText(t));
-	File->WriteLine(Out, false);
+	File->WriteLine(mmp::Format("RUNTYP=%s ", GetGAMESSRunText(t)), false);
 	if ((ExeType)&&(!Friend)) {	//punch out ExeType if it is other than run
-		sprintf(Out, "EXETYP=%s ", ExeType);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("EXETYP=%s ", ExeType->c_str()), false);
 	}
 	if (GetMPLevel() > 0) {	//Write out MP level only if > zero
-		sprintf(Out,"MPLEVL=2 ");
-		File->WriteLine(Out, false);
+		File->WriteLine("MPLEVL=2 ", false);
 	}
 	if (GetCIType() || (GetSCFType() == 6)) {	//punch CIType if CI requested
-		GetCIType(textVal);
-		sprintf(Out, "CITYP=%s ", textVal);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("CITYP=%s ", GetCIType(GetCIType())), false);
 	}
 	if (GetCCType() != CC_None) {
-		sprintf(Out, "CCTYP=%s ", GetGAMESSCCType(CCType));
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("CCTYP=%s ", GetGAMESSCCType(CCType)), false);
 	}
 
 	if (UseDFT()) {
-		sprintf(Out, "DFTTYP=%s ", IData->DFT.GetFunctionalText());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("DFTTYP=%s ", IData->DFT.GetFunctionalText()), false);
 	}
 	
 	if (MaxIt) {	//Punch Maxit if non-default value
-		sprintf(Out, "MAXIT=%d ",MaxIt);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("MAXIT=%d ",MaxIt), false);
 	}
 	if (Charge) {
-		sprintf(Out, "ICHARG=%d ", Charge);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("ICHARG=%d ", Charge), false);
 	}
 	if (Multiplicity) {
-		sprintf(Out, "MULT=%d ", Multiplicity);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("MULT=%d ", Multiplicity), false);
 	} else if (NumElectrons & 1) {	//for odd electron systems punch out a default doublet
-		sprintf(Out, "MULT=2 ");
-		File->WriteLine(Out, false);
+		File->WriteLine("MULT=2 ", false);
 	}
 	if (Local) {
-		sprintf(Out, "LOCAL=%s ", GetLocalText());
- 		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("LOCAL=%s ", GetLocalText()), false);
 	}
 	if (IData->Basis) {
 		if (IData->Basis->GetECPPotential()) {
-			sprintf(Out, "PP=%s ",IData->Basis->GetECPPotentialText());
-	 		File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("PP=%s ",IData->Basis->GetECPPotentialText()), false);
 		}
 	}
 	bool tempSphere = UseSphericalHarmonics();
@@ -781,47 +729,37 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 			tempSphere = true;
 	}
 	if (tempSphere) {
-		sprintf(Out, "ISPHER=1 ");
-		File->WriteLine(Out, false);
+		File->WriteLine("ISPHER=1 ", false);
 	}
 	if (IData->Data) {
 		if (IData->Data->GetCoordType()) {
-			sprintf(Out, "COORD=%s ", IData->Data->GetCoordText());
-	 		File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("COORD=%s ", IData->Data->GetCoordText()), false);
 		}
 		if (IData->Data->GetUnits()) {
-			sprintf(Out, "UNITS=BOHR ");
-	 		File->WriteLine(Out, false);
+			File->WriteLine("UNITS=BOHR ", false);
 		}
 		if (IData->Data->GetNumZVar()) {
-			sprintf(Out, "NZVAR=%d ",IData->Data->GetNumZVar());
-	 		File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("NZVAR=%d ",IData->Data->GetNumZVar()), false);
 		}
 		if (!IData->Data->GetUseSym()) {
-			sprintf(Out, "NOSYM=1 ");
-	 		File->WriteLine(Out, false);
+			File->WriteLine("NOSYM=1 ", false);
 		}
 	}
 	if (Friend) {	//punchs out input to other programs, disables exetype (forces check run)
-		sprintf(Out, "FRIEND=%s ", GetFriendText());
- 		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("FRIEND=%s ", GetFriendText()), false);
 	}
 	if (GetMolPlot()) {
-		sprintf(Out, "MOLPLT=.TRUE. ");
- 		File->WriteLine(Out, false);
+		File->WriteLine("MOLPLT=.TRUE. ", false);
 	}
 	if (GetPlotOrb()) {
-		sprintf(Out, "PLTORB=.TRUE. ");
- 		File->WriteLine(Out, false);
+		File->WriteLine("PLTORB=.TRUE. ", false);
 	}
 	if ((1!=GetExeType())&&(Friend==0)) {
 		if (GetAIMPAC()) {
-			sprintf(Out, "AIMPAC=.TRUE. ");
-	 		File->WriteLine(Out, false);
+			File->WriteLine("AIMPAC=.TRUE. ", false);
 		}
 		if (GetRPAC()) {
-			sprintf(Out, "RPAC=.TRUE. ");
-	 		File->WriteLine(Out, false);
+			File->WriteLine("RPAC=.TRUE. ", false);
 		}
 	}
 
@@ -835,11 +773,7 @@ void ControlGroup::RevertControlPane(ControlGroup *OldData) {
 	SetCIType(OldData->GetCIType());
 	SetCCType(OldData->GetCCType());
 	MaxIt = OldData->MaxIt;
-	if (ExeType) {
-		delete [] ExeType;
-		ExeType = NULL;
-	}
-	SetExeType(OldData->ExeType);
+	ExeType = OldData->ExeType;
 	Local = OldData->Local;
 	Charge = OldData->Charge;
 	Multiplicity = OldData->Multiplicity;

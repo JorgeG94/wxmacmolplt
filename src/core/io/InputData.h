@@ -23,6 +23,8 @@
 #ifndef __MyTypes__
 #include "MyTypes.h"
 #endif
+#include <optional>
+#include <string>
 
 #define kConRunMenu				1
 #define kConSCFMenu				2
@@ -198,7 +200,7 @@ enum GAMESS_Localization {
 
 class ControlGroup {
 	private:
-		char		*ExeType;
+		std::optional<std::string> ExeType;	///<GAMESS EXETYP text; unset means the default (RUN)
 		GAMESS_SCFType	SCFType;
 		short		MPLevelCIType;	//first 4 bits = MP level, 2nd 4 bits CI Type
 		TypeOfRun	RunType;
@@ -229,7 +231,6 @@ class ControlGroup {
 		long SetMPLevel(short NewMPLevel);
 		short GetMPLevel(void) const;
 		CIRunType GetCIType(void) const;
-		CIRunType GetCIType(char * outText) const;
 		const char * GetCIType(const CIRunType &) const;
 		CIRunType SetCIType(CIRunType NewVal);
 		CIRunType SetCIType(const char * CIText);
