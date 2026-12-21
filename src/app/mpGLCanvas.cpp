@@ -59,6 +59,7 @@ MpGLCanvas::MpGLCanvas(MolDisplayWin *parent, wxWindowID id,
 
 	mMainData = parent->GetData();
 
+	mShaderMode = 0;
 	mSelectState = -1;
 	oldSelect = -1;
 	select_stack_top = 0;
@@ -98,6 +99,7 @@ void MpGLCanvas::initGL(void) {
 }
 
 void MpGLCanvas::ConfigureRenderer(const RenderSettings & settings) {
+	mShaderMode = settings.shaderMode;
 	mRenderer->Configure(settings);
 }
 
@@ -143,7 +145,7 @@ FrameOptions MpGLCanvas::MakeFrameOptions() const {
 		frame.selection.endX = MolWin->lasso_end.x;
 		frame.selection.endY = MolWin->lasso_end.y;
 	}
-	if (Prefs->GetShaderMode() == 2) {
+	if (mShaderMode == 2) {
 		// Where the light looks: the middle of the molecule, in eye space.
 		Rotate3DPt(mMainData->TotalRotation,
 				   mMainData->MolCentroid - mMainData->Centroid,
@@ -202,6 +204,13 @@ Camera MpGLCanvas::MakeTileCamera(int tileWidth, int tileHeight, double scale,
 	return camera;
 }
 
+/// Tells the user that no image could be made (the renderer reported why on
+/// stderr), so that an export does not end with a blank area.
+void MpGLCanvas::ReportRenderFailure() const {
+	wxLogError(_("Unable to render the image: the graphics driver does not "
+				 "support offscreen rendering."));
+}
+
 wxImage MpGLCanvas::getImage(const int width, const int height) {
 
 	SetCurrent(*context);
@@ -219,7 +228,7 @@ wxImage MpGLCanvas::getImage(const int width, const int height) {
 												FrameOptions(), imageWidth, imageHeight));
 }
 
-void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor, 
+bool MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor, 
 									Progress * progress, bool Center,
 									bool frame) {
 
@@ -232,7 +241,7 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 	// The image is made of tiles the size of the canvas.
 	const int lwidth = this->width;
 	const int lheight = this->height;
-	if (lwidth < 1 || lheight < 1) return;
+	if (lwidth < 1 || lheight < 1) return false;
 	int ScaledWidth = (int) (lwidth * ScaleFactor);
 	int ScaledHeight = (int) (lheight * ScaleFactor);
 	int NumXPasses = ScaledWidth / lwidth;
@@ -259,7 +268,11 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 			const Camera camera = MakeTileCamera(lwidth, lheight, ScaleFactor, ipass, jpass);
 			const wxImage tile = ToWxImage(mRenderer->RenderOffscreen(
 				MolWin->CurrentScene(), camera, FrameOptions(), lwidth, lheight));
-			if (!tile.IsOk()) continue;
+			if (!tile.IsOk()) {
+				ReportRenderFailure();
+				MolWin->ReleaseLists();
+				return false;
+			}
 
 			wxCoord x = wxCoord(ipass*lwidth + hOffset);
 			wxCoord y = wxCoord(jpass*lheight + vOffset);
@@ -278,9 +291,10 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 		dc->DrawRectangle((wxCoord)hOffset, (wxCoord)vOffset, ScaledWidth, ScaledHeight);
 	}
 	 MolWin->ReleaseLists();
+	return true;
 }
 
-void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
+bool MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 
 	wxCoord dcWidth  = 0;
 	wxCoord dcHeight = 0;
@@ -293,7 +307,7 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 	// The image is made of tiles the size of the canvas.
 	const int canvasWidth  = this->width;
 	const int canvasHeight = this->height;
-	if (canvasWidth < 1 || canvasHeight < 1) return;
+	if (canvasWidth < 1 || canvasHeight < 1) return false;
 
 	dc->GetSize(&dcWidth, &dcHeight);
 
@@ -312,7 +326,11 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 			const Camera camera = MakeTileCamera(canvasWidth, canvasHeight, scale, passX, passY);
 			const wxImage tile = ToWxImage(mRenderer->RenderOffscreen(
 				MolWin->CurrentScene(), camera, FrameOptions(), canvasWidth, canvasHeight));
-			if (!tile.IsOk()) continue;
+			if (!tile.IsOk()) {
+				ReportRenderFailure();
+				MolWin->ReleaseLists();
+				return false;
+			}
 
 			wxCoord x = passX * canvasWidth;
 			wxCoord y = passY * canvasHeight;
@@ -322,6 +340,7 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 	}
 	
 	MolWin->ReleaseLists();
+	return true;
 }
 
 void MpGLCanvas::eventSize(wxSizeEvent &event) {
@@ -1608,11 +1627,15 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			max_point.z = centroid.z + max_distance * eye_x[2];
 
 			// Now project the centroid and max point into screen space.
-			double proj_pt[3];
-			double proj_max[3];
+			double proj_pt[3] = {0.0, 0.0, 0.0};
+			double proj_max[3] = {0.0, 0.0, 0.0};
 			int radius;
-			projection.Project(centroid.x, centroid.y, centroid.z, proj_pt);
-			projection.Project(max_point.x, max_point.y, max_point.z, proj_max);
+			// A point in the eye's plane has no window position; keep the
+			// selection where it is.
+			if (!projection.Project(centroid.x, centroid.y, centroid.z, proj_pt) ||
+				!projection.Project(max_point.x, max_point.y, max_point.z, proj_max)) {
+				return;
+			}
 
 			// The centroid's projection is the center of the virtual sphere.
 			cent.x = (unsigned short) proj_pt[0];

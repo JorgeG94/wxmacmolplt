@@ -1012,8 +1012,12 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 																   exportOptionsDlg->getHeight());
 					memDC.SelectObject(*bmp);
 					Prefs->SetLineWidth(exportOptionsDlg->getImageRatio());
-					glCanvas->GenerateHiResImageForExport(&memDC);
+					const bool rendered = glCanvas->GenerateHiResImageForExport(&memDC);
 					Prefs->SetLineWidth(1);
+					if (!rendered) {
+						// The user has been told; write no file.
+						memDC.SelectObject(wxNullBitmap);
+					} else {
 					exportImage = bmp->ConvertToImage();
 					if(exportOptionsDlg->getTransparency()) {
 						// This gets really hairy, since there isn't a good way to
@@ -1048,6 +1052,7 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 					}
 					exportImage.SaveFile(filepath, (wxBitmapType) type);
 					memDC.SelectObject(wxNullBitmap); // bmp has now been
+					}
 				}									  // destroyed.
 			}
 			exportOptionsDlg->Destroy();
@@ -1507,13 +1512,12 @@ bool MolPrintOut::OnPrintPage(int page) {
 		int sh, sw;
 		GetPPIScreen(&sw, &sh);
 		float scale = (float)dcp.GetWidth()/ (float)sw;
-		Parent->PrintGL(dc, scale);
-		return true;
+		return Parent->PrintGL(dc, scale);
 	}
 	return false;
 }
 
-void MolDisplayWin::PrintGL(wxDC * dc, const float & sFactor) {
+bool MolDisplayWin::PrintGL(wxDC * dc, const float & sFactor) {
 	float scaleFactor = sFactor;
 	BeginOperation();
 	ProgressInd->ChangeText("Generating Hi-res image");
@@ -1534,11 +1538,13 @@ void MolDisplayWin::PrintGL(wxDC * dc, const float & sFactor) {
 	int scale = scaleFactor;
 	if (scale < 1) scale = 1;
 	Prefs->SetLineWidth(scale);
-	glCanvas->GenerateHiResImage(dc, scaleFactor, ProgressInd, Prefs->GetCenterOnPage(),
-								 Prefs->GetFramePage());
+	const bool rendered = glCanvas->GenerateHiResImage(dc, scaleFactor, ProgressInd,
+													   Prefs->GetCenterOnPage(),
+													   Prefs->GetFramePage());
 	Prefs->SetLineWidth(1);
 	Prefs->CylindersForLines(false);
 	FinishOperation();
+	return rendered;
 }
 /* Edit menu */
 
@@ -1584,7 +1590,15 @@ void MolDisplayWin::menuEditCopy(wxCommandEvent &/*event*/) {
 	//Put the image onto the clipboard
 	if (wxTheClipboard->Open()) {
 		wxDataObjectComposite * comp = new wxDataObjectComposite();
-		comp->Add(new wxBitmapDataObject(glCanvas->getImage(0,0)), true);
+		const wxImage canvasImage = glCanvas->getImage(0,0);
+		if (!canvasImage.IsOk()) {
+			wxLogError(_("Unable to render the image: the graphics driver does not "
+						 "support offscreen rendering."));
+			delete comp;
+			wxTheClipboard->Close();
+			return;
+		}
+		comp->Add(new wxBitmapDataObject(canvasImage), true);
 		
 		//Next add a CML version for internal pasting
 		BufferFile *Buffer=NULL;

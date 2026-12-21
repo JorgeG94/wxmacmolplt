@@ -101,6 +101,9 @@ class MpGLCanvas : public wxGLCanvas {
 		bool did_edit;
 
 		void initGL(void);
+		/// Shows the error of a failed offscreen render.
+		void ReportRenderFailure() const;
+		int mShaderMode;	///< what the renderer was last configured with
 		/// The camera of the view the canvas shows on a canvas of this size.
 		Camera MakeCamera(int viewWidth, int viewHeight) const;
 		/// The camera for one tile of a view `scale` times the canvas' size.
@@ -230,7 +233,7 @@ class MpGLCanvas : public wxGLCanvas {
 		* @param width The desired width of the image in pixels.
 		* @param height The desired height of the image in pixels.
 		* @return A wxImage, the validity of which can be tested with
-		* wxImage::Ok().
+		* wxImage::Ok(); invalid when the renderer cannot render offscreen.
 		*/
 		wxImage getImage(const int width, const int height);
 		  
@@ -240,8 +243,10 @@ class MpGLCanvas : public wxGLCanvas {
 		* @param progress  A progress dialog to use in case this takes a while.
 		* @param Center  Center the output in the device context.
 		* @param frame  Add a black frame around the image.
+		* @return False when an image could not be rendered (the user has been
+		* told); the device context then holds an incomplete image.
 		*/
-		void GenerateHiResImage(wxDC * dc, const float & scaleFactor, Progress * progress,
+		bool GenerateHiResImage(wxDC * dc, const float & scaleFactor, Progress * progress,
 										  bool Center, bool frame);
 
 		/**
@@ -252,8 +257,10 @@ class MpGLCanvas : public wxGLCanvas {
 		* dimensions of the device context.
 		*
 		* @param dc An initialized device context to draw the viewport into.
+		* @return False when an image could not be rendered (the user has been
+		* told); the device context then holds an incomplete image.
 		*/
-		void GenerateHiResImageForExport(wxDC *dc);
+		bool GenerateHiResImageForExport(wxDC *dc);
 
 		// Event Handlers
 

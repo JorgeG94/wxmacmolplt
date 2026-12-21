@@ -690,7 +690,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// Number of times the scene has been rebuilt (for diagnostics and tests).
 		uint64_t SceneGeneration() const { return sceneGeneration_; }
 		void Rotate(wxMouseEvent&);
-		void PrintGL(wxDC * dc, const float & scaleFactor);
+		/// Prints the view; false when it could not be rendered.
+		bool PrintGL(wxDC * dc, const float & scaleFactor);
 		void SetHighliteMode(bool state) { mHighliteState = state; }
 		void SelectionChanged(bool mode);
 

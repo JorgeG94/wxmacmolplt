@@ -131,7 +131,9 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				MainData->ResetRotation();
 				ReleaseLists();
 					//Generate the possibly hi-res image
-				glCanvas->GenerateHiResImageForExport(&memDC);
+				if (!glCanvas->GenerateHiResImageForExport(&memDC)) {
+					throw UserCancel();	// the user has been told
+				}
 				wxImage frame;
 				
 				if(dlg->AddEnergyPlot()) {
@@ -224,7 +226,18 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				}
 				npoint += inc;
 				
-				glCanvas->GenerateHiResImageForExport(&memDC);
+				if (!glCanvas->GenerateHiResImageForExport(&memDC)) {
+					// The user has been told: put the model back as for a cancel.
+					for (iatm=0; iatm<(lFrame->NumAtoms); iatm++) {
+						lAtoms[iatm].Position = SavedAtoms[iatm];
+					}
+					MainData->ResetRotation();
+					MainData->SetDrawMode(savedrawmode);
+					ReleaseLists();
+					delete [] ModeOffset;
+					delete [] SavedAtoms;
+					throw UserCancel();
+				}
 				wxImage frame = bmp->ConvertToImage();
 				wxQuantize::Quantize(frame, frame);
 				if (frame.HasAlpha()) {
