@@ -852,17 +852,17 @@ void Surf1DBase::Read1DXML(XMLElement *parent) {
 						PosColor.red = (unsigned short)(tf*65535.0);
 					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), tf))
 						PosColor.green = (unsigned short)(tf*65535.0);
-						if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
-							PosColor.blue = (unsigned short)(tf*65535.0);
-							break;
+					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
+						PosColor.blue = (unsigned short)(tf*65535.0);
+					break;
 				case MMP_SurfNegColor:
 					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), tf))
 						NegColor.red = (unsigned short)(tf*65535.0);
 					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), tf))
 						NegColor.green = (unsigned short)(tf*65535.0);
-						if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
-							NegColor.blue = (unsigned short)(tf*65535.0);
-							break;
+					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
+						NegColor.blue = (unsigned short)(tf*65535.0);
+					break;
 				case MMP_SurfEndpoint1:
 					if (child->getAttributeValue(CML_convert(X3Attr), tf))
 						Start.x = tf;
@@ -1031,17 +1031,17 @@ void Surf2DBase::Read2DXML(XMLElement * parent) {
 						PosColor.red = (unsigned short)(tf*65535.0);
 					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), tf))
 						PosColor.green = (unsigned short)(tf*65535.0);
-						if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
-							PosColor.blue = (unsigned short)(tf*65535.0);
-							break;
+					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
+						PosColor.blue = (unsigned short)(tf*65535.0);
+					break;
 				case MMP_SurfNegColor:
 					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), tf))
 						NegColor.red = (unsigned short)(tf*65535.0);
 					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), tf))
 						NegColor.green = (unsigned short)(tf*65535.0);
-						if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
-							NegColor.blue = (unsigned short)(tf*65535.0);
-							break;
+					if (child->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), tf))
+						NegColor.blue = (unsigned short)(tf*65535.0);
+					break;
 				case MMP_SurfShowZeroContour:
 					if (child->getBoolValue(tb))
 						SetShowZeroContour(tb);

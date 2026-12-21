@@ -399,43 +399,43 @@ void WindowData::ReadXML(XMLElement * parent) {
 					Validate(CoordsWinRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						CoordsVis = temp;
-						break;
+					break;
 				case MMP_WinDataEnergyWin:
 					child->getRectAttribute(EnergyWinRect);
 					Validate(EnergyWinRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						EnergyVis = temp;
-						break;
+					break;
 				case MMP_WinDataFreqWin:
 					child->getRectAttribute(FreqWinRect);
 					Validate(FreqWinRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						FreqVis = temp;
-						break;
+					break;
 				case MMP_WinDataSurfacesWin:
 					child->getRectAttribute(SurfacesWinRect);
 					Validate(SurfacesWinRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						SurfacesVis = temp;
-						break;
+					break;
 				case MMP_WinDataInputBWin:
 					child->getRectAttribute(InputBuilderRect);
 					Validate(InputBuilderRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						InputBVis = temp;
-						break;
+					break;
 				case MMP_WinDataPrefWin:
 					child->getRectAttribute(PreferenceWinRect);
 					Validate(PreferenceWinRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						PrefVis = temp;
-						break;
+					break;
 				case MMP_WinDataZMatWin:
 					child->getRectAttribute(ZMatRect);
 					Validate(ZMatRect);
 					if (child->getAttributeValue(kVisibleXML,temp))
 						ZMatVis = temp;
-						break;
+					break;
 				default:
 				{
 					LogMessage("Unknown CML element in WindowData::ReadXML: %s", child->getName());
