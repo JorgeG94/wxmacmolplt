@@ -18,6 +18,7 @@
 #include "Globals.h"
 #include "InputData.h"
 #include "MoleculeData.h"
+#include "StringFormat.h"
 #include "Frame.h"
 #include "myFiles.h"
 #include "GlobalExceptions.h"
@@ -43,8 +44,9 @@ DataGroup::DataGroup(DataGroup *Copy) {
 		*this = *Copy;
 		Title = NULL;
 		if (Copy->Title) {
-			Title = new char[1+strlen(Copy->Title)];
-			if (Title) strcpy(Title, Copy->Title);
+			const size_t titleSize = 1+strlen(Copy->Title);
+			Title = new char[titleSize];
+			memcpy(Title, Copy->Title, titleSize);
 		}
 	}
 }
@@ -235,8 +237,6 @@ short DataGroup::SetNumZVar(short NewNum) {
 	return NumZVar;
 }
 void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs * Prefs, long BasisTest) {
-	char	Out[133];
-
 	Frame * cFrame = MainData->GetCurrentFramePtr();
 	BasisSet * lBasis = MainData->GetBasisSet();
 	BasisTest = BasisTest && lBasis;	//Make sure there really is a basis set defined
@@ -258,9 +258,8 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 	else File->WriteLine(Title, true);
 		//Point Group
 	if (((int) PointGroup > GAMESS_CI) && ((int) PointGroup < GAMESS_TD)) {
-		sprintf(Out, "%s %d", GetPointGroupText(), PGroupOrder);
-	} else sprintf(Out, "%s", GetPointGroupText());
-	File->WriteLine(Out, true);
+		File->WriteLine(mmp::Format("%s %d", GetPointGroupText(), PGroupOrder), true);
+	} else File->WriteLine(GetPointGroupText(), true);
 	if ((PointGroup!=0)&&(PointGroup!=1)) File->WriteLine("", true);
 	if (! MainData->InputOptions->FMO.IsFMOActive()) {
 			//coordinates
@@ -286,12 +285,11 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 						Str255 AtomLabel;
 						Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
 						AtomLabel[AtomLabel[0]+1] = 0;
-						sprintf(Out, "%s   %5.1f  %10.5f  %10.5f  %10.5f",
+						File->WriteLine(mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f",
 							(char *) &(AtomLabel[1]), (float) (cFrame->Atoms[iatom].GetType()), 
 							cFrame->Atoms[iatom].Position.x*unitConversion,
 							cFrame->Atoms[iatom].Position.y*unitConversion,
-							cFrame->Atoms[iatom].Position.z*unitConversion);
-						File->WriteLine(Out, true);
+							cFrame->Atoms[iatom].Position.z*unitConversion), true);
 						if (BasisTest) lBasis->WriteBasis(File, iatom);
 					}
 				}
@@ -317,8 +315,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 			Prefs->GetAtomLabel(atomTypes[i]-1, AtomLabel);
 			AtomLabel[AtomLabel[0]+1] = 0;
 			// the position is unnescessary, these are here to generate the basis set only.
-			sprintf(Out, "%s   %d", (char *) &(AtomLabel[1]), atomTypes[i]);
-			File->WriteLine(Out, true);
+			File->WriteLine(mmp::Format("%s   %d", (char *) &(AtomLabel[1]), atomTypes[i]), true);
 		}
 	}
 	
@@ -363,17 +360,15 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 						if (cFrame->Atoms[iatom].GetType() == 8)
 							File->WriteLine("O1 ", false);
 						else {
-							sprintf(Out, "H%ld ", HydrogenIndex);
-							File->WriteLine(Out, false);
+							File->WriteLine(mmp::Format("H%ld ", HydrogenIndex), false);
 							HydrogenIndex++;
 						}
 					} else {
 						File->WriteLine(frag->GetAtoms()[atomsWritten].GetLabel().c_str(), false);
 					}
-					sprintf(Out, "%10.5f  %10.5f  %10.5f",
+					File->WriteLine(mmp::Format("%10.5f  %10.5f  %10.5f",
 							cFrame->Atoms[iatom].Position.x, cFrame->Atoms[iatom].Position.y,
-							cFrame->Atoms[iatom].Position.z);
-					File->WriteLine(Out, true);
+							cFrame->Atoms[iatom].Position.z), true);
 					atomsWritten++;
 				}
 			}
@@ -397,12 +392,11 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 				Str255 AtomLabel;
 				Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
 				AtomLabel[AtomLabel[0]+1] = 0;
-				sprintf(Out, "%s   %5.1f  %10.5f  %10.5f  %10.5f",
+				File->WriteLine(mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f",
 						(char *) &(AtomLabel[1]), (float) (cFrame->Atoms[iatom].GetType()), 
 						cFrame->Atoms[iatom].Position.x*unitConversion,
 						cFrame->Atoms[iatom].Position.y*unitConversion,
-						cFrame->Atoms[iatom].Position.z*unitConversion);
-				File->WriteLine(Out, true);
+						cFrame->Atoms[iatom].Position.z*unitConversion), true);
 			}
 		}
 		File->WriteLine(" $END", true);
@@ -547,7 +541,6 @@ void GuessGroup::InitData(void) {
 }
 void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * MainData) {
 	long	test=false;
-	char	Out[133];
 
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 		//first determine wether or not the Guess group needs to be punched
@@ -562,8 +555,7 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 	File->WriteLine(" $GUESS ", false);
 		//Guess Type
 	if (GetGuess()) {
-		sprintf(Out,"GUESS=%s ", GetGuessText());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("GUESS=%s ", GetGuessText()), false);
 	}
 		//NumOrbs
 	if (GetGuess()==3) {
@@ -580,17 +572,14 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 				}
 			}
 		}
-		sprintf(Out, "NORB=%ld ", nOrbs);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NORB=%ld ", nOrbs), false);
 	}	//PrintMO
 	if (GetPrintMO()) {
-		sprintf(Out, "PRTMO=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("PRTMO=.TRUE. ", false);
 	}	//Mix
 	if (GetMix()&&((IData->Control->GetMultiplicity()==1)||
 			(IData->Control->GetMultiplicity()==0))&&(IData->Control->GetSCFType()==2)) {
-		sprintf(Out, "MIX=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("MIX=.TRUE. ", false);
 	}
 	File->WriteLine("$END", true);
 }
