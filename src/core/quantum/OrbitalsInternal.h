@@ -21,9 +21,6 @@
 
 float CalculateMOAmplitude(float X_value, float Y_value, float Z_value, const mpAtom * const Atoms,
 		const BasisSet * const Basis, const float * const MOVector, long NumAtoms, bool UseSphericalHarmonics);
-float CalculateMOAmplitude2(float X_value, float Y_value, float Z_value, const mpAtom * const Atoms,
-						   const BasisSet * const Basis, const float * const MOVector, long NumAtoms,
-							const std::vector<int> * atomScreen, const std::vector<int> * shellScreen, bool UseSphericalHarmonics);
 void CalculateAOAmplitudeVector(float X_value, float Y_value, float Z_value, mpAtom *Atoms,
 		BasisSet *Basis, float *AOVector, long NumAtoms);
 /** Setup a pair of filtering arrays indicating whether there are non-zero MO Vector elements for

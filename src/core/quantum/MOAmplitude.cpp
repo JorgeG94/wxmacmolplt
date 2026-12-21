@@ -448,39 +448,6 @@ MMP_FORCE_INLINE void AddShellAmplitude(const BasisShell & shell, float r2, floa
 	}
 }
 
-/// Same as AddLShellPPart with the single precision exponential and the exponent cutoff of CalculateMOAmplitude2.
-MMP_FORCE_INLINE void AddLShellPPart2(const BasisShell & shell, const PointPowers & p, const float * const v, float & Amplitude) {
-	float VectorSum = p.x*v[1]+p.y*v[2]+p.z*v[3];
-	if (fabs(VectorSum) > kShellScreenThreshold) {
-		long NumPrims = shell.NumPrims;
-		float expcr2 = 0.0;
-		for (long iprim=0; iprim<NumPrims; iprim++) {
-			float exptemp = -p.r2*shell.Exponent[iprim];
-			if (exptemp > kExpCutoff) {
-				expcr2 += shell.NormCoef[iprim+NumPrims]*
-				expf(exptemp);
-			}
-		}
-		Amplitude += expcr2*VectorSum;
-	}
-}
-
-/// Same as AddShellAmplitude with the single precision exponential and the exponent cutoff of CalculateMOAmplitude2.
-MMP_FORCE_INLINE void AddShellAmplitude2(const BasisShell & shell, float r2, float VectorSum, float & Amplitude) {
-	if (fabs(VectorSum) > kShellScreenThreshold) {
-		float expcr2 = 0.0;
-		//Form contracted exponential
-		for (long iprim=0; iprim<shell.NumPrims; iprim++) {
-			float exptemp = -r2*shell.Exponent[iprim];
-			if (exptemp > kExpCutoff) {
-				expcr2 += shell.NormCoef[iprim]*
-				expf(exptemp);
-			}
-		}
-		Amplitude += expcr2*VectorSum;
-	}
-}
-
 // Coefficients of one shell as they are stored for the grid loops: the MO coefficient times the
 // normalization constants of the shell's functions. v points at the shell's first coefficient.
 
@@ -833,44 +800,6 @@ float CalculateMOAmplitude(float X_value, float Y_value, float Z_value, const mp
 			ivec += ShellAngularPart<AddLShellPPart>(Shells[ishell], type, pt, MOVector+ivec, VectorSum, Amplitude);
 				//Only calculate the exponential if the vector is large enough
 			AddShellAmplitude(Shells[ishell], pt.r2, VectorSum, Amplitude);
-		}
-	}
-	return Amplitude;
-}
-//Computes the MO Amplitude at the specified x,y,z
-float CalculateMOAmplitude2(float X_value, float Y_value, float Z_value, const mpAtom * const Atoms,
-						   const BasisSet * const Basis, const float * const MOVector, long NumAtoms, 
-							const std::vector<int> * atomScreen, const std::vector<int> * shellScreen, bool UseSphericalHarmonics) {
-	
-	//This shows some promisebut the results are not correct as skipped shells are not skipped in the MOVector properly
-	long ivec = 0;
-	float VectorSum = 0.0, Amplitude=0.0;
-	const std::vector<BasisShell> & Shells=Basis->Shells;
-	
-	int nShell=0;
-	//loop over the atoms/shells
-	for (long iatom=0; iatom<NumAtoms; iatom++) {
-		if (iatom >= Basis->MapLength) continue;	// no basis functions (EFP, MM atoms)
-		if ((*atomScreen)[iatom]) {
-			nShell += Basis->BasisMap[2*iatom+1] - Basis->BasisMap[2*iatom];
-			ivec+=(*atomScreen)[iatom];
-			continue;
-		}
-		const PointPowers pt = MakePointPowers(X_value, Y_value, Z_value, Atoms[iatom]);
-		for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
-			nShell++;
-			if ((*shellScreen)[nShell-1]) {
-				ivec += (*shellScreen)[nShell-1];
-				continue;
-			}
-			//Now multiply by the appropriate x, y, z factors
-			int	type = Shells[ishell].ShellType;
-			if (UseSphericalHarmonics) type += 10;
-			//The p part of the L shell must be handled seperately since it has two
-			//normalization factors for the same shell
-			ivec += ShellAngularPart<AddLShellPPart2>(Shells[ishell], type, pt, MOVector+ivec, VectorSum, Amplitude);
-			//Only calculate the exponential if the vector is large enough
-			AddShellAmplitude2(Shells[ishell], pt.r2, VectorSum, Amplitude);
 		}
 	}
 	return Amplitude;

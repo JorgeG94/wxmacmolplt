@@ -303,9 +303,6 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 			for (iZPt=0; iZPt<NumZGridPoints; iZPt++) {
 				lGrid[n] = PhaseChange * CalculateMOAmplitude(XGridValue, YGridValue, ZGridValue,
 					Atoms, Basis, MOVector, NumAtoms,UseSphericalHarmonics());
-//				lGrid[n] = PhaseChange * CalculateMOAmplitude2(XGridValue, YGridValue, ZGridValue,
-//															  Atoms, Basis, MOVector, NumAtoms,
-//															  atomScreen, shellScreen, UseSphericalHarmonics());
 			
 				lGridMax = std::max(lGridMax, lGrid[n]);
 				lGridMin = std::min(lGridMin, lGrid[n]);
