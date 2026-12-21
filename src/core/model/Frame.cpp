@@ -26,6 +26,7 @@
 #include "AtomTypeList.h"
 #include <string.h>
 #include <new>
+#include <algorithm>
 #include <ctype.h>
 #include "MoleculeOwner.h"
 
@@ -217,7 +218,7 @@ bool Frame::IncreaseAtomAllocation(long NumAdditional) {
 	mpAtom * temp = new mpAtom[AtomAllocation+NumAdditional];
 	if (temp) {
 		if (Atoms != NULL) {
-			memcpy(temp, Atoms, NumAtoms*sizeof(mpAtom));
+			std::copy(Atoms, Atoms+NumAtoms, temp);
 			delete [] Atoms;
 		}
 		Atoms = temp;
@@ -469,7 +470,7 @@ bool Frame::IncreaseBondAllocation(long NumAdditional) {
 	Bond * temp = new Bond[BondAllocation+NumAdditional];
 	if (temp) {
 		if (Bonds != NULL) {
-            memcpy(temp, Bonds, NumBonds*sizeof(Bond));
+            std::copy(Bonds, Bonds+NumBonds, temp);
 			delete [] Bonds;
 		}
 		Bonds = temp;
@@ -483,7 +484,8 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 			natoms_selected--;
 		}
 		if ((AtomNum<(NumAtoms-1))&&(NumAtoms>1))
-			memcpy(&(Atoms[AtomNum]), &(Atoms[AtomNum+1]), (NumAtoms-AtomNum - 1)*sizeof(mpAtom));
+			//Shift down by one within the array: the ranges overlap, which std::copy allows toward the front
+			std::copy(Atoms+AtomNum+1, Atoms+NumAtoms, Atoms+AtomNum);
 		NumAtoms--;
 
 		if (targeted_atom == AtomNum) {
@@ -854,7 +856,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 		Bond * temp = new Bond[NumBonds+5];
 		maxbonds = NumBonds+5;
 		if (temp) {
-            memcpy(temp, Bonds, NumBonds*sizeof(Bond));
+            std::copy(Bonds, Bonds+NumBonds, temp);
 			delete [] Bonds;
 			Bonds = temp;
 			BondAllocation = maxbonds;

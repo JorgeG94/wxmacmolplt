@@ -27,6 +27,7 @@
 #include "StringFormat.h"
 #include <string.h>
 #include <new>
+#include <algorithm>
 #include <map>
 #if defined(WIN32)
 #undef AddAtom
@@ -77,11 +78,11 @@ bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 		if (tempBonds) delete [] tempBonds;
 		return false;
 	}
-	//The arrays of a new frame are null; memcpy must not get a null source even for zero bytes
+	//The arrays of a new frame are null; a null source must not reach the copy even for zero elements
 	if (cFrame->Atoms && cFrame->NumAtoms > 0)
-		memcpy(tempAtoms, cFrame->Atoms, cFrame->NumAtoms*sizeof(mpAtom));
+		std::copy(cFrame->Atoms, cFrame->Atoms+cFrame->NumAtoms, tempAtoms);
 	if (cFrame->Bonds && cFrame->NumBonds > 0)
-		memcpy(tempBonds, cFrame->Bonds, cFrame->NumBonds*sizeof(Bond));
+		std::copy(cFrame->Bonds, cFrame->Bonds+cFrame->NumBonds, tempBonds);
 	if (cFrame->Atoms) delete [] cFrame->Atoms;	//delete old arrays, if any
 	if (cFrame->Bonds) delete [] cFrame->Bonds;
 	cFrame->Atoms = tempAtoms;

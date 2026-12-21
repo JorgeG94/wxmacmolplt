@@ -33,6 +33,8 @@ class SceneBuilderTestAccess {
 public:
 	static const std::vector<CPoint3D> & SpecialAtoms(const Frame & f) {return f.SpecialAtoms;}
 	static bool HasGradient(const Frame & f) {return f.Gradient != nullptr;}
+	static const mpAtom & Atom(const Frame & f, long i) {return f.Atoms[i];}
+	static const Bond & GetBond(const Frame & f, long i) {return f.Bonds[i];}
 };
 
 /// A surface that reports its destruction.
@@ -126,6 +128,55 @@ static void TestSpecialAtoms() {
 		  "the vector grew with the allocation and kept earlier offsets");
 }
 
+static void TestDeleteAtomInMiddle() {
+	Frame frame(nullptr);
+	//Atom i has type i+1 and x = 10*i, so a shifted atom is recognisable by either
+	for (int i = 0; i < 6; i++) frame.AddAtom(i + 1, CPoint3D(10.0f * i, float(i), -float(i)));
+	frame.AddBond(0, 1);
+	frame.AddBond(1, 3);
+	frame.AddBond(2, 4);
+	frame.AddBond(3, 5);
+	frame.AddBond(4, 5);
+	frame.SetAtomSelection(4, true);
+	Check(frame.GetNumAtoms() == 6 && frame.GetNumBonds() == 5, "six atoms and five bonds before deleting");
+
+	frame.DeleteAtom(2);
+	Check(frame.GetNumAtoms() == 5, "one atom fewer after the deletion");
+	const int oldIndex[5] = {0, 1, 3, 4, 5};
+	bool same = true;
+	for (int i = 0; i < 5; i++) {
+		const mpAtom & a = SceneBuilderTestAccess::Atom(frame, i);
+		const int o = oldIndex[i];
+		same = same && a.Type == o + 1 && a.Position.x == 10.0f * o && a.Position.y == float(o) && a.Position.z == -float(o);
+	}
+	Check(same, "the atoms above the deleted one moved down with type and position intact");
+	Check(frame.GetAtomSelection(3) && frame.GetNumAtomsSelected() == 1, "the selection moved with its atom");
+
+	//AddBond stores the higher atom first. Bonds to the deleted atom are gone, the others are renumbered
+	Check(frame.GetNumBonds() == 4, "the bond to the deleted atom is removed");
+	const long expected[4][2] = {{1, 0}, {2, 1}, {4, 2}, {4, 3}};
+	bool bondsOk = frame.GetNumBonds() == 4;
+	for (int i = 0; bondsOk && i < 4; i++)
+		bondsOk = SceneBuilderTestAccess::GetBond(frame, i).Atom1 == expected[i][0] && SceneBuilderTestAccess::GetBond(frame, i).Atom2 == expected[i][1];
+	Check(bondsOk, "the remaining bonds are renumbered");
+
+	frame.DeleteAtom(4);
+	Check(frame.GetNumAtoms() == 4 && SceneBuilderTestAccess::Atom(frame, 3).Type == 5, "deleting the last atom leaves the others alone");
+	frame.DeleteAtom(0);
+	Check(frame.GetNumAtoms() == 3 && SceneBuilderTestAccess::Atom(frame, 0).Type == 2 && SceneBuilderTestAccess::Atom(frame, 2).Type == 5,
+		  "deleting the first atom shifts all the others");
+}
+
+static void TestAllocationGrowthKeepsAtomsAndBonds() {
+	Frame frame(nullptr);
+	for (int i = 0; i < 70; i++) frame.AddAtom(1 + i % 5, CPoint3D(float(i), 0.0f, 0.0f));
+	for (int i = 0; i + 1 < 70; i++) frame.AddBond(i, i + 1);
+	bool ok = frame.GetNumAtoms() == 70 && frame.GetNumBonds() == 69;
+	for (int i = 0; ok && i < 70; i++) ok = SceneBuilderTestAccess::Atom(frame, i).Position.x == float(i) && SceneBuilderTestAccess::Atom(frame, i).Type == 1 + i % 5;
+	for (int i = 0; ok && i < 69; i++) ok = SceneBuilderTestAccess::GetBond(frame, i).Atom1 == i + 1 && SceneBuilderTestAccess::GetBond(frame, i).Atom2 == i;
+	Check(ok, "atoms and bonds survive the growth of their arrays");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
@@ -136,6 +187,8 @@ int main(int argc, char ** argv) {
 	TestDeleteAtomsClearsSurfaces();
 	TestGradient();
 	TestSpecialAtoms();
+	TestDeleteAtomInMiddle();
+	TestAllocationGrowthKeepsAtomsAndBonds();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }
