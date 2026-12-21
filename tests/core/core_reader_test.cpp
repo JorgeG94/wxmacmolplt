@@ -15,6 +15,7 @@
 #include "BFiles.h"
 #include "FileReader.h"
 #include "Scene.h"
+#include "MyTypes.h"
 #include "GlobalExceptions.h"
 
 #include <cmath>
@@ -277,6 +278,58 @@ static void CheckTruncatedRead(const std::string & path, int percent) {
 				(read ? "partial result" : "rejected") + ")");
 }
 
+/// ReSize keeps the first min(old, new) orbitals and releases what it drops.
+static void CheckOrbitalResize() {
+	const long nBasis = 4;
+	auto filled = [&](long nAlpha, long nBeta) {
+		std::unique_ptr<OrbitalRec> orbs(new OrbitalRec(nAlpha, nBeta, nBasis));
+		for (long i = 0; i < nAlpha * nBasis; i++) orbs->Vectors[i] = static_cast<float>(i);
+		for (long i = 0; i < nAlpha; i++) {
+			orbs->Energy[i] = 10.0f + static_cast<float>(i);
+			memcpy(orbs->SymType + 5 * i, "A1   ", 5);
+			orbs->SymType[5 * i] = static_cast<char>('A' + i);
+		}
+		for (long i = 0; i < nBeta * nBasis; i++) orbs->VectorsB[i] = 100.0f + static_cast<float>(i);
+		for (long i = 0; i < nBeta; i++) orbs->EnergyB[i] = 200.0f + static_cast<float>(i);
+		return orbs;
+	};
+	auto alphaKept = [&](const OrbitalRec & orbs, long n) {
+		for (long i = 0; i < n * nBasis; i++)
+			if (orbs.Vectors[i] != static_cast<float>(i)) return false;
+		for (long i = 0; i < n; i++)
+			if (orbs.Energy[i] != 10.0f + static_cast<float>(i) || orbs.SymType[5 * i] != 'A' + i) return false;
+		return true;
+	};
+	auto betaKept = [&](const OrbitalRec & orbs, long n) {
+		for (long i = 0; i < n * nBasis; i++)
+			if (orbs.VectorsB[i] != 100.0f + static_cast<float>(i)) return false;
+		for (long i = 0; i < n; i++)
+			if (orbs.EnergyB[i] != 200.0f + static_cast<float>(i)) return false;
+		return true;
+	};
+
+	std::unique_ptr<OrbitalRec> orbs = filled(3, 3);
+	orbs->ReSize(5, 6);
+	Check(orbs->NumAlphaOrbs == 5 && orbs->NumBetaOrbs == 6 && alphaKept(*orbs, 3) && betaKept(*orbs, 3),
+		  "orbitals resized up keep the existing alpha and beta orbitals");
+	orbs->ReSize(2, 1);
+	Check(orbs->NumAlphaOrbs == 2 && orbs->NumBetaOrbs == 1 && alphaKept(*orbs, 2) && betaKept(*orbs, 1),
+		  "orbitals resized down keep the first alpha and beta orbitals");
+	orbs->ReSize(2, 0);
+	Check(orbs->VectorsB == NULL && orbs->EnergyB == NULL && orbs->SymTypeB == NULL && alphaKept(*orbs, 2),
+		  "orbitals resized to no beta orbitals drop the beta arrays");
+	orbs->ReSize(0, 0);
+	Check(orbs->Vectors == NULL && orbs->Energy == NULL && orbs->SymType == NULL,
+		  "orbitals resized to nothing drop all arrays");
+
+	// A set made without beta orbitals has no beta arrays to copy from, and no
+	// beta energies to resize.
+	orbs = filled(3, 0);
+	orbs->ReSize(3, 2);
+	Check(orbs->NumBetaOrbs == 2 && orbs->VectorsB != NULL && alphaKept(*orbs, 3),
+		  "orbitals gain beta orbitals without a beta source");
+}
+
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,
 					  double energy = 0.0) {
 	MoleculeData data(NULL);
@@ -302,6 +355,7 @@ int main(int argc, char ** argv) {
 	CheckLineBackups();
 	CheckLastLineWithoutNewline();
 	CheckLineEndingsAcrossBufferBoundary();
+	CheckOrbitalResize();
 	std::string src(argv[2]);
 	for (int percent : {3, 10, 33, 50, 77, 95})
 		CheckTruncatedRead(src + "/tests/golden/inputs/gamess/exam01.log", percent);

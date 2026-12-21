@@ -238,6 +238,18 @@ OrbitalRec::~OrbitalRec(void) {
 	if (TotalAODensity) delete TotalAODensity;
 	if (Label) delete [] Label;
 }
+//Returns a new[] array of newCount elements holding the first min(oldCount, newCount) elements
+//of old (which may be null); the rest is zero. Frees old, which must come from new[].
+template <typename T>
+static T * ResizedCopy(T * old, long oldCount, long newCount) {
+	T * result = new T[newCount]();
+	if (old) {
+		long keep = (oldCount < newCount) ? oldCount : newCount;
+		if (keep > 0) memcpy(result, old, keep*sizeof(T));
+		delete [] old;
+	}
+	return result;
+}
 void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 	//You can adjust the # of vectors, but not the # of basis functions
 	if (NumBasisFunctions == 0) {//This shouldn't happen
@@ -245,62 +257,28 @@ void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 	}
 	if (NumAlphaOrbs != nAlphaOrbs) {	//Need to change the size of the alpha arrays
 		if (nAlphaOrbs <= 0) {
-			if (Vectors) { delete Vectors;	Vectors = NULL;}
-			if (Energy) { delete Energy;	Energy = NULL;}
-			if (SymType) { delete SymType;	SymType = NULL;}
+			if (Vectors) { delete [] Vectors;	Vectors = NULL;}
+			if (Energy) { delete [] Energy;	Energy = NULL;}
+			if (SymType) { delete [] SymType;	SymType = NULL;}
 		} else {
-			float *tempVectors = new float[nAlphaOrbs*NumBasisFunctions];
-			if (tempVectors) {
-				memcpy(tempVectors, Vectors, nAlphaOrbs*NumBasisFunctions*sizeof(float));
-				delete [] Vectors;
-				Vectors = tempVectors;
-			} else throw MemoryError();
-			if (Energy) {
-				float *tempEnergy = new float[nAlphaOrbs];
-				if (tempEnergy) {
-					memcpy(tempEnergy, Energy, nAlphaOrbs*sizeof(float));
-					delete [] Energy;
-					Energy = tempEnergy;
-				} else throw MemoryError();
-			}
+			Vectors = ResizedCopy(Vectors, NumAlphaOrbs*NumBasisFunctions, nAlphaOrbs*NumBasisFunctions);
+			if (Energy) Energy = ResizedCopy(Energy, NumAlphaOrbs, nAlphaOrbs);
 			if (SymType) {	//MC natural orbitals don't have sym labels
-				char *tempSymType = new char[nAlphaOrbs*5];
-				if (tempSymType) {
-					memcpy(tempSymType, SymType, nAlphaOrbs*5*sizeof(char));
-					delete [] SymType;
-					SymType = tempSymType;
-				} else throw MemoryError();
+				SymType = ResizedCopy(SymType, NumAlphaOrbs*5, nAlphaOrbs*5);
 			}
 		}
 		NumAlphaOrbs = nAlphaOrbs;
 	}
 	if (NumBetaOrbs != nBetaOrbs) {	//Need to change the size of the beta arrays
 		if (nBetaOrbs <= 0) {
-			if (VectorsB) { delete VectorsB;	VectorsB = NULL;}
-			if (EnergyB) { delete EnergyB;	EnergyB = NULL;}
-			if (SymTypeB) { delete SymTypeB;	SymTypeB = NULL;}
+			if (VectorsB) { delete [] VectorsB;	VectorsB = NULL;}
+			if (EnergyB) { delete [] EnergyB;	EnergyB = NULL;}
+			if (SymTypeB) { delete [] SymTypeB;	SymTypeB = NULL;}
 		} else {
-			float *tempVectors = new float[nBetaOrbs*NumBasisFunctions];
-			if (tempVectors) {
-				memcpy(tempVectors, VectorsB, nBetaOrbs*NumBasisFunctions*sizeof(float));
-				delete [] VectorsB;
-				VectorsB = tempVectors;
-			} else throw MemoryError();
-			float *tempEnergy = new float[nBetaOrbs];
-			if (EnergyB) {
-				if (tempEnergy) {
-					memcpy(tempEnergy, EnergyB, nBetaOrbs*sizeof(float));
-					delete [] EnergyB;
-					EnergyB = tempEnergy;
-				} else throw MemoryError();
-			}
+			VectorsB = ResizedCopy(VectorsB, NumBetaOrbs*NumBasisFunctions, nBetaOrbs*NumBasisFunctions);
+			if (EnergyB) EnergyB = ResizedCopy(EnergyB, NumBetaOrbs, nBetaOrbs);
 			if (SymTypeB) {
-				char *tempSymType = new char[nBetaOrbs*5];
-				if (tempSymType) {
-					memcpy(tempSymType, SymTypeB, nBetaOrbs*5*sizeof(char));
-					delete [] SymTypeB;
-					SymTypeB = tempSymType;
-				} else throw MemoryError();
+				SymTypeB = ResizedCopy(SymTypeB, NumBetaOrbs*5, nBetaOrbs*5);
 			}
 		}
 		NumBetaOrbs = nBetaOrbs;
