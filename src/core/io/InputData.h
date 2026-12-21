@@ -26,66 +26,6 @@
 #include <optional>
 #include <string>
 
-#define kConRunMenu				1
-#define kConSCFMenu				2
-#define kConMP2Check			4
-#define kConSCFIterEdit			5
-#define kConExeTypeMenu			7
-#define kConLocalMenu			8
-#define kConChargeEdit			10
-#define kConMultEdit			12
-#define kConCIPopup				13
-#define kConGray1				14
-#define kConGray2				15
-#define kConGray3				16
-#define kConDFTRadio			17
-#define kConCCPopup				18
-#define kConGray4				19
-
-#define kGuessGuessMenu			2
-#define kGuessPrintGuess		3
-#define kGuessNOrbText			4
-#define kGuessNumOrbs			5
-#define kGuessRotateOrbs		6
-#define kGuessOrbSetPopup		7
-//#define kGuessEigenVecsRadio	7
-//#define kGuessNatOrbRadio		8
-//#define kGuessLMORadio			9
-//#define kGuessHandRadio			10
-//#define kGuessGray				11
-//#define kGuessVecText			12
-
-#define kHessAnalyticRadio		2
-#define kHessNumericRadio		3
-#define kHessMethodGray			4
-#define kHess2DiffCheck			6
-#define kHessPurifyCheck		7
-#define kHessPrintIntFCCheck	8
-#define kHessVibAnalCheck		9
-#define kHessDisplacementSize	10
-#define kHessScaleEdit			11
-
-#define kStPtnStepEdit			2
-#define kStPtOptTolEdit			3
-#define kStPtMethodCntrl		4
-#define kStPtInitStepEdit		5
-#define kStPtMinStepEdit		6
-#define kStPtMaxStepEdit		7
-#define kStPtJumpEdit			8
-#define kStPtHessUpEdit			9
-#define kStPtModeEdit			10
-#define kStPtStatPtCheck		11
-#define kStPtUpStepCheck		12
-#define kStPtHessGuess			13
-#define kStPtHessRead			14
-#define kStPtHessCalc			15
-#define kStPtPrintOrbs			16
-#define kStPtGray				25
-
-#define kDFTMethodPopup			1
-#define kDFTGridFuncPopup		2
-#define kDFTGridFreeFuncPopup	4
-
 /** enum for the set of GAMESS run types. */
 enum TypeOfRun {
 	InvalidRunType=0,
