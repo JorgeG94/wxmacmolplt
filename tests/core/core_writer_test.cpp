@@ -781,6 +781,40 @@ void PrefsCase(const std::string & name, const WinPrefs & prefs) {
 	Compare(name, first);
 }
 
+/// Elements the reader does not know are skipped: they used to be switched on without
+/// being matched (and the energy plot colors written through an unset pointer).
+void PrefsUnknownElements() {
+	const std::string text =
+		"<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+		"<MacMolPltPreferences>\n"
+		"<NotAPreferenceGroup red=\"0.5\" green=\"0.5\" blue=\"0.5\"></NotAPreferenceGroup>\n"
+		"<MoleculeDisplayPreferences AnimationDelay=\"33\">\n"
+		"<NotADisplayElement red=\"0.5\" green=\"0.5\" blue=\"0.5\"></NotADisplayElement>\n"
+		"</MoleculeDisplayPreferences>\n"
+		"<EnergyWindowPreferences y1Zero=\"2\">\n"
+		"<NotAnEnergyColor red=\"0.5\" green=\"0.5\" blue=\"0.5\"></NotAnEnergyColor>\n"
+		"<MPColor red=\"0.25\" green=\"0.25\" blue=\"0.25\"></MPColor>\n"
+		"</EnergyWindowPreferences>\n"
+		"</MacMolPltPreferences>\n";
+	std::error_code ec;
+	std::filesystem::path path = std::filesystem::temp_directory_path(ec) / "mmp_writer_test_unknown.prefs.xml";
+	{
+		std::ofstream out(path, std::ios::binary);
+		out << text;
+	}
+	WinPrefs prefs;
+	prefs = *gPreferences;
+	prefs.ReadUserPrefs(path.string());
+	std::filesystem::remove(path, ec);
+	const EnergyOptions * energy = prefs.GetEnergyOptions();
+	const EnergyOptions * defaults = gPreferences->GetEnergyOptions();
+	Check(energy->GetY1Zero() == 2.0f, "the energy plot options after an unknown element are still read");
+	Check(energy->GetMPColorPtr()->red != defaults->GetMPColorPtr()->red, "a known color after an unknown element is applied");
+	Check(energy->GetTEColorPtr()->red == defaults->GetTEColorPtr()->red
+		&& energy->GetTEColorPtr()->green == defaults->GetTEColorPtr()->green
+		&& energy->GetTEColorPtr()->blue == defaults->GetTEColorPtr()->blue, "an unknown element changes no energy plot color");
+}
+
 WinPrefs ChangedPrefs() {
 	WinPrefs prefs;
 	prefs = *gPreferences;
@@ -910,6 +944,7 @@ int main(int argc, char ** argv) {
 	PrefsCase("prefs-default.xml", *gPreferences);
 	PrefsCase("prefs-changed.xml", ChangedPrefs());
 
+	PrefsUnknownElements();
 	SetterRangeChecks();
 
 	std::printf("%d checks, %d failures\n", gChecked, gFailures);

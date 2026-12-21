@@ -446,7 +446,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 	XMLElementList * children = root->getChildren();
 	for (int i=0; i<children->length(); i++) {
 		XMLElement * child = children->item(i);
-		MMPPref_Element elName;
+		MMPPref_Element elName = NumberMMPPrefElements;
 		MMPPref_convert(child->getName(), elName);
 		switch (elName) {
 			case MMPPref_MolDisplayPrefs:
@@ -535,7 +535,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 				XMLElementList * molChildren = child->getChildren();
 				for (int im=0; im<molChildren->length(); im++) {
 					XMLElement * molchild = molChildren->item(im);
-					MMPMolDisplayElments elName2;
+					MMPMolDisplayElments elName2 = NumberMMPMolDisplayElements;
 					MMPPref_convert(molchild->getName(), elName2);
 					switch (elName2) {
 						case MMPMolDisplay_BackColor:
@@ -672,9 +672,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 				XMLElementList * eChildren = child->getChildren();
 				for (int im=0; im<eChildren->length(); im++) {
 					XMLElement * echild = eChildren->item(im);
-					MMPEnergyOptions elName2;
+					MMPEnergyOptions elName2 = NumberMMPEnergyOptions;
 					MMPPref_convert(echild->getName(), elName2);
-					RGBColor * clr;
+					RGBColor * clr = NULL;
 					switch (elName2) {
 						case MMPEnergyOpt_TEColor:
 							clr = EnergyPlotOptions.GetTEColor();
@@ -690,7 +690,8 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 							break;
 						default:
 						{
-							LogMessage("Unknown CML element in ReadMMPPrefs: %s", child->getName());
+							LogMessage("Unknown CML element in ReadMMPPrefs: %s", echild->getName());
+							continue;	//no color to fill in
 						}
 					}
 					if (echild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
@@ -753,7 +754,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 				XMLElementList * molChildren = child->getChildren();
 				for (int im=0; im<molChildren->length(); im++) {
 					XMLElement * molchild = molChildren->item(im);
-					MMPSurfaceWinElements elName2;
+					MMPSurfaceWinElements elName2 = NumberMMPSurfWinElements;
 					MMPPref_convert(molchild->getName(), elName2);
 					RGBColor temp;
 					if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
