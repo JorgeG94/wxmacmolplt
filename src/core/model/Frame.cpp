@@ -543,6 +543,10 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 	MaxBondLength *= MaxBondLength;
 	BondOrder lOrder;
 	int iType, jType;
+	if (GetNumAtoms() <= 0) {
+		//Nothing can be bonded (and 100/0 would be infinite progress), so only the kept bonds remain
+		return;
+	}
 	float workTotal = 100.0f/GetNumAtoms();
 	if (AutoBond && Prefs->AllowHydrogenBonds()) workTotal /= 3.0f;
 	for (iatm=0; iatm<GetNumAtoms(); iatm++) {
@@ -608,7 +612,24 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 		//Searching the bond list for existing bonds is killing this algorithm when there are large numbers
 		//of atoms. Try creating a vector of the existing bonds to iatm and jatm early then search that short
 		//list later.
+		//These hold bond indices. OtherAtom turns one back into the atom at its far end.
 		std::vector<long> bondsToI, bondsToJ;
+		auto collectBonds = [this](long atom, std::vector<long> & list) {
+			list.clear();
+			for (long i=0; i<GetNumBonds(); i++) {
+				if ((Bonds[i].Atom1 == atom)||(Bonds[i].Atom2 == atom)) list.push_back(i);
+			}
+		};
+		auto otherAtom = [this](long bond, long atom) {
+			return (Bonds[bond].Atom1 == atom) ? Bonds[bond].Atom2 : Bonds[bond].Atom1;
+		};
+		//The bond in list between its atom and partner, or -1
+		auto bondTo = [&](const std::vector<long> & list, long atom, long partner) {
+			for (long b : list) {
+				if (otherAtom(b, atom) == partner) return b;
+			}
+			return -1L;
+		};
 		for (iatm=0; iatm<GetNumAtoms(); iatm++) {
 			if (ProgressInd) {
 				if (!ProgressInd->UpdateProgress((float) (2*iatm+GetNumAtoms())*workTotal)) {
@@ -622,10 +643,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			if (selectedOnly && !Atoms[iatm].GetSelectState()) continue;
 			float iSize = AutoScale * ((float) (Prefs->GetAtomSize(iType-1)));
 			CPoint3D iPos = Atoms[iatm].Position;
-			bondsToI.clear();
-			for (long i=0; i<GetNumBonds(); i++) {
-				if ((Bonds[i].Atom1 == iatm)||(Bonds[i].Atom2 == iatm)) bondsToI.push_back(i);
-			}
+			collectBonds(iatm, bondsToI);
 			for (jatm=0; jatm<GetNumAtoms(); jatm++) {
 				if (selectedOnly && !Atoms[jatm].GetSelectState()) continue;
 				jType = Atoms[jatm].GetType();
@@ -633,14 +651,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 					  (jType==34)||(jType==35))) continue;
 				
 				//At this point iatm is a Hydrogen and jatm is a N, O, F, P, S, Cl, Se, or Br
-				std::vector<long>::const_iterator it_i;
-				bool ijbond=false;
-				for (it_i = bondsToI.begin(); it_i < bondsToI.end(); it_i++) {
-					if (*it_i == jatm) {
-						ijbond = true;
-						break;
-					}
-				}
+				bool ijbond = (bondTo(bondsToI, iatm, jatm) >= 0);
 				if (!ijbond) {	//can't be an existing bond
 					newBond = false;
 					offset = iPos - Atoms[jatm].Position;
@@ -653,21 +664,11 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 					if (distance <= testDistance) newBond = true;
 					
 					if (newBond) {
-						bondsToJ.clear();
-						for (long i=0; i<GetNumBonds(); i++) {
-							if ((Bonds[i].Atom1 == jatm)||(Bonds[i].Atom2 == jatm)) bondsToJ.push_back(i);
-						}
+						collectBonds(jatm, bondsToJ);
 						//scan the bond list, prevent h-bonds between any pair of
 						//atoms which are bonded to the same atom
 						for (long i=0; i<GetNumAtoms(); i++) {
-							long ib = -1;
-							std::vector<long>::const_iterator it_iBond;
-							for (it_iBond = bondsToI.begin(); it_iBond < bondsToI.end(); it_iBond++) {
-								if (*it_iBond == i) {
-									ib = *it_iBond;
-									break;
-								}
-							}
+							long ib = bondTo(bondsToI, iatm, i);
 							//Don't filter on preexisting hydrogen bonds
 							if (ib >= 0)
 								if (Bonds[ib].Order == kHydrogenBond) {
@@ -687,18 +688,15 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 												break;
 											} else {	//delete the other bond
 												DeleteBond(ib);
+												//Bonds after the deleted one moved down
+												collectBonds(iatm, bondsToI);
+												collectBonds(jatm, bondsToJ);
 											}
 										}
 									}
 									ib = -1;
 								}
-							long jb = -1;
-							for (it_i = bondsToJ.begin(); it_i < bondsToJ.end(); it_i++) {
-								if (*it_i == i) {
-									jb = *it_i;
-									break;
-								}
-							}
+							long jb = bondTo(bondsToJ, jatm, i);
 							if (jb >= 0)
 								if (Bonds[jb].Order == kHydrogenBond) jb = -1;
 							if ((ib>=0) && (jb>=0)) {
@@ -715,7 +713,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 								Bonds = std::move(OldBonds);
 								return;
 							}
-							bondsToI.push_back(GetNumBonds());
+							bondsToI.push_back(GetNumBonds()-1);	//the bond just added
 						}
 					}
 				}

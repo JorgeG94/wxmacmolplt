@@ -89,10 +89,9 @@ atoms: 3
   1 -0.315321356 0.97843051 0
   7 0.0188021287 0.00127040595 0
   8 1.19404387 0.000718042778 0
-bonds: 3
+bonds: 2
   1 0 1
   2 1 2
-  2 0 0
 orbital_sets: 2
 orbital_set 0: label "" wavefunction 1 type 1
   counts: alpha 35 beta 0 occ_alpha 8 occ_beta 0 basis 35 offset 0

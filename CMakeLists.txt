@@ -150,6 +150,16 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/memory-error COMMAND core_memory_error_test)
 
+    add_executable(core_setbonds_test tests/core/core_setbonds_test.cpp)
+    target_link_libraries(core_setbonds_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_setbonds_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_setbonds_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/setbonds
+        COMMAND core_setbonds_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+
     add_executable(core_surface_text_test tests/core/core_surface_text_test.cpp)
     target_link_libraries(core_surface_text_test PRIVATE macmolplt_core)
     if(MSVC)

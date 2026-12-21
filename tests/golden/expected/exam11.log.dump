@@ -47,10 +47,9 @@ atoms: 3
   7 -0.000462007069 0.000282116525 0
   6 1.22089326 -0.000342748797 0
   1 0.865456223 1.1478852 0
-bonds: 3
+bonds: 2
   1 0 2
   2 1 1
-  2 0 0
 orbital_sets: 1
 orbital_set 0: label "" wavefunction 1 type 1
   counts: alpha 11 beta 0 occ_alpha 7 occ_beta 0 basis 11 offset 0
@@ -83,10 +82,9 @@ atoms: 3
   7 0.00342154223 0.0104036527 0
   6 1.22856736 -0.0110116806 0
   1 0.720121443 1.13428628 0
-bonds: 3
+bonds: 2
   1 0 2
   2 1 1
-  2 0 0
 orbital_sets: 1
 orbital_set 0: label "" wavefunction 1 type 1
   counts: alpha 11 beta 0 occ_alpha 7 occ_beta 0 basis 11 offset 0
