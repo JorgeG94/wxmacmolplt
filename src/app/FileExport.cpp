@@ -538,7 +538,7 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 	
 //Ok got a file, create a buffer for it and then attempt to read it in
 	if (FirstFile) {
-		if (Label) {delete [] Label; Label = NULL;}
+		Label.clear();
 		FreeGrid();
 	}
 
@@ -650,7 +650,7 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 		success = false;
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
-		if (Label) {delete [] Label; Label = NULL;}
+		Label.clear();
 		FreeGrid();
 	}
 	if (Buffer) delete Buffer;
@@ -673,7 +673,7 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 
 //Ok got a file, create a buffer for it and then attempt to read it in
 	if (FirstFile) {	//shouldn't have old data if the first file...
-		if (Label) {delete [] Label; Label = NULL;}
+		Label.clear();
 		FreeGrid();
 		FreeContour();
 	}
@@ -781,7 +781,7 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 		success = false;
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
-		if (Label) {delete [] Label; Label = NULL;}
+		Label.clear();
 		FreeGrid();
 	}
 	if (Buffer) delete Buffer;

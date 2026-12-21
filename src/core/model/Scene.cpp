@@ -1079,7 +1079,7 @@ std::optional<SceneSurface> SceneBuilder::BuildSurface(const Surface & base, lon
 													   const Scene * previous) {
 	// The label is refreshed by MoleculeData::UpdateSurfacesForDisplay.
 	const SceneSurfaceHeader header = MakeSurfaceHeader(index, base.ID, base.GetUniqueID(),
-		base.GetMeshRevision(), base.GetSurfaceType(), base.Label, base.Visible);
+		base.GetMeshRevision(), base.GetSurfaceType(), base.Label.c_str(), base.Visible);
 	if (const Surf1DBase * surface = dynamic_cast<const Surf1DBase *>(&base)) {
 		SceneSurface1D built;
 		static_cast<SceneSurfaceHeader &>(built) = header;

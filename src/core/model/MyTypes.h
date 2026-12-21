@@ -614,10 +614,16 @@ class Surface {
 		unsigned long long	UniqueID;		//Assigned at construction, never reused
 		unsigned long long	MeshRevision;	//Bumped whenever the grid or mesh changes
 		Surface *	NextSurface;
-		char *		Label;
+		std::string	Label;			//Empty until GetLabel() or SetLabel() makes it
 		bool		Visible;
 		bool		has_default_label;
 		long		OrbSet;			//Target Orbital Set
+
+		/// Makes text (plus " Visible" for a visible surface) the label. Only for
+		/// a surface that has the default label; the subclasses' GetLabel use it.
+		void SetDefaultLabelText(const std::string & text);
+		/// Takes the label, and whether it is the default one, from another surface.
+		void CopyLabelFrom(const Surface & other);
 
 		/**
 		 * Exports surface data to our text file type	
@@ -682,7 +688,9 @@ class Surface {
 		virtual short GetDimensions(void) const=0;
 		Surface * GetNextSurface(void) const {return NextSurface;};
 		void SetNextSurface(Surface * target) {NextSurface = target;}
-		virtual char *GetLabel(void);
+		/// The label, valid until the label or the surface changes. Surfaces with
+		/// the default label make it again when asked, so it follows their settings.
+		virtual const char * GetLabel(void);
 		void SetLabel(const char * NewLabel);
 		inline bool DefaultLabel(void) {return has_default_label;};
 		virtual bool Needs2DPlane(void) const;

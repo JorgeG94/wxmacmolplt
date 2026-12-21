@@ -62,35 +62,34 @@ Surface::Surface(void)
 	MeshRevision = 1;
 	ID = 0;		//Set this to something unique
 	NextSurface = NULL;
-	Label = NULL;
 	Visible = false;
 	has_default_label = true;
 }
 Surface::~Surface(void) {
-	if (Label) delete[] Label;
 }
 bool Surface::Needs2DPlane(void) const {return false;}
 void Surface::RotateEvent(MoleculeData * /*MainData*/) {
 }
-char * Surface::GetLabel(void) {
-	/* char *ltext = NULL; */
-	/* if (Label) { */
-		/* long textLength = strlen(Label)+1; */
-		/* ltext = new char[textLength]; */
-		/* strcpy(ltext, Label); */
-	/* } */
-	return Label;
+const char * Surface::GetLabel(void) {
+	return Label.c_str();
 }
 void Surface::SetLabel(const char * NewLabel) {
-	if (Label) {delete [] Label; Label = NULL;}
 	if (NewLabel) {
-		long length = strlen(NewLabel) + 1;
-		Label = new char[length];
-		if (Label) strcpy(Label, NewLabel);
+		Label = NewLabel;
 		has_default_label = false;
 	} else {
+		Label.clear();
 		has_default_label = true;
 	}
+}
+void Surface::SetDefaultLabelText(const std::string & text) {
+	Label = text;
+	if (Visible) Label += " Visible";
+}
+void Surface::CopyLabelFrom(const Surface & other) {
+	has_default_label = other.has_default_label;
+	if (has_default_label) Label.clear();
+	else Label = other.Label;
 }
 void Surface::Draw2D(MoleculeData * /*lData*/, long /*hoffset*/, long /*voffset*/, float /*scale*/) {
 	//No default Drawing
@@ -349,7 +348,7 @@ void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	char Line[kMaxLineLength];
 	if (Grid.empty()) return;
 	//punch out the provided surface label
-	Buffer->WriteLine(Label, true);
+	Buffer->WriteLine(GetLabel(), true);
 	//Write out the number of grid points
 	sprintf(Line, "%ld   //# points", NumGridPoints);
 	Buffer->WriteLine(Line, true);	// true means add a system-appropriate EOL
@@ -373,9 +372,8 @@ void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 
 void Surf2DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	const float * lGrid = Grid.data();
-	char * label = GetLabel();
+	const char * label = GetLabel();
 	Surface::Export2D(lGrid, NumGridPoints, &Origin, &XInc, &YInc, label, Buffer);
-	/* if (label) delete [] label; */
 }
 void Surf2DBase::Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale) {
 	if (Visible) {
@@ -651,7 +649,7 @@ Surf3DBase::Surf3DBase(void) : Surface() {
 }
 void Surf3DBase::Export(BufferFile * Buffer, exportFileType eft) {
 	const float * lGrid = Grid.data();
-	char * label = GetLabel();
+	const char * label = GetLabel();
 	// our text file type
 	if (eft == 0) {
 		Surface::Export3D(lGrid, NumXGridPoints, NumYGridPoints, NumZGridPoints, &Origin,
@@ -668,7 +666,6 @@ void Surf3DBase::Export(BufferFile * Buffer, exportFileType eft) {
 			XGridInc, YGridInc, ZGridInc, label, Buffer);
 	}
 		
-	/* if (label) delete [] label; */
 }
 //Call to define the 3D volume (meaning the origin, x,y,z increments and
 //the number of grid points along each axis

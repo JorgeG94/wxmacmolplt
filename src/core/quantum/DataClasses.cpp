@@ -16,6 +16,7 @@
 #include "Math3D.h"
 #include "InputData.h"
 #include "Prefs.h"
+#include "StringFormat.h"
 #include <string.h>
 #include <stdio.h>
 #include <sstream>
@@ -1431,7 +1432,7 @@ void Surface::WriteXML(XMLElement * parent) const {
 	std::ostringstream b;
 	b << ID;
 	sElem->addChildElement(CML_convert(MMP_SurfaceId), b.str().c_str());
-	if (Label) sElem->addChildElement(CML_convert(MMP_SurfaceLabel), Label);
+	if (!Label.empty()) sElem->addChildElement(CML_convert(MMP_SurfaceLabel), Label.c_str());
 }
 bool Surface::ReadXML(XMLElement * parent) {
 	bool vis;
@@ -1536,8 +1537,7 @@ MEP2DSurface::MEP2DSurface(MEP2DSurface * target) {
 	target->GetOrigin(&Origin);
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	OrbSet = target->getTargetOrbSet();
 	NextSurface = NULL;
 }
@@ -1553,19 +1553,11 @@ void MEP2DSurface::UpdateData(MEP2DSurface * target) {
 	target->GetOrigin(&Origin);
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
-	if (Label) {delete [] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	OrbSet = target->getTargetOrbSet();
 }
-char * MEP2DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "2D Molecular Electrostatic Potential%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * MEP2DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("2D Molecular Electrostatic Potential");
 	return Surface::GetLabel();
 }
 
@@ -1574,22 +1566,14 @@ MEP3DSurface::MEP3DSurface(WinPrefs * Prefs) : Surf3DBase(Prefs) {
 	SetContourBothPosNeg(true);
 }
 
-char * MEP3DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "3D Molecular Electrostatic Potential%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * MEP3DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("3D Molecular Electrostatic Potential");
 	return Surface::GetLabel();
 }
 void MEP3DSurface::UpdateData(MEP3DSurface * target) {
 	ID = target->GetSurfaceID();
 	Visible = target->GetVisibility();
-	if (Label) {delete [] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	SolidSurface(target->SolidSurface());
 	SetContourBothPosNeg(target->ContourBothPosNeg());
 	SetColorByValue(target->ColorByValue());
@@ -1604,6 +1588,15 @@ void MEP3DSurface::UpdateData(MEP3DSurface * target) {
 	OrbSet = target->getTargetOrbSet();
 }
 
+/// The default label of an orbital surface: dimension, kind of orbital, number.
+static std::string OrbitalLabelText(const char * dimension, long options, long orbital) {
+	std::string text = std::string(dimension) + " Orbital";
+	if (options & 1) text += " AO #";
+	else if (options & 2) text += " MO #";
+	else if (options & 4) text += " LMO #";
+	if (orbital >= 0) text += mmp::Format(" %ld", orbital + 1);
+	return text;
+}
 Orb2DSurface::Orb2DSurface(WinPrefs * Prefs) : Surf2DBase(Prefs) {
 }
 Orb2DSurface::Orb2DSurface(Orb2DSurface * target) {
@@ -1620,8 +1613,7 @@ Orb2DSurface::Orb2DSurface(Orb2DSurface * target) {
 	target->GetOrigin(&Origin);
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	NextSurface = NULL;
 }
 
@@ -1639,26 +1631,10 @@ void Orb2DSurface::UpdateData(Orb2DSurface * target) {
 	target->GetOrigin(&Origin);
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
-	if (Label) {delete [] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 }
-char * Orb2DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar, nchar2=0;
-		sprintf(Label, "2D Orbital%n", &nchar);
-		if (Options&1) sprintf(&(Label[nchar]), " AO #%n",&nchar2);
-		else if (Options&2) sprintf(&(Label[nchar]), " MO #%n",&nchar2);
-		else if (Options&4) sprintf(&(Label[nchar]), " LMO #%n", &nchar2);
-		nchar += nchar2;
-		if (PlotOrb >= 0) {
-			sprintf(&(Label[nchar]), " %ld%n", PlotOrb+1, &nchar2);
-			nchar += nchar2;
-		}
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * Orb2DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText(OrbitalLabelText("2D", Options, PlotOrb));
 	return Surface::GetLabel();
 }
 Orb3DSurface::Orb3DSurface(WinPrefs * Prefs) : Surf3DBase(Prefs) {
@@ -1667,8 +1643,7 @@ Orb3DSurface::Orb3DSurface(WinPrefs * Prefs) : Surf3DBase(Prefs) {
 Orb3DSurface::Orb3DSurface(Orb3DSurface * target) : Surf3DBase() {
 	ID = target->GetSurfaceID();
 	Visible = target->GetVisibility();
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	PlotOrb = target->GetTargetOrb();
 	Options = target->GetOptions();
 	SolidSurface(target->SolidSurface());
@@ -1698,50 +1673,22 @@ void Orb3DSurface::UpdateData(Orb3DSurface * target) {
 	target->GetPosColor(&PosColor);
 	target->GetNegColor(&NegColor);
 	Transparency = target->GetTransparency();
-	if (Label) {delete [] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 }
-char * Orb3DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar, nchar2=0;
-		sprintf(Label, "3D Orbital%n", &nchar);
-		if (Options&1) sprintf(&(Label[nchar]), " AO #%n",&nchar2);
-		else if (Options&2) sprintf(&(Label[nchar]), " MO #%n",&nchar2);
-		else if (Options&4) sprintf(&(Label[nchar]), " LMO #%n", &nchar2);
-		nchar += nchar2;
-		if (PlotOrb >= 0) {
-			sprintf(&(Label[nchar]), " %ld%n", PlotOrb+1, &nchar2);
-			nchar += nchar2;
-		}
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * Orb3DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText(OrbitalLabelText("3D", Options, PlotOrb));
 	return Surface::GetLabel();
 }
 General3DSurface::General3DSurface(WinPrefs * Prefs) : Surf3DBase(Prefs) {
 }
-char * General3DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "General 3D surface%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * General3DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("General 3D surface");
 	return Surface::GetLabel();
 }
 General2DSurface::General2DSurface(WinPrefs * Prefs) : Surf2DBase(Prefs) {
 }
-char * General2DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "General 2D surface%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * General2DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("General 2D surface");
 	return Surface::GetLabel();
 }
 
@@ -1751,23 +1698,15 @@ TEDensity3DSurface::TEDensity3DSurface(WinPrefs * Prefs) : Surf3DBase(Prefs) {
 	SetContourBothPosNeg(false);
 }
 
-char * TEDensity3DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "3D Total Electron Density%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * TEDensity3DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("3D Total Electron Density");
 	return Surface::GetLabel();
 }
 
 void TEDensity3DSurface::UpdateData(TEDensity3DSurface * target) {
 	ID = target->GetSurfaceID();
 	Visible = target->GetVisibility();
-	if (Label) {delete [] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	SolidSurface(target->SolidSurface());
 	SetContourBothPosNeg(target->ContourBothPosNeg());
 	SetColorByValue(target->ColorByValue());
@@ -1793,8 +1732,7 @@ TEDensity2DSurface::TEDensity2DSurface(TEDensity2DSurface * target) {
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
 	OrbSet = target->getTargetOrbSet();
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	NextSurface = NULL;
 }
 
@@ -1803,14 +1741,8 @@ TEDensity2DSurface::TEDensity2DSurface(WinPrefs * Prefs) : Surf2DBase(Prefs) {
 	OrbSet = -1;
 }
 
-char * TEDensity2DSurface::GetLabel(void) {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "2D Total Electron Density%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * TEDensity2DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("2D Total Electron Density");
 	return Surface::GetLabel();
 }
 
@@ -1837,9 +1769,7 @@ void TEDensity2DSurface::UpdateData(TEDensity2DSurface * target) {
 	target->GetXIncrement(&XInc);
 	target->GetYIncrement(&YInc);
 	target->setTargetOrbSet(OrbSet);
-	if (Label) {delete[] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 }
 
 TEDensity1DSurface::TEDensity1DSurface(WinPrefs * Prefs) :
@@ -1848,14 +1778,8 @@ TEDensity1DSurface::TEDensity1DSurface(WinPrefs * Prefs) :
 	SetContourBothPosNeg(false);
 }
 
-char *TEDensity1DSurface::GetLabel() {
-	if (DefaultLabel()) {
-		if (Label) delete[] Label;
-		Label = new char[100];
-		int nchar;
-		sprintf(Label, "1D Total Electron Density%n", &nchar);
-		if (Visible) sprintf(&(Label[nchar]), " Visible");
-	}
+const char * TEDensity1DSurface::GetLabel(void) {
+	if (DefaultLabel()) SetDefaultLabelText("1D Total Electron Density");
 	return Surface::GetLabel();
 }
 
@@ -1881,9 +1805,7 @@ void TEDensity1DSurface::UpdateData(TEDensity1DSurface *target) {
 	/* target->GetXIncrement(&XInc); */
 	/* target->GetYIncrement(&YInc); */
 	target->setTargetOrbSet(OrbSet);
-	if (Label) {delete[] Label; Label = NULL;}
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 }
 
 TEDensity1DSurface::TEDensity1DSurface(TEDensity1DSurface *target) {
@@ -1897,8 +1819,7 @@ TEDensity1DSurface::TEDensity1DSurface(TEDensity1DSurface *target) {
 	/* target->GetXIncrement(&XInc); */
 	/* target->GetYIncrement(&YInc); */
 	OrbSet = target->getTargetOrbSet();
-	if (!target->DefaultLabel())
-		Label = target->GetLabel();
+	CopyLabelFrom(*target);
 	NextSurface = NULL;
 }
 

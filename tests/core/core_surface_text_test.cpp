@@ -168,6 +168,36 @@ static void TestCustomLabels() {
 	CheckText(LabelOf(surface, true), "General 3D surface Visible", "default label after SetLabel(NULL)");
 }
 
+/// The settings dialogs edit a copy made from a pointer and then copy it back.
+template <class Surface3>
+static void CheckLabelCopies(const char * name) {
+	Surface3 original(gPreferences);
+	original.SetLabel("kept label");
+	std::unique_ptr<Surface3> copy(new Surface3(&original));
+	CheckText(LabelOf(*copy, false), "kept label", std::string(name) + ": the copy has the custom label");
+	Check(!copy->DefaultLabel(), std::string(name) + ": the copy's label is custom too");
+	copy->SetLabel("edited label");
+	CheckText(LabelOf(original, false), "kept label", std::string(name) + ": editing the copy leaves the original alone");
+	original.UpdateData(copy.get());
+	CheckText(LabelOf(original, false), "edited label", std::string(name) + ": UpdateData takes the custom label");
+	Check(!original.DefaultLabel(), std::string(name) + ": UpdateData keeps the label custom");
+	copy->SetLabel(NULL);
+	original.UpdateData(copy.get());
+	Check(original.DefaultLabel(), std::string(name) + ": UpdateData takes the default label back");
+	Check(LabelOf(original, false) != "edited label" && LabelOf(original, false) != "(null)" && !LabelOf(original, false).empty(),
+		  std::string(name) + ": the default label is made again");
+	std::unique_ptr<Surface3> plain(new Surface3(&original));
+	Check(plain->DefaultLabel() && LabelOf(*plain, false) == LabelOf(original, false),
+		  std::string(name) + ": a copy of a default label is default");
+}
+
+static void TestLabelCopies() {
+	CheckLabelCopies<Orb2DSurface>("Orb2D");
+	CheckLabelCopies<Orb3DSurface>("Orb3D");
+	CheckLabelCopies<MEP2DSurface>("MEP2D");
+	CheckLabelCopies<TEDensity2DSurface>("TED2D");
+}
+
 static void TestLabelInCML() {
 	General2DSurface surface(gPreferences);
 	const std::string fresh = Cml(surface);
@@ -186,7 +216,6 @@ static void TestTextExport() {
 		TEDensity1DSurface line(gPreferences);
 		Access::Fill(line, {0.5f, -1.25f, 2.0f, 0.0f, 1e-5f, 123456789.0f, -0.0f});
 		line.SetVisibility(true);
-		line.GetLabel();	// the label is made when asked for
 		CheckText(Written([&](BufferFile * b) {line.Export(b, Surface::TXTFILE);}),
 			"1D Total Electron Density Visible\n"
 			"7   //# points\n"
@@ -241,6 +270,7 @@ int main(int argc, char ** argv) {
 	TestDefaultLabels();
 	TestOrbitalLabels();
 	TestCustomLabels();
+	TestLabelCopies();
 	TestLabelInCML();
 	TestTextExport();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);

@@ -316,7 +316,7 @@ class General2DSurface : public Surf2DBase {
 	public:
 		General2DSurface(WinPrefs * Prefs);
 		General2DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kGeneral2DSurface;};
 		//pick and read a file containing the 2D grid
 		void ReadGrid(const bool Square, const bool UseMult, const double & MultValue);
@@ -328,7 +328,7 @@ class General3DSurface : public Surf3DBase {
 	public:
 		General3DSurface(WinPrefs * Prefs);
 		General3DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kGeneral3DSurface;};
 			//pick and read a file containing the 3D grid
 		void ReadGrid(const bool Square, const bool UseValue, const double & MultValue);
@@ -345,7 +345,7 @@ class TEDensity3DSurface : public Surf3DBase {
 	public:
 		TEDensity3DSurface(WinPrefs * Prefs);
 		TEDensity3DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kTotalDensity3D;};
 		void UpdateData(TEDensity3DSurface * target);
 		virtual void Update(MoleculeData * MainData);
@@ -363,7 +363,7 @@ class TEDensity2DSurface : public Surf2DBase {
 		TEDensity2DSurface(WinPrefs * Prefs);
 		TEDensity2DSurface(TEDensity2DSurface * target);
 		TEDensity2DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kTotalDensity2D;};
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMOGrid(MoleculeData * MainData, Progress * lProgress);
@@ -376,7 +376,7 @@ class TEDensity1DSurface : public Surf1DBase {
 		TEDensity1DSurface(WinPrefs * Prefs);
 		TEDensity1DSurface(TEDensity1DSurface * target);
 		TEDensity1DSurface(XMLElement * x);
-		virtual char *GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const { return kTotalDensity1D; }
 		virtual void WriteXML(XMLElement *parent) const;
 		void CalculateMOGrid(MoleculeData *MainData, Progress *lProgress);
@@ -390,7 +390,7 @@ class MEP2DSurface : public Surf2DBase {
 		MEP2DSurface(WinPrefs * Prefs);
 		MEP2DSurface(MEP2DSurface * target);
 		MEP2DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kMEP2D;};
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMOGrid(MoleculeData * MainData, Progress * lProgress);
@@ -402,7 +402,7 @@ class MEP3DSurface : public Surf3DBase {
 	public:
 		MEP3DSurface(WinPrefs * Prefs);
 		MEP3DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kMEP3D;};
 		void UpdateData(MEP3DSurface * target);
 		virtual void Update(MoleculeData * MainData);
@@ -418,7 +418,7 @@ class Orb3DSurface : public Surf3DBase, public OrbSurfBase {
 		Orb3DSurface(WinPrefs * Prefs);
 		Orb3DSurface(Orb3DSurface * target);
 		Orb3DSurface(XMLElement * s);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kOrb3DType;};
 		virtual void Update(MoleculeData * MainData);
 		virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer);
@@ -437,7 +437,7 @@ class Orb2DSurface : public Surf2DBase, public OrbSurfBase {
 		Orb2DSurface(WinPrefs * Prefs);
 		Orb2DSurface(Orb2DSurface * Original);
 		Orb2DSurface(XMLElement * x);
-		virtual char * GetLabel(void);
+		virtual const char * GetLabel(void);
 		virtual SurfaceType GetSurfaceType(void) const {return kOrb2DType;};
 		virtual void WriteXML(XMLElement * parent) const;
 		void CalculateMOGrid(MoleculeData * MainData, Progress * lProgress);
