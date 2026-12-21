@@ -103,7 +103,9 @@ on both. For another branch, start it by hand:
    (`-DMMP_BUILD_APP=OFF`) and, when the API changes, the Python tests.
 6. **Keep changes focused.** One concern per commit. No drive-by reformatting
    (the code uses tabs), renames or "while I was here" edits; report them
-   instead.
+   instead. Format only the lines you change: `pip install pre-commit &&
+   pre-commit install` runs a pinned clang-format (`.clang-format`, tabs) on
+   changed lines at each commit; fix with `python tools/clang_format_changed.py --fix`.
 7. **No status files.** Do not add SUMMARY.md, NOTES.md, TODO lists or
    progress logs. Git history is the record: what changed and why goes in
    commit messages; stage status goes in `docs/renderer-plan.md`.
