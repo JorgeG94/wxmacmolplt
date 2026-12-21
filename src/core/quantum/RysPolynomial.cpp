@@ -15,15 +15,15 @@
 #include "Globals.h"
 #include "RysPolynomial.h"
 
-#define r12		.275255128608411
-#define pie4	.785398163397448
-#define r22		2.72474487139158
-#define w22		.0917517095361369
-#define r13		.190163509193487
-#define r23		1.78449274854325
-#define w23		.177231492083829
-#define r33		5.52534374226326
-#define w33		.00511156880411248
+constexpr double r12 = .275255128608411;
+constexpr double pie4 = .785398163397448;
+constexpr double r22 = 2.72474487139158;
+constexpr double w22 = .0917517095361369;
+constexpr double r13 = .190163509193487;
+constexpr double r23 = 1.78449274854325;
+constexpr double w23 = .177231492083829;
+constexpr double r33 = 5.52534374226326;
+constexpr double w33 = .00511156880411248;
 
 
 void Root123(Root * ldata) {
@@ -466,13 +466,13 @@ void Root123(Root * ldata) {
 	}
 }
 
-#define r14		.145303521503316
-#define r24		1.33909728812636
-#define w24		.234479815323517
-#define r34		3.92696350135829
-#define w34		.0192704402415764
-#define r44		8.58863568901199
-#define w44		2.25229076750736e-4
+constexpr double r14 = .145303521503316;
+constexpr double r24 = 1.33909728812636;
+constexpr double w24 = .234479815323517;
+constexpr double r34 = 3.92696350135829;
+constexpr double w34 = .0192704402415764;
+constexpr double r44 = 8.58863568901199;
+constexpr double w44 = 2.25229076750736e-4;
 
 void Root4(Root * ldata) {
 	double e, y;
@@ -754,15 +754,15 @@ void Root4(Root * ldata) {
 	}
 }
 
-#define r15		.117581320211778
-#define r25		1.0745620124369
-#define w25		.270967405960535
-#define r35		3.08593744371754
-#define w35		.0382231610015404
-#define r45		6.41472973366203
-#define w45		.00151614186862443
-#define r55		11.8071894899717
-#define w55		8.62130526143657e-6
+constexpr double r15 = .117581320211778;
+constexpr double r25 = 1.0745620124369;
+constexpr double w25 = .270967405960535;
+constexpr double r35 = 3.08593744371754;
+constexpr double w35 = .0382231610015404;
+constexpr double r45 = 6.41472973366203;
+constexpr double w45 = .00151614186862443;
+constexpr double r55 = 11.8071894899717;
+constexpr double w55 = 8.62130526143657e-6;
 
 void Root5(Root * ldata) {
 	double e, y;
