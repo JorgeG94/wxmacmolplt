@@ -230,8 +230,8 @@ void FrequenciesDialog::FrameChanged(void) {
 
 void FrequenciesDialog::ModeChanged(void) {
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-    fGraph->setSelection(0, (int) parent->GetData()->cFrame->Vibs->GetCurrentMode());
-	mFreqListBox->SetSelection((int) parent->GetData()->cFrame->Vibs->GetCurrentMode());
+    fGraph->setSelection(0, (int) parent->GetData()->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode());
+	mFreqListBox->SetSelection((int) parent->GetData()->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode());
     Refresh();
 }
 
@@ -242,7 +242,7 @@ void FrequenciesDialog::RegenData(void) {
 	
 	bool UseRaman = fprefs->ShowRamanIntensity();
     
-    VibRec *Vibs = parent->GetData()->cFrame->Vibs;
+    VibRec *Vibs = parent->GetData()->GetCurrentFramePtr()->GetFrequencies();
     
 	std::vector< double > xSetData;
 	std::vector< pair< int, double > > freqData;
@@ -323,7 +323,7 @@ void FrequenciesDialog::OnCustomGraphClick( wxCommandEvent& event )
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
     MoleculeData *MainData = parent->GetData();
 
-    if(MainData->cFrame->Vibs) {
+    if(MainData->GetCurrentFramePtr()->GetFrequencies()) {
         parent->ChangeModes(fGraph->getSelection(0));
     }
 }
@@ -337,9 +337,9 @@ void FrequenciesDialog::OnPrevmodeClick( wxCommandEvent& event )
 	(void)event;
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
     MoleculeData *MainData = parent->GetData();
-	if (MainData->cFrame->Vibs) {
-		if(MainData->cFrame->Vibs->CurrentMode > 0) {
-			parent->ChangeModes(MainData->cFrame->Vibs->CurrentMode - 1);
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
+		if(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode > 0) {
+			parent->ChangeModes(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode - 1);
 		}
 	}
 }
@@ -353,9 +353,9 @@ void FrequenciesDialog::OnNextmodeClick( wxCommandEvent& event )
 	(void)event;
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
 	MoleculeData *MainData = parent->GetData();
-	if (MainData->cFrame->Vibs) {
-		if(MainData->cFrame->Vibs->CurrentMode < MainData->cFrame->Vibs->NumModes - 1) {
-			parent->ChangeModes(MainData->cFrame->Vibs->CurrentMode + 1);
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
+		if(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode < MainData->GetCurrentFramePtr()->GetFrequencies()->NumModes - 1) {
+			parent->ChangeModes(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode + 1);
 		}
 	}
 }
@@ -370,7 +370,7 @@ void FrequenciesDialog::OnFreqlistboxSelected( wxCommandEvent& event )
 	int newSelection = mFreqListBox->GetSelection();
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
     
-    VibRec *Vibs = parent->GetData()->cFrame->Vibs;
+    VibRec *Vibs = parent->GetData()->GetCurrentFramePtr()->GetFrequencies();
     
     if(Vibs != NULL) {
 		if (newSelection != Vibs->GetCurrentMode()) {
@@ -458,8 +458,8 @@ void FrequenciesDialog::OnPrevmodeUpdate( wxUpdateUIEvent& event )
 {
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
 	MoleculeData *MainData = parent->GetData();
-	if (MainData->cFrame->Vibs) {
-		event.Enable((MainData->cFrame->Vibs->NumModes > 0)&&(MainData->cFrame->Vibs->GetCurrentMode() > 0));
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
+		event.Enable((MainData->GetCurrentFramePtr()->GetFrequencies()->NumModes > 0)&&(MainData->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode() > 0));
 	} else event.Enable(false);
 }
 
@@ -472,8 +472,8 @@ void FrequenciesDialog::OnNextmodeUpdate( wxUpdateUIEvent& event )
 {
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
 	MoleculeData *MainData = parent->GetData();
-	if (MainData->cFrame->Vibs) {
-		event.Enable((MainData->cFrame->Vibs->NumModes > 0)&&(MainData->cFrame->Vibs->GetCurrentMode() < MainData->cFrame->Vibs->GetNumModes()-1));
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
+		event.Enable((MainData->GetCurrentFramePtr()->GetFrequencies()->NumModes > 0)&&(MainData->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode() < MainData->GetCurrentFramePtr()->GetFrequencies()->GetNumModes()-1));
 	} else event.Enable(false);
 }
 

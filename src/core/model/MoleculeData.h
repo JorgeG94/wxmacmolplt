@@ -33,7 +33,6 @@ class MoleculeData {
 		friend class CoreAccess;
 		friend class CoordWin;
 		friend class EnergyPlotDialog;
-		friend class FrequenciesDialog;
 		friend class Surf2DBase;
 		friend class Surf3DBase;
 		friend class MpGLCanvas;
