@@ -132,7 +132,7 @@ void TestGroupCancelOne() {
 class ScriptedProgress : public Progress {
 public:
 	enum Mode {Cancel, Throw};
-	explicit ScriptedProgress(Mode m) : mode(m), reports(0) {}
+	explicit ScriptedProgress(Mode m) : reports(0), mode(m) {}
 	int reports;
 protected:
 	bool Report(int, const std::string &) override {
