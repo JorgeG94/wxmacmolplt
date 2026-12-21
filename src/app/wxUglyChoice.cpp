@@ -195,7 +195,7 @@ bool wxUglyChoice::GetEnabled(int n) const {
 }
 
 bool wxUglyChoice::SetSelection(int n) {
-	if ((n<0)||(n>item.size())) return false;
+	if ((n<0)||(static_cast<size_t>(n)>=item.size())) return false;
     selection = n;
     m_txt->SetValue(m_menu.GetLabel(item[selection]));
 
