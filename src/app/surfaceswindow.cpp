@@ -295,7 +295,9 @@ void SurfacesWindow::addNewPane(int type) {
 			break;
 	}
 	
+	wxString temp;	// the page title, read before the frame takes ownership of the surface
 	if (tempPane && newSurface) {
+		temp = wxString(newSurface->GetLabel(), wxConvUTF8);
 		Frame * lFrame = mData->GetCurrentFramePtr();
 		Surface * surface = lFrame->AppendSurface(std::move(newSurface));
 		
@@ -304,7 +306,6 @@ void SurfacesWindow::addNewPane(int type) {
 	}
 	
 	if (type != -1) {
-		wxString temp(newSurface->GetLabel(), wxConvUTF8);
 		book->AddPage(tempPane, temp, true);
 	}
 	
