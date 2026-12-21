@@ -211,7 +211,10 @@ void Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
     *       on.  Do this by calling cj_eig_sort(n, w, a).
     */
 
-   int flag, i, its, j, jj, k, l, nm;
+   int flag, i, its, j, jj, k, nm;
+   // l is always assigned (l = i at the end of each iteration) before the
+   // i < ncols - 1 block reads it; GCC cannot prove that, so initialize it.
+   int l = 0;
    float anorm, c, f, g, h, s, scale, x, y, z, *rv1;
    float tmp;
    int maxIter = 30;
