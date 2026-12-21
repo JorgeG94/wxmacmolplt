@@ -28,7 +28,6 @@
 #include <sstream>
 
 
-#pragma mark SCFGroup
 SCFGroup::SCFGroup(void) {
 	InitData();
 }
@@ -268,7 +267,6 @@ void SCFGroup::SetGVBNODegValue(int index, long value) {
 		GVBOpenShellDeg[index] = value;
 	}
 }
-#pragma mark MP2Group
 MP2Group::MP2Group(void) {
 	InitData();
 }
@@ -455,7 +453,6 @@ void MP2Group::ReadXML(XMLElement * parent) {
 		delete children;
 	}
 }
-#pragma mark HessianGroup
 void HessianGroup::InitData(void) {
 	DisplacementSize = 0.01f;
 	FrequencyScaleFactor = 1.0f;
@@ -598,7 +595,6 @@ bool HessianGroup::IsHessianGroupNeeded(const InputData * IData) {
 	}
 	return result;
 }
-#pragma mark StatPtGroup
 void StatPtGroup::InitData(void) {
 	OptConvergance = 0.0001f;
 	InitTrustRadius = 0.0f;

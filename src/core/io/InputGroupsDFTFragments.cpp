@@ -28,7 +28,6 @@
 #include <sstream>
 
 
-#pragma mark DFTGroup
 void DFTGroup::InitData(void) {
 	GridSwitch = 3.0e-4;
 	Threshold = 1.0e-4;
@@ -424,7 +423,6 @@ void DFTGroup::ReadXML(XMLElement * parent) {
 		delete children;
 	}
 }
-#pragma mark EffectiveFragmentsGroup
 const char * EffectiveFragmentsGroup::ConvertCoordToText(int t) {
 	switch (t) {
 		case 0:
@@ -524,7 +522,6 @@ void EffectiveFragmentsGroup::ReadXML(XMLElement * parent) {
 	parent->getAttributeValue(CML_convert(MMP_IOEFPNumBufferMOs), NumBufferMOs);
 }
 
-#pragma mark FMOGroup
 void FMOGroup::WriteToFile(BufferFile *File, MoleculeData * MainData) {
 	if (!IsFMOActive()) return;
 	

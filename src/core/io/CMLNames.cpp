@@ -32,8 +32,6 @@
 #undef AddAtom
 #endif
 
-#pragma mark -
-#pragma mark CML_Element
 const char * CML_convert(CML_Element t)
 {       
     switch(t)
@@ -72,7 +70,6 @@ const char * CML_convert(CML_Element t)
             return "invalid";
     }
 }
-#pragma mark CML_Attribute
 const char * CML_convert(CML_Attribute t) {
 
     switch(t)
@@ -157,7 +154,6 @@ const char * CML_convert(BondOrder t)
             return "invalid";
     }
 }
-#pragma mark MMP_NameSpace
 const char * CML_convert(MMP_NameSpace t)
 {       
     switch(t)
@@ -184,7 +180,6 @@ const char * CML_convert(MMP_NameSpace t)
             return "invalid";
     }
 }
-#pragma mark MMP_VibRecNameSpace
 const char * CML_convert(MMP_VibRecNameSpace t)
 {       
     switch(t)
@@ -211,7 +206,6 @@ const char * CML_convert(MMP_VibRecNameSpace t)
             return "invalid";
     }
 }
-#pragma mark MMP_MetadataNamespace
 const char * CML_convert(MMP_MetadataNamespace t)
 {       
     switch(t)
@@ -258,7 +252,6 @@ const char * CML_convert(MMP_MetadataNamespace t)
             return "invalid";
     }
 }
-#pragma mark MMP_MolListNameSpace
 const char * CML_convert(MMP_MolListNameSpace t)
 {       
     switch(t)
@@ -281,7 +274,6 @@ const char * CML_convert(MMP_MolListNameSpace t)
             return "invalid";
     }
 }
-#pragma mark MMP_SurfaceNameSpace
 const char * CML_convert(MMP_SurfaceNameSpace t)
 {       
     switch(t)
@@ -400,7 +392,6 @@ const char * CML_convert(MMP_SurfaceNameSpace t)
             return "invalid";
     }
 }
-#pragma mark MMP_OrbitalSetNS
 const char * CML_convert(MMP_OrbitalSetNS t)
 {       
     switch(t)
@@ -443,7 +434,6 @@ const char * CML_convert(MMP_OrbitalSetNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_MetaWindowItems
 const char * CML_convert(MMP_MetaWindowItems t)
 {       
     switch(t)
@@ -466,7 +456,6 @@ const char * CML_convert(MMP_MetaWindowItems t)
             return "invalid";
     }
 }
-#pragma mark MMP_InternalCoordNS
 const char * CML_convert(MMP_InternalCoordNS t)
 {       
     switch(t)
@@ -485,7 +474,6 @@ const char * CML_convert(MMP_InternalCoordNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_BasisSetNS
 const char * CML_convert(MMP_BasisSetNS t)
 {       
     switch(t)
@@ -518,7 +506,6 @@ const char * CML_convert(MMP_BasisSetNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_InputOptionsNS
 const char * CML_convert(MMP_InputOptionsNS t)
 {       
     switch(t) {
@@ -552,7 +539,6 @@ const char * CML_convert(MMP_InputOptionsNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOControlGroupNS
 const char * CML_convert(MMP_IOControlGroupNS t)
 {       
     switch(t) {
@@ -604,7 +590,6 @@ const char * CML_convert(MMP_IOControlGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOSystemGroupNS
 const char * CML_convert(MMP_IOSystemGroupNS t)
 {       
     switch(t) {
@@ -632,7 +617,6 @@ const char * CML_convert(MMP_IOSystemGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOBasisGroupNS
 const char * CML_convert(MMP_IOBasisGroupNS t)
 {       
     switch(t) {
@@ -660,7 +644,6 @@ const char * CML_convert(MMP_IOBasisGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IODataGroupNS
 const char * CML_convert(MMP_IODataGroupNS t)
 {       
     switch(t) {
@@ -682,7 +665,6 @@ const char * CML_convert(MMP_IODataGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOGuessGroupNS
 const char * CML_convert(MMP_IOGuessGroupNS t)
 {       
     switch(t) {
@@ -706,7 +688,6 @@ const char * CML_convert(MMP_IOGuessGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOSCFGroupNS
 const char * CML_convert(MMP_IOSCFGroupNS t)
 {       
     switch(t) {
@@ -748,7 +729,6 @@ const char * CML_convert(MMP_IOSCFGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOMP2GroupNS
 const char * CML_convert(MMP_IOMP2GroupNS t)
 {       
     switch(t) {
@@ -768,7 +748,6 @@ const char * CML_convert(MMP_IOMP2GroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOHessGroupNS
 const char * CML_convert(MMP_IOHessGroupNS t)
 {       
     switch(t) {
@@ -790,7 +769,6 @@ const char * CML_convert(MMP_IOHessGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IODFTGroupNS
 const char * CML_convert(MMP_IODFTGroupNS t)
 {       
     switch(t) {
@@ -822,7 +800,6 @@ const char * CML_convert(MMP_IODFTGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOStatPtGroupNS
 const char * CML_convert(MMP_IOStatPtGroupNS t)
 {       
     switch(t) {
@@ -858,7 +835,6 @@ const char * CML_convert(MMP_IOStatPtGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOEFPGroupNS
 const char * CML_convert(MMP_IOEFPGroupNS t)
 {       
     switch(t) {
@@ -878,7 +854,6 @@ const char * CML_convert(MMP_IOEFPGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_IOFMOGroupNS
 const char * CML_convert(MMP_IOFMOGroupNS t)
 {       
     switch(t) {
@@ -916,7 +891,6 @@ const char * CML_convert(MMP_IOFMOGroupNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_WindowDataNS
 const char * CML_convert(MMP_WindowDataNS t)
 {       
     switch(t) {
@@ -942,7 +916,6 @@ const char * CML_convert(MMP_WindowDataNS t)
             return "invalid";
     }
 }
-#pragma mark MMP_AnnotationTypesNS
 const char * CML_convert(MMP_AnnotationTypesNS t)
 {       
     switch(t) {
@@ -1123,7 +1096,6 @@ bool TextToSurfaceType(const char * t, SurfaceType & s) {
 	}
 	return false;
 }
-#pragma mark -
 bool CML_convert(const char * s, BondOrder & b) {
 	if (!s) return false;
 	switch (s[0]) {

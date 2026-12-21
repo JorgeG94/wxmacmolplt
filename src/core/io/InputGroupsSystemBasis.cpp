@@ -28,7 +28,6 @@
 #include <sstream>
 
 
-#pragma mark SystemGroup
 		//SystemGroup member functions
 long SystemGroup::SetTimeLimit(long NewTime) {
 	if (NewTime >= 0) TimeLimit = NewTime;
@@ -449,7 +448,6 @@ void SystemGroup::WriteToFile(BufferFile *File) {
 	}
 	File->WriteLine("$END", true);
 }
-#pragma mark BasisGroup
 		//BasisGroup member functions
 BasisGroup::BasisGroup(void) {
 	InitData();

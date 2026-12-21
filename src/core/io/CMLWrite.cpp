@@ -897,4 +897,3 @@ XMLElement * XMLElement::AddLongArray(const std::vector<long> & array, const cha
 	return result;
 }
 
-#pragma mark -

@@ -28,7 +28,6 @@
 #include <sstream>
 
 
-#pragma mark DataGroup
 		// Data Group member functions
 DataGroup::DataGroup(void) {
 	InitData();
@@ -448,7 +447,6 @@ void DataGroup::ReadXML(XMLElement * parent) {
 		delete children;
 	}
 }
-#pragma mark GuessGroup
 	//Guess Group functions
 //This function is here to provide a default value before returning the string
 const char * GuessGroup::GetGuessText(void) const {
