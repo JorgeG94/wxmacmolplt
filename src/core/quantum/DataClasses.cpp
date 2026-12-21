@@ -24,6 +24,7 @@
 #include "XML.hpp"
 #include "MMPPrefs.h"
 #include <algorithm>
+#include <memory>
 
 void OrthogonalizeMatrix(Matrix4D a);
 
@@ -441,12 +442,11 @@ bool Orb2DSurface::Needs2DPlane(void) const {
 
 void Orb2DSurface::Update(MoleculeData * MainData) {
 	if (Visible && (PlotOrb>=0)) {
-		Progress * lProgress = Progress::Create();
+		std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 			lProgress->ChangeText("Calculating MO Grid...");
 			if (GetRotate2DMap()) SetPlaneToScreenPlane(MainData);
-			CalculateMOGrid(MainData, lProgress);
-			delete lProgress;
+			CalculateMOGrid(MainData, lProgress.get());
 		}
 	}
 }
@@ -1746,12 +1746,11 @@ const char * TEDensity2DSurface::GetLabel(void) {
 
 void TEDensity2DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-		Progress * lProgress = Progress::Create();
+		std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 			lProgress->ChangeText("Calculating TED Grid...");
 			if (GetRotate2DMap()) SetPlaneToScreenPlane(MainData);
-			CalculateMOGrid(MainData, lProgress);
-			delete lProgress;
+			CalculateMOGrid(MainData, lProgress.get());
 		}
 	}
 }
@@ -1783,11 +1782,10 @@ const char * TEDensity1DSurface::GetLabel(void) {
 
 void TEDensity1DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-		Progress * lProgress = Progress::Create();
+		std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 			lProgress->ChangeText("Calculating TED Grid...");
-			CalculateMOGrid(MainData, lProgress);
-			delete lProgress;
+			CalculateMOGrid(MainData, lProgress.get());
 		}
 	}
 }

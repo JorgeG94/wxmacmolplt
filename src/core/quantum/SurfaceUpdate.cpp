@@ -26,68 +26,65 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include <string.h>
+#include <memory>
 
 void Orb3DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-			Progress * lProgress = Progress::Create();
+			std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 			lProgress->ChangeText("Calculating 3D Grid...");
 			lProgress->SetScaleFactor(0.9);
-			CalculateMOGrid(MainData, lProgress);
+			CalculateMOGrid(MainData, lProgress.get());
 			lProgress->ChangeText("Contouring 3D Grid...");
 			lProgress->SetBaseValue(90);
 			lProgress->SetScaleFactor(0.1);
-			Contour3DGrid(lProgress);
-			delete lProgress;
+			Contour3DGrid(lProgress.get());
 		}
 	}
 }
 void TEDensity3DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-			Progress * lProgress = Progress::Create();
+			std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 				float MEPScale = 1.0;
 			if (ColorByValue()) MEPScale = 0.5;
 			lProgress->ChangeText("Calculating 3D Grid...");
 			lProgress->SetScaleFactor(0.9*MEPScale);
-			CalculateMOGrid(MainData, lProgress);
+			CalculateMOGrid(MainData, lProgress.get());
 			lProgress->ChangeText("Contouring 3D Grid...");
 			lProgress->SetBaseValue((long)(90*MEPScale));
 			lProgress->SetScaleFactor(0.1*MEPScale);
-			Contour3DGrid(lProgress);
+			Contour3DGrid(lProgress.get());
 			if (ColorByValue() && MainData->MEPCalculationPossible()) {
 				lProgress->ChangeText("Calculating MEP values...");
 				lProgress->SetBaseValue(50);
 				lProgress->SetScaleFactor(0.5);
-				CalculateSurfaceValues(MainData, lProgress);
+				CalculateSurfaceValues(MainData, lProgress.get());
 			}
-			delete lProgress;
 		}
 	}
 }
 void MEP2DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
 		if (GetRotate2DMap()) SetPlaneToScreenPlane(MainData);
-			Progress * lProgress = Progress::Create();
+			std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 			lProgress->ChangeText("Calculating 2D Grid...");
-			CalculateMOGrid(MainData, lProgress);
-			delete lProgress;
+			CalculateMOGrid(MainData, lProgress.get());
 		}
 	}
 }
 void MEP3DSurface::Update(MoleculeData * MainData) {
 	if (Visible) {
-			Progress * lProgress = Progress::Create();
+			std::unique_ptr<Progress> lProgress(Progress::Create());
 		if (lProgress) {
 			lProgress->ChangeText("Calculating 3D Grid...");
 			lProgress->SetScaleFactor(0.95);
-			CalculateMEPGrid(MainData, lProgress);
+			CalculateMEPGrid(MainData, lProgress.get());
 			lProgress->ChangeText("Contouring 3D Grid...");
 			lProgress->SetBaseValue(95);
 			lProgress->SetScaleFactor(0.05);
-			Contour3DGrid(lProgress);
-			delete lProgress;
+			Contour3DGrid(lProgress.get());
 		}
 	}
 }
