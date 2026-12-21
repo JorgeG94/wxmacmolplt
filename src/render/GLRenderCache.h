@@ -19,6 +19,8 @@
 #ifndef GLRENDERCACHE_H
 #define GLRENDERCACHE_H
 
+#include "GLTextRenderer.h"
+
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -85,6 +87,9 @@ public:
 	/// Draw vertices straight from client memory (no caching).
 	static void DrawVertices(const SurfaceVertex * verts, long count);
 
+	/// This window's text drawing; its glyph textures live in its context.
+	GLTextRenderer & Text() { return textRenderer; }
+
 	/// The cache of the window currently drawing, or NULL.
 	static GLRenderCache * Current();
 
@@ -117,6 +122,7 @@ private:
 	std::map<std::pair<int, int>, unsigned int> cylinderLists;
 	std::vector<unsigned int> pendingDeletes;
 	unsigned long long frameNumber;
+	GLTextRenderer textRenderer;
 
 	const myGLTriangle * transparentSource;
 	long transparentCount;

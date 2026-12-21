@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "glf.h"
+#include "GLTextRenderer.h"
 #include "build_palette.h"
 #include "GoldenDump.h"
 #include "ScenePick.h"
@@ -684,6 +685,17 @@ bool MpApp::OnInit() {
 		glf_initialized = 0;
 	}
 	
+	// Text is drawn from glyph atlases built from this TrueType font.
+	try {
+		GLTextRenderer::LoadFont(
+			(pathname + wxT("/DejaVuSans.ttf")).ToStdString(wxConvUTF8));
+	} catch (const std::exception & error) {
+		std::ostringstream buf;
+		buf << "Warning: font file not found! This probably means wxmacmolplt is not "
+			   "properly installed. " << error.what();
+		MessageAlert(buf.str().c_str());
+	}
+
     // Initialize image handlers so we can save the PNG format and such.
     wxInitAllImageHandlers();
 

@@ -126,6 +126,7 @@ set(MMP_SOURCES
     app/wxUglyChoice.cpp
     app/zmatrixcalculator.cpp
     render/GLRenderCache.cpp
+    render/GLTextRenderer.cpp
     render/OpenGLGraphics.cpp
     render/glf.cpp
 )
@@ -137,6 +138,7 @@ set(MMP_RESOURCES
     ${PROJECT_SOURCE_DIR}/resources/fonts/arial1.bmf
     ${PROJECT_SOURCE_DIR}/resources/fonts/arial1.glf
     ${PROJECT_SOURCE_DIR}/resources/fonts/BsVeraSans.fdb
+    ${PROJECT_SOURCE_DIR}/resources/fonts/DejaVuSans.ttf
     ${PROJECT_SOURCE_DIR}/resources/organics.cml
     ${PROJECT_SOURCE_DIR}/resources/solvents.cml
     ${PROJECT_SOURCE_DIR}/resources/amino_acids.cml
@@ -203,6 +205,7 @@ if(MMP_WERROR_CHANGED_FILES)
             app/MolDisplayWin.h
             app/mpGLCanvas.cpp
             app/mpGLCanvas.h
+            render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()
 endif()

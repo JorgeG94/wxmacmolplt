@@ -28,7 +28,6 @@
 #include "MolDisplayWin.h"
 #include "mpGLCanvas.h"
 #include "mmp_gl.h"
-#include "glf.h"
 #include "Prefs.h"
 #include "Progress.h"
 #include "patterns.h"
@@ -67,6 +66,18 @@ void DrawSceneString(const float scale_factor, const float shift_x,
 		             const float shift_y, const float shift_z,
 					 const wxString& label);
 void DrawString(const char *str);
+
+namespace {
+
+// Text keeps the sizes the glf fonts gave it, so label size preferences mean
+// what they always did. Each constant is the height of a capital letter in the
+// units the caller scales by.
+const float kVectorLabelCapHeight = 1.28f;		// glf outline glyphs: -0.60 to 0.68
+const float kBitmapLabelCapHeight = 0.043f;		// arial1.bmf glyphs, in bitmap units
+const float kBitmapLabelBaseline = 0.0117f;		// baseline above the bitmap cell's bottom
+const float kStaticLabelBaseline = 4.0f;		// pixels above the requested y
+
+}  // namespace
 
 static void SetSceneColor(const SceneColor & color) {
 	glColor4f(color.r, color.g, color.b, color.a);
@@ -266,6 +277,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	// Callers make this window's GL context current before drawing.
 	GLRenderCache::Scope renderCacheScope(renderCache.get());
 	renderCache->BeginFrame();
+	renderCache->Text().DiscardWorld();
 	// Rotating, translating and zooming change only the camera, so the scene
 	// built for the previous draw is reused unless something invalidated it.
 	const Scene & scene = CurrentScene();
@@ -341,9 +353,12 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glDisable(GL_LIGHTING);
 		for (const SceneAnnotation & annotation : annotations) {
 			glLoadName(SelectionIndexName(static_cast<uint32_t>(annotation.index)));
+			renderCache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::Annotation),
+				SelectionIndexName(static_cast<uint32_t>(annotation.index)));
 			SetSceneColor(annotation.color);
 			DrawSceneAnnotation(annotation, this);
 		}
+		renderCache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::None), 0);
 		glPopName();
 		glEnable(GL_LIGHTING);
 		glMatrixMode(GL_TEXTURE);
@@ -373,6 +388,17 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		}
 	}
 	glDisable(GL_RESCALE_NORMAL);
+
+	// Text is blended, so it goes in after everything opaque that may hide it
+	// and before everything transparent that should tint it.
+	if (GLEW_VERSION_2_0) {
+		glUseProgram(0);
+	}
+	renderCache->Text().FlushWorld();
+	if (GLEW_VERSION_2_0 && Prefs->GetShaderMode() && do_shader) {
+		glBindTexture(GL_TEXTURE_2D, depth_tex_id);
+		glUseProgram(shader_program);
+	}
 
 	if (scene.showSymmetryElements) {
 		if (GLEW_VERSION_2_0) {
@@ -829,21 +855,14 @@ void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
 	if (x < 0) x = canvasWidth + x;
 	if (y < 0) y = canvasHeight + y;
 
-	glTranslatef(x, y, 0.0f);
-	glScalef(300, 300, 1);
-	
+	glTranslatef(x, y + kStaticLabelBaseline, 0.0f);
+
 	glLoadName(SelectionKindName(ScenePickId::Kind::None));
 
-	// glDisable(GL_DEPTH_TEST); 
-	glfStartBitmapDrawing();
-
-	glBlendFunc(GL_SRC_ALPHA, GL_DST_ALPHA);
-	glEnable(GL_BLEND);
-	glfDrawBMaskString(label);
-	glDisable(GL_BLEND);
-
-	glfStopBitmapDrawing();
-	// glEnable(GL_DEPTH_TEST); 
+	if (GLRenderCache * cache = GLRenderCache::Current()) {
+		cache->Text().DrawScreen(label, mmp::text::HorizontalAnchor::Left,
+								 mmp::text::VerticalAnchor::Baseline);
+	}
 
 	glFlush();
 	
@@ -856,11 +875,10 @@ void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
 }
 
 void MolDisplayWin::DrawLabel(const Scene & scene) {
-	glfStringCentering(true);
+	GLRenderCache * cache = GLRenderCache::Current();
+	if (!cache) return;
 
 	CPoint3D origPt, transPt;
-	glLoadName(SelectionKindName(ScenePickId::Kind::Atom));
-	glPushName(0);
 	for (const SceneOverlay & overlay : scene.overlays) {
 		if (overlay.space != SceneOverlaySpace::World) continue;
 
@@ -875,14 +893,16 @@ void MolDisplayWin::DrawLabel(const Scene & scene) {
 				  1.0f - overlay.color.b);
 		glScalef(overlay.scale, overlay.scale, 1.0f);
 		// Picking a label picks its atom.
-		glLoadName(overlay.atomIndex >= 0
+		cache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::Atom),
+			overlay.atomIndex >= 0
 			? SelectionIndexName(static_cast<uint32_t>(overlay.atomIndex)) : 0);
-		const wxString label = wxString::FromUTF8(overlay.text.c_str());
-		glfDrawSolidString(label.mb_str(wxConvUTF8));
+		cache->Text().QueueWorld(overlay.text,
+								 mmp::text::HorizontalAnchor::Center,
+								 mmp::text::VerticalAnchor::Middle,
+								 kVectorLabelCapHeight);
 		glPopMatrix();
 	}
-	glPopName();
-	glfStringCentering(false);
+	cache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::None), 0);
 }
 
 void MolDisplayWin::SortTransparentTriangles(void) {
@@ -1532,11 +1552,9 @@ void DashedQuadFromLine(const CPoint3D& pt1,
 
 		glScalef(-5.0f * LabelSize, 5.0f * LabelSize, 0.1f);
 		
-		// This apparently is some magic number.  GLF doesn't start drawing the
-		// string at the origin, doesn't consider the anchor point, and doesn't
-		// consider the bounding box it returns.  So, we have a magic number.
-		// It is indirectly dependent on LabelSize from the scaling above, so
-		// it looks constant even though it is not.
+		// A small shift the bitmap font needed to sit beside the line; kept so
+		// that label positions stay where users have always seen them. It is
+		// relative to LabelSize through the scaling above.
 		glTranslatef(0.004f, 0.0f, 0.0f);
 
 		snprintf(len_label, sizeof(len_label), "%.2f", len);
@@ -2020,7 +2038,6 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	glTranslatef(-0.1f + chord_len, 0.0f, 0.0f);
 	glScalef(-5.0f * label_size, 5.0f * label_size, 0.1f);
 
-	// glfDrawSolidString(angle_label); 
 	DrawString(angle_label);
 
 	glPopMatrix();
@@ -2034,8 +2051,7 @@ void DrawSceneString(const float scale_factor, const float shift_x,
 	// This function draws a string (label) at the origin of the current
 	// coordinate system, offset by shift_[xyz] and aligned with the screen.
 	// Right before the string is drawn, the coordinate system is uniformly
-	// scaled by scale_factor (since glf draws in a larger coordinate system
-	// than we want).
+	// scaled by scale_factor (text is drawn in units of the glf glyphs it replaced).
 	//
 	// It's assumed that the color and coordinate system are in the correct
 	// state when this function is called.  It's also assumed that lighting is
@@ -2102,7 +2118,16 @@ void DrawSceneString(const float scale_factor, const float shift_x,
 	glMultMatrixf(m);
 	glTranslatef(shift_x, shift_y, shift_z);
 	glScalef(-scale_factor, scale_factor, scale_factor);
-	glfDrawSolidString(label.mb_str());
+	if (GLRenderCache * cache = GLRenderCache::Current()) {
+		// glf's uncentred strings started with the first glyph's left edge at
+		// x = -1 and ran towards +x; keep the label on the same side of the
+		// axis tip.
+		glTranslatef(-1.0f, 0.0f, 0.0f);
+		cache->Text().QueueWorld(std::string(label.utf8_str()),
+								 mmp::text::HorizontalAnchor::Left,
+								 mmp::text::VerticalAnchor::Middle,
+								 kVectorLabelCapHeight);
+	}
 	glPopMatrix();
 
 	glEnable(GL_LIGHTING);
@@ -2110,16 +2135,14 @@ void DrawSceneString(const float scale_factor, const float shift_x,
 }
 
 void DrawString(const char *str) {
-	// glfDrawSolidString(str); 
-
-	glfStartBitmapDrawing();
-
-	glBlendFunc(GL_SRC_ALPHA, GL_DST_ALPHA);
-	glEnable(GL_BLEND);
-	glfDrawBMaskString(str);
-	glDisable(GL_BLEND);
-
-	glfStopBitmapDrawing();
+	GLRenderCache * cache = GLRenderCache::Current();
+	if (!cache) return;
+	glPushMatrix();
+	glTranslatef(0.0f, kBitmapLabelBaseline, 0.0f);
+	cache->Text().QueueWorld(str, mmp::text::HorizontalAnchor::Left,
+							 mmp::text::VerticalAnchor::Baseline,
+							 kBitmapLabelCapHeight);
+	glPopMatrix();
 }
 
 /* ------------------------------------------------------------------------- */
