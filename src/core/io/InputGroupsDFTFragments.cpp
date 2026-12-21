@@ -557,7 +557,7 @@ void MoleculeData::WriteINDAT(BufferFile * Buffer) {
 						Buffer->WriteLine(mmp::Format(" %ld,", iatom+1), false);
 						//Now see how many atoms in a row are assigned to the same fragment
 						long jatom=0;
-						for (; (jatom+iatom)<FMOFragmentIds.size(); jatom++) {
+						for (; (iatom+jatom+1)<static_cast<long>(FMOFragmentIds.size()); jatom++) {
 							if (FMOFragmentIds[iatom+jatom+1] != ifrag) break;
 						}
 						if (jatom>1) {
