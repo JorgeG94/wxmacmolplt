@@ -197,6 +197,11 @@ value is non-zero. The steps:
 - CI: run it headless with lavapipe (Mesa software Vulkan).
 - Decision gate: if the glue is not workable, stages 0-6 still stand and the
   backend is GL 4.1 core instead.
+- Status: the spike is in `spikes/webgpu/` (standalone CMake, pinned
+  `wgpu-native` v29.0.0.0, impostor spheres). It runs on Linux under X11 and
+  under Wayland (GTK, via a sub-surface), and headless on lavapipe (`--screenshot`).
+  The macOS path (`CAMetalLayer` on the `NSView`) is written but not built or run.
+  Recommendation: WebGPU via `wgpu-native`; see the README there.
 
 ### 8. WebGPU backend
 
