@@ -14,6 +14,7 @@ Created for other header files 4-98	BMB
 #include <math.h>
 
 #include <ostream>
+#include <type_traits>
 
 class Matrix2D {
 		friend std::ostream& operator<<(std::ostream& stream, const Matrix2D& m);
@@ -57,14 +58,8 @@ class CPoint3D {
 			this->z = zz;
 		}
 
-		const CPoint3D& operator=(const CPoint3D& other) {
-			if (this != &other) {
-				this->x = other.x;
-				this->y = other.y;
-				this->z = other.z;
-			}
-			return *this;
-		}
+		CPoint3D(const CPoint3D&) = default;
+		CPoint3D& operator=(const CPoint3D&) = default;
 
 		CPoint3D operator+=(CPoint3D pt) {
 			x += pt.x;
@@ -114,6 +109,9 @@ class CPoint3D {
 		}
 		inline float Magnitude(void) {return (float) sqrt(x*x+y*y+z*z);};
 };
+
+static_assert(std::is_trivially_copyable_v<CPoint3D>,
+			  "CPoint3D is copied bytewise and passed as float*");
 
 typedef float Matrix3D[3][3]; 
 typedef float Matrix4D[4][4];
