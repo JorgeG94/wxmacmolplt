@@ -157,6 +157,18 @@ if(MMP_BUILD_TESTS)
             ${PROJECT_SOURCE_DIR}/samples/water.log
             ${PROJECT_SOURCE_DIR}/tests/golden/inputs/gamess/exam10.log)
 
+    # CML written and read back, for every golden input.
+    add_executable(core_roundtrip_test tests/core/core_roundtrip_test.cpp)
+    target_link_libraries(core_roundtrip_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_roundtrip_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_roundtrip_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/roundtrip
+        COMMAND core_roundtrip_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+
     # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)

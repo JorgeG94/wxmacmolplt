@@ -1,0 +1,469 @@
+/*
+ * CML round trip: every golden input is read, written as CML with its
+ * preferences, read back with readPrefs=true and compared with the original;
+ * writing the copy again must give the same bytes. Core library only.
+ *
+ * What CML does not carry, and so is not compared: surfaces, annotations,
+ * the FMO/EFP fragment tables and the window layout. Orbital vectors, basis
+ * sets and the GAMESS input groups are carried; the input groups are covered
+ * by the byte comparison of the second write.
+ *
+ * Usage: core_roundtrip_test <MacMolPlt.Prefs.xml> <source directory> [--strict]
+ *
+ * Checks are grouped. A group listed in kKnownBroken is a defect that has
+ * not been fixed yet: its failures print as XFAIL and do not fail the test,
+ * but a listed group that passes fails the test, so the entry gets removed
+ * with the fix. --strict ignores the list, to see the failures.
+ */
+
+#include "Globals.h"
+#include "MoleculeData.h"
+#include "Frame.h"
+#include "Prefs.h"
+#include "Progress.h"
+#include "BFiles.h"
+#include "FileReader.h"
+#include "BasisSet.h"
+#include "Gradient.h"
+#include "InputData.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+/// Reaches the private data the comparison needs (the classes befriend it).
+class CoreAccess {
+public:
+	static const char * Description(const MoleculeData & data) {return data.Description;}
+	static const VibRec * Vibs(const Frame & frame) {return frame.Vibs;}
+	static VibRec * MutableVibs(Frame & frame) {return frame.Vibs;}
+	static GradientData * Gradient(Frame & frame) {return frame.Gradient;}
+	static const std::vector<EnergyValue> & Energies(const Frame & frame) {return frame.Energies;}
+	static long IRCPoint(const Frame & frame) {return frame.IRCPt;}
+};
+
+namespace {
+
+/// Defects that are known and not yet fixed; each entry goes with its fix.
+const std::set<std::string> kKnownBroken = {
+	"vib-symmetry",		// bug 7a
+	"vib-intensities",	// bug 7b
+	"colours",			// bug 7c
+	"title",			// bug 7d
+	"input-nosym",		// bug 7d
+	"gradient",			// bug 8
+	"gradient-summary",	// bug 8
+	"write-stable",		// bugs 7a, 7c, 7d
+};
+
+struct GroupResult {
+	int checks = 0;
+	int failures = 0;
+	std::string firstFailure;
+};
+
+std::map<std::string, GroupResult> gGroups;
+bool gStrict = false;
+
+void Check(const std::string & group, bool ok, const std::string & what) {
+	GroupResult & g = gGroups[group];
+	g.checks++;
+	if (!ok) {
+		g.failures++;
+		if (g.firstFailure.empty()) g.firstFailure = what;
+	}
+}
+
+/// Relative comparison for values CML prints with 6 significant digits.
+bool Near(double a, double b, double relative = 1e-5, double absolute = 1e-12) {
+	return std::fabs(a - b) <= relative * std::max(std::fabs(a), std::fabs(b)) + absolute;
+}
+
+bool NearVectors(const std::vector<float> & a, const std::vector<float> & b) {
+	if (a.size() != b.size()) return false;
+	for (size_t i = 0; i < a.size(); i++)
+		if (!Near(a[i], b[i])) return false;
+	return true;
+}
+
+bool NearArrays(const float * a, const float * b, long n) {
+	if ((a == nullptr) != (b == nullptr)) return false;
+	for (long i = 0; a && i < n; i++)
+		if (!Near(a[i], b[i])) return false;
+	return true;
+}
+
+/// Symmetry labels are fixed 5 character blocks; compare them trimmed.
+std::string SymLabel(const char * s, long i) {
+	std::string label;
+	for (int c = 0; s && c < 5 && s[5*i + c]; c++) label += s[5*i + c];
+	while (!label.empty() && label.back() == ' ') label.pop_back();
+	return label;
+}
+
+bool SameSymmetry(const char * a, const char * b, long n) {
+	if ((a == nullptr) != (b == nullptr)) return false;
+	for (long i = 0; a && i < n; i++)
+		if (SymLabel(a, i) != SymLabel(b, i)) return false;
+	return true;
+}
+
+std::string Describe(const std::string & input, long frame) {
+	return input + " frame " + std::to_string(frame);
+}
+
+bool ReadInput(const std::string & path, MoleculeData & data) {
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	return reader.ReadFile(path) > 0;
+}
+
+/// Writes data as CML (all frames, with preferences) and returns the text.
+std::string WriteCML(MoleculeData & data) {
+	std::unique_ptr<FILE, int (*)(FILE *)> file(tmpfile(), fclose);
+	if (!file) return std::string();
+	{
+		BufferFile buffer(file.get(), true);
+		data.WriteCMLFile(&buffer, gPreferences, NULL, true, true);
+	}
+	fflush(file.get());
+	long size = ftell(file.get());
+	if (size <= 0) return std::string();
+	rewind(file.get());
+	std::string text(static_cast<size_t>(size), '\0');
+	if (fread(&text[0], 1, text.size(), file.get()) != text.size()) return std::string();
+	return text;
+}
+
+bool ReadCML(const std::string & text, MoleculeData & data, bool readPrefs) {
+	std::string bytes(text);	// BufferFile takes a mutable buffer
+	BufferFile buffer(bytes.data(), static_cast<long>(bytes.size()));
+	Progress progress;
+	return data.OpenCMLFile(&buffer, gPreferences, NULL, &progress, readPrefs) > 0;
+}
+
+void CompareGeometry(const std::string & name, long index, Frame & a, Frame & b) {
+	const std::string where = Describe(name, index);
+	Check("frames", a.GetNumAtoms() == b.GetNumAtoms(), where + ": atom count");
+	if (a.GetNumAtoms() != b.GetNumAtoms()) return;
+	for (long i = 0; i < a.GetNumAtoms(); i++) {
+		CPoint3D pa, pb;
+		a.GetAtomPosition(i, pa);
+		b.GetAtomPosition(i, pb);
+		// Coordinates are written with 6 decimals.
+		Check("frames", a.GetAtomType(i) == b.GetAtomType(i), where + ": atom type " + std::to_string(i));
+		Check("frames", Near(pa.x, pb.x, 1e-5, 1e-6) && Near(pa.y, pb.y, 1e-5, 1e-6) &&
+				Near(pa.z, pb.z, 1e-5, 1e-6), where + ": atom position " + std::to_string(i));
+	}
+	Check("bonds", a.GetNumBonds() == b.GetNumBonds(), where + ": bond count");
+	if (a.GetNumBonds() != b.GetNumBonds()) return;
+	for (long i = 0; i < a.GetNumBonds(); i++) {
+		Check("bonds", a.GetBondAtom(i, 0) == b.GetBondAtom(i, 0) &&
+				a.GetBondAtom(i, 1) == b.GetBondAtom(i, 1) &&
+				a.GetBondOrder(i) == b.GetBondOrder(i), where + ": bond " + std::to_string(i));
+	}
+}
+
+void CompareEnergies(const std::string & name, long index, const Frame & a, const Frame & b) {
+	const std::string where = Describe(name, index);
+	Check("energies", Near(a.GetEnergy(), b.GetEnergy(), 1e-9), where + ": energy");
+	const std::vector<EnergyValue> & ea = CoreAccess::Energies(a);
+	const std::vector<EnergyValue> & eb = CoreAccess::Energies(b);
+	bool same = ea.size() == eb.size();
+	for (size_t i = 0; same && i < ea.size(); i++)
+		same = ea[i].type == eb[i].type && Near(ea[i].value, eb[i].value, 1e-9);
+	Check("energies", same, where + ": energy list");
+	Check("energies", Near(a.GetTime(), b.GetTime()), where + ": time");
+	Check("energies", CoreAccess::IRCPoint(a) == CoreAccess::IRCPoint(b), where + ": IRC point");
+}
+
+/// Gradients are floats: they must come back bit for bit.
+void CompareGradients(const std::string & name, long index, Frame & a, Frame & b) {
+	const std::string where = Describe(name, index);
+	Check("gradient-summary", a.HasRMSGradient() == b.HasRMSGradient() &&
+			a.HasMaxGradient() == b.HasMaxGradient(), where + ": gradient summary known");
+	if (a.HasRMSGradient() && b.HasRMSGradient())
+		Check("gradient-summary", a.GetRMSGradient() == b.GetRMSGradient(), where + ": RMS gradient");
+	if (a.HasMaxGradient() && b.HasMaxGradient())
+		Check("gradient-summary", a.GetMaxGradient() == b.GetMaxGradient(), where + ": maximum gradient");
+	const bool vectors = a.GradientVectorAvailable();
+	Check("gradient", vectors == b.GradientVectorAvailable(), where + ": gradient vectors present");
+	if (!vectors || !b.GradientVectorAvailable()) return;
+	bool same = true;
+	for (long i = 0; i < a.GetNumAtoms(); i++) {
+		CPoint3D ga, gb;
+		a.RetrieveAtomGradient(i, ga);
+		b.RetrieveAtomGradient(i, gb);
+		same = same && ga.x == gb.x && ga.y == gb.y && ga.z == gb.z;
+	}
+	Check("gradient", same, where + ": gradient vectors");
+}
+
+void CompareVibrations(const std::string & name, long index, const Frame & fa, const Frame & fb) {
+	const std::string where = Describe(name, index);
+	const VibRec * a = CoreAccess::Vibs(fa);
+	const VibRec * b = CoreAccess::Vibs(fb);
+	Check("vib-modes", (a == nullptr) == (b == nullptr), where + ": vibrations present");
+	if (!a || !b) return;
+	Check("vib-modes", a->NumModes == b->NumModes, where + ": number of modes");
+	Check("vib-frequencies", a->Frequencies == b->Frequencies, where + ": frequencies");
+	Check("vib-symmetry", a->Symmetry == b->Symmetry, where + ": symmetry labels");
+	Check("vib-intensities", NearVectors(a->Intensities, b->Intensities), where + ": IR intensities");
+	Check("vib-intensities", NearVectors(a->ReducedMass, b->ReducedMass), where + ": reduced masses");
+	Check("vib-intensities", NearVectors(a->RamanIntensity, b->RamanIntensity), where + ": Raman intensities");
+	Check("vib-intensities", NearVectors(a->Depolarization, b->Depolarization), where + ": depolarization");
+	bool modes = a->NormMode.size() == b->NormMode.size();
+	for (size_t i = 0; modes && i < a->NormMode.size(); i++)
+		modes = Near(a->NormMode[i].x, b->NormMode[i].x) && Near(a->NormMode[i].y, b->NormMode[i].y) &&
+				Near(a->NormMode[i].z, b->NormMode[i].z);
+	Check("vib-modes", modes, where + ": normal modes");
+}
+
+void CompareOrbitals(const std::string & name, long index, const Frame & a, const Frame & b) {
+	const std::string where = Describe(name, index);
+	const std::vector<OrbitalRec *> & oa = *a.GetOrbitalSetVector();
+	const std::vector<OrbitalRec *> & ob = *b.GetOrbitalSetVector();
+	Check("orbitals", oa.size() == ob.size(), where + ": orbital set count");
+	if (oa.size() != ob.size()) return;
+	for (size_t s = 0; s < oa.size(); s++) {
+		const OrbitalRec * x = oa[s];
+		const OrbitalRec * y = ob[s];
+		const std::string set = where + " orbital set " + std::to_string(s);
+		Check("orbitals", x->NumAlphaOrbs == y->NumAlphaOrbs && x->NumBetaOrbs == y->NumBetaOrbs &&
+				x->NumOccupiedAlphaOrbs == y->NumOccupiedAlphaOrbs &&
+				x->NumOccupiedBetaOrbs == y->NumOccupiedBetaOrbs &&
+				x->NumBasisFunctions == y->NumBasisFunctions &&
+				x->StartingOffset == y->StartingOffset, set + ": counts");
+		Check("orbitals", x->BaseWavefunction == y->BaseWavefunction &&
+				x->OrbitalType == y->OrbitalType, set + ": kind");
+		Check("orbitals", std::string(x->Label ? x->Label : "") == std::string(y->Label ? y->Label : ""),
+			  set + ": label");
+		if (x->NumAlphaOrbs != y->NumAlphaOrbs || x->NumBetaOrbs != y->NumBetaOrbs ||
+				x->NumBasisFunctions != y->NumBasisFunctions) continue;
+		Check("orbitals", NearArrays(x->Energy, y->Energy, x->NumAlphaOrbs) &&
+				NearArrays(x->EnergyB, y->EnergyB, x->NumBetaOrbs), set + ": energies");
+		Check("orbitals", NearArrays(x->OrbOccupation, y->OrbOccupation, x->NumAlphaOrbs) &&
+				NearArrays(x->OrbOccupationB, y->OrbOccupationB, x->NumBetaOrbs), set + ": occupations");
+		Check("orbitals", SameSymmetry(x->SymType, y->SymType, x->NumAlphaOrbs) &&
+				SameSymmetry(x->SymTypeB, y->SymTypeB, x->NumBetaOrbs), set + ": symmetries");
+		Check("orbitals", NearArrays(x->Vectors, y->Vectors, x->NumAlphaOrbs * x->NumBasisFunctions) &&
+				NearArrays(x->VectorsB, y->VectorsB, x->NumBetaOrbs * x->NumBasisFunctions),
+			  set + ": vectors");
+	}
+}
+
+void CompareBasis(const std::string & name, const BasisSet * a, const BasisSet * b) {
+	Check("basis", (a == nullptr) == (b == nullptr), name + ": basis set present");
+	if (!a || !b) return;
+	bool same = a->Shells.size() == b->Shells.size() && a->BasisMap == b->BasisMap &&
+				a->NuclearCharge == b->NuclearCharge;
+	for (size_t i = 0; same && i < a->Shells.size(); i++) {
+		const BasisShell & x = a->Shells[i];
+		const BasisShell & y = b->Shells[i];
+		same = x.ShellType == y.ShellType && x.NumPrims == y.NumPrims &&
+			   NearVectors(x.Exponent, y.Exponent) && NearVectors(x.NormCoef, y.NormCoef) &&
+			   NearVectors(x.InputCoef, y.InputCoef);
+	}
+	Check("basis", same, name + ": basis set");
+}
+
+void CompareMolecules(const std::string & name, MoleculeData & a, MoleculeData & b) {
+	const char * ta = CoreAccess::Description(a);
+	const char * tb = CoreAccess::Description(b);
+	Check("title", std::string(ta ? ta : "") == std::string(tb ? tb : ""),
+		  name + ": title '" + (ta ? ta : "") + "' vs '" + (tb ? tb : "") + "'");
+	Check("frames", a.GetNumFrames() == b.GetNumFrames(), name + ": frame count");
+	if (a.GetNumFrames() != b.GetNumFrames()) return;
+	CompareBasis(name, a.GetBasisSet(), b.GetBasisSet());
+	InputData * ia = a.GetInputData();
+	InputData * ib = b.GetInputData();
+	if (ia && ib && ia->Data && ib->Data)
+		Check("input-nosym", ia->Data->GetUseSym() == ib->Data->GetUseSym(), name + ": NoSym flag");
+	for (long f = 1; f <= a.GetNumFrames(); f++) {
+		a.SetCurrentFrame(f);
+		b.SetCurrentFrame(f);
+		Frame * fa = a.GetCurrentFramePtr();
+		Frame * fb = b.GetCurrentFramePtr();
+		CompareGeometry(name, f, *fa, *fb);
+		CompareEnergies(name, f, *fa, *fb);
+		CompareGradients(name, f, *fa, *fb);
+		CompareVibrations(name, f, *fa, *fb);
+		CompareOrbitals(name, f, *fa, *fb);
+	}
+}
+
+/// First line that differs, for the failure message.
+std::string FirstDifference(const std::string & a, const std::string & b) {
+	std::istringstream ia(a), ib(b);
+	std::string la, lb;
+	for (long line = 1;; line++) {
+		bool ha = static_cast<bool>(std::getline(ia, la));
+		bool hb = static_cast<bool>(std::getline(ib, lb));
+		if (!ha && !hb) return "none";
+		if (ha != hb || la != lb) {
+			if (la.size() > 120) la.resize(120);
+			if (lb.size() > 120) lb.resize(120);
+			return "line " + std::to_string(line) + ": '" + la + "' vs '" + lb + "'";
+		}
+	}
+}
+
+void RoundTripInput(const std::string & source, const std::string & relative) {
+	const std::string name = relative.substr(relative.find_last_of('/') + 1);
+	MoleculeData original(NULL);
+	if (!ReadInput(source + "/" + relative, original)) {
+		printf("skip %s: the reader does not open it (as in the golden test)\n", name.c_str());
+		return;
+	}
+	const std::string first = WriteCML(original);
+	Check("write", !first.empty(), name + ": CML written");
+	MoleculeData copy(NULL);
+	const bool read = ReadCML(first, copy, true);
+	Check("read", read, name + ": CML read back");
+	if (!read) return;
+	CompareMolecules(name, original, copy);
+	const std::string second = WriteCML(copy);
+	Check("write-stable", first == second,
+		  name + ": write after read differs at " + FirstDifference(first, second));
+}
+
+std::vector<std::string> ReadManifest(const std::string & source) {
+	std::vector<std::string> inputs;
+	std::ifstream manifest(source + "/tests/golden/manifest.txt");
+	std::string line;
+	while (std::getline(manifest, line)) {
+		line = line.substr(0, line.find('#'));
+		std::istringstream words(line);
+		std::string path;
+		if (words >> path) inputs.push_back(path);
+	}
+	return inputs;
+}
+
+/// Preferences must survive the trip: a changed flag, and every colour.
+void CheckPreferences(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("prefs", false, "water.log reads for the preference test");
+		return;
+	}
+	const RGBColor savedColor = *gPreferences->GetGradientColorLoc();
+	const bool savedWireframe = gPreferences->DrawWireFrame();
+
+	gPreferences->DrawWireFrame(true);
+	const std::string text = WriteCML(data);
+	gPreferences->DrawWireFrame(false);
+	MoleculeData copy(NULL);
+	Check("prefs", ReadCML(text, copy, true) && gPreferences->DrawWireFrame(), "wireframe flag survives");
+	// readPrefs=false must leave the preferences alone.
+	gPreferences->DrawWireFrame(false);
+	MoleculeData copy2(NULL);
+	Check("prefs", ReadCML(text, copy2, false) && !gPreferences->DrawWireFrame(),
+		  "readPrefs=false keeps the preferences");
+
+	// A colour goes through the file as a decimal number: any 16-bit value
+	// must come back unchanged, and a second trip must not move it either.
+	long drifted = 0;
+	unsigned short firstDrift = 0;
+	for (unsigned long v = 0; v <= 65535; v += 61) {
+		RGBColor * color = gPreferences->GetGradientColorLoc();
+		color->red = static_cast<unsigned short>(v);
+		color->green = static_cast<unsigned short>(65535 - v);
+		color->blue = static_cast<unsigned short>((v * 7) & 0xFFFF);
+		const RGBColor wanted = *color;
+		const std::string one = WriteCML(data);
+		MoleculeData trip(NULL);
+		ReadCML(one, trip, true);
+		const RGBColor got = *gPreferences->GetGradientColorLoc();
+		if (got.red != wanted.red || got.green != wanted.green || got.blue != wanted.blue) {
+			if (!drifted) firstDrift = static_cast<unsigned short>(v);
+			drifted++;
+		}
+	}
+	Check("colours", drifted == 0, std::to_string(drifted) + " gradient colours changed in one round trip, first at red=" +
+		  std::to_string(firstDrift));
+	*gPreferences->GetGradientColorLoc() = savedColor;
+	gPreferences->DrawWireFrame(savedWireframe);
+}
+
+/// A RMS or maximum of exactly 0 is a value, not "not available".
+void CheckGradientSummaryValues(const std::string & source) {
+	const float values[][2] = {{0.0f, 0.0f}, {1.23456789e-3f, 0.987654321f}, {3.0e-12f, 17.0f}};
+	for (const auto & v : values) {
+		MoleculeData data(NULL);
+		if (!ReadInput(source + "/tests/golden/inputs/gamess/exam02.log", data)) {
+			Check("gradient-summary", false, "exam02.log reads for the gradient summary test");
+			return;
+		}
+		data.SetCurrentFrame(1);
+		GradientData * gradient = CoreAccess::Gradient(*data.GetCurrentFramePtr());
+		if (!gradient) {
+			Check("gradient-summary", false, "exam02.log frame 1 has a gradient");
+			return;
+		}
+		gradient->SetRMS(v[0]);
+		gradient->SetMaximum(v[1]);
+		MoleculeData copy(NULL);
+		const std::string text = WriteCML(data);
+		const bool read = ReadCML(text, copy, false);
+		copy.SetCurrentFrame(1);
+		Frame * frame = copy.GetCurrentFramePtr();
+		char what[96];
+		snprintf(what, sizeof what, "summary %.9g / %.9g survives", v[0], v[1]);
+		Check("gradient-summary", read && frame && frame->HasRMSGradient() && frame->HasMaxGradient() &&
+				frame->GetRMSGradient() == v[0] && frame->GetMaxGradient() == v[1], what);
+	}
+}
+
+int Report() {
+	int failed = 0;
+	for (const auto & entry : gGroups) {
+		const GroupResult & g = entry.second;
+		const bool known = !gStrict && kKnownBroken.count(entry.first);
+		if (g.failures == 0) {
+			if (known) {
+				printf("FAIL: %s passes now; remove it from kKnownBroken\n", entry.first.c_str());
+				failed++;
+			} else {
+				printf("ok  : %s (%d checks)\n", entry.first.c_str(), g.checks);
+			}
+		} else if (known) {
+			printf("XFAIL: %s (%d of %d checks), e.g. %s\n", entry.first.c_str(), g.failures, g.checks,
+				   g.firstFailure.c_str());
+		} else {
+			printf("FAIL: %s (%d of %d checks), e.g. %s\n", entry.first.c_str(), g.failures, g.checks,
+				   g.firstFailure.c_str());
+			failed++;
+		}
+	}
+	return failed;
+}
+
+}  // namespace
+
+int main(int argc, char ** argv) {
+	if (argc < 3) {
+		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory> [--strict]\n", argv[0]);
+		return 2;
+	}
+	gStrict = argc > 3 && std::string(argv[3]) == "--strict";
+	if (!InitCorePreferences(argv[1])) {
+		fprintf(stderr, "default preferences did not load\n");
+		return 2;
+	}
+	const std::string source(argv[2]);
+	const std::vector<std::string> inputs = ReadManifest(source);
+	Check("manifest", inputs.size() > 50, "the golden manifest lists the inputs");
+	for (const std::string & input : inputs) RoundTripInput(source, input);
+	CheckPreferences(source);
+	CheckGradientSummaryValues(source);
+	return Report() == 0 ? 0 : 1;
+}
