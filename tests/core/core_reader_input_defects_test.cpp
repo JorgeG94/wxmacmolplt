@@ -1,0 +1,155 @@
+/*
+ * Reads small, hand-damaged inputs whose defects the whole-file harness
+ * (core_reader_errors_test) does not reach, and checks what the reader does
+ * with them: a field that fails to parse must not leak an uninitialised or
+ * stale value into the result. The DRC case only shows under a build that
+ * fills automatic variables with a pattern (-ftrivial-auto-var-init=pattern)
+ * or under MemorySanitizer or Valgrind; elsewhere the old value happens to
+ * be a time that is skipped anyway.
+ *
+ * Usage: core_reader_input_defects_test <MacMolPlt.Prefs.xml> <source directory>
+ */
+
+#include "Globals.h"
+#include "BFiles.h"
+#include "FileReader.h"
+#include "GlobalExceptions.h"
+#include "Frame.h"
+#include "MoleculeData.h"
+#include "MyTypes.h"
+#include "Prefs.h"
+#include "Progress.h"
+
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+#include <memory>
+#include <string>
+#include <vector>
+
+static int gFailures = 0;
+
+static void Check(bool ok, const std::string & what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
+	std::fflush(stdout);	// a sanitizer abort must not swallow the results so far
+	if (!ok) gFailures++;
+}
+
+static std::string ReadText(const std::string & path) {
+	std::ifstream in(path, std::ios::binary);
+	return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+/// Replaces the first occurrence of from in text; returns false if absent.
+static bool Replace(std::string & text, const std::string & from, const std::string & to) {
+	const size_t at = text.find(from);
+	if (at == std::string::npos) return false;
+	text.replace(at, from.size(), to);
+	return true;
+}
+
+/// The buffer holds exactly the text, so a read past its end is a heap
+/// overflow that AddressSanitizer reports.
+struct TextBuffer {
+	std::unique_ptr<char[]> bytes;
+	BufferFile file;
+	explicit TextBuffer(const std::string & text)
+		: bytes(new char[text.size()]), file((std::memcpy(bytes.get(), text.data(), text.size()), bytes.get()),
+											 static_cast<long>(text.size())) {}
+};
+
+class CoreAccess {
+public:
+	static std::vector<long> IRCPoints(MoleculeData & data) {
+		std::vector<long> points;
+		for (const Frame * f = data.GetFirstFrame(); f; f = f->NextFrame) points.push_back(f->IRCPt);
+		return points;
+	}
+};
+
+struct ReadResult {
+	long status = -1;
+	std::vector<long> irc;	// IRCPt of each frame, in order
+};
+
+static ReadResult ReadAs(const std::string & text, TextFileType type) {
+	ReadResult result;
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer buffer(text);
+	try {
+		result.status = reader.Read(&buffer.file, type);
+	} catch (const DataError &) {
+		result.status = -3;
+	} catch (...) {
+		result.status = -2;
+	}
+	result.irc = CoreAccess::IRCPoints(data);
+	return result;
+}
+
+static void Show(const char * what, const ReadResult & r) {
+	std::printf("      %s: status %ld, IRCPt:", what, r.status);
+	for (long p : r.irc) std::printf(" %ld", p);
+	std::printf("\n");
+}
+
+static void CheckIRC(const std::string & src) {
+	const std::string good = ReadText(src + "/samples/sample.irc");
+	Check(!good.empty(), "sample.irc is readable");
+	const ReadResult whole = ReadAs(good, kGAMESSIRCType);
+	Check(whole.status == 1 && whole.irc == std::vector<long>({1, 2, 3}), "sample.irc reads three points");
+
+	// A POINT= line whose number is unreadable: that point is skipped, it does
+	// not inherit the previous point's number.
+	std::string later = good;
+	Check(Replace(later, "POINT=   2", "POINT=   x"), "damage the second point");
+	const ReadResult skipped = ReadAs(later, kGAMESSIRCType);
+	Show("damaged second point", skipped);
+	Check(skipped.status == 1 && skipped.irc == std::vector<long>({1, 3}),
+		  "IRC point with an unreadable number is skipped");
+
+	// The same on the first point, which has no previous value to inherit: the
+	// file is not a usable IRC.
+	std::string first = good;
+	Check(Replace(first, "POINT=   1", "POINT=   x"), "damage the first point");
+	const ReadResult none = ReadAs(first, kGAMESSIRCType);
+	Check(none.status == 0, "IRC whose first point is unreadable is refused");
+}
+
+static std::string DRCPacket(const std::string & timeField) {
+	return " ENERGY        ENERGY          ENERGY\n" +
+		   (timeField + "  0.00159       -9.12870       -9.12710\n") +
+		   "           CARTESIAN COORDINATES (BOHR)               VELOCITY (BOHR/FS)\n"
+		   "  7.0     0.00000    0.00000    0.00000       0.00000    0.00000   -0.00616\n"
+		   "  1.0    -0.92275    1.59824    0.00000       0.00000    0.00000    0.02851\n"
+		   " ---------------------------------------------------------------------------\n";
+}
+
+static void CheckDRC() {
+	const ReadResult whole = ReadAs(DRCPacket("   0.0000") + DRCPacket("   0.5000") + DRCPacket("   1.0000"),
+									kGAMESSDRCType);
+	Show("whole DRC", whole);
+	Check(whole.status == 1 && whole.irc == std::vector<long>({1, 2, 3}), "synthetic DRC reads three points");
+
+	// A time field that is not a number: the packet is skipped rather than
+	// placed at whatever time the previous packet had.
+	const ReadResult skipped = ReadAs(DRCPacket("   0.0000") + DRCPacket("   ??????") + DRCPacket("   1.0000"),
+									  kGAMESSDRCType);
+	Check(skipped.status == 1 && skipped.irc == std::vector<long>({1, 2}),
+		  "DRC packet with an unreadable time is skipped");
+}
+
+int main(int argc, char ** argv) {
+	if (argc != 3) {
+		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
+		return 2;
+	}
+	Check(InitCorePreferences(argv[1]), "default preferences read");
+	const std::string src(argv[2]);
+	CheckIRC(src);
+	CheckDRC();
+	return gFailures ? 1 : 0;
+}

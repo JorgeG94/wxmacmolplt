@@ -399,7 +399,7 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 		if (!Buffer->LocateKeyWord("POINT=", 6)) return 0;
 		Buffer->GetLine(LineText);
 		LinePos = 6;
-		sscanf(&(LineText[LinePos]), "%ld", &point);
+		if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1) return 0;	//no point number: not a usable IRC
 		lFrame->IRCPt = (long) (flip*point + offset);
 		LinePos = FindKeyWord(LineText, "STOTAL=", 7) + 7;
 		sscanf(&(LineText[LinePos]), "%f", &(lFrame->time));
@@ -429,9 +429,13 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 			{ throw UserCancel();}
 		Buffer->GetLine(LineText);
 		if (nSkip >= IRCnSkip) {
-			nSkip = 0;
 			LinePos = 6;
-			sscanf(&(LineText[LinePos]), "%ld", &point);
+			if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1) {
+				//damaged point: skip it without using up the skip count
+				KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
+				continue;
+			}
+			nSkip = 0;
 			point *= flip;
 			LinePos = FindKeyWord(LineText, "STOTAL=", 7) + 7;
 			sscanf(&(LineText[LinePos]), "%f", &Xpos);
@@ -667,11 +671,15 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 	while (KeyWordFound) {
 		Buffer->SkipnLines(1);
 		if (nskip >= DRCnSkip) {
-			nskip = 0;
 			if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 				{ throw UserCancel();}
 			Buffer->GetLine(LineText);
-			sscanf(LineText, "%f", &tempfloat);
+			if (sscanf(LineText, "%f", &tempfloat) != 1) {
+				//damaged time: skip the packet without using up the skip count
+				KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
+				continue;
+			}
+			nskip = 0;
 			tempfloat *= flip;
 			tempfloat += offset;
 			lFrame = MainData->LocateNewFrame(tempfloat);

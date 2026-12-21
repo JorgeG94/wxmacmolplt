@@ -60,6 +60,16 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/reader-errors
         COMMAND core_reader_errors_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+    add_executable(core_reader_input_defects_test tests/core/core_reader_input_defects_test.cpp)
+    target_link_libraries(core_reader_input_defects_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_reader_input_defects_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_reader_input_defects_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/reader-input-defects
+        COMMAND core_reader_input_defects_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
     add_executable(core_dump tests/core/core_dump.cpp)
     target_link_libraries(core_dump PRIVATE macmolplt_core)
     if(MSVC)
