@@ -72,13 +72,6 @@ void SetRotation4DMatrix (Matrix4D ModelRotation, Matrix4D rotationMatrix, const
 	float		s, c, t;
 	CPoint3D	a, b;
 	
-	#define ax	(-(a.x))
-	#define ay	(-(a.y))
-	#define az	(-(a.z))
-	#define ax2	(ax * ax)
-	#define ay2	(ay * ay)
-	#define az2	(az * az)
-
 	CrossProduct3D (op, oq, &b);
 //Back rotate the rotation vector into the eye coordinate system such that the rotation
 //appears to be about the screen axis
@@ -101,6 +94,13 @@ void SetRotation4DMatrix (Matrix4D ModelRotation, Matrix4D rotationMatrix, const
 		a.z /= s;
 	}
 
+	const float ax = -(a.x);
+	const float ay = -(a.y);
+	const float az = -(a.z);
+	const float ax2 = ax * ax;
+	const float ay2 = ay * ay;
+	const float az2 = az * az;
+
 	rotationMatrix[0][0] = t*ax2+c;
 	rotationMatrix[1][0] = t*ax*ay+s*az;
 	rotationMatrix[2][0] = t*ax*az-s*ay;
@@ -116,13 +116,6 @@ void SetRotation4DMatrix (Matrix4D ModelRotation, Matrix4D rotationMatrix, const
 	rotationMatrix[0][3] = rotationMatrix[1][3] = rotationMatrix[2][3] = 
 	rotationMatrix[3][0] = rotationMatrix[3][1] = rotationMatrix[3][2] = 0.0;
 	rotationMatrix[3][3] = 1.0;
-
-	#undef ax
-	#undef ay
-	#undef az
-	#undef ax2
-	#undef ay2
-	#undef az2
 }
 
 /*=================================================================================================
