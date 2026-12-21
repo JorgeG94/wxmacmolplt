@@ -1,0 +1,169 @@
+/*
+ * Checks the streamlined 3D orbital grid (SetupMOScreens plus
+ * Orb3DSurface::CalculateGridStreamlined) against CalculateMOAmplitude, the
+ * plain evaluation at one point, on a synthetic basis, so that the shells and
+ * atoms the screening removes are exactly known.
+ *
+ * Usage: core_orbital_grid_test <MacMolPlt.Prefs.xml>
+ */
+
+#include "Globals.h"
+#include "MoleculeData.h"
+#include "BasisSet.h"
+#include "Prefs.h"
+#include "Progress.h"
+#include "SurfaceTypes.h"
+#include "OrbitalsInternal.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+static int gFailures = 0;
+
+static void Check(bool ok, const std::string & what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
+	if (!ok) gFailures++;
+}
+
+const long kPoints = 7;
+const float kOrigin = -3.0f;	// Bohr
+const float kIncrement = 1.0f;	// Bohr
+
+/// Friend of Surf3DBase: reaches the grid storage.
+class CoreAccess {
+public:
+	static void Prepare(Orb3DSurface & surface) {
+		surface.SetNumXGridPoints(kPoints);
+		surface.SetNumYGridPoints(kPoints);
+		surface.SetNumZGridPoints(kPoints);
+		CPoint3D origin(kOrigin, kOrigin, kOrigin);
+		surface.SetOrigin(&origin);
+		surface.SetXGridInc(kIncrement);
+		surface.SetYGridInc(kIncrement);
+		surface.SetZGridInc(kIncrement);
+		surface.AllocateGrid(kPoints * kPoints * kPoints);
+	}
+	static const std::vector<float> & Grid(const Orb3DSurface & surface) {return surface.Grid;}
+};
+
+namespace {
+
+/// A basis built by hand: atom i owns the shells shellTypes[i] (base types,
+/// the spherical flag is passed to the functions that use the basis).
+struct SyntheticBasis {
+	BasisSet basis;
+	std::vector<mpAtom> atoms;
+	long numFunctions;
+
+	SyntheticBasis(const std::vector<std::vector<int> > & shellTypes, const std::vector<CPoint3D> & positions, bool spherical)
+		: basis(static_cast<long>(shellTypes.size()), 0), numFunctions(0) {
+		atoms.resize(shellTypes.size());
+		for (size_t iatom = 0; iatom < shellTypes.size(); iatom++) {
+			atoms[iatom].Position = positions[iatom];
+			basis.BasisMap[2 * iatom] = static_cast<long>(basis.Shells.size());
+			for (int type : shellTypes[iatom]) {
+				BasisShell shell;
+				shell.ShellType = static_cast<short>(type);
+				shell.NumPrims = 2;
+				shell.Exponent = {1.3f, 0.4f};
+				const float scale = 0.5f + 0.1f * static_cast<float>(basis.Shells.size());
+				shell.NormCoef = {0.6f * scale, 0.5f * scale};
+				if (type == LShell) shell.NormCoef = {0.6f * scale, 0.5f * scale, 0.3f * scale, 0.2f * scale};
+				shell.InputCoef = shell.NormCoef;
+				numFunctions += shell.GetNumFuncs(spherical);
+				basis.Shells.push_back(shell);
+			}
+			basis.BasisMap[2 * iatom + 1] = static_cast<long>(basis.Shells.size()) - 1;
+		}
+		basis.NumShells = static_cast<long>(basis.Shells.size());
+		basis.MapLength = static_cast<long>(shellTypes.size());
+	}
+};
+
+/// A repeatable, non-trivial set of coefficients (never close to zero).
+std::vector<float> Coefficients(long count) {
+	std::vector<float> v(static_cast<size_t>(count));
+	for (long i = 0; i < count; i++)
+		v[static_cast<size_t>(i)] = 0.15f + 0.07f * static_cast<float>((i * 7) % 11) * ((i % 3 == 0) ? -1.0f : 1.0f);
+	return v;
+}
+
+/// Runs the streamlined grid on a synthetic orbital and returns the
+/// largest difference from CalculateMOAmplitude at the grid points, relative
+/// to the largest amplitude. screenedShells receives the shells screened out.
+double StreamlinedMismatch(const SyntheticBasis & sb, const std::vector<float> & mo, bool spherical,
+						   long & screenedShells, double & largest) {
+	Orb3DSurface surface(gPreferences);
+	surface.UseSphericalHarmonics(spherical);
+	CoreAccess::Prepare(surface);
+
+	std::vector<int> atomScreen, shellScreen, shellTypes, shellIndex;
+	std::vector<CPoint3D> atomList;
+	std::vector<short> shellsPerAtom;
+	std::vector<float> reducedVector;
+	const long numAtoms = static_cast<long>(sb.atoms.size());
+	SetupMOScreens(&sb.basis, mo.data(), sb.atoms.data(), atomScreen, shellScreen, numAtoms, atomList,
+				   shellsPerAtom, reducedVector, shellTypes, shellIndex, spherical);
+	screenedShells = static_cast<long>(std::count_if(shellScreen.begin(), shellScreen.end(), [](int s) {return s != 0;}));
+
+	Progress progress;
+	std::atomic<long> percent(0);
+	surface.CalculateGridStreamlined(0, kPoints, atomList, &sb.basis, reducedVector, numAtoms, &progress, &percent,
+									 &atomScreen, &shellScreen, shellTypes, shellIndex, shellsPerAtom, false);
+	const std::vector<float> & grid = CoreAccess::Grid(surface);
+
+	double worst = 0.0;
+	largest = 0.0;
+	long n = 0;
+	for (long ix = 0; ix < kPoints; ix++)
+		for (long iy = 0; iy < kPoints; iy++)
+			for (long iz = 0; iz < kPoints; iz++) {
+				const float reference = CalculateMOAmplitude(kOrigin + ix * kIncrement, kOrigin + iy * kIncrement,
+					kOrigin + iz * kIncrement, sb.atoms.data(), &sb.basis, mo.data(), numAtoms, spherical);
+				worst = std::max(worst, static_cast<double>(std::fabs(grid[static_cast<size_t>(n)] - reference)));
+				largest = std::max(largest, static_cast<double>(std::fabs(reference)));
+				n++;
+			}
+	return worst / (largest > 0.0 ? largest : 1.0);
+}
+
+/// Every shell type, nothing screened out: the kernels of the streamlined
+/// grid must give what CalculateMOAmplitude gives.
+void TestEveryShellType() {
+	const std::vector<CPoint3D> positions = {CPoint3D(0.0f, 0.0f, 0.0f), CPoint3D(0.6f, 0.2f, -0.3f)};
+	const int types[] = {LShell, SShell, PShell, DShell, FShell, GShell, HShell, IShell};
+	for (bool spherical : {false, true}) {
+		for (int type : types) {
+			if (spherical && type == LShell) continue;	// the L shell is not spherical
+			const std::vector<std::vector<int> > shells = {{SShell, type}, {PShell, type}};
+			SyntheticBasis sb(shells, positions, spherical);
+			const std::vector<float> mo = Coefficients(sb.numFunctions);
+			long screened = 0;
+			double largest = 0.0;
+			const double mismatch = StreamlinedMismatch(sb, mo, spherical, screened, largest);
+			const std::string name = std::string(spherical ? "spherical" : "cartesian") + " shell type " + std::to_string(type);
+			Check(screened == 0 && largest > 0.0, name + ": nothing screened out, orbital not zero");
+			Check(mismatch < 1.0e-4, name + ": streamlined grid matches CalculateMOAmplitude (relative error "
+				  + std::to_string(mismatch) + ")");
+		}
+	}
+}
+
+} // namespace
+
+int main(int argc, char ** argv) {
+	if (argc != 2) {
+		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+		return 2;
+	}
+	if (!InitCorePreferences(argv[1])) {
+		std::fprintf(stderr, "unable to load preferences\n");
+		return 2;
+	}
+	TestEveryShellType();
+	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
+	return gFailures ? 1 : 0;
+}

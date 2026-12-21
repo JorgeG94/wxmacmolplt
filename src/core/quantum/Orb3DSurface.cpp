@@ -446,7 +446,7 @@ inline float AngularSHFShell(float x, float y, float z, float x2, float y2, floa
 inline float AngularSHGShell(float x, float y, float z, float x2, float y2, float z2, float r2, const float * c) {
 	float VectorSum = (x2*x2+y2*y2-6*x2*y2)*c[0]+
 		(x2-3*y2)*x*z*c[1]+
-		(7*z2-r2)*c[2]+
+		(x2-y2)*(7*z2-r2)*c[2]+
 		x*z*(7*z2-3*r2)*c[3]+
 		((35*z2*z2-30*z2*r2+3*r2*r2))*c[4]+
 		y*z*(7*z2-3*r2)*c[5]+
