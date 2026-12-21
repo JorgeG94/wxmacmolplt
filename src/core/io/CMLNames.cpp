@@ -993,121 +993,123 @@ const char * SurfaceTypeToText(const SurfaceType & s)
     }
 }  
 
-#define MATCH(s, t, j, k, type)                                            \
-if (!s || !*s) return false;                                             \
-for (int i = (int) j; i != (int) k; ++i)                                 \
-{                                                                        \
-    if (strcmp(s, CML_convert((type) i)) == 0)                             \
-    {                                                                      \
-		t = (type) i;                                                        \
-			return true;                                                     \
-    }                                                                      \
-}                                                                        \
-return false;                                                            \
+/// Find the enumerator whose name CML_convert gives for s. Returns false if s is empty or matches none.
+template <class T>
+static bool MatchName(const char * s, T & t, int count)
+{
+	if (!s || !*s) return false;
+	for (int i = 0; i != count; ++i) {
+		if (strcmp(s, CML_convert(static_cast<T>(i))) == 0) {
+			t = static_cast<T>(i);
+			return true;
+		}
+	}
+	return false;
+}
 
 bool CML_convert(const char * s, CML_Element & t)
 {
-    MATCH(s, t, 0, NumberCMLElements, CML_Element)
+    return MatchName(s, t, NumberCMLElements);
 }
 bool CML_convert(const char * s, CML_Attribute & t)
 {
-    MATCH(s, t, 0, NumberCMLAttributes, CML_Attribute)
+    return MatchName(s, t, NumberCMLAttributes);
 }
 bool CML_convert(const char * s, MMP_NameSpace & t)
 {
-    MATCH(s, t, 0, NumberMMPNames, MMP_NameSpace)
+    return MatchName(s, t, NumberMMPNames);
 }
 bool CML_convert(const char * s, MMP_VibRecNameSpace & t)
 {
-    MATCH(s, t, 0, NumberMMPVibRecItems, MMP_VibRecNameSpace)
+    return MatchName(s, t, NumberMMPVibRecItems);
 }
 bool CML_convert(const char * s, MMP_MetadataNamespace & t)
 {
-    MATCH(s, t, 0, NumberMMPMetadataNames, MMP_MetadataNamespace)
+    return MatchName(s, t, NumberMMPMetadataNames);
 }
 bool CML_convert(const char * s, MMP_MolListNameSpace & t)
 {
-    MATCH(s, t, 0, NumberMMPMolListItems, MMP_MolListNameSpace)
+    return MatchName(s, t, NumberMMPMolListItems);
 }
 bool CML_convert(const char * s, MMP_SurfaceNameSpace & t)
 {
-    MATCH(s, t, 0, NumberMMPSurfaceItems, MMP_SurfaceNameSpace)
+    return MatchName(s, t, NumberMMPSurfaceItems);
 }
 bool CML_convert(const char * s, MMP_OrbitalSetNS & t)
 {
-    MATCH(s, t, 0, NumberMMPOrbitalSetNSItems, MMP_OrbitalSetNS)
+    return MatchName(s, t, NumberMMPOrbitalSetNSItems);
 }
 bool CML_convert(const char * s, MMP_MetaWindowItems & t)
 {
-    MATCH(s, t, 0, NumberMMPMetaWindowItems, MMP_MetaWindowItems)
+    return MatchName(s, t, NumberMMPMetaWindowItems);
 }
 bool CML_convert(const char * s, MMP_InternalCoordNS & t)
 {
-    MATCH(s, t, 0, NumberMMPInternalCoordItems, MMP_InternalCoordNS)
+    return MatchName(s, t, NumberMMPInternalCoordItems);
 }
 bool CML_convert(const char * s, MMP_BasisSetNS & t)
 {
-    MATCH(s, t, 0, NumberMMPBasisSetItems, MMP_BasisSetNS)
+    return MatchName(s, t, NumberMMPBasisSetItems);
 }
 bool CML_convert(const char * s, MMP_InputOptionsNS & t)
 {
-    MATCH(s, t, 0, NumberMMPInputOptions, MMP_InputOptionsNS)
+    return MatchName(s, t, NumberMMPInputOptions);
 }
 bool CML_convert(const char * s, MMP_IOControlGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOControlGroupItems, MMP_IOControlGroupNS)
+    return MatchName(s, t, NumberMMPIOControlGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOSystemGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOSystemGroupItems, MMP_IOSystemGroupNS)
+    return MatchName(s, t, NumberMMPIOSystemGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOBasisGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOBasisGroupItems, MMP_IOBasisGroupNS)
+    return MatchName(s, t, NumberMMPIOBasisGroupItems);
 }
 bool CML_convert(const char * s, MMP_IODataGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIODataGroupItems, MMP_IODataGroupNS)
+    return MatchName(s, t, NumberMMPIODataGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOGuessGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOGuessGroupItems, MMP_IOGuessGroupNS)
+    return MatchName(s, t, NumberMMPIOGuessGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOSCFGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOSCFGroupItems, MMP_IOSCFGroupNS)
+    return MatchName(s, t, NumberMMPIOSCFGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOMP2GroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOMP2GroupItems, MMP_IOMP2GroupNS)
+    return MatchName(s, t, NumberMMPIOMP2GroupItems);
 }
 bool CML_convert(const char * s, MMP_IOHessGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOHessGroupItems, MMP_IOHessGroupNS)
+    return MatchName(s, t, NumberMMPIOHessGroupItems);
 }
 bool CML_convert(const char * s, MMP_IODFTGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIODFTGroupItems, MMP_IODFTGroupNS)
+    return MatchName(s, t, NumberMMPIODFTGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOStatPtGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOStatPtGroupItems, MMP_IOStatPtGroupNS)
+    return MatchName(s, t, NumberMMPIOStatPtGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOEFPGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOEFPGroupItems, MMP_IOEFPGroupNS)
+    return MatchName(s, t, NumberMMPIOEFPGroupItems);
 }
 bool CML_convert(const char * s, MMP_IOFMOGroupNS & t)
 {
-    MATCH(s, t, 0, NumberMMPIOFMOGroupItems, MMP_IOFMOGroupNS)
+    return MatchName(s, t, NumberMMPIOFMOGroupItems);
 }
 bool CML_convert(const char * s, MMP_WindowDataNS & t)
 {
-    MATCH(s, t, 0, NumberMMPWindowDataItems, MMP_WindowDataNS)
+    return MatchName(s, t, NumberMMPWindowDataItems);
 }
 bool CML_convert(const char * s, MMP_AnnotationTypesNS & t)
 {
-    MATCH(s, t, 0, NumberMMPAnnotationTypes, MMP_AnnotationTypesNS)
+    return MatchName(s, t, NumberMMPAnnotationTypes);
 }
 bool TextToSurfaceType(const char * t, SurfaceType & s) {
 	if (!t || !*t) return false;

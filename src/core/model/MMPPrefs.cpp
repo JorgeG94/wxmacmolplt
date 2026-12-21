@@ -1430,49 +1430,51 @@ const char * MMPPref_convert(MMPEnergyOptions t)
     }
 }  
 
-#define MATCH(s, t, j, k, type)                                            \
-if (!s || !*s) return false;                                             \
-for (int i = (int) j; i != (int) k; ++i)                                 \
-{                                                                        \
-    if (strcmp(s, MMPPref_convert((type) i)) == 0)                             \
-    {                                                                      \
-		t = (type) i;                                                        \
-			return true;                                                     \
-    }                                                                      \
-}                                                                        \
-return false;                                                            \
+/// Find the enumerator whose name MMPPref_convert gives for s. Returns false if s is empty or matches none.
+template <class T>
+static bool MatchName(const char * s, T & t, int count)
+{
+	if (!s || !*s) return false;
+	for (int i = 0; i != count; ++i) {
+		if (strcmp(s, MMPPref_convert(static_cast<T>(i))) == 0) {
+			t = static_cast<T>(i);
+			return true;
+		}
+	}
+	return false;
+}
 
 bool MMPPref_convert(const char * s, MMPPref_Element & t)
 {
-    MATCH(s, t, 0, NumberMMPPrefElements, MMPPref_Element)
+    return MatchName(s, t, NumberMMPPrefElements);
 }
 bool MMPPref_convert(const char * s, MMPPref_Color & t)
 {
-    MATCH(s, t, 0, NumberMMPColorElements, MMPPref_Color)
+    return MatchName(s, t, NumberMMPColorElements);
 }
 bool MMPPref_convert(const char * s, MMPref_WinRect & t)
 {
-    MATCH(s, t, 0, NumberMMPPrefWinRectElements, MMPref_WinRect)
+    return MatchName(s, t, NumberMMPPrefWinRectElements);
 }
 bool MMPPref_convert(const char * s, MMPFileOpts & t)
 {
-    MATCH(s, t, 0, NumberMMPFileOpts, MMPFileOpts)
+    return MatchName(s, t, NumberMMPFileOpts);
 }
 bool MMPPref_convert(const char * s, MMPAtomAttribs & t)
 {
-    MATCH(s, t, 0, NumberMMPAtomAttribs, MMPAtomAttribs)
+    return MatchName(s, t, NumberMMPAtomAttribs);
 }
 bool MMPPref_convert(const char * s, MMPMolDisplayElments & t)
 {
-    MATCH(s, t, 0, NumberMMPMolDisplayElements, MMPMolDisplayElments)
+    return MatchName(s, t, NumberMMPMolDisplayElements);
 }
 bool MMPPref_convert(const char * s, MMPSurfaceWinElements & t)
 {
-    MATCH(s, t, 0, NumberMMPSurfWinElements, MMPSurfaceWinElements)
+    return MatchName(s, t, NumberMMPSurfWinElements);
 }
 bool MMPPref_convert(const char * s, MMPEnergyOptions & t)
 {
-    MATCH(s, t, 0, NumberMMPEnergyOptions, MMPEnergyOptions)
+    return MatchName(s, t, NumberMMPEnergyOptions);
 }
 
 static unsigned char oxidation_numbers[kMaxAtomTypes] = {
