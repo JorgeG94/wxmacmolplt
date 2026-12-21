@@ -57,6 +57,62 @@ static bool Read(const std::string & path, MoleculeData & data) {
 	return result > 0;
 }
 
+
+/// Writes `data` as CML to a temporary file and reads it back into `copy`.
+static bool CMLRoundTrip(MoleculeData & data, MoleculeData & copy) {
+	std::string path = std::string("core_reader_test_cml_roundtrip.cml");
+	FILE * out = fopen(path.c_str(), "wb");
+	if (!out) return false;
+	{
+		BufferFile buffer(out, true);
+		data.WriteCMLFile(&buffer, gPreferences, NULL, true, true);
+	}
+	fclose(out);
+	FILE * in = fopen(path.c_str(), "rb");
+	if (!in) return false;
+	long result = 0;
+	{
+		BufferFile buffer(in, false);
+		Progress progress;
+		result = copy.OpenCMLFile(&buffer, gPreferences, NULL, &progress, false);
+	}
+	fclose(in);
+	remove(path.c_str());
+	return result > 0;
+}
+
+/// A gradient written to CML must come back: vectors, RMS and maximum.
+static void CheckCMLGradientRoundTrip(const std::string & path, long frameIndex) {
+	MoleculeData data(NULL);
+	MoleculeData copy(NULL);
+	if (!Read(path, data) || !CMLRoundTrip(data, copy)) {
+		Check(false, "CML round trip reads: " + path);
+		return;
+	}
+	data.SetCurrentFrame(frameIndex > 0 ? frameIndex : data.GetNumFrames());
+	copy.SetCurrentFrame(frameIndex > 0 ? frameIndex : copy.GetNumFrames());
+	Frame * a = data.GetCurrentFramePtr();
+	Frame * b = copy.GetCurrentFramePtr();
+	Check(a && b && a->GradientVectorAvailable(), "CML round trip source has gradient: " + path);
+	if (!a || !b) return;
+	Check(b->GradientVectorAvailable(), "CML gradient vectors survive a round trip: " + path);
+	Check(b->HasRMSGradient() && b->HasMaxGradient(),
+		  "CML gradient summary survives a round trip: " + path);
+	Check(std::fabs(a->GetRMSGradient() - b->GetRMSGradient()) <= 1e-5 * a->GetRMSGradient(),
+		  "CML gradient RMS keeps its value: " + path);
+	Check(std::fabs(a->GetMaxGradient() - b->GetMaxGradient()) <= 1e-5 * a->GetMaxGradient(),
+		  "CML gradient maximum keeps its value: " + path);
+	bool same = b->GradientVectorAvailable();
+	for (long i = 0; same && i < a->GetNumAtoms(); i++) {
+		CPoint3D ga, gb;
+		same = a->RetrieveAtomGradient(i, ga) && b->RetrieveAtomGradient(i, gb) &&
+			std::fabs(ga.x - gb.x) <= 1e-5 * std::fabs(ga.x) + 1e-12 &&
+			std::fabs(ga.y - gb.y) <= 1e-5 * std::fabs(ga.y) + 1e-12 &&
+			std::fabs(ga.z - gb.z) <= 1e-5 * std::fabs(ga.z) + 1e-12;
+	}
+	Check(same, "CML gradient vectors keep their values: " + path);
+}
+
 /// Checks the gradient of frame `frameIndex` (1-based, -1 for the last).
 static void CheckGradientSummary(const std::string & path, long frameIndex,
 								 double rms, double maximum) {
@@ -174,6 +230,9 @@ int main(int argc, char ** argv) {
 						 9.4686e-8, 1.64e-7);
 	CheckGradientSummary(src + "/samples/water.log", -1,
 						 1.1909333e-7, 2.52e-7);	// GAMESS 2006 table without a units line
+
+	CheckCMLGradientRoundTrip(src + "/tests/golden/inputs/gamess/exam02.log", 1);
+	CheckCMLGradientRoundTrip(src + "/tests/golden/inputs/gamess/exam10.log", -1);
 
 	MoleculeData vibrationData(NULL);
 	if (!Read(src + "/tests/golden/inputs/gamess/exam10.log", vibrationData)) {
