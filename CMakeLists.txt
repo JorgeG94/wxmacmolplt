@@ -142,6 +142,13 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/basis-labels COMMAND core_basis_labels_test)
 
+    add_executable(core_svd_test tests/core/core_svd_test.cpp)
+    target_link_libraries(core_svd_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_svd_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/svd COMMAND core_svd_test)
+
     add_executable(core_rotate_vectors_test tests/core/core_rotate_vectors_test.cpp)
     target_link_libraries(core_rotate_vectors_test PRIVATE macmolplt_core)
     if(MSVC)
