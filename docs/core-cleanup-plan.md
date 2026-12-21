@@ -3,8 +3,8 @@
 Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
-the `InputGroups*` files, `InputData` and `BasisSet`; stage 4 steps 1, 2 and
-the surface arrays of step 3 done (see its notes). Goal: make the old
+`src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
+1, 2 and the surface arrays of step 3 done (see its notes). Goal: make the old
 part of
 `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
@@ -382,6 +382,17 @@ time as the named stages without sharing a file.
   and `ostringstream` both follow the global locale.
 - Parallel: by file group (InputData; BasisSet and DataClasses; readers);
   `BFiles.h` is shared, so change its `WriteLine` overloads first and alone.
+- Done (2026-12-21): no `sprintf/strcpy/strcat` left in `src/core/` or in
+  `app/FileExport.cpp` and `app/choosevecgroup.cpp`; every core file that was
+  cleaned is on the `-Werror` list. Output stayed byte-identical (checked
+  through `core/writers`, the new `core/surface-text` and POV cases, and
+  throwaway comparisons of the app's exports). Defects fixed on the way:
+  EXETYP overflow (10), MOREAD without a basis (11), `WriteINDAT` overread
+  (12), `WriteLine` overrun on a line longer than the buffer, `&#xD;` read
+  as a vertical tab, surface labels shared between copies, unchecked IRC/DRC
+  point and time reads, and `ParseGAMESSBasisSet` reading past the atoms.
+  Left: one `sprintf` in `surfaceDlg.cpp`, one `strcpy` in `MolDisplayWin.cpp`, the
+  readers' fixed-offset `sscanf` and the `FindKeyWord` contract.
 
 ### 4. Ownership: raw arrays to RAII (large, split in steps)
 
