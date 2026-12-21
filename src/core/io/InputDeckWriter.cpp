@@ -55,24 +55,22 @@ void MOPacInternals::WriteCoordinatesToFile(BufferFile * File, MoleculeData * Ma
 	float unitConversion = 1.0f;
 	InputData * lOptions = MainData->GetInputData();
 	if (lOptions && lOptions->Data->GetUnits()) unitConversion = kAng2BohrConversion;
-		Str255	AtomLabel;
 		Frame *	cFrame = MainData->GetCurrentFramePtr();
 
 	for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
-		Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
-		AtomLabel[AtomLabel[0]+1] = 0;
+		const std::string AtomLabel = Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1);
 		std::string Out;
-		if (iatom==0) Out = mmp::Format("%s", (char *) &(AtomLabel[1]));
+		if (iatom==0) Out = mmp::Format("%s", AtomLabel.c_str());
 		else if (iatom == 1)
-			Out = mmp::Format("%s  %ld %10.5f", (char *) &(AtomLabel[1]),
+			Out = mmp::Format("%s  %ld %10.5f", AtomLabel.c_str(),
 				ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion);
 		else if (iatom == 2)
 			Out = mmp::Format("%s   %ld %10.5f  %ld %8.4f",
-				(char *) &(AtomLabel[1]), ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion, 
+				AtomLabel.c_str(), ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion, 
 				ConnectionAtoms[3*iatom+1]+1, Values[3*iatom+1]);
 		else
 			Out = mmp::Format("%s   %ld %10.5f  %ld %8.4f  %ld %8.4f",
-				(char *) &(AtomLabel[1]), ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion, 
+				AtomLabel.c_str(), ConnectionAtoms[3*iatom]+1, Values[3*iatom]*unitConversion, 
 				ConnectionAtoms[3*iatom+1]+1, Values[3*iatom+1],
 				ConnectionAtoms[3*iatom+2]+1, Values[3*iatom+2]);
 		File->WriteLine(Out, true);
@@ -85,24 +83,22 @@ void MOPacInternals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeDa
 	float unitConversion = 1.0f;
 	InputData * lOptions = MainData->GetInputData();
 	if (lOptions && lOptions->Data->GetUnits()) unitConversion = kAng2BohrConversion;
-	Str255	AtomLabel;
 	Frame *	cFrame = MainData->GetCurrentFramePtr();
 	
 	for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
-		Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
-		AtomLabel[AtomLabel[0]+1] = 0;
+		const std::string AtomLabel = Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1);
 		std::string Out;
-		if (iatom==0) Out = mmp::Format("%s", (char *) &(AtomLabel[1]));
+		if (iatom==0) Out = mmp::Format("%s", AtomLabel.c_str());
 		else if (iatom == 1)
-			Out = mmp::Format("%s   %10.5f", (char *) &(AtomLabel[1]),
+			Out = mmp::Format("%s   %10.5f", AtomLabel.c_str(),
 					Values[3*iatom]*unitConversion);
 		else if (iatom == 2)
 			Out = mmp::Format("%s   %10.5f 0 %8.4f 0 %ld %ld",
-					(char *) &(AtomLabel[1]), Values[3*iatom]*unitConversion, 
+					AtomLabel.c_str(), Values[3*iatom]*unitConversion, 
 					Values[3*iatom+1], ConnectionAtoms[3*iatom]+1, ConnectionAtoms[3*iatom+1]+1);
 		else
 			Out = mmp::Format("%s   %10.5f 0 %8.4f 0 %8.4f 0 %ld %ld %ld",
-					(char *) &(AtomLabel[1]), Values[3*iatom]*unitConversion, Values[3*iatom+1],
+					AtomLabel.c_str(), Values[3*iatom]*unitConversion, Values[3*iatom+1],
 					Values[3*iatom+2], ConnectionAtoms[3*iatom]+1,
 					ConnectionAtoms[3*iatom+1]+1, ConnectionAtoms[3*iatom+2]+1);
 		File->WriteLine(Out, true);

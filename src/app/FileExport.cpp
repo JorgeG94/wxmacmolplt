@@ -232,10 +232,8 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 					lFrame->Vibs->Frequencies[lFrame->Vibs->CurrentMode].c_str(), i+1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
-					Str255	Label;
-				Prefs->GetAtomLabel(lAtoms[j].Type-1, Label);
-				Label[Label[0]+1]=0;
-				text = mmp::Format("%s %.4f %.4f %.4f", &(Label[1]), tempAtoms[j].x,
+				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].Type-1);
+				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), tempAtoms[j].x,
 					tempAtoms[j].y, tempAtoms[j].z);
 				Buffer->PutText(text.c_str());
 				CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
@@ -255,10 +253,8 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 					lFrame->Vibs->Frequencies[i].c_str());
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
-					Str255	Label;
-				Prefs->GetAtomLabel(lAtoms[j].Type-1, Label);
-				Label[Label[0]+1]=0;
-				text = mmp::Format("%s %.4f %.4f %.4f", &(Label[1]), lAtoms[j].Position.x,
+				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].Type-1);
+				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), lAtoms[j].Position.x,
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
 				Buffer->PutText(text.c_str());
 				long cmode = (lFrame->GetNumAtoms())*i;
@@ -275,10 +271,8 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 			text = mmp::Format("%lf Frame %ld", lFrame->Energy, i+1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
-					Str255	Label;
-				Prefs->GetAtomLabel(lAtoms[j].GetType()-1, Label);
-				Label[Label[0]+1]=0;
-				text = mmp::Format("%s %.4f %.4f %.4f", &(Label[1]), lAtoms[j].Position.x,
+				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].GetType()-1);
+				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), lAtoms[j].Position.x,
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
 				Buffer->PutText(text.c_str());
 				if (lFrame->Vibs) {	//There are normal modes with this frame so setup drawing parameters
@@ -323,12 +317,10 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 		mpAtom * lAtoms = lFrame->Atoms.data();
 		long i;
 	for (i=0; i<lFrame->GetNumAtoms(); ++i) {
-			Str255	Label;
-		Prefs->GetAtomLabel(lAtoms[i].GetType()-1, Label);
-		Label[Label[0]+1]=0;
+		const std::string Label = Prefs->GetAtomLabel(lAtoms[i].GetType()-1);
 		Line = mmp::Format("%10.4f%10.4f%10.4f %-3s 0  0  0  0  0  0  0  0  0  0  0  0",
 			lAtoms[i].Position.x, lAtoms[i].Position.y,
-			lAtoms[i].Position.z, &(Label[1]));
+			lAtoms[i].Position.z, Label.c_str());
 		Buffer->WriteLine(Line, true);
 	}
 	if (lFrame->GetNumBonds() > 0) {

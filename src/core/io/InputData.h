@@ -183,7 +183,6 @@ class ControlGroup {
 		static const char * GetGAMESSRunText(const TypeOfRun & r);
 		inline TypeOfRun GetRunType(void) const {return RunType;};
 		short GetExeType(void);
-		short GetExeType(Str255 ExeText);
 		short SetExeType(const char *ExeText);
 		short SetExeType(short NewType);
 		short SetMaxIt(short NumIt);

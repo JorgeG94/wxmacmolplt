@@ -206,24 +206,6 @@ void WinPrefs::SetAtomLabel(long AtomNum, const std::string & text) {
 	for (; pos < 3; pos++) AtomLabels[AtomNum][pos] = 0;
 }
 
-void WinPrefs::GetAtomLabel(long AtomNum, Str255 text) {
-	int		TextLength=0;
-	while (AtomLabels[AtomNum][TextLength]) {
-		text[1+TextLength] = AtomLabels[AtomNum][TextLength];
-		TextLength++;
-		if (TextLength >= 3) break;		//Maximum of 3 char labels
-	}
-	text[0] = TextLength;	//Copy the length byte
-}
-void WinPrefs::SetAtomLabel(long AtomNum, Str255 text) {
-	int		TextLength = text[0], pos=0;
-	if (TextLength > 3) TextLength = 3;		//truncate labels longer than 3 char
-	for (; pos < TextLength; pos++) {	//I know, I know. This copies in reverse order, but its only 3 bytes
-		AtomLabels[AtomNum][pos] = text[1+pos];
-	}
-	if (pos < 3) AtomLabels[AtomNum][pos] = '\0';
-}
-
 long WinPrefs::SetAtomSize(long AtomNum, long NewSize) {
 	if ((NewSize >= 0) && (NewSize < 1000))	//Don't allow huge or negative atom sizes
 		AtomSizes[AtomNum] = NewSize;

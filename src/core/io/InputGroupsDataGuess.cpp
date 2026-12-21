@@ -282,11 +282,9 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 			for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 				if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
 					if ((Coord > UniqueCoordType)||(cFrame->Atoms[iatom].IsSymmetryUnique())) {
-						Str255 AtomLabel;
-						Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
-						AtomLabel[AtomLabel[0]+1] = 0;
+						const std::string AtomLabel = Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1);
 						File->WriteLine(mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f",
-							(char *) &(AtomLabel[1]), (float) (cFrame->Atoms[iatom].GetType()), 
+							AtomLabel.c_str(), (float) (cFrame->Atoms[iatom].GetType()), 
 							cFrame->Atoms[iatom].Position.x*unitConversion,
 							cFrame->Atoms[iatom].Position.y*unitConversion,
 							cFrame->Atoms[iatom].Position.z*unitConversion), true);
@@ -311,11 +309,9 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 			if (unique) atomTypes.push_back(atomT);
 		}
 		for (int i=0; i<atomTypes.size(); i++) {
-			Str255 AtomLabel;
-			Prefs->GetAtomLabel(atomTypes[i]-1, AtomLabel);
-			AtomLabel[AtomLabel[0]+1] = 0;
+			const std::string AtomLabel = Prefs->GetAtomLabel(atomTypes[i]-1);
 			// the position is unnescessary, these are here to generate the basis set only.
-			File->WriteLine(mmp::Format("%s   %d", (char *) &(AtomLabel[1]), atomTypes[i]), true);
+			File->WriteLine(mmp::Format("%s   %d", AtomLabel.c_str(), atomTypes[i]), true);
 		}
 	}
 	
@@ -389,11 +385,9 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 		File->WriteLine(" $FMOXYZ ", true);
 		for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 			if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
-				Str255 AtomLabel;
-				Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1, AtomLabel);
-				AtomLabel[AtomLabel[0]+1] = 0;
+				const std::string AtomLabel = Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1);
 				File->WriteLine(mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f",
-						(char *) &(AtomLabel[1]), (float) (cFrame->Atoms[iatom].GetType()), 
+						AtomLabel.c_str(), (float) (cFrame->Atoms[iatom].GetType()), 
 						cFrame->Atoms[iatom].Position.x*unitConversion,
 						cFrame->Atoms[iatom].Position.y*unitConversion,
 						cFrame->Atoms[iatom].Position.z*unitConversion), true);

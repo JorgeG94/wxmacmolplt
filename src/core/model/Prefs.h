@@ -454,11 +454,9 @@ class WinPrefs {
 			if ((NewValue >= 0.01)&&(NewValue<= 2000000.0)) GradientScale = NewValue;
 			return GradientScale;};
 		inline unsigned char * GetAtomLabelLoc(void) {return &(AtomLabels[0][0]);};
-		void GetAtomLabel(long AtomNum, Str255 text);
 		/// The element symbol shown for atom type AtomNum (0-based).
 		std::string GetAtomLabel(long AtomNum) const;
 		void SetAtomLabel(long AtomNum, const std::string & text);
-		void SetAtomLabel(long AtomNum, Str255 text);
 		inline long * GetAtomSizeLoc(void) {return AtomSizes;};
 		inline long GetAtomSize(long AtomNum) const {return AtomSizes[AtomNum];};
 		long SetAtomSize(long AtomNum, long NewSize);
