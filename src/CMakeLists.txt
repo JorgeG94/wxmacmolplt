@@ -107,6 +107,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/InputGroupsSystemBasis.cpp
             core/io/readers/GamessLogReader.cpp
             core/io/readers/GamessTrajectoryReader.cpp
+            core/io/XML.cpp
             core/quantum/BasisSet.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp

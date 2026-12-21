@@ -274,6 +274,15 @@ std::ostream & operator << (std::ostream & target, const XMLDocument & toWrite) 
 	return target;
 }
 
+//Allocate a new[] copy of a C string (the XML classes own their text and
+//delete[] it).
+static char * DuplicateCString(const char * source) {
+	const size_t length = strlen(source) + 1;
+	char * copy = new char[length];
+	memcpy(copy, source, length);
+	return copy;
+}
+
 XMLAttribute::XMLAttribute(void) {
 	name = value = NULL;
 	next = NULL;
@@ -286,14 +295,8 @@ XMLAttribute::XMLAttribute(const char * n, const char * v) {
 	next = NULL;
 	namespaceID = 0;
 	if (n != NULL) {
-		size_t i = strlen(n);
-		name = new char[i+1];
-		strcpy(name, n);
-		if (v != NULL) {
-			i = strlen(v);
-			value = new char [i+1];
-			strcpy(value, v);
-		}
+		name = DuplicateCString(n);
+		if (v != NULL) value = DuplicateCString(v);
 	}
 }
 
@@ -312,9 +315,7 @@ void XMLAttribute::setName(char * n) {
 			delete [] name;
 			name = NULL;
 		}
-		size_t i = strlen(n);
-		name = new char [i+1];
-		strcpy(name, n);
+		name = DuplicateCString(n);
 	}
 }
 
@@ -324,9 +325,7 @@ void XMLAttribute::setValue(char * v) {
 			delete [] value;
 			value = NULL;
 		}
-		size_t i = strlen(v);
-		value = new char [i+1];
-		strcpy(value, v);
+		value = DuplicateCString(v);
 	}
 }
 
@@ -529,14 +528,8 @@ XMLElement::XMLElement(const char * n, const char * v) {
 	Initialize();
 	
 	if (n != NULL) {
-		size_t i = strlen(n) + 1;
-		name = new char[i];
-		strcpy(name, n);
-		if (v != NULL) {
-			i = strlen(v) + 1;
-			value = new char[i];
-			strcpy(value, v);
-		}
+		name = DuplicateCString(n);
+		if (v != NULL) value = DuplicateCString(v);
 	}
 }
 #ifdef UseXERCESC
