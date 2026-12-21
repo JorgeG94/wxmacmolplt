@@ -66,10 +66,11 @@ void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs
 	WinPrefs * Prefs = &prefs;
 	const bool AllFrames = allFrames;
 	std::string text;
-	long	a1, a2, a3;
-
 	EnergyOptions * lEOpts = Prefs->GetEnergyOptions();
 	GraphOptions * lPOpts = Prefs->GetGraphOptions();
+	const long a1 = lPOpts->Get1stAtom();
+	const long a2 = lPOpts->Get2ndAtom();
+	const long a3 = lPOpts->Get3rdAtom();
 	bool	PlotTE = lEOpts->PlotEnergy();
 	bool	PlotMPE = lEOpts->PlotMPEnergy();
 	bool PlotKE = lEOpts->PlotKEnergy();
@@ -83,15 +84,10 @@ void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs
 	if (lPOpts->PlotRMSGradient()) Buffer->PutText("\tRMS Gradient");
 	if (lPOpts->PlotMaxGradient()) Buffer->PutText("\tMax Gradient");
 	if (lPOpts->PlotBondLength()) {
-		a1 = lPOpts->Get1stAtom();
-		a2 = lPOpts->Get2ndAtom();
 		text = mmp::Format("\tBond %ld-%ld", a1+1, a2+1);
 		Buffer->PutText(text.c_str());
 	}
 	if (lPOpts->PlotBondAngle()) {
-		a1 = lPOpts->Get1stAtom();
-		a2 = lPOpts->Get2ndAtom();
-		a3 = lPOpts->Get3rdAtom();
 		text = mmp::Format("\tAngle %ld-%ld-%ld", a1+1, a2+1, a3+1);
 		Buffer->PutText(text.c_str());
 	}

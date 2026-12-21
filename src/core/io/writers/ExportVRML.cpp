@@ -69,7 +69,7 @@ void WriteVRML(BufferFile & out, const MoleculeData & data, const WinPrefs & pre
 	Matrix4D rotMat;
 	CPoint3D NormalOffset, NormStart = CPoint3D(0.0f, 1.0f, 0.0f);
 	double theta;
-	double axisX, axisY, axisZ;
+	double axisX = 0.0, axisY = 0.0, axisZ = 0.0;
 	
 	for (long ibond=0; ibond<NumBonds; ++ibond) {
 		CPoint3D v1, v2, offset;
