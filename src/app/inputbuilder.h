@@ -26,6 +26,7 @@
 
 #include "wxUglyChoice.h"
 #include "InputData.h"
+#include <memory>
 
 /*!
  * Forward declarations
@@ -684,7 +685,7 @@ public:
 	wxButton* advanced_button;
 ////@end InputBuilderWindow member variables
 
-    InputData * TmpInputRec;
+    std::unique_ptr<InputData> TmpInputRec;	///< the builder's working copy of the options; SaveData copies it back
 	wxBoxSizer *button_sizer;
 	//local data for FMO
 	std::vector<long> FMOFragmentIds;	///< Vector containing the FMO fragment mapping for each atom

@@ -167,7 +167,6 @@ InputBuilderWindow::InputBuilderWindow( wxWindow* parent, wxWindowID id, const w
 }
 
 InputBuilderWindow::~InputBuilderWindow() {
-    delete TmpInputRec;
 }
 
 /*!
@@ -287,7 +286,7 @@ bool InputBuilderWindow::Create( wxWindow* parent, wxWindowID id, const wxString
 	advanced_button = NULL;
 ////@end InputBuilderWindow member initialisation
 
-	TmpInputRec = new InputData(*((MolDisplayWin *)parent)->GetData()->GetInputData());
+	TmpInputRec = std::make_unique<InputData>(*((MolDisplayWin *)parent)->GetData()->GetInputData());
 	MoleculeData * MainData = ((MolDisplayWin *)parent)->GetData();
 	if (MainData->GetFMOFragmentId(0)>0) {	//copy them over if setup
 		Frame * cFrame = MainData->GetCurrentFramePtr();
@@ -1751,7 +1750,7 @@ bool InputBuilderWindow::ShowMP2Opts() const {
 
 bool InputBuilderWindow::ShowHessOpts() const {
 
-	return HessianGroup::IsHessianGroupNeeded(TmpInputRec);
+	return HessianGroup::IsHessianGroupNeeded(TmpInputRec.get());
 }
 
 bool InputBuilderWindow::ShowSCFOpts() const {
@@ -2238,7 +2237,7 @@ void InputBuilderWindow::SetupMOGuessItems() {
 void InputBuilderWindow::SetupHessOptsItems() {
 	if (!TmpInputRec->Hessian) TmpInputRec->Hessian.reset(new HessianGroup);
 
-	bool AnalyticPoss = TmpInputRec->Hessian->IsAnalyticHessianPossible(TmpInputRec);
+	bool AnalyticPoss = TmpInputRec->Hessian->IsAnalyticHessianPossible(TmpInputRec.get());
 	
 	bool AnalyticSelected = TmpInputRec->Hessian->GetAnalyticMethod() && AnalyticPoss;
 	mHessMethodRadio->Enable(AnalyticPoss);
@@ -2727,7 +2726,7 @@ void InputBuilderWindow::OnCancelClick( wxCommandEvent& /*event*/ )
 
 void InputBuilderWindow::SaveData(void) const {
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-    parent->GetData()->SetInputData(TmpInputRec);
+    parent->GetData()->SetInputData(TmpInputRec.get());
 	if (TmpInputRec->FMO.IsFMOActive()) {
 		if (FMOFragmentIds.size() > 0) {
 			MoleculeData * MainData = ((MolDisplayWin *)parent)->GetData();
