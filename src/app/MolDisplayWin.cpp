@@ -2986,10 +2986,10 @@ void MolDisplayWin::CloseZMatrixCalc(void) {
 void MolDisplayWin::RegenerateSymmetryDependent() {
 
 	Frame *lFrame = MainData->GetCurrentFramePtr();
-	mpAtom *lAtoms = lFrame->Atoms.data();
 
+	// Index through the frame: deleting an atom changes the storage.
 	for (long i = lFrame->GetNumAtoms() - 1; i >= 0; i--) {
-		if (!lAtoms[i].IsSymmetryUnique()) {
+		if (!lFrame->Atoms[i].IsSymmetryUnique()) {
 			MainData->DeleteAtom(i, false);
 		}
 	}
