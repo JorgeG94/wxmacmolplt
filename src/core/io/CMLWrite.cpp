@@ -473,7 +473,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 														   rbuf.str().c_str());
 			Ele->addAttribute(CML_convert(titleAttr), CML_convert(MMP_ReactionCoord));
 		}
-		if (SpecialAtoms != NULL) {
+		if (!SpecialAtoms.empty()) {
 /*			std::ostringstream atmbuf;
 			char line[kMaxLineLength];
 			for (int i=0; i<(NumModes*NumAtoms); i++) {

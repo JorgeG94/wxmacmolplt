@@ -1865,7 +1865,7 @@ void MolDisplayWin::PasteText(void) {
 			}
 
 			//If there were special atoms found turn on drawing by default
-			if (MainData->cFrame->SpecialAtoms) MainData->SetSpecialAtomDrawMode(true);
+			if (!MainData->cFrame->SpecialAtoms.empty()) MainData->SetSpecialAtomDrawMode(true);
 
 			for (long i=0; i<initialAtomCount; i++) {
 				MainData->cFrame->SetAtomSelection(i, false);

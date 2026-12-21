@@ -46,7 +46,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	AtomAllocation = 0;
 	NumBonds = 0;
 	BondAllocation = 0;
-	SpecialAtoms = NULL;
 	Vibs = NULL;
 
 	NextFrame = NULL;
@@ -83,7 +82,6 @@ Frame& Frame::operator= (const Frame& f)
 Frame::~Frame(void) {
 	if (Atoms) delete [] Atoms;
 	if (Bonds) delete [] Bonds;
-	if (SpecialAtoms) delete [] SpecialAtoms;
 	if (Vibs) delete Vibs;
 	if (Orbs.size() > 0) {
 		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
@@ -300,8 +298,10 @@ void Frame::SetMaximumGradient(float v) {
 	Gradient->SetMaximum(v);
 }
 bool Frame::AddSpecialAtom(CPoint3D Vector, long AtomNum) {
-	if (!SpecialAtoms) SpecialAtoms = new CPoint3D[AtomAllocation];
-	if (!SpecialAtoms) return false;
+	if (AtomNum < 0) return false;
+	// Sized by AtomAllocation, and grown with it so an index below the
+	// allocation is always inside the vector.
+	if (static_cast<long>(SpecialAtoms.size()) < AtomAllocation) SpecialAtoms.resize(AtomAllocation);
 	if (AtomNum >= AtomAllocation) return false;
 	SpecialAtoms[AtomNum] = Vector;
 	return true;

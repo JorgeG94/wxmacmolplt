@@ -76,7 +76,7 @@ class Frame {
 		long		AtomAllocation;
 		long		NumBonds;
 		long		BondAllocation;
-		CPoint3D *	SpecialAtoms;
+		std::vector<CPoint3D> SpecialAtoms;	///< empty until the first special atom; then at least AtomAllocation entries
 		VibRec *	Vibs;
 		std::vector<OrbitalRec *> Orbs;
 		/// Owned surfaces in display order (the order they were appended in).
