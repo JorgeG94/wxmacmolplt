@@ -106,14 +106,19 @@ float SystemGroup::GetConvertedTime(void) const {
 	switch (TimeUnits) {
 		case milleniaUnit:
 			factor = 1.0/1000.0;
+		[[fallthrough]];
 		case yearUnit:
 			factor *= 1/52.0;
+		[[fallthrough]];
 		case weekUnit:
 			factor *= 1/7.0;
+		[[fallthrough]];
 		case dayUnit:
 			factor *= 1/24.0;
+		[[fallthrough]];
 		case hourUnit:
 			factor *= 1/60.0;
+		[[fallthrough]];
 		case minuteUnit:
 		break;
 		case secondUnit:
@@ -131,14 +136,19 @@ long SystemGroup::SetConvertedTime(float NewTime) {
 	switch (TimeUnits) {
 		case milleniaUnit:
 			factor = 1000;
+		[[fallthrough]];
 		case yearUnit:
 			factor *= 52;
+		[[fallthrough]];
 		case weekUnit:
 			factor *= 7;
+		[[fallthrough]];
 		case dayUnit:
 			factor *= 24;
+		[[fallthrough]];
 		case hourUnit:
 			factor *= 60;
+		[[fallthrough]];
 		case minuteUnit:
 			result = (long)(NewTime * factor);
 		break;
@@ -196,15 +206,19 @@ double SystemGroup::SetConvertedMem(double NewMem) {
 	switch (MemUnits) {
 		case gigaBytesUnit:
 			factor *= 1024;
+		[[fallthrough]];
 		case megaBytesUnit:
 			factor *= 1024*1024;
+		[[fallthrough]];
 		case bytesUnit:
 			result = (long)(factor*NewMem/8.0);
 		break;
 		case gigaWordsUnit:
 			factor *= 1000;
+		[[fallthrough]];
 		case megaWordsUnit:
 			factor *= 1000000;
+		[[fallthrough]];
 		case wordsUnit:
 			result = (long)(factor*NewMem);
 		break;

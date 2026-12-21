@@ -94,6 +94,7 @@ void BasisSet::Normalize(bool /*InputNormed*/, bool /*NormOutput*/) {
 			switch (ShellType) {
 				case LShell:
 					NormCoef[iprim+NumPrims] = (float) (PNorm*ExpNorm*ExpNorm2*InputCoef[iprim+NumPrims]);
+					[[fallthrough]];
 				case SShell:
 					NormCoef[iprim] = (float) (SNorm*ExpNorm*InputCoef[iprim]);
 				break;
