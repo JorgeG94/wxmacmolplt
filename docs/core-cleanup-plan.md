@@ -4,9 +4,8 @@ Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
 `src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
-1-4 done, steps 5 and 6 open (see its notes). Goal: make the old
-part of
-`src/core/` safe, readable and testable without changing what it computes.
+1-4 and 6 done, step 5 open (see its notes); stage 6 mostly done (see its
+notes). Goal: make the old part of `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
 builds and passes, no reference changes without an explanation, one owner per
 file).
@@ -452,16 +451,14 @@ time as the named stages without sharing a file.
   builder's `Structure` prototypes moved to vectors too. `Frame` is not
   copyable. Fixed on the way: `memcpy` over overlapping atoms in
   `DeleteAtom`, special-atom offsets not following inserted or deleted atoms,
-  and paste storing special atoms at the clipboard line number. Open: step 5
-  (the frame list, needs the owner), step 6 (`BufferFile`, `XML*`), and
-  `MoleculeData::RotCoords`.
-- Done (2026-12-21), step 4: `Frame::Atoms` and `Frame::Bonds` are
-  `std::vector<mpAtom>`/`std::vector<Bond>` whose size is the count
-  (`GetNumAtoms`/`GetNumBonds`); `NumAtoms`, `NumBonds`, `AtomAllocation`,
-  `BondAllocation` and `IncreaseAtomAllocation`/`IncreaseBondAllocation` are
-  gone, and `SetupFrameMemory` only reserves. `Atoms[i]` still works and
-  `.data()` feeds the grid code. Code that wrote past the count and then set
-  `NumAtoms` now resizes (`CreateLLM`).
+  and paste storing special atoms at the clipboard line number. Code that
+  wrote past the count and then set `NumAtoms` now resizes (`CreateLLM`).
+  Step 6: `BufferFile` holds a `std::vector<char>` and a `BlockLengths`
+  vector; the `XML*` classes hold `std::string`s, `std::optional` values and
+  `std::vector<std::unique_ptr<>>` children, and `XMLDocument` owns its
+  buffer (CML parsing got about 20% faster). Open: step 5 (the frame list,
+  needs the owner), `MoleculeData::RotCoords`, and `XMLElement::getChildren()`,
+  which still returns a raw `new XMLElementList` that about 50 callers delete.
 
 ### 5. Error handling (medium; after 3, partly with 4)
 
@@ -511,6 +508,17 @@ time as the named stages without sharing a file.
   `-Wswitch` clean (41 switches without default are in tidy's list).
 - Risks: `enum class` breaks implicit int arithmetic across 400 uses; do it
   header by header, not globally. Do not fix `-Wconversion` noise here.
+- Done (2026-12-21): `MAX`/`MIN` are `std::max`/`std::min` (with casts
+  where the macro mixed types; on a tie or NaN `std::max(a, b)` returns `a`,
+  which the macro did not always do, and no golden moved); the `Globals.h`
+  and `RysPolynomial.cpp` constants are `inline constexpr double` with the
+  same values (`kPi` is still 3.141592654); the `CML.h` names are
+  `inline constexpr char[]`; the 60 unused dialog-item macros in
+  `InputData.h` are gone; `Ptr`, `Str255` (and the Pascal-string
+  `GetAtomLabel`/`SetAtomLabel` overloads), `OSErr` and `Boolean` are gone.
+  The prefs are XML, so `Boolean` to `bool` changed no file format. Open: the
+  rest of the macros (`XML.hpp`, `BFiles.h`, `MyTypes.h`, `MEP.cpp`,
+  `Geometries.cpp`, ...), `enum class` for the stored enums, and `-Wswitch`.
 
 ### 7. `InputData` and the GAMESS deck writer (medium to large)
 
