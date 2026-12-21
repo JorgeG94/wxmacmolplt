@@ -808,7 +808,7 @@ void Surf1DBase::Write1DXML(XMLElement *parent, bool writeGrid) const {
 	snprintf(line, kMaxLineLength, "%f", End.z);
 	endpoint->addAttribute(CML_convert(Z3Attr), line);
 	
-	if (writeGrid && Grid) {
+	if (writeGrid && !Grid.empty()) {
 		std::ostringstream buf;
 		long len = NumGridPoints*NumGridPoints;
 		for (int i=0; i<len; i++)
@@ -879,7 +879,7 @@ void Surf1DBase::Read1DXML(XMLElement *parent) {
 					if (NumGridPoints > 0) {
 						long count = NumGridPoints*NumGridPoints;
 						AllocateGrid(count);
-						long test = child->getFloatArray(count, Grid);
+						long test = child->getFloatArray(count, Grid.data());
 						if (test != count) FreeGrid();
 					}
 					break;
@@ -957,7 +957,7 @@ void Surf2DBase::Write2DXML(XMLElement * parent, bool writeGrid) const {
 	sElem->addChildElement(CML_convert(MMP_SurfPosNegContours), (ContourBothPosNeg()?trueXML:falseXML));
 	sElem->addChildElement(CML_convert(MMP_DisplayPlane), (ShowPlottingPlane()?trueXML:falseXML));
 	
-	if (writeGrid && Grid) {
+	if (writeGrid && !Grid.empty()) {
 		std::ostringstream buf;
 		long len = NumGridPoints*NumGridPoints;
 		for (int i=0; i<len; i++)
@@ -1062,7 +1062,7 @@ void Surf2DBase::Read2DXML(XMLElement * parent) {
 					if (NumGridPoints > 0) {
 						long count = NumGridPoints*NumGridPoints;
 						AllocateGrid(count);
-						long test = child->getFloatArray(count, Grid);
+						long test = child->getFloatArray(count, Grid.data());
 						if (test != count) FreeGrid();
 					}
 					break;
@@ -1540,8 +1540,6 @@ MEP2DSurface::MEP2DSurface(MEP2DSurface * target) {
 		Label = target->GetLabel();
 	OrbSet = target->getTargetOrbSet();
 	NextSurface = NULL;
-	GridAllocation = 0;
-	Grid = NULL;
 }
 
 void MEP2DSurface::UpdateData(MEP2DSurface * target) {
@@ -1625,8 +1623,6 @@ Orb2DSurface::Orb2DSurface(Orb2DSurface * target) {
 	if (!target->DefaultLabel())
 		Label = target->GetLabel();
 	NextSurface = NULL;
-	Grid = NULL;
-	GridAllocation = 0;
 }
 
 
@@ -1800,8 +1796,6 @@ TEDensity2DSurface::TEDensity2DSurface(TEDensity2DSurface * target) {
 	if (!target->DefaultLabel())
 		Label = target->GetLabel();
 	NextSurface = NULL;
-	Grid = NULL;
-	GridAllocation = 0;
 }
 
 TEDensity2DSurface::TEDensity2DSurface(WinPrefs * Prefs) : Surf2DBase(Prefs) {
@@ -1906,8 +1900,6 @@ TEDensity1DSurface::TEDensity1DSurface(TEDensity1DSurface *target) {
 	if (!target->DefaultLabel())
 		Label = target->GetLabel();
 	NextSurface = NULL;
-	Grid = NULL;
-	GridAllocation = 0;
 }
 
 //Calculate the sum of the squares of the change in position of each atom between

@@ -50,11 +50,14 @@ class OrbSurfBase {
 		virtual void ReadXML(XMLElement * parent);
 };
 
+//Empties a vector and gives its memory back (clear() alone keeps the capacity).
+template <class T>
+inline void ReleaseStorage(std::vector<T> & v) {std::vector<T>().swap(v);}
+
 class Surf1DBase : public Surface {
 	friend class SceneBuilder;
 	protected:
-		float *		Grid;
-		long		GridAllocation;
+		std::vector<float>	Grid;		//empty when no grid is available
 		long		NumGridPoints;
 		RGBColor	PosColor;
 		RGBColor	NegColor;
@@ -68,16 +71,15 @@ class Surf1DBase : public Surface {
 	public:
 		Surf1DBase(void);
 		Surf1DBase(WinPrefs *);
-		virtual ~Surf1DBase(void);	
 		inline short GetDimensions(void) const {return 1;};
-		inline bool HasGrid(void) const {return Grid != NULL;};
+		inline bool HasGrid(void) const {return !Grid.empty();};
 		inline void GetPosColor(RGBColor *temp) const {*temp=PosColor;};
 		inline void SetPosColor(const RGBColor *newColor) {PosColor=*newColor;};
 		inline void GetNegColor(RGBColor *temp) const {*temp=NegColor;};
 		inline void SetNegColor(const RGBColor *newColor) {NegColor=*newColor;};
 		inline long GetNumGridPoints(void) const {return NumGridPoints;};
 		void SetNumGridPoints(long newNum);
-		inline bool GridAvailable(void) const {return (Grid!=NULL);};
+		inline bool GridAvailable(void) const {return !Grid.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
 		/**
 		 * Exports surface data to our text file type	
@@ -93,22 +95,11 @@ class Surf1DBase : public Surface {
 		inline void SetScale(float newVal) {Scale=newVal;};
 		void Write1DXML(XMLElement *parent, bool writeGrid) const;
 		void Read1DXML(XMLElement *sxml);
-		inline void FreeGrid(void) {
-			if (Grid) {
-				delete [] Grid;
-				Grid=NULL;
-			}
-			GridAllocation = 0;
-		};
+		inline void FreeGrid(void) {ReleaseStorage(Grid);};
+		//Replaces the grid by NumPoints zeroed values (or none for NumPoints <= 0)
 		void AllocateGrid(long NumPoints) {
-			if (NumPoints > 0) {
-				Grid = new float[NumPoints];
-				if (Grid) GridAllocation = NumPoints;
-			} else {
-				if (Grid) delete Grid;
-				Grid = NULL;
-				GridAllocation = 0;
-			}
+			ReleaseStorage(Grid);
+			if (NumPoints > 0) Grid.assign((size_t) NumPoints, 0.0f);
 		};
 		CPoint3D Start;
 		CPoint3D End;
@@ -117,8 +108,7 @@ class Surf1DBase : public Surface {
 class Surf2DBase : public Surface {
 	friend class SceneBuilder;
 	protected:
-		float *		Grid;
-		long		GridAllocation;
+		std::vector<float>	Grid;		//empty when no grid is available
 		CPoint3D	Origin;
 		CPoint3D	XInc;
 		CPoint3D	YInc;
@@ -133,9 +123,8 @@ class Surf2DBase : public Surface {
 	public:
 		Surf2DBase(WinPrefs * Prefs);
 		Surf2DBase(void);
-		virtual ~Surf2DBase(void);
 		inline short GetDimensions(void) const {return 2;};
-		inline bool HasGrid(void) const {return Grid != NULL;};
+		inline bool HasGrid(void) const {return !Grid.empty();};
 		inline bool GetShowZeroContour(void) const {return (SurfOptions&1);};
 		inline void SetShowZeroContour(bool state) {if (SurfOptions&1) SurfOptions--; if (state) SurfOptions++;};
 		inline bool GetRotate2DMap(void) const {return ((SurfOptions&2)!=0);};
@@ -168,27 +157,19 @@ class Surf2DBase : public Surface {
 		virtual bool NeedsUpdateDuringRotation(void) const {return ((SurfOptions&2)!=0);};
 		virtual void RotateEvent(MoleculeData * MainData);
 		virtual void RotateSurface(Matrix4D RotationMatrix);
-		inline bool GridAvailable(void) const {return (Grid!=NULL);};
+		inline bool GridAvailable(void) const {return !Grid.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
 		virtual void Export(BufferFile * Buffer, exportFileType eft);
 		void Write2DXML(XMLElement * parent, bool writeGrid) const;
 		void Read2DXML(XMLElement * sxml);
 		inline void FreeGrid(void) {
 			MeshChanged();
-			if (Grid) {
-				delete [] Grid;
-				Grid=NULL; GridAllocation = 0;
-			}
+			ReleaseStorage(Grid);
 		};
+		//Replaces the grid by NumPoints zeroed values (or none for NumPoints <= 0)
 		void AllocateGrid(long NumPoints) {
-			if (NumPoints > 0) {
-				Grid = new float[NumPoints];
-				if (Grid) GridAllocation = NumPoints;
-			} else {
-				if (Grid) delete Grid;
-				Grid = NULL;
-				GridAllocation = 0;
-			}
+			ReleaseStorage(Grid);
+			if (NumPoints > 0) Grid.assign((size_t) NumPoints, 0.0f);
 		};
 		virtual void Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale);
 		void Contour2DGrid(MoleculeData * lData, long hoffset, long voffset, float scale);
@@ -360,7 +341,7 @@ class General2DSurface : public Surf2DBase {
 		//pick and read a file containing the 2D grid
 		void ReadGrid(const bool Square, const bool UseMult, const double & MultValue);
 		virtual void WriteXML(XMLElement * parent) const;
-		virtual bool Needs2DPlane(void) const {bool result=false; if (Visible&&Grid) result=true; return result;};
+		virtual bool Needs2DPlane(void) const {bool result=false; if (Visible&&!Grid.empty()) result=true; return result;};
 };
 
 class General3DSurface : public Surf3DBase {

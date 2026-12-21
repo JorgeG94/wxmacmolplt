@@ -534,7 +534,7 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
         }
 	} else
 		return;
-	bool FirstFile = (Grid == NULL);
+	bool FirstFile = Grid.empty();
 	
 //Ok got a file, create a buffer for it and then attempt to read it in
 	if (FirstFile) {
@@ -608,9 +608,8 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 		if (FirstFile) {
 			AllocateGrid(TotalPoints);
 		}
-		if (!Grid) throw MemoryError();
-		float * lGrid;
-		lGrid = Grid;
+		if (Grid.empty()) throw MemoryError();	//no points to read
+		float * lGrid = Grid.data();
 		if (FirstFile) for (LinePos=0; LinePos<TotalPoints; ++LinePos)
 			lGrid[LinePos] = 0.0;
 		Buffer->GetLine(Line);

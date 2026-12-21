@@ -256,8 +256,6 @@ void Surface::Export2D(const float * Grid2D, long NumPoints, const CPoint3D * Or
 }
 
 Surf1DBase::Surf1DBase(WinPrefs *Prefs) {
-	Grid = NULL;
-	GridAllocation = 0;
 	SurfaceOptions * lOpts = Prefs->GetSurfaceOptions();
 	NumGridPoints = lOpts->GetNumGridPoints();
 	MaxContourValue = lOpts->GetMaxContour();
@@ -271,17 +269,11 @@ Surf1DBase::Surf1DBase(WinPrefs *Prefs) {
 }
 
 Surf1DBase::Surf1DBase() {
-	Grid = NULL;
-	GridAllocation = 0;
 	SetContourBothPosNeg(true);
 	Start = CPoint3D(0.0f, 0.0f, 0.0f);
 	End = CPoint3D(1.0f, 0.0f, 0.0f);
 	Scale = 1.0f;
 	MaxContourValue = 100.0f;
-}
-
-Surf1DBase::~Surf1DBase() {
-	FreeGrid();
 }
 
 void Surf1DBase::SetNumGridPoints(long newNum) {
@@ -291,8 +283,6 @@ void Surf1DBase::SetNumGridPoints(long newNum) {
 /* member functions for the base 2D surface class */
 
 Surf2DBase::Surf2DBase(WinPrefs * Prefs) {
-	Grid = NULL;
-	GridAllocation = 0;
 	Origin.x = Origin.y = Origin.z = 0.0;
 	XInc.x = 0.1f; XInc.y=XInc.z=0.0;
 	YInc.x=YInc.z=0.0; YInc.y=0.1f;
@@ -310,12 +300,7 @@ Surf2DBase::Surf2DBase(WinPrefs * Prefs) {
 	lOpts->GetNegColor(&NegColor);
 }
 Surf2DBase::Surf2DBase(void) {
-	Grid = NULL;
-	GridAllocation = 0;
 	SetContourBothPosNeg(true);
-}
-Surf2DBase::~Surf2DBase(void) {
-	FreeGrid();
 }
 void Surf2DBase::SetNumGridPoints(long newNum) {
 	long OldNum = NumGridPoints;
@@ -361,7 +346,7 @@ void Surf2DBase::RotateSurface(Matrix4D RotationMatrix) {
 
 void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	char Line[kMaxLineLength];
-	if (!Grid) return;
+	if (Grid.empty()) return;
 	//punch out the provided surface label
 	Buffer->WriteLine(Label, true);
 	//Write out the number of grid points
@@ -386,17 +371,16 @@ void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 }
 
 void Surf2DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
-	float * lGrid;
+	const float * lGrid = Grid.data();
 	char * label = GetLabel();
-	lGrid = Grid;
 	Surface::Export2D(lGrid, NumGridPoints, &Origin, &XInc, &YInc, label, Buffer);
 	/* if (label) delete [] label; */
 }
 void Surf2DBase::Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale) {
 	if (Visible) {
 			//Update the grid if needed, then contour and display
-		if (!Grid) Update(lData);
-		if (Grid) Contour2DGrid(lData, hoffset, voffset, scale);
+		if (Grid.empty()) Update(lData);
+		if (!Grid.empty()) Contour2DGrid(lData, hoffset, voffset, scale);
 	}
 }
 //Setup the 2D plane to the current screen plane
@@ -448,7 +432,7 @@ long Surf2DBase::ExportPOV(MoleculeData */*MainData*/, WinPrefs *Prefs,
 	std::string tmpStr;
 
 	long NumPoints = NumGridPoints;
-	float * lGrid = Grid;
+	float * lGrid = Grid.data();
 	
 	CPoint3D	XGridMin, XGridInc, YGridInc;
 	XGridMin = Origin;

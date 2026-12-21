@@ -90,19 +90,19 @@ void MEP2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	BasisSet * Basis = lData->GetBasisSet();
 	AODensity * TotalAODensity = lFrame->GetAODensity(Basis, OrbSet);
 
-	if ((Grid && (GridAllocation != NumPoints))||!TotalAODensity) {
+	if ((!Grid.empty() && ((long) Grid.size() != NumPoints))||!TotalAODensity) {
 		FreeGrid();
 	}
 
-	if (!Grid) {
+	if (Grid.empty()) {
 			//Attempt to allocate memory for the 2D grid
 		AllocateGrid(NumPoints);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if ((Grid == NULL)||(TotalAODensity==NULL)) return;
+	if (Grid.empty()||(TotalAODensity==NULL)) return;
 		//If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
 	GridMin = 1.0e20;

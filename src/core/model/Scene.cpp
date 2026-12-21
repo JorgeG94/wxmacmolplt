@@ -947,8 +947,8 @@ void SceneBuilder::FillSurface1D(const Surf1DBase & surface, SceneSurface1D & bu
 	built.gridMaximum = surface.GridMax;
 	built.positiveColor = FromRGB(surface.PosColor);
 	built.negativeColor = FromRGB(surface.NegColor);
-	CopyGrid(surface.Grid,
-			 SafeGridCount(surface.GridAllocation, surface.NumGridPoints),
+	CopyGrid(surface.Grid.data(),
+			 SafeGridCount((long) surface.Grid.size(), surface.NumGridPoints),
 			 built.grid);
 	built.profile = BuildSurfaceProfile(built);
 }
@@ -970,8 +970,8 @@ void SceneBuilder::FillSurface2D(const Surf2DBase & surface, const WinPrefs & pr
 	built.gridMaximum = surface.GridMax;
 	built.positiveColor = FromRGB(surface.PosColor);
 	built.negativeColor = FromRGB(surface.NegColor);
-	CopyGrid(surface.Grid,
-			 SafeGridCount(surface.GridAllocation, surface.NumGridPoints,
+	CopyGrid(surface.Grid.data(),
+			 SafeGridCount((long) surface.Grid.size(), surface.NumGridPoints,
 						   surface.NumGridPoints),
 			 built.grid);
 	built.contourLines = TraceContourLines(built, prefs.GetQD3DLineWidth());

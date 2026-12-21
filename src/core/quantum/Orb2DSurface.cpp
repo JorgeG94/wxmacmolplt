@@ -37,7 +37,7 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(UseSphericalHarmonics());
 	OrbitalRec	*MOs=NULL;
 
-	if (Grid && (GridAllocation != NumPoints)) FreeGrid();
+	if (!Grid.empty() && ((long) Grid.size() != NumPoints)) FreeGrid();
 	if ((PlotOrb < 0)||(PlotOrb > NumBasisFuncs)) {
 		FreeGrid();
 		return;
@@ -78,15 +78,15 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	}
 	if (MOVector == NULL) throw MemoryError();
 
-	if (!Grid) {
+	if (Grid.empty()) {
 			//Attempt to allocate memory for the 2D grid
 		AllocateGrid(NumPoints);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if (Grid == NULL) return;
+	if (Grid.empty()) return;
 		//If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
 	GridMin = 1.0e20;
@@ -150,18 +150,18 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		if (OrbSet < 0) return;
 	}
 
-	if (Grid && (GridAllocation != NumPoints)) {
+	if (!Grid.empty() && ((long) Grid.size() != NumPoints)) {
 		FreeGrid();
 	}
-	if (!Grid) {
+	if (Grid.empty()) {
 			//Attempt to allocate memory for the 2D grid
 		AllocateGrid(NumPoints);
 	}
 		//If the memory allocation failed the MO calculation can not be done
-	if (Grid == NULL) return;
+	if (Grid.empty()) return;
 		//If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 
 	OrbitalRec	*MOs=NULL;
 	MOs = lFrame->Orbs[OrbSet];
@@ -304,21 +304,21 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		if (OrbSet < 0) return;
 	}
 
-	if (Grid && (GridAllocation != NumPoints)) {
+	if (!Grid.empty() && ((long) Grid.size() != NumPoints)) {
 		FreeGrid();
 	}
 
-	if (!Grid) {
+	if (Grid.empty()) {
 		// Attempt to allocate memory for the 1D grid
 		AllocateGrid(NumPoints);
 	}
 
 	// If the memory allocation failed the MO calculation can not be done
-	if (Grid == NULL) return;
+	if (Grid.empty()) return;
 
 	// If sufficient memory is available then setup pointers for fast local use
 	float * lGrid;
-	lGrid = Grid;
+	lGrid = Grid.data();
 
 	OrbitalRec	*MOs=NULL;
 	MOs = lFrame->Orbs[OrbSet];
