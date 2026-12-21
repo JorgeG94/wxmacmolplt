@@ -223,6 +223,9 @@ void MoleculeData::ResetRotation(void) {
 		//Now sort the Z Buffer
 //	SortzBuffer(RotCoords, zBuffer, cFrame->GetNumAtoms());
 }
+void MoleculeData::SetInternalCoordinates(std::unique_ptr<Internals> ints) {
+	IntCoords = std::move(ints);
+}
 void MoleculeData::InitializeInternals(void) {
 	if (!IntCoords) IntCoords = std::make_unique<Internals>();
 }

@@ -53,7 +53,6 @@ class Frame {
 		friend class MOPacInternals;
 		friend class DataGroup;
 		friend class MpGLCanvas;
-		friend class FrameSnapShot;
 		friend class SceneBuilder;
 		friend class SceneBuilderTestAccess;
 	private:
@@ -114,6 +113,15 @@ class Frame {
 			return result;
 		}
 		long GetNumSurfaces(void) const;
+		/// Read-only views of the atom, bond and special atom offset lists (for undo snapshots).
+		const std::vector<mpAtom> & GetAtoms(void) const {return Atoms;}
+		const std::vector<Bond> & GetBonds(void) const {return Bonds;}
+		const std::vector<CPoint3D> & GetSpecialAtomOffsets(void) const {return SpecialAtoms;}
+		/// Replace the atoms, bonds and special atom offsets with a copy taken earlier from
+		/// GetAtoms, GetBonds and GetSpecialAtomOffsets (the three must come from the same moment,
+		/// the offsets are empty or one per atom). Unlike DeleteAtom it does not touch selection or computed data.
+		void RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms, const std::vector<Bond> & bonds,
+			const std::vector<CPoint3D> & specialAtoms) {Atoms = atoms; Bonds = bonds; SpecialAtoms = specialAtoms;}
 		double GetEnergy(TypeOfEnergy t) const;
 		inline double GetEnergy(void) const {return Energy;};
 		void SetEnergy(const double & val, TypeOfEnergy t);

@@ -34,7 +34,6 @@ class MoleculeData {
 		friend class Surf2DBase;
 		friend class Surf3DBase;
 		friend class MpGLCanvas;
-		friend class FrameSnapShot;
 		friend class DataGroup;
 		friend class SceneBuilder;
 		friend class SceneBuilderTestAccess;
@@ -293,6 +292,11 @@ class MoleculeData {
 			Accessor for the internal coordinates class.
 		 */
 		inline Internals * GetInternalCoordinates(void) const {return IntCoords.get();};
+		/// Replace the internal coordinate definitions (null removes them); the object takes ownership.
+		void SetInternalCoordinates(std::unique_ptr<Internals> ints);
+		/// The effective fragment name of each fragment instance (FRAGNAME), in fragment number order.
+		const std::vector<std::string> & GetFragmentNames(void) const {return FragmentNames;}
+		void SetFragmentNames(const std::vector<std::string> & names) {FragmentNames = names;}
 		/**
 			Delete an atom.
 			The return value is the index of the next atom in the list. This routine may remove
