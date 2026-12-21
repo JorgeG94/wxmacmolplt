@@ -6,7 +6,10 @@
 #include "WxCoreConvert.h"
 #include "Prefs.h"
 #include "MolDisplayWin.h"
+#include "Camera.h"
+#include "ScenePicker.h"
 
+#include <cstdlib>
 #include <iostream>
 
 extern WinPrefs *gPreferences;
@@ -341,8 +344,57 @@ void PreviewCanvas::OnLeftMouseDown(wxMouseEvent& event) {
 
 /* ------------------------------------------------------------------------- */
 
-#define SELECT_BUFFER_SIZE 128
+/**
+ * The atom under the mouse, or -1: the nearest sphere along the ray through
+ * the mouse position, for the camera Render draws with (a perspective of
+ * `fov`, the eye 10 away from the centroid, turned by global_rotation).
+ * MMP_GL_PICKING=1 uses the GL_SELECT pass instead (PickWithGL).
+ */
 int PreviewCanvas::Pick() {
+
+	static const bool use_gl = getenv("MMP_GL_PICKING") != NULL;
+	if (use_gl) return PickWithGL();
+	if (!struc) return -1;
+
+	int width, height;
+	GetClientSize(&width, &height);
+	double scaleContent = GetContentScaleFactor();
+	width *= scaleContent;
+	height *= scaleContent;
+	if (width < 1 || height < 1) return -1;
+
+	Camera camera;
+	camera.SetPerspective(fov, ((float) width) / height, 0.1f, 1000.0f);
+	camera.SetView(global_rotation, centroid, 10.0f);
+	Viewport viewport;
+	viewport.width = width;
+	viewport.height = height;
+	Ray ray;
+	if (!camera.RayThroughPixel(viewport, (float) curr_mouse.x, (float) curr_mouse.y, ray)) {
+		return -1;
+	}
+
+	int nearestAtom = -1;
+	float nearest = 0.0f;
+	for (int i = 0; i < struc->natoms; i++) {
+		const mpAtom & atom = struc->atoms[i];
+		// The sphere DrawAtoms draws.
+		const float radius = gPreferences->GetAtomScale() *
+							 gPreferences->GetAtomSize(atom.Type - 1);
+		float distance = 0.0f;
+		if (ScenePicker::IntersectSphere(ray, atom.Position, radius, distance) &&
+			(nearestAtom < 0 || distance < nearest)) {
+			nearestAtom = i;
+			nearest = distance;
+		}
+	}
+	return nearestAtom;
+}
+
+/* ------------------------------------------------------------------------- */
+
+#define SELECT_BUFFER_SIZE 128
+int PreviewCanvas::PickWithGL() {
 
 	GLuint buff[SELECT_BUFFER_SIZE];
 	GLint hits, view[4];

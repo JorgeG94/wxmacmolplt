@@ -123,6 +123,24 @@ static void TestCameraRays() {
 	}
 	Check(round, "camera: the ray through a point's pixel passes through the point");
 	Check(!camera.RayThroughPixel(Viewport(), 1.0f, 1.0f, ray), "camera: an empty viewport makes no ray");
+
+	// The builder's preview canvas: gluPerspective(45, aspect, 0.1, 1000) and an
+	// eye 10 from the centroid, picking spheres along the ray through the mouse.
+	Camera preview;
+	preview.SetPerspective(45.0f, 4.0f / 3.0f, 0.1f, 1000.0f);
+	Matrix4D turn;
+	InitRotationMatrix(turn);
+	preview.SetView(turn, CPoint3D(1.0f, 2.0f, 3.0f), 10.0f);
+	Check(preview.RayThroughPixel(viewport, 400.0f, 300.0f, ray), "camera: the preview camera makes a ray");
+	float distance = 0.0f;
+	Check(ScenePicker::IntersectSphere(ray, CPoint3D(1.0f, 2.0f, 3.0f), 0.5f, distance) &&
+		  Near(distance, 9.4f, 0.01f),
+		  "camera: the preview's centre pixel hits a sphere at the centroid, 10 from the eye");
+	// Half the vertical field of view is 22.5 degrees: a point 10 away and
+	// 10 * tan(22.5) above the axis is at the top edge of the window.
+	Check(preview.ProjectToWindow(viewport, CPoint3D(1.0f, 2.0f + 10.0f * std::tan(22.5f * 3.14159265f / 180.0f), 3.0f),
+								  x, y, depth) && Near(y, 0.0f, 0.05f) && Near(x, 400.0f, 0.05f),
+		  "camera: the preview's field of view is the vertical one");
 }
 
 // ---------------------------------------------------------------------------

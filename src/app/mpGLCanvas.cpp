@@ -2334,7 +2334,11 @@ void MpGLCanvas::PrepareToPick() {
 }
 
 void MpGLCanvas::testPicking(int x, int y) {
-	const ScenePickId picked = PickWithGL(x, y, width, height);
+	// The GL_SELECT pass stays available while the CPU picker is compared
+	// with it by hand: run with MMP_GL_PICKING=1.
+	static const bool use_gl = getenv("MMP_GL_PICKING") != NULL;
+	const ScenePickId picked = use_gl ? PickWithGL(x, y, width, height)
+									  : PickWithCPU(x, y, width, height);
 
 	selected = -1;
 	selected_type = MMP_NULL;
