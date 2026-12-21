@@ -10,6 +10,8 @@ add_library(macmolplt_core STATIC
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
     core/model/Frame.cpp
+    core/model/FrameOrbitals.cpp
+    core/model/FrameVibrations.cpp
     core/model/Geometries.cpp
     core/model/GoldenDump.cpp
     core/model/Gradient.cpp
