@@ -687,6 +687,22 @@ std::string ZMatrixOutput(const std::string & source, int style) {
 	});
 }
 
+/// MoleculeData::ExportPOV for ethanol (atoms, bonds, optionally the symbol labels).
+std::string PovOutput(const std::string & source, bool symbolLabels) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/tests/golden/inputs/ethanol.mol", data)) {
+		std::printf("FAIL: could not read ethanol.mol\n");
+		gFailures++;
+		return std::string();
+	}
+	Check(data.GetCurrentFramePtr()->GetNumBonds() > 0, "ethanol has bonds for the POV export");
+	const bool saved = gPreferences->ShowAtomicSymbolLabels();
+	gPreferences->ShowAtomicSymbolLabels(symbolLabels);
+	const std::string text = Capture([&](BufferFile * file) {data.ExportPOV(file, gPreferences);});
+	gPreferences->ShowAtomicSymbolLabels(saved);
+	return text;
+}
+
 /// The whole deck with a Z-matrix and a $ZMAT group, for ethanol.
 std::string ZMatrixDeck(const std::string & source, CoordinateType coord) {
 	MoleculeData data(NULL);
@@ -859,6 +875,10 @@ int main(int argc, char ** argv) {
 	Case("zmat-group.txt", [&] {return ZMatrixOutput(source, 2);});
 	Case("zmat-deck.inp", [&] {return ZMatrixDeck(source, ZMTCoordType);});
 	Case("zmat-mpc-deck.inp", [&] {return ZMatrixDeck(source, ZMTMPCCoordType);});
+
+	// POV-Ray export
+	Case("pov-export.pov", [&] {return PovOutput(source, false);});
+	Case("pov-export-labels.pov", [&] {return PovOutput(source, true);});
 
 	// Preferences
 	PrefsCase("prefs-default.xml", *gPreferences);
