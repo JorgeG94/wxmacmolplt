@@ -180,7 +180,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);	//restart search from beginning of file
 	EndOfGroup = false;
 	if (Buffer->FindGroup("GUESS")) {
-		if (!MainData->InputOptions->Guess) MainData->InputOptions->Guess = new GuessGroup;
+		if (!MainData->InputOptions->Guess) MainData->InputOptions->Guess.reset(new GuessGroup);
 		do {
 			Buffer->GetLine(Line);
 			if (ReadStringKeyword(Line, "GUESS", token))
@@ -201,7 +201,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);	//restart search from beginning of file
 	EndOfGroup = false;
 	if (Buffer->FindGroup("SCF")) {
-		if (!MainData->InputOptions->SCF) MainData->InputOptions->SCF = new SCFGroup;
+		if (!MainData->InputOptions->SCF) MainData->InputOptions->SCF.reset(new SCFGroup);
 		do {
 			Buffer->GetLine(Line);
 			if (ReadBooleanKeyword(Line, "DIRSCF", &BoolTest))
@@ -261,7 +261,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);	//restart search from beginning of file
 	EndOfGroup = false;
 	if (Buffer->FindGroup("MP2")) {
-		if (!MainData->InputOptions->MP2) MainData->InputOptions->MP2 = new MP2Group;
+		if (!MainData->InputOptions->MP2) MainData->InputOptions->MP2.reset(new MP2Group);
 		do {
 			float tempf;
 			Buffer->GetLine(Line);
@@ -289,7 +289,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);	//restart search from beginning of file
 	EndOfGroup = false;
 	if (Buffer->FindGroup("FORCE")) {
-		if (!MainData->InputOptions->Hessian) MainData->InputOptions->Hessian = new HessianGroup;
+		if (!MainData->InputOptions->Hessian) MainData->InputOptions->Hessian.reset(new HessianGroup);
 		do {
 			float tempf;
 			Buffer->GetLine(Line);
@@ -318,7 +318,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	Buffer->SetFilePos(0);	//restart search from beginning of file
 	EndOfGroup = false;
 	if (Buffer->FindGroup("STATPT")) {
-		if (!MainData->InputOptions->StatPt) MainData->InputOptions->StatPt = new StatPtGroup;
+		if (!MainData->InputOptions->StatPt) MainData->InputOptions->StatPt.reset(new StatPtGroup);
 		do {
 			float tempf;
 			Buffer->GetLine(Line);

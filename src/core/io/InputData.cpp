@@ -30,48 +30,52 @@
 
 
 //InputData functions
-InputData::InputData(void) {
-	//Always create Control, System, Basis, and Data groups
-	Control = new ControlGroup;
-	System = new SystemGroup;
-	Basis = new BasisGroup;
-	Data = new DataGroup;
-	StatPt = new StatPtGroup;
-	Guess = new GuessGroup;
-	SCF = new SCFGroup;
-	MP2 = NULL;
-	Hessian = NULL;
+InputData::InputData(void) :
+	//Always create Control, System, Basis, Data, StatPt, Guess and SCF groups
+	Control(new ControlGroup), System(new SystemGroup), Basis(new BasisGroup),
+	Data(new DataGroup), Guess(new GuessGroup), SCF(new SCFGroup), StatPt(new StatPtGroup) {
 }
-InputData::InputData(InputData *Copy) {
-	//Always create Control, System, Basis, and Data groups
-	Control = new ControlGroup(Copy->Control);	//Create the new group and copy over the data
-	System = new SystemGroup(Copy->System);
-	Basis = new BasisGroup(Copy->Basis);
-	Data = new DataGroup(Copy->Data);
-	StatPt = new StatPtGroup(Copy->StatPt);
-	if (Copy->Guess) Guess = new GuessGroup(Copy->Guess);
-	else Guess = new GuessGroup;
-	if (Copy->SCF) SCF = new SCFGroup(Copy->SCF);
-	else SCF = new SCFGroup;
-	if (Copy->MP2) MP2 = new MP2Group(Copy->MP2);
-	else MP2 = NULL;
-	if (Copy->Hessian) Hessian = new HessianGroup(Copy->Hessian);
-	else Hessian = NULL;
-	DFT = Copy->DFT;
-	EFP = Copy->EFP;
-	FMO = Copy->FMO;
+
+namespace {
+/// A new group copied from the one in from, or null when from is null.
+template <class Group>
+std::unique_ptr<Group> CloneGroup(const std::unique_ptr<Group> & from) {
+	return from ? std::unique_ptr<Group>(new Group(from.get())) : std::unique_ptr<Group>();
 }
-InputData::~InputData(void) {	//destructor
-	if (Control) delete Control;	//simply delete all groups present
-	if (System) delete System;
-	if (Basis) delete Basis;
-	if (Data) delete Data;
-	if (Guess) delete Guess;
-	if (SCF) delete SCF;
-	if (MP2) delete MP2;
-	if (Hessian) delete Hessian;
-	if (StatPt) delete StatPt;
 }
+
+InputData::InputData(const InputData & other) :
+	Control(CloneGroup(other.Control)), System(CloneGroup(other.System)),
+	Basis(CloneGroup(other.Basis)), Data(CloneGroup(other.Data)),
+	Guess(CloneGroup(other.Guess)), SCF(CloneGroup(other.SCF)),
+	MP2(CloneGroup(other.MP2)), Hessian(CloneGroup(other.Hessian)),
+	StatPt(CloneGroup(other.StatPt)) {
+	DFT = other.DFT;
+	EFP = other.EFP;
+	FMO = other.FMO;
+}
+
+InputData & InputData::operator=(const InputData & other) {
+	if (this != &other) {
+		InputData copy(other);	// copy first: nothing changes if a copy throws
+		Control = std::move(copy.Control);
+		System = std::move(copy.System);
+		Basis = std::move(copy.Basis);
+		Data = std::move(copy.Data);
+		Guess = std::move(copy.Guess);
+		SCF = std::move(copy.SCF);
+		MP2 = std::move(copy.MP2);
+		Hessian = std::move(copy.Hessian);
+		StatPt = std::move(copy.StatPt);
+		DFT = copy.DFT;
+		EFP = copy.EFP;
+		FMO = copy.FMO;
+	}
+	return *this;
+}
+
+InputData::~InputData(void) = default;
+
 void InputData::WriteXML(XMLElement * parent, MoleculeData * p) const {
 	XMLElement * Ele = parent->addChildElement(CML_convert(MMP_InputOptionsElement));
 	
@@ -121,40 +125,40 @@ void InputData::ReadXML(XMLElement * parent, MoleculeData * p) {
 							if (CML_convert(child->getName(), IOchild)) {
 								switch (IOchild) {
 									case MMP_IOControlGroupElement:
-										if (Control == NULL) Control = new ControlGroup;
-										if (Control) Control->ReadXML(child);
+										if (!Control) Control.reset(new ControlGroup);
+										Control->ReadXML(child);
 										break;
 									case MMP_IOSystemGroupElement:
-										if (System == NULL) System = new SystemGroup;
-										if (System) System->ReadXML(child);
+										if (!System) System.reset(new SystemGroup);
+										System->ReadXML(child);
 										break;
 									case MMP_IOBasisGroupElement:
-										if (Basis == NULL) Basis = new BasisGroup;
-										if (Basis) Basis->ReadXML(child);
+										if (!Basis) Basis.reset(new BasisGroup);
+										Basis->ReadXML(child);
 										break;
 									case MMP_IODataGroupElement:
-										if (Data == NULL) Data = new DataGroup;
-										if (Data) Data->ReadXML(child);
+										if (!Data) Data.reset(new DataGroup);
+										Data->ReadXML(child);
 										break;
 									case MMP_IOGuessGroupElement:
-										if (Guess == NULL) Guess = new GuessGroup;
-										if (Guess) Guess->ReadXML(child);
+										if (!Guess) Guess.reset(new GuessGroup);
+										Guess->ReadXML(child);
 										break;
 									case MMP_IOSCFGroupElement:
-										if (SCF == NULL) SCF = new SCFGroup;
-										if (SCF) SCF->ReadXML(child);
+										if (!SCF) SCF.reset(new SCFGroup);
+										SCF->ReadXML(child);
 										break;
 									case MMP_IOMP2GroupElement:
-										if (MP2 == NULL) MP2 = new MP2Group;
-										if (MP2) MP2->ReadXML(child);
+										if (!MP2) MP2.reset(new MP2Group);
+										MP2->ReadXML(child);
 										break;
 									case MMP_IOHessianGroupElement:
-										if (Hessian == NULL) Hessian = new HessianGroup;
-										if (Hessian) Hessian->ReadXML(child);
+										if (!Hessian) Hessian.reset(new HessianGroup);
+										Hessian->ReadXML(child);
 										break;
 									case MMP_IOStatPtGroupElement:
-										if (StatPt == NULL) StatPt = new StatPtGroup;
-										if (StatPt) StatPt->ReadXML(child);
+										if (!StatPt) StatPt.reset(new StatPtGroup);
+										StatPt->ReadXML(child);
 										break;
 									case MMP_IODFTGroupElement:
 										DFT.ReadXML(child);
@@ -193,11 +197,11 @@ short MoleculeData::GetMultiplicity(void) const {
 }
 InputData * MoleculeData::GetInputData(void) {
 	if (!InputOptions) InputOptions = new InputData;
-	if (!InputOptions) throw MemoryError();
 	return InputOptions;
 }
 InputData * MoleculeData::SetInputData(InputData * NewData) {
-	if (InputOptions) delete InputOptions;
-	InputOptions = new InputData(NewData);
+	InputData * copy = new InputData(*NewData);	// before the delete: NewData may be InputOptions
+	delete InputOptions;
+	InputOptions = copy;
 	return InputOptions;
 }

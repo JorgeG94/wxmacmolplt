@@ -23,6 +23,7 @@
 #ifndef __MyTypes__
 #include "MyTypes.h"
 #endif
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -1053,23 +1054,28 @@ public:
 	
 };
 
+/// The options of one GAMESS run. Owns its groups. A null group is absent from
+/// the deck: the constructor creates the always-present groups, MP2 and
+/// Hessian only appear when something asks for them.
+/// Copying is deep (null groups stay null).
 class InputData {
 	public:
-		ControlGroup	*Control;
-		SystemGroup		*System;
-		BasisGroup		*Basis;
-		DataGroup		*Data;
-		GuessGroup		*Guess;
-		SCFGroup		*SCF;
-		MP2Group		*MP2;
-		HessianGroup	*Hessian;
-		StatPtGroup		*StatPt;
+		std::unique_ptr<ControlGroup>	Control;
+		std::unique_ptr<SystemGroup>	System;
+		std::unique_ptr<BasisGroup>		Basis;
+		std::unique_ptr<DataGroup>		Data;
+		std::unique_ptr<GuessGroup>		Guess;
+		std::unique_ptr<SCFGroup>		SCF;
+		std::unique_ptr<MP2Group>		MP2;
+		std::unique_ptr<HessianGroup>	Hessian;
+		std::unique_ptr<StatPtGroup>	StatPt;
 		DFTGroup		DFT;
 		EffectiveFragmentsGroup	EFP;
 		FMOGroup		FMO;
 			//member functions
 		InputData(void);
-		InputData(InputData *Copy);
+		InputData(const InputData & other);
+		InputData & operator=(const InputData & other);
 		~InputData(void);
 		//! Write out an input file for another program (GAMESS etc)
 		/// Writes the input deck to filePath. The app asks the user for the path first.

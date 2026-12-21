@@ -287,7 +287,7 @@ bool InputBuilderWindow::Create( wxWindow* parent, wxWindowID id, const wxString
 	advanced_button = NULL;
 ////@end InputBuilderWindow member initialisation
 
-	TmpInputRec = new InputData(((MolDisplayWin *)parent)->GetData()->GetInputData());
+	TmpInputRec = new InputData(*((MolDisplayWin *)parent)->GetData()->GetInputData());
 	MoleculeData * MainData = ((MolDisplayWin *)parent)->GetData();
 	if (MainData->GetFMOFragmentId(0)>0) {	//copy them over if setup
 		Frame * cFrame = MainData->GetCurrentFramePtr();
@@ -2236,7 +2236,7 @@ void InputBuilderWindow::SetupMOGuessItems() {
 }
 
 void InputBuilderWindow::SetupHessOptsItems() {
-	if (!TmpInputRec->Hessian) TmpInputRec->Hessian = new HessianGroup;
+	if (!TmpInputRec->Hessian) TmpInputRec->Hessian.reset(new HessianGroup);
 
 	bool AnalyticPoss = TmpInputRec->Hessian->IsAnalyticHessianPossible(TmpInputRec);
 	
@@ -2294,7 +2294,7 @@ void InputBuilderWindow::SetupMiscPrefsItems() {
 }
 
 void InputBuilderWindow::SetupMP2OptsItems() {
-	if (!TmpInputRec->MP2) TmpInputRec->MP2 = new MP2Group;
+	if (!TmpInputRec->MP2) TmpInputRec->MP2.reset(new MP2Group);
 	
 	wxString temp;
 	//# core electrons
@@ -2339,7 +2339,7 @@ void InputBuilderWindow::SetupMP2OptsItems() {
 }
 
 void InputBuilderWindow::SetupSCFOptsItems() {
-	if (!TmpInputRec->SCF) TmpInputRec->SCF = new SCFGroup;
+	if (!TmpInputRec->SCF) TmpInputRec->SCF.reset(new SCFGroup);
 	mDirectSCFCheck->SetValue(TmpInputRec->SCF->GetDirectSCF());
 	if ((TmpInputRec->SCF->GetDirectSCF() && (3>=TmpInputRec->Control->GetSCFType()))) {
 		mFDiffCheck->SetValue(TmpInputRec->SCF->GetFockDiff());
@@ -2822,11 +2822,10 @@ void InputBuilderWindow::OnRevertbuttonClick( wxCommandEvent& /*event*/ )
             *(TmpInputRec->Basis) = *(OldData->Basis);
             break;
         case CONTROL_PANE:
-            TmpInputRec->Control->RevertControlPane(OldData->Control);
+            TmpInputRec->Control->RevertControlPane(OldData->Control.get());
             break;
         case DATA_PANE:
-            if(TmpInputRec->Data) delete TmpInputRec->Data;
-            TmpInputRec->Data = new DataGroup(OldData->Data);
+            TmpInputRec->Data.reset(new DataGroup(OldData->Data.get()));
             break;
         case SYSTEM_PANE:
             *(TmpInputRec->System) = *(OldData->System);
@@ -2862,7 +2861,7 @@ void InputBuilderWindow::OnRevertbuttonClick( wxCommandEvent& /*event*/ )
             }
             break;
         case MISCPREFS_PANE:
-            TmpInputRec->Control->RevertProgPane(OldData->Control);
+            TmpInputRec->Control->RevertProgPane(OldData->Control.get());
             break;
         case MP2OPTS_PANE:
             if(OldData->MP2) {

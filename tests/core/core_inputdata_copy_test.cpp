@@ -58,7 +58,7 @@ std::string Deck(InputData & options, MoleculeData & data) {
 
 /// The copy under test; the one place that names the copy API.
 std::unique_ptr<InputData> CopyOf(InputData & original) {
-	return std::unique_ptr<InputData>(new InputData(&original));
+	return std::unique_ptr<InputData>(new InputData(original));
 }
 
 bool ReadInput(const std::string & path, MoleculeData & data) {
@@ -148,10 +148,10 @@ int main(int argc, char ** argv) {
 		frame->AddAtom(1, CPoint3D(0.0f, -0.757f, -0.469f));
 		InputData * options = data.GetInputData();
 		options->Control->SetRunType(HessianRun);
-		options->MP2 = new MP2Group;
+		options->MP2.reset(new MP2Group);
 		options->MP2->SetNumCoreElectrons(2);
 		options->MP2->SetMemory(5000000);
-		options->Hessian = new HessianGroup;
+		options->Hessian.reset(new HessianGroup);
 		options->Hessian->SetAnalyticMethod(false);
 		options->Data->SetTitle("all groups");
 		CheckCopy("water with MP2 and Hessian groups", data);

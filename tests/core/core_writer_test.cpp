@@ -199,7 +199,7 @@ std::string Section(const std::string & title, const std::string & deck) {
 }
 
 void EnsureHessianGroup(InputData & input) {
-	if (!input.Hessian && HessianGroup::IsHessianGroupNeeded(&input)) input.Hessian = new HessianGroup;
+	if (!input.Hessian && HessianGroup::IsHessianGroupNeeded(&input)) input.Hessian.reset(new HessianGroup);
 }
 
 // ---------------------------------------------------------------------------
@@ -343,11 +343,11 @@ std::string CorrelationDecks() {
 	std::string all;
 	all += Section("MP2 default group", WaterDeck([](MoleculeData &, InputData & input) {
 		input.Control->SetMPLevel(2);
-		input.MP2 = new MP2Group;
+		input.MP2.reset(new MP2Group);
 	}));
 	all += Section("MP2 with options", WaterDeck([](MoleculeData &, InputData & input) {
 		input.Control->SetMPLevel(2);
-		input.MP2 = new MP2Group;
+		input.MP2.reset(new MP2Group);
 		input.MP2->SetNumCoreElectrons(2);
 		input.MP2->SetMemory(5000000);
 		input.MP2->SetIntCutoff(1.0e-9);
@@ -432,11 +432,11 @@ std::string HessianDecks() {
 	std::string all;
 	all += Section("defaults", WaterDeck([](MoleculeData &, InputData & input) {
 		input.Control->SetRunType(HessianRun);
-		input.Hessian = new HessianGroup;
+		input.Hessian.reset(new HessianGroup);
 	}));
 	all += Section("every option", WaterDeck([](MoleculeData &, InputData & input) {
 		input.Control->SetRunType(HessianRun);
-		input.Hessian = new HessianGroup;
+		input.Hessian.reset(new HessianGroup);
 		input.Hessian->SetAnalyticMethod(false);
 		input.Hessian->SetDoubleDiff(true);
 		input.Hessian->SetPurify(true);

@@ -829,7 +829,7 @@ void SceneBuilder::AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 
 void SceneBuilder::AddSymmetryElements(const MoleculeData & data, Scene & scene) {
 	if (!scene.showSymmetryElements || !data.InputOptions || !data.InputOptions->Data) return;
-	const DataGroup * group = data.InputOptions->Data;
+	const DataGroup * group = data.InputOptions->Data.get();
 	AddSymmetryPrimitives(*group, data.MaxSize, scene);
 	const CPoint3D origin(0.0f, 0.0f, 0.0f);
 
