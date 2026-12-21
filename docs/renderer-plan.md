@@ -153,28 +153,28 @@ value is non-zero. The steps:
 - Status: bond sites are scene records (98cf617..ea22ab3) and the core has a
   CPU picker, `ScenePicker::Pick`, with `Camera::RayThroughPixel` and the
   `core/picking` tests (b457927); it picks bond sites too (6746eac). Both
-  canvases pick with it (0ca27b0); `MMP_GL_PICKING=1` still uses
-  `GL_SELECT` (`PickWithGL`). `--pick-compare` picks every 4th pixel of an
-  800x600 window both ways, and the `pick/` CTest entries fail when more
-  pixels differ than a per-case limit or any difference is more than one
-  pixel from the other picker's answer (1d6878c). The comparison found that
-  `GL_SELECT` itself had picked over the whole window since 434d241
-  (`SetProjection` loaded its matrix over `gluPickMatrix`; fixed in
-  2555d79). Known differences: silhouettes differ by about a pixel (GL takes
-  the whole pixel square, the CPU a ray through its centre); length and
-  angle annotations are picked as solid tubes (GL draws dashed
-  screen-facing strips); labels are not picked (GL picks a label as its
-  atom: about 1750 pixels of ethanol with atoms hidden); the preview canvas
-  casts one ray where GL used a 2x2 pixel region. No spatial acceleration
-  yet. Not checked: real mouse clicks, zoomed or moved views, the `pick/`
-  limits on other GL drivers. Next: you check the list below, then delete
-  `GL_SELECT` and `PickWithGL`.
+  canvases pick with it (0ca27b0). While the GL path remained,
+  `--pick-compare` picked every 4th pixel of an 800x600 window both ways and
+  the `pick/` CTest entries failed when the pickers disagreed more than a
+  per-case limit allowed (1d6878c); it found that `GL_SELECT` itself had
+  picked over the whole window since 434d241 (fixed in 2555d79). Known
+  differences from the old GL pick: silhouettes differ by about a pixel (GL
+  took the whole pixel square, the CPU takes a ray through its centre);
+  length and angle annotations are picked as solid tubes (GL drew dashed
+  screen-facing strips); labels are not picked (GL picked a label as its
+  atom); the preview canvas casts one ray where GL used a 2x2 pixel region.
+  No spatial acceleration yet. The owner checked clicking by hand, and the
+  GL path was deleted: `PickWithGL`, `PrepareToPick`, `MMP_GL_PICKING`,
+  `--pick-compare`, the `pick/` tests (they used `GL_SELECT` as their
+  reference) and the GL selection names in the renderer and the text
+  renderer. The `core/picking` tests remain. Stage 4 is complete. Not
+  checked: zoomed or moved views on other GL drivers.
 - You check: selecting atoms and bonds, builder clicks, annotations, on
   msn.xyz too.
 
 ### 5. Text
 
-- Glyph atlas rasterised on the CPU (stb_truetype, bundled Bitstream Vera from
+- Glyph atlas rasterised on the CPU (stb_truetype, bundled DejaVu Sans from
   `resources/fonts`), drawn as textured quads; remove `glf`.
 - Done when: labels and annotations render from the atlas; images within
   tolerance.
@@ -186,9 +186,9 @@ value is non-zero. The steps:
   from it (a467468), alpha blended: world text is queued and drawn after the
   opaque geometry and before the transparent surfaces. The
   `render/ethanol-pdb-labels` reference changed with it (glyphs only). `glf`
-  is still initialised and linked: removing it, the bundled `arial1.*` and
-  `BsVeraSans.fdb` fonts and the font loading in `mpGLCanvas` is the last
-  step. Not checked: macOS, HiDPI scale, non-ASCII text,
+  and its fonts (`arial1.*`, `BsVeraSans.fdb`, `COPYRIGHT.BITSTREAM`) and
+  the font loading in `main.cpp` and `mpGLCanvas` are removed; images are
+  byte-identical before and after. Stage 5 is complete. Not checked: macOS, HiDPI scale, non-ASCII text,
   other glyph weights.
 
 ### 6. Canvas split
@@ -230,7 +230,7 @@ value is non-zero. The steps:
 ### 9. Switch and delete
 
 - WebGPU becomes the default after a period of use; then delete the legacy
-  backend, GLU, GLEW, display lists, `GL_SELECT` and the old shaders.
+  backend, GLU, GLEW, display lists and the old shaders.
 - Quad-buffer stereo is dropped (see decisions); side-by-side or anaglyph can
   be added as a backend option.
 
@@ -242,7 +242,7 @@ value is non-zero. The steps:
 | Hydrogen bonds | `DrawHydrogenBond` | dashed |
 | EFP fragments, EFP wireframe | `DrawMoleculeCoreGL` | `ShowEFPWireFrame` |
 | Selection highlight | `patterns.h` stipple | needs a shader effect instead of stipple |
-| Atom labels: symbol, number, custom | `DrawLabel`, `glf` | stage 5 |
+| Atom labels: symbol, number, custom | `DrawLabel`, `GLTextRenderer` | stage 5 |
 | Annotations: length, angle, dihedral, marker | `Annotation*::draw` | text + lines |
 | Axes, symmetry elements | `AddAxisGL`, `AddSymmetryOperators` | |
 | Normal mode vectors, gradient vectors | `DrawMoleculeCoreGL` | arrows; mode animation |
