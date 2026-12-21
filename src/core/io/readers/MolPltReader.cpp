@@ -138,7 +138,6 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 					throw DataError();
 				}
 			}
-			if (!lFrame->AddSpecialAtom(Vector, j)) throw MemoryError();
 		}
 		if (Mode == -1) {	//mass weight the normal mode
 			Mode1Vibs->NormMode[j].x = Vector.x*Prefs->GetSqrtAtomMass(AtomType-1);
@@ -146,6 +145,8 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 			Mode1Vibs->NormMode[j].z = Vector.z*Prefs->GetSqrtAtomMass(AtomType-1);
 		}
 		lFrame->AddAtom(AtomType, Pos);
+		//The offset belongs to the atom, which has to exist first
+		if ((AtomType > 115)&&!lFrame->AddSpecialAtom(Vector, j)) throw MemoryError();
 		MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.x));
 		MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.y));
 		MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.z));

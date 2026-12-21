@@ -3,7 +3,7 @@
  * surfaces keep their order and IDs and can be found by index and by ID,
  * deleting one in the middle leaves the others in place, everything the frame
  * holds is released with it (run under ASan/LSan to see leaks), and the
- * special atom vector grows with the atom allocation.
+ * atoms, bonds and special atom offsets stay together as atoms come and go.
  *
  * Usage: core_frame_storage_test <MacMolPlt.Prefs.xml>
  */
@@ -177,6 +177,37 @@ static void TestAllocationGrowthKeepsAtomsAndBonds() {
 	Check(ok, "atoms and bonds survive the growth of their arrays");
 }
 
+static void TestInsertAtomInMiddle() {
+	Frame frame(nullptr);
+	for (int i = 0; i < 4; i++) frame.AddAtom(i + 1, CPoint3D(10.0f * i, 0.0f, 0.0f));
+	frame.AddBond(0, 1);
+	frame.AddBond(1, 2);
+	frame.AddBond(2, 3);
+	frame.SetTargetAtom(2);
+	Check(frame.AddAtom(8, CPoint3D(55.0f, 0.0f, 0.0f), 2) != nullptr && frame.GetNumAtoms() == 5, "an atom is inserted in the middle");
+	bool order = true;
+	const int type[5] = {1, 2, 8, 3, 4};
+	for (int i = 0; i < 5; i++) order = order && SceneBuilderTestAccess::Atom(frame, i).Type == type[i];
+	Check(order && SceneBuilderTestAccess::Atom(frame, 2).Position.x == 55.0f, "the new atom sits at the index and the others moved up in order");
+	const long expected[3][2] = {{1, 0}, {3, 1}, {4, 3}};
+	bool bondsOk = frame.GetNumBonds() == 3;
+	for (int i = 0; bondsOk && i < 3; i++)
+		bondsOk = SceneBuilderTestAccess::GetBond(frame, i).Atom1 == expected[i][0] && SceneBuilderTestAccess::GetBond(frame, i).Atom2 == expected[i][1];
+	Check(bondsOk, "bonds to the atoms above the insertion are renumbered");
+	Check(frame.GetTargetAtom() == 3, "the targeted atom is renumbered");
+
+	//An atom or position handed in by reference may live in the frame's own storage, which the insertion moves
+	const float x3 = SceneBuilderTestAccess::Atom(frame, 3).Position.x;
+	frame.AddAtom(SceneBuilderTestAccess::Atom(frame, 0), 1, &SceneBuilderTestAccess::Atom(frame, 3).Position);
+	Check(SceneBuilderTestAccess::Atom(frame, 1).Position.x == x3 && SceneBuilderTestAccess::Atom(frame, 1).Type == 1,
+		  "an atom of the frame can be copied into the frame with a position of the frame");
+	const CPoint3D where(1.0f, 2.0f, 3.0f);
+	while (frame.GetNumAtoms() < 200) frame.AddAtom(SceneBuilderTestAccess::Atom(frame, 0), 1, &where);
+	Check(frame.GetNumAtoms() == 200 && SceneBuilderTestAccess::Atom(frame, 1).Type == 1 &&
+		  SceneBuilderTestAccess::Atom(frame, 1).Position.z == 3.0f && SceneBuilderTestAccess::Atom(frame, 0).Type == 1,
+		  "copying an atom of the frame into the frame survives the storage growing");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
@@ -189,6 +220,7 @@ int main(int argc, char ** argv) {
 	TestSpecialAtoms();
 	TestDeleteAtomInMiddle();
 	TestAllocationGrowthKeepsAtomsAndBonds();
+	TestInsertAtomInMiddle();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

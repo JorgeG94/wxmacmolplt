@@ -8,8 +8,8 @@
 #include <cmath>
 
 std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long iatom) {
-	const mpAtom *lAtoms = frame.Atoms;
-	const Bond *lBonds = frame.Bonds;
+	const mpAtom *lAtoms = frame.Atoms.data();
+	const Bond *lBonds = frame.Bonds.data();
 	const long NumBonds = frame.GetNumBonds();
 
 	std::vector<BondSite> sites;

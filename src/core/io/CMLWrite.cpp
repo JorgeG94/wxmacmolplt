@@ -326,7 +326,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 	XMLElement * AArrayElement = molElement->addChildElement(CML_convert(AtomArrayElement));
 	char line[kMaxLineLength];
 	bool	AtomAttributes=false;
-	for (int i=0; i<NumAtoms; i++) {
+	for (int i=0; i<GetNumAtoms(); i++) {
 			//output CML2 style atom information of the form:
 			//   <atom id="a1" elementType="C" x3="-0.0167" y3="1.3781" z3="0.0096"/>
 		XMLElement * atomEle = AArrayElement->addChildElement(CML_convert(AtomElement));
@@ -348,9 +348,9 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 	}
 	bool	NonCMLBonds = false;
 	//Add the bonds next
-	if (NumBonds > 0) {
+	if (GetNumBonds() > 0) {
 		XMLElement * bondArrayEle = molElement->addChildElement(CML_convert(BondArrayElement));
-		for (int j=0; j<NumBonds; j++) {
+		for (int j=0; j<GetNumBonds(); j++) {
 				// <bond id="b1" atomRefs2="a1 a2" order="S"/>
 				//CML only specifies single, double, triple, and aromatic bonds
 				//Need to handle hydrogen bonds as an extension
@@ -377,7 +377,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		if (AtomAttributes) {
 			//Store non-standard attributes of atoms such as selection, effective fragment id, SIMOMM type
 			XMLElement * AtomArrayElement = listElement->addChildElement(CML_convert(MMP_AtomAttrArrayElement));
-			for (int i=0; i<NumAtoms; i++) {
+			for (int i=0; i<GetNumAtoms(); i++) {
 				if (Atoms[i].GetSelectState() || Atoms[i].IsSIMOMMAtom() || Atoms[i].IsEffectiveFragment()
 					|| Atoms[i].GetInvisibility() || Atoms[i].IsSymmetryUnique() ||
 					Atoms[i].GetCoordinationNumber() || Atoms[i].GetLonePairCount()) {
@@ -410,7 +410,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		}
 		if (NonCMLBonds) {
 			XMLElement * bondArrayEle = listElement->addChildElement(CML_convert(MMP_BondArrayElement));
-			for (int j=0; j<NumBonds; j++) {
+			for (int j=0; j<GetNumBonds(); j++) {
 				// <bond id="b1" atomRefs2="a1 a2" order="S"/>
 				//CML only specifies single, double, triple, and aromatic bonds
 				//Need to handle hydrogen bonds as an extension
@@ -476,7 +476,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		if (!SpecialAtoms.empty()) {
 /*			std::ostringstream atmbuf;
 			char line[kMaxLineLength];
-			for (int i=0; i<(NumModes*NumAtoms); i++) {
+			for (int i=0; i<(NumModes*GetNumAtoms()); i++) {
 				if (i>0) atmbuf << " ";
 				atmbuf << NormMode[i].x << " " 
 					<< NormMode[i].y << " "
@@ -487,12 +487,12 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 			modes->addAttribute(CML_convert(dataTypeAttr), "xsd:decimal");//required for the matrix XML element
 			modes->addAttribute(CML_convert(titleAttr), "Vibrational Frequencies");
 			modes->addAttribute(CML_convert(columnsAttr), "3");
-			snprintf(line, kMaxLineLength, "%d", (NumModes*NumAtoms));
+			snprintf(line, kMaxLineLength, "%d", (NumModes*GetNumAtoms()));
 			modes->addAttribute(CML_convert(rowsAttr), line);
 			*/
 		}
 		if (Gradient) Gradient->WriteXML(listElement);
-		if (Vibs) Vibs->WriteXML(listElement, NumAtoms);
+		if (Vibs) Vibs->WriteXML(listElement, GetNumAtoms());
 		//MOVectors  put this in a list element
 		if (Orbs.size() > 0) {
 			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();

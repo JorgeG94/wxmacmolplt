@@ -584,7 +584,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 
 	// Switch to DRC routine if neccessary
 		if (MainData->InputOptions->Control->GetRunType() == DRCRun) {
-			lFrame->NumAtoms = lFrame->NumBonds = 0;
+			lFrame->Atoms.clear();
+			lFrame->Bonds.clear();
 			return this->OpenGAMESSDRC(Buffer, true, Append, flip,offset);
 		} else if (MainData->InputOptions->Control->GetRunType() == IRCRun) {
 			//Confirm that the first energy is before the start of the IRC

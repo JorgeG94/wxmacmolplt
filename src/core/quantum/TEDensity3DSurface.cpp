@@ -258,7 +258,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			DataPtrs[i].xStart = start;
 			start = WorkerThread::SliceEnd(NumXGridPoints, i, myCPUCount);
 			DataPtrs[i].xEnd = start;
-			DataPtrs[i].Atoms = lFrame->Atoms;
+			DataPtrs[i].Atoms = lFrame->Atoms.data();
 			DataPtrs[i].Basis = Basis;
 			DataPtrs[i].Vectors = Vectors;
 			DataPtrs[i].VectorsB = VectorsB;
@@ -322,7 +322,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		long junk;	//just a placeholder when cooperative task
 		float * AOVector = new float[NumBasisFuncs];
 		if (AOVector == NULL) throw MemoryError();
-		GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms,  Basis,
+		GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms.data(),  Basis,
 			Vectors, VectorsB, OccupancyA, OccupancyB, AOVector,
 			MOs->NumOccupiedAlphaOrbs, MOs->NumOccupiedBetaOrbs, lFrame->GetNumAtoms(), lProgress, &junk, false);
 		delete [] AOVector;

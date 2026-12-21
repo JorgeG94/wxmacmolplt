@@ -379,7 +379,7 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 //			MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->GetNumAtoms(), Prefs,
 //				MAX(lFrame->GetNumAtoms(), 4));
 			if (ChangedAtom < 4)
-				MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->GetNumAtoms(), Prefs,
+				MinimizeDifferences(lFrame->Atoms.data(), tempAtoms, lFrame->GetNumAtoms(), Prefs,
 					lFrame->GetNumAtoms());
 			for (i=0; i<lFrame->GetNumAtoms(); i++)
 				lFrame->Atoms[i].Position = tempAtoms[i].Position;

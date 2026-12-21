@@ -203,7 +203,7 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 
 	if (AnimateMode) {	//One geometry with all normal modes
 		if (!lFrame->Vibs) return;
-		mpAtom * lAtoms = lFrame->Atoms;
+		mpAtom * lAtoms = lFrame->Atoms.data();
 		long	i, iatm;
 		long cmode = (lFrame->GetNumAtoms())*(lFrame->Vibs->CurrentMode);
 		CPoint3D * ModeOffset = new CPoint3D[lFrame->GetNumAtoms()];
@@ -246,7 +246,7 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 		delete [] ModeOffset;
 	} else if (AllModes) {
 		if (!lFrame->Vibs) return;
-			mpAtom * lAtoms = lFrame->Atoms;
+			mpAtom * lAtoms = lFrame->Atoms.data();
 		for (long i=0; i<lFrame->Vibs->GetNumModes(); ++i) {
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
@@ -268,7 +268,7 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 		}
 	} else {	
 		for (long i=0; i<NumFrames; ++i) {
-				mpAtom * lAtoms = lFrame->Atoms;
+				mpAtom * lAtoms = lFrame->Atoms.data();
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
 			text = mmp::Format("%lf Frame %ld", lFrame->Energy, i+1);
@@ -319,7 +319,7 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 	Line = mmp::Format("%3ld%3ld  0  0  0  0  0  0  0  0  0 v2000",
 		lFrame->GetNumAtoms(), lFrame->GetNumBonds());
 	Buffer->WriteLine(Line, true);
-		mpAtom * lAtoms = lFrame->Atoms;
+		mpAtom * lAtoms = lFrame->Atoms.data();
 		long i;
 	for (i=0; i<lFrame->GetNumAtoms(); ++i) {
 			Str255	Label;
@@ -331,7 +331,7 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 		Buffer->WriteLine(Line, true);
 	}
 	if (lFrame->GetNumBonds() > 0) {
-		Bond * lBonds = lFrame->Bonds;
+		Bond * lBonds = lFrame->Bonds.data();
 		for (i=0; i<lFrame->GetNumBonds(); ++i) {
 			int	type = lBonds[i].Order;
 			if (type>3 || type<=0) type = 1;
@@ -349,7 +349,7 @@ void MolDisplayWin::WriteVRMLFile(BufferFile * Buffer) {
 	Buffer->PutText("\n");
 
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	mpAtom * lAtoms = lFrame->Atoms;
+	mpAtom * lAtoms = lFrame->Atoms.data();
 
 	//drawing atoms
 
@@ -389,7 +389,7 @@ void MolDisplayWin::WriteVRMLFile(BufferFile * Buffer) {
 	}
 
 	//drawing bonds
-	Bond * lBonds = lFrame->Bonds;
+	Bond * lBonds = lFrame->Bonds.data();
 	long NumBonds = lFrame->GetNumBonds();
 	double BondSize = Prefs->GetQD3DBondWidth();
 	//float dotProd;

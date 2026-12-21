@@ -41,12 +41,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	Energy = 0.0;
 	time = 0.0;
 	IRCPt = 0;
-	Atoms = NULL;
-	Bonds = NULL;
-	NumAtoms = 0;
-	AtomAllocation = 0;
-	NumBonds = 0;
-	BondAllocation = 0;
 	Vibs = NULL;
 
 	NextFrame = NULL;
@@ -81,8 +75,6 @@ Frame& Frame::operator= (const Frame& f)
 //not needed currently
 
 Frame::~Frame(void) {
-	if (Atoms) delete [] Atoms;
-	if (Bonds) delete [] Bonds;
 	if (Vibs) delete Vibs;
 	if (Orbs.size() > 0) {
 		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
@@ -119,113 +111,67 @@ Frame * Frame::GetNextFrame(void) { return NextFrame; }
 
 Frame * Frame::GetPreviousFrame(void) { return PreviousFrame; }
 
+mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
+	const long count = GetNumAtoms();
+	mpAtom * result;
+	if ((index<=-1)||(index>=count)) {	//Add to the end of the list
+		Atoms.push_back(atom);
+		if (!SpecialAtoms.empty()) SpecialAtoms.push_back(CPoint3D());
+		result = &Atoms.back();
+	} else {	//insert the atom into the middle of the list
+		result = &*Atoms.insert(Atoms.begin() + index, atom);
+		if (!SpecialAtoms.empty()) SpecialAtoms.push_back(CPoint3D());
+
+		// Adjust bonds that connect higher-numbered atoms.
+		for (Bond & bond : Bonds) {
+			if (bond.Atom1 >= index) bond.Atom1++;
+			if (bond.Atom2 >= index) bond.Atom2++;
+		}
+
+		if (targeted_atom >= index) {
+			targeted_atom++;
+		}
+	}
+	//Delete any orbitals and normal modes
+	if (Vibs) {
+		delete Vibs;
+		Vibs = NULL;
+	}
+	DeleteOrbitals();
+	Surfaces.clear();
+	return result;
+}
+
 mpAtom *Frame::AddAtom(int AtomType, const CPoint3D & AtomPosition,
 					   long index) {
 
 	/* AtomType is the atom's atomic number, starting with hydrogen at 1. It is used to index the
 	   atom types array elsewhere so must be validated. */
 
-	mpAtom * result = NULL;
-
-	if (NumAtoms>=AtomAllocation) IncreaseAtomAllocation(MAX(NumAtoms,10));
-
-	if (NumAtoms<AtomAllocation) {
-		if ((index<=-1)||(index>=NumAtoms)) {//Add to the end of the list
-			index = NumAtoms;
-		} else {	//insert the atom into the middle of the list
-			for (long i=NumAtoms; i>index; i--) {
-				Atoms[i] = Atoms[i-1];
-			}
-
-			// Adjust bonds that connect higher-numbered atoms.
-			for (long i = 0; i < NumBonds; ++i) {
-				if (Bonds[i].Atom1 >= index) Bonds[i].Atom1++;
-				if (Bonds[i].Atom2 >= index) Bonds[i].Atom2++;
-			}
-
-			if (targeted_atom >= index) {
-				targeted_atom++;
-			}
-		}
-		if ((AtomType>0)&&(AtomType<=kMaxAtomTypes))
-			Atoms[index].Type = AtomType;
-		else
-			Atoms[index].Type = 114; //Convert invalid types to a max type to clearly indicate a problem
-		Atoms[index].Position = AtomPosition;
-		Atoms[index].flags = 0;
-		Atoms[index].SetDefaultCoordinationNumber();
-		Atoms[index].SetDefaultLonePairCount();
-		result = &Atoms[index];
-		NumAtoms++;
-	}
-	//Delete any orbitals and normal modes
-	if (Vibs) {
-		delete Vibs;
-		Vibs = NULL;
-	}
-	DeleteOrbitals();
-	Surfaces.clear();
-	return result;
-
+	mpAtom atom;
+	if ((AtomType>0)&&(AtomType<=kMaxAtomTypes))
+		atom.Type = AtomType;
+	else
+		atom.Type = 114; //Convert invalid types to a max type to clearly indicate a problem
+	atom.Position = AtomPosition;
+	atom.flags = 0;
+	atom.SetDefaultCoordinationNumber();
+	atom.SetDefaultLonePairCount();
+	return InsertAtom(atom, index);
 }
 
 mpAtom * Frame::AddAtom(const mpAtom& atm, long index, const CPoint3D *pos) {
-	
-	mpAtom * result = NULL;
-	
-	if (NumAtoms>=AtomAllocation) IncreaseAtomAllocation(MAX(NumAtoms,10));
-	
-	if (NumAtoms<AtomAllocation) {
-		if ((index<=-1)||(index>=NumAtoms)) {//Add to the end of the list
-			index = NumAtoms;
-		} else {	//insert the atom into the middle of the list
-			for (long i=NumAtoms; i>index; i--) {
-				Atoms[i] = Atoms[i-1];
-			}
-
-			// Adjust bonds that connect higher-numbered atoms.
-			for (int i = 0; i < NumBonds; ++i) {
-				if (Bonds[i].Atom1 >= index) Bonds[i].Atom1++;
-				if (Bonds[i].Atom2 >= index) Bonds[i].Atom2++;
-			}
-
-			if (targeted_atom >= index) {
-				targeted_atom++;
-			}
-		}
-		Atoms[index] = atm;
-		result = &Atoms[index];
-		if (pos) {
-			SetAtomPosition(index, *pos);
-		}
-		if (atm.GetSelectState()) {
-			natoms_selected++;
-		}
-		NumAtoms++;
+	//Copy first: atm and pos may point into Atoms, which the insertion can move
+	mpAtom atom(atm);
+	if (pos) {
+		atom.Position = *pos;
 	}
-	//Delete any orbitals and normal modes
-	if (Vibs) {
-		delete Vibs;
-		Vibs = NULL;
+	if (atom.GetSelectState()) {
+		natoms_selected++;
 	}
-	DeleteOrbitals();
-	Surfaces.clear();
-	return result;
+	return InsertAtom(atom, index);
 }
 
-bool Frame::IncreaseAtomAllocation(long NumAdditional) {
-	if (AtomAllocation+NumAdditional < NumAtoms) return false;
-	mpAtom * temp = new mpAtom[AtomAllocation+NumAdditional];
-	if (temp) {
-		if (Atoms != NULL) {
-			std::copy(Atoms, Atoms+NumAtoms, temp);
-			delete [] Atoms;
-		}
-		Atoms = temp;
-		AtomAllocation += NumAdditional;
-	} else return false;
-	return true;
-}
 void Frame::ReadGradient(BufferFile * Buffer, FileOffset SearchLength) {
 	FileOffset SavedPos = Buffer->GetFilePos(), npos;
 	bool	found=false;
@@ -251,7 +197,7 @@ void Frame::ReadGradient(BufferFile * Buffer, FileOffset SearchLength) {
 			Style=0;
 			Buffer->SetFilePos(npos);
 		}
-		if (!Gradient->ParseGAMESSGradient(Buffer, NumAtoms, SearchLength, Style)) {
+		if (!Gradient->ParseGAMESSGradient(Buffer, GetNumAtoms(), SearchLength, Style)) {
 			Gradient.reset();
 		}
 	}
@@ -261,7 +207,7 @@ void Frame::ReadGradient(BufferFile * Buffer, FileOffset SearchLength) {
 bool Frame::GradientVectorAvailable(void) const {
 	bool result = false;
 	if (Gradient) {
-		result = Gradient->GradientVectorAvailable(NumAtoms);
+		result = Gradient->GradientVectorAvailable(GetNumAtoms());
 	}
 	return result;
 }
@@ -299,33 +245,24 @@ void Frame::SetMaximumGradient(float v) {
 	Gradient->SetMaximum(v);
 }
 bool Frame::AddSpecialAtom(CPoint3D Vector, long AtomNum) {
-	if (AtomNum < 0) return false;
-	// Sized by AtomAllocation, and grown with it so an index below the
-	// allocation is always inside the vector.
-	if (static_cast<long>(SpecialAtoms.size()) < AtomAllocation) SpecialAtoms.resize(AtomAllocation);
-	if (AtomNum >= AtomAllocation) return false;
+	if ((AtomNum < 0)||(AtomNum >= GetNumAtoms())) return false;
+	// Once there is one special atom the vector covers every atom (InsertAtom and DeleteAtom keep it so)
+	if (SpecialAtoms.size() < Atoms.size()) SpecialAtoms.resize(Atoms.size());
 	SpecialAtoms[AtomNum] = Vector;
 	return true;
 }
 bool Frame::AddBond(long Atom1, long Atom2, const BondOrder & b) {
 	bool result = false;
 		//Validate the pair of atom references
-	if ((Atom1>=0)&&(Atom2>=0)&&(Atom1!=Atom2)&&(Atom1<NumAtoms)&&(Atom2<NumAtoms)) {
-		if (NumBonds == BondAllocation) IncreaseBondAllocation(MAX(10, NumBonds/10));
-		if (NumBonds<BondAllocation) {
-				//To improve scanning speed always place the higher atom # first
-			if (Atom1 > Atom2) {
-				Bonds[NumBonds].Atom1 = Atom1;
-				Bonds[NumBonds].Atom2 = Atom2;
-			} else {
-				Bonds[NumBonds].Atom1 = Atom2;
-				Bonds[NumBonds].Atom2 = Atom1;
-			}
-			Bonds[NumBonds].Order = b;
-			Bonds[NumBonds].Highlite = 0;
-			NumBonds++;
-			result = true;
-		}
+	if ((Atom1>=0)&&(Atom2>=0)&&(Atom1!=Atom2)&&(Atom1<GetNumAtoms())&&(Atom2<GetNumAtoms())) {
+		Bond bond;
+			//To improve scanning speed always place the higher atom # first
+		bond.Atom1 = (Atom1 > Atom2) ? Atom1 : Atom2;
+		bond.Atom2 = (Atom1 > Atom2) ? Atom2 : Atom1;
+		bond.Order = b;
+		bond.Highlite = 0;
+		Bonds.push_back(bond);
+		result = true;
 	}
 	return result;
 }
@@ -334,7 +271,7 @@ bool Frame::GetBondLength(long atom1, long atom2, float * length) {
 
 	bool result = false;
 
-	if ((atom1 >= 0)&&(atom2>=0)&&(atom1<NumAtoms)&&(atom2<NumAtoms)&&(atom1!=atom2)) {
+	if ((atom1 >= 0)&&(atom2>=0)&&(atom1<GetNumAtoms())&&(atom2<GetNumAtoms())&&(atom1!=atom2)) {
 		CPoint3D offset;
 		offset.x = Atoms[atom1].Position.x - Atoms[atom2].Position.x;
 		offset.y = Atoms[atom1].Position.y - Atoms[atom2].Position.y;
@@ -348,8 +285,8 @@ bool Frame::GetBondLength(long atom1, long atom2, float * length) {
 bool Frame::GetBondAngle(long atom1, long atom2, long atom3, float * result) {
 	bool res = false;
 
-	if ((atom1 >= 0)&&(atom2>=0)&&(atom3>=0)&&(atom1<NumAtoms)&&(atom2<NumAtoms)&&
-		(atom3<NumAtoms)&&(atom1!=atom2)&&(atom1!=atom3)&&(atom2!=atom3)) {
+	if ((atom1 >= 0)&&(atom2>=0)&&(atom3>=0)&&(atom1<GetNumAtoms())&&(atom2<GetNumAtoms())&&
+		(atom3<GetNumAtoms())&&(atom1!=atom2)&&(atom1!=atom3)&&(atom2!=atom3)) {
 
 		CPoint3D offset;
 		float	length1, length2, length3;
@@ -378,8 +315,8 @@ bool Frame::GetBondDihedral(long atom1, long bondAtom, long AngleAtom, long Dihe
 					 float * angle) {
 	bool	result = false;
 	
-	if ((atom1 >= 0)&&(bondAtom>=0)&&(AngleAtom>=0)&&(DihedralAtom>=0)&&(atom1<NumAtoms)&&
-		(bondAtom<NumAtoms)&&(AngleAtom<NumAtoms)&&(DihedralAtom<NumAtoms)&&
+	if ((atom1 >= 0)&&(bondAtom>=0)&&(AngleAtom>=0)&&(DihedralAtom>=0)&&(atom1<GetNumAtoms())&&
+		(bondAtom<GetNumAtoms())&&(AngleAtom<GetNumAtoms())&&(DihedralAtom<GetNumAtoms())&&
 		(atom1!=bondAtom)&&(atom1!=AngleAtom)&&(atom1!=DihedralAtom)&&
 		(bondAtom!=AngleAtom)&&(bondAtom!=DihedralAtom)&&(AngleAtom!=DihedralAtom)) {
 
@@ -445,48 +382,28 @@ float Frame::GetBondLength(long ibond) {
 	return offset.Magnitude();
 }
 void Frame::ChangeBond(long theBond, short whichPart, long theAtom) {
-	if ((theBond >= 0)&&(theBond < NumBonds)&&(theAtom>=0)&&(theAtom<NumAtoms)) {
+	if ((theBond >= 0)&&(theBond < GetNumBonds())&&(theAtom>=0)&&(theAtom<GetNumAtoms())) {
 		if (whichPart == 1) Bonds[theBond].Atom1 = theAtom;
 		else if (whichPart == 2) Bonds[theBond].Atom2 = theAtom;
 	}
 }
 long Frame::GetBondAtom(long theBond, short thePart) {
-	if ((theBond >= 0)&&(theBond < NumBonds)) {
+	if ((theBond >= 0)&&(theBond < GetNumBonds())) {
 		if (thePart == 1) return Bonds[theBond].Atom1;
 		else if (thePart == 2) return Bonds[theBond].Atom2;
 	}
 	return -1;
 }
 void Frame::DeleteBond(long BondNum) {
-	if (BondNum < NumBonds) {
-		NumBonds--;
-		for (long i=BondNum; i<NumBonds; i++) {
-			Bonds[i] = Bonds[i+1];
-		}
-	}
-}
-bool Frame::IncreaseBondAllocation(long NumAdditional) {
-	if (BondAllocation+NumAdditional < NumBonds) return false;
-	Bond * temp = new Bond[BondAllocation+NumAdditional];
-	if (temp) {
-		if (Bonds != NULL) {
-            std::copy(Bonds, Bonds+NumBonds, temp);
-			delete [] Bonds;
-		}
-		Bonds = temp;
-		BondAllocation += NumAdditional;
-	} else return false;
-	return true;
+	if ((BondNum >= 0)&&(BondNum < GetNumBonds())) Bonds.erase(Bonds.begin() + BondNum);
 }
 void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any higher atoms
-	if ((AtomNum>=0)&&(AtomNum<NumAtoms)) {
+	if ((AtomNum>=0)&&(AtomNum<GetNumAtoms())) {
 		if (GetAtomSelection(AtomNum)) {
 			natoms_selected--;
 		}
-		if ((AtomNum<(NumAtoms-1))&&(NumAtoms>1))
-			//Shift down by one within the array: the ranges overlap, which std::copy allows toward the front
-			std::copy(Atoms+AtomNum+1, Atoms+NumAtoms, Atoms+AtomNum);
-		NumAtoms--;
+		Atoms.erase(Atoms.begin() + AtomNum);
+		if (!SpecialAtoms.empty()) SpecialAtoms.pop_back();
 
 		if (targeted_atom == AtomNum) {
 			targeted_atom = -1;
@@ -495,8 +412,8 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		}
 
 		//remove this atom from the bond list
-		/* for (long ii=0; ii<NumBonds; ii++) { */
-		for (long ii = NumBonds - 1; ii >= 0; ii--) {
+		/* for (long ii=0; ii<GetNumBonds(); ii++) { */
+		for (long ii = GetNumBonds() - 1; ii >= 0; ii--) {
 			if (Bonds[ii].Atom1 == AtomNum || Bonds[ii].Atom2 == AtomNum) {
 				DeleteBond(ii);
 			} else {
@@ -520,7 +437,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 }
 bool Frame::SetAtomType(long theAtom, short atmType) {
 	bool result = false;
-	if ((theAtom>=0)&&(theAtom<NumAtoms)) {
+	if ((theAtom>=0)&&(theAtom<GetNumAtoms())) {
 		result = Atoms[theAtom].SetType(atmType);
 		Atoms[theAtom].SetDefaultCoordinationNumber();
 		Atoms[theAtom].SetDefaultLonePairCount();
@@ -529,12 +446,12 @@ bool Frame::SetAtomType(long theAtom, short atmType) {
 }
 short Frame::GetAtomType(long iatom) const {
 	short	result=0;
-	if (Atoms&&(iatom>=0)&&(iatom<NumAtoms)) result = Atoms[iatom].GetType();
+	if ((iatom>=0)&&(iatom<GetNumAtoms())) result = Atoms[iatom].GetType();
 	return result;
 }
 bool Frame::GetAtomPosition(long iatom, CPoint3D & p) const {
 	bool	result=false;
-	if (Atoms&&(iatom>=0)&&(iatom<NumAtoms)) {
+	if ((iatom>=0)&&(iatom<GetNumAtoms())) {
 		result = true;
 		p = Atoms[iatom].Position;
 	}
@@ -543,7 +460,7 @@ bool Frame::GetAtomPosition(long iatom, CPoint3D & p) const {
 bool Frame::SetAtomPosition(long theAtom, const CPoint3D & pos) {
 	bool result = false;
 	
-	if ((theAtom>=0)&&(theAtom<NumAtoms)) {
+	if ((theAtom>=0)&&(theAtom<GetNumAtoms())) {
 		Atoms[theAtom].Position = pos;
 		result = true;
 	}
@@ -558,7 +475,7 @@ bool Frame::SetAtomSelection(long atom_id, bool select_it) {
 	// needed frequently, so we want to keep track of the number here.
 	
 	// If the atom_id is out of bounds, return false.
-	if (atom_id < 0 || atom_id >= NumAtoms) {
+	if (atom_id < 0 || atom_id >= GetNumAtoms()) {
 		return false;
 	}
 
@@ -584,7 +501,7 @@ bool Frame::SetAtomSelection(long atom_id, bool select_it) {
 }
 
 bool Frame::GetAtomSelection(long atom_id) const {
-	return atom_id >= 0 && atom_id < NumAtoms &&
+	return atom_id >= 0 && atom_id < GetNumAtoms() &&
 		Atoms[atom_id].GetSelectState();
 }
 
@@ -594,7 +511,7 @@ long Frame::GetNumAtomsSelected(void) const {
 
 long Frame::GetNumElectrons(void) const {
 	long	result=0;
-	for (long i=0; i<NumAtoms; i++) result += Atoms[i].Type;
+	for (long i=0; i<GetNumAtoms(); i++) result += Atoms[i].Type;
 	return result;
 };
 
@@ -621,34 +538,24 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 	bool		newBond=true;
 
 	if (ProgressInd) ProgressInd->ChangeText("Determining bonding...");
-	maxbonds = NumAtoms*8;
-	Bond * OldBonds = Bonds;
-	long NumOldBonds = NumBonds;
-	long OldBondAllocation = BondAllocation;
-	Bonds = new Bond[maxbonds];
-	if (Bonds == NULL) {
-		MessageAlert("Insufficient Memory for Set Bond\nLength operation. Old Bonds left untouched.");
-		Bonds = OldBonds;
-		return;
-	}
-	NumBonds = 0;
-	BondAllocation = maxbonds;
+	maxbonds = GetNumAtoms()*8;
+	//The old bonds stay here, and are put back if the operation is cancelled or fails
+	std::vector<Bond> OldBonds(std::move(Bonds));
+	Bonds.clear();
+	Bonds.reserve(maxbonds);
 	if (KeepOldBonds) {
 		//Here we copy the old bond array over preserving the existing bonds
-		NumBonds = 0;
-		for (long ibond=0; ibond<NumOldBonds; ibond++) {
+		for (const Bond & oldBond : OldBonds) {
 			// In selectedOnly mode we only copy bonds that connect atoms
 			// in the same selection state.  In this way, we reevaluate bonds
 			// between the interface between selected and unselected.
 			if (selectedOnly) {
-				if (Atoms[OldBonds[ibond].Atom1].GetSelectState() ==
-					Atoms[OldBonds[ibond].Atom2].GetSelectState()) {
-					Bonds[NumBonds] = OldBonds[ibond];
-					NumBonds++;
+				if (Atoms[oldBond.Atom1].GetSelectState() ==
+					Atoms[oldBond.Atom2].GetSelectState()) {
+					Bonds.push_back(oldBond);
 				}
 			} else {
-				Bonds[NumBonds] = OldBonds[ibond];
-				NumBonds++;
+				Bonds.push_back(oldBond);
 			}
 		}
 	}
@@ -660,15 +567,12 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 	MaxBondLength *= MaxBondLength;
 	BondOrder lOrder;
 	int iType, jType;
-	float workTotal = 100.0f/NumAtoms;
+	float workTotal = 100.0f/GetNumAtoms();
 	if (AutoBond && Prefs->AllowHydrogenBonds()) workTotal /= 3.0f;
-	for (iatm=0; iatm<NumAtoms; iatm++) {
+	for (iatm=0; iatm<GetNumAtoms(); iatm++) {
 		if (ProgressInd) {
 			if (!ProgressInd->UpdateProgress((float) iatm*workTotal)) {
-				delete [] Bonds;
-				Bonds = OldBonds;
-				NumBonds = NumOldBonds;
-				BondAllocation = OldBondAllocation;
+				Bonds = std::move(OldBonds);
 				return;
 			}
 		}
@@ -677,7 +581,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 		long iSize = Prefs->GetAtomSize(iType-1);
 		CPoint3D iPos = Atoms[iatm].Position;
 		bool iSelectState = !Atoms[iatm].GetSelectState();
-		for (jatm=iatm+1; jatm<NumAtoms; jatm++) {
+		for (jatm=iatm+1; jatm<GetNumAtoms(); jatm++) {
 			if (selectedOnly && iSelectState && !Atoms[jatm].GetSelectState())
 				continue;
 			jType = Atoms[jatm].GetType();
@@ -717,10 +621,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 						continue;	//bonds are not allowed between SIMOMM and ab intio atoms
 					if (! AddBond(iatm, jatm, lOrder)) {
 						MessageAlert("Insufficient Memory for Set Bond\nLength operation. Old Bonds left untouched.");
-						delete [] Bonds;
-						Bonds = OldBonds;
-						NumBonds = NumOldBonds;
-						BondAllocation = OldBondAllocation;
+						Bonds = std::move(OldBonds);
 						return;
 					}
 				}
@@ -732,13 +633,10 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 		//of atoms. Try creating a vector of the existing bonds to iatm and jatm early then search that short
 		//list later.
 		std::vector<long> bondsToI, bondsToJ;
-		for (iatm=0; iatm<NumAtoms; iatm++) {
+		for (iatm=0; iatm<GetNumAtoms(); iatm++) {
 			if (ProgressInd) {
-				if (!ProgressInd->UpdateProgress((float) (2*iatm+NumAtoms)*workTotal)) {
-					delete [] Bonds;
-					Bonds = OldBonds;
-					NumBonds = NumOldBonds;
-					BondAllocation = OldBondAllocation;
+				if (!ProgressInd->UpdateProgress((float) (2*iatm+GetNumAtoms())*workTotal)) {
+					Bonds = std::move(OldBonds);
 					return;
 				}
 			}
@@ -749,10 +647,10 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			float iSize = AutoScale * ((float) (Prefs->GetAtomSize(iType-1)));
 			CPoint3D iPos = Atoms[iatm].Position;
 			bondsToI.clear();
-			for (long i=0; i<NumBonds; i++) {
+			for (long i=0; i<GetNumBonds(); i++) {
 				if ((Bonds[i].Atom1 == iatm)||(Bonds[i].Atom2 == iatm)) bondsToI.push_back(i);
 			}
-			for (jatm=0; jatm<NumAtoms; jatm++) {
+			for (jatm=0; jatm<GetNumAtoms(); jatm++) {
 				if (selectedOnly && !Atoms[jatm].GetSelectState()) continue;
 				jType = Atoms[jatm].GetType();
 				if (!(((jType>=7)&&(jType<=9))||((jType>=15)&&(jType<=17))||
@@ -780,12 +678,12 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 					
 					if (newBond) {
 						bondsToJ.clear();
-						for (long i=0; i<NumBonds; i++) {
+						for (long i=0; i<GetNumBonds(); i++) {
 							if ((Bonds[i].Atom1 == jatm)||(Bonds[i].Atom2 == jatm)) bondsToJ.push_back(i);
 						}
 						//scan the bond list, prevent h-bonds between any pair of
 						//atoms which are bonded to the same atom
-						for (long i=0; i<NumAtoms; i++) {
+						for (long i=0; i<GetNumAtoms(); i++) {
 							long ib = -1;
 							std::vector<long>::const_iterator it_iBond;
 							for (it_iBond = bondsToI.begin(); it_iBond < bondsToI.end(); it_iBond++) {
@@ -838,30 +736,18 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 						if (newBond) {
 							if (! AddBond(iatm, jatm, kHydrogenBond)) {
 								MessageAlert("Insufficient Memory for Set Bond\nLength operation. Old Bonds left untouched.");
-								delete [] Bonds;
-								Bonds = OldBonds;
-								NumBonds = NumOldBonds;
-								BondAllocation = OldBondAllocation;
+								Bonds = std::move(OldBonds);
 								return;
 							}
-							bondsToI.push_back(NumBonds);
+							bondsToI.push_back(GetNumBonds());
 						}
 					}
 				}
 			}
 		}
 	}
-	if (OldBonds) delete [] OldBonds;
-	if (BondAllocation > NumBonds+50) {
-		Bond * temp = new Bond[NumBonds+5];
-		maxbonds = NumBonds+5;
-		if (temp) {
-            std::copy(Bonds, Bonds+NumBonds, temp);
-			delete [] Bonds;
-			Bonds = temp;
-			BondAllocation = maxbonds;
-		}
-	}
+	//Give back the room reserved for bonds that were not found
+	if (Bonds.capacity() > Bonds.size()+50) Bonds.shrink_to_fit();
 } /* SetBonds */
 
 double Frame::GetMP2Energy(void) const {
@@ -911,7 +797,7 @@ long Frame::BondExists(long a1, long a2) const {
 	}
 
 		//We assume that the atom pair is always listed with the higher atom in the Atom1 spot
-	for (long i=0; i<NumBonds; i++) {
+	for (long i=0; i<GetNumBonds(); i++) {
 		if (Bonds[i].Atom1 == higherAtom) {
 			if (Bonds[i].Atom2 == lowerAtom) {
 //		if ((Bonds[i].Atom1 == a1 && Bonds[i].Atom2 == a2) ||
@@ -926,14 +812,14 @@ long Frame::BondExists(long a1, long a2) const {
 
 long Frame::GetNumMMAtoms(void) {
 	long result = 0;
-	for (int i=0; i<NumAtoms; i++)
+	for (int i=0; i<GetNumAtoms(); i++)
 		if (Atoms[i].IsSIMOMMAtom()) result++;
 	return result;
 }
 AtomTypeList * Frame::GetAtomTypes(void) {
 	AtomTypeList * list = new AtomTypeList;
 	if (list) {
-		for (long i=0; i<NumAtoms; i++) {
+		for (long i=0; i<GetNumAtoms(); i++) {
 			list->AddAtomType(Atoms[i].Type);
 		}
 	}
@@ -941,21 +827,21 @@ AtomTypeList * Frame::GetAtomTypes(void) {
 }
 
 void Frame::toggleMMAtomVisibility(void) {
-	for (long i=0; i<NumAtoms; i++) {
+	for (long i=0; i<GetNumAtoms(); i++) {
 		if (Atoms[i].IsSIMOMMAtom()) 
 			Atoms[i].SetInvisibility(true-Atoms[i].GetInvisibility());
 	}
 }
 
 void Frame::toggleAbInitioVisibility(void) {
-	for (long i=0; i<NumAtoms; i++) {
+	for (long i=0; i<GetNumAtoms(); i++) {
 		if (! (Atoms[i].IsSIMOMMAtom())) 
 			Atoms[i].SetInvisibility(true-Atoms[i].GetInvisibility());
 	}
 }
 
 void Frame::toggleEFPVisibility(void) {
-	for (long i=0; i<NumAtoms; i++) {
+	for (long i=0; i<GetNumAtoms(); i++) {
 		if (Atoms[i].IsEffectiveFragment()) 
 			Atoms[i].SetInvisibility(true-Atoms[i].GetInvisibility());
 	}
@@ -965,11 +851,11 @@ void Frame::resetAllSelectState() {
 	
 	// Typically, atom selection should be done through SetAtomSelection, but
 	// we can simulate the effect here.
-	for (long i = 0; i < NumAtoms; i++)
+	for (long i = 0; i < GetNumAtoms(); i++)
 		Atoms[i].SetSelectState(false);
 	natoms_selected = 0;
 
-	for (long i = 0; i < NumBonds; i++)
+	for (long i = 0; i < GetNumBonds(); i++)
 		Bonds[i].SetSelectState(false);
 }
 
@@ -977,7 +863,7 @@ long Frame::GetAtomNumBonds(long atom_id) const {
 
 	long num_bonds = 0;
 
-	for (long i = 0; i < NumBonds; i++) {
+	for (long i = 0; i < GetNumBonds(); i++) {
 		if (Bonds[i].Atom1 == atom_id || Bonds[i].Atom2 == atom_id) {
 			if (Bonds[i].Order > kHydrogenBond) num_bonds++;
 		}

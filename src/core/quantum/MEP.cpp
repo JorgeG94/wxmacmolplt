@@ -536,7 +536,7 @@ float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
 
 	TotalIShells = -1;
 	long CheckIndex = -1;
-	for (iatom=0; iatom < NumAtoms; iatom++) {
+	for (iatom=0; iatom < GetNumAtoms(); iatom++) {
 		if (iatom >= Basis->MapLength) continue;
 		xi = Atoms[iatom].Position.x*kAng2BohrConversion;
 		yi = Atoms[iatom].Position.y*kAng2BohrConversion;

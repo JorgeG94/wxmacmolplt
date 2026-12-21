@@ -443,6 +443,13 @@ time as the named stages without sharing a file.
   is copyable; each has a `static_assert` in the tests. New arrays are
   zero-filled; `Allocate*` on a surface replaces its data instead of leaking
   it. Open in step 3: the `NextSurface` list and `Surface::Label`.
+- Done (2026-12-21), step 4: `Frame::Atoms` and `Frame::Bonds` are
+  `std::vector<mpAtom>`/`std::vector<Bond>` whose size is the count
+  (`GetNumAtoms`/`GetNumBonds`); `NumAtoms`, `NumBonds`, `AtomAllocation`,
+  `BondAllocation` and `IncreaseAtomAllocation`/`IncreaseBondAllocation` are
+  gone, and `SetupFrameMemory` only reserves. `Atoms[i]` still works and
+  `.data()` feeds the grid code. Code that wrote past the count and then set
+  `NumAtoms` now resizes (`CreateLLM`).
 
 ### 5. Error handling (medium; after 3, partly with 4)
 

@@ -46,13 +46,13 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 				//Update! Apparently the current code does print out any vibration information
 				//for any MM atoms.
 			long NumSIMOMMAtoms = GetNumMMAtoms();
-			long NumModes = 3*NumAtoms;
-			long NumActiveAtoms = NumAtoms;
+			long NumModes = 3*GetNumAtoms();
+			long NumActiveAtoms = GetNumAtoms();
 			if (NumSIMOMMAtoms > 0) {
-				NumActiveAtoms = NumAtoms - NumSIMOMMAtoms;
+				NumActiveAtoms = GetNumAtoms() - NumSIMOMMAtoms;
 				NumModes = (NumActiveAtoms)*3;
 			}
-			VibRec * lVibs = Vibs = new VibRec(NumModes, NumAtoms);
+			VibRec * lVibs = Vibs = new VibRec(NumModes, GetNumAtoms());
 
 	//insufficient memory available to store the normal modes, so abort reading them in...
 	// should alert the user to the reason he didn't get normal modes...
@@ -206,7 +206,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 				Buffer->SetFilePos(test);
 				Buffer->SkipnLines(1);
 
-				for (test=NumSIMOMMAtoms; test<NumAtoms; test++) {
+				for (test=NumSIMOMMAtoms; test<GetNumAtoms(); test++) {
 					if (!ProgressInd->UpdateProgress((100*Buffer->GetFilePos())/Buffer->GetFileLength()))
 						{throw UserCancel();}
 
@@ -214,7 +214,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 					LinePos = 20;
 					float lmass = Prefs->GetSqrtAtomMass(Atoms[test].GetType()-1);
 					for (ifreq=LastPass; ifreq<imode; ifreq++) {
-						cmode = test + ifreq*NumAtoms;
+						cmode = test + ifreq*GetNumAtoms();
 						int iscan = sscanf(&(LineText[LinePos]), "%f%n", &((lVibs->NormMode[cmode]).x), &nchar);
 						if (iscan <= 0) throw DataError();
 						LinePos += nchar;
@@ -223,7 +223,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 					Buffer->GetLine(LineText);
 					LinePos = 20;
 					for (ifreq=LastPass; ifreq<imode; ifreq++) {
-						cmode = test + ifreq*NumAtoms;
+						cmode = test + ifreq*GetNumAtoms();
 						int iscan = sscanf(&(LineText[LinePos]), "%f%n", &((lVibs->NormMode[cmode]).y), &nchar);
 						if (iscan <= 0) throw DataError();
 						LinePos += nchar;
@@ -232,7 +232,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 					Buffer->GetLine(LineText);
 					LinePos = 20;
 					for (ifreq=LastPass; ifreq<imode; ifreq++) {
-						cmode = test + ifreq*NumAtoms;
+						cmode = test + ifreq*GetNumAtoms();
 						int iscan = sscanf(&(LineText[LinePos]), "%f%n", &((lVibs->NormMode[cmode]).z), &nchar);
 						if (iscan <= 0) throw DataError();
 						LinePos += nchar;
@@ -241,8 +241,8 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 				}
 			//ok apparently its the simomm atoms that are missing...
 		//		if (NumSIMOMMAtoms > 0) { //zero out remaining atoms for SIMOMM runs
-		//			for (int i=NumSIMOMMAtoms; i<NumAtoms; i++) {
-		//				cmode = i+ifreq*NumAtoms;
+		//			for (int i=NumSIMOMMAtoms; i<GetNumAtoms(); i++) {
+		//				cmode = i+ifreq*GetNumAtoms();
 		//				(lVibs->NormMode[cmode]).x = 0.0;
 		//				(lVibs->NormMode[cmode]).y = 0.0;
 		//				(lVibs->NormMode[cmode]).z = 0.0;
@@ -300,8 +300,8 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 	try {//catch errors locally
 		if (Buffer->LocateKeyWord("[FREQ]", 6)) {
 			Buffer->SkipnLines(1);
-			long NumModes = 3*NumAtoms;
-			VibRec * lVibs = Vibs = new VibRec(NumModes, NumAtoms);
+			long NumModes = 3*GetNumAtoms();
+			VibRec * lVibs = Vibs = new VibRec(NumModes, GetNumAtoms());
 			
 			char	LineText[kMaxLineLength], token[kMaxLineLength];
 			for (int i=0; i<NumModes; i++) {
@@ -355,9 +355,9 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 						NumModes = i;
 						break;
 					}
-					for (int j=0; j<NumAtoms; j++) {
+					for (int j=0; j<GetNumAtoms(); j++) {
 						Buffer->GetLine(LineText);
-						long imode = j + i*NumAtoms;
+						long imode = j + i*GetNumAtoms();
 						check = sscanf(LineText, "%f %f %f", &(lVibs->NormMode[imode].x), &(lVibs->NormMode[imode].y),
 									   &(lVibs->NormMode[imode].z));
 						float lmass = Prefs->GetSqrtAtomMass(Atoms[j].GetType()-1);

@@ -63,43 +63,26 @@ MoleculeData::~MoleculeData(void) {
 	if (InputOptions) delete InputOptions;
 }
 bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
-	if (NumAtoms < cFrame->AtomAllocation) NumAtoms = cFrame->AtomAllocation;
-	if (NumBonds < cFrame->BondAllocation) NumBonds = cFrame->BondAllocation;
-	if ((NumAtoms == cFrame->AtomAllocation)&&
-		(NumBonds == cFrame->BondAllocation)) return true;//no need to resize
-	mpAtom * tempAtoms=NULL;
-	Bond * tempBonds=NULL;
+	//Room for at least this many; a frame that already has more keeps it. The frame's
+	//atom and bond counts do not change.
 	try {
-		tempAtoms = new mpAtom[NumAtoms];
-		tempBonds = new Bond[NumBonds];
+		if (NumAtoms > 0) cFrame->Atoms.reserve(static_cast<size_t>(NumAtoms));
+		if (NumBonds > 0) cFrame->Bonds.reserve(static_cast<size_t>(NumBonds));
 	}
-	catch (std::bad_alloc) {
-		if (tempAtoms) delete [] tempAtoms;
-		if (tempBonds) delete [] tempBonds;
+	catch (const std::bad_alloc &) {
 		return false;
 	}
-	//The arrays of a new frame are null; a null source must not reach the copy even for zero elements
-	if (cFrame->Atoms && cFrame->GetNumAtoms() > 0)
-		std::copy(cFrame->Atoms, cFrame->Atoms+cFrame->GetNumAtoms(), tempAtoms);
-	if (cFrame->Bonds && cFrame->GetNumBonds() > 0)
-		std::copy(cFrame->Bonds, cFrame->Bonds+cFrame->GetNumBonds(), tempBonds);
-	if (cFrame->Atoms) delete [] cFrame->Atoms;	//delete old arrays, if any
-	if (cFrame->Bonds) delete [] cFrame->Bonds;
-	cFrame->Atoms = tempAtoms;
-	cFrame->Bonds = tempBonds;
-	cFrame->AtomAllocation = NumAtoms;
-	cFrame->BondAllocation = NumBonds;
+	NumAtoms = static_cast<long>(cFrame->Atoms.capacity());
 	if (NumAtoms > MaxAtoms) {	//Need to extend the size of the zbuffer arrays
-		if (RotCoords) delete [] RotCoords;
 		try {
-			RotCoords = new CPoint3D[NumAtoms];
+			CPoint3D * bigger = new CPoint3D[NumAtoms];
+			delete [] RotCoords;
+			RotCoords = bigger;
+			MaxAtoms = NumAtoms;
 		}
-		catch (std::bad_alloc) {
-			if (RotCoords) delete [] RotCoords;
-			RotCoords = new CPoint3D[MaxAtoms];
+		catch (const std::bad_alloc &) {
 			return false;
 		}
-		MaxAtoms = NumAtoms;
 	}
 	return true;
 }
@@ -319,11 +302,12 @@ void MoleculeData::NewAtom(int AtomType, const CPoint3D & AtomPosition, bool upd
 }
 
 void MoleculeData::AtomAdded(void) {
-	if (cFrame->AtomAllocation>MaxAtoms) {
+	//Size the rotated coordinates to the room the frame has, as the allocation did
+	const long atomRoom = static_cast<long>(cFrame->Atoms.capacity());
+	if (atomRoom>MaxAtoms) {
 		if (RotCoords) delete [] RotCoords;
-		RotCoords = new CPoint3D[cFrame->AtomAllocation];
-		if (!RotCoords) throw MemoryError();
-		MaxAtoms = cFrame->AtomAllocation;
+		RotCoords = new CPoint3D[atomRoom];
+		MaxAtoms = atomRoom;
 	}
 	float	XMin, XMax, YMin, YMax, ZMin, ZMax;
 	//first set the Min and Max to big and small values
@@ -520,7 +504,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 				else iOptAtoms = lFrame->GetNumAtoms();
 				for (int ii=0; ii<iOptAtoms; ii++)
 					Rotate3DPt(FitMatrix, l2Frame->Atoms[ii].Position, &(RotCoords[ii]));
-				SquaresValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms, RotCoords);
+				SquaresValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
 			}
 			Done = false;
 			while (!Done) {
@@ -534,7 +518,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							ApplyRotation(TempRotMat, ii, RotAngle);
 							for (int i=0; i<iOptAtoms; i++)
 								Rotate3DPt(TempRotMat, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms, RotCoords);
+							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
 							if (NewSquareValue<SquaresValue) {
 								RotDone = Done = false;
 								SquaresValue = NewSquareValue;
@@ -543,7 +527,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 								ApplyRotation(TempRotMat, ii, -2.0f*RotAngle);
 								for (int i=0; i<iOptAtoms; i++)
 									Rotate3DPt(TempRotMat, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms, RotCoords);
+								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
 								if (NewSquareValue<SquaresValue) {
 									RotDone = Done = false;
 									SquaresValue = NewSquareValue;
@@ -566,7 +550,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							FitMatrix[3][ii] += TransAmount;
 							for (int i=0; i<iOptAtoms; i++)
 								Rotate3DPt(FitMatrix, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms, RotCoords);
+							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
 							if (NewSquareValue<SquaresValue) {
 								TransDone = Done = false;
 								SquaresValue = NewSquareValue;
@@ -574,7 +558,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 								FitMatrix[3][ii] -= 2.0*TransAmount;
 								for (int i=0; i<iOptAtoms; i++)
 									Rotate3DPt(FitMatrix, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms, RotCoords);
+								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
 								if (NewSquareValue<SquaresValue) {
 									TransDone = Done = false;
 									SquaresValue = NewSquareValue;
@@ -641,7 +625,7 @@ bool MoleculeData::MEPCalculationPossible(void) const {
 //Read in a general basis set from a GAMESS log file
 void MoleculeData::ParseGAMESSBasisSet(BufferFile * Buffer) {
 
-	Basis = BasisSet::ParseGAMESSBasisSet(Buffer, cFrame->GetNumAtoms(), cFrame->Atoms);
+	Basis = BasisSet::ParseGAMESSBasisSet(Buffer, cFrame->GetNumAtoms(), cFrame->Atoms.data());
 	if (Basis) {	//Setup the default nuclear charge array. This will be changed if
 					//ECP's are used.
 			long iatom;
@@ -1203,7 +1187,7 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 	InitRotationMatrix(result);
 	//First compute and offset to the center of mass
 	CPoint3D centerOfMass;
-	CalculateCenterOfMass(cFrame->Atoms, cFrame->GetNumAtoms(),
+	CalculateCenterOfMass(cFrame->Atoms.data(), cFrame->GetNumAtoms(),
 						  Prefs->GetAtomMassLoc(), &centerOfMass);
 	translation = centerOfMass;
 	centerOfMass *= -1.0;
@@ -1598,13 +1582,13 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	NewFrame2 = lFrame;
 	for (long counter=0; counter<NumPts; counter++) {
 		NewFrame = AddFrame(NumAtoms, lFrame->GetNumBonds());
+		NewFrame->Atoms.resize(NumAtoms);	//filled in below
 		for (long iatm=0; iatm<NumAtoms; iatm++) {
 			NewFrame->Atoms[iatm].Type = lFrame->Atoms[iatm].Type;
 			NewFrame->Atoms[iatm].Position.x = NewFrame2->Atoms[iatm].Position.x + offset[iatm].x;
 			NewFrame->Atoms[iatm].Position.y = NewFrame2->Atoms[iatm].Position.y + offset[iatm].y;
 			NewFrame->Atoms[iatm].Position.z = NewFrame2->Atoms[iatm].Position.z + offset[iatm].z;
 		}
-		NewFrame->NumAtoms = NumAtoms;
 		if (Prefs->GetAutoBond()) {
 			Progress lProg;
 			NewFrame->SetBonds(Prefs, false, &lProg);
@@ -1668,13 +1652,13 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	for (long counter=0; counter<NumPts; counter++) {
 			//add a new frame and copy the coordinates from the previous frame
 		NewFrame = AddFrame(NumAtoms, lFrame->GetNumBonds());
+		NewFrame->Atoms.resize(NumAtoms);	//filled in below
 		for (long iatm=0; iatm<NumAtoms; iatm++) {
 			NewFrame->Atoms[iatm].Type = lFrame->Atoms[iatm].Type;
 			NewFrame->Atoms[iatm].Position.x = NewFrame2->Atoms[iatm].Position.x;
 			NewFrame->Atoms[iatm].Position.y = NewFrame2->Atoms[iatm].Position.y;
 			NewFrame->Atoms[iatm].Position.z = NewFrame2->Atoms[iatm].Position.z;
 		}
-		NewFrame->NumAtoms = NumAtoms;
 			//Now set the internals to their proper values
 		cFrame = NewFrame;
 		for (i=1; i<NumAtoms; i++) {
@@ -2016,7 +2000,7 @@ void MoleculeData::SetFMOFragmentId(const long & AtomId, const long & FragId) {
 void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 
 	Frame *lFrame = GetCurrentFramePtr();
-	mpAtom *lAtoms = lFrame->Atoms;
+	mpAtom *lAtoms = lFrame->Atoms.data();
 
 	long NumAtoms = lFrame->GetNumAtoms();
 	float AtomScale = Prefs->GetAtomScale();
@@ -2074,7 +2058,7 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 		Buffer->PutText("}\n\n");
 	}
 
-	Bond *lBonds = lFrame->Bonds;
+	Bond *lBonds = lFrame->Bonds.data();
 	long NumBonds = lFrame->GetNumBonds();
 	double BondSize = Prefs->GetQD3DBondWidth();
 	for (long ibond = 0; ibond < NumBonds; ibond++) {

@@ -202,10 +202,8 @@ public:
 private:
 	MoleculeData * targetData;	///< The target data structure
 	Frame *		mTarget;	///< The target Frame.
-	mpAtom *	Atoms;		///< Saved atom list
-	Bond *		Bonds;		///< Saved bond list
-	long		NumAtoms;	///< atom count
-	long		NumBonds;	///< bond count
+	std::vector<mpAtom> Atoms;	///< Saved atom list
+	std::vector<Bond> Bonds;	///< Saved bond list
 	std::vector<std::string> FragmentNames;	///< Effective Fragment name for each fragment (FRAGNAME)
 	std::unique_ptr<Internals> IntCoords;	///< Set of internal coordinate definitions, null if none
 };

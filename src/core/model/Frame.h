@@ -70,13 +70,15 @@ class Frame {
 		std::vector<EnergyValue> Energies;
 		float		time;
 		long		IRCPt;
-		mpAtom *	Atoms;
-		Bond *		Bonds;
-		long		NumAtoms;
-		long		AtomAllocation;
-		long		NumBonds;
-		long		BondAllocation;
-		std::vector<CPoint3D> SpecialAtoms;	///< empty until the first special atom; then at least AtomAllocation entries
+		/// The atoms; the size is the atom count (GetNumAtoms), there is no separate counter.
+		/// Indexing is unchecked, as before. A pointer or reference into it is invalidated by
+		/// AddAtom (even for an append when the capacity is used up), so do not hold one across it.
+		std::vector<mpAtom> Atoms;
+		std::vector<Bond> Bonds;	///< The bonds; the size is the bond count (GetNumBonds). Same rules as Atoms.
+		/// Offset of each special atom, indexed by atom number. Empty until the first special
+		/// atom is stored; afterwards it is exactly as long as Atoms and kept in step by
+		/// AddAtom and DeleteAtom (so an offset stays with its atom).
+		std::vector<CPoint3D> SpecialAtoms;
 		VibRec *	Vibs;
 		std::vector<OrbitalRec *> Orbs;
 		/// Owned surfaces in display order (the order they were appended in).
@@ -89,6 +91,12 @@ class Frame {
 		long		natoms_selected;
 		MoleculeOwner *MolWin;	///< May be NULL (no UI).
 		long		targeted_atom;
+
+		/// Insert a copy of atom at index (appended when index is outside 0..GetNumAtoms()-1)
+		/// and return its address. Renumbers the bonds, the special atoms and the targeted
+		/// atom of the atoms above it, and discards what was computed for the old atoms
+		/// (normal modes, orbitals, surfaces).
+		mpAtom * InsertAtom(const mpAtom & atom, long index);
 
 	public:
 		Frame(MoleculeOwner *MolWin);
@@ -136,14 +144,11 @@ class Frame {
 		bool SetAtomPosition(long theAtom, const CPoint3D & p);
 		mpAtom * AddAtom(int AtomType, const CPoint3D & AtomPosition, long index=-1);
 		mpAtom *AddAtom(const mpAtom& atm, long index=-1, const CPoint3D *pos = NULL);
-		bool IncreaseAtomAllocation(long NumAdditional);
 		//BondExists returns the id of the bond, -1 otherwise
 		long BondExists(long atom1, long atom2) const;
 		void DeleteAtom(long AtomNum);
-		//AddBond validates the two atom references and increases the BondAllocation as
-		//necessary, but does not check the uniqueness of the bond
+		//AddBond validates the two atom references, but does not check the uniqueness of the bond
 		bool AddBond(long Atom1, long Atom2, const BondOrder& b=kSingleBond);
-		bool IncreaseBondAllocation(long NumAdditional);
 		void DeleteBond(long BondNum);
 			/**
 			 * Autmatically determines bonds based in atomic radii and interatomic distances
@@ -155,12 +160,14 @@ class Frame {
 			 *                     erased and redetermined.
 			 */
 		void SetBonds(WinPrefs * Prefs, bool KeepOldBonds, Progress * ProgressInd, bool selectedOnly=false);
+		/// Store the offset of special atom AtomNum. False unless 0 <= AtomNum < GetNumAtoms(),
+		/// so add the atom first.
 		bool AddSpecialAtom(CPoint3D Vector, long AtomNum);
 		bool SurfaceExportPossible(void);
 		void ExportSurface(BufferFile * Buffer);
 		AtomTypeList * GetAtomTypes(void);
-		inline long GetNumBonds(void) const {return NumBonds;};
-		inline long GetNumAtoms(void) const {return NumAtoms;};
+		inline long GetNumBonds(void) const {return static_cast<long>(Bonds.size());};
+		inline long GetNumAtoms(void) const {return static_cast<long>(Atoms.size());};
 		inline Bond * GetBondLoc(long ibond) {return &(Bonds[ibond]);};
 		float GetBondLength(long ibond);
 		long GetNumMMAtoms(void);
@@ -177,9 +184,9 @@ class Frame {
 		bool GetBondAngle(long atom1, long BondAtom, long AngleAtom, float * angle);
 		bool GetBondDihedral(long atom1, long BondAtom, long AngleAtom, long DihedralAtom,
 			float * angle);
-		inline bool GetBondSelectState(long BondNum) const {return ((BondNum<NumBonds)?Bonds[BondNum].GetSelectState():false);};
+		inline bool GetBondSelectState(long BondNum) const {return ((BondNum<GetNumBonds())?Bonds[BondNum].GetSelectState():false);};
 		inline void SetBondSelectState(long BondNum, bool state)
-			{if (BondNum<NumBonds) Bonds[BondNum].SetSelectState(state);};
+			{if (BondNum<GetNumBonds()) Bonds[BondNum].SetSelectState(state);};
 		inline BondOrder GetBondOrder(long BondNum) const {return Bonds[BondNum].Order;};
 		long GetNumElectrons(void) const;
 		inline void SetBondOrder(long BondNum, BondOrder NewOrder) {Bonds[BondNum].Order = NewOrder;};

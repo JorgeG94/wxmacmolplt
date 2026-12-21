@@ -541,7 +541,7 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 									break;
 								case MMP_NormalModes:
 									if (!Vibs) Vibs = new VibRec;
-									Vibs->ReadXML(listChild, NumAtoms);
+									Vibs->ReadXML(listChild, GetNumAtoms());
 									break;
 								case MMP_OrbitalSet:
 								{
@@ -752,7 +752,7 @@ void Frame::ParseAtomAttributeArrayXML(XMLElement * arrayXML, const std::map<std
 						if (it != idList.end()) {
 							atomId = it->second;
 						}
-						if ((atomId>=0)&&(atomId<NumAtoms)) {
+						if ((atomId>=0)&&(atomId<GetNumAtoms())) {
 							bool temp;
 							if (child->getAttributeValue(CML_convert(selectedAttr),temp))
 								SetAtomSelection(atomId, temp);

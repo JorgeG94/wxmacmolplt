@@ -1839,14 +1839,10 @@ void MolDisplayWin::PasteText(void) {
 					test = ParseCartLine(LineText, &Type,&Position, &offset, 0);
 					if (test > 0) { /*something was wrong with this line so skip it*/
 						
-						//A special atom was entered, store its offset.
-						if (Type > 115) {
-							if (Type > 255)
-								if (((Type - 255) < 1)||((Type - 255) > NumLines)) break;
-							if (!MainData->cFrame->AddSpecialAtom(offset, iline)) break;
-						}
-						
+						if ((Type > 255)&&(((Type - 255) < 1)||((Type - 255) > NumLines))) break;
 						MainData->NewAtom(Type, Position, false);
+						//A special atom was entered, store its offset (with the atom it belongs to).
+						if ((Type > 115)&&!MainData->cFrame->AddSpecialAtom(offset, MainData->cFrame->GetNumAtoms()-1)) break;
 					}
 				}
 				MainData->AtomAdded();
@@ -2009,8 +2005,8 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 
 	StopAnimations();
 	Frame *frame = MainData->cFrame;
-	mpAtom *atoms = frame->Atoms;
-	Bond *bonds = frame->Bonds;
+	mpAtom *atoms = frame->Atoms.data();
+	Bond *bonds = frame->Bonds.data();
 	Structure *struc;
 	int si = 0;
 	int ai, bi;
@@ -2198,7 +2194,7 @@ void MolDisplayWin::OnModeAnimation(wxTimerEvent & /*event*/) {
 		}
 		ModeAnimationData->iPoint += ModeAnimationData->inc;
 		Frame * lFrame = MainData->cFrame;
-		mpAtom * lAtoms = lFrame->Atoms;
+		mpAtom * lAtoms = lFrame->Atoms.data();
 		for (int iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 			lAtoms[iatm].Position.x += ModeAnimationData->offsetFactor*(ModeAnimationData->ModeOffset[iatm].x);
 			lAtoms[iatm].Position.y += ModeAnimationData->offsetFactor*(ModeAnimationData->ModeOffset[iatm].y);
@@ -2236,7 +2232,7 @@ void MolDisplayWin::menuViewAnimateMode(wxCommandEvent &/*event*/) {
 		ModeAnimationData->NumPoints = Prefs->GetAnimationSpeed();
 		ModeAnimationData->offsetFactor = 1.0/(4.5*Prefs->GetAnimationSpeed());
 		float   VectorScale = Prefs->GetVectorScale();
-		mpAtom * lAtoms = lFrame->Atoms;
+		mpAtom * lAtoms = lFrame->Atoms.data();
 		CPoint3D temp;
 		for (int iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 			ModeAnimationData->SavedCoordinates.push_back(lAtoms[iatm].Position);
@@ -2997,7 +2993,7 @@ void MolDisplayWin::CloseZMatrixCalc(void) {
 void MolDisplayWin::RegenerateSymmetryDependent() {
 
 	Frame *lFrame = MainData->GetCurrentFramePtr();
-	mpAtom *lAtoms = lFrame->Atoms;
+	mpAtom *lAtoms = lFrame->Atoms.data();
 
 	for (long i = lFrame->GetNumAtoms() - 1; i >= 0; i--) {
 		if (!lAtoms[i].IsSymmetryUnique()) {
@@ -3982,45 +3978,22 @@ void UndoData::RedoOperation(void) {
 FrameSnapShot::FrameSnapShot(MoleculeData * target) {
 	targetData = target;
 	mTarget = target->cFrame;
-	NumAtoms = mTarget->GetNumAtoms();
-	NumBonds = mTarget->GetNumBonds();
-	Atoms = new mpAtom[NumAtoms];
-	Bonds = new Bond[NumBonds];
-	for (int i=0; i<NumAtoms; i++)
-		Atoms[i] = mTarget->Atoms[i];
-	for (int i=0; i<NumBonds; i++)
-		Bonds[i] = mTarget->Bonds[i];
+	Atoms = mTarget->Atoms;
+	Bonds = mTarget->Bonds;
 	FragmentNames = target->FragmentNames;
 	if (target->IntCoords) {
 		IntCoords = std::make_unique<Internals>(target->IntCoords.get());
 	}
 }
 
-FrameSnapShot::~FrameSnapShot(void) {
-	if (Atoms) delete [] Atoms;
-	if (Bonds) delete [] Bonds;
-}
+FrameSnapShot::~FrameSnapShot(void) = default;
 
 void FrameSnapShot::Restore(void) {
 	//Ok this makes a gross assumption on the validity of the frame pointer
 	if (mTarget) {
-		if (mTarget->AtomAllocation < NumAtoms) {
-			delete [] mTarget->Atoms;
-			mTarget->Atoms = new mpAtom[NumAtoms];
-			mTarget->AtomAllocation = NumAtoms;
-		}
-		if (mTarget->BondAllocation < NumBonds) {
-			delete [] mTarget->Bonds;
-			mTarget->Bonds = new Bond[NumBonds];
-			mTarget->BondAllocation = NumBonds;
-		}
-		for (int i=0; i<NumAtoms; i++)
-			mTarget->Atoms[i] = Atoms[i];
-		mTarget->NumAtoms = NumAtoms;
-		for (int i=0; i<NumBonds; i++)
-			mTarget->Bonds[i] = Bonds[i];
-		mTarget->NumBonds = NumBonds;
-		
+		mTarget->Atoms = Atoms;
+		mTarget->Bonds = Bonds;
+
 		targetData->FragmentNames = FragmentNames;
 		
 		if (IntCoords) {	//restore the internal coordinate definitions

@@ -475,7 +475,7 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 								   double z) {
 
 	Frame *lFrame = mMainData->cFrame;
-	mpAtom *lAtoms = mMainData->cFrame->Atoms;
+	mpAtom *lAtoms = mMainData->cFrame->Atoms.data();
 	Annotation *anno = mMainData->Annotations[anno_id];
 
 	// If the lock annotation doesn't contain the clicked on atom, don't
@@ -872,7 +872,7 @@ void MpGLCanvas::eventMouseEnterWindow(wxMouseEvent& event) {
 
 void MpGLCanvas::eventMouseLeftWentDown(wxMouseEvent& event) {
 
-	mpAtom *lAtoms = mMainData->cFrame->Atoms;
+	mpAtom *lAtoms = mMainData->cFrame->Atoms.data();
 
 	SetCurrent(*context);
 
@@ -1128,7 +1128,7 @@ void MpGLCanvas::SelectWholeFragments() {
 	//also check that only whole EFPs are selected
 	Frame *lFrame = mMainData->cFrame;
 	long NumAtoms = lFrame->GetNumAtoms();
-	mpAtom *lAtoms = lFrame->Atoms;
+	mpAtom *lAtoms = lFrame->Atoms.data();
 	select_stack_top = 5;
 
 	for (long i=0; i<NumAtoms; i++) {
@@ -1550,7 +1550,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 
 	Frame *lFrame = mMainData->cFrame;
 	long NumAtoms = lFrame->GetNumAtoms();
-	mpAtom *lAtoms = lFrame->Atoms;
+	mpAtom *lAtoms = lFrame->Atoms.data();
 	
 	/* if (selected_type != MMP_ATOM && selected_type != MMP_BOND) { */
 		/* mSelectState = -1; */
@@ -1890,7 +1890,7 @@ void MpGLCanvas::HandleLassoing(wxMouseEvent& event, const wxPoint& curr_pt) {
 
 	double win[3];
 	Frame *lFrame = mMainData->cFrame;
-	mpAtom *lAtoms = lFrame->Atoms;
+	mpAtom *lAtoms = lFrame->Atoms.data();
 
 	const Camera camera = MakeCamera(width, std::max(height, 1));
 	const WindowProjection projection(camera, width, std::max(height, 1));
@@ -2016,7 +2016,7 @@ void MpGLCanvas::SelectObj(int cSelected_type, long select_id, bool unselect_all
 
 	Frame *lFrame = mMainData->cFrame;
 	long NumAtoms = lFrame->GetNumAtoms();
-	Bond *lBonds = lFrame->Bonds;
+	Bond *lBonds = lFrame->Bonds.data();
 
 	if (unselect_all) {
 		lFrame->resetAllSelectState();
@@ -2120,7 +2120,7 @@ void MpGLCanvas::FitToPlane(wxCommandEvent& event) {
 	(void)event;
 	Frame *lFrame = mMainData->cFrame;
 	long NumAtoms = lFrame->GetNumAtoms();
-	mpAtom *lAtoms = lFrame->Atoms;
+	mpAtom *lAtoms = lFrame->Atoms.data();
 	CPoint3D centroid = CPoint3D(0.0f, 0.0f, 0.0f);
 	int i;
 	Matrix2D locs;
@@ -2522,7 +2522,7 @@ void MpGLCanvas::annoPopupMenu(int x, int y) {
 
 	wxMenu menu;
 	wxMenuItem *item;
-	mpAtom *lAtoms = mMainData->cFrame->Atoms;
+	mpAtom *lAtoms = mMainData->cFrame->Atoms.data();
 
 	if (MolWin->InEditMode() &&
 	    mMainData->Annotations[selected]->getType() != MP_ANNOTATION_MARKER &&

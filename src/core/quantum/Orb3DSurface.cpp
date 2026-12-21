@@ -155,7 +155,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	std::vector<int> shellTypes;
 	std::vector<int> shellIndex;
 	
-	SetupMOScreens(Basis, MOVector, lFrame->Atoms, AtomScreen, ShellScreen, lFrame->GetNumAtoms(), atomList, shellsPerAtom, reducedVector, shellTypes, shellIndex, UseSphericalHarmonics());
+	SetupMOScreens(Basis, MOVector, lFrame->Atoms.data(), AtomScreen, ShellScreen, lFrame->GetNumAtoms(), atomList, shellsPerAtom, reducedVector, shellTypes, shellIndex, UseSphericalHarmonics());
 	
 //#if 0
 		if (WorkerThread::GetCPUCount() > 1) {
@@ -173,7 +173,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				DataPtrs[i].xStart = start;
 				start = WorkerThread::SliceEnd(NumXGridPoints, i, myCPUCount);
 				DataPtrs[i].xEnd = start;
-				DataPtrs[i].Atoms = lFrame->Atoms;
+				DataPtrs[i].Atoms = lFrame->Atoms.data();
 				DataPtrs[i].Basis = Basis;
 				DataPtrs[i].MOVector = MOVector;
 				DataPtrs[i].NumAtoms = lFrame->GetNumAtoms();
@@ -240,7 +240,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 //			long selfTime = CheckTime;
 			long junk;	//just a placeholder, not used for cooperative tasks
 #ifdef UseSimpleCode
-			GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms, Basis, MOVector,
+			GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms.data(), Basis, MOVector,
 									lFrame->GetNumAtoms(), lProgress, &junk, &AtomScreen, &ShellScreen, false);
 //			wxString foo2;
 //			CheckTime =timer.Time();

@@ -184,7 +184,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				if(!Prefs->GetAnimateMode()) MainData->SetDrawMode(false);
 			}
 
-			mpAtom *lAtoms = lFrame->Atoms;
+			mpAtom *lAtoms = lFrame->Atoms.data();
 			long iatm;
 			for(iatm = 0; iatm < (lFrame->GetNumAtoms()); ++iatm) {
 				SavedAtoms[iatm] = lAtoms[iatm].Position;

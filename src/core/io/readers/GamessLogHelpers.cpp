@@ -336,7 +336,7 @@ long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
 					if ((std::toupper(Label[0]) == 'A')&&(AtomType < 0)) {
 						AtomType = nCharge;
 					}
-					if (lFrame->GetNumAtoms() + 1 > lFrame->AtomAllocation)
+					if (lFrame->GetNumAtoms() + 1 > static_cast<long>(lFrame->Atoms.capacity()))
 						SetupFrameMemory(lFrame->GetNumAtoms() + 10, 0);
 					if (AtomType > 0) {
 						if (!workingFragment) {

@@ -104,9 +104,6 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 								throw DataError();
 							}
 						}
-						if (!lFrame->AddSpecialAtom(Vector, i)) {
-							throw MemoryError();
-						}
 					} else if (test == 7) {	//mass weight the normal mode
 						if (i==0) {
 							lVibs = new VibRec(1, nAtoms);
@@ -119,6 +116,10 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 						}
 					}
 					lFrame->AddAtom(AtomType, Pos);
+					//The offset belongs to the atom, which has to exist first
+					if ((AtomType > 115)&&!lFrame->AddSpecialAtom(Vector, i)) {
+						throw MemoryError();
+					}
 					MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.x));
 					MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.y));
 					MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.z));

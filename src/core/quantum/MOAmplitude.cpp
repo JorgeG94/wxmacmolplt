@@ -1039,7 +1039,7 @@ AODensity * Frame::GetAODensity(BasisSet * basis, const long & targetOrbSet) {
 			if (t->getNumOccupiedAlphaOrbitals() <= 0) t = NULL;
 		}
 		if (t != NULL) {
-			result = t->GetAODensity(basis, NumAtoms);
+			result = t->GetAODensity(basis, GetNumAtoms());
 		}
 	}
 	return result;
