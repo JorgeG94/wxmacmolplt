@@ -1031,6 +1031,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				lFrame->SetBonds(Prefs, false, ProgressInd);
 //			NextFinalPos = -1;
 			Buffer->SetFilePos(EnergyPos);
+			SavedPos = Buffer->GetFilePos();
 //			long SavedPos = Buffer->GetFilePos();
 //			if (lFrame->GetNumAtoms() - NumFragmentAtoms > 0) {
 //				KeyWordFound = Buffer->LocateKeyWord("FINAL", 5);
