@@ -58,6 +58,8 @@ add_library(macmolplt_core STATIC
     core/io/InputGroupsDFTFragments.cpp
     core/io/InputGroupsSolver.cpp
     core/io/InputGroupsSystemBasis.cpp
+    core/io/writers/ExportText.cpp
+    core/io/writers/ExportVRML.cpp
     core/io/readers/GamessInputReader.cpp
     core/io/readers/GamessLogHelpers.cpp
     core/io/readers/GamessLogReader.cpp
@@ -100,6 +102,8 @@ if(MMP_WERROR_CHANGED_FILES)
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
             core/io/StringFormat.cpp
+            core/io/writers/ExportText.cpp
+            core/io/writers/ExportVRML.cpp
             core/io/InputGroupsControl.cpp
             core/io/InputGroupsDataGuess.cpp
             core/io/InputGroupsDFTFragments.cpp

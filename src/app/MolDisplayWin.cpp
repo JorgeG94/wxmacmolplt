@@ -11,6 +11,7 @@
 #include "mmp_gl.h"
 #include "WxCoreConvert.h"
 #include "GlobalExceptions.h"
+#include "ExportWriters.h"
 #include "MolDisplayWin.h"
 #include "FileReader.h"
 #include "RenderBackend.h"
@@ -1073,10 +1074,10 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 								AllFrames = (wxMessageBox(wxT("Should all geometries (frames) be included\?"),
 														  wxT(""), wxYES_NO | wxICON_QUESTION) == wxYES);
 							}
-							ExportGAMESS(buffer, AllFrames);
+							mmp::WriteGamessData(*buffer, *MainData, *Prefs, AllFrames);
 							break;
 						case mmp_mdl:
-							WriteMDLMolFile(buffer);
+							mmp::WriteMDLMol(*buffer, *MainData, *Prefs);
 							break;
 						case mmp_xmol:
 						{
@@ -1096,7 +1097,7 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 															 wxT(""), wxYES_NO | wxICON_QUESTION) == wxYES);
 								}
 							}
-							WriteXYZFile(buffer, AllFrames, AllModes, AnimateMode);
+							mmp::WriteXYZ(*buffer, *MainData, *Prefs, AllFrames, AllModes, AnimateMode);
 						}
 							break;
 						case mmp_eneg:
@@ -1104,16 +1105,16 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 								AllFrames = (wxMessageBox(wxT("Should all geometries (frames) be included\?"),
 														  wxT(""), wxYES_NO | wxICON_QUESTION) == wxYES);
 							}
-							WriteTabbedEnergies(buffer, AllFrames);
+							mmp::WriteTabbedEnergies(*buffer, *MainData, *Prefs, AllFrames);
 							break;
 						case mmp_vrml:
-							WriteVRMLFile(buffer);
+							mmp::WriteVRML(*buffer, *MainData, *Prefs);
 							break;
 						case mmp_pov:
-							WritePOVFile(buffer);
+							mmp::WritePOVRay(*buffer, *MainData, *Prefs);
 							break;
 						case mmp_freq:
-							WriteFrequencies(buffer);
+							mmp::WriteFrequencies(*buffer, *MainData);
 							break;
 					}
 				}

@@ -378,6 +378,18 @@ if(MMP_BUILD_TESTS)
         COMMAND core_writer_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # Export writers (GAMESS $DATA, energies, frequencies, XYZ, MDL, VRML, POV) byte for byte.
+    add_executable(core_export_writers_test tests/core/core_export_writers_test.cpp)
+    target_link_libraries(core_export_writers_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_export_writers_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_export_writers_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/export-writers
+        COMMAND core_export_writers_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+
     # InputData copies: same deck byte for byte, deep, every group carried.
     add_executable(core_inputdata_copy_test tests/core/core_inputdata_copy_test.cpp)
     target_link_libraries(core_inputdata_copy_test PRIVATE macmolplt_core)

@@ -136,7 +136,7 @@ class MoleculeData {
 		void WriteINDAT(BufferFile * Buffer);
 		inline BasisSet * GetBasisSet(void) const {return Basis;};
 		long GetNumBasisFunctions(void) const;
-		inline long GetNumFrames(void) {return NumFrames;};
+		inline long GetNumFrames(void) const {return NumFrames;};
 		/**
 		 * Does the current data include enough information to plot an orbital?
 		 */
@@ -206,6 +206,7 @@ class MoleculeData {
 		inline const Frame* GetCurrentFramePtr(void) const {return cFrame;};
 		/// Return a pointer to the first frame in a series.
 		inline Frame * GetFirstFrame(void) {return Frames;};
+		inline const Frame * GetFirstFrame(void) const {return Frames;};
 		/// Increment the frame to the next one
 		void AdvanceFrame(void);
 		/**
@@ -320,6 +321,8 @@ class MoleculeData {
 		const char * GetDescription(void) const {return Description;}
 		/// True when GAMESS input options exist. GetInputData creates them when they do not.
 		bool HasInputData(void) const {return InputOptions != nullptr;}
+		/// The GAMESS input options, or NULL when there are none (HasInputData). Unlike the non-const GetInputData this never creates them.
+		const InputData * FindInputData(void) const {return InputOptions.get();}
 		/// Set the rotation matrix (SetModelRotation takes Euler angles instead).
 		void SetRotationMatrix(const Matrix4D rotation);
 		/** Take over the current frame of source (a molecule read from the clipboard) in place of

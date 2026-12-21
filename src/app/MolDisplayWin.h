@@ -579,47 +579,6 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		long OpenFile(wxString fileName, float offset=0.0, bool flip=false, bool append=false);
 		long OpenCMLFile(BufferFile * Buffer, bool readPrefs=true, bool readWindows=true);
 		/**
-		 Output the coordinates in gamess input format ($DATA and $EFRAG group).
-		 If AllFrames then a series of $DATA groups will be output for the user to divide as needed.
-		 @param Buffer A buffer to write the text to.
-		 @param AllFrames Should the data for all frames be included or just the current frame?
-		 */
-		void ExportGAMESS(BufferFile * Buffer, bool AllFrames);
-		/**
-		 Output the plotted energies for the system to a tab de-limited text file. 
-		 @param Buffer A buffer to write the text to.
-		 @param AllFrames Should the data for all frames be included or just the current frame?
-		 */
-		void WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames);
-		/**
-		 Output the frequencies for the current frame to a text file. 
-		 @param Buffer A buffer to write the text to.
-		 */
-		void WriteFrequencies(BufferFile * Buffer);
-		/**
-		 Export the current system to an XYZ format file. 
-		 @param Buffer A buffer to write the text to.
-		 @param AllFrames Should the data for all frames be included or just the current frame?
-		 @param AllModes Should the normal modes be output or just the current one?
-		 @param AnimateMode Flag to produce a sequence of geometries animating the current normal mode.
-		 */
-		void WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllModes, bool AnimateMode);
-		/**
-		 Export the current system to an MDL mol file. 
-		 @param Buffer A buffer to write the text to.
-		 */
-		void WriteMDLMolFile(BufferFile * Buffer);
-		/**
-		 Export the current model to a Virtual Reality Markup Language file. 
-		 @param Buffer A buffer to write the output to.
-		 */
-		void WriteVRMLFile(BufferFile * Buffer);
-		/**
-		 Export the current model to a POV-ray input file. 
-		 @param Buffer A buffer to write the output to.
-		 */
-		void WritePOVFile(BufferFile *Buffer);
-		/**
 		 Export a series of frames or normal mode animation to an animated GIF file.
 		 @param filepath The target name for the file
 		 @param dlg The export options dialog to be used to retrieve the various movie setup options

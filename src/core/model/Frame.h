@@ -95,6 +95,7 @@ class Frame {
 		void SetNextFrame(Frame *);
 		void SetPreviousFrame(Frame *);
 		Frame * GetNextFrame(void);
+		const Frame * GetNextFrame(void) const {return NextFrame;}
 		Frame * GetPreviousFrame(void);
 		Surface * GetSurface(long SurfaceNum);
 		const Surface * GetSurface(long SurfaceNum) const;
@@ -122,6 +123,8 @@ class Frame {
 		/// The atom or bond array (GetNumAtoms/GetNumBonds entries); same invalidation rules as GetAtom.
 		mpAtom * GetAtomData(void) {return Atoms.data();}
 		Bond * GetBondData(void) {return Bonds.data();}
+		const mpAtom * GetAtomData(void) const {return Atoms.data();}
+		const Bond * GetBondData(void) const {return Bonds.data();}
 		/// Read-only views of the atom, bond and special atom offset lists (for undo snapshots).
 		const std::vector<mpAtom> & GetAtoms(void) const {return Atoms;}
 		const std::vector<Bond> & GetBonds(void) const {return Bonds;}
