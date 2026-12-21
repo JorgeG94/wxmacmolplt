@@ -222,42 +222,42 @@ void WindowData::WriteXML(XMLElement * parent) const {
 	if (BondsVis || (BondsWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataBondsWin));
 		t->addRectAttribute(BondsWinRect);
-		t->addBoolAttribute(VISIBLE_XML, BondsVis);
+		t->addBoolAttribute(kVisibleXML, BondsVis);
 	}
 	if (CoordsVis || (CoordsWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataCoordsWin));
 		t->addRectAttribute(CoordsWinRect);
-		t->addBoolAttribute(VISIBLE_XML, CoordsVis);
+		t->addBoolAttribute(kVisibleXML, CoordsVis);
 	}
 	if (EnergyVis || (EnergyWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataEnergyWin));
 		t->addRectAttribute(EnergyWinRect);
-		t->addBoolAttribute(VISIBLE_XML, EnergyVis);
+		t->addBoolAttribute(kVisibleXML, EnergyVis);
 	}
 	if (FreqVis || (FreqWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataFreqWin));
 		t->addRectAttribute(FreqWinRect);
-		t->addBoolAttribute(VISIBLE_XML, FreqVis);
+		t->addBoolAttribute(kVisibleXML, FreqVis);
 	}
 	if (SurfacesVis || (SurfacesWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataSurfacesWin));
 		t->addRectAttribute(SurfacesWinRect);
-		t->addBoolAttribute(VISIBLE_XML, SurfacesVis);
+		t->addBoolAttribute(kVisibleXML, SurfacesVis);
 	}
 	if (InputBVis || (InputBuilderRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataInputBWin));
 		t->addRectAttribute(InputBuilderRect);
-		t->addBoolAttribute(VISIBLE_XML, InputBVis);
+		t->addBoolAttribute(kVisibleXML, InputBVis);
 	}
 	if (PrefVis || (PreferenceWinRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataPrefWin));
 		t->addRectAttribute(PreferenceWinRect);
-		t->addBoolAttribute(VISIBLE_XML, PrefVis);
+		t->addBoolAttribute(kVisibleXML, PrefVis);
 	}
 	if (ZMatVis || (ZMatRect.x >= 0)) {
 		t = parent->addChildElement(CML_convert(MMP_WinDataZMatWin));
 		t->addRectAttribute(ZMatRect);
-		t->addBoolAttribute(VISIBLE_XML, ZMatVis);
+		t->addBoolAttribute(kVisibleXML, ZMatVis);
 	}
 }
 

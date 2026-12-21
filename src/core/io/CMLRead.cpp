@@ -392,49 +392,49 @@ void WindowData::ReadXML(XMLElement * parent) {
 				case MMP_WinDataBondsWin:
 					child->getRectAttribute(BondsWinRect);
 					Validate(BondsWinRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						BondsVis = temp;
 					break;
 				case MMP_WinDataCoordsWin:
 					child->getRectAttribute(CoordsWinRect);
 					Validate(CoordsWinRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						CoordsVis = temp;
 						break;
 				case MMP_WinDataEnergyWin:
 					child->getRectAttribute(EnergyWinRect);
 					Validate(EnergyWinRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						EnergyVis = temp;
 						break;
 				case MMP_WinDataFreqWin:
 					child->getRectAttribute(FreqWinRect);
 					Validate(FreqWinRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						FreqVis = temp;
 						break;
 				case MMP_WinDataSurfacesWin:
 					child->getRectAttribute(SurfacesWinRect);
 					Validate(SurfacesWinRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						SurfacesVis = temp;
 						break;
 				case MMP_WinDataInputBWin:
 					child->getRectAttribute(InputBuilderRect);
 					Validate(InputBuilderRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						InputBVis = temp;
 						break;
 				case MMP_WinDataPrefWin:
 					child->getRectAttribute(PreferenceWinRect);
 					Validate(PreferenceWinRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						PrefVis = temp;
 						break;
 				case MMP_WinDataZMatWin:
 					child->getRectAttribute(ZMatRect);
 					Validate(ZMatRect);
-					if (child->getAttributeValue(VISIBLE_XML,temp))
+					if (child->getAttributeValue(kVisibleXML,temp))
 						ZMatVis = temp;
 						break;
 				default:

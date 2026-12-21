@@ -217,11 +217,6 @@ enum MMP_OrbitalSetNS {
 	NumberMMPOrbitalSetNSItems
 };
 
-#define kLeftXML "left"
-#define kRightXML "right"
-#define kTopXML "top"
-#define kBottomXML "bottom"
-#define kVisibleXML "visible"
 enum MMP_MetaWindowItems {
 	MMP_InvalidMetaWindowItem=0,
 	MMP_MainWinRect,
@@ -488,7 +483,7 @@ enum MMP_IOFMOGroupNS {
 	NumberMMPIOFMOGroupItems
 };
 
-#define VISIBLE_XML	"visible"
+inline constexpr char kVisibleXML[] = "visible";
 enum MMP_WindowDataNS {
 	MMP_WinDataInvalid=0,
 	MMP_WinDataMolWin,
@@ -504,15 +499,15 @@ enum MMP_WindowDataNS {
 	NumberMMPWindowDataItems
 };
 
-#define kStructureXML "Structure"
-#define kFRAGNAMEXML "FRAGNAME"
-#define kFragmentDefXML "Fragment"
+inline constexpr char kStructureXML[] = "Structure";
+inline constexpr char kFRAGNAMEXML[] = "FRAGNAME";
+inline constexpr char kFragmentDefXML[] = "Fragment";
 
-#define kAnnotationXML "Annotation"
-#define kAnnAtom1XML "Atom-1"
-#define kAnnAtom2XML "Atom-2"
-#define kAnnAtom3XML "Atom-3"
-#define kAnnAtom4XML "Atom-4"
+inline constexpr char kAnnotationXML[] = "Annotation";
+inline constexpr char kAnnAtom1XML[] = "Atom-1";
+inline constexpr char kAnnAtom2XML[] = "Atom-2";
+inline constexpr char kAnnAtom3XML[] = "Atom-3";
+inline constexpr char kAnnAtom4XML[] = "Atom-4";
 enum MMP_AnnotationTypesNS {
 	MMP_InvalidAnnotation=0,
 	MMP_AnnotationMarker,
