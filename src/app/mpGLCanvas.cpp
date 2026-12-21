@@ -580,7 +580,6 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 			CPoint3D vec1;        // Vector from vertex atom to atom1.
 			CPoint3D vec2;        // Vector from vertex atom to atom2.
 			CPoint3D new_pos;     // Position of mouse point on angle's plane.
-			float radius;         // Length between shift atom and vertex.
 			CPoint3D normal;      // Normal of angle's plane.
 			CPoint3D vec_new;     // Vector between vertex and new_pos.
 			float dist;           // Mouse point's distance from plane.
@@ -625,13 +624,11 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 			// moving both atoms undoes the work of the constrained
 			// translation.
 			if (selected == atom1_id) {
-				radius = vec1.Magnitude();
 				if (lFrame->GetAtomSelection(atom2_id)) {
 					lFrame->SetAtomSelection(atom2_id, false);
 				}
 				vec_old = CPoint3D(vec1);
 			} else {
-				radius = vec2.Magnitude();
 				if (lFrame->GetAtomSelection(atom1_id)) {
 					lFrame->SetAtomSelection(atom1_id, false);
 				}
@@ -711,7 +708,6 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 			CPoint3D vec2;
 			CPoint3D new_pos;
 			CPoint3D center_pos;
-			float radius;
 			CPoint3D normal1;
 			CPoint3D normal2;
 			CPoint3D vec_new;
@@ -777,7 +773,6 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 			// the vertex, and the plane passes through this point and is
 			// perpendicular to the shared vector.
 			vec2 = shifted_pos - center_pos;
-			radius = vec2.Magnitude();
 
 			// We need to take the mouse point in object space and find the
 			// nearest point on the plane defined by the three angle atoms.
@@ -1250,12 +1245,11 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 							}
 
 							Bond *bond;
-							bool result;
 							for (int i = 0; i < structure->GetNumBonds(); i++) {
 								bond = &structure->bonds[i];
-								result = lFrame->AddBond(bond->Atom1 + prev_natoms,
-														 bond->Atom2 + prev_natoms,
-														 bond->Order);
+								lFrame->AddBond(bond->Atom1 + prev_natoms,
+												bond->Atom2 + prev_natoms,
+												bond->Order);
 							}
 
 							lFrame->DeleteAtom(prev_natoms + structure->atom_to_prune);

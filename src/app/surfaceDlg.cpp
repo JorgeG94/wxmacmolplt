@@ -2925,9 +2925,7 @@ void BaseSurfacePane::BuildOrbSetPopup(void) {
 	Frame * lFrame = mData->GetCurrentFramePtr();
 	const vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
 
-	short item, numitems;
-
-	item = 0; numitems = 0;
+	short numitems = 0;
 
 	if (Orbs->size() > 0) {
 		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs->begin();
@@ -2941,7 +2939,6 @@ void BaseSurfacePane::BuildOrbSetPopup(void) {
 						((OrbSetCount+1)>=Orbs->size()))
 					TargetOrbSet = numitems;	//default to the first valid set
 			}
-			if (TargetOrbSet == OrbSetCount) item = numitems+1;
 			numitems++;
 			OrbSetCount++;
 			OrbSet++;

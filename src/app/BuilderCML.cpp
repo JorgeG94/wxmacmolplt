@@ -186,9 +186,8 @@ void Structure::WriteXML(XMLElement *parent) const {
 		struc_el->addAttribute(kFRAGNAMEXML, FragName.c_str());
 	}
 
-	XMLElement *frag_el;
 	if (frag_def.size()) {
-		frag_el = struc_el->addChildElement("FragmentDefinition", frag_def.c_str());
+		struc_el->addChildElement("FragmentDefinition", frag_def.c_str());
 	}
 
 	XMLElement *atoms_el = struc_el->addChildElement("atoms");
