@@ -2288,22 +2288,25 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 											if (cols == 3) {	//should always be exactly 3 cols
 												if (child->getAttributeValue(CML_convert(rowsAttr), rows)) {
 													if (rows > 0) {
-														if (NumModes == (rows/NumAtoms)) {
+														const char * value = child->getValue();
+														//NumAtoms is 0 for a molecule without atoms, and
+														//a modes matrix without text has nothing to parse.
+														if (value && (NumAtoms > 0) && (NumModes == (rows/NumAtoms))) {
 															NormMode.reserve(rows);
-															int pos = 0, nchar;
-															const char * value = child->getValue();
+															int pos = 0;
 															CPoint3D temp;
 															for (int j=0; j<rows; j++) {
+																int nchar = 0;	//%n is not stored when a conversion fails
 																int count = sscanf(&(value[pos]), "%f %f %f%n",
 																				   &(temp.x),
 																				   &(temp.y),
 																				   &(temp.z), &nchar);
-																NormMode.push_back(temp);
-																pos += nchar;
-																if (count != 3) {
-																	NormMode.resize(0);
+																if (count != 3) {	//short or garbled: drop all the modes
+																	NormMode.clear();
 																	break;
 																}
+																NormMode.push_back(temp);
+																pos += nchar;
 															}
 														}
 													}

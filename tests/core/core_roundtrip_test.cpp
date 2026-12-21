@@ -442,6 +442,54 @@ void CheckLegacySymmetryTitle(const std::string & source) {
 		  "labels titled 'invalid' still load, and are not mixed into the frequencies");
 }
 
+/// Reads CML text edited by hand so that the normal modes do not fit. The
+/// reader must give up on the modes, not on the file, and must not divide by
+/// zero or read an unset count.
+void CheckBadNormalModes(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("bad-normal-modes", false, "water.log reads");
+		return;
+	}
+	const std::string good = WriteCML(data);
+	const std::string modesTitle = "title=\"Normal Modes\"";
+	const size_t modes = good.find(modesTitle);
+	const size_t modesEnd = good.find("</matrix>", modes);
+	Check("bad-normal-modes", modes != std::string::npos && modesEnd != std::string::npos,
+		  "the written file has a normal mode matrix");
+	if (modes == std::string::npos || modesEnd == std::string::npos) return;
+
+	// Values missing at the end of the matrix: 27 rows promised, 26.3 given.
+	std::string truncated = good;
+	truncated.erase(truncated.rfind(' ', modesEnd - 2), modesEnd - truncated.rfind(' ', modesEnd - 2));
+	// Text that stops in the middle of a row, and text that is not numbers.
+	std::string garbled = good;
+	garbled.replace(good.find(">", modes) + 1, 12, "not numbers ");
+	for (const std::string * text : {&truncated, &garbled}) {
+		MoleculeData copy(NULL);
+		const bool read = ReadCML(*text, copy, false);
+		copy.SetCurrentFrame(1);
+		const VibRec * vibs = read ? CoreAccess::Vibs(*copy.GetCurrentFramePtr()) : nullptr;
+		Check("bad-normal-modes", read && vibs && vibs->NormMode.empty(),
+			  "bad normal mode text is dropped, the file still opens");
+	}
+
+	// No atoms in the molecule, but modes for 9 of them.
+	std::string empty = good;
+	const size_t atoms = empty.find("<atomArray>");
+	const size_t atomsEnd = empty.find("</bondArray>", atoms);
+	Check("bad-normal-modes", atoms != std::string::npos && atomsEnd != std::string::npos,
+		  "the written file has an atom and a bond array");
+	if (atoms == std::string::npos || atomsEnd == std::string::npos) return;
+	empty.erase(atoms, atomsEnd + std::string("</bondArray>").size() - atoms);
+	MoleculeData copy(NULL);
+	ReadCML(empty, copy, false);	// whether it opens is not the point; it must not crash
+	copy.SetCurrentFrame(1);
+	const Frame * frame = copy.GetCurrentFramePtr();
+	const VibRec * vibs = frame ? CoreAccess::Vibs(*frame) : nullptr;
+	Check("bad-normal-modes", !vibs || vibs->NormMode.empty(), "modes without atoms are dropped");
+}
+
 int Report() {
 	int failed = 0;
 	for (const auto & entry : gGroups) {
@@ -485,5 +533,6 @@ int main(int argc, char ** argv) {
 	CheckPreferences(source);
 	CheckGradientSummaryValues(source);
 	CheckLegacySymmetryTitle(source);
+	CheckBadNormalModes(source);
 	return Report() == 0 ? 0 : 1;
 }
