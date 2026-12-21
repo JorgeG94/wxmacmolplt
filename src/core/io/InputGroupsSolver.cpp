@@ -29,6 +29,7 @@
 #include <string.h>
 #include "XML.hpp"
 #include "CML.h"
+#include "StringFormat.h"
 #include <cctype>
 #include <sstream>
 
@@ -74,8 +75,6 @@ short SCFGroup::SetConvergance(short NewConv) {
 }
 void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	long	test=false;
-	char	Out[133];
-
 		//first determine wether or not the SCF group needs to be punched
 	if (IData->Control->GetSCFType() > 4) return;	//not relavent to the selected SCF type
 	if (ConvCriteria > 0) test = true;
@@ -89,17 +88,14 @@ void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	File->WriteLine(" $SCF ", false);
 		//Direct SCF
 	if (GetDirectSCF()) {
-		sprintf(Out,"DIRSCF=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("DIRSCF=.TRUE. ", false);
 		if (!GetFockDiff()) {	//Fock Differencing requires direct SCF
-			sprintf(Out,"FDIFF=.FALSE. ");
-			File->WriteLine(Out, false);
+			File->WriteLine("FDIFF=.FALSE. ", false);
 		}
 	}
 		//convergance
 	if (ConvCriteria > 0) {
-		sprintf(Out, "NCONV=%d ", ConvCriteria);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NCONV=%d ", ConvCriteria), false);
 	}
 	if (GetDIIS()) File->WriteLine("DIIS=.T. ", false);
 	if (GetSOSCF()) File->WriteLine("SOSCF=.T. ", false);
@@ -111,28 +107,23 @@ void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		//reduced orbital printout, can either have two or four values
 	if (NPREOVector.size() > 0) {
 		if (NPREOVector.size() == 2) {
-			sprintf(Out, "NPREO(1)=%ld,%ld ", NPREOVector[0], NPREOVector[1]);
+			File->WriteLine(mmp::Format("NPREO(1)=%ld,%ld ", NPREOVector[0], NPREOVector[1]), false);
 		} else {
-			sprintf(Out, "NPREO(1)=%ld,%ld,%ld,%ld ", NPREOVector[0], NPREOVector[1], NPREOVector[2], NPREOVector[3]);
+			File->WriteLine(mmp::Format("NPREO(1)=%ld,%ld,%ld,%ld ", NPREOVector[0], NPREOVector[1], NPREOVector[2], NPREOVector[3]), false);
 		}
-		File->WriteLine(Out, false);
 	}
 		//UHF Natural Orbitals
 	if (GetUHFNO()) {
-		sprintf(Out, "UHFNOS=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("UHFNOS=.TRUE. ", false);
 	}
 	//GVB related items if this is a GVB run
 	if (IData->Control->GetSCFType() == GAMESS_GVB) {
-		sprintf(Out, "NCO=%ld ", GVBNumCoreOrbs);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NCO=%ld ", GVBNumCoreOrbs), false);
 		if (GVBNumPairs>0) {
-			sprintf(Out, "NPAIR=%ld ", GVBNumPairs);
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("NPAIR=%ld ", GVBNumPairs), false);
 		}
 		if (GVBNumOpenShells>0) {
-			sprintf(Out, "NSETO=%ld ", GVBNumOpenShells);
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("NSETO=%ld ", GVBNumOpenShells), false);
 			File->WriteLine("NO=", false);
 			std::ostringstream temp;
 			for (long i=0; i< GVBNumOpenShells; i++) {
@@ -344,8 +335,6 @@ bool MP2Group::SetLMOMP2(bool State) {
 }
 void MP2Group::WriteToFile(BufferFile *File, InputData *IData) {
 	long	test=false;
-	char	Out[133];
-
 		//first determine wether or not the MP2 group needs to be punched
 	if (IData->Control->GetMPLevel() != 2) return;	//Don't punch if MP2 isn't active
 	if ((NumCoreElectrons>=0)||Memory||Method||AOInts) test = true;
@@ -358,38 +347,30 @@ void MP2Group::WriteToFile(BufferFile *File, InputData *IData) {
 	File->WriteLine(" $MP2 ", false);
 		//core electrons
 	if (NumCoreElectrons >= 0) {
-		sprintf(Out,"NACORE=%ld ", NumCoreElectrons);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NACORE=%ld ", NumCoreElectrons), false);
 		if (IData->Control->GetSCFType() == GAMESS_UHF) {
-			sprintf(Out,"NBCORE=%ld ", NumCoreElectrons);
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("NBCORE=%ld ", NumCoreElectrons), false);
 		}
 	}
 	//MP2Prop
 	if ((IData->Control->GetRunType() <= Energy) && GetMP2Prop()) {
-		sprintf(Out, "MP2PRP=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("MP2PRP=.TRUE. ", false);
 	}
 		//LMOMP2
 	if (GetLMOMP2()) {
-		sprintf(Out, "LMOMP2=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("LMOMP2=.TRUE. ", false);
 	}	//Memory
 	if (Memory) {
-		sprintf(Out, "NWORD=%ld ",Memory);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NWORD=%ld ",Memory), false);
 	}	//CutOff
 	if (CutOff > 0.0) {
-		sprintf(Out, "CUTOFF=%.2e ", CutOff);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("CUTOFF=%.2e ", CutOff), false);
 	}	//Method
 	if (Method) {
-		sprintf(Out, "METHOD=%d ", Method);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("METHOD=%d ", Method), false);
 	}	//AO storage
 	if (AOInts) {
-		sprintf(Out, "AOINTS=%s ", GetAOIntMethodText());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("AOINTS=%s ", GetAOIntMethodText()), false);
 	}
 
 	File->WriteLine("$END", true);
@@ -497,8 +478,6 @@ void HessianGroup::InitData(void) {
 }
 void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	Boolean	method=false;
-	char	Out[133];
-
 		//Only output a force group if it's relevant to the overall run options
 	if (! IsHessianGroupNeeded(IData)) return;
 
@@ -516,8 +495,7 @@ void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
 			File->WriteLine("NVIB=2 ", false);
 		}	//Vib Size
 		if (DisplacementSize != 0.01) {
-			sprintf(Out, "VIBSIZ=%f ", DisplacementSize);
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("VIBSIZ=%f ", DisplacementSize), false);
 		}
 	}	//Purify
 	if (GetPurify()) {
@@ -529,8 +507,7 @@ void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	if (GetVibAnalysis()) {
 		File->WriteLine("VIBANL=.TRUE. ", false);
 		if (FrequencyScaleFactor != 1.0) {
-			sprintf(Out, "SCLFAC=%f ", FrequencyScaleFactor);
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("SCLFAC=%f ", FrequencyScaleFactor), false);
 		}
 	} else File->WriteLine("VIBANL=.FALSE. ", false);
 
@@ -699,8 +676,6 @@ bool StatPtGroup::SetHessMethod(const char * text) {
 	return false;
 }
 void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
-	char	Out[133];
-
 	short runType = IData->Control->GetRunType();
 		//first determine wether or not the statpt group needs to be punched
 	if ((runType != OptimizeRun)&&(runType != SadPointRun)&&
@@ -710,48 +685,38 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	File->WriteLine(" $STATPT ", false);
 		//write out the convergance criteria and number of steps by default, just
 		//to remind the user of their values. Everything else is optional.
-	sprintf(Out, "OPTTOL=%g ", GetOptConvergance());
-	File->WriteLine(Out, false);
-	sprintf(Out, "NSTEP=%d ", GetMaxSteps());
-	File->WriteLine(Out, false);
+	File->WriteLine(mmp::Format("OPTTOL=%g ", GetOptConvergance()), false);
+	File->WriteLine(mmp::Format("NSTEP=%d ", GetMaxSteps()), false);
 		//Method
 	if (GetMethod() != 3) {
-		sprintf(Out, "Method=%s ", GetMethodText((OptMethod) GetMethod()));
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("Method=%s ", GetMethodText((OptMethod) GetMethod())), false);
 	}	//DXMAX if non-default and method is not NR
 	if ((GetInitRadius() != 0.0)&&(GetMethod() !=1)) {
-		sprintf(Out, "DXMAX=%g ", GetInitRadius());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("DXMAX=%g ", GetInitRadius()), false);
 	}
 	if ((GetMethod()==2)||(GetMethod()==3)) {
 		if (!GetRadiusUpdate()) File->WriteLine("TRUPD=.FALSE. ", false);
 		if (GetMaxRadius() != 0.0) {
-			sprintf(Out, "TRMAX=%g ", GetMaxRadius());
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("TRMAX=%g ", GetMaxRadius()), false);
 		}
 		if (fabs(GetMinRadius() - 0.05)>1e-5) {
-			sprintf(Out, "TRMIN=%g ", GetMinRadius());
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("TRMIN=%g ", GetMinRadius()), false);
 		}
 	}
 	if ((runType == 6)&&(GetModeFollow() != 1)) {
-		sprintf(Out, "IFOLOW=%ld ", GetModeFollow());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("IFOLOW=%ld ", GetModeFollow()), false);
 	}
 	if (GetStatPoint()) {
 		File->WriteLine("STPT=.TRUE. ", false);
 		if (fabs(GetStatJump() - 0.01)>1e-5) {
-			sprintf(Out, "STSTEP=%g ", GetStatJump());
-			File->WriteLine(Out, false);
+			File->WriteLine(mmp::Format("STSTEP=%g ", GetStatJump()), false);
 		}
 	}
 	if (GetHessMethod()) {
-		sprintf(Out, "HESS=%s ", GetHessUpdateMethodText((HessUpdateMethod) GetHessMethod()));
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("HESS=%s ", GetHessUpdateMethodText((HessUpdateMethod) GetHessMethod())), false);
 	}
 	if (GetHessRecalcInterval()) {
-		sprintf(Out, "IHREP=%d ", GetHessRecalcInterval());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("IHREP=%d ", GetHessRecalcInterval()), false);
 	}
 	if (AlwaysPrintOrbs()) {
 		File->WriteLine("NPRT=1 ", false);
