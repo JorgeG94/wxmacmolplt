@@ -2,7 +2,9 @@
 
 Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
-4 (format fixtures) open; stage 2 done (see its notes). Goal: make the old
+4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
+the `InputGroups*` files, `InputData` and `BasisSet`; stage 4 steps 1, 2 and
+the surface arrays of step 3 done (see its notes). Goal: make the old
 part of
 `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
@@ -423,6 +425,13 @@ time as the named stages without sharing a file.
   value somewhere in the app (find with a deleted copy constructor first).
 - Size: large; steps 1-3 are independent agents (different files after stage
   2); steps 4-5 are single-owner and need the app files in the brief.
+- Done (2026-12-21): step 1 (`OrbitalRec`, `AODensity`); step 2
+  (`GradientData`, `MOPacInternals`, `Internals` and `MoleculeData::IntCoords`;
+  `SpecialAtoms` is a `Frame` member and moves with step 4); step 3 for the
+  `Surf1D/2D/3DBase` arrays, with `core/surface-storage`. No class among them
+  is copyable; each has a `static_assert` in the tests. New arrays are
+  zero-filled; `Allocate*` on a surface replaces its data instead of leaking
+  it. Open in step 3: the `NextSurface` list and `Surface::Label`.
 
 ### 5. Error handling (medium; after 3, partly with 4)
 
