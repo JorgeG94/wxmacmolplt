@@ -2256,7 +2256,9 @@ void GradientData::ReadXML(XMLElement * grad) {
 void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 	XMLElementList * children = vibs->getChildren();
 	if (children) {
-		if (vibs->getAttributeValue(CML_convert(MMP_NormalModesCount), NumModes)) {
+		//Files written before the attribute became a valid XML name call it "Number Modes".
+		if (vibs->getAttributeValue(CML_convert(MMP_NormalModesCount), NumModes) ||
+				vibs->getAttributeValue("Number Modes", NumModes)) {
 			for (int i=0; i<children->length(); i++) {
 				XMLElement * child = children->item(i);
 				CML_Element childtype;
@@ -2879,7 +2881,7 @@ const char * CML_convert(MMP_VibRecNameSpace t)
 		case MMP_VibFrequencies:
 			return "Frequencies";
 		case MMP_NormalModesCount:
-			return "Number Modes";
+			return "NumberModes";
 		case MMP_VibNormalModes:
 			return "Normal Modes";
 		case MMP_Symmetry:

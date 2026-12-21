@@ -57,7 +57,6 @@ namespace {
 
 /// Defects that are known and not yet fixed; each entry goes with its fix.
 const std::set<std::string> kKnownBroken = {
-	"well-formed",		// the NormalModes attribute is named "Number Modes"
 	"colours",			// bug 7c: the reader truncates, in MMPPrefs.cpp
 	"write-stable",		// bug 7c, the only difference left
 };
@@ -579,6 +578,30 @@ void CheckBadNormalModes(const std::string & source) {
 	Check("bad-normal-modes", !vibs || vibs->NormMode.empty(), "modes without atoms are dropped");
 }
 
+/// Files saved before the attribute became NumberModes carry "Number Modes",
+/// which is not an XML name; our reader still has to load them.
+void CheckLegacyModesAttribute(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("legacy-number-modes", false, "water.log reads");
+		return;
+	}
+	std::string text = WriteCML(data);
+	const size_t at = text.find(" NumberModes=\"");
+	Check("legacy-number-modes", at != std::string::npos, "the modes count is written as NumberModes");
+	if (at == std::string::npos) return;
+	text.replace(at, std::string(" NumberModes=").size(), " Number Modes=");
+	MoleculeData copy(NULL);
+	const bool read = ReadCML(text, copy, false);
+	copy.SetCurrentFrame(1);
+	data.SetCurrentFrame(1);
+	const VibRec * a = CoreAccess::Vibs(*data.GetCurrentFramePtr());
+	const VibRec * b = read ? CoreAccess::Vibs(*copy.GetCurrentFramePtr()) : nullptr;
+	Check("legacy-number-modes", a && b && a->NumModes == b->NumModes && NearVectors(a->Intensities, b->Intensities) &&
+			a->NormMode.size() == b->NormMode.size() && a->Frequencies == b->Frequencies,
+		  "a file with the old attribute name loads its vibrations");
+}
+
 int Report() {
 	int failed = 0;
 	for (const auto & entry : gGroups) {
@@ -623,5 +646,6 @@ int main(int argc, char ** argv) {
 	CheckGradientSummaryValues(source);
 	CheckLegacySymmetryTitle(source);
 	CheckBadNormalModes(source);
+	CheckLegacyModesAttribute(source);
 	return Report() == 0 ? 0 : 1;
 }
