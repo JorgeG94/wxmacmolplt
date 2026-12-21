@@ -18,6 +18,8 @@
 #include "Gradient.h"
 #include "BasisSet.h"
 #include "GlobalExceptions.h"
+#include <iomanip>
+#include <limits>
 
 #include <string>
 #include <sstream>
@@ -814,17 +816,19 @@ void MOPacInternals::WriteXML(XMLElement * parent) const {
 }
 
 void GradientData::WriteXML(XMLElement * parent) {
+	//Gradients are floats; max_digits10 digits read back as the same float.
+	const int digits = std::numeric_limits<float>::max_digits10;
 	XMLElement * gradElem = parent->addChildElement(CML_convert(MMP_Gradient));
-	if (RMS > 0.0) {
+	if (HasRMS()) {	//a converged gradient has an RMS of exactly 0
 		std::ostringstream rbuf;
-		rbuf << RMS;
+		rbuf << std::setprecision(digits) << RMS;
 		XMLElement * rmsEle = gradElem->addChildElement(CML_convert(ScalarElement),
 														  rbuf.str().c_str());
 		rmsEle->addAttribute(CML_convert(titleAttr), CML_convert(MMP_RMSGradient));
 	}
-	if (Maximum > 0.0) {
+	if (HasMaximum()) {
 		std::ostringstream rbuf;
-		rbuf << Maximum;
+		rbuf << std::setprecision(digits) << Maximum;
 		XMLElement * maxEle = gradElem->addChildElement(CML_convert(ScalarElement),
 														  rbuf.str().c_str());
 		maxEle->addAttribute(CML_convert(titleAttr), CML_convert(MMP_MaxGradient));
@@ -832,6 +836,7 @@ void GradientData::WriteXML(XMLElement * parent) {
 	if (CartAllocation) {
 		//Add as a matrix
 		std::ostringstream gradbuf;
+		gradbuf << std::setprecision(digits);
 		char line[kMaxLineLength];
 		for (int i=0; i<CartAllocation; i++) {
 			if (i>0) gradbuf << " ";
