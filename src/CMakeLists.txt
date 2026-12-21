@@ -32,7 +32,12 @@ add_library(macmolplt_core STATIC
     core/quantum/RysPolynomial.cpp
     core/quantum/SurfaceBase.cpp
     core/quantum/SurfaceUpdate.cpp
+    core/quantum/MOAmplitude.cpp
+    core/quantum/Orb2DSurface.cpp
+    core/quantum/Orb3DSurface.cpp
+    core/quantum/OrbitalRec.cpp
     core/quantum/orbitals.cpp
+    core/quantum/TEDensity3DSurface.cpp
     core/text/GlyphAtlas.cpp
     core/text/TextLayout.cpp
     core/text/TrueTypeFont.cpp
