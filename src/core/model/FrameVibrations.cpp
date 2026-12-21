@@ -62,6 +62,8 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 			long	imode=0, ifreq, LastPass=0, test, cmode;
 			int		nchar;
 			char	LineText[kMaxLineLength], token[kMaxLineLength];
+			//Longest token that still leaves room for the 'i' appended to imaginary frequencies and the NUL
+			static_assert(kMaxLineLength == 256, "update the field width of the %s conversions below");
 			while (imode<NumModes) {
 				if (!Buffer->LocateKeyWord("FREQUENCY:", 10)) break;
 				long NumVibs = MIN(9, NumModes-imode);
@@ -72,7 +74,8 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 				for (unsigned long icol=0; icol<NumVibs; icol++) {
 					if (LinePos<LineLength) {
 						token[0]='\0';
-						int iscan = sscanf(&(LineText[LinePos]), "%s%n", token, &nchar);
+						nchar = 0;
+						int iscan = sscanf(&(LineText[LinePos]), "%254s%n", token, &nchar);
 						LinePos += nchar;
 						long tokenlength = strlen(token);
 						if ((iscan>0)&&(nchar>0)&&(tokenlength>0)) {
@@ -98,7 +101,8 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 					for (unsigned long icol=0; icol<NumVibs; icol++) {
 						if (LinePos<LineLength2) {
 							token[0]='\0';
-							int iscan = sscanf(&(LineText[LinePos]), "%s%n", token, &nchar);
+							nchar = 0;
+							int iscan = sscanf(&(LineText[LinePos]), "%254s%n", token, &nchar);
 							LinePos += nchar;
 							long tokenLen = strlen(token);
 							if ((iscan>0)&&(nchar>0)&&(tokenLen>0)) {

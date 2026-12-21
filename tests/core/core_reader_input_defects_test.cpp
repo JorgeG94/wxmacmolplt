@@ -61,6 +61,7 @@ struct TextBuffer {
 
 class CoreAccess {
 public:
+	static const Frame * Next(const Frame & frame) {return frame.NextFrame;}
 	static std::vector<long> IRCPoints(MoleculeData & data) {
 		std::vector<long> points;
 		for (const Frame * f = data.GetFirstFrame(); f; f = f->NextFrame) points.push_back(f->IRCPt);
@@ -142,6 +143,33 @@ static void CheckDRC() {
 		  "DRC packet with an unreadable time is skipped");
 }
 
+/// The longest frequency token the line buffer lets through. Lines are cut at
+/// 253 characters, so this cannot overflow the token buffers today; the test
+/// keeps it that way if either limit changes.
+static void CheckVibrations(const std::string & src) {
+	std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam10.log");
+	Check(Replace(log, "FREQUENCY:         3.97", "FREQUENCY:  " + std::string(400, 'A')),
+		  "exam10.log has a frequency line to damage");
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer buffer(log);
+	long status = -2;
+	try {
+		status = reader.Read(&buffer.file, kGAMESSlogType);
+	} catch (...) {
+	}
+	Check(status == 1, "log with an over-long frequency token reads");
+	const VibRec * vibs = NULL;
+	for (const Frame * f = data.GetFirstFrame(); f && !vibs; f = CoreAccess::Next(*f)) vibs = f->GetFrequencies();
+	Check(vibs && !vibs->Frequencies.empty(), "the frequencies are kept");
+	if (vibs && !vibs->Frequencies.empty()) {
+		const std::string & first = vibs->Frequencies[0];
+		Check(first.size() > 200 && first.size() < 256 && first.find_first_not_of('A') == std::string::npos,
+			  "the over-long token is cut to the buffer, not past it");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -151,5 +179,6 @@ int main(int argc, char ** argv) {
 	const std::string src(argv[2]);
 	CheckIRC(src);
 	CheckDRC();
+	CheckVibrations(src);
 	return gFailures ? 1 : 0;
 }
