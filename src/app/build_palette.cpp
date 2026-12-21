@@ -327,7 +327,7 @@ Structure * BuilderInterface::FindFragment(const std::string fragName) const {
 // --------------------------------------------------------------------------- 
 
 void BuilderInterface::ElementSelected(int elementType) {
-	if (elementType > 0 || elementType <= kNumTableElements) {
+	if (elementType >= 0 && elementType < kNumTableElements) {
 		selectedElement = elementType;
 	}
 }
