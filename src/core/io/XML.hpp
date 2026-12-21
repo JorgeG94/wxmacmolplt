@@ -42,8 +42,8 @@ XERCES_CPP_NAMESPACE_USE
 #include <xercesc/framework/MemBufInputSource.hpp>
 #endif
 
-#define trueXML	"true"
-#define falseXML "false"
+inline constexpr char trueXML[] = "true";
+inline constexpr char falseXML[] = "false";
 
 //Global library setup and teardown routines
 

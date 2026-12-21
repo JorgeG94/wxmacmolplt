@@ -786,7 +786,7 @@ bool XMLElement::getLongValue(long & i) const {
 	}
 	return result;
 }
-#define kMaxCopyBuffer	63
+inline constexpr int kMaxCopyBuffer = 63;
 long XMLElement::getFloatArray(const long & count, float * array) const {
 	const char * value = getValue();
 	long readsofar=0;
@@ -950,10 +950,10 @@ void XMLElement::addBoolAttribute(const char * attrName, bool myValue) {
 	else
 		addAttribute(attrName, falseXML);
 }
-#define WXRECT_X_XML	"x"
-#define WXRECT_Y_XML	"y"
-#define WXRECT_WIDTH_XML	"width"
-#define WXRECT_HEIGHT_XML	"height"
+inline constexpr char WXRECT_X_XML[] = "x";
+inline constexpr char WXRECT_Y_XML[] = "y";
+inline constexpr char WXRECT_WIDTH_XML[] = "width";
+inline constexpr char WXRECT_HEIGHT_XML[] = "height";
 void XMLElement::addRectAttribute(const WindowRect & v) {
 	//Add the components of the wxRect as attributes if they are a non-default value
 	if (v.x != -1) {
