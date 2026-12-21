@@ -1,0 +1,56 @@
+! Frame # 1
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.08991
+H     1.0     0.89288     0.00000     0.53529
+ $END
+! Frame # 2
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.20340
+H     1.0     0.83864     0.00000     0.59203
+ $END
+! Frame # 3
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.15384
+H     1.0     0.86292     0.00000     0.56725
+ $END
+! Frame # 4
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.15847
+H     1.0     0.85502     0.00000     0.56956
+ $END
+! Frame # 5
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.15871
+H     1.0     0.85702     0.00000     0.56968
+ $END
+! Frame # 6
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.15846
+H     1.0     0.85696     0.00000     0.56956
+ $END
+! Frame # 7
+ $DATA 
+Methylene...1-A-1 state...RHF/STO-2G
+CNV 2
+
+C     6.0     0.00000     0.00000    -0.15848
+H     1.0     0.85694     0.00000     0.56957
+ $END

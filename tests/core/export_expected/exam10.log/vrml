@@ -1,0 +1,83 @@
+#VRML V2.0 utf8
+
+Transform {
+	translation 0.000000 0.000000 0.037191
+	children [
+		Shape {
+			geometry Sphere { radius 0.365000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.000000 0.000000 }
+			}
+		}
+	]
+}
+Transform {
+	translation -0.000000 -0.758082 -0.598610
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	translation 0.000000 0.758082 -0.598610
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -1.000000 0.000000 0.000000 -0.697896
+	translation 0.000000 -0.603040 -0.468577
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.404705}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -1.000000 0.000000 0.000000 -0.697896
+	translation 0.000000 -0.223999 -0.150676
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.584705}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.000000 0.000000 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -1.000000 -0.000000 0.000000 -2.443697
+	translation 0.000000 0.603040 -0.468577
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.404705}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -1.000000 -0.000000 0.000000 -2.443697
+	translation 0.000000 0.223999 -0.150676
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.584705}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.000000 0.000000 }
+			}
+		}
+	]
+}

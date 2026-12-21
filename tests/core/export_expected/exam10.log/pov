@@ -1,0 +1,91 @@
+#include "transforms.inc"
+
+camera {
+	location <0, 0, 0>
+	sky <0, 1, 0>
+	look_at <0, 0, -1>
+}
+
+light_source {
+	<6, 6, 12>, rgb <1, 1, 1>
+}
+
+light_source {
+	<-6, 6, 12>, rgb <1, 1, 1>
+}
+
+background {
+	rgb <1, 1, 1>
+}
+
+#declare AtomBondFinish = finish {specular 0.95 roughness 0.005}
+#declare SurfaceFinish = finish {specular 0.95 roughness 0.001}
+
+union {
+sphere {
+	<0.000000, 0.000000, 0.037191>, 0.365000
+	texture {
+		pigment {color rgb <0.999985, 0.000000, 0.000000>}
+		finish {AtomBondFinish}
+	}
+}
+
+sphere {
+	<-0.000000, -0.758082, -0.598610>, 0.185000
+	texture {
+		pigment {color rgb <0.999985, 0.999985, 0.999985>}
+		finish {AtomBondFinish}
+	}
+}
+
+sphere {
+	<0.000000, 0.758082, -0.598610>, 0.185000
+	texture {
+		pigment {color rgb <0.999985, 0.999985, 0.999985>}
+		finish {AtomBondFinish}
+	}
+}
+
+cylinder {
+	<-0.000000, -0.758082, -0.598610>, <0.000000, -0.447998, -0.338544>, 0.068000
+	texture {
+		pigment {color rgb <0.999985, 0.999985, 0.999985>}
+		finish {AtomBondFinish}
+	}
+}
+
+cylinder {
+	<0.000000, 0.000000, 0.037191>, <0.000000, -0.447998, -0.338544> 0.068000
+	texture {
+		pigment {color rgb <0.999985, 0.000000, 0.000000>}
+		finish {AtomBondFinish}
+	}
+}
+
+cylinder {
+	<0.000000, 0.758082, -0.598610>, <0.000000, 0.447998, -0.338544>, 0.068000
+	texture {
+		pigment {color rgb <0.999985, 0.999985, 0.999985>}
+		finish {AtomBondFinish}
+	}
+}
+
+cylinder {
+	<0.000000, 0.000000, 0.037191>, <0.000000, 0.447998, -0.338544> 0.068000
+	texture {
+		pigment {color rgb <0.999985, 0.000000, 0.000000>}
+		finish {AtomBondFinish}
+	}
+}
+
+
+	matrix <1.000000, 0.000000, 0.000000,
+	        0.000000, 1.000000, 0.000000,
+	        0.000000, 0.000000, 1.000000,
+	        0.000000, 0.000000, 0.000000>
+
+	scale <-1, 1, 1>
+
+	translate <0, 0, -3.145204>
+}
+

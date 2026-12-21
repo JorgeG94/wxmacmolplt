@@ -1,0 +1,293 @@
+#VRML V2.0 utf8
+
+Transform {
+	translation 1.187900 -0.382900 0.000000
+	children [
+		Shape {
+			geometry Sphere { radius 0.385000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	translation 0.000000 0.552600 0.000000
+	children [
+		Shape {
+			geometry Sphere { radius 0.385000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	translation -1.186700 -0.247200 0.000000
+	children [
+		Shape {
+			geometry Sphere { radius 0.365000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.000000 0.000000 }
+			}
+		}
+	]
+}
+Transform {
+	translation 2.098000 0.206900 0.000000
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	translation 1.180200 -1.009000 0.882600
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	translation 1.180200 -1.009000 -0.882600
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	translation 0.000000 1.196000 0.880000
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	translation 0.000000 1.196000 -0.880000
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	translation -1.945900 0.323300 0.250000
+	children [
+		Shape {
+			geometry Sphere { radius 0.185000 }
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.000000 -0.000000 1.000000 -2.237884
+	translation 0.296975 0.318725 0.000000
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.756020}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.000000 -0.000000 1.000000 -2.237884
+	translation 0.890925 -0.149025 0.000000
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.756020}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.000000 0.000000 -1.000000 -2.145807
+	translation 1.912434 0.086642 0.000000
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.442251}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.000000 0.000000 -1.000000 -2.145807
+	translation 1.457384 -0.208258 0.000000
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.642251}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation 0.999962 0.000000 0.008724 -0.953820
+	translation 1.181769 -0.881404 0.702730
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.441074}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation 0.999962 0.000000 0.008724 -0.953820
+	translation 1.185619 -0.568354 0.261430
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.641074}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.999962 -0.000000 0.008724 -0.953820
+	translation 1.181769 -0.881404 -0.702730
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.441074}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.999962 -0.000000 0.008724 -0.953820
+	translation 1.185619 -0.568354 -0.261430
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.641074}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.000000 -0.000000 1.000000 -0.977755
+	translation -0.894171 -0.050044 0.000000
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.705531}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.000000 0.000000 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -0.000000 -0.000000 1.000000 -0.977755
+	translation -0.300821 0.349856 0.000000
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.725531}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation 1.000000 0.000000 0.000000 -2.202115
+	translation 0.000000 1.064661 0.700363
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.445060}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation 1.000000 0.000000 0.000000 -2.202115
+	translation 0.000000 0.742961 0.260363
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.645060}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -1.000000 -0.000000 0.000000 -2.202115
+	translation 0.000000 1.064661 -0.700363
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.445060}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation -1.000000 -0.000000 0.000000 -2.202115
+	translation 0.000000 0.742961 -0.260363
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.645060}
+			appearance Appearance {
+				material Material { diffuseColor 0.269714 0.269714 0.269714 }
+			}
+		}
+	]
+}
+Transform {
+	rotation 0.312773 0.000000 0.949828 -2.190689
+	translation -1.790890 0.206818 0.198956
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.401008}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.999985 0.999985 }
+			}
+		}
+	]
+}
+Transform {
+	rotation 0.312773 0.000000 0.949828 -2.190689
+	translation -1.411290 -0.078432 0.073956
+	children [
+		Shape {
+			geometry Cylinder { radius 0.068000 height 0.581008}
+			appearance Appearance {
+				material Material { diffuseColor 0.999985 0.000000 0.000000 }
+			}
+		}
+	]
+}
