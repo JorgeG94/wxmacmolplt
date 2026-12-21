@@ -81,7 +81,7 @@ long StructureGroup::ReadCMLFile(void) {
 	BufferFile *Buffer = NULL;
 	try {
 		Buffer = new BufferFile(load_file, false);
-	} catch (std::bad_alloc) {
+	} catch (const std::bad_alloc &) {
 		MessageAlert("Insufficient memory to read in the file.");
 	} catch (MemoryError) {
 		MessageAlert("Insufficient memory to read in the file.");
