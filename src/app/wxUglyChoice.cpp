@@ -105,7 +105,7 @@ wxUglyChoice::wxUglyChoice(wxWindow* parent,
     /* Add initial items to control */
     
     if(!choices.IsEmpty()) {
-        for(int i = 0; i < choices.GetCount(); ++i) {
+        for(size_t i = 0; i < choices.GetCount(); ++i) {
             Append(choices.Item(i));
         }
     }
@@ -207,7 +207,7 @@ bool wxUglyChoice::SetStringSelection(const wxString &string) {
     if((id = m_menu.FindItem(string)) == wxNOT_FOUND) {
         return false;
     }
-    for(int i = 0; i < item.size(); ++i) {
+    for(size_t i = 0; i < item.size(); ++i) {
         if(item[i] == id) {
             return SetSelection(i);
         }

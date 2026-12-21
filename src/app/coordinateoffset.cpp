@@ -63,7 +63,7 @@ CoordinateOffset::~CoordinateOffset(void) {
 	if (Parent) {
 		MoleculeData * MainData = Parent->GetData();
 		Frame * lFrame = MainData->GetCurrentFramePtr();
-		if (lFrame->GetNumAtoms() == origCoords.size()) {
+		if (static_cast<size_t>(lFrame->GetNumAtoms()) == origCoords.size()) {
 			for (long i=0; i<lFrame->GetNumAtoms(); i++) {
 				lFrame->SetAtomPosition(i, origCoords[i]);
 			}

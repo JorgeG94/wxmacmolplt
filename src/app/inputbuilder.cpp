@@ -2099,7 +2099,7 @@ void InputBuilderWindow::SetupGVBItems() {
 		mGVB_NOEdit->Show(true);
 		mGVB_NOStatic->Show(true);
 		std::vector<long> t = TmpInputRec->SCF->GetGVBOpenShellDeg();
-		std::vector<long>::size_type num = t.size();
+		long num = static_cast<long>(t.size());
 		if (TmpInputRec->SCF->GetGVBNumOpenShells() > num) {	//This shouldn't happen?
 			for (long i=num; i<TmpInputRec->SCF->GetGVBNumOpenShells(); i++)
 				t.push_back(0);
@@ -2158,9 +2158,9 @@ void InputBuilderWindow::SetupFMOItems() {
 		mFMOFragList->InsertRows(0, (int) cFrame->GetNumAtoms(), true);
 		
 		//Test to see if the fragment list is initialized, if not init it
-		if (FMOFragmentIds.size() < cFrame->GetNumAtoms()) {
+		if (static_cast<long>(FMOFragmentIds.size()) < cFrame->GetNumAtoms()) {
 			FMOFragmentIds.reserve(cFrame->GetNumAtoms());
-			while (FMOFragmentIds.size() < cFrame->GetNumAtoms())
+			while (static_cast<long>(FMOFragmentIds.size()) < cFrame->GetNumAtoms())
 				FMOFragmentIds.push_back(1);
 		}
 
@@ -2197,7 +2197,7 @@ void InputBuilderWindow::SetupMOGuessItems() {
 		mMOSourceChoice->Append(wxString(_("By Hand Later")));
 		short tempVec = TmpInputRec->Guess->GetVecSource();
 		if (Orbs->size() > 0) {
-			if ((tempVec<=0)||(tempVec > (Orbs->size() + 2))) tempVec = 2;
+			if ((tempVec<=0)||(static_cast<size_t>(tempVec) > (Orbs->size() + 2))) tempVec = 2;
 			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs->begin();
 			while (OrbSet != Orbs->end()) {	//Build the popup menu
 				mMOSourceChoice->Append(wxString((*OrbSet)->getOrbitalTypeText(), wxConvUTF8));

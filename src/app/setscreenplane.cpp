@@ -374,7 +374,7 @@ void SetScreenPlane::OnAtom1Updated( wxCommandEvent& event )
 			temp --;	//convert to zero indexing
 			MoleculeData * MainData = parent->GetData();
 			Frame * lFrame = MainData->GetCurrentFramePtr();
-			if (temp < lFrame->GetNumAtoms()) {
+			if (temp < static_cast<unsigned long>(lFrame->GetNumAtoms())) {
 				CPoint3D tp;
 				if (lFrame->GetAtomPosition(temp, tp)) {
 					validAtom = true;
@@ -483,7 +483,7 @@ void SetScreenPlane::OnAtom2Updated( wxCommandEvent& event )
 			temp --;	//convert to zero indexing
 			MoleculeData * MainData = parent->GetData();
 			Frame * lFrame = MainData->GetCurrentFramePtr();
-			if (temp < lFrame->GetNumAtoms()) {
+			if (temp < static_cast<unsigned long>(lFrame->GetNumAtoms())) {
 				CPoint3D tp;
 				if (lFrame->GetAtomPosition(temp, tp)) {
 					validAtom = true;
@@ -592,7 +592,7 @@ void SetScreenPlane::OnAtom3Updated( wxCommandEvent& event )
 			temp --;	//convert to zero indexing
 			MoleculeData * MainData = parent->GetData();
 			Frame * lFrame = MainData->GetCurrentFramePtr();
-			if (temp < lFrame->GetNumAtoms()) {
+			if (temp < static_cast<unsigned long>(lFrame->GetNumAtoms())) {
 				CPoint3D tp;
 				if (lFrame->GetAtomPosition(temp, tp)) {
 					validAtom = true;

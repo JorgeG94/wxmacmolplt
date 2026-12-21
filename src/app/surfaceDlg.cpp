@@ -508,7 +508,7 @@ void OrbSurfacePane::makeMOList() {
 		//HOMOOrb will be set when there is a clear Orb (RHF, UHF,...)
 		long defaultOrb = -1, HOMOOrb = -1;
 
-		if ((TargetSet < Orbs->size())&&(TargetSet >= 0)) 
+		if ((TargetSet >= 0)&&(static_cast<size_t>(TargetSet) < Orbs->size())) 
 			lMOs = (*Orbs)[TargetSet];
 
 		if (lMOs) {
@@ -713,7 +713,7 @@ void OrbSurfacePane::makeAOList() {
 						aChoice.Append(wxT("<sub>"));
 						wxString sub = ltemp.Mid(1);
 
-						for (i = 0; i < sub.length(); ++i) {
+						for (i = 0; static_cast<size_t>(i) < sub.length(); ++i) {
 							if (isdigit(sub[i]) && i != 0 && (isalpha(sub[i - 1]) || isdigit(sub[i - 1]))) {
 								aChoice.Append(_T("<sup><font size=\"-1\">"));
 								aChoice.Append(sub[i]);
@@ -746,7 +746,7 @@ void OrbSurfacePane::makeAOList() {
 					const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
 					if (Orbs->size() > 0) {
 						OrbitalRec *MOs = NULL;
-						if ((TargetSet < Orbs->size())&&(TargetSet >= 0)) 
+						if ((TargetSet >= 0)&&(static_cast<size_t>(TargetSet) < Orbs->size())) 
 							MOs = (*Orbs)[TargetSet];
 
 						if (MOs) {

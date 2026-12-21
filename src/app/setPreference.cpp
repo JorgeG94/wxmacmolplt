@@ -369,7 +369,7 @@ void setPreference::RecreateBooks() {
 		int sel = oldBook->GetSelection();
 		size_t count = oldBook->GetPageCount();
 
-		for (int n = 0; n < count; n++) {
+		for (size_t n = 0; n < count; n++) {
 			wxString str = oldBook->GetPageText(n);
 			wxWindow *page = new wxPanel(m_choiceBook);
 			m_choiceBook->AddPage(page, str, false );

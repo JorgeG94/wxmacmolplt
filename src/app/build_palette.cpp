@@ -185,8 +185,8 @@ int BuilderInterface::GetSelectedElement(void) const {
 Structure * BuilderInterface::GetSelectedStructure(void) const {
 	Structure * result = NULL;
 	
-	if (targetList < StructureGroups.size()) {
-		if (selectedStructure < StructureGroups[targetList]->structures.size())
+	if (static_cast<size_t>(targetList) < StructureGroups.size()) {
+		if (static_cast<size_t>(selectedStructure) < StructureGroups[targetList]->structures.size())
 			result = StructureGroups[targetList]->structures[selectedStructure];
 //		result = StructureGroups[targetList]->structures[mStructureChoice->GetSelection()];
 	}
@@ -197,7 +197,7 @@ Structure * BuilderInterface::GetSelectedStructure(void) const {
 Structure * BuilderInterface::GetStructure(int i) const {
 	Structure * result = NULL;
 	
-	if ((i>=0) && (i<StructureGroups[targetList]->structures.size())) {
+	if ((i>=0) && (static_cast<size_t>(i)<StructureGroups[targetList]->structures.size())) {
 		result = StructureGroups[targetList]->structures[i];
 	}
 	return result;
@@ -276,7 +276,7 @@ void BuilderInterface::AddUserStructure(Structure *structure) {
 /* ------------------------------------------------------------------------- */
 
 void BuilderInterface::DeleteStructure(int index) {
-	if ((index>=0)&&(index<StructureGroups[targetList]->structures.size())) {
+	if ((index>=0)&&(static_cast<size_t>(index)<StructureGroups[targetList]->structures.size())) {
 		delete StructureGroups[targetList]->structures[index];
 		StructureGroups[targetList]->structures.erase(StructureGroups[targetList]->structures.begin() + index);
 		SaveStructures();
@@ -287,7 +287,7 @@ void BuilderInterface::DeleteStructure(int index) {
 void BuilderInterface::RenameStructure(int index, wxString & new_name) {
 	
 	// As long as the new name isn't the empty string, we make the change.
-	if (!new_name.IsEmpty()&&(index>=0)&&(index<StructureGroups[targetList]->structures.size())) {
+	if (!new_name.IsEmpty()&&(index>=0)&&(static_cast<size_t>(index)<StructureGroups[targetList]->structures.size())) {
 		StructureGroups[targetList]->structures[index]->name = new_name;		
 	}
 	
@@ -302,7 +302,7 @@ void BuilderInterface::RenameStructure(int index, wxString & new_name) {
  */
 
 void BuilderInterface::SaveStructures() {
-	if ((targetList>=0)&&(targetList<StructureGroups.size())) {
+	if ((targetList>=0)&&(static_cast<size_t>(targetList)<StructureGroups.size())) {
 		StructureGroups[targetList]->WriteCMLFile();
 	}
 }
@@ -333,18 +333,18 @@ void BuilderInterface::ElementSelected(int elementType) {
 }
 bool BuilderInterface::currentGroupIsCustom(void) const {
 	bool result = false;
-	if ((targetList>=0)&&(targetList<StructureGroups.size()))
+	if ((targetList>=0)&&(static_cast<size_t>(targetList)<StructureGroups.size()))
 		result = StructureGroups[targetList]->is_custom;
 	return result;
 }
 void BuilderInterface::ChangeTargetGroup(int new_group) {
-	if ((new_group>=0)&&(new_group<StructureGroups.size())) {
+	if ((new_group>=0)&&(static_cast<size_t>(new_group)<StructureGroups.size())) {
 		targetList = new_group;
 		selectedStructure = 0;
 	}
 }
 int BuilderInterface::ChangeTargetStructure(int index) {
-	if ((index>=0)&&(index<StructureGroups[targetList]->structures.size()))
+	if ((index>=0)&&(static_cast<size_t>(index)<StructureGroups[targetList]->structures.size()))
 		selectedStructure = index;
 	return selectedStructure;
 }

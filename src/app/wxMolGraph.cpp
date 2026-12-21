@@ -158,7 +158,7 @@ int wxMolGraph::getSelection(int xSet) {
 }
 
 void wxMolGraph::setSelection(int xSet, int index) {
-    if(index < data[xSet].first.first.size()) {
+    if(static_cast<size_t>(index) < data[xSet].first.first.size()) {
         data[xSet].first.second = index;
     }
 
@@ -217,9 +217,9 @@ void wxMolGraph::autoScaleY(int axis) {
     double min = 0.0;
     double max = 0.0;
     double pad = 0.0;
-    int i = 0;
-    int j = 0;
-    int k = 0;
+    size_t i = 0;
+    size_t j = 0;
+    size_t k = 0;
     bool set = false;
 
     for(i = 0; i < data.size(); i++) {
@@ -281,8 +281,8 @@ void wxMolGraph::autoScaleX(void) {
     double min = 0.0;
     double max = 0.0;
     double pad = 0.0;
-    int i = 0;
-    int j = 0;
+    size_t i = 0;
+    size_t j = 0;
     bool set = false;
 
     for(i = 0; i < data.size(); i++) {
@@ -732,10 +732,10 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
     // Data
     dc.SetDeviceClippingRegion(graphRegion);
     try {
-        for(i = 0; i < data.size(); i++) {
-            for(j = 0; j < data[i].second.size(); j++) {
+        for(i = 0; i < static_cast<int>(data.size()); i++) {
+            for(j = 0; j < static_cast<int>(data[i].second.size()); j++) {
                 if(dataSettings[i][j].visible) {
-                    for(k = 0; k < data[i].second[j].size(); k++) {
+                    for(k = 0; k < static_cast<int>(data[i].second[j].size()); k++) {
                         xCoord = data[i].first.first.at(data[i].second[j][k].first);
                         yCoord = data[i].second[j][k].second;
                         x = xScaleMin + (int)((xCoord - xMin) * xConversion);
@@ -754,7 +754,7 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
 						else
 							dc.SetPen(wxPen(*wxBLACK));
                         if(dataSettings[i][j].style & MG_STYLE_LINE) {
-                            if(k + 1 < data[i].second[j].size()) {
+                            if(k + 1 < static_cast<int>(data[i].second[j].size())) {
                                 xCoord = data[i].first.first.at(data[i].second[j][k+1].first);
                                 yCoord = data[i].second[j][k+1].second;
                                 lineX = xScaleMin + (int)((xCoord - xMin) * xConversion);
@@ -831,8 +831,8 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
 void wxMolGraph::onLeftClick(wxMouseEvent &event) {
     wxCommandEvent event_graph(wxEVT_GRAPH_CLICK, GetId());
     double x = 0.0;
-    int i = 0;
-    int j = 0;
+    size_t i = 0;
+    size_t j = 0;
 
     if(event.LeftDown()) {
         event.GetPosition(&clickedX, &clickedY);
