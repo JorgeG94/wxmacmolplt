@@ -176,11 +176,7 @@ static FileOffset FileLength(FILE * f) {
 BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 //Initialize the class data
 	Buffer = NULL;
-	BlockLengths = new FileOffset[10];
-	if (!BlockLengths) throw MemoryError();
-	BlockArrayAllocation = 10;
-	BlockLengths[0] = 0;
-	BlockCount = 1;
+	BlockLengths.assign(1, 0);
 	ByteCount = BufferStart = BufferPos = LinePos = 0;
 	ColsPerLine = 80;
 	DoIt = true;
@@ -190,37 +186,27 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 		EOLchar = '\r';
 	}
 	
-	//A throwing constructor never runs the destructor, so release what was
-	//allocated above before letting the exception go.
-	try {
-		//check out the file
-		myFile = TargetFileRef;
-		if (Write) {
-			IOType = 1;
-			BufferSize = kBufferSize;
-		} else {
-			IOType = 0;
-			ByteCount = FileLength(myFile);
-			if (ByteCount <= 0) {
-				LogMessage("The requested file is empty.");
-				throw DataError();
-			}
-			//Allocate the Buffer
-			BufferSize = (long) MIN(kBufferSize, ByteCount);
-			BlockLengths[0] = ByteCount;
+	//check out the file
+	myFile = TargetFileRef;
+	if (Write) {
+		IOType = 1;
+		BufferSize = kBufferSize;
+	} else {
+		IOType = 0;
+		ByteCount = FileLength(myFile);
+		if (ByteCount <= 0) {
+			LogMessage("The requested file is empty.");
+			throw DataError();
 		}
-		if (BufferSize <= 0) throw MemoryError("Invalid buffer size!");
-		Buffer = new char[BufferSize];
-		if (!Buffer) throw MemoryError("Unable to allocate file buffer");
-		//Got the Buffer so read in the first block
-		AdvanceBuffer();
-	} catch (...) {
-		delete [] Buffer;
-		delete [] BlockLengths;
-		Buffer = NULL;
-		BlockLengths = NULL;
-		throw;
+		//Allocate the Buffer
+		BufferSize = (long) MIN(kBufferSize, ByteCount);
+		BlockLengths.back() = ByteCount;
 	}
+	if (BufferSize <= 0) throw MemoryError("Invalid buffer size!");
+	FileBuffer.resize((size_t) BufferSize);
+	Buffer = FileBuffer.data();
+	//Got the Buffer so read in the first block
+	AdvanceBuffer();
 }
 BufferFile::BufferFile(char * Data, long DataSize)
 {
@@ -239,20 +225,11 @@ BufferFile::BufferFile(char * Data, long DataSize)
 	ColsPerLine = 80;
 	Buffer = Data;
 	ByteCount = DataSize;
-	BlockCount = 1;
-	BlockLengths = new FileOffset[10];
-	if (!BlockLengths) {
-		throw MemoryError();
-	}
-	BlockLengths[0]=ByteCount;
-	BlockArrayAllocation = 10;
+	BlockLengths.assign(1, ByteCount);
 }
 BufferFile::~BufferFile(void) {
 	if (IOType == 1) AdvanceBuffer();
-	if (Buffer && (IOType != -1)) {	//Dispose the file buffer (if I allocated it)
-		delete [] Buffer;
-	}
-	if (BlockLengths) delete [] BlockLengths;
+	//FileBuffer (if any) frees itself; a caller-supplied buffer is not ours.
 }
 void BufferFile::CloseFile(void) {
 	if (myFile) fclose(myFile);
@@ -438,7 +415,7 @@ void BufferFile::AdvanceBuffer(void) {
 long BufferFile::Read(Ptr Target, long NumBytes) {
 	long BytesRead=0, BlockSize;
 	if ((NumBytes+BufferStart+BufferPos)>ByteCount) throw FileError(eofErr);
-	if ((NumBytes+BufferStart+BufferPos)>BlockLengths[0]) throw DataError();
+	if ((NumBytes+BufferStart+BufferPos)>BlockLengths.back()) throw DataError();
 	while (BytesRead<NumBytes) {
 		if (BufferPos>=BufferSize) AdvanceBuffer();
 		BlockSize = MIN((NumBytes-BytesRead), (BufferSize-BufferPos));
@@ -693,7 +670,7 @@ long BufferFile::GetNumLines(long size) {
 } /*GetNumLines*/
 FileOffset BufferFile::BufferSkip(FileOffset NumBytes) {
 	if ((NumBytes+BufferStart+BufferPos)>ByteCount) throw FileError(eofErr);
-	if ((NumBytes+BufferStart+BufferPos)>BlockLengths[0]) throw DataError();
+	if ((NumBytes+BufferStart+BufferPos)>BlockLengths.back()) throw DataError();
 	if (((NumBytes+BufferPos)<BufferSize)||(IOType==-1)) BufferPos += (long) NumBytes;
 	else {
 		BufferStart += BufferPos + NumBytes;
@@ -758,28 +735,12 @@ bool BufferFile::GetOutput(void) { return DoIt; }
 void BufferFile::SetBlockLength(long length) {
 	FileOffset BlockEndPosition = length + GetFilePos();
 		//The new end position cannot be longer than the current end point
-	if (BlockEndPosition > BlockLengths[0]) throw DataError();
-	if (BlockCount >= BlockArrayAllocation) {
-		FileOffset * temp = new FileOffset[BlockArrayAllocation+10];
-		if (!temp) throw MemoryError();
-		memcpy((Ptr) temp, (Ptr) BlockLengths, BlockArrayAllocation*sizeof(FileOffset));
-		delete [] BlockLengths;
-		BlockLengths = temp;
-		BlockArrayAllocation += 10;
-	}
-	for (long i=BlockCount; i>0; i--) {
-		BlockLengths[i] = BlockLengths[i-1];
-	}
-	BlockLengths[0] = BlockEndPosition;
-	BlockCount++;
+	if (BlockEndPosition > BlockLengths.back()) throw DataError();
+	BlockLengths.push_back(BlockEndPosition);
 }
 void BufferFile::FinishBlock(void) {
-	SetFilePos(BlockLengths[0]);
-	if (BlockCount>1) {
-		for (long i=0; i<BlockCount-1; i++)
-			BlockLengths[i] = BlockLengths[i+1];
-		BlockCount--;
-	}
+	SetFilePos(BlockLengths.back());
+	if (BlockLengths.size()>1) BlockLengths.pop_back();
 }
 bool BufferFile::ReadLongValue(long & target, FileOffset Limit) {
 	bool result = false;

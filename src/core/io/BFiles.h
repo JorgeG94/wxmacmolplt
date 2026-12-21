@@ -103,14 +103,13 @@ void ConvertExponentStyle(char * Line);
 */
 class BufferFile {
 	private:
-		char *		Buffer;		///< Working buffer for the file
+		std::vector<char> FileBuffer;	///< Storage for Buffer in file modes (empty in memory mode)
+		char *		Buffer;		///< Working buffer: FileBuffer.data(), or the caller's memory in memory mode (not owned)
 		FileOffset	BufferStart;	///<File position of the start of the Buffer
 		FileOffset	ByteCount;	///<File length
 						//Blocks allow the user to restrict reads to a given
 						//size below that of the total file length
-		long		BlockCount;
-		FileOffset *	BlockLengths;
-		long		BlockArrayAllocation;
+		std::vector<FileOffset> BlockLengths;	///< Stack of block end positions; back() is the innermost, never empty
 		long		BufferPos;		/// Current offset within the working buffer
 		long		BufferSize;		/// Size (in bytes) of IO buffer
 		long		LinePos;
@@ -130,6 +129,8 @@ class BufferFile {
 		/// Contructor used to operate on a preallocated character buffer
  		BufferFile(char * TargetPtr, long PtrSize);
  		~BufferFile(void);
+		BufferFile(const BufferFile &) = delete;	// Buffer points into FileBuffer or caller memory
+		BufferFile & operator=(const BufferFile &) = delete;
 		/// Obtain the current file position
 		inline FileOffset GetFilePos(void) const {return BufferStart+BufferPos;};
 		///Set the file position
@@ -240,7 +241,7 @@ class BufferFile {
 		///obtain the file size
 		inline FileOffset GetFileSize(void) const {return ByteCount;};
 		///How many bytes are left in the current search block.
- 		FileOffset BytesLeftInBlock(void) {return (BlockLengths[0]-GetFilePos());};
+ 		FileOffset BytesLeftInBlock(void) {return (BlockLengths.back()-GetFilePos());};
 		/** Read the next long value skipping any whitespace.
 		 *  Returns true if successful.
 		 *  The buffer pos is moved to the next byte after the long on success, unchanged otherwise.

@@ -10,7 +10,14 @@
 #include "BFiles.h"
 
 #include <cstdio>
+#include <cstring>
 #include <string>
+#include <type_traits>
+#include <vector>
+
+// The buffer pointer refers to the object's own storage (or the caller's memory).
+static_assert(!std::is_copy_constructible<BufferFile>::value, "BufferFile must not be copied");
+static_assert(!std::is_copy_assignable<BufferFile>::value, "BufferFile must not be copied");
 
 static int gFailures = 0;
 
@@ -34,6 +41,98 @@ static std::string WriteToTemp(Writer write) {
 	while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) text.append(chunk, n);
 	fclose(f);
 	return text;
+}
+
+/// A file of numbered lines, longer than the file buffer so reading refills it.
+static FILE * NumberedLinesFile(long lines) {
+	FILE * f = tmpfile();
+	if (!f) return NULL;
+	for (long i = 0; i < lines; i++) fprintf(f, "line %ld\n", i);
+	rewind(f);
+	return f;
+}
+
+static std::string LineText(long i) { return "line " + std::to_string(i); }
+
+/// Reading from a file: the buffer is refilled several times and the file is closed.
+static void CheckFileMode() {
+	const long lines = 120000;	// well over kBufferSize bytes
+	FILE * f = NumberedLinesFile(lines);
+	Check(f != NULL, "temp file for reading");
+	if (!f) return;
+	BufferFile * in = new BufferFile(f, false);
+	Check(in->GetFileSize() > 2 * kBufferSize, "file is larger than the buffer");
+	char line[kMaxLineLength];
+	bool allRight = true;
+	for (long i = 0; i < lines; i++) {
+		in->GetLine(line);
+		if (LineText(i) != line) allRight = false;
+	}
+	Check(allRight, "every line read back through buffer refills");
+	Check(in->Eof(), "at the end after the last line");
+	in->FinishBlock();	// the outermost block is never popped
+	Check(in->GetFilePos() == in->GetFileSize(), "finishing the outermost block moves to its end");
+	in->SetFilePos(0);
+	in->GetLine(line);
+	Check(LineText(0) == line, "first line after rewinding");
+	in->CloseFile();	// flushes, closes the FILE and deletes the object
+}
+
+/// Nested read blocks: far more than the initial capacity, then unwound in order.
+static void CheckBlocks() {
+	std::string text;
+	for (long i = 0; i < 5000; i++) text += LineText(i) + "\n";
+	std::vector<char> memory(text.begin(), text.end());
+	memory.push_back('\0');
+	BufferFile in(memory.data(), (long) text.size());
+	Check(in.GetFileSize() == (FileOffset) text.size(), "memory mode size");
+	Check(in.BytesLeftInBlock() == (FileOffset) text.size(), "whole text in the first block");
+
+	const int depth = 1000;	// each block ends one byte earlier than the one it is nested in
+	for (int d = 0; d < depth; d++) in.SetBlockLength((long) text.size() - 1 - d);
+	Check(in.BytesLeftInBlock() == (FileOffset) text.size() - depth, "innermost block limits the read");
+	bool threw = false;
+	try {
+		in.SetBlockLength((long) text.size());	// beyond the enclosing block
+	} catch (...) {
+		threw = true;
+	}
+	Check(threw, "a block longer than its enclosing block is refused");
+	bool unwound = true;
+	for (int d = depth - 1; d >= 0; d--) {
+		in.FinishBlock();	// moves to the end of the block it closes
+		if (in.GetFilePos() != (FileOffset) text.size() - 1 - d) unwound = false;
+	}
+	Check(unwound, "blocks unwind in reverse order");
+	Check(in.BytesLeftInBlock() == 1, "back in the outermost block");
+	in.SetFilePos(0);
+	char line[kMaxLineLength];
+	in.GetLine(line);
+	in.GetLine(line);
+	Check(LineText(1) == line, "memory mode reads lines");
+	Check(memory[0] == 'l', "the caller's memory is left alone");
+}
+
+/// Writing to a file, then reading the same bytes back.
+static void CheckWriteThenRead() {
+	FILE * f = tmpfile();
+	Check(f != NULL, "temp file for writing");
+	if (!f) return;
+	{
+		BufferFile out(f, true);
+		for (long i = 0; i < 40000; i++) out.PutText((LineText(i) + "\n").c_str());
+	}	// destructor flushes
+	rewind(f);
+	BufferFile in(f, false);
+	char line[kMaxLineLength];
+	in.SetFilePos(0);
+	long checked = 0;
+	for (long i = 0; i < 40000; i++) {
+		in.GetLine(line);
+		if (LineText(i) == line) checked++;
+	}
+	Check(checked == 40000, "written lines read back");
+	fclose(f);
 }
 
 int main(int argc, char ** argv) {
@@ -78,5 +177,8 @@ int main(int argc, char ** argv) {
 		Check(text == line + eol + line + eol, "line of buffer size " + std::string(extra < 0 ? "-" : "+") +
 			std::to_string(extra < 0 ? -extra : extra));
 	}
+	CheckFileMode();
+	CheckBlocks();
+	CheckWriteThenRead();
 	return gFailures ? 1 : 0;
 }
