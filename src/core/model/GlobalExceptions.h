@@ -18,7 +18,6 @@
 #define __GLOBAL_EXCEPTIONS_H__
 
 //The following are for non-Mac systems
-typedef long OSErr;
 const int noErr = 0;
 const int eofErr = -39;
 
@@ -35,11 +34,11 @@ class DataError {
 };
 class FileError {
 	public:
-		OSErr	Error;
+		long	Error;
 		FileError(void) {
 			Error = noErr;
 		};
-		FileError(OSErr	err) {
+		FileError(long err) {
 			Error = err;
 		};
 		void WriteError(void);
