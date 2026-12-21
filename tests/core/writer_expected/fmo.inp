@@ -1,0 +1,19 @@
+!---- FMO by atom
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END

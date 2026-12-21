@@ -186,6 +186,19 @@ if(MMP_BUILD_TESTS)
         COMMAND core_roundtrip_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # Writer output pinned byte for byte: GAMESS deck, $VEC, MOPAC Z-matrix, preferences.
+    # Update with: core_writer_test <prefs> <source dir> --update
+    add_executable(core_writer_test tests/core/core_writer_test.cpp)
+    target_link_libraries(core_writer_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_writer_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_writer_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/writers
+        COMMAND core_writer_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/scene_manifest.txt MMP_SCENE_GOLDEN_LINES)
