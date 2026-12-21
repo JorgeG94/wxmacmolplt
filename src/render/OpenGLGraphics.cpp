@@ -84,11 +84,8 @@ static void SetSceneColor(const SceneColor & color) {
 }
 
 /// Draws a bonding site as a capped rod from the origin, which the caller has
-/// moved to the atom's centre, and names it for picking. The names of the
-/// kind and the atom are already loaded and the name of the site pushed
-/// (ToSelectionNames: kind, atom, site).
+/// moved to the atom's centre.
 static void DrawBondSite(const SceneBondSite & site, GLUquadricObj * quadric) {
-	glLoadName(ToSelectionNames(site.PickId()).names[2]);
 	SetSceneColor(site.color);
 	CreateCylinderFromLine(quadric, CPoint3D(0.0f, 0.0f, 0.0f),
 						   site.direction * site.length, site.radius, 10, 3, true);
@@ -347,19 +344,12 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glPushMatrix();
 		glLoadIdentity();
 		glMatrixMode(GL_MODELVIEW);
-		glLoadName(SelectionKindName(ScenePickId::Kind::Annotation));
-		glPushName(0);
 		glDisable(GL_BLEND);
 		glDisable(GL_LIGHTING);
 		for (const SceneAnnotation & annotation : annotations) {
-			glLoadName(SelectionIndexName(static_cast<uint32_t>(annotation.index)));
-			renderCache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::Annotation),
-				SelectionIndexName(static_cast<uint32_t>(annotation.index)));
 			SetSceneColor(annotation.color);
 			DrawSceneAnnotation(annotation, this);
 		}
-		renderCache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::None), 0);
-		glPopName();
 		glEnable(GL_LIGHTING);
 		glMatrixMode(GL_TEXTURE);
 		glPopMatrix();
@@ -857,8 +847,6 @@ void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
 
 	glTranslatef(x, y + kStaticLabelBaseline, 0.0f);
 
-	glLoadName(SelectionKindName(ScenePickId::Kind::None));
-
 	if (GLRenderCache * cache = GLRenderCache::Current()) {
 		cache->Text().DrawScreen(label, mmp::text::HorizontalAnchor::Left,
 								 mmp::text::VerticalAnchor::Baseline);
@@ -892,17 +880,12 @@ void MolDisplayWin::DrawLabel(const Scene & scene) {
 				  1.0f - overlay.color.g,
 				  1.0f - overlay.color.b);
 		glScalef(overlay.scale, overlay.scale, 1.0f);
-		// Picking a label picks its atom.
-		cache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::Atom),
-			overlay.atomIndex >= 0
-			? SelectionIndexName(static_cast<uint32_t>(overlay.atomIndex)) : 0);
 		cache->Text().QueueWorld(overlay.text,
 								 mmp::text::HorizontalAnchor::Center,
 								 mmp::text::VerticalAnchor::Middle,
 								 kVectorLabelCapHeight);
 		glPopMatrix();
 	}
-	cache->Text().SetPickName(SelectionKindName(ScenePickId::Kind::None), 0);
 }
 
 void MolDisplayWin::SortTransparentTriangles(void) {
@@ -950,8 +933,6 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 
 	glEnable(GL_RESCALE_NORMAL);
 	if (scene.atomStyle != SceneAtomStyle::Wireframe) {
-		glLoadName(SelectionKindName(ScenePickId::Kind::Atom));
-		glPushName(0);
 		size_t nextBondSite = 0;	// scene.bondSites and scene.atoms both ascend by atom
 		for (const SceneAtom & atom : scene.atoms) {
 
@@ -969,7 +950,6 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 			if (atom.ghost) {
 				glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, d_specular);
 				glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, d_shininess);
-				glLoadName(0);
 				SetSceneColor(scene.foreground);
 				glEnable(GL_POLYGON_STIPPLE);
 				glPolygonStipple(stippleMask);
@@ -979,7 +959,6 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 				continue;
 			}
 
-			glLoadName(SelectionIndexName(static_cast<uint32_t>(atom.index)));
 			const bool draw_subdued = atom.subdued;
 
 			if (draw_subdued) {
@@ -1031,24 +1010,21 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 			glCallList(sphere_list);
 			glPopMatrix(); // atom center
 
-			// Bonding sites of the builder, named atom, then site.
+			// Bonding sites of the builder.
 			while (nextBondSite < scene.bondSites.size() &&
 				   scene.bondSites[nextBondSite].atomIndex < atom.index) {
 				++nextBondSite;
 			}
 			if (nextBondSite < scene.bondSites.size() &&
 				scene.bondSites[nextBondSite].atomIndex == atom.index) {
-				glPushName(0);
 				for (; nextBondSite < scene.bondSites.size() &&
 					   scene.bondSites[nextBondSite].atomIndex == atom.index; ++nextBondSite) {
 					DrawBondSite(scene.bondSites[nextBondSite], core_obj);
 				}
-				glPopName();
 			}
 
 			glPopMatrix(); // molecular origin
 		}
-		glPopName();
 	}
 
 	GLdouble modelview[16];
@@ -1064,8 +1040,6 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	// atom radius to the bond size and get a nice rounded end cap. If bonds
 	// are not colored by atom color then the sphere is skipped and a simple
 	// disk closes off the cylinder
-	glLoadName(SelectionKindName(ScenePickId::Kind::Bond));
-	glPushName(0);
 	// Bond cylinders are drawn by scaling a unit cylinder non-uniformly,
 	// which GL_RESCALE_NORMAL can't correct for.
 	glEnable(GL_NORMALIZE);
@@ -1075,12 +1049,6 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 		const SceneAtom * atom1 = atomsById[static_cast<size_t>(bond.atom1)];
 		const SceneAtom * atom2 = atomsById[static_cast<size_t>(bond.atom2)];
 		if (!atom1 || !atom2) continue;
-
-		if (bond.IsPickable()) {
-			glLoadName(SelectionIndexName(static_cast<uint32_t>(bond.index)));
-		} else {
-			glLoadName(0);
-		}
 
 		if (bond.subdued) {
 			glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, d_specular);
@@ -1094,12 +1062,8 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 				 modelview, proj, viewport, sphere_list);
 
 	}
-	glPopName();
 	glDisable(GL_NORMALIZE);
 	glDisable(GL_RESCALE_NORMAL);
-
-	glLoadName(0);  //only atoms and bonds are selectable
-	                //so give a NULL name value to the rest of the geometries
 
 	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
 	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 30.0f);
@@ -1342,11 +1306,7 @@ void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
 		glCallList(GetSphereList());
 		glPopMatrix();
 	};
-	glLoadName(SelectionKindName(ScenePickId::Kind::Surface));
-	glPushName(SelectionIndexName(static_cast<uint32_t>(surface.index)));
-	glPushName(SelectionPartName(0));
 	drawSphere(surface.origin, profile.endpointRadius);
-	glLoadName(SelectionPartName(1));
 	drawSphere(surface.end, profile.endpointRadius);
 
 	// The one thing the camera decides: which way the plot stands off the
@@ -1358,7 +1318,6 @@ void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
 	GLUquadricObj * quadric = gluNewQuadric();
 	CreateCylinderFromLine(quadric, surface.origin, surface.end,
 						   profile.axisRadius, 5, 5, false);
-	glLoadName(0);
 	for (const SceneProfileSegment & segment : profile.segments) {
 		glColor3f(segment.color.r, segment.color.g, segment.color.b);
 		CreateCylinderFromLine(quadric,
@@ -1376,8 +1335,6 @@ void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
 							   profile.stubRadius, 5, 5, true);
 	}
 	if (quadric) gluDeleteQuadric(quadric);
-	glPopName();
-	glPopName();
 }
 
 long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,

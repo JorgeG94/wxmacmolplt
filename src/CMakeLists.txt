@@ -15,7 +15,6 @@ add_library(macmolplt_core STATIC
     core/model/Internals.cpp
     core/model/MMPPrefs.cpp
     core/model/Scene.cpp
-    core/model/ScenePick.cpp
     core/model/ScenePicker.cpp
     core/model/SceneSurfaceGeometry.cpp
     core/model/Math3D.cpp
@@ -63,7 +62,7 @@ if(MMP_WERROR_CHANGED_FILES)
         set(MMP_WERROR_OPTION -Werror)
     endif()
     if(MMP_WERROR_OPTION)
-        set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp core/model/ScenePick.cpp
+        set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp

@@ -48,37 +48,4 @@ struct ScenePickId {
 	friend bool operator!=(const ScenePickId & a, const ScenePickId & b) {return !(a == b);}
 };
 
-// The OpenGL renderer picks with GL_SELECT, which reports a stack of integer
-// names for what was drawn at the click. The functions below are the one place
-// that maps those names to and from ScenePickId; they hold only integers, so
-// the core needs no GL. They go away when CPU picking replaces GL_SELECT.
-//
-// The stack has one name per level:
-//   level 0: the kind of object (an MMP_object_t of Globals.h)
-//   level 1: its index plus one (zero means nothing is there to pick)
-//   level 2: only for a bond site and a surface handle: the site or handle
-//            plus one.
-// A bond site is an atom with a level 2 name, as the sites are drawn on top of
-// the atom's sphere.
-
-/// Level 0 name of the kind; 0 (MMP_NULL) for None.
-uint32_t SelectionKindName(ScenePickId::Kind kind);
-/// Level 1 name of a model index. The index must be below 0xFFFFFFFF.
-uint32_t SelectionIndexName(uint32_t index);
-/// Level 2 name of a site or handle.
-uint32_t SelectionPartName(uint32_t part);
-
-/// The names GL_SELECT would report for this id, outermost first; empty for
-/// None.
-struct SelectionNames {
-	uint32_t names[3] = {0, 0, 0};
-	size_t count = 0;
-};
-SelectionNames ToSelectionNames(const ScenePickId & id);
-
-/// The id the names stand for: None for no names, an unknown kind, an index
-/// name of zero, or a bond site or surface handle that is out of range. Extra
-/// names beyond the third are ignored.
-ScenePickId FromSelectionNames(const uint32_t * names, size_t count);
-
 #endif

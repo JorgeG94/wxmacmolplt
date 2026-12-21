@@ -282,13 +282,10 @@ void PreviewCanvas::DrawAtoms() {
 
 		glPushMatrix();
 		glScalef(radius, radius, radius);
-		glLoadName(i + 1);
 		glCallList(sphere_list);
 		glPopMatrix();
 		glPopMatrix();
 	}
-
-	glLoadName(0);
 
 }
 

@@ -266,51 +266,6 @@ static void CheckPickIds(MoleculeData & data) {
 	Check(labels, "an atom's label names its atom");
 }
 
-static void CheckSelectionNames() {
-	const ScenePickId ids[] = {
-		ScenePickId::Atom(0), ScenePickId::Atom(41), ScenePickId::Bond(7),
-		ScenePickId::Annotation(3), ScenePickId::Surface(2, 0), ScenePickId::Surface(2, 1),
-		ScenePickId::BondSite(5, 0), ScenePickId::BondSite(5, 5)};
-	bool roundTrip = true;
-	for (const ScenePickId & id : ids) {
-		const SelectionNames names = ToSelectionNames(id);
-		roundTrip = roundTrip && names.count >= 2 &&
-			FromSelectionNames(names.names, names.count) == id;
-	}
-	Check(roundTrip, "every pick id survives the trip through GL selection names");
-	Check(ToSelectionNames(ScenePickId()).count == 0 &&
-		  FromSelectionNames(nullptr, 0).IsNone(), "no id is no names");
-
-	// The names the renderer pushes and the canvas read before the pick id.
-	SelectionNames names = ToSelectionNames(ScenePickId::Atom(5));
-	Check(names.count == 2 && names.names[0] == MMP_ATOM && names.names[1] == 6,
-		  "an atom is (atom, index + 1)");
-	names = ToSelectionNames(ScenePickId::BondSite(3, 2));
-	Check(names.count == 3 && names.names[0] == MMP_ATOM && names.names[1] == 4 &&
-		  names.names[2] == 3, "a bond site is (atom, index + 1, site + 1)");
-	names = ToSelectionNames(ScenePickId::Surface(1, 1));
-	Check(names.count == 3 && names.names[0] == MMP_1DSURFACE && names.names[1] == 2 &&
-		  names.names[2] == 2, "a surface handle is (1D surface, index + 1, handle + 1)");
-	names = ToSelectionNames(ScenePickId::Bond(0));
-	Check(names.count == 2 && names.names[0] == MMP_BOND && names.names[1] == 1, "a bond");
-	names = ToSelectionNames(ScenePickId::Annotation(0));
-	Check(names.count == 2 && names.names[0] == MMP_ANNOTATION && names.names[1] == 1, "an annotation");
-
-	const uint32_t nothing[] = {MMP_NULL, 4};
-	const uint32_t noIndex[] = {MMP_ATOM, 0};
-	const uint32_t unknown[] = {99, 4};
-	const uint32_t farHandle[] = {MMP_1DSURFACE, 1, 3};
-	const uint32_t bareSurface[] = {MMP_1DSURFACE, 1};
-	const uint32_t lone[] = {MMP_ATOM};
-	const uint32_t plainAtom[] = {MMP_ATOM, 4, 0, 7};
-	Check(FromSelectionNames(nothing, 2).IsNone() && FromSelectionNames(noIndex, 2).IsNone() &&
-		  FromSelectionNames(unknown, 2).IsNone() && FromSelectionNames(farHandle, 3).IsNone() &&
-		  FromSelectionNames(bareSurface, 2).IsNone() && FromSelectionNames(lone, 1).IsNone(),
-		  "names that stand for nothing give no id");
-	Check(FromSelectionNames(plainAtom, 4) == ScenePickId::Atom(3),
-		  "an empty site name is a plain atom; extra names are ignored");
-}
-
 int main(int argc, char ** argv) {
 	if (argc != 4) {
 		std::fprintf(stderr, "usage: %s <preferences> <input> <input with modes>\n", argv[0]);
@@ -325,7 +280,6 @@ int main(int argc, char ** argv) {
 
 	CheckAtomRadii(data);
 	CheckPickIds(data);
-	CheckSelectionNames();
 	CheckFindAtom(data);
 	CheckAnnotationTypes(data);
 	CheckSurfaceKinds(data);

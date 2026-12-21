@@ -2277,6 +2277,21 @@ ScenePickId MpGLCanvas::PickWithCPU(float x, float y, int viewWidth, int viewHei
 							 x, y).id;
 }
 
+/// The MMP_object_t the canvas keeps in selected_type for a picked thing. A
+/// bonding site is an atom with a site, and a surface handle belongs to its
+/// 1D surface.
+static MMP_object_t SelectedTypeFor(ScenePickId::Kind kind) {
+	switch (kind) {
+		case ScenePickId::Kind::Atom:
+		case ScenePickId::Kind::BondSite: return MMP_ATOM;
+		case ScenePickId::Kind::Bond: return MMP_BOND;
+		case ScenePickId::Kind::Annotation: return MMP_ANNOTATION;
+		case ScenePickId::Kind::Surface: return MMP_1DSURFACE;
+		case ScenePickId::Kind::None: break;
+	}
+	return MMP_NULL;
+}
+
 void MpGLCanvas::testPicking(int x, int y) {
 	const ScenePickId picked = PickWithCPU(x, y, width, height);
 
@@ -2286,7 +2301,7 @@ void MpGLCanvas::testPicking(int x, int y) {
 	if (!picked.IsNone()) {
 		// A bonding site is an atom with a site; the canvas keeps those in
 		// selected and selected_site.
-		selected_type = SelectionKindName(picked.kind);
+		selected_type = SelectedTypeFor(picked.kind);
 		selected = picked.index;
 		if (picked.kind == ScenePickId::Kind::BondSite ||
 			picked.kind == ScenePickId::Kind::Surface) {

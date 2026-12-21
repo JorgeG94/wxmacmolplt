@@ -98,11 +98,6 @@ unsigned int GLTextRenderer::EnsureTexture(Face face) {
 	return texture;
 }
 
-void GLTextRenderer::SetPickName(unsigned int kind, unsigned int index) {
-	pickKind = kind;
-	pickIndex = index;
-}
-
 void GLTextRenderer::DrawScreen(std::string_view utf8,
 								mmp::text::HorizontalAnchor horizontal,
 								mmp::text::VerticalAnchor vertical) {
@@ -120,8 +115,6 @@ void GLTextRenderer::QueueWorld(std::string_view utf8,
 	entry.capHeight = capHeight;
 	glGetFloatv(GL_MODELVIEW_MATRIX, entry.modelview);
 	glGetFloatv(GL_CURRENT_COLOR, entry.color);
-	entry.pickKind = pickKind;
-	entry.pickIndex = pickIndex;
 	queued.push_back(std::move(entry));
 }
 
@@ -135,10 +128,7 @@ void GLTextRenderer::FlushWorld() {
 	for (const QueuedText & entry : queued) {
 		glLoadMatrixf(entry.modelview);
 		glColor4fv(entry.color);
-		glLoadName(entry.pickKind);
-		glPushName(entry.pickIndex);
 		DrawNow(Face::World, entry.text, entry.horizontal, entry.vertical, entry.capHeight);
-		glPopName();
 	}
 	glPopAttrib();
 	glPopMatrix();

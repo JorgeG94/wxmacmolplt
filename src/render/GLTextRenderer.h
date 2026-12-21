@@ -55,10 +55,6 @@ public:
 	/// capHeight to draw a Screen string at its natural size.
 	float NaturalCapHeight(Face face) const;
 
-	/// The GL selection names (kind, index) that text queued from now on is
-	/// drawn under, for GL_SELECT picking; 0, 0 means none.
-	void SetPickName(unsigned int kind, unsigned int index);
-
 	/// Draws one line of screen text immediately at the current modelview
 	/// origin (window pixels), in the current colour (alpha included), blended
 	/// and without depth. The anchor point lands on the origin. Does nothing
@@ -68,7 +64,7 @@ public:
 					mmp::text::VerticalAnchor vertical);
 
 	/// Queues one line of world text, to be drawn by FlushWorld(). It records
-	/// the current modelview matrix, colour and pick name, so that a capital
+	/// the current modelview matrix and colour, so that a capital
 	/// letter is `capHeight` units tall at the origin of that matrix, anchored
 	/// there. Text is deferred because smooth edges need blending, and blended
 	/// text must be drawn after all opaque geometry that may hide it.
@@ -93,12 +89,8 @@ private:
 		float capHeight;
 		float modelview[16];
 		float color[4];
-		unsigned int pickKind;
-		unsigned int pickIndex;
 	};
 	std::vector<QueuedText> queued;
-	unsigned int pickKind = 0;
-	unsigned int pickIndex = 0;
 	std::shared_ptr<const Atlases> atlases;	// shared, immutable
 	unsigned int worldTexture = 0;			// 0 until uploaded
 	unsigned int screenTexture = 0;
