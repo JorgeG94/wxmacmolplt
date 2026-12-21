@@ -42,13 +42,7 @@ class Frame {
 		friend class FileReader;
 		friend class GoldenDump;
 		friend class CoreAccess;
-		friend class SetPlaneDlg;
-		friend class ModeOffsetDlg;
-		friend class LLMDlg;
-		friend class FrameEnergyDlg;
-		friend class CoordWin;
 		friend class MoleculeData;
-		friend class ZCalcWin;
 		friend class Surf2DBase;
 		friend class Surf3DBase;
 		friend class Orb2DSurface;
@@ -58,7 +52,6 @@ class Frame {
 		friend class TEDensity1DSurface;
 		friend class MOPacInternals;
 		friend class DataGroup;
-		friend class ImportVecDlg;
 		friend class MpGLCanvas;
 		friend class FrameSnapShot;
 		friend class SceneBuilder;
