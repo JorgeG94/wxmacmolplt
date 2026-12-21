@@ -152,12 +152,23 @@ value is non-zero. The steps:
 - Done when: picking tests in CTest (known click -> known atom/bond).
 - Status: bond sites are scene records (98cf617..ea22ab3) and the core has a
   CPU picker, `ScenePicker::Pick`, with `Camera::RayThroughPixel` and the
-  `core/picking` tests (b457927). Not yet wired into the canvases. Next:
-  compare it with `GL_SELECT` on the same clicks, add bond sites to it,
-  switch both canvases, delete `GL_SELECT`. Known differences: length and
-  angle annotations are picked as solid tubes (GL draws dashed screen-facing
-  strips); labels are not picked (GL picks a label as its atom); silhouettes
-  may differ by about a pixel. No spatial acceleration yet.
+  `core/picking` tests (b457927); it picks bond sites too (6746eac). Both
+  canvases pick with it (0ca27b0); `MMP_GL_PICKING=1` still uses
+  `GL_SELECT` (`PickWithGL`). `--pick-compare` picks every 4th pixel of an
+  800x600 window both ways, and the `pick/` CTest entries fail when more
+  pixels differ than a per-case limit or any difference is more than one
+  pixel from the other picker's answer (1d6878c). The comparison found that
+  `GL_SELECT` itself had picked over the whole window since 434d241
+  (`SetProjection` loaded its matrix over `gluPickMatrix`; fixed in
+  2555d79). Known differences: silhouettes differ by about a pixel (GL takes
+  the whole pixel square, the CPU a ray through its centre); length and
+  angle annotations are picked as solid tubes (GL draws dashed
+  screen-facing strips); labels are not picked (GL picks a label as its
+  atom: about 1750 pixels of ethanol with atoms hidden); the preview canvas
+  casts one ray where GL used a 2x2 pixel region. No spatial acceleration
+  yet. Not checked: real mouse clicks, zoomed or moved views, the `pick/`
+  limits on other GL drivers. Next: you check the list below, then delete
+  `GL_SELECT` and `PickWithGL`.
 - You check: selecting atoms and bonds, builder clicks, annotations, on
   msn.xyz too.
 
