@@ -50,6 +50,13 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_reader_test PRIVATE -Werror)
         target_compile_options(scene_dump PRIVATE -Werror)
     endif()
+    add_executable(core_dump tests/core/core_dump.cpp)
+    target_link_libraries(core_dump PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_dump PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_dump PRIVATE -Werror)
+    endif()
     add_test(NAME core/readers
         COMMAND core_reader_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
@@ -169,7 +176,6 @@ if(MMP_BUILD_TESTS)
         COMMAND core_roundtrip_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
-    # Golden tests run the app headless (--golden-dump).
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/scene_manifest.txt MMP_SCENE_GOLDEN_LINES)
@@ -193,9 +199,8 @@ if(MMP_BUILD_TESTS)
             endif()
         endforeach()
     endif()
-    if(NOT MMP_BUILD_APP)
-        message(STATUS "App not built; render and application golden tests disabled")
-    elseif(Python3_FOUND)
+    # Data goldens: core_dump needs no display and runs in the core-only build.
+    if(Python3_FOUND)
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/manifest.txt MMP_GOLDEN_LINES)
         foreach(line IN LISTS MMP_GOLDEN_LINES)
             string(REGEX REPLACE "#.*" "" line "${line}")
@@ -203,6 +208,27 @@ if(MMP_BUILD_TESTS)
             if(input)
                 get_filename_component(name "${input}" NAME)
                 add_test(NAME golden/${name}
+                    COMMAND Python3::Interpreter
+                        ${PROJECT_SOURCE_DIR}/tests/golden/run_goldens.py
+                        --core-dump $<TARGET_FILE:core_dump>
+                        --prefs ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+                        ${input})
+            endif()
+        endforeach()
+    else()
+        message(STATUS "Python 3 not found; golden tests disabled")
+    endif()
+    if(NOT MMP_BUILD_APP)
+        message(STATUS "App not built; render and application golden tests disabled")
+    elseif(Python3_FOUND)
+        # The same inputs through the app's --golden-dump (MolDisplayWin::OpenFile)
+        # against the same references: checks the app reads what the core reads.
+        foreach(line IN LISTS MMP_GOLDEN_LINES)
+            string(REGEX REPLACE "#.*" "" line "${line}")
+            string(STRIP "${line}" input)
+            if(input)
+                get_filename_component(name "${input}" NAME)
+                add_test(NAME golden-app/${name}
                     COMMAND Python3::Interpreter
                         ${PROJECT_SOURCE_DIR}/tests/golden/run_goldens.py
                         --app $<TARGET_FILE:wxmacmolplt> ${input})
@@ -241,8 +267,6 @@ if(MMP_BUILD_TESTS)
             set_tests_properties(render/dark-mode-water-default PROPERTIES
                 ENVIRONMENT "GTK_THEME=Adwaita:dark")
         endif()
-    else()
-        message(STATUS "Python 3 not found; golden tests disabled")
     endif()
 endif()
 

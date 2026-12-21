@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Golden-output regression tests for wxMacMolPlt.
 
-Each input listed in manifest.txt is opened by the app in headless mode
-(wxMacMolPlt --golden-dump <input> <output>) and the dump is compared with
+Each input listed in manifest.txt is read headless, by the core-only
+core_dump (--core-dump) or by the app (--app, wxMacMolPlt --golden-dump
+<input> <output>), and the dump is compared with
 expected/<input name>.dump. Numbers are compared with a tolerance so
 harmless floating-point differences between platforms don't fail the tests;
 everything else must match exactly.
 
-    run_goldens.py --app PATH              # check every input
-    run_goldens.py --app PATH water.log    # check inputs whose name matches
-    run_goldens.py --app PATH --update     # regenerate expected dumps
+    run_goldens.py --core-dump PATH --prefs XML   # check every input
+    run_goldens.py --app PATH water.log           # check inputs whose name matches
+    run_goldens.py --app PATH --update            # regenerate expected dumps
 
 Exit status is 0 when every checked input matches.
 """
@@ -50,9 +51,10 @@ def expected_path(rel_input):
     return os.path.join(EXPECTED, os.path.basename(rel_input) + ".dump")
 
 
-def run_dump(app, rel_input, out_path):
+def run_dump(command, rel_input, out_path):
+    """command is the dump program plus the arguments that precede the input."""
     proc = subprocess.run(
-        [app, "--golden-dump", os.path.join(REPO, rel_input), out_path],
+        command + [os.path.join(REPO, rel_input), out_path],
         capture_output=True, text=True, timeout=600)
     return proc.returncode, proc.stderr
 
@@ -114,10 +116,20 @@ def compare(expected_lines, actual_lines):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--app", required=True, help="path to the wxMacMolPlt executable")
+    parser.add_argument("--app", help="path to the wxMacMolPlt executable")
+    parser.add_argument("--core-dump", help="path to the core_dump executable")
+    parser.add_argument("--prefs", help="default preferences XML (with --core-dump)")
     parser.add_argument("--update", action="store_true", help="rewrite the expected dumps")
     parser.add_argument("filters", nargs="*", help="only inputs whose path contains one of these")
     args = parser.parse_args()
+    if bool(args.app) == bool(args.core_dump):
+        parser.error("give exactly one of --app and --core-dump")
+    if args.core_dump:
+        if not args.prefs:
+            parser.error("--core-dump needs --prefs")
+        command = [args.core_dump, args.prefs]
+    else:
+        command = [args.app, "--golden-dump"]
 
     inputs = read_manifest()
     if args.filters:
@@ -132,7 +144,7 @@ def main():
         for rel_input in inputs:
             name = os.path.basename(rel_input)
             out_path = os.path.join(tmp, name + ".dump")
-            status, stderr = run_dump(args.app, rel_input, out_path)
+            status, stderr = run_dump(command, rel_input, out_path)
             if not os.path.exists(out_path):
                 print("FAIL    %s: no dump written (exit %d)\n%s" % (rel_input, status, stderr))
                 failures += 1

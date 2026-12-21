@@ -11,6 +11,7 @@ add_library(macmolplt_core STATIC
     core/model/AtomTypeList.cpp
     core/model/Frame.cpp
     core/model/Geometries.cpp
+    core/model/GoldenDump.cpp
     core/model/Gradient.cpp
     core/model/Internals.cpp
     core/model/MMPPrefs.cpp
@@ -63,6 +64,7 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/model/GoldenDump.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
@@ -86,7 +88,6 @@ set(MMP_SOURCES
     app/ChooseDialog.cpp
     app/FileExport.cpp
     app/FloatSlider.cpp
-    app/GoldenDump.cpp
     app/InputWizard.cpp
     app/MolDisplayWin.cpp
     app/ProgressDialog.cpp

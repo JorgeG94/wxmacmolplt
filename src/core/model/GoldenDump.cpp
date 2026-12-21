@@ -1,5 +1,4 @@
 #include "Globals.h"
-#include "mmp_gl.h"
 #include "GoldenDump.h"
 #include "MoleculeData.h"
 #include "Frame.h"
@@ -9,11 +8,13 @@
 #include "Progress.h"
 #include "Prefs.h"
 #include "InputData.h"
-#include "MolDisplayWin.h"
 
-#include <wx/filename.h>
-
+#include <cstdint>
+#include <cstdio>
+#include <filesystem>
 #include <memory>
+#include <string>
+#include <system_error>
 
 namespace {
 
@@ -153,19 +154,25 @@ void GoldenDump::DumpGrids(FILE * out, MoleculeData * data, WinPrefs * prefs) {
 	}
 }
 
-void GoldenDump::DumpGAMESSInput(FILE * out, MolDisplayWin * win) {
-	MoleculeData * data = win->GetData();
+void GoldenDump::DumpGAMESSInput(FILE * out, MoleculeData * data, WinPrefs * prefs) {
 	if (!data->InputOptions) {
 		fprintf(out, "gamess_input: none\n");
 		return;
 	}
-	wxString path = wxFileName::CreateTempFileName(wxT("mmp_golden"));
-	if (path.empty() || !data->InputOptions->WriteInputFile(std::string(path.mb_str(wxConvUTF8)), data, win->GetPrefs())) {
+	// The deck writer takes a path, so go through a file in the temp directory.
+	std::error_code ec;
+	std::filesystem::path path = std::filesystem::temp_directory_path(ec);
+	if (!ec) {
+		static unsigned counter = 0;
+		path /= "mmp_golden_" + std::to_string(counter++) + "_" +
+				std::to_string(reinterpret_cast<std::uintptr_t>(data)) + ".inp";
+	}
+	if (ec || !data->InputOptions->WriteInputFile(path.string(), data, prefs)) {
 		fprintf(out, "gamess_input: failed\n");
 		return;
 	}
 	fprintf(out, "gamess_input:\n");
-	FILE * in = fopen(path.mb_str(wxConvUTF8), "rb");
+	FILE * in = fopen(path.string().c_str(), "rb");
 	if (in) {
 		char line[1024];
 		bool first = true;
@@ -176,14 +183,12 @@ void GoldenDump::DumpGAMESSInput(FILE * out, MolDisplayWin * win) {
 		}
 		fclose(in);
 	}
-	wxRemoveFile(path);
+	std::filesystem::remove(path, ec);
 }
 
-void GoldenDump::Write(FILE * out, long openResult, MolDisplayWin * win) {
+void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPrefs * prefs) {
 	fprintf(out, "golden_dump_version: %d\n", kGoldenDumpVersion);
 	fprintf(out, "open_result: %ld\n", openResult);
-	MoleculeData * data = win ? win->GetData() : NULL;
-	WinPrefs * prefs = win ? win->GetPrefs() : NULL;
 	if (openResult <= 0 || !data) return;
 
 	fprintf(out, "num_frames: %ld\n", data->NumFrames);
@@ -254,5 +259,5 @@ void GoldenDump::Write(FILE * out, long openResult, MolDisplayWin * win) {
 	fprintf(out, "\ncurrent_frame: %ld\n", data->CurrentFrame);
 	DumpGrids(out, data, prefs);
 	// Last: writing the deck prunes unused fragments from the data.
-	DumpGAMESSInput(out, win);
+	DumpGAMESSInput(out, data, prefs);
 }

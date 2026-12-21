@@ -71,7 +71,7 @@ static int RunGoldenDump(std::list<MolDisplayWin *> & windows) {
 				(const char *) gGoldenOutput.mb_str(wxConvUTF8));
 		return 3;
 	}
-	GoldenDump::Write(out, result, win);
+	GoldenDump::Write(out, result, win->GetData(), win->GetPrefs());
 	fclose(out);
 	return (result > 0) ? 0 : 2;
 }

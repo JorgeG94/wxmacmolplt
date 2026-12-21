@@ -1,15 +1,23 @@
 # Golden-output tests
 
 These tests pin down what wxMacMolPlt reads from files and computes from
-them. Each input in `manifest.txt` is opened by the app in headless mode:
+them. Each input in `manifest.txt` is read by the core alone, with no display:
+
+```sh
+core_dump <preferences.xml> <input> <output>
+```
+
+These are the `golden/` CTest entries; they also run in the core-only build.
+The `golden-app/` entries run the same inputs against the same references
+through the app, which goes through the `MolDisplayWin::OpenFile` path of the
+GUI in a window that is never shown:
 
 ```sh
 wxMacMolPlt --golden-dump <input> <output>
 ```
 
-The input goes through the same `MolDisplayWin::OpenFile` path as the GUI, in
-a window that is never shown, using default preferences only. The dump
-(`src/GoldenDump.cpp`) contains:
+Both use default preferences only and produce the same bytes. The dump
+(`src/core/model/GoldenDump.cpp`) contains:
 
 - every frame: energies, atoms, bonds, gradient, vibrations, orbital sets
 - the basis set
@@ -26,7 +34,7 @@ loose) and everything else exactly.
 ```sh
 cmake --build build-cmake && (cd build-cmake && ctest --output-on-failure)
 # or directly
-python3 tests/golden/run_goldens.py --app build-cmake/src/wxMacMolPlt.app/Contents/MacOS/wxMacMolPlt
+python3 tests/golden/run_goldens.py --core-dump build-cmake/core_dump --prefs resources/MacMolPlt.Prefs.xml
 ```
 
 ## Image baselines
@@ -125,7 +133,7 @@ approved this limit for these two styles only.
 Regenerate the references and review the diff before committing it:
 
 ```sh
-python3 tests/golden/run_goldens.py --app <executable> --update
+python3 tests/golden/run_goldens.py --core-dump <core_dump> --prefs resources/MacMolPlt.Prefs.xml --update
 git diff tests/golden/expected
 ```
 
