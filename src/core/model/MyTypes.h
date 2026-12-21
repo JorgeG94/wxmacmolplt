@@ -24,8 +24,8 @@ Added OpenGL version of Draw3D to Surface 6/2001 BMB
 template <class V>
 inline auto DataOrNull(V & v) -> decltype(v.data()) {return v.empty() ? nullptr : v.data();}
 /* General Use Types independant of my data structures */
-#define kMaxAtomTypes		130
-#define kMaxBondTypes		4
+inline constexpr int kMaxAtomTypes = 130;
+inline constexpr int kMaxBondTypes = 4;
 
 class MoleculeData;
 class WinPrefs;
@@ -371,7 +371,7 @@ class EFrag {
 		std::string raw_text;
 };
 
-#define kNumSymmetryPointGroups 53
+inline constexpr int kNumSymmetryPointGroups = 53;
 enum GAMESSPointGroup {
 	invalidPGroup=0,
 	GAMESS_C1,
