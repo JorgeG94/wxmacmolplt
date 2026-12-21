@@ -9,6 +9,7 @@
    UI operations, the readers in Files.cpp are part of the core library.
 */
 
+#include <vector>
 #include "Globals.h"
 #include "mmp_gl.h"
 #include "WxCoreConvert.h"
@@ -207,9 +208,8 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 		mpAtom * lAtoms = lFrame->Atoms.data();
 		long	i, iatm;
 		long cmode = (lFrame->GetNumAtoms())*(lFrame->Vibs->CurrentMode);
-		CPoint3D * ModeOffset = new CPoint3D[lFrame->GetNumAtoms()];
-		CPoint3D * tempAtoms = new CPoint3D[lFrame->GetNumAtoms()];
-		if (!ModeOffset || !tempAtoms) return;
+		std::vector<CPoint3D> ModeOffset(lFrame->GetNumAtoms());
+		std::vector<CPoint3D> tempAtoms(lFrame->GetNumAtoms());
 		float	VectorScale = Prefs->GetVectorScale();
 		float offsetFactor = 1.0/40.0;
 		for (iatm=0; iatm<(lFrame->GetNumAtoms()); ++iatm) {
@@ -241,8 +241,6 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 				Buffer->WriteLine(text, true);
 			}
 		}
-		delete [] tempAtoms;
-		delete [] ModeOffset;
 	} else if (AllModes) {
 		if (!lFrame->Vibs) return;
 			mpAtom * lAtoms = lFrame->Atoms.data();
