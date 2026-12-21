@@ -12,24 +12,15 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
-#include <string.h>
 #include <iostream>
 #include <algorithm>
 
 #include "GLRenderBackend.h"
 
-#include "Globals.h"
 #include "mmp_gl.h"
-#include "WxCoreConvert.h"
-#include "MoleculeData.h"
-#include "Frame.h"
-#include "SurfaceTypes.h"
 #include "Math3D.h"
-#include "InputData.h"
-#include "Prefs.h"
 #include "patterns.h"
 #include "Files.h"
-#include "Gradient.h"
 #include "GLBondDrawing.h"
 #include "GLRenderCache.h"
 #include "Scene.h"
@@ -1493,44 +1484,6 @@ void GLRenderBackend::DrawMoleculeCoreGL(const Scene & scene, const Camera & cam
 	gluDeleteQuadric(core_obj);	//finally delete the quadric object
 }
 
-void WinPrefs::ChangeColorBondColor(long order) const {
-	float red, green, blue;
-	red = BondColors[order].red/65536.0;
-	green = BondColors[order].green/65536.0;
-	blue = BondColors[order].blue/65536.0;
-	glColor3f(red, green, blue);
-}
-
-void WinPrefs::ChangeColorAtomColor(long atomtype, float alpha) const {
-	float red, green, blue;
-	red = AtomColors[atomtype-1].red/65536.0;
-	green = AtomColors[atomtype-1].green/65536.0;
-	blue = AtomColors[atomtype-1].blue/65536.0;
-	glColor4f(red, green, blue, alpha);
-}
-
-void WinPrefs::ChangeColorVectorColor(void) const {
-	float red, green, blue;
-	red = VectorColor.red/65536.0;
-	green = VectorColor.green/65536.0;
-	blue = VectorColor.blue/65536.0;
-	glColor3f(red, green, blue);
-}
-
-void WinPrefs::ChangeColorGradientColor(void) const {
-	float red, green, blue;
-	red = GradientColor.red/65536.0;
-	green = GradientColor.green/65536.0;
-	blue = GradientColor.blue/65536.0;
-	glColor3f(red, green, blue);
-}
-
-void WinPrefs::GetAtomColorInverse(long atomtype, float rgb[3]) const {
-	rgb[0] = 1.0f - AtomColors[atomtype-1].red / 65536.0f;
-	rgb[1] = 1.0f - AtomColors[atomtype-1].green / 65536.0f;
-	rgb[2] = 1.0f - AtomColors[atomtype-1].blue / 65536.0f;
-}
-
 void GLRenderBackend::AddAxisGL(const Scene & scene) {
 	glEnable(GL_COLOR_MATERIAL);
 	SetSceneColor(scene.foreground);
@@ -2649,22 +2602,6 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 		glPopMatrix(); // bond pipe
 	}
 
-}
-
-void DrawBond(const Bond & bond, const mpAtom & atom1,
-			  const mpAtom & atom2, const WinPrefs & prefs,
-			  GLUquadric * quadric, GLdouble * modelview,
-			  GLdouble * proj, GLint * viewport,
-			  GLuint sphere_list, bool highlighting_on,
-			  bool cap_dependent) {
-	SceneDisplayState state;
-	state.highlightSelection = highlighting_on;
-	state.symmetryEdit = cap_dependent;
-	const Scene scene = SceneBuilder::BuildBond(bond, atom1, atom2, prefs, state);
-	if (scene.bonds.empty()) return;
-	DrawBond(scene, scene.bonds[0], scene.atoms[0], scene.atoms[1],
-			 (long) prefs.GetQD3DAtomQuality(), quadric,
-			 modelview, proj, viewport, sphere_list);
 }
 
 /* ------------------------------------------------------------------------- */

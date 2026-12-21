@@ -4,6 +4,7 @@
 #include "Globals.h"
 #include "Math3D.h"
 #include "MyTypes.h"
+#include "Scene.h"
 #include "Prefs.h"
 #include "mmp_gl.h"
 
@@ -12,6 +13,19 @@
 #ifdef __WXMSW__
 #define GL_RESCALE_NORMAL 0x803A
 #endif
+
+/// Draws one bond of the previewed structure, as a scene of its own: the
+/// structure is not part of the displayed model.
+static void DrawPreviewBond(const Bond & bond, const mpAtom & atom1,
+							const mpAtom & atom2, const WinPrefs & prefs,
+							GLUquadric * quadric, GLdouble * modelview,
+							GLdouble * proj, GLint * viewport, GLuint sphere_list) {
+	const Scene scene = SceneBuilder::BuildBond(bond, atom1, atom2, prefs);
+	if (scene.bonds.empty()) return;
+	DrawBond(scene, scene.bonds[0], scene.atoms[0], scene.atoms[1],
+			 (long) prefs.GetQD3DAtomQuality(), quadric,
+			 modelview, proj, viewport, sphere_list);
+}
 
 GLPreviewRenderer::GLPreviewRenderer() {}
 
@@ -164,7 +178,7 @@ void GLPreviewRenderer::Draw(const PreviewFrame & frame) {
 
 		// Draw all the bonds.
 		for (long i = 0; i < frame.bondCount; i++) {
-			DrawBond(frame.bonds[i],
+			DrawPreviewBond(frame.bonds[i],
 					 frame.atoms[frame.bonds[i].Atom1],
 					 frame.atoms[frame.bonds[i].Atom2],
 					 prefs, quadric_, modelview,
@@ -194,7 +208,8 @@ void GLPreviewRenderer::DrawAtoms(const PreviewFrame & frame, unsigned int spher
 		glPushMatrix();
 		glTranslatef(atom->Position.x, atom->Position.y, atom->Position.z);
 		const float radius = prefs.GetAtomScale() * prefs.GetAtomSize(atom->Type - 1);
-		prefs.ChangeColorAtomColor(atom->Type);
+		const RGBColor & color = *prefs.GetAtomColorLoc(atom->Type - 1);
+		glColor4f(color.red / 65536.0, color.green / 65536.0, color.blue / 65536.0, 1.0f);
 
 		glPushMatrix();
 		glScalef(radius, radius, radius);
