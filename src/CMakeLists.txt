@@ -112,6 +112,13 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/BFiles.cpp
             core/model/MoleculeData.cpp
             core/model/FrameVibrations.cpp
+            core/io/InputData.cpp
+            core/io/InputDataRead.cpp
+            core/model/Geometries.cpp
+            core/model/VirtualSphere.cpp
+            core/quantum/MEP.cpp
+            core/model/MMPPrefs.cpp
+            core/io/CMLNames.cpp
             core/quantum/BasisSet.cpp
             core/quantum/DataClasses.cpp
             core/quantum/SurfaceBase.cpp
