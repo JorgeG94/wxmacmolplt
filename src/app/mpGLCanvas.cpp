@@ -14,6 +14,7 @@
 #include <wx/image.h>
 #include "MolDisplayWin.h"
 #include "glf.h"
+#include "ScenePicker.h"
 
 #include <wx/stdpaths.h>
 #if   __WXOSX_COCOA__
@@ -2262,12 +2263,13 @@ void MpGLCanvas::findReal3DCoord(GLdouble x, GLdouble y, GLdouble z, GLdouble& r
 }
 
 #define SELECT_BUFFER_SIZE 128
-void MpGLCanvas::testPicking(int x, int y) {
+ScenePickId MpGLCanvas::PickWithGL(int x, int y, int viewWidth, int viewHeight) {
 	GLuint buff[SELECT_BUFFER_SIZE];
-	GLint hits, view[4];
+	GLint hits;
+	GLint view[4] = {0, 0, viewWidth, viewHeight};
 
+	glViewport(0, 0, viewWidth, viewHeight);
 	glSelectBuffer(SELECT_BUFFER_SIZE, buff);
-	glGetIntegerv(GL_VIEWPORT, view);
 
 	glRenderMode(GL_SELECT);
 	glInitNames();
@@ -2277,7 +2279,7 @@ void MpGLCanvas::testPicking(int x, int y) {
 	glPushMatrix();
 	glLoadIdentity();
 	gluPickMatrix(x, view[3]-y, 1.0, 1.0, view);
-	SetProjection(((float) width) / height);
+	SetProjection(((float) viewWidth) / viewHeight);
 
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
@@ -2290,36 +2292,67 @@ void MpGLCanvas::testPicking(int x, int y) {
  
 	hits = glRenderMode(GL_RENDER);
 
-	selected = -1;
-	selected_type = MMP_NULL;
-	selected_site = -1;
+	ScenePickId picked;
 	unsigned int min_depth = 0xFFFFFFFF;
 
 	// Each hit record has number of names, min depth, max depth, and a list of
 	// names on the stack for the hit.  FromSelectionNames reads the names
 	// (see ScenePick.h); the nearest hit that names something is selected.
-	// A bonding site is an atom with a site; the canvas keeps those in
-	// selected and selected_site.
 	int i, j;
 	for (i = 0, j = 0; i < hits; i++) {
 		const ScenePickId hit = FromSelectionNames(&buff[j + 3], buff[j]);
 		if (buff[j + 1] < min_depth && !hit.IsNone()) {
 			min_depth = buff[j + 1];
-			selected_type = SelectionKindName(hit.kind);
-			selected = hit.index;
-			if (hit.kind == ScenePickId::Kind::BondSite ||
-				hit.kind == ScenePickId::Kind::Surface) {
-				selected_site = hit.part;
-			}
+			picked = hit;
 		}
 		j += buff[j] + 3;
+	}
+	return picked;
+}
+
+ScenePickId MpGLCanvas::PickWithCPU(float x, float y, int viewWidth, int viewHeight) {
+	if (viewWidth < 1 || viewHeight < 1) return ScenePickId();
+	// The camera DrawGL sets up: the projection of SetProjection and the
+	// model view it builds from the molecule's rotation, centroid and zoom.
+	Camera camera;
+	camera.SetViewSize(((float) viewWidth) / viewHeight, mMainData->WindowSize,
+					   Prefs->GetGLFOV());
+	camera.SetView(mMainData->TotalRotation, mMainData->Centroid, mMainData->WindowSize);
+	Viewport viewport;
+	viewport.width = viewWidth;
+	viewport.height = viewHeight;
+	return ScenePicker::Pick(MolWin->CurrentScene(), camera, viewport,
+							 x, y).id;
+}
+
+void MpGLCanvas::PrepareToPick() {
+	SetCurrent(*context);
+	if (!initialized) {
+		initGL();
+	}
+	glfSetCurrentBMFFont(bitmap_fontd);
+}
+
+void MpGLCanvas::testPicking(int x, int y) {
+	const ScenePickId picked = PickWithGL(x, y, width, height);
+
+	selected = -1;
+	selected_type = MMP_NULL;
+	selected_site = -1;
+	if (!picked.IsNone()) {
+		// A bonding site is an atom with a site; the canvas keeps those in
+		// selected and selected_site.
+		selected_type = SelectionKindName(picked.kind);
+		selected = picked.index;
+		if (picked.kind == ScenePickId::Kind::BondSite ||
+			picked.kind == ScenePickId::Kind::Surface) {
+			selected_site = picked.part;
+		}
 	}
 	if (selected_type == MMP_BOND) {
 		selectedBondAtom1 = mMainData->cFrame->GetBondAtom(selected, 1);
 		selectedBondAtom2 = mMainData->cFrame->GetBondAtom(selected, 2);
 	}
-
-
 }
 
 void MpGLCanvas::SelectObj(int cSelected_type, long select_id, bool unselect_all) {

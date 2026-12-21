@@ -205,6 +205,35 @@ if(MMP_BUILD_TESTS)
                         ${name})
             endif()
         endforeach()
+        # CPU picking against GL_SELECT: the app picks at every 4th pixel of an
+        # 800x600 window both ways and fails when more than the stated number
+        # of pixels differ or any difference is more than a pixel from the
+        # other picker's answer. GL_SELECT takes what touches the pixel's
+        # whole square and the CPU picker a ray through its centre, so about
+        # 1 to 4 per cent of the hits differ at silhouettes (the limits are
+        # about 1.4 times what Linux/Mesa measured).
+        # input|style|name|most differing pixels
+        set(MMP_PICK_CASES
+            "samples/water.log|default|water-default|40"
+            "tests/golden/inputs/ethanol.pdb|default|ethanol-default|90"
+            "tests/golden/inputs/ethanol.pdb|default+rotated|ethanol-default-rotated|105"
+            "tests/golden/inputs/ethanol.pdb|wireframe|ethanol-wireframe|100"
+            "tests/golden/inputs/ethanol.pdb|labels|ethanol-labels|90"
+            "tests/golden/inputs/gamess/exam30.log|hbonds|exam30-hbonds|160"
+            "tests/golden/inputs/gamess/exam30.log|hbonds+rotated|exam30-hbonds-rotated|160"
+            "samples/water.log|density-1d+wireframe|water-density-1d-handles|75"
+            "samples/water.log|bond-sites|water-bond-sites|90")
+        foreach(entry IN LISTS MMP_PICK_CASES)
+            string(REPLACE "|" ";" fields "${entry}")
+            list(GET fields 0 input)
+            list(GET fields 1 style)
+            list(GET fields 2 name)
+            list(GET fields 3 limit)
+            add_test(NAME pick/${name}
+                COMMAND $<TARGET_FILE:wxmacmolplt>
+                    --pick-compare ${PROJECT_SOURCE_DIR}/${input} ${style} 800x600 4 ${limit})
+            set_tests_properties(pick/${name} PROPERTIES TIMEOUT 300)
+        endforeach()
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             # --render-image must not depend on the system appearance: the same
             # image, drawn under a dark GTK theme, matches the reference
