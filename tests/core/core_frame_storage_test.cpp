@@ -11,6 +11,7 @@
 #include "Globals.h"
 #include "Frame.h"
 #include "Gradient.h"
+#include "MoleculeData.h"
 #include "Prefs.h"
 #include "SurfaceTypes.h"
 
@@ -235,6 +236,29 @@ static void TestSpecialAtomsFollowTheirAtoms() {
 	Check(frame.AddSpecialAtom(CPoint3D(1.0f, 1.0f, 1.0f), 4) && special[4].x == 1.0f, "the appended atom can have an offset");
 }
 
+static void TestReorderAtomListMovesOffsets() {
+	for (long target : {3L, 0L}) {
+		MoleculeData data(nullptr);
+		Frame * frame = data.GetCurrentFramePtr();
+		// The atom type tells the atoms apart: 1..4 at offsets with z = 10 * type
+		for (int i = 0; i < 4; i++) frame->AddAtom(i + 1, CPoint3D(float(i), 0.0f, 0.0f));
+		for (long i = 0; i < 4; i++) frame->AddSpecialAtom(CPoint3D(0.0f, 0.0f, 10.0f * float(i + 1)), i);
+		const long from = (target == 3) ? 1 : 2;
+		data.ReorderAtomList(from, target);
+		const std::vector<CPoint3D> & special = SceneBuilderTestAccess::SpecialAtoms(*frame);
+		bool together = special.size() == 4;
+		for (long i = 0; together && i < 4; i++)
+			together = special[i].z == 10.0f * float(SceneBuilderTestAccess::Atom(*frame, i).Type);
+		Check(together, "moving an atom to " + std::to_string(target) + " moves its special atom offset with it");
+	}
+	// With no offsets stored the list stays empty
+	MoleculeData plain(nullptr);
+	Frame * frame = plain.GetCurrentFramePtr();
+	for (int i = 0; i < 3; i++) frame->AddAtom(1, CPoint3D(float(i), 0.0f, 0.0f));
+	plain.ReorderAtomList(0, 2);
+	Check(SceneBuilderTestAccess::SpecialAtoms(*frame).empty(), "reordering atoms without offsets stores none");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
@@ -249,6 +273,7 @@ int main(int argc, char ** argv) {
 	TestAllocationGrowthKeepsAtomsAndBonds();
 	TestInsertAtomInMiddle();
 	TestSpecialAtomsFollowTheirAtoms();
+	TestReorderAtomListMovesOffsets();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

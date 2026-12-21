@@ -1824,6 +1824,13 @@ void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 				cFrame->Bonds[i].Atom2 ++;
 		}
 	}
+	//the special atom offsets stay with their atoms
+	if (!cFrame->SpecialAtoms.empty()) {
+		std::vector<CPoint3D> & special = cFrame->SpecialAtoms;
+		const CPoint3D movedOffset = special[index1];
+		special.erase(special.begin() + index1);
+		special.insert(special.begin() + targetindex, movedOffset);
+	}
 	//update the internals list
 	if (IntCoords) {
 		IntCoords->ChangeAtomIndex(this, index1, targetindex);
