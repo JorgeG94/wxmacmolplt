@@ -4,7 +4,7 @@ Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
 `src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
-1, 2 and the surface arrays of step 3 done (see its notes). Goal: make the old
+1-4 done, steps 5 and 6 open (see its notes). Goal: make the old
 part of
 `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
@@ -442,7 +442,19 @@ time as the named stages without sharing a file.
   `Surf1D/2D/3DBase` arrays, with `core/surface-storage`. No class among them
   is copyable; each has a `static_assert` in the tests. New arrays are
   zero-filled; `Allocate*` on a surface replaces its data instead of leaking
-  it. Open in step 3: the `NextSurface` list and `Surface::Label`.
+  it. Step 3 then finished: `Frame` holds its surfaces in
+  `std::vector<std::unique_ptr<Surface>>` (`NextSurface` is gone),
+  `Surface::Label` is a `std::string`, and `Frame::Gradient` and
+  `SpecialAtoms` are a `unique_ptr` and a vector. Step 4: `Frame::Atoms` and
+  `Bonds` are vectors whose sizes are the counts (`NumAtoms`, `NumBonds` and
+  the allocation counters are gone; `SetupFrameMemory` only reserves); the
+  hot loops index `.data()` and the 100^3 grid timings did not move. The
+  builder's `Structure` prototypes moved to vectors too. `Frame` is not
+  copyable. Fixed on the way: `memcpy` over overlapping atoms in
+  `DeleteAtom`, special-atom offsets not following inserted or deleted atoms,
+  and paste storing special atoms at the clipboard line number. Open: step 5
+  (the frame list, needs the owner), step 6 (`BufferFile`, `XML*`), and
+  `MoleculeData::RotCoords`.
 - Done (2026-12-21), step 4: `Frame::Atoms` and `Frame::Bonds` are
   `std::vector<mpAtom>`/`std::vector<Bond>` whose size is the count
   (`GetNumAtoms`/`GetNumBonds`); `NumAtoms`, `NumBonds`, `AtomAllocation`,
