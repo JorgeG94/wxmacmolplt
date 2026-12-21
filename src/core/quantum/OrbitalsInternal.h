@@ -34,9 +34,9 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 					std::vector<short> & shellsPerAtom, std::vector<float> & reducedVector, std::vector<int> & shellTypes, std::vector<int> &shellIndex, bool UseSphericalHarmonics);
 
 //This cutoff is in the ballpark. moving it up or down a factor of ten doesn't effect the timing much
-#define kShellScreenThreshold (1.0e-6)
+inline constexpr double kShellScreenThreshold = 1.0e-6;
 // the exponetial cutoff is conservative, but seems to carry most of the savings
-#define kExpCutoff (-50.0)
+inline constexpr double kExpCutoff = -50.0;
 
 #endif
 

@@ -30,8 +30,8 @@ extern long			gNumProcessors;
 //Some is dimensions and powers. Looks like Root6 in RysPol has been completely redone as well, though
 //that might not be necessary. Some expansion for the number of roots is needed.
 
-#define kMaxShellType				6	// 0 index, 6 gives I shell
-#define kMaxAngularMomentumSum		84	//s-g functions - 1+3+6+10+15+21(h)+(28(I)
+constexpr int kMaxShellType = 6;			// 0 index, 6 gives I shell
+constexpr int kMaxAngularMomentumSum = 84;	//s-g functions - 1+3+6+10+15+21(h)+(28(I)
 class AngularIndeces {
 	public:
 		short	x[kMaxAngularMomentumSum], y[kMaxAngularMomentumSum], z[kMaxAngularMomentumSum];
@@ -509,8 +509,8 @@ void Surf3DBase::CalculateSurfaceValuesGrid(MoleculeData * lData, Progress * lPr
 	}
 }
 
-#define kMaxShellTypeCubed	((kMaxShellType+1)*(kMaxShellType+1)*(kMaxShellType+1))
-#define kMaxAngFuncSquare	(28*28)		//Arrays dimensioned as the square of the max number of angular functions
+constexpr int kMaxShellTypeCubed = (kMaxShellType+1)*(kMaxShellType+1)*(kMaxShellType+1);
+constexpr int kMaxAngFuncSquare = 28*28;	//Arrays dimensioned as the square of the max number of angular functions
 										// 28 is for max of I functions
 //Calculates the MEP value at the specified x,y,z coordinate
 float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
