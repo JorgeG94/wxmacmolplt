@@ -6,7 +6,6 @@
 #include "WxCoreConvert.h"
 #include "Prefs.h"
 #include "MolDisplayWin.h"
-#include "GLBondDrawing.h"
 #include "Camera.h"
 #include "ScenePicker.h"
 
@@ -14,10 +13,6 @@
 #include <iostream>
 
 extern WinPrefs *gPreferences;
-
-#ifdef __WXMSW__
-#define GL_RESCALE_NORMAL 0x803A
-#endif
 
 /* ------------------------------------------------------------------------- */
 
@@ -30,8 +25,7 @@ PreviewCanvas::PreviewCanvas(wxWindow *parent,
 							 const wxString& name)
 	:
 	  wxGLCanvas(parent, id, attributes, position, size, style, name),
-	  centroid(0, 0, 0),
-	  quadric(NULL) {
+	  centroid(0, 0, 0) {
 
 	context = new wxGLContext(this);
 
@@ -39,7 +33,6 @@ PreviewCanvas::PreviewCanvas(wxWindow *parent,
 	struc = NULL;
 	fov = 45.0f;
 
-	gl_initialized = false;
 	was_dragging = false;
 	selected = -1;
 
@@ -49,10 +42,6 @@ PreviewCanvas::PreviewCanvas(wxWindow *parent,
 
 PreviewCanvas::~PreviewCanvas() {
 
-	if (quadric) {
-		gluDeleteQuadric(quadric);
-		quadric = NULL;
-	}
 	if (context) {
 		delete context;
 		context = NULL;
@@ -61,47 +50,6 @@ PreviewCanvas::~PreviewCanvas() {
 }
 
 /* ------------------------------------------------------------------------- */
-
-void PreviewCanvas::InitGL() {
-
-	SetCurrent(*context);
-
-	gl_initialized = true;
-	
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-	
-	glShadeModel(GL_SMOOTH);
-	glClearDepth(1.0);
-	glEnable(GL_DEPTH_TEST);
-	glDepthFunc(GL_LEQUAL);
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-	glCullFace(GL_BACK);
-	glFrontFace(GL_CCW);
-	glEnable(GL_CULL_FACE);
-	
-	GLfloat light_position[4];
-	GLfloat ambient_color[] = {0.2f, 0.2f, 0.2f, 1.0f};
-	GLfloat diffuse_color[] = {0.7f, 0.7f, 0.7f, 1.0f};
-	GLfloat specular_color[] = {1.0, 1.0, 1.0, 1.0};
-	
-	light_position[0] = 0.0;
-	light_position[1] = 1.0f;
-	light_position[2] = 1.0f;
-	light_position[3] = 1.0;
-	
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse_color);
-	glLightfv(GL_LIGHT0, GL_AMBIENT, ambient_color);
-	glLightfv(GL_LIGHT0, GL_SPECULAR, specular_color);
-	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
-	
-	glEnable(GL_LIGHT0);
-	glEnable(GL_LIGHTING);
-
-	quadric = gluNewQuadric();
-
-}
-
 
 /* ------------------------------------------------------------------------- */
 
@@ -135,162 +83,38 @@ void PreviewCanvas::Render() {
 
 	SetCurrent(*context);
 
-	if (!gl_initialized) {
-		InitGL();
-	}
-
-	sphere_list = glGenLists(1);
-	glNewList(sphere_list, GL_COMPILE);
-	gluQuadricTexture(quadric, GL_TRUE);
-	gluSphere(quadric, 1.0f, (int) (1.5f * gPreferences->GetQD3DAtomQuality()),
-			  (int) (gPreferences->GetQD3DAtomQuality()));
-	glEndList();
-
-	RGBColor *BackgroundColor = gPreferences->GetBackgroundColorLoc();
-	glClearColor(BackgroundColor->red / 65536.0f,
-				 BackgroundColor->green / 65536.0f,
-				 BackgroundColor->blue / 65536.0f, 1.0f);
-
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
 	int width, height;
 	GetClientSize(&width, &height);
 	double scaleContent = GetContentScaleFactor();
 	width *= scaleContent;
 	height *= scaleContent;
-	glViewport(0, 0, width, height);
-		
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	gluPerspective(fov, ((float) width) / height, 0.1f, 1000.0f);
 
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	gluLookAt(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-
-	glMultMatrixf((float *) global_rotation);
-	glTranslatef(-centroid.x, -centroid.y, -centroid.z);
-	glColor3f(0.0f, 1.0f, 0.0f);
-
-	// If a structure has been set, draw it.
+	PreviewFrame frame;
 	if (struc) {
-
-		int i;                 // Index variable
-
-		// Get the global material properties set.  Each atom has its
-		// own ambient and diffuse color that we'll set later with glColor.
-        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-        glEnable(GL_COLOR_MATERIAL);
-		GLfloat l_specular[] = {0.8f, 0.8f, 0.8f, 1.0f};
-		GLfloat l_shininess[] = {80.0};
-		glMaterialfv (GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
-		glMaterialfv (GL_FRONT_AND_BACK, GL_SHININESS, l_shininess);
-
-		DrawAtoms();
-
-		// Should this structure be dropped in at a bonding site, we'll need
-		// a bonding site on the structure itself to connect to.  To do this,
-		// an atom may have been chosen as the prune atom.  We drop a big, red,
-		// screen-aligned X over the prune atom.
-		if (struc->atom_to_prune >= 0) {
-			mpAtom *atom = &struc->atoms[struc->atom_to_prune];
-			float radius;
-
-			glPushMatrix(); // structure centroid
-
-			glTranslatef(atom->Position.x, atom->Position.y, atom->Position.z);
-			radius = gPreferences->GetAtomScale() *
-					 gPreferences->GetAtomSize(atom->Type - 1);
-
-			// To make the X always face the viewer, we need to figure out what
-			// the x-, y-, and z-axes in eye space are in object space (where we
-			// are drawing).
-			float m[16];
-			glGetFloatv(GL_MODELVIEW_MATRIX, m);
-			CPoint3D x(m[0], m[4], m[8]);
-			CPoint3D y(m[1], m[5], m[9]);
-			CPoint3D z(m[2], m[6], m[10]);
-			x *= radius * 1.1f;
-			y *= radius * 1.1f;
-			z *= radius * -1.1f;
-
-			// Display a big red X.  We draw the lines along the eye-space
-			// axes, using their object-space coordinates.  The x- and y-axes
-			// combine to form the corners of square; we draw along the
-			// square's diagonals.  We also move closer to the viewer along the
-			// z-axis.
-			glDisable(GL_LIGHTING);
-			glLineWidth(3.0f);
-			glColor3f(1.0f, 0.0f, 0.0f);
-			glBegin(GL_LINES);
-			glVertex3f(-x.x - y.x - z.x, -x.y - y.y - z.y, -x.z - y.z - z.z);
-			glVertex3f( x.x + y.x - z.x,  x.y + y.y - z.y,  x.z + y.z - z.z);
-			glVertex3f(-x.x + y.x - z.x, -x.y + y.y - z.y, -x.z + y.z - z.z);
-			glVertex3f( x.x - y.x - z.x,  x.y - y.y - z.y,  x.z - y.z - z.z);
-			glEnd();
-			glLineWidth(1.0f);
-			glEnable(GL_LIGHTING);
-
-			glPopMatrix(); // structure centroid
-		}
-
-		// We need these for calculating the offsets for double- and triple-
-		// bonds.  But we only want to retrieve them once, so we do so outside
-		// the loop.
-		glGetDoublev(GL_MODELVIEW_MATRIX, modelview);
-		glGetDoublev(GL_PROJECTION_MATRIX, proj);
-		glGetIntegerv(GL_VIEWPORT, viewport);
-
-		// Draw all the bonds.
-		for (i = 0; i < struc->nbonds; i++) {
-			DrawBond(struc->bonds[i],
-								    struc->atoms[struc->bonds[i].Atom1],
-								    struc->atoms[struc->bonds[i].Atom2],
-									*gPreferences, quadric, modelview,
-									proj, viewport, sphere_list);
-		}
-		glDisable(GL_RESCALE_NORMAL);
-
+		frame.atoms = struc->atoms;
+		frame.atomCount = struc->natoms;
+		frame.bonds = struc->bonds;
+		frame.bondCount = struc->nbonds;
+		frame.pruneAtom = struc->atom_to_prune;
 	}
+	frame.prefs = gPreferences;
+	CopyMatrix(global_rotation, frame.rotation);
+	frame.centroid = centroid;
+	frame.fieldOfView = fov;
+	frame.width = width;
+	frame.height = height;
+	RGBColor *BackgroundColor = gPreferences->GetBackgroundColorLoc();
+	frame.background = SceneColor{BackgroundColor->red / 65536.0f,
+								  BackgroundColor->green / 65536.0f,
+								  BackgroundColor->blue / 65536.0f, 1.0f};
+	renderer.Draw(frame);
 
-	glDeleteLists(sphere_list, 1);
-
-	GLenum err = glGetError();
-	if (err != GL_NO_ERROR) {
-		std::cout << "gluErrorString(err): " << gluErrorString(err) << std::endl;
-	}
-	
 	SwapBuffers();
 
 }
 
 /* ------------------------------------------------------------------------- */
 
-void PreviewCanvas::DrawAtoms() {
-
-	mpAtom *atom;          // Shortcut to atom
-	float radius;          // Radius of atom
-
-	// Draw all the atoms.
-	glEnable(GL_RESCALE_NORMAL);
-	for (int i = 0; i < struc->natoms; i++) {
-		atom = &struc->atoms[i];
-		glPushMatrix();
-		glTranslatef(atom->Position.x, atom->Position.y, atom->Position.z);
-		radius = gPreferences->GetAtomScale() * gPreferences->GetAtomSize(atom->Type - 1);
-		gPreferences->ChangeColorAtomColor(atom->Type);
-
-		glPushMatrix();
-		glScalef(radius, radius, radius);
-		glCallList(sphere_list);
-		glPopMatrix();
-		glPopMatrix();
-	}
-
-}
-
-/* ------------------------------------------------------------------------- */
 /**
  * This function causes the preview canvas to display the specified structure.
  * The canvas does not make its own copy of the structure and will not free
@@ -372,7 +196,7 @@ int PreviewCanvas::Pick() {
 	float nearest = 0.0f;
 	for (int i = 0; i < struc->natoms; i++) {
 		const mpAtom & atom = struc->atoms[i];
-		// The sphere DrawAtoms draws.
+		// The sphere GLPreviewRenderer draws.
 		const float radius = gPreferences->GetAtomScale() *
 							 gPreferences->GetAtomSize(atom.Type - 1);
 		float distance = 0.0f;

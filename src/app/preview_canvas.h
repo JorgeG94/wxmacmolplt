@@ -3,6 +3,7 @@
 
 #include "wx/wx.h"
 #include "mmp_gl.h"
+#include "GLPreviewRenderer.h"
 #include "Geometries.h"
 #include "build_palette.h"
 #include "MyTypes.h"
@@ -20,7 +21,6 @@ class PreviewCanvas : public wxGLCanvas {
 					  const wxString& name = _T("GL Canvas"));
 		~PreviewCanvas();
 		void Render();
-		void InitGL();
 		void SetStructure(Structure *structure);
 
 	private:
@@ -35,7 +35,6 @@ class PreviewCanvas : public wxGLCanvas {
 		void OnMouseEnterWindow(wxMouseEvent& event);
 		void OnMouseDrag(wxMouseEvent& event);
 		void OnKey(wxKeyEvent& event);
-		void DrawAtoms();
 		/// The index of the atom at curr_mouse, or -1.
 		int Pick();
 		
@@ -44,13 +43,8 @@ class PreviewCanvas : public wxGLCanvas {
 		Matrix4D global_rotation;
 		Structure *struc;
 		CPoint3D centroid;
-		GLdouble modelview[16];
-		GLdouble proj[16];
-		GLint viewport[4];
-		GLUquadric *quadric;
-		GLuint sphere_list;
+		GLPreviewRenderer renderer;
 		float fov;
-		bool gl_initialized;
 		int selected;
 		bool was_dragging;
 		wxGLContext *context;

@@ -2704,7 +2704,8 @@ void MolDisplayWin::KeyHandler(wxKeyEvent & event) {
 	if (!event.HasModifiers()) {
 		switch (key) {
 			case 'b': case 'B':
-				glEdgeFlag(GL_TRUE);
+				// This used to call glEdgeFlag(GL_TRUE), which sets the
+				// default and which nothing reads.
 				break;
 			case '[':
 				if (MainData->cFrame->Vibs &&

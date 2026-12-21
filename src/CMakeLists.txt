@@ -67,6 +67,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
+            render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()
@@ -125,6 +126,7 @@ set(MMP_SOURCES
     app/wxMolGraph.cpp
     app/wxUglyChoice.cpp
     app/zmatrixcalculator.cpp
+    render/GLPreviewRenderer.cpp
     render/GLRenderCache.cpp
     render/GLTextRenderer.cpp
     render/GLRenderBackend.cpp
