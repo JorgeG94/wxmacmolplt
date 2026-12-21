@@ -2188,10 +2188,10 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 		if (Buffer->LocateKeyWord("[GEOCONV]", 9, -1)) {
 			Buffer->SkipnLines(1);
 			bool good = true;
-			while (good) {
+			while (good && (Buffer->GetFilePos() < Buffer->GetFileSize())) {
 				good = false;
 				Buffer->GetLine(LineText);
-				if (FindKeyWord(LineText, "energy", 6) == 0) {
+				if (FindKeyWord(LineText, "ENERGY", 6) == 0) {
 					good = true;
 					int iframe = 1;
 					MainData->SetCurrentFrame(iframe);
@@ -2203,21 +2203,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 						Buffer->GetLine(LineText);
 					}
 					if (iframe <= MainData->GetNumFrames()) Buffer->BackupnLines(1);
-				} else if (FindKeyWord(LineText, "max-force", 9) == 0) {
-					good = true;
-					int iframe = 1;
-					MainData->SetCurrentFrame(iframe);
-					Buffer->GetLine(LineText);
-					float val;
-					while (sscanf(LineText, "%f", &val) == 1) {
-						MainData->cFrame->SetRMSGradient(val);
-						++iframe;
-						if (iframe > MainData->GetNumFrames()) break;
-						MainData->SetCurrentFrame(iframe);
-						Buffer->GetLine(LineText);
-					}
-					if (iframe <= MainData->GetNumFrames()) Buffer->BackupnLines(1);
-				} else if (FindKeyWord(LineText, "rms-force", 9) == 0) {
+				} else if (FindKeyWord(LineText, "MAX-FORCE", 9) == 0) {
 					good = true;
 					int iframe = 1;
 					MainData->SetCurrentFrame(iframe);
@@ -2225,6 +2211,20 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 					float val;
 					while (sscanf(LineText, "%f", &val) == 1) {
 						MainData->cFrame->SetMaximumGradient(val);
+						++iframe;
+						if (iframe > MainData->GetNumFrames()) break;
+						MainData->SetCurrentFrame(iframe);
+						Buffer->GetLine(LineText);
+					}
+					if (iframe <= MainData->GetNumFrames()) Buffer->BackupnLines(1);
+				} else if (FindKeyWord(LineText, "RMS-FORCE", 9) == 0) {
+					good = true;
+					int iframe = 1;
+					MainData->SetCurrentFrame(iframe);
+					Buffer->GetLine(LineText);
+					float val;
+					while (sscanf(LineText, "%f", &val) == 1) {
+						MainData->cFrame->SetRMSGradient(val);
 						++iframe;
 						if (iframe > MainData->GetNumFrames()) break;
 						MainData->SetCurrentFrame(iframe);

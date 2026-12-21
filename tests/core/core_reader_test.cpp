@@ -43,7 +43,9 @@ static bool Read(const std::string & path, MoleculeData & data) {
 		BufferFile buffer(f, false);
 		Progress progress;
 		FileReader reader(&data, gPreferences, &progress);
-		switch (buffer.GetFileType(path.c_str())) {
+		bool molden = path.size() > 7 && path.compare(path.size() - 7, 7, ".molden") == 0;
+		if (molden) result = reader.Read(&buffer, MolDenFile, false, 1, 0.0f);
+		else switch (buffer.GetFileType(path.c_str())) {
 			case kGAMESSlogType:	result = reader.OpenGAMESSlog(&buffer, false, 1, 0.0f); break;
 			case kGAMESSInputType:	result = reader.OpenGAMESSInput(&buffer); break;
 			case kXYZType:			result = reader.OpenXYZFile(&buffer); break;
@@ -230,6 +232,30 @@ int main(int argc, char ** argv) {
 						 9.4686e-8, 1.64e-7);
 	CheckGradientSummary(src + "/samples/water.log", -1,
 						 1.1909333e-7, 2.52e-7);	// GAMESS 2006 table without a units line
+
+	// Molden [GEOCONV] max-force is the maximum gradient and rms-force the RMS.
+	{
+		MoleculeData molden(NULL);
+		if (!Read(src + "/tests/golden/inputs/molden/geoconv.molden", molden)) {
+			Check(false, "Molden GEOCONV input reads");
+		} else {
+			molden.SetCurrentFrame(1);
+			Frame * f1 = molden.GetCurrentFramePtr();
+			molden.SetCurrentFrame(2);
+			Frame * f2 = molden.GetCurrentFramePtr();
+			Check(molden.GetNumFrames() == 2 && f1 && f2, "Molden GEOCONV input has two frames");
+			if (f1 && f2) {
+				Check(f1->HasMaxGradient() && f1->HasRMSGradient() && f2->HasMaxGradient() &&
+					  f2->HasRMSGradient(), "Molden GEOCONV gradient summary is available");
+				Check(std::fabs(f1->GetMaxGradient() - 0.03f) < 1e-6 &&
+					  std::fabs(f2->GetMaxGradient() - 0.01f) < 1e-6,
+					  "Molden max-force is the maximum gradient");
+				Check(std::fabs(f1->GetRMSGradient() - 0.02f) < 1e-6 &&
+					  std::fabs(f2->GetRMSGradient() - 0.005f) < 1e-6,
+					  "Molden rms-force is the RMS gradient");
+			}
+		}
+	}
 
 	CheckCMLGradientRoundTrip(src + "/tests/golden/inputs/gamess/exam02.log", 1);
 	CheckCMLGradientRoundTrip(src + "/tests/golden/inputs/gamess/exam10.log", -1);
