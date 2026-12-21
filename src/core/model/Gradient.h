@@ -12,6 +12,13 @@
 
 #ifndef __Gradient__
 #define __Gradient__
+#include <vector>
+#ifndef __BFile__
+#include "BFiles.h"
+#endif
+#ifndef __MyTypes__
+#include "MyTypes.h"
+#endif
 typedef class XMLElement XMLElement;
 
 class GradientData {

@@ -17,6 +17,9 @@
 
 //#define UseXERCESC 1
 #include <iostream>
+#include <ostream>
+#include <string>
+#include <vector>
 
 #ifdef UseXERCESC
 #include <xercesc/util/XercesDefs.hpp>

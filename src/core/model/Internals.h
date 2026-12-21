@@ -12,6 +12,8 @@
 
 #ifndef __Internals__
 #define __Internals__
+#include <memory>
+#include <vector>
 #ifndef __BFile__
 #include "BFiles.h"
 #endif
