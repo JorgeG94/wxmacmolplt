@@ -56,10 +56,7 @@ public:
 namespace {
 
 /// Defects that are known and not yet fixed; each entry goes with its fix.
-const std::set<std::string> kKnownBroken = {
-	"colours",			// bug 7c: the reader truncates, in MMPPrefs.cpp
-	"write-stable",		// bug 7c, the only difference left
-};
+const std::set<std::string> kKnownBroken = {};
 
 struct GroupResult {
 	int checks = 0;

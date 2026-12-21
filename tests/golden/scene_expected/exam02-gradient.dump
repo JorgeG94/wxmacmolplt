@@ -11,12 +11,12 @@ foreground: 0 0 0 1
 highlight_selection: false
 symmetry_edit: false
 atoms: 3
-atom 0 type 6 pos 0 0 0 radius 0.38499999 color 0.269703209 0.269703209 0.269703209 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 0 type 6 pos 0 0 0 radius 0.38499999 color 0.269718468 0.269718468 0.269718468 visible true selected false symmetry_unique false efp false pattern 0 label "C"
 atom 1 type 1 pos -0 -0.828840017 0.707900047 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
 atom 2 type 1 pos 0 0.828840017 0.707900047 radius 0.185000002 color 1 1 1 visible true selected false symmetry_unique false efp false pattern 0 label "H"
 bonds: 2
-bond 0 1 0 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269703209 0.269703209 0.269703209 selected false visible true split 0.408256829 caps 0 0 sphere_color 0.260848999 0.260848999 0.260848999
-bond 1 2 0 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269703209 0.269703209 0.269703209 selected false visible true split 0.408256829 caps 0 0 sphere_color 0.260848999 0.260848999 0.260848999
+bond 0 1 0 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269718468 0.269718468 0.269718468 selected false visible true split 0.408256829 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 1 2 0 order 1 radius 0.0680000037 color1 1 1 1 color2 0.269718468 0.269718468 0.269718468 selected false visible true split 0.408256829 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
 vectors: 3
 vector 0 kind gradient origin 0 0 0 direction 0 0 -0.49999997 width 0.135307729 color 0 0.991836429 0 1
 vector 1 kind gradient origin -0 -0.828840017 0.707900047 direction 0 0.266092151 0.249999985 width 0.134633273 color 0 0.991836429 0 1

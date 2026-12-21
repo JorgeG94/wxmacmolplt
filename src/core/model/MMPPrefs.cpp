@@ -19,6 +19,14 @@
 
 #include "MMPPrefs.h"
 
+#include <cmath>
+
+//Colours are written as channel/65535 with 6 digits; truncating the product
+//moved a channel down one step per round trip, so round to nearest.
+static unsigned short ColorChannelFromXML(float value) {
+	return (unsigned short) std::lround(std::fmin(std::fmax(value, 0.0f), 1.0f) * 65535.0f);
+}
+
 
 // The current preferences, the defaults, and the default window layout.
 WinPrefs *  gPreferences = NULL, * gPrefDefaults = NULL;
@@ -551,40 +559,40 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 					switch (elName2) {
 						case MMPMolDisplay_BackColor:
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-								BackColor.red = (unsigned short)(floatVal*65535.0);
+								BackColor.red = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-								BackColor.green = (unsigned short)(floatVal*65535.0);
+								BackColor.green = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-								BackColor.blue = (unsigned short)(floatVal*65535.0);
+								BackColor.blue = ColorChannelFromXML(floatVal);
 							break;
 						case MMPMolDisplay_VectorColor:
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-								VectorColor.red = (unsigned short)(floatVal*65535.0);
+								VectorColor.red = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-								VectorColor.green = (unsigned short)(floatVal*65535.0);
+								VectorColor.green = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-								VectorColor.blue = (unsigned short)(floatVal*65535.0);
+								VectorColor.blue = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_Pattern), longVal))
 								VectorPattern = longVal;
 							break;
 						case MMPMolDisplay_GradientColor:
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-								GradientColor.red = (unsigned short)(floatVal*65535.0);
+								GradientColor.red = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-								GradientColor.green = (unsigned short)(floatVal*65535.0);
+								GradientColor.green = ColorChannelFromXML(floatVal);
 							if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-								GradientColor.blue = (unsigned short)(floatVal*65535.0);
+								GradientColor.blue = ColorChannelFromXML(floatVal);
 							break;
 						case MMPMolDisplay_BondColor:
 							if (molchild->getAttributeValue(MMPPref_convert(MMPMolDisplay_BondOrder), longVal)) {
 								int bondOrder = int (longVal - 1);
 								if ((bondOrder>=0)&&(bondOrder<kMaxBondTypes)) {
 									if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-										BondColors[bondOrder].red = (unsigned short)(floatVal*65535.0);
+										BondColors[bondOrder].red = ColorChannelFromXML(floatVal);
 									if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-										BondColors[bondOrder].green = (unsigned short)(floatVal*65535.0);
+										BondColors[bondOrder].green = ColorChannelFromXML(floatVal);
 									if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-										BondColors[bondOrder].blue = (unsigned short)(floatVal*65535.0);
+										BondColors[bondOrder].blue = ColorChannelFromXML(floatVal);
 									if (molchild->getAttributeValue(MMPPref_convert(MMPPref_Pattern), longVal))
 										BondPatterns[bondOrder] = longVal;
 								}
@@ -649,11 +657,11 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 							if (colorList->length() > 0) {
 								XMLElement * clr = colorList->item(0);
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-									AtomColors[atmNumber].red = (unsigned short)(floatVal*65535.0);
+									AtomColors[atmNumber].red = ColorChannelFromXML(floatVal);
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-									AtomColors[atmNumber].green = (unsigned short)(floatVal*65535.0);
+									AtomColors[atmNumber].green = ColorChannelFromXML(floatVal);
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-									AtomColors[atmNumber].blue = (unsigned short)(floatVal*65535.0);
+									AtomColors[atmNumber].blue = ColorChannelFromXML(floatVal);
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_Pattern), longVal))
 									AtomPatterns[atmNumber] = longVal;
 							}
@@ -705,11 +713,11 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 						}
 					}
 					if (echild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-						clr->red = (unsigned short)(floatVal*65535.0);
+						clr->red = ColorChannelFromXML(floatVal);
 					if (echild->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-						clr->green = (unsigned short)(floatVal*65535.0);
+						clr->green = ColorChannelFromXML(floatVal);
 					if (echild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-						clr->blue = (unsigned short)(floatVal*65535.0);
+						clr->blue = ColorChannelFromXML(floatVal);
 				}
 				delete eChildren;
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_PlotTE), boolVal))
@@ -768,11 +776,11 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 					MMPPref_convert(molchild->getName(), elName2);
 					RGBColor temp;
 					if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
-						temp.red = (unsigned short)(floatVal*65535.0);
+						temp.red = ColorChannelFromXML(floatVal);
 					if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
-						temp.green = (unsigned short)(floatVal*65535.0);
+						temp.green = ColorChannelFromXML(floatVal);
 					if (molchild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
-						temp.blue = (unsigned short)(floatVal*65535.0);
+						temp.blue = ColorChannelFromXML(floatVal);
 					switch (elName2) {
 						case MMPSurfWin_PosColor:
 							SurfaceOpts.SetPosColor(&temp);
