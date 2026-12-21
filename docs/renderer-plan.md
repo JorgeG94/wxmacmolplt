@@ -179,6 +179,17 @@ value is non-zero. The steps:
 - Done when: labels and annotations render from the atlas; images within
   tolerance.
 - You check: atom labels, numbers, annotation values, sizes from preferences.
+- Status: the core builds the atlas and lays text out (`src/core/text/`,
+  stb_truetype vendored under `third_party/stb`, DejaVu Sans in
+  `resources/fonts`; ccad240, `core/text` test). The OpenGL renderer draws
+  atom labels, axis labels, annotation values and the rotation angles line
+  from it (a467468), alpha blended: world text is queued and drawn after the
+  opaque geometry and before the transparent surfaces. The
+  `render/ethanol-pdb-labels` reference changed with it (glyphs only). `glf`
+  is still initialised and linked: removing it, the bundled `arial1.*` and
+  `BsVeraSans.fdb` fonts and the font loading in `mpGLCanvas` is the last
+  step. Not checked: macOS, HiDPI scale, non-ASCII text,
+  other glyph weights.
 
 ### 6. Canvas split
 
