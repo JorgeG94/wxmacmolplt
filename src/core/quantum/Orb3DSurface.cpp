@@ -96,13 +96,12 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	BasisSet * Basis = lData->GetBasisSet();
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(UseSphericalHarmonics());
 	float		*MOVector=NULL;
+	std::vector<float> aoVector;	//owns the unit vector of the AO case, freed on every exit path
 	if (UseAOs()) {	//Use AOs
 		MOs = (OrbitalRec *) 1;
-		MOVector = new float[NumBasisFuncs];
-		if (MOVector) {
-			for (long i=0; i<NumBasisFuncs; i++) MOVector[i] = 0.0;
-			MOVector[PlotOrb] = 1.0;	//Set the desired AO to 1
-		}
+		aoVector.assign(NumBasisFuncs, 0.0f);
+		aoVector[PlotOrb] = 1.0;	//Set the desired AO to 1
+		MOVector = aoVector.data();
 	} else {
 		if ((TargetSet >= 0) && (TargetSet < lFrame->Orbs.size())) {
 			MOs = lFrame->Orbs[TargetSet];
@@ -165,9 +164,9 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			//not sure if this is needed. It appears the default is 1?
 			//		wxThread::SetConcurrency(myCPUCount);
 			
-			Orb3DGridData * DataPtrs = new Orb3DGridData[myCPUCount];
+			std::vector<Orb3DGridData> DataPtrs(myCPUCount);
 			int i;
-			Orb3DThreadPtr * myThreads = new Orb3DThreadPtr[myCPUCount];
+			std::vector<Orb3DThreadPtr> myThreads(myCPUCount, NULL);
 			long start=0;
 			for (i=0; i<myCPUCount; i++) {
 				DataPtrs[i].Surf = this;
@@ -232,8 +231,6 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				}
 			}
 			
-			delete [] DataPtrs;
-			delete[] myThreads;
 		} else
 		{
 //			StopWatch timer;
@@ -256,7 +253,6 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 #endif
 	}
 		//Unlock the grid handle and return
-	if (Options & 1) delete [] MOVector;
 		//Convert the grid values to Angstroms
 	Origin *= kBohr2AngConversion;
 	XGridInc *= kBohr2AngConversion;
