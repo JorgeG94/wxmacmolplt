@@ -123,6 +123,59 @@ std::vector<double> Reference2D(F f) {
 	return ref;
 }
 
+/// Records what a calculation reports as its progress.
+class RecordingProgress : public Progress {
+public:
+	std::vector<int> percents;
+protected:
+	bool Report(int percent, const std::string &) override {
+		percents.push_back(percent);
+		return true;
+	}
+};
+
+/// The percentages must climb from 0 towards 100; integer division reported 0 for every point.
+bool ProgressAdvances(const RecordingProgress & p) {
+	if (p.percents.empty()) return false;
+	for (size_t i = 1; i < p.percents.size(); i++)
+		if (p.percents[i] < p.percents[i - 1]) return false;
+	return p.percents.front() == 0 && p.percents.back() >= 50 && p.percents.back() <= 100;
+}
+
+void TestProgress(const char * input) {
+	Setup s;
+	if (!Load(s, input)) {
+		Check(false, std::string("read ") + input + " with orbitals");
+		return;
+	}
+	{
+		TEDensity2DSurface ted2(gPreferences);
+		Plane(ted2);
+		ted2.setTargetOrbSet(0);
+		RecordingProgress progress;
+		ted2.CalculateMOGrid(&s.data, &progress);
+		Check(ProgressAdvances(progress), "the 2D total density reports progress from 0 towards 100");
+	}
+	{
+		TEDensity1DSurface ted1(gPreferences);
+		ted1.SetNumGridPoints(kPoints * 2);
+		SceneBuilderTestAccess::SetLine(ted1, CPoint3D(-1.0f, 0.2f, 0.0f), CPoint3D(0.5f, -0.4f, 0.8f));
+		ted1.setTargetOrbSet(0);
+		RecordingProgress progress;
+		ted1.CalculateMOGrid(&s.data, &progress);
+		Check(ProgressAdvances(progress), "the 1D total density reports progress from 0 towards 100");
+	}
+	{
+		Orb2DSurface mo(gPreferences);
+		Plane(mo);
+		mo.SetTargetSet(0);
+		mo.SetTargetOrb(1);
+		RecordingProgress progress;
+		mo.CalculateMOGrid(&s.data, &progress);
+		Check(ProgressAdvances(progress), "a plotted orbital reports progress from 0 towards 100");
+	}
+}
+
 void TestDensity(const char * input) {
 	Setup s;
 	if (!Load(s, input)) {
@@ -245,6 +298,7 @@ int main(int argc, char ** argv) {
 	}
 	TestDensity(argv[2]);
 	TestPlottedOrbital(argv[2]);
+	TestProgress(argv[2]);
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }

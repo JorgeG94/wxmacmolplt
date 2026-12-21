@@ -224,7 +224,7 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	lYInc = YInc * kAng2BohrConversion;
 
 	for (long iXPt=0; iXPt<NumGridPoints; iXPt++) {
-		if (!lProgress->UpdateProgress(iXPt/NumGridPoints)) {	//User canceled so clean things up and abort
+		if (!lProgress->UpdateProgress(iXPt*100.0/NumGridPoints)) {	//User canceled so clean things up and abort
 			FreeGrid();
 			return;
 		}
@@ -380,7 +380,7 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 	lXInc *= kAng2BohrConversion;
 
 	for (long iXPt = 0; iXPt < NumGridPoints; iXPt++) {
-		if (!lProgress->UpdateProgress(iXPt/NumGridPoints)) {	//User canceled so clean things up and abort
+		if (!lProgress->UpdateProgress(iXPt*100.0/NumGridPoints)) {	//User canceled so clean things up and abort
 			FreeGrid();
 			return;
 		}
