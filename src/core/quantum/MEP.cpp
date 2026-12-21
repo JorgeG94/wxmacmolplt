@@ -171,7 +171,6 @@ void * MEP3DThread::Entry() {
 	myData->PercentDone = 100;
 	return NULL;
 }
-typedef MEP3DThread * MEP3DThreadPtr;
 
 float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisSet * Basis,
 			AODensity * TotalAODensity, GaussHermiteData * GHData,
@@ -256,10 +255,9 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 			//not sure if this is needed. It appears the default is 1?
 			//		wxThread::SetConcurrency(myCPUCount);
 			
-			MEP3DGridData * DataPtrs = new MEP3DGridData[myCPUCount];
-			//Clear pointers in case allocation fails and I need to delete part of them
+			std::vector<MEP3DGridData> DataPtrs(myCPUCount);
 			int i;
-			MEP3DThreadPtr * myThreads = new MEP3DThreadPtr[myCPUCount];
+			WorkerThreadGroup myThreads;	//declared after everything the threads read: stops them first
 			long start=0;
 			for (i=0; i<myCPUCount; i++) {
 				DataPtrs[i].Surf = this;
@@ -273,9 +271,8 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 				DataPtrs[i].PercentDone = 0;
 				
 				//Create the actual thread
-				myThreads[i] = new MEP3DThread(&(DataPtrs[i]));
 				//and fire it off, note my class is always a joinable thread so we will wait on it eventually
-				myThreads[i]->Run();
+				myThreads.Start(std::make_unique<MEP3DThread>(&(DataPtrs[i])));
 			}
 			
 			long NumTasksRunning=myCPUCount;
@@ -284,13 +281,11 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 				TotalPercent = 0;
 				for (i=0; i<myCPUCount; i++) {
 					TotalPercent += DataPtrs[i].PercentDone;
-					if (myThreads[i] != NULL) {
-						if (! myThreads[i]->IsAlive()) {
+					if (myThreads.Get(i) != NULL) {
+						if (! myThreads.Get(i)->IsAlive()) {
 							//The thread is terminating
-							myThreads[i]->Wait();
+							myThreads.Finish(i);
 							GridMax = std::max(GridMax, DataPtrs[i].GridMax);
-							delete myThreads[i];
-							myThreads[i] = NULL;
 							NumTasksRunning --;
 						}
 					}
@@ -299,14 +294,12 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 				//Give up the CPU and check for cancels
 				if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
 					for (i=0; i<myCPUCount; i++) {
-						if (myThreads[i] != NULL) {
+						if (myThreads.Get(i) != NULL) {
 							//The docs seem to indicate that Wait causes a thread to terminate,
 							//however this does not seem to be true. Wait appears to have the 
 							//expected semantics that it blocks until the thread exits. Delete
 							//appears to be what is needed.
-							myThreads[i]->Delete();
-							delete myThreads[i];
-							myThreads[i] = NULL;
+							myThreads.Cancel(i);
 							NumTasksRunning --;
 						}
 					}
@@ -317,8 +310,6 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 				}
 			}
 			
-			delete [] DataPtrs;
-			delete [] myThreads;
 		} else
 		{
 		std::atomic<long> junk;	//just a placeholder when cooperative task
@@ -363,7 +354,6 @@ void * TEDMEP3DThread::Entry() {
 	myData->PercentDone = 100;
 	return NULL;
 }
-typedef TEDMEP3DThread * TEDMEP3DThreadPtr;
 
 void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgress) {
 	GaussHermiteData	GHData;
@@ -397,9 +387,9 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 		//not sure if this is needed. It appears the default is 1?
 		//		wxThread::SetConcurrency(myCPUCount);
 		
-		TED3DSurfGridData * DataPtrs = new TED3DSurfGridData[myCPUCount];
+		std::vector<TED3DSurfGridData> DataPtrs(myCPUCount);
 		int i;
-		TEDMEP3DThreadPtr * myThreads = new TEDMEP3DThreadPtr[myCPUCount];
+		WorkerThreadGroup myThreads;	//declared after everything the threads read: stops them first
 		long start=0;
 		for (i=0; i<myCPUCount; i++) {
 			DataPtrs[i].Surf = this;
@@ -414,9 +404,8 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 			DataPtrs[i].PercentDone = 0;
 			
 			//Create the actual thread
-			myThreads[i] = new TEDMEP3DThread(&(DataPtrs[i]));
 			//and fire it off, note my class is always a joinable thread so we will wait on it eventually
-			myThreads[i]->Run();
+			myThreads.Start(std::make_unique<TEDMEP3DThread>(&(DataPtrs[i])));
 		}
 		
 		long NumTasksRunning=myCPUCount;
@@ -425,12 +414,10 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 			TotalPercent = 0;
 			for (i=0; i<myCPUCount; i++) {
 				TotalPercent += DataPtrs[i].PercentDone;
-				if (myThreads[i] != NULL) {
-					if (! myThreads[i]->IsAlive()) {
+				if (myThreads.Get(i) != NULL) {
+					if (! myThreads.Get(i)->IsAlive()) {
 						//The thread is terminating
-						myThreads[i]->Wait();
-						delete myThreads[i];
-						myThreads[i] = NULL;
+						myThreads.Finish(i);
 						NumTasksRunning --;
 					}
 				}
@@ -439,14 +426,12 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 			//Give up the CPU and check for cancels
 			if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
 				for (i=0; i<myCPUCount; i++) {
-					if (myThreads[i] != NULL) {
+					if (myThreads.Get(i) != NULL) {
 						//The docs seem to indicate that Wait causes a thread to terminate,
 						//however this does not seem to be true. Wait appears to have the 
 						//expected semantics that it blocks until the thread exits. Delete
 						//appears to be what is needed.
-						myThreads[i]->Delete();
-						delete myThreads[i];
-						myThreads[i] = NULL;
+						myThreads.Cancel(i);
 						NumTasksRunning --;
 					}
 				}
@@ -456,8 +441,6 @@ void Surf3DBase::CalculateSurfaceValues(MoleculeData *lData, Progress * lProgres
 			}
 		}
 		
-		delete [] DataPtrs;
-		delete[] myThreads;
 	} else
 	{
 		std::atomic<long> PercentDone;

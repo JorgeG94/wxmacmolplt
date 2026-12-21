@@ -9,7 +9,9 @@
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
+#include <memory>
 #include <thread>
+#include <vector>
 
 /**
  * A joinable worker thread: derive, implement Entry(), Run() it, then poll
@@ -24,13 +26,20 @@ public:
 	/// The work. Runs on the new thread.
 	virtual void * Entry(void) = 0;
 
+	/// Starts the thread. Throws what std::thread throws when the system cannot create one;
+	/// the object is then not alive and has nothing to join.
 	void Run(void) {
 		alive = true;
-		thread = std::thread([this]() {
-			current = this;
-			Entry();
+		try {
+			thread = std::thread([this]() {
+				current = this;
+				Entry();
+				alive = false;
+			});
+		} catch (...) {
 			alive = false;
-		});
+			throw;
+		}
 	}
 	bool IsAlive(void) const { return alive; }
 	/// Blocks until the thread has finished.
@@ -71,6 +80,49 @@ private:
 	std::atomic<bool>		alive;
 	std::atomic<bool>		cancel;
 	static thread_local WorkerThread * current;
+};
+
+/**
+ * Owns the threads of one parallel task. Declare it after the data the threads read, so that every
+ * way out of the scope (a normal return, an exception while starting the next thread, an exception
+ * from the progress callback) first asks the threads still running to stop and waits for them, and
+ * only then destroys that data and the threads themselves. Slot i holds the i-th thread started
+ * until Finish(i) or Cancel(i) frees it.
+ */
+class WorkerThreadGroup {
+public:
+	WorkerThreadGroup(void) = default;
+	WorkerThreadGroup(const WorkerThreadGroup &) = delete;
+	WorkerThreadGroup & operator=(const WorkerThreadGroup &) = delete;
+	~WorkerThreadGroup(void) { CancelAll(); }
+
+	/// Takes ownership of thread and starts it. It stays owned, and is cleaned up with the group,
+	/// if Run() throws.
+	void Start(std::unique_ptr<WorkerThread> thread) {
+		threads.push_back(std::move(thread));
+		threads.back()->Run();
+	}
+	size_t Size(void) const { return threads.size(); }
+	/// The thread in slot i, or NULL once it has been finished or cancelled.
+	WorkerThread * Get(size_t i) const { return threads[i].get(); }
+	/// Waits for the thread in slot i, which is then freed. Does nothing for a freed slot.
+	void Finish(size_t i) {
+		if (!threads[i]) return;
+		threads[i]->Wait();
+		threads[i].reset();
+	}
+	/// Asks the thread in slot i to stop and waits for it (Delete()), then frees it.
+	void Cancel(size_t i) {
+		if (!threads[i]) return;
+		threads[i]->Delete();
+		threads[i].reset();
+	}
+	void CancelAll(void) {
+		for (size_t i = 0; i < threads.size(); i++) Cancel(i);
+	}
+
+private:
+	std::vector<std::unique_ptr<WorkerThread> > threads;
 };
 
 inline void MilliSleep(long ms) {

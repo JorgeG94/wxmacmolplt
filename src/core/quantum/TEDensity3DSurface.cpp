@@ -66,7 +66,6 @@ void * TED3DThread::Entry() {
 	myData->PercentDone = 100;
 	return NULL;
 }
-typedef TED3DThread * TED3DThreadPtr;
 
 float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, BasisSet * Basis,
 			float * Vectors, float * VectorsB, float * OccupancyA, float * OccupancyB, float * AOVector,
@@ -195,29 +194,30 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		return;
 	}
 	float		*OccupancyA=NULL, *OccupancyB=NULL, *Vectors=NULL, *VectorsB=NULL;
-	bool	deleteTempOcc = false;
+	std::vector<float> tempOccA, tempOccB;	//own the computed occupations on every exit path
+		//The occupations are never empty so that data() is a non-null pointer, as new float[0] was:
+		//a UHF density with no beta electrons still passes a (zero length) beta occupation.
+	const size_t numOccA = static_cast<size_t>(std::max(MOs->NumOccupiedAlphaOrbs, 1L));
+	const size_t numOccB = static_cast<size_t>(std::max(MOs->NumOccupiedBetaOrbs, 1L));
 	if (MOs->getOrbitalWavefunctionType() == RHF) {
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=2.0;
+		tempOccA.assign(numOccA, 2.0f);
+		OccupancyA = tempOccA.data();
 		Vectors = DataOrNull(MOs->Vectors);
-		deleteTempOcc = true;
 	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
-			if (i<MOs->NumOccupiedBetaOrbs) OccupancyA[i]=2.0;
-			else OccupancyA[i]=1.0;
+		tempOccA.assign(numOccA, 1.0f);
+		for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
+			if (i<MOs->NumOccupiedBetaOrbs) tempOccA[static_cast<size_t>(i)]=2.0;
+			else tempOccA[static_cast<size_t>(i)]=1.0;
 		}
+		OccupancyA = tempOccA.data();
 		Vectors = DataOrNull(MOs->Vectors);
-		deleteTempOcc = true;
 	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
-			long i;
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=1.0;
-		OccupancyB = new float[MOs->NumOccupiedBetaOrbs];
-		if (OccupancyB) for (i=0; i<MOs->NumOccupiedBetaOrbs; i++) OccupancyB[i]=1.0;
+		tempOccA.assign(numOccA, 1.0f);
+		tempOccB.assign(numOccB, 1.0f);
+		OccupancyA = tempOccA.data();
+		OccupancyB = tempOccB.data();
 		Vectors = DataOrNull(MOs->Vectors);
 		VectorsB = DataOrNull(MOs->VectorsB);
-		deleteTempOcc = true;
 //	} else if ((MOs->getOrbitalWavefunctionType() == MCSCF)||(MOs->getOrbitalWavefunctionType() == RHFMP2)||
 //			   ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() == NaturalOrbital))) {
 	} else {
@@ -225,10 +225,6 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		Vectors = DataOrNull(MOs->Vectors);
 	}
 	if ((Vectors == NULL)||(OccupancyA == NULL)) {
-		if (deleteTempOcc) {
-			if (OccupancyA) delete [] OccupancyA;
-			if (OccupancyB) delete [] OccupancyB;
-		}
 		FreeGrid();
 		return;
 	}
@@ -240,22 +236,14 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			//not sure if this is needed. It appears the default is 1?
 //		wxThread::SetConcurrency(myCPUCount);
 
-		TE3DGridData * DataPtrs = new TE3DGridData[myCPUCount];
-		//Clear pointers in case allocation fails and I need to delete part of them
+		std::vector<TE3DGridData> DataPtrs(myCPUCount);
+		std::vector<std::vector<float> > AOVectors(myCPUCount, std::vector<float>(NumBasisFuncs));	//one scratch vector per thread
 		int i;
-		for (i=0; i<myCPUCount; i++) DataPtrs[i].AOVector = NULL;
-		for (i=0; i<myCPUCount; i++) {
-			DataPtrs[i].AOVector = new float[NumBasisFuncs];
-			if (!DataPtrs[i].AOVector) {
-				for (int j=0; j<i; j++) if (DataPtrs[j].AOVector) delete [] DataPtrs[j].AOVector;
-				delete [] DataPtrs;
-				throw MemoryError();
-			}
-		}
-		TED3DThreadPtr * myThreads = new TED3DThreadPtr[myCPUCount];
+		WorkerThreadGroup myThreads;	//declared after everything the threads read: stops them first
 		long start=0;
 		for (i=0; i<myCPUCount; i++) {
 			DataPtrs[i].Surf = this;
+			DataPtrs[i].AOVector = AOVectors[i].data();
 			DataPtrs[i].xStart = start;
 			start = WorkerThread::SliceEnd(NumXGridPoints, i, myCPUCount);
 			DataPtrs[i].xEnd = start;
@@ -271,9 +259,8 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			DataPtrs[i].PercentDone = 0;
 			
 			//Create the actual thread
-			myThreads[i] = new TED3DThread(&(DataPtrs[i]));
 			//and fire it off, note my class is always a joinable thread so we will wait on it eventually
-			myThreads[i]->Run();
+			myThreads.Start(std::make_unique<TED3DThread>(&(DataPtrs[i])));
 		}
 
 		long NumTasksRunning=myCPUCount;
@@ -282,13 +269,11 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			TotalPercent = 0;
 			for (i=0; i<myCPUCount; i++) {
 				TotalPercent += DataPtrs[i].PercentDone;
-				if (myThreads[i] != NULL) {
-					if (! myThreads[i]->IsAlive()) {
+				if (myThreads.Get(i) != NULL) {
+					if (! myThreads.Get(i)->IsAlive()) {
 						//The thread is terminating
-						myThreads[i]->Wait();
+						myThreads.Finish(i);
 						GridMax = std::max(GridMax, DataPtrs[i].GridMax);
-						delete myThreads[i];
-						myThreads[i] = NULL;
 						NumTasksRunning --;
 					}
 				}
@@ -297,14 +282,12 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			//Give up the CPU and check for cancels
 			if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
 				for (i=0; i<myCPUCount; i++) {
-					if (myThreads[i] != NULL) {
+					if (myThreads.Get(i) != NULL) {
 						//The docs seem to indicate that Wait causes a thread to terminate,
 						//however this does not seem to be true. Wait appears to have the 
 						//expected semantics that it blocks until the thread exits. Delete
 						//appears to be what is needed.
-						myThreads[i]->Delete();
-						delete myThreads[i];
-						myThreads[i] = NULL;
+						myThreads.Cancel(i);
 						NumTasksRunning --;
 					}
 				}
@@ -315,24 +298,15 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			}
 		}
 		
-		for (i=0; i<myCPUCount; i++) if (DataPtrs[i].AOVector) delete [] DataPtrs[i].AOVector;
-		delete [] DataPtrs;
-		delete[] myThreads;
 	} else
 	{
 		std::atomic<long> junk;	//just a placeholder when cooperative task
-		float * AOVector = new float[NumBasisFuncs];
-		if (AOVector == NULL) throw MemoryError();
+		std::vector<float> AOVector(static_cast<size_t>(NumBasisFuncs));
 		GridMax = CalculateGrid(0,NumXGridPoints,lFrame->Atoms.data(),  Basis,
-			Vectors, VectorsB, OccupancyA, OccupancyB, AOVector,
+			Vectors, VectorsB, OccupancyA, OccupancyB, AOVector.data(),
 			MOs->NumOccupiedAlphaOrbs, MOs->NumOccupiedBetaOrbs, lFrame->GetNumAtoms(), lProgress, &junk, false);
-		delete [] AOVector;
 	}
 		//Unlock the grid handle and return
-	if (deleteTempOcc) {
-		if (OccupancyA) delete [] OccupancyA;
-		if (OccupancyB) delete [] OccupancyB;
-	}
 	Origin *= kBohr2AngConversion;
 	XGridInc *= kBohr2AngConversion;
 	YGridInc *= kBohr2AngConversion;

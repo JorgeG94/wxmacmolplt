@@ -78,7 +78,6 @@ void * Orb3DThread::Entry() {
 	myData->PercentDone = 100;
 	return NULL;
 }
-typedef Orb3DThread * Orb3DThreadPtr;
 
 
 //Generates a 3D grid over the specified MO in the plane specified.
@@ -166,7 +165,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			
 			std::vector<Orb3DGridData> DataPtrs(myCPUCount);
 			int i;
-			std::vector<Orb3DThreadPtr> myThreads(myCPUCount, NULL);
+			WorkerThreadGroup myThreads;	//declared after everything the threads read: stops them first
 			long start=0;
 			for (i=0; i<myCPUCount; i++) {
 				DataPtrs[i].Surf = this;
@@ -187,9 +186,8 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				DataPtrs[i].shellIndex = &shellIndex;
 				
 				//Create the actual thread
-				myThreads[i] = new Orb3DThread(&(DataPtrs[i]));
 				//and fire it off, note my class is always a joinable thread so we will wait on it eventually
-				myThreads[i]->Run();
+				myThreads.Start(std::make_unique<Orb3DThread>(&(DataPtrs[i])));
 			}
 			
 			long NumTasksRunning=myCPUCount;
@@ -198,13 +196,11 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				TotalPercent = 0;
 				for (i=0; i<myCPUCount; i++) {
 					TotalPercent += DataPtrs[i].PercentDone;
-					if (myThreads[i] != NULL) {
-						if (! myThreads[i]->IsAlive()) {
+					if (myThreads.Get(i) != NULL) {
+						if (! myThreads.Get(i)->IsAlive()) {
 							//The thread is terminating
-							myThreads[i]->Wait();
+							myThreads.Finish(i);
 							GridMax = std::max(GridMax, DataPtrs[i].GridMax);
-							delete myThreads[i];
-							myThreads[i] = NULL;
 							NumTasksRunning --;
 						}
 					}
@@ -213,14 +209,12 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 				//Give up the CPU and check for cancels
 				if (!lProgress->UpdateProgress(TotalPercent)) {	//User canceled so clean things up and abort
 					for (i=0; i<myCPUCount; i++) {
-						if (myThreads[i] != NULL) {
+						if (myThreads.Get(i) != NULL) {
 							//The docs seem to indicate that Wait causes a thread to terminate,
 							//however this does not seem to be true. Wait appears to have the 
 							//expected semantics that it blocks until the thread exits. Delete
 							//appears to be what is needed.
-							myThreads[i]->Delete();
-							delete myThreads[i];
-							myThreads[i] = NULL;
+							myThreads.Cancel(i);
 							NumTasksRunning --;
 						}
 					}

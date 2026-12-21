@@ -241,6 +241,21 @@ if(MMP_BUILD_TESTS)
             ${PROJECT_SOURCE_DIR}/samples/water.log
             ${PROJECT_SOURCE_DIR}/tests/golden/inputs/gamess/exam12.log)
 
+    add_executable(core_worker_threads_test tests/core/core_worker_threads_test.cpp)
+    target_link_libraries(core_worker_threads_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_worker_threads_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_worker_threads_test PRIVATE -Werror)
+    endif()
+    # The thread count is read once per process, so each count is a test.
+    foreach(threads 1 64)
+        add_test(NAME core/worker-threads-${threads}
+            COMMAND core_worker_threads_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+                ${PROJECT_SOURCE_DIR}/samples/water.log)
+        set_tests_properties(core/worker-threads-${threads} PROPERTIES ENVIRONMENT MMP_THREADS=${threads})
+    endforeach()
+
     add_executable(core_orbital_grid_test tests/core/core_orbital_grid_test.cpp)
     target_link_libraries(core_orbital_grid_test PRIVATE macmolplt_core)
     if(MSVC)
