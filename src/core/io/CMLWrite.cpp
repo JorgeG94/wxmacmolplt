@@ -786,7 +786,7 @@ void MOPacInternals::WriteXML(XMLElement * parent) const {
 		//count, ConnectionAtoms, Values, Type
 	XMLElement * t = parent->addChildElement(CML_convert(MMP_MOPacStyleInternals));
 	t->addAttribute(CML_convert(MMP_MOPacStyleCount), Count);
-	if (ConnectionAtoms) {
+	if (!ConnectionAtoms.empty()) {
 		std::ostringstream buf;
 		for (int i=0; i<Count; i++) buf << ConnectionAtoms[i] << " ";
 		XMLElement * con = t->addChildElement(CML_convert(ArrayElement), buf.str().c_str());
@@ -794,7 +794,7 @@ void MOPacInternals::WriteXML(XMLElement * parent) const {
 		con->addAttribute(CML_convert(titleAttr), CML_convert(MMP_MOPacStyleConnections));
 		con->addAttribute(CML_convert(sizeAttr), Count);
 	}
-	if (Values) {
+	if (!Values.empty()) {
 		std::ostringstream buf;
 		for (int i=0; i<Count; i++) buf << Values[i] << " ";
 		XMLElement * con = t->addChildElement(CML_convert(ArrayElement), buf.str().c_str());
@@ -802,7 +802,7 @@ void MOPacInternals::WriteXML(XMLElement * parent) const {
 		con->addAttribute(CML_convert(titleAttr), CML_convert(MMP_MOPacStyleValues));
 		con->addAttribute(CML_convert(sizeAttr), Count);
 	}
-	if (Type) {
+	if (!Type.empty()) {
 		std::ostringstream buf;
 		for (int i=0; i<Count; i++) buf << (int)Type[i] << " ";
 		XMLElement * con = t->addChildElement(CML_convert(ArrayElement), buf.str().c_str());

@@ -11,6 +11,7 @@
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "Gradient.h"
+#include "Internals.h"
 #include "Prefs.h"
 #include "Progress.h"
 #include "BFiles.h"
@@ -357,8 +358,10 @@ static void CheckOrbitalResize() {
 // An OrbitalRec owns its arrays and its AO density; it is moved or exchanged, never copied.
 static_assert(!std::is_copy_constructible<OrbitalRec>::value, "OrbitalRec owns its AODensity uniquely");
 
-// Gradients are never copied; the full build proves nothing copies them.
+// Gradients and z-matrices are never copied (internals are cloned through the pointer
+// constructor); the full build proves nothing copies them.
 static_assert(!std::is_copy_constructible<GradientData>::value, "GradientData is never copied");
+static_assert(!std::is_copy_constructible<MOPacInternals>::value, "MOPacInternals is cloned through its pointer constructor");
 
 /// Exchange, occupancy and label operations on the container-backed arrays.
 static void CheckOrbitalOwnership() {

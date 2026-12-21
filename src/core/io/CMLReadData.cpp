@@ -48,16 +48,11 @@ void Internals::ReadXML(XMLElement * parent) {
 	}
 }
 MOPacInternals::MOPacInternals(XMLElement * parent) {
-	ConnectionAtoms = NULL;
-	Values = NULL;
-	Type = NULL;
-	Allocation = Count = 0;
 	if (parent->getAttributeValue(CML_convert(MMP_MOPacStyleCount), Count)) {
-		ConnectionAtoms = new long[Count];
-		Values = new float[Count];
-		Type = new char[Count];
-		if (!ConnectionAtoms || !Values || !Type) throw MemoryError();
-		Allocation = Count;
+		const size_t size = static_cast<size_t>(Count);
+		ConnectionAtoms.resize(size);
+		Values.resize(size);
+		Type.resize(size);
 		XMLElementList * children = parent->getChildren();
 		if (children) {
 			for (int i=0; i<children->length(); i++) {

@@ -896,7 +896,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	}
 	long atmCount = Buffer->GetNumLines(LastAtomPos);
 	
-	bool internalsAreLocal=false;
+	std::unique_ptr<MOPacInternals> localInternals;	//scratch z-matrix when one already exists
 	if (!IntCoords) {
 		IntCoords = new Internals;
 	}
@@ -905,8 +905,8 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		IntCoords->CreateMOPacInternals(3*atmCount);
 		mInts = IntCoords->GetMOPacStyle();
 	} else {
-		internalsAreLocal = true;
-		mInts = new MOPacInternals(3*atmCount);
+		localInternals = std::make_unique<MOPacInternals>(3*atmCount);
+		mInts = localInternals.get();
 	}
 	//First jump past the atoms and build a map of any string=value pairs (if any)
 	std::map<std::string, double> valueMap;
@@ -1026,7 +1026,6 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	if (iline > cFrame->NumAtoms) cFrame->DeleteAtom(iline-1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
-	if (internalsAreLocal) delete mInts;
 	Buffer->SetFilePos(EndPos);
 	Buffer->SkipnLines(1);
 }

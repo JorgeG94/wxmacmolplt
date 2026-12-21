@@ -38,30 +38,17 @@ void Internals::CreateMOPacInternals(long Num) {
 	}
 }
 MOPacInternals::MOPacInternals(long Num) {
-	ConnectionAtoms = new long[Num];
-	Values = new float[Num];
-	Type = new char[Num];
-	if (!ConnectionAtoms || !Values || !Type) throw MemoryError();
-	Allocation = Num;
-	Count = 0;
+	const size_t size = static_cast<size_t>(Num);
+	ConnectionAtoms.resize(size);
+	Values.resize(size);
+	Type.resize(size);
 }
 MOPacInternals::MOPacInternals(MOPacInternals * copy) {
-	ConnectionAtoms = new long[copy->Count];
-	Values = new float[copy->Count];
-	Type = new char[copy->Count];
-	if (!ConnectionAtoms || !Values || !Type) throw MemoryError();
-	Allocation = copy->Count;
+	const size_t used = static_cast<size_t>(copy->Count);
+	ConnectionAtoms.assign(copy->ConnectionAtoms.begin(), copy->ConnectionAtoms.begin() + used);
+	Values.assign(copy->Values.begin(), copy->Values.begin() + used);
+	Type.assign(copy->Type.begin(), copy->Type.begin() + used);
 	Count = copy->Count;
-	for (long i=0; i<Count; i++) {
-		ConnectionAtoms[i] = copy->ConnectionAtoms[i];
-		Values[i] = copy->Values[i];
-		Type[i] = copy->Type[i];
-	}
-}
-MOPacInternals::~MOPacInternals(void) {
-	if (ConnectionAtoms) delete [] ConnectionAtoms;
-	if (Values) delete [] Values;
-	if (Type) delete [] Type;
 }
 void Internals::WriteCoordinatesToFile(BufferFile * File, MoleculeData * MainData, WinPrefs * Prefs) {
 	if (!MOPacStyle) {
@@ -80,7 +67,7 @@ void Internals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeData * 
 //Guess the connection atom set, then setup the values
 void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepOld) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	if (3*lFrame->NumAtoms > Allocation) return;
+	if (3*lFrame->NumAtoms > Capacity()) return;
 	if (lFrame->NumAtoms < 2) return;
 	long StartAtom=1, EndAtom=lFrame->NumAtoms;
 	//Nothing to do for the first atom
@@ -209,7 +196,7 @@ void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepO
 	}
 }
 void MOPacInternals::AddInternalCoordinate(long whichAtom, long connectedAtom, short type, float value) {
-	if (3*whichAtom > Allocation) return;
+	if (3*whichAtom > Capacity()) return;
 	if (connectedAtom > whichAtom) return; //forward references are not allowed
 	if ((type < 0)||(type>2)) return; //invalid type
 	if (3*whichAtom > Count) Count = 3*whichAtom;
@@ -307,8 +294,8 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 	double DegToRad = acos(-1.0)/180.0;
 
 	if (lFrame->NumAtoms>1) {
-	 mpAtom * tempAtoms = new mpAtom[lFrame->NumAtoms];
-		if (tempAtoms) {
+		std::vector<mpAtom> tempAtomList(static_cast<size_t>(lFrame->NumAtoms));
+		mpAtom * tempAtoms = tempAtomList.data();
 				long i;
 			for (i=0; i<lFrame->NumAtoms; i++) tempAtoms[i].Type = lFrame->Atoms[i].Type;
 			if (ChangedAtom < 3) {
@@ -404,33 +391,16 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 					lFrame->NumAtoms);
 			for (i=0; i<lFrame->NumAtoms; i++)
 				lFrame->Atoms[i].Position = tempAtoms[i].Position;
-			delete [] tempAtoms;
-		}
 	}
 }
 
 void MOPacInternals::AppendAtom(MoleculeData * MainData) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	if (3*lFrame->NumAtoms > Allocation) {
-		long * templ = new long[3*lFrame->NumAtoms+12];
-		if (templ) {
-			memcpy(templ, ConnectionAtoms, Count*sizeof(long));
-			delete [] ConnectionAtoms;
-			ConnectionAtoms = templ;
-		} else throw MemoryError();
-		float * tempVal = new float[3*lFrame->NumAtoms+12];
-		if (tempVal) {
-			memcpy(tempVal, Values, Count*sizeof(float));
-			delete [] Values;
-			Values = tempVal;
-		} else throw MemoryError();
-		char * tempType = new char [3*lFrame->NumAtoms+12];
-		if (tempType) {
-			memcpy(tempType, Type, Count*sizeof(char));
-			delete [] Type;
-			Type = tempType;
-		} else throw MemoryError();
-		Allocation = 3*lFrame->NumAtoms + 12;
+	if (3*lFrame->NumAtoms > Capacity()) {
+		const size_t newSize = static_cast<size_t>(3*lFrame->NumAtoms + 12);
+		ConnectionAtoms.resize(newSize);
+		Values.resize(newSize);
+		Type.resize(newSize);
 	}
 		//Now add the new atoms connections to the end of the list - valid since
 		//new atoms are always appended to the end of the atom list

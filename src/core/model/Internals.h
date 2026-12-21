@@ -37,17 +37,21 @@
 
 class MOPacInternals {
 	private:
-		long *		ConnectionAtoms;	///< Array of the connection indexes
-		float *		Values;				///< Array of the internal coordinate values
-		char *		Type;				///< The type of each internal coordinate
-		long		Allocation;			///< Allocation size of the arrays
-		long		Count;				///< Internal coordinate count
+		/// The three arrays always have the same size, the allocated number of coordinates;
+		/// only the first Count entries are in use.
+		std::vector<long>	ConnectionAtoms;	///< The connection indexes
+		std::vector<float>	Values;				///< The internal coordinate values
+		std::vector<char>	Type;				///< The type of each internal coordinate
+		long		Count = 0;			///< Internal coordinate count
+		long Capacity(void) const {return static_cast<long>(ConnectionAtoms.size());};
 	public:
 		/**
 		 * Constructor.
 		 * @param count The initial number of coordinates to expect.
 		 */
 		MOPacInternals(long count);
+		MOPacInternals(const MOPacInternals &) = delete;
+		MOPacInternals & operator=(const MOPacInternals &) = delete;
 		/**
 		 Copy constructor
 		 */
@@ -57,10 +61,6 @@ class MOPacInternals {
 		 * @param Parent The XML parent element containing the internal coordinate data.
 		 */
 		MOPacInternals(XMLElement * Parent);
-		/**
-		 * Destructor.
-		 */
-		~MOPacInternals(void);
 		/**
 		 * Write a $ZMAT group to a GAMESS input file. A $ZMAT group is just connection list.
 		 * @param File The output file buffer.
