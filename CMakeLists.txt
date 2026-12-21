@@ -354,6 +354,21 @@ if(MMP_BUILD_TESTS)
         COMMAND core_inputdata_copy_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    if(MMP_BUILD_APP)
+        # Structure::ReadXML of the builder's structure library: BuilderCML.cpp
+        # on its own (wxString, no display), against the core library.
+        add_executable(app_structure_xml_test tests/core/app_structure_xml_test.cpp
+            src/app/BuilderCML.cpp)
+        target_include_directories(app_structure_xml_test PRIVATE
+            ${PROJECT_SOURCE_DIR}/src/app ${PROJECT_SOURCE_DIR}/src/render)
+        target_include_directories(app_structure_xml_test SYSTEM PRIVATE ${wxWidgets_INCLUDE_DIRS})
+        target_compile_definitions(app_structure_xml_test PRIVATE ${wxWidgets_DEFINITIONS})
+        target_compile_options(app_structure_xml_test PRIVATE ${wxWidgets_CXX_FLAGS})
+        target_link_libraries(app_structure_xml_test PRIVATE macmolplt_core ${wxWidgets_LIBRARIES}
+            OpenGL::GL OpenGL::GLU GLEW::GLEW)
+        add_test(NAME app/structure-xml COMMAND app_structure_xml_test ${PROJECT_SOURCE_DIR})
+    endif()
+
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_FOUND)
         file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/scene_manifest.txt MMP_SCENE_GOLDEN_LINES)

@@ -264,7 +264,18 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 	if (strcmp(el->getName(), "FragmentDefinition") == 0) {
 		frag_def = el->getValue();
 		el = el->getNextChild();
+		if (!el) return false;
 	}
+
+	// The declared counts size the arrays, so they must match the elements
+	// that are really there: a count larger than the children would leave
+	// default atoms or bonds behind (and ask for memory the file does not
+	// back), a smaller one would drop data.
+	auto countChildren = [](const XMLElement *parent) {
+		long n = 0;
+		for (const XMLElement *c = parent->getFirstChild(); c; c = c->getNextChild()) ++n;
+		return n;
+	};
 
 	// Then we get an atoms element which contains some number of
 	// atom elements.
@@ -272,8 +283,8 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 	attr = el->getAttributeValue(CML_convert(sizeAttr));
 	if (!attr) return false;
 	long natoms = 0;
-	sscanf(attr, "%ld", &natoms);
-	if (natoms < 0) return false;
+	if (sscanf(attr, "%ld", &natoms) != 1 || natoms < 0) return false;
+	if (natoms != countChildren(el)) return false;
 	if (!natoms) return true;
 
 	atoms.assign(natoms, mpAtom());
@@ -295,23 +306,23 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 
 		attr = atom_el->getAttributeValue(CML_convert(X3Attr));
 		if (!attr) return false;
-		sscanf(attr, "%f", &atoms[i].Position.x);
+		if (sscanf(attr, "%f", &atoms[i].Position.x) != 1) return false;
 
 		attr = atom_el->getAttributeValue(CML_convert(Y3Attr));
 		if (!attr) return false;
-		sscanf(attr, "%f", &atoms[i].Position.y);
+		if (sscanf(attr, "%f", &atoms[i].Position.y) != 1) return false;
 
 		attr = atom_el->getAttributeValue(CML_convert(Z3Attr));
 		if (!attr) return false;
-		sscanf(attr, "%f", &atoms[i].Position.z);
+		if (sscanf(attr, "%f", &atoms[i].Position.z) != 1) return false;
 
 		attr = atom_el->getAttributeValue(CML_convert(coordinationNumberAttr));
 		if (!attr) return false;
-		sscanf(attr, "%hd", &atoms[i].coordinationNumber);
+		if (sscanf(attr, "%hd", &atoms[i].coordinationNumber) != 1) return false;
 
 		attr = atom_el->getAttributeValue(CML_convert(lonePairCountAttr));
 		if (!attr) return false;
-		sscanf(attr, "%hd", &atoms[i].LPCount);
+		if (sscanf(attr, "%hd", &atoms[i].LPCount) != 1) return false;
 
 		atom_el = atom_el->getNextChild();
 		i++;
@@ -325,8 +336,8 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 	attr = el->getAttributeValue(CML_convert(sizeAttr));
 	if (!attr) return false;
 	long nbonds = 0;
-	sscanf(attr, "%ld", &nbonds);
-	if (nbonds < 0) return false;
+	if (sscanf(attr, "%ld", &nbonds) != 1 || nbonds < 0) return false;
+	if (nbonds != countChildren(el)) return false;
 
 	// Nothing else to do if there aren't any bonds.
 	if (!nbonds) return true;
@@ -342,7 +353,11 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 
 		attr = bond_el->getAttributeValue(CML_convert(atomRefs2Attr));
 		if (!attr) return false;
-		sscanf(attr, "a%ld a%ld", &bonds[i].Atom1, &bonds[i].Atom2);
+		if (sscanf(attr, "a%ld a%ld", &bonds[i].Atom1, &bonds[i].Atom2) != 2) return false;
+		// The builder indexes the atoms with these.
+		if (bonds[i].Atom1 < 0 || bonds[i].Atom1 >= natoms ||
+			bonds[i].Atom2 < 0 || bonds[i].Atom2 >= natoms ||
+			bonds[i].Atom1 == bonds[i].Atom2) return false;
 
 		attr = bond_el->getAttributeValue(CML_convert(orderAttr));
 		if (!attr) return false;
