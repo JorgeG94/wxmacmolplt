@@ -27,3 +27,5 @@ tests/golden/inputs/ethanol.pdb|highlight|ethanol-pdb-highlight|800x600
 samples/water.log|symmetry-edit|water-symmetry-edit|800x600
 # Hydrogen bonds (dotted chains of spheres): water trimer next to formamide
 tests/golden/inputs/gamess/exam30.log|hbonds|exam30-hbonds|800x600
+# Edit mode with the builder's bonding sites: a lone carbon added beside water (red rods are its free sites)
+samples/water.log|bond-sites|water-bond-sites|800x600

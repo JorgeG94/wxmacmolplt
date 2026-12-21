@@ -159,6 +159,25 @@ static bool ApplyRenderStyle(MolDisplayWin * win, const wxString & style) {
 		}
 		wxCommandEvent event;
 		win->menuBuilderSymmetryEdit(event);
+	} else if (value == "bond-sites") {
+		// The builder's edit mode with its bonding sites shown. A lone carbon
+		// is added beside the molecule, since a complete molecule has no free
+		// sites.
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+		if (!data || !data->GetCurrentFramePtr()) {
+			fprintf(stderr, "render-image: style 'bond-sites' needs a molecule\n");
+			return false;
+		}
+		data->NewAtom(6, CPoint3D(1.3f, 0.0f, 0.0f));
+		// The window is in edit mode when the toolbar's edit tool is on; send
+		// the event the toolbar would.
+		wxCommandEvent showToolbar;
+		showToolbar.SetInt(1);
+		win->menuBuilderShowToolbar(showToolbar);
+		wxCommandEvent chooseEdit(wxEVT_TOOL, MMP_TOOL_HAND);
+		win->GetEventHandler()->ProcessEvent(chooseEdit);
 	} else if (value == "gradient") {
 		prefs->DrawWireFrame(false);
 		prefs->ShowAtomicSymbolLabels(false);
