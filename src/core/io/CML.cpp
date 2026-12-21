@@ -2331,6 +2331,10 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 											}
 										}
 											break;
+										case invalidMMPVibRecItem:
+											//Files written before the "Symmetry" title existed
+											//carry the labels in an array titled "invalid".
+											//No other array was ever written with that title.
 										case MMP_Symmetry:
 										{
 											long temp;
@@ -2341,21 +2345,18 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 												if (Symmetry.empty() && v) {
 													long len = strlen(v);
 													Symmetry.reserve(NumModes);
-													int mode=0;
 													std::ostringstream buf;
 													for (int j=0; j<len; j++) {
 														if (v[j] != ' ') {
 															buf << v[j];
 														} else {
-															Frequencies.push_back(buf.str());
-															mode ++;
+															Symmetry.push_back(buf.str());
 															buf.str("");
 														}
 													}
-													if (!buf.str().empty()) {
-														Frequencies.push_back(buf.str());
-														mode ++;
-													}
+													//the last label may be empty, so always keep it
+													Symmetry.push_back(buf.str());
+													if (static_cast<long>(Symmetry.size()) != NumModes) Symmetry.clear();
 												}
 											}
 										}
@@ -2868,6 +2869,8 @@ const char * CML_convert(MMP_VibRecNameSpace t)
 			return "Number Modes";
 		case MMP_VibNormalModes:
 			return "Normal Modes";
+		case MMP_Symmetry:
+			return "Symmetry";
 		case MMP_ReducedMass:
 			return "Reduced Mass";
 		case MMP_RamanIntensity:

@@ -54,7 +54,6 @@ namespace {
 
 /// Defects that are known and not yet fixed; each entry goes with its fix.
 const std::set<std::string> kKnownBroken = {
-	"vib-symmetry",		// bug 7a
 	"vib-intensities",	// bug 7b
 	"colours",			// bug 7c
 	"title",			// bug 7d
@@ -423,6 +422,31 @@ void CheckGradientSummaryValues(const std::string & source) {
 	}
 }
 
+/// Files saved before the fix carry the vibration symmetry labels in an array
+/// titled "invalid"; they must still load.
+void CheckLegacySymmetryTitle(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/tests/golden/inputs/gamess/exam10.log", data)) {
+		Check("vib-symmetry-legacy", false, "exam10.log reads");
+		return;
+	}
+	std::string text = WriteCML(data);
+	const std::string current = "title=\"Symmetry\" size=";
+	const size_t at = text.find(current);
+	Check("vib-symmetry-legacy", at != std::string::npos, "the labels are written as 'Symmetry'");
+	if (at == std::string::npos) return;
+	text.replace(at, current.size(), "title=\"invalid\" size=");
+	MoleculeData copy(NULL);
+	data.SetCurrentFrame(1);
+	const VibRec * original = CoreAccess::Vibs(*data.GetCurrentFramePtr());
+	bool read = ReadCML(text, copy, false);
+	copy.SetCurrentFrame(1);
+	const VibRec * legacy = read ? CoreAccess::Vibs(*copy.GetCurrentFramePtr()) : nullptr;
+	Check("vib-symmetry-legacy", legacy && original && !original->Symmetry.empty() &&
+			legacy->Symmetry == original->Symmetry && legacy->Frequencies == original->Frequencies,
+		  "labels titled 'invalid' still load, and are not mixed into the frequencies");
+}
+
 int Report() {
 	int failed = 0;
 	for (const auto & entry : gGroups) {
@@ -465,5 +489,6 @@ int main(int argc, char ** argv) {
 	for (const std::string & input : inputs) RoundTripInput(source, input);
 	CheckPreferences(source);
 	CheckGradientSummaryValues(source);
+	CheckLegacySymmetryTitle(source);
 	return Report() == 0 ? 0 : 1;
 }
