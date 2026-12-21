@@ -286,6 +286,11 @@ WinPrefs::WinPrefs(void) {
 	MaxBondLength = 0.0;
 	GradientScale = 50.0;
 	ShowGradient = false;
+	FlipGradient = false;
+	RotateMode = AnimateMode = AutoBondFlag = HHBondFlag = SetCreator = false;
+	LabelFontID = LabelSize = VectorPattern = StereoOffset = 0;
+	AnimationSpeed = 1;
+	VectorScale = QD3DFillBrightness = QD3DPointBrightness = QD3DLineWidth = 0.0;
 	AnnotationLabelSize = AtomLabelSize = 1.0;
 	BackColor.red = BackColor.green = BackColor.blue = 65532;
 	FitToPage = FrameOnPage = false;

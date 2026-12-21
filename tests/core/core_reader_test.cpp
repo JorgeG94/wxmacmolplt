@@ -24,6 +24,7 @@
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -330,6 +331,40 @@ static void CheckOrbitalResize() {
 		  "orbitals gain beta orbitals without a beta source");
 }
 
+/// True only if the bool's byte is 0; a stray 0xBE would pass `== false`
+/// when the compiler tests just the low bit.
+[[gnu::noinline]] static bool IsExactlyFalse(bool value) {
+	unsigned char byte;
+	memcpy(&byte, &value, 1);
+	return byte == 0;
+}
+
+/// Constructors must set every member. The storage is filled with a pattern
+/// that is neither zero nor a valid bool, so a member left alone shows up.
+static void CheckDefaultConstructedMembers() {
+	alignas(WinPrefs) unsigned char prefsStorage[sizeof(WinPrefs)];
+	memset(prefsStorage, 0xBE, sizeof(prefsStorage));
+	WinPrefs * prefs = new (prefsStorage) WinPrefs;
+	Check(IsExactlyFalse(prefs->InvertGradient()) && IsExactlyFalse(prefs->DisplayGradient()),
+		  "default WinPrefs does not invert or show the gradient");
+	Check(prefs->GetAutoBond() == 0 && prefs->GetHHBondFlag() == 0 &&
+		  prefs->GetRotateMode() == 0 && prefs->GetAnimateMode() == 0 &&
+		  prefs->ChangeFileType() == 0,
+		  "default WinPrefs flags are off");
+	Check(prefs->GetStereoOffset() == 0 && prefs->GetLabelSize() == 0 &&
+		  prefs->GetVectorScale() == 0.0f && prefs->GetQD3DFillBrightness() == 0.0f &&
+		  prefs->GetQD3DPointBrightness() == 0.0f,
+		  "default WinPrefs numbers are set");
+	prefs->~WinPrefs();
+
+	alignas(mpAtom) unsigned char atomStorage[sizeof(mpAtom)];
+	memset(atomStorage, 0xBE, sizeof(atomStorage));
+	mpAtom * atom = new (atomStorage) mpAtom;
+	Check(atom->GetFragmentNumber() == 0, "default mpAtom is in no fragment");
+	mpAtom copy(*atom);
+	Check(copy.GetFragmentNumber() == 0, "a copy of a default mpAtom is in no fragment");
+}
+
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,
 					  double energy = 0.0) {
 	MoleculeData data(NULL);
@@ -356,6 +391,7 @@ int main(int argc, char ** argv) {
 	CheckLastLineWithoutNewline();
 	CheckLineEndingsAcrossBufferBoundary();
 	CheckOrbitalResize();
+	CheckDefaultConstructedMembers();
 	std::string src(argv[2]);
 	// Cut inside the orbital vectors (CI and EOM-CC natural orbitals: exam32,
 	// 34, 45) the readers must give up on the orbitals, not dereference them.

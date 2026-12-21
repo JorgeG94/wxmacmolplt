@@ -209,7 +209,7 @@ class mpAtom {
 		short	coordinationNumber;
 		short	LPCount;
 
-		mpAtom(void) : Type(0), flags(0) {
+		mpAtom(void) : fragmentId(0), Type(0), flags(0) {
 			coordinationNumber = 0;
 			LPCount = 0;
 		};
