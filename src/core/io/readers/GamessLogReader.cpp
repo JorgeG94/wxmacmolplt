@@ -793,8 +793,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				lFrame = MainData->AddFrame(MainData->cFrame->GetNumAtoms(),0);
 				MainData->ParseTinkerCoordinates(Buffer);
 				if (MainData->cFrame->GetNumAtoms() > 0) {
-					//update the coordinates in the first frame
-					for (int iatom=0; iatom<MainData->cFrame->GetNumAtoms(); ++iatom) {
+					//update the coordinates in the first frame; both frames must hold the atom
+					long numToCopy = MainData->cFrame->GetNumAtoms();
+					if (numToCopy > preserve->GetNumAtoms()) {
+						LogMessage("The QM/MM coordinate list has more atoms than the frame, extra atoms ignored.");
+						numToCopy = preserve->GetNumAtoms();
+					}
+					for (long iatom=0; iatom<numToCopy; ++iatom) {
 						if (MainData->cFrame->Atoms[iatom].IsSIMOMMAtom()) {
 							preserve->Atoms[iatom].Position.x = MainData->cFrame->Atoms[iatom].Position.x;
 							preserve->Atoms[iatom].Position.y = MainData->cFrame->Atoms[iatom].Position.y;
@@ -1004,8 +1009,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				lFrame = MainData->AddFrame(MainData->cFrame->GetNumAtoms(),0);
 				MainData->ParseTinkerCoordinates(Buffer);
 				if (MainData->cFrame->GetNumAtoms() > 0) {
-					//update the coordinates in the first frame
-					for (int iatom=0; iatom<MainData->cFrame->GetNumAtoms(); ++iatom) {
+					//update the coordinates in the first frame; both frames must hold the atom
+					long numToCopy = MainData->cFrame->GetNumAtoms();
+					if (numToCopy > preserve->GetNumAtoms()) {
+						LogMessage("The QM/MM coordinate list has more atoms than the frame, extra atoms ignored.");
+						numToCopy = preserve->GetNumAtoms();
+					}
+					for (long iatom=0; iatom<numToCopy; ++iatom) {
 						if (MainData->cFrame->Atoms[iatom].IsSIMOMMAtom()) {
 							preserve->Atoms[iatom].Position.x = MainData->cFrame->Atoms[iatom].Position.x;
 							preserve->Atoms[iatom].Position.y = MainData->cFrame->Atoms[iatom].Position.y;

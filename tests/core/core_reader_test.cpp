@@ -470,7 +470,9 @@ static bool ReadGAMESSLogText(const std::string & text, MoleculeData & data) {
 /// expects ("Cartesian Coordinates of Atoms in Bulk Model" with three lines
 /// before the atoms and a dashed line after them; "QM+MM Energy (Hartree):"
 /// followed by the value). They are not from a real GAMESS run.
-static void CheckQMMMLog(const std::string & src, const std::string & dashes) {
+/// extraBulkAtoms adds that many atoms to the bulk model list printed after the first
+/// step, so that it is longer than the atom list of the frame it updates.
+static void CheckQMMMLog(const std::string & src, const std::string & dashes, int extraBulkAtoms = 0) {
 	std::ifstream in(src + "/tests/golden/inputs/gamess/exam01.log", std::ios::binary);
 	std::string log((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 	const std::string tinker =
@@ -487,8 +489,12 @@ static void CheckQMMMLog(const std::string & src, const std::string & dashes) {
 		Check(false, "exam01.log has the places for the QM/MM fixture");
 		return;
 	}
-	log.insert(secondFinal, " QM+MM Energy (Hartree):  -99.25\n" + tinker);
-	log.insert(firstFinal, " QM+MM Energy (Hartree):  -99.5\n" + tinker);
+	std::string longTinker = tinker;
+	const std::string extra = "     3   H       1.000000    1.000000    1.000000\n";
+	for (int i = 0; i < extraBulkAtoms; i++)
+		longTinker.insert(longTinker.find(dashes), extra);
+	log.insert(secondFinal, " QM+MM Energy (Hartree):  -99.25\n" + longTinker);
+	log.insert(firstFinal, " QM+MM Energy (Hartree):  -99.5\n" + longTinker);
 	log.insert(at, " QMMM PROCEDURE IS ON\n" + tinker + "\n");
 
 	MoleculeData plain(NULL);
@@ -552,6 +558,7 @@ int main(int argc, char ** argv) {
 			CheckTruncatedRead(src + "/tests/golden/inputs/gamess/" + name, percent);
 	CheckQMMMLog(src, "  -----------------------------");
 	CheckQMMMLog(src, "-----------------------------");
+	CheckQMMMLog(src, "-----------------------------", 6);
 	CheckFile(src, "samples/water.log", 1, 3, -74.9659012171);
 	CheckFile(src, "tests/golden/inputs/water_rhf.inp", 1, 3);
 	CheckFile(src, "tests/golden/inputs/ethanol_2frames.xyz", 2, 9);
