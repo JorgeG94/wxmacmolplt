@@ -74,14 +74,14 @@ typedef long long FileOffset;
 #include "Messages.h"	// LogMessage, LogWarning, MessageAlert
 
 //Useful constants
-#define	kBohr2AngConversion	0.52917724924	/*Bohrs to Angstroms*/
-#define kAng2BohrConversion	1.889725988		/*Angstroms to Bohrs*/
-#define kDebyeToAU			0.39342724704	/*Debyes to AUs for charge dipoles*/
-#define kRadToDegree		57.29577951		//Radians to Degrees conversion factor
-#define kPi					3.141592654
-#define	kHartreeTokCalPMol	627.5098		//Convert Hartree to kCal/mole
-#define kCosErrorTolerance	1.0001			//Dihedral tolerance for converting
-#define kZeroTolerance		1.0e-7			//to/from internal coords
+inline constexpr double kBohr2AngConversion = 0.52917724924;	/*Bohrs to Angstroms*/
+inline constexpr double kAng2BohrConversion = 1.889725988;	/*Angstroms to Bohrs*/
+inline constexpr double kDebyeToAU = 0.39342724704;	/*Debyes to AUs for charge dipoles*/
+inline constexpr double kRadToDegree = 57.29577951;	//Radians to Degrees conversion factor
+inline constexpr double kPi = 3.141592654;
+inline constexpr double kHartreeTokCalPMol = 627.5098;	//Convert Hartree to kCal/mole
+inline constexpr double kCosErrorTolerance = 1.0001;	//Dihedral tolerance for converting
+inline constexpr double kZeroTolerance = 1.0e-7;	//to/from internal coords
 
 typedef enum {
 	MMP_NULL,
