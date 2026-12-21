@@ -1,9 +1,9 @@
 # Renderer refactor plan
 
-Status: in progress (updated 2026-12-20). Stages 0-2 are done; stage 3 has
-moved all drawing onto the scene, and the work needed to finish it is listed
-under stage 3. Goal: replace the legacy OpenGL renderer with a WebGPU one, by
-first separating *what to draw* from *how to draw it*.
+Status: in progress (updated 2026-12-21). Stages 0-6 are implemented (each
+stage's status is under it; the owner's on-screen check of stage 6 is
+pending); stage 7 is a spike. Goal: replace the legacy OpenGL renderer with a
+WebGPU one, by first separating *what to draw* from *how to draw it*.
 
 ## Where we started
 
@@ -45,8 +45,11 @@ first separating *what to draw* from *how to draw it*.
   `MoleculeData::TotalRotation` and the core `VirtualSphere`.
 - `Scene`: plain data. Rebuilt only when the molecule, frame, preferences or
   selection change; rotating changes only the camera.
-- `RenderBackend`: `Resize`, `Render(scene, camera)`, `RenderOffscreen(scene,
-  camera, w, h) -> RGBA`. Export, printing and movies use the offscreen call.
+- `RenderBackend` (`src/render/RenderBackend.h`, no GL or wx headers):
+  `Configure(RenderSettings)`, `Resize`, `Render(scene, camera, FrameOptions)`,
+  `RenderOffscreen(scene, camera, FrameOptions, w, h) -> RGBA`,
+  `ReleaseSceneResources`, `Finish`. Export, printing and movies use the
+  offscreen call.
 - Scene, camera and picking depend on neither GL nor wx, so they can be tested
   headless and reused from Python later.
 
@@ -199,6 +202,41 @@ value is non-zero. The steps:
 - The legacy GL code is now one backend behind the interface.
 - Done when: no GL calls outside the backend; images unchanged.
 - You check: export image, print, GIF movie, builder preview.
+- Status: `MpGLCanvas` keeps the input and owns a `RenderBackend`;
+  `GLRenderBackend` (`src/render/GLRenderBackend.{h,cpp}`, the former
+  `OpenGLGraphics.cpp`) is the legacy GL implementation. It owns what the
+  window used to keep for drawing (sphere list, shaders and shadow map,
+  annotation texture, `GLRenderCache`, sorted transparent triangles) and no
+  longer reads `MoleculeData` or `WinPrefs`. What the interface needs beyond
+  the scene and the camera: `RenderSettings` (atom quality, shader mode,
+  lighting, background colour, shader folder; applied by `Configure`) and
+  `FrameOptions` (stereo eye and offset, rotation overlay, selection
+  rectangle, shadow focus). `Camera` now keeps the arguments of `SetView`
+  (rotation, centroid, zoom), which the legacy backend places the model with.
+  `getImage`, tiled export, printing and GIF frames render with
+  `RenderOffscreen` into a framebuffer object, one canvas sized tile at a time
+  with a frustum from `MpGLCanvas::MakeTileCamera`. Picking and editing no
+  longer ask GL for matrices (`WindowProjection`). `src/app` has no GL calls.
+  `--render-image` images are byte-identical to before. Tiles of exports and
+  prints are drawn into a framebuffer instead of the window's back buffer, and
+  Mesa rasterises the two with mirrored tie breaking along facet edges. Against
+  3a13ea1 (water, ethanol labels, vibration and orbital images at five export
+  and print sizes) about 0.1 to 0.7% of the pixels differ by 1 in a colour
+  channel, and 0 to 2 pixels per image, on a facet edge, differ by more (the
+  worst: 178). The float frustum of `MakeTileCamera` is not the cause: tiles
+  drawn into the back buffer again are byte-identical to the old ones, and a
+  16 bit depth buffer makes the difference much larger. Rendering the tiles
+  with the projection mirrored in y reproduces the old bytes exactly, but it
+  would mirror polygon stipples, so it is not done. Without framebuffer
+  objects the offscreen call fails: the export, print, GIF and clipboard code
+  tell the user and stop (there is no back buffer path). The builder preview is not
+  drawn through `RenderBackend`: it has its own lighting, culling and GLU
+  spheres, and a `Scene` drawn by the main backend would change how it looks.
+  Its GL moved as it was into `GLPreviewRenderer`; giving the backend a
+  preview frame style is left for stage 8. Not changed: shadows (shader mode
+  2) are only rendered for on-screen frames, as before, so exports use a
+  stale shadow map. Not checked: macOS, stereo, printing to a real printer, the builder preview, interactive
+  use.
 
 ### 7. WebGPU spike (can run any time after stage 1)
 
