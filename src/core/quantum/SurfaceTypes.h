@@ -56,6 +56,7 @@ inline void ReleaseStorage(std::vector<T> & v) {std::vector<T>().swap(v);}
 
 class Surf1DBase : public Surface {
 	friend class SceneBuilder;
+	friend class SceneBuilderTestAccess;
 	protected:
 		std::vector<float>	Grid;		//empty when no grid is available
 		long		NumGridPoints;
@@ -107,6 +108,7 @@ class Surf1DBase : public Surface {
 
 class Surf2DBase : public Surface {
 	friend class SceneBuilder;
+	friend class SceneBuilderTestAccess;
 	protected:
 		std::vector<float>	Grid;		//empty when no grid is available
 		CPoint3D	Origin;
