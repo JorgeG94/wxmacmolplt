@@ -1,6 +1,8 @@
 # Core cleanup plan
 
-Status: proposed (2026-12-21), nothing implemented. Goal: make the old part of
+Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
+`BufferFile` leak); stage 1 items 1-3 and 6 done, items 4 and 5 (format
+fixtures, writer tests) open. Goal: make the old part of
 `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
 builds and passes, no reference changes without an explanation, one owner per

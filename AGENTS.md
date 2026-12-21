@@ -54,9 +54,10 @@ The CTest names say what kind of test it is:
 
 | Prefix | Checks | Runs | References |
 | --- | --- | --- | --- |
-| `core/` | Core library (readers, camera) | C++ executables | in the test code |
+| `core/` | Core library (readers, damaged files, CML round trip, camera) | C++ executables | in the test code |
 | `scene/` | What the scene builder produces per input and style | `scene_dump` (core only) | `tests/golden/scene_expected/*.dump` |
-| `golden/` | Everything read and computed from each input | app `--golden-dump` | `tests/golden/expected/*.dump` |
+| `golden/` | Everything read and computed from each input | `core_dump` (core only) | `tests/golden/expected/*.dump` |
+| `golden-app/` | The same dumps from the app, so both agree | app `--golden-dump` | the same |
 | `render/` | Pixels of the legacy renderer | app `--render-image` | `tests/golden/render_expected/*.png` |
 
 Run one test with `ctest -R '^render/water-default$'`. The headless modes are
@@ -73,8 +74,8 @@ Render styles are the ones `ApplyRenderStyle` in `src/app/main.cpp` accepts
 trust it.
 
 CI (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests:
-the full suite on Linux and macOS, the core-only build, and the Python package
-on both. For another branch, start it by hand:
+the full suite on Linux and macOS, the core-only build, the core under ASan
+and UBSan, and the Python package on both. For another branch, start it by hand:
 `gh api -X POST repos/JorgeG94/wxmacmolplt/actions/workflows/ci.yml/dispatches -f ref=<branch>`.
 
 ## Rules
