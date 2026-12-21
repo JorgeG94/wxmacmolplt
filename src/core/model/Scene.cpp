@@ -1,5 +1,6 @@
 #include "Scene.h"
 
+#include "BondSites.h"
 #include "Frame.h"
 #include "InputData.h"
 #include "MoleculeData.h"
@@ -451,6 +452,21 @@ std::string Scene::Dump(void) const {
 		DumpColor(out, overlay.color);
 		out << "\n";
 	}
+	// Only when shown, so scenes of the other modes dump as they always did.
+	if (showBondSites) {
+		out << "bond_sites: " << bondSites.size() << "\n";
+		for (const SceneBondSite & site : bondSites) {
+			out << "bond_site " << site.atomIndex << " " << site.site
+				<< " position ";
+			DumpPoint(out, site.position);
+			out << " direction ";
+			DumpPoint(out, site.direction);
+			out << " length " << site.length << " radius " << site.radius
+				<< " color ";
+			DumpColor(out, site.color);
+			out << "\n";
+		}
+	}
 	return out.str();
 }
 
@@ -493,6 +509,9 @@ SceneColor FromRGB65536(const RGBColor & color) {
 /// Atom spheres smaller than this are not drawn. (A double, as in the legacy
 /// renderer: a radius of exactly 0.01f is below it.)
 const double kMinimumSphereRadius = 0.01;
+
+/// Radius of the rod that shows a bonding site.
+const float kBondSiteRadius = 0.05f;
 
 SceneAtom MakeAtom(long index, const mpAtom & atom, const WinPrefs & prefs,
 				   const SceneDisplayState & state) {
@@ -584,6 +603,7 @@ void SetSceneStyle(const WinPrefs & prefs, const SceneDisplayState & state, Scen
 	scene.foreground = ForegroundColor(prefs);
 	scene.highlightSelection = state.highlightSelection;
 	scene.symmetryEdit = state.symmetryEdit;
+	scene.showBondSites = state.showBondSites;
 }
 
 } // namespace
@@ -620,6 +640,7 @@ Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinP
 									   *sceneAtom1, *sceneAtom2, prefs, state));
 	}
 
+	if (scene.showBondSites) AddBondSites(*frame, scene);
 	return scene;
 }
 
@@ -644,6 +665,26 @@ Scene SceneBuilder::BuildForDisplay(const MoleculeData & data, const WinPrefs & 
 									const SceneDisplayState & state,
 									const Scene * previous) {
 	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), state, false, previous);
+}
+
+void SceneBuilder::AddBondSites(const Frame & frame, Scene & scene) {
+	// The builder shows sites on the spheres it draws; a site on a ghost or
+	// an atom without a sphere would hang in the air.
+	const SceneColor siteColor{0.9f, 0.1f, 0.1f, 1.0f};
+	for (const SceneAtom & atom : scene.atoms) {
+		if (!atom.IsPickable()) continue;
+		for (const BondSite & site : BondSiteDirections(frame, atom.index)) {
+			SceneBondSite built;
+			built.atomIndex = atom.index;
+			built.site = site.site;
+			built.position = atom.position;
+			built.direction = site.direction;
+			built.length = 2.0f * atom.drawnRadius;
+			built.radius = kBondSiteRadius;
+			built.color = siteColor;
+			scene.bondSites.push_back(built);
+		}
+	}
 }
 
 void SceneBuilder::AddAxes(const MoleculeData & data, Scene & scene) {

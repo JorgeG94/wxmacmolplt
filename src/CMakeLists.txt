@@ -6,6 +6,7 @@
 
 add_library(macmolplt_core STATIC
     core/api/MacMolPlt.cpp
+    core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
     core/model/Frame.cpp
@@ -54,7 +55,7 @@ if(MMP_WERROR_CHANGED_FILES)
         set(MMP_WERROR_OPTION -Werror)
     endif()
     if(MMP_WERROR_OPTION)
-        set_source_files_properties(core/model/Scene.cpp core/model/ScenePick.cpp
+        set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp core/model/ScenePick.cpp
             core/model/SceneSurfaceGeometry.cpp
             render/OpenGLGraphics.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")

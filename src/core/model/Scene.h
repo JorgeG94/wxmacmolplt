@@ -3,6 +3,7 @@
 
 #include "Geometries.h"
 #include "MyTypes.h"
+#include "BondSites.h"
 #include "ScenePick.h"
 
 #include <cstdint>
@@ -30,6 +31,9 @@ struct SceneDisplayState {
 	bool highlightSelection = false;
 	/// Editing symmetrically: atoms that are not symmetry unique are ghosts.
 	bool symmetryEdit = false;
+	/// Edit mode is on and the builder's bonding sites are shown: the scene
+	/// holds a SceneBondSite for every free site of every drawn atom.
+	bool showBondSites = false;
 };
 
 struct SceneAtom {
@@ -103,6 +107,34 @@ struct SceneBond {
 	}
 	/// Clicking the bond picks it: it is drawn and not between symmetry ghosts.
 	bool IsPickable() const {return visible && pickable;}
+};
+
+/// A place on an atom where the builder can attach a bond, drawn as a short
+/// red rod from the atom's centre. Only in edit mode (SceneDisplayState::
+/// showBondSites); the sites of an atom follow from its coordination number,
+/// lone pairs and the bonds it has. Atoms that are not drawn as spheres, and
+/// symmetry ghosts, have none.
+struct SceneBondSite {
+	/// Index of the atom (SceneAtom::index).
+	long atomIndex = -1;
+	/// The site on the atom, counted from 0 (BondSite::site).
+	int site = 0;
+	/// The atom's centre, where the rod starts.
+	CPoint3D position;
+	/// Unit vector along the rod.
+	CPoint3D direction;
+	/// Length of the rod: it ends a diameter of the atom's sphere from the
+	/// centre.
+	float length = 0.0f;
+	float radius = 0.0f;
+	SceneColor color;
+
+	ScenePickId PickId() const {
+		return (atomIndex < 0 || site < 0)
+			? ScenePickId()
+			: ScenePickId::BondSite(static_cast<uint32_t>(atomIndex),
+									static_cast<uint32_t>(site));
+	}
 };
 
 /// What a vector arrow shows.
@@ -481,8 +513,11 @@ public:
 	SceneColor foreground;
 	bool highlightSelection = false;
 	bool symmetryEdit = false;
+	bool showBondSites = false;
 	std::vector<SceneAtom> atoms;
 	std::vector<SceneBond> bonds;
+	/// Ascending by atom index; empty unless showBondSites.
+	std::vector<SceneBondSite> bondSites;
 	std::vector<SceneVector> vectors;
 	std::vector<SceneAnnotation> annotations;
 	std::vector<SceneSurface> surfaces;
@@ -519,6 +554,12 @@ public:
 	static Scene BuildBond(const Bond & bond, const mpAtom & atom1, const mpAtom & atom2,
 						   const WinPrefs & prefs,
 						   const SceneDisplayState & state = SceneDisplayState());
+	/// The free bonding sites of an atom of the frame, for the builder: those
+	/// its coordination number and lone pair count leave open given the bonds
+	/// it has (hydrogen bonds do not count), and where each points. Empty for
+	/// an atom with no coordination number or with all its bonds made. The
+	/// atom must be a valid index of the frame, as must the atoms of its bonds.
+	static std::vector<BondSite> BondSiteDirections(const Frame & frame, long atomIndex);
 	static std::vector<SceneAnnotation> BuildAnnotations(const MoleculeData & data,
 														 const WinPrefs & prefs);
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs);
@@ -538,6 +579,7 @@ private:
 							   const SceneDisplayState & state,
 							   bool captureThreeDimensionalGrid,
 							   const Scene * previous);
+	static void AddBondSites(const Frame & frame, Scene & scene);
 	static void AddAxes(const MoleculeData & data, Scene & scene);
 	static void AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 									  Scene & scene);
