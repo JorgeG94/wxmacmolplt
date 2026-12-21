@@ -581,7 +581,7 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 	//						lFrame->Orbs->EigenVectors->OrbType = MainData->InputOptions->Control->GetSCFType();
 	//				}
 				}
-				catch (std::bad_alloc) {
+				catch (const std::bad_alloc &) {
 	//				if (lFrame->Orbs) delete lFrame->Orbs;
 	//				lFrame->Orbs = NULL;
 					MessageAlert("Insufficient memory to read in eigenvectors.");
@@ -915,7 +915,7 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 																MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
 																(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
 							}
-							catch (std::bad_alloc) {
+							catch (const std::bad_alloc &) {
 								MessageAlert("Insufficient memory to read in eigenvectors.");
 							}
 							catch (MemoryError) {

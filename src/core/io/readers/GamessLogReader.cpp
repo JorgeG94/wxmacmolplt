@@ -309,7 +309,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								MainData->Basis = NULL;
 								MessageAlert("Insufficient Memory to read the Basis Set.");
 							}
-							catch (std::bad_alloc) {
+							catch (const std::bad_alloc &) {
 								if (MainData->Basis) delete MainData->Basis;
 								MainData->Basis = NULL;
 								MessageAlert("Insufficient Memory to read the Basis Set.");
@@ -758,7 +758,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						}
 					}
 				}
-				catch (std::bad_alloc) {
+				catch (const std::bad_alloc &) {
 					MessageAlert("Insufficient memory to read in eigenvectors.");
 				}
 				catch (MemoryError) {
@@ -1166,7 +1166,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						}
 					}
 				}
-				catch (std::bad_alloc) {
+				catch (const std::bad_alloc &) {
 					MessageAlert("Insufficient memory to read in eigenvectors.");
 				}
 				catch (MemoryError) {
@@ -1364,7 +1364,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 //				}
 //			}
 		}
-		catch (std::bad_alloc) {
+		catch (const std::bad_alloc &) {
 			MessageAlert("Insufficient memory to read in the localized orbitals.");
 		}
 		catch (MemoryError) {

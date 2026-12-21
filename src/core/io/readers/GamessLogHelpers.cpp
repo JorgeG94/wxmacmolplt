@@ -248,7 +248,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 			MainData->Basis = NULL;
 			MessageAlert("Insufficient Memory to read the Basis Set.");
 		}
-		catch (std::bad_alloc) {
+		catch (const std::bad_alloc &) {
 			if (MainData->Basis) delete MainData->Basis;
 			MainData->Basis = NULL;
 			MessageAlert("Insufficient Memory to read the Basis Set.");
