@@ -28,6 +28,7 @@
 #include "InputData.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -56,6 +57,7 @@ namespace {
 
 /// Defects that are known and not yet fixed; each entry goes with its fix.
 const std::set<std::string> kKnownBroken = {
+	"well-formed",		// the NormalModes attribute is named "Number Modes"
 	"colours",			// bug 7c: the reader truncates, in MMPPrefs.cpp
 	"write-stable",		// bug 7c, the only difference left
 };
@@ -297,6 +299,86 @@ void CompareMolecules(const std::string & name, MoleculeData & a, MoleculeData &
 	}
 }
 
+/// Well-formedness of what the writer emits, without an XML library: names of
+/// elements and attributes must be XML names, attribute values quoted, text
+/// and values free of raw '<' and unescaped '&', and the tags must nest.
+/// Returns an empty string, or what is wrong.
+std::string WellFormednessProblem(const std::string & xml) {
+	auto nameStart = [](char c) {return isalpha(static_cast<unsigned char>(c)) || c == '_' || c == ':';};
+	auto nameChar = [&](char c) {return nameStart(c) || isdigit(static_cast<unsigned char>(c)) || c == '-' || c == '.';};
+	auto isName = [&](const std::string & n) {
+		if (n.empty() || !nameStart(n[0])) return false;
+		for (char c : n) if (!nameChar(c)) return false;
+		return true;
+	};
+	auto escapeOk = [](const std::string & text, size_t from, size_t to) {
+		for (size_t i = from; i < to; i++) {
+			if (text[i] == '<') return false;
+			if (text[i] == '&') {
+				static const char * known[] = {"amp;", "lt;", "gt;", "quot;", "apos;", "#"};
+				bool ok = false;
+				for (const char * k : known) ok = ok || text.compare(i + 1, strlen(k), k) == 0;
+				if (!ok) return false;
+			}
+		}
+		return true;
+	};
+	std::vector<std::string> open;
+	size_t i = 0;
+	while (i < xml.size()) {
+		const size_t lt = xml.find('<', i);
+		const size_t textEnd = lt == std::string::npos ? xml.size() : lt;
+		if (!escapeOk(xml, i, textEnd)) return "unescaped text near byte " + std::to_string(i);
+		if (lt == std::string::npos) break;
+		if (xml.compare(lt, 2, "<?") == 0 || xml.compare(lt, 2, "<!") == 0) {
+			i = xml.find('>', lt);
+			if (i == std::string::npos) return "unterminated declaration";
+			i++;
+			continue;
+		}
+		size_t p = lt + 1;
+		const bool closing = xml[p] == '/';
+		if (closing) p++;
+		size_t q = p;
+		while (q < xml.size() && !isspace(static_cast<unsigned char>(xml[q])) && xml[q] != '>' && xml[q] != '/') q++;
+		const std::string tag = xml.substr(p, q - p);
+		if (!isName(tag)) return "invalid element name '" + tag + "'";
+		if (closing) {
+			if (open.empty() || open.back() != tag) return "closing tag </" + tag + "> does not match";
+			open.pop_back();
+		} else {
+			bool selfClosed = false;
+			for (;;) {
+				while (q < xml.size() && isspace(static_cast<unsigned char>(xml[q]))) q++;
+				if (q >= xml.size()) return "unterminated tag <" + tag;
+				if (xml[q] == '>') {q++; break;}
+				if (xml[q] == '/') {selfClosed = true; q++; continue;}
+				size_t eq = q;
+				while (eq < xml.size() && xml[eq] != '=' && xml[eq] != '>' &&
+						!isspace(static_cast<unsigned char>(xml[eq]))) eq++;
+				const std::string attr = xml.substr(q, eq - q);
+				if (!isName(attr)) return "invalid attribute name '" + attr + "' in <" + tag + ">";
+				if (eq >= xml.size() || xml[eq] != '=' || eq + 1 >= xml.size() ||
+						(xml[eq + 1] != '"' && xml[eq + 1] != '\''))
+					return "attribute '" + attr + "' has no quoted value";
+				const size_t end = xml.find(xml[eq + 1], eq + 2);
+				if (end == std::string::npos || !escapeOk(xml, eq + 2, end))
+					return "bad value of attribute '" + attr + "' in <" + tag + ">";
+				q = end + 1;
+			}
+			if (!selfClosed) open.push_back(tag);
+		}
+		i = q > lt ? q : lt + 1;
+		if (closing) {	// skip to the end of the closing tag
+			const size_t gt = xml.find('>', lt);
+			if (gt == std::string::npos) return "unterminated closing tag";
+			i = gt + 1;
+		}
+	}
+	if (!open.empty()) return "unclosed element <" + open.back() + ">";
+	return std::string();
+}
+
 /// First line that differs, for the failure message.
 std::string FirstDifference(const std::string & a, const std::string & b) {
 	std::istringstream ia(a), ib(b);
@@ -322,6 +404,8 @@ void RoundTripInput(const std::string & source, const std::string & relative) {
 	}
 	const std::string first = WriteCML(original);
 	Check("write", !first.empty(), name + ": CML written");
+	const std::string problem = WellFormednessProblem(first);
+	Check("well-formed", problem.empty(), name + ": " + problem);
 	MoleculeData copy(NULL);
 	const bool read = ReadCML(first, copy, true);
 	Check("read", read, name + ": CML read back");
