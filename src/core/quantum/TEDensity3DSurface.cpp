@@ -83,8 +83,9 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 	long CheckTime = timer.Time();
 	lGrid = Grid.data();
 
-	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
+		//From the global index, not accumulated: the value must not depend on where a thread slice starts
+		XGridValue = Origin.x + iXPt * XGridInc;
 			//Note the percent done for MP tasks such that the progress dlog can be updated
 		YGridValue = Origin.y;
 		for (iYPt=0; iYPt<NumYGridPoints; iYPt++) {
@@ -143,7 +144,6 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 			}
 			YGridValue += YGridInc;
 		}
-		XGridValue += XGridInc;
 	}
 	lGridMax = std::max(lGridMax, fabs(lGridMin));
 

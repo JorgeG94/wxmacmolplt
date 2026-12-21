@@ -275,8 +275,9 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 	float PhaseChange = 1.0;
 	if (GetPhaseChange()) PhaseChange = -1.0;
 
-	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
+		//From the global index, not accumulated: the value must not depend on where a thread slice starts
+		XGridValue = Origin.x + iXPt * XGridInc;
 			//Note the percent done for MP tasks such that the progress dlog can be updated
 		if (MPTask) *PercentDone = 100*(iXPt-xStart)/(xEnd-xStart);
 		YGridValue = Origin.y;
@@ -313,7 +314,6 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 			}
 			YGridValue += YGridInc;
 		}
-		XGridValue += XGridInc;
 	}
 	lGridMax = std::max(lGridMax, fabs(lGridMin));
 //	wxString foo;
@@ -650,8 +650,9 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid;
 	lGrid = Grid.data();
-	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
+		//From the global index, not accumulated: the value must not depend on where a thread slice starts
+		XGridValue = Origin.x + iXPt * XGridInc;
 		//Note the percent done for MP tasks such that the progress dlog can be updated
 		if (MPTask) *PercentDone = 100*(iXPt-xStart)/(xEnd-xStart);
 		YGridValue = Origin.y;
@@ -684,7 +685,6 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 			}
 			YGridValue += YGridInc;
 		}
-		XGridValue += XGridInc;
 	}
 	lGridMax = std::max(lGridMax, fabs(lGridMin));
 	return lGridMax;

@@ -218,6 +218,19 @@ if(MMP_BUILD_TESTS)
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
             ${PROJECT_SOURCE_DIR}/samples/water.log)
 
+    add_executable(core_grid_thread_invariance_test tests/core/core_grid_thread_invariance_test.cpp)
+    target_link_libraries(core_grid_thread_invariance_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_grid_thread_invariance_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_grid_thread_invariance_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/grid-thread-invariance
+        COMMAND core_grid_thread_invariance_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/samples/water.log
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs/gamess/exam12.log)
+
     add_executable(core_bond_sites_test tests/core/core_bond_sites_test.cpp)
     target_link_libraries(core_bond_sites_test PRIVATE macmolplt_core)
     if(MSVC)

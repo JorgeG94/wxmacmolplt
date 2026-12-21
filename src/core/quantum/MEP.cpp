@@ -183,8 +183,9 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 	long n=xStart*(NumYGridPoints*NumZGridPoints);
 	float * lGrid = Grid.data();
 
-	XGridValue = Origin.x + xStart * XGridInc;
 	for (iXPt=xStart; iXPt<xEnd; iXPt++) {
+		//From the global index, not accumulated: the value must not depend on where a thread slice starts
+		XGridValue = Origin.x + iXPt * XGridInc;
 			//Note the percent done for MP tasks such that the progress dlog can be updated
 		if (MPTask) *PercentDone = 100*(iXPt-xStart)/(xEnd-xStart);
 		YGridValue = Origin.y;
@@ -214,7 +215,6 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 			}
 			YGridValue += YGridInc;
 		}
-		XGridValue += XGridInc;
 	}
 	lGridMax = std::max(lGridMax, fabs(lGridMin));
 	return lGridMax;
