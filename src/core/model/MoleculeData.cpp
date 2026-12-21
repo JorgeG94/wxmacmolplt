@@ -332,7 +332,7 @@ void MoleculeData::AtomAdded(void) {
 	MaxSize = std::max(MaxSize, (YMax-YMin));
 	MaxSize = std::max(MaxSize, (ZMax-ZMin));
 	
-	while (FMOFragmentIds.size() < cFrame->GetNumAtoms())
+	while (static_cast<long>(FMOFragmentIds.size()) < cFrame->GetNumAtoms())
 		FMOFragmentIds.push_back(1);	//initialize the fragment id for the new atoms
 
 	ResetRotation();
@@ -714,9 +714,9 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 		}
 		
 		// Now check the array to see if all atoms were assigned to a fragment
-		for (int i=0; i<FMOFragmentIds.size(); i++) {
+		for (long i=0; i<static_cast<long>(FMOFragmentIds.size()); i++) {
 			if (FMOFragmentIds[i] < 1) {
-				LogMessage("Warning: Atom %d is not assigned to a fragment.", i);
+				LogMessage("Warning: Atom %ld is not assigned to a fragment.", i);
 			}
 		}
 	}
@@ -863,8 +863,6 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	char	Line[kMaxLineLength];
 	Buffer->GetLine(Line);
 	if (FindKeyWord(Line, "ZMAT", 4) < 0) return;	//Not positioned at the start of the zmatrix block
-	float	unitConversion = kBohr2AngConversion;	//The default units are AU
-	if (FindKeyWord(Line, "ANGS", 4) > 0) unitConversion = 1.0;
 	long BlockStart = Buffer->GetFilePos();
 	if (! Buffer->LocateKeyWord("END", 3, -1)) return;	//end of block marker not found
 	long EndPos = Buffer->GetFilePos();
@@ -1470,7 +1468,6 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 		cFrame->Atoms[i].IsSymmetryUnique(false);
 	}
 	bool conflicts = false;
-	bool closeAtoms = false;
 	SymmetryOps symOps(pg, pgOrder);
 	//loop over the symmetry operations
 	for (int atm=0; atm<cFrame->GetNumAtoms(); atm++) {
@@ -1492,7 +1489,6 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 					break;
 				} else if (dist < 0.2) {
 					//GAMESS would consider this an error
-					closeAtoms = true;
 					match = true;
 					break;
 				}
@@ -1505,9 +1501,6 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 	}
 //	if (conflicts) {
 //		MessageAlert("Found conflicts during generation of symmetry dependent coordinates. Your starting coordinates are probably incorrect for the chosen symmetry point group.");
-//	}
-//	if (closeAtoms) {
-//		MessageAlert("Atoms closer than 0.2 Angstroms have been removed. Your coordinates may be incorrect for the chosen symmetry point group.");
 //	}
 	return (!conflicts);
 }
@@ -1804,7 +1797,7 @@ long MoleculeData::DeleteAtom(long AtomNum, bool allFrames) {
 		FragmentNames.erase(iter);
 		offset = 0;	//Have the caller rescan the whole list to be safe.
 	}
-	if (FMOFragmentIds.size() > AtomNum) FMOFragmentIds.erase(FMOFragmentIds.begin() + AtomNum);
+	if (static_cast<long>(FMOFragmentIds.size()) > AtomNum) FMOFragmentIds.erase(FMOFragmentIds.begin() + AtomNum);
 
 	ResetRotation();
 	return offset;
@@ -2016,7 +2009,7 @@ long MoleculeData::CreateFMOFragmentation(const long & NumMolecules, std::vector
 	return result;
 }
 long MoleculeData::GetFMOFragmentId(const long & AtomId) const {
-	if ((AtomId >= 0) && (AtomId < FMOFragmentIds.size())) {
+	if ((AtomId >= 0) && (AtomId < static_cast<long>(FMOFragmentIds.size()))) {
 		return FMOFragmentIds[AtomId];
 	}
 	return -1;
@@ -2025,7 +2018,7 @@ void MoleculeData::SetFMOFragmentId(const long & AtomId, const long & FragId) {
 	if ((AtomId<0)||(AtomId>=cFrame->GetNumAtoms())) return;	//invalid atom
 	if ((FragId<1)||(FragId > InputOptions->FMO.GetNumberFragments())) return; //invalid fragment id
 	//Is the fragment id array setup?
-	while (FMOFragmentIds.size() < cFrame->GetNumAtoms()) {
+	while (static_cast<long>(FMOFragmentIds.size()) < cFrame->GetNumAtoms()) {
 		FMOFragmentIds.push_back(1);	//simply initialize atoms to fragment 1
 	}
 	FMOFragmentIds[AtomId] = FragId;
