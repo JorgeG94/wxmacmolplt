@@ -68,7 +68,8 @@ static void CheckLineBackups() {
 
 	std::string text(kBufferSize - 1, 'a');
 	text += "\r\nbravo\r\ncharlie";
-	std::unique_ptr<FILE, decltype(&fclose)> file(tmpfile(), &fclose);
+	struct Closer { void operator()(FILE * f) const { fclose(f); } };
+	std::unique_ptr<FILE, Closer> file(tmpfile());
 	if (!file) {
 		Check(false, "create temporary file for buffer boundary test");
 		return;
