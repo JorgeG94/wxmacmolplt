@@ -29,7 +29,7 @@ bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
 	bool result = false;
 	char	Line[kMaxLineLength], token[kMaxLineLength];
 	float	nucCharge;
-	long	scanerr, iline, test;
+	long	scanerr = 0, iline, test;
 
 	FileOffset	StartPosition = Buffer->GetFilePos();
 	//read in the complete cartesian gradient

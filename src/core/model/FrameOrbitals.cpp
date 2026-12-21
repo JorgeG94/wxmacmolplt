@@ -95,7 +95,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 	float	*Vectors, *lEnergy, *OccNums;
 	char	*SymType, Line[kMaxLineLength+1];
 
-	long StartPos = Buffer->GetFilePos(), NOrbPos, OptOrbPos;
+	long StartPos = Buffer->GetFilePos(), NOrbPos = StartPos, OptOrbPos = StartPos;
 		//Look for the MCSCF Natural Orbitals, really should only read them in
 		//for FORS type MCSCF functions
 	if (Buffer->LocateKeyWord("MCSCF NATURAL ORBITALS", 22)) {
