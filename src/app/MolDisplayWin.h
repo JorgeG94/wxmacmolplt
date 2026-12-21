@@ -627,6 +627,12 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		 @param dlg The export options dialog to be used to retrieve the various movie setup options
 		 */
 		void WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg);
+		/** Ask for a file name and write the GAMESS input deck to it.
+		 * Returns negative for a user cancel, 0 for failure, positive for success. */
+		long WriteInputFile();
+		/** Write the GAMESS input deck to a temporary file and open it in an editor window.
+		 * Returns negative for a user cancel, 0 for failure, positive for success. */
+		long WriteEditInputFile();
 		//Call to dump the message and close the window
 		void AbortOpen(const char * msg);
 		

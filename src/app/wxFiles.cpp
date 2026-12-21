@@ -28,39 +28,32 @@
 extern WinPrefs *	gPreferences;
 
 	//Prompt for a filename and then write out a valid input file for GAMESS
-void MoleculeData::WriteInputFile(MolDisplayWin * owner) {
-	if (InputOptions) {
-		InputOptions->WriteInputFile(this, owner);
-	}
-}
+long MolDisplayWin::WriteInputFile() {
+	InputData * input = MainData->GetInputData();
+	if (!input) return -1;
 
-void MoleculeData::WriteEditInputFile(MolDisplayWin * owner) {
-	if (InputOptions) {
-		InputOptions->WriteEditInputFile(this, owner);
-	}
-}
+	wxString filePath = wxFileSelector(wxT("Save As"), wxT(""), wxT(""), wxT(""),
+							  wxT("GAMESS input files (*.inp)|*.inp"),
+							  wxFD_SAVE | wxFD_OVERWRITE_PROMPT,
+							  this);
 
-long InputData::WriteInputFile(MoleculeData * lData, MolDisplayWin * owner) {
-
-    wxString filePath = wxFileSelector(wxT("Save As"), wxT(""), wxT(""), wxT(""),
-                              wxT("GAMESS input files (*.inp)|*.inp"),
-                              wxFD_SAVE | wxFD_OVERWRITE_PROMPT,
-							  owner);
-	
-    if(!filePath.IsEmpty()) {
-		return WriteInputFile(std::string(filePath.mb_str(wxConvUTF8)), lData, owner->GetPrefs());
+	if(!filePath.IsEmpty()) {
+		return input->WriteInputFile(std::string(filePath.mb_str(wxConvUTF8)), MainData, GetPrefs());
 	}
 	return -1;
 }
 
 //Output the GAMESS input file to a temp file, then open a text editor for the user.
-long InputData::WriteEditInputFile(MoleculeData * lData, MolDisplayWin * owner) {
+long MolDisplayWin::WriteEditInputFile() {
+	InputData * input = MainData->GetInputData();
+	if (!input) return -1;
+
 	wxFile * t=NULL;
 	wxString tempfile = wxFileName::CreateTempFileName(wxString(_("MacMolPlt_temp_")), t);
 
 	if(!tempfile.IsEmpty()) {
-		long result = WriteInputFile(std::string(tempfile.mb_str(wxConvUTF8)), lData, owner->GetPrefs());
-		InputFileEditor * leditor = new InputFileEditor(owner);
+		long result = input->WriteInputFile(std::string(tempfile.mb_str(wxConvUTF8)), MainData, GetPrefs());
+		InputFileEditor * leditor = new InputFileEditor(this);
 		if (leditor) {
 			leditor->LoadFile(tempfile);
 			leditor->Layout();

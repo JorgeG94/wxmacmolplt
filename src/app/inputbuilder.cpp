@@ -2943,7 +2943,7 @@ void InputBuilderWindow::OnWritefilebuttonClick( wxCommandEvent& /*event*/ )
 {
 	SaveData();
 	MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-	parent->GetData()->WriteInputFile(parent);
+	parent->WriteInputFile();
 }
 
 /*!
@@ -2954,7 +2954,7 @@ void InputBuilderWindow::OnWriteEditButtonClick( wxCommandEvent& /*event*/ )
 {
 	SaveData();
 	MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-	parent->GetData()->WriteEditInputFile(parent);
+	parent->WriteEditInputFile();
 }
 
 /*!
