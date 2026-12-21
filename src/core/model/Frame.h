@@ -48,7 +48,6 @@ class Frame {
 		friend class FrameEnergyDlg;
 		friend class CoordWin;
 		friend class MoleculeData;
-		friend class EnergyPlotDialog;
 		friend class ZCalcWin;
 		friend class Surf2DBase;
 		friend class Surf3DBase;
@@ -234,6 +233,8 @@ class Frame {
 		void ReadGradient(BufferFile * Buffer, FileOffset SearchLength);
 		float GetRMSGradient(void) const;
 		float GetMaxGradient(void) const;
+		/// True when the frame has gradient data of any kind (the RMS or maximum may still be unknown)
+		bool HasGradientData(void) const {return Gradient != nullptr;}
 		/// False when the file gave no value and none could be derived from vectors.
 		bool HasRMSGradient(void) const;
 		bool HasMaxGradient(void) const;

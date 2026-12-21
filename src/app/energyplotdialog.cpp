@@ -235,14 +235,14 @@ void EnergyPlotDialog::RegenData(void) {
 
     epGraph->reset();
     
-    for(currFrame = mData->Frames, i = 0; currFrame != NULL; currFrame = currFrame->NextFrame, i++) {
-        xSetData.push_back((double)(currFrame->time));
-        totalEnergyData.push_back(make_pair(i, currFrame->Energy*UnitFactor));
-        potentialEnergyData.push_back(make_pair(i, (currFrame->Energy - currFrame->GetKineticEnergy())*UnitFactor));
+    for(currFrame = mData->GetFirstFrame(), i = 0; currFrame != NULL; currFrame = currFrame->GetNextFrame(), i++) {
+        xSetData.push_back((double)(currFrame->GetTime()));
+        totalEnergyData.push_back(make_pair(i, currFrame->GetEnergy()*UnitFactor));
+        potentialEnergyData.push_back(make_pair(i, (currFrame->GetEnergy() - currFrame->GetKineticEnergy())*UnitFactor));
         mp2EnergyData.push_back(make_pair(i, currFrame->GetMP2Energy()*UnitFactor));
         kineticEnergyData.push_back(make_pair(i, currFrame->GetKineticEnergy()*UnitFactor));
-        if(currFrame->Gradient) rmsGradData.push_back(make_pair(i, (double)(currFrame->Gradient->GetRMS())));
-        if(currFrame->Gradient) maxGradData.push_back(make_pair(i, (double)(currFrame->Gradient->GetMaximum())));
+        if(currFrame->HasGradientData()) rmsGradData.push_back(make_pair(i, (double)(currFrame->GetRMSGradient())));
+        if(currFrame->HasGradientData()) maxGradData.push_back(make_pair(i, (double)(currFrame->GetMaxGradient())));
 		float length;
 		if (currFrame->GetBondLength(atom1, atom2, &length))
 			bondLenData.push_back(make_pair(i, length));
@@ -295,7 +295,7 @@ void EnergyPlotDialog::RegenData(void) {
     epGraph->setPrecision(eOpts->GetNumDigits());
     epGraph->autoScaleY(MG_AXIS_Y1);
     epGraph->autoScaleY(MG_AXIS_Y2);
-    epGraph->setSelection(0, (int)mData->CurrentFrame - 1);
+    epGraph->setSelection(0, (int)mData->GetCurrentFrame() - 1);
 }
 
 /*!
