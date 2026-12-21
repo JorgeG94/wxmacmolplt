@@ -318,7 +318,7 @@ class Bond {
 			return *this;
 		}
 
-		static const bool RefLessThan(const Bond *a, const Bond *b) {
+		static bool RefLessThan(const Bond *a, const Bond *b) {
 			if (a == NULL) {
 				return b != NULL;
 			} else if (b == NULL) {
