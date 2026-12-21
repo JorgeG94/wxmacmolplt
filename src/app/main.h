@@ -147,7 +147,7 @@ class MpApp : public wxApp {
 		 *
 		 * @param fileName to open
 		 */
-		void MacOpenFile(const wxString & fileName);
+		void MacOpenFile(const wxString & fileName) override;
 #endif
 };
 
