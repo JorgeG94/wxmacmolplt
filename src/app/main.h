@@ -79,13 +79,13 @@ class MpApp : public wxApp {
          *
          * @return true for success/continue, false for failure/exit.
          */
-        bool OnInit();
+        bool OnInit() override;
 
         /**
          * In --golden-dump mode the work is done in OnInit, so skip the event
          * loop and return the dump's exit code. Otherwise runs normally.
          */
-        int OnRun();
+        int OnRun() override;
 
 #if wxDEBUG_LEVEL
         /**
@@ -107,7 +107,7 @@ class MpApp : public wxApp {
          * @return Ignored.  Perhaps wxWidgets will eventually define a purpose
          *         for it.
          */
-        int  OnExit();
+        int  OnExit() override;
 
         /**
          * Creates a new document window and stores it.
