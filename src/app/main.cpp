@@ -20,6 +20,7 @@
 #include <wx/config.h>
 #include <wx/stdpaths.h>
 #include <locale.h>
+#include <cstdlib>
 #include <sstream>
 #include <iostream>
 #include <algorithm>
@@ -630,6 +631,25 @@ int MpApp::OnRun() {
 	if (gRenderImageMode) return gRenderExitCode;
 	return wxApp::OnRun();
 }
+
+#if wxDEBUG_LEVEL
+void MpApp::OnAssertFailure(const wxChar * file, int line, const wxChar * func,
+							const wxChar * cond, const wxChar * msg) {
+	if (!gGoldenDumpMode && !gRenderImageMode) {
+		wxApp::OnAssertFailure(file, line, func, cond, msg);
+		return;
+	}
+	fprintf(stderr, "%s: assertion failed: %s(%d): %s in %s%s%s\n",
+			gGoldenDumpMode ? "golden-dump" : "render-image",
+			(const char *) wxString(file).mb_str(wxConvUTF8), line,
+			(const char *) wxString(cond).mb_str(wxConvUTF8),
+			(const char *) wxString(func).mb_str(wxConvUTF8),
+			(msg && *msg) ? ": " : "",
+			(msg && *msg) ? (const char *) wxString(msg).mb_str(wxConvUTF8) : "");
+	fflush(stderr);
+	_Exit(70);
+}
+#endif
 
 int MpApp::OnExit() {
 	//If we are using the instance checker we must delete it here or we will leave a stale lock behind

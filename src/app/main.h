@@ -87,6 +87,16 @@ class MpApp : public wxApp {
          */
         int OnRun();
 
+#if wxDEBUG_LEVEL
+        /**
+         * The headless modes have nobody to answer an assertion dialog (and on
+         * a hidden GL window wxGTK's own dialog fails to open): report the
+         * assertion on stderr and exit with a failure status instead.
+         */
+        void OnAssertFailure(const wxChar * file, int line, const wxChar * func,
+                             const wxChar * cond, const wxChar * msg) override;
+#endif
+
         /**
          * Overloads OnExit defined in the wxApp class.  This function is
          * called just before the program exits.  From the wxWidgets
