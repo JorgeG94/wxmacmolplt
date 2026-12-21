@@ -8,12 +8,6 @@
 	ControlGroup: GAMESS $CONTROL group, XML and deck output
 	Split out of InputData.cpp; the code is unchanged.
 */
-#define		kPGroupStrings		305
-#define		kMaxPGroups			15
-#define		kDFTGridFunctionalStrings		311
-#define		kDFTGridFunctionalMaxStrings	21
-#define		kDFTGridFreeFunctionalStrings		312
-#define		kDFTGridFreeFunctionalMaxStrings	21
 
 #include "Globals.h"
 #include "InputData.h"
