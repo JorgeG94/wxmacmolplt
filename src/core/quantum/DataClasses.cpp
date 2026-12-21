@@ -1896,7 +1896,7 @@ bool Frame::SurfaceExportPossible(void) {
 }
 MemoryError::MemoryError(const char *Message) {
 	long length = strlen(Message);
-	ErrorMessage = new char [length];
-	strcpy(ErrorMessage, Message);
+	ErrorMessage = new char [length + 1];	//with the terminator
+	memcpy(ErrorMessage, Message, length + 1);
 };
 

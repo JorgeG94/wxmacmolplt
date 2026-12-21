@@ -23,6 +23,7 @@
 #include "Math3D.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "StringFormat.h"
 #include <algorithm>
 #include <string.h>
 #include <cstdarg>
@@ -32,19 +33,7 @@
 #include <string>
 #include <vector>
 
-/// printf into a std::string.
-static std::string Format(const char * format, ...) MMP_PRINTF_FORMAT(1, 2);
-static std::string Format(const char * format, ...) {
-	va_list args, copy;
-	va_start(args, format);
-	va_copy(copy, args);
-	int len = vsnprintf(NULL, 0, format, copy);
-	va_end(copy);
-	std::vector<char> buffer(len > 0 ? len + 1 : 1);
-	if (len > 0) vsnprintf(buffer.data(), buffer.size(), format, args);
-	va_end(args);
-	return std::string(buffer.data());
-}
+using mmp::Format;
 
 void SortContourPoints(long *Points, unsigned char index, long *VertexList, long * NumTriangles);
 void NormalizeNormalArray(CPoint3D * ContourNorm, long &NumVertices);
@@ -119,23 +108,20 @@ void Surface::RotateSurface(Matrix4D /*RotationMatrix*/) {
 */
 void Surface::Export3D(const float * Grid3D, long nx, long ny, long nz, const CPoint3D * Origin,
 		float XInc, float YInc, float ZInc, const char * inLabel, BufferFile * Buffer) const {
-	char Line[kMaxLineLength];
+	char Line[kMaxLineLength];	//one grid value
 	if (!Grid3D) return;
 		//punch out the provided surface label
 	Buffer->WriteLine(inLabel, true);
 		//Write out the number of grid points in each direction
-	sprintf(Line, "%ld %ld %ld   //nx ny nz", nx,ny,nz);
-	Buffer->WriteLine(Line, true);	// true means add a system-appropriate EOL
-	sprintf(Line, "%g %g %g   //Origin of the 3D grid", Origin->x, Origin->y, Origin->z);
-	Buffer->WriteLine(Line, true);
-	sprintf(Line, "%g %g %g   //x increment, y inc, z inc/ grid(x(y(z)))", XInc, YInc, ZInc);
-	Buffer->WriteLine(Line, true);
+	Buffer->WriteLine(Format("%ld %ld %ld   //nx ny nz", nx, ny, nz), true);	// true means add a system-appropriate EOL
+	Buffer->WriteLine(Format("%g %g %g   //Origin of the 3D grid", Origin->x, Origin->y, Origin->z), true);
+	Buffer->WriteLine(Format("%g %g %g   //x increment, y inc, z inc/ grid(x(y(z)))", XInc, YInc, ZInc), true);
 		//now write out the grid
 		long	ix,iy,iz,igrid=0,ival=0;
 	for (ix=0; ix < nx; ix++) {
 		for (iy=0; iy < ny; iy++) {
 			for (iz=0; iz < nz; iz++) {
-				sprintf(Line, "%g ", Grid3D[igrid]);
+				snprintf(Line, sizeof(Line), "%g ", Grid3D[igrid]);
 				Buffer->PutText(Line);
 				ival++;
 				if (ival>=5) {
@@ -190,7 +176,6 @@ void Surface::Export3DCNS(const float * Grid3D, long /*nx*/, long /*ny*/, long /
 		float /*XInc*/, float /*YInc*/, float /*ZInc*/, const char * /*Label*/, BufferFile * Buffer) const {
 	if(!Grid3D) return;			// we'll only export if this is a 3D surface
 	
-	char Line[kMaxLineLength];
 	const char * UserName = getenv("USER");
 	if (!UserName) UserName = getenv("USERNAME");
 	if (!UserName) UserName = "";
@@ -200,12 +185,10 @@ void Surface::Export3DCNS(const float * Grid3D, long /*nx*/, long /*ny*/, long /
 	if(!Grid3D) return;
 	
 	Buffer->WriteLine("\n\t2 ", true);		// !NTITLE
-	sprintf(Line, "REMARKS CNS electron density map created by wxMacMolPlt"); 
-	Buffer->WriteLine(Line, true);
-	sprintf(Line, "REMARKS user: %s\tdate: %s", 
+	Buffer->WriteLine("REMARKS CNS electron density map created by wxMacMolPlt", true);
+	Buffer->WriteLine(Format("REMARKS user: %s\tdate: %s",
 		UserName,		// username that ran program
-		CurTime);		// standard time format
-	Buffer->WriteLine(Line, true);
+		CurTime), true);	// standard time format
 
 	// TODO print out formatted data here
 }
@@ -225,24 +208,20 @@ void Surface::Export3DCNS(const float * Grid3D, long /*nx*/, long /*ny*/, long /
  */
 void Surface::Export2D(const float * Grid2D, long NumPoints, const CPoint3D * Origin,
 	const CPoint3D *XInc, const CPoint3D *YInc, const char * cLabel, BufferFile * Buffer) const {
-		char Line[kMaxLineLength];
+	char Line[kMaxLineLength];	//one grid value
 	if (!Grid2D) return;
 		//punch out the provided surface label
 	Buffer->WriteLine(cLabel, true);
 		//Write out the number of grid points in each direction
-	sprintf(Line, "%ld    //# grid points", NumPoints);
-	Buffer->WriteLine(Line, true);	//true means add a line feed
-	sprintf(Line, "%g %g %g   //Origin of the 2D grid", Origin->x, Origin->y, Origin->z);
-	Buffer->WriteLine(Line, true);
-	sprintf(Line, "%g %g %g   //X inc vector", XInc->x, XInc->y, XInc->z);
-	Buffer->WriteLine(Line, true);
-	sprintf(Line, "%g %g %g   //Y inc vector", YInc->x, YInc->y, YInc->z);
-	Buffer->WriteLine(Line, true);
+	Buffer->WriteLine(Format("%ld    //# grid points", NumPoints), true);	//true means add a line feed
+	Buffer->WriteLine(Format("%g %g %g   //Origin of the 2D grid", Origin->x, Origin->y, Origin->z), true);
+	Buffer->WriteLine(Format("%g %g %g   //X inc vector", XInc->x, XInc->y, XInc->z), true);
+	Buffer->WriteLine(Format("%g %g %g   //Y inc vector", YInc->x, YInc->y, YInc->z), true);
 		//now write out the grid
 		long	ix,iy,igrid=0,ival=0;
 	for (ix=0; ix < NumPoints; ix++) {
 		for (iy=0; iy < NumPoints; iy++) {
-			sprintf(Line, "%g ", Grid2D[igrid]);
+			snprintf(Line, sizeof(Line), "%g ", Grid2D[igrid]);
 			Buffer->PutText(Line);
 			ival++;
 			if (ival>=5) {
@@ -345,21 +324,18 @@ void Surf2DBase::RotateSurface(Matrix4D RotationMatrix) {
 }
 
 void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
-	char Line[kMaxLineLength];
+	char Line[kMaxLineLength];	//one grid value
 	if (Grid.empty()) return;
 	//punch out the provided surface label
 	Buffer->WriteLine(GetLabel(), true);
 	//Write out the number of grid points
-	sprintf(Line, "%ld   //# points", NumGridPoints);
-	Buffer->WriteLine(Line, true);	// true means add a system-appropriate EOL
-	sprintf(Line, "%g %g %g   //Origin of the Line", Start.x, Start.y, Start.z);
-	Buffer->WriteLine(Line, true);
-	sprintf(Line, "%g %g %g   //End of the Line", End.x, End.y, End.z);
-	Buffer->WriteLine(Line, true);
+	Buffer->WriteLine(Format("%ld   //# points", NumGridPoints), true);	// true means add a system-appropriate EOL
+	Buffer->WriteLine(Format("%g %g %g   //Origin of the Line", Start.x, Start.y, Start.z), true);
+	Buffer->WriteLine(Format("%g %g %g   //End of the Line", End.x, End.y, End.z), true);
 	//now write out the grid
 	long	ix, ival=0;
 	for (ix=0; ix < NumGridPoints; ix++) {
-		sprintf(Line, "%g ", Grid[ix]);
+		snprintf(Line, sizeof(Line), "%g ", Grid[ix]);
 		Buffer->PutText(Line);
 		ival++;
 		if (ival>=5) {	//5 values per line
@@ -1409,7 +1385,7 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 
 	Buffer->PutText("mesh2 {\n");
 	Buffer->PutText("\tvertex_vectors {\n");
-	tmpStr = Format("\t\t3 * %d", NumTriangles);
+	tmpStr = Format("\t\t3 * %ld", NumTriangles);
 	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles; i++) {
 		tmpStr = Format(",\n\t\t<%f, %f, %f>, <%f, %f, %f>, <%f, %f, %f>",
@@ -1420,7 +1396,7 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 	}
 	Buffer->PutText("\n\t}\n\n");
 	Buffer->PutText("\tnormal_vectors {\n");
-	tmpStr = Format("\t\t3 * %d", NumTriangles);
+	tmpStr = Format("\t\t3 * %ld", NumTriangles);
 	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles; i++) {
 		tmpStr = Format(",\n\t\t<%f, %f, %f>, <%f, %f, %f>, <%f, %f, %f>",
@@ -1431,7 +1407,7 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 	}
 	Buffer->PutText("\n\t}\n\n");
 	Buffer->PutText("\ttexture_list {\n");
-	tmpStr = Format("\t\t3 * %d", NumTriangles);
+	tmpStr = Format("\t\t3 * %ld", NumTriangles);
 	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles; i++) {
 		tmpStr = Format(",\n\t\ttexture {pigment {color rgbt <%f, %f, %f, %f>} finish{SurfaceFinish}},"
@@ -1444,10 +1420,10 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 	}
 	Buffer->PutText("\n\t}\n\n");
 	Buffer->PutText("\tface_indices {\n");
-	tmpStr = Format("\t\t%d", NumTriangles);
+	tmpStr = Format("\t\t%ld", NumTriangles);
 	Buffer->PutText(tmpStr.c_str());
 	for (long i = 0; i < NumTriangles * 3; i += 3) {
-		tmpStr = Format(",\n\t\t<%d, %d, %d>, %d, %d, %d",
+		tmpStr = Format(",\n\t\t<%ld, %ld, %ld>, %ld, %ld, %ld",
 					  i, i + 1, i + 2, i, i + 1, i + 2);
 		Buffer->PutText(tmpStr.c_str());
 	}

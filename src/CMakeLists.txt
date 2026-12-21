@@ -113,6 +113,8 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/MoleculeData.cpp
             core/model/FrameVibrations.cpp
             core/quantum/BasisSet.cpp
+            core/quantum/DataClasses.cpp
+            core/quantum/SurfaceBase.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
