@@ -178,7 +178,7 @@ void LLMDialog::OnOkClick( wxCommandEvent& event )
 	if (textVal.ToLong(&numPoints)) {
 		if (numPoints > 0) {
 			MoleculeData * MainData = Parent->GetData();
-			WinPrefs * Prefs = 	Prefs = Parent->GetPrefs();
+			WinPrefs * Prefs = Parent->GetPrefs();
 			if (internalCheck->IsChecked())
 				MainData->CreateInternalLLM(numPoints, Prefs);
 			else
