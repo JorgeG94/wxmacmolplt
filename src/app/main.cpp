@@ -52,14 +52,6 @@ static wxString gRenderInput, gRenderStyle, gRenderOutput;
 static int gRenderWidth = 800;
 static int gRenderHeight = 600;
 static int gRenderExitCode = 1;
-// --pick-compare is a render mode (gRenderImageMode is set too): same default
-// preferences, same window handling.
-static bool gPickCompareMode = false;
-static wxString gPickInput, gPickStyle;
-static int gPickWidth = 800;
-static int gPickHeight = 600;
-static int gPickStep = 4;
-static long gPickMaxDisagreements = -1;
 
 #ifdef __WXMAC__
 void MacIgnoreSavedWindowState(void);	// MacHeadless.mm
@@ -378,135 +370,6 @@ static int RunRenderImage(std::list<MolDisplayWin *> & windows) {
 	return 0;
 }
 
-static std::string DescribePick(const ScenePickId & id) {
-	char text[64];
-	switch (id.kind) {
-		case ScenePickId::Kind::None: return "none";
-		case ScenePickId::Kind::Atom: snprintf(text, sizeof(text), "atom %u", id.index); break;
-		case ScenePickId::Kind::Bond: snprintf(text, sizeof(text), "bond %u", id.index); break;
-		case ScenePickId::Kind::Annotation:
-			snprintf(text, sizeof(text), "annotation %u", id.index);
-			break;
-		case ScenePickId::Kind::Surface:
-			snprintf(text, sizeof(text), "handle %u.%u", id.index, id.part);
-			break;
-		case ScenePickId::Kind::BondSite:
-			snprintf(text, sizeof(text), "site %u.%u", id.index, id.part);
-			break;
-	}
-	return text;
-}
-
-static const char * PickKindName(const ScenePickId & id) {
-	switch (id.kind) {
-		case ScenePickId::Kind::None: return "none";
-		case ScenePickId::Kind::Atom: return "atom";
-		case ScenePickId::Kind::Bond: return "bond";
-		case ScenePickId::Kind::Annotation: return "annotation";
-		case ScenePickId::Kind::Surface: return "handle";
-		case ScenePickId::Kind::BondSite: return "site";
-	}
-	return "none";
-}
-
-/**
- * Picks at every `step`th pixel of a window of gPickWidth x gPickHeight with
- * the GL_SELECT pass and with the CPU picker, and reports where they differ.
- * A difference is "near" when the other picker finds the same answer within
- * 1 to 3 pixels (a silhouette, where the two shapes differ by a pixel or so),
- * otherwise further. Exits 0, or 6 when a maximum was given and there are more
- * differences than that or any is further than 1 pixel.
- */
-static int RunPickCompare(std::list<MolDisplayWin *> & windows) {
-	int failure = 0;
-	MolDisplayWin * win = OpenShownForRender(windows, gPickInput, gPickStyle,
-											 "pick-compare", failure);
-	if (!win) return failure;
-	MpGLCanvas * canvas = win->GetCanvas();
-	// Draw once as the renderer does, so display lists and the scene exist.
-	if (!canvas->getImage(gPickWidth, gPickHeight).IsOk()) {
-		fprintf(stderr, "pick-compare: cannot render %s\n",
-				(const char *) gPickInput.mb_str(wxConvUTF8));
-		return 4;
-	}
-	canvas->PrepareToPick();
-
-	const int width = gPickWidth, height = gPickHeight;
-	const auto gl = [&](int x, int y) {return canvas->PickWithGL(x, y, width, height);};
-	const auto cpu = [&](float x, float y) {return canvas->PickWithCPU(x, y, width, height);};
-
-	long points = 0, bothNone = 0, agree = 0, disagree = 0;
-	long footprint = 0, nearCount[3] = {0, 0, 0}, farCount = 0;
-	std::map<std::string, long> classes, agreed;
-	std::vector<std::string> lines;
-	for (int y = 0; y < height; y += gPickStep) {
-		for (int x = 0; x < width; x += gPickStep) {
-			points++;
-			const ScenePickId fromGL = gl(x, y);
-			const ScenePickId fromCPU = cpu(x, y);
-			if (fromGL == fromCPU) {
-				if (fromGL.IsNone()) bothNone++;
-				else {
-					agree++;
-					agreed[PickKindName(fromGL)]++;
-				}
-				continue;
-			}
-			disagree++;
-			// GL_SELECT reports what touches the pixel's whole square; the CPU
-			// picker casts one ray through its centre. A difference the
-			// square's corners explain is "footprint".
-			bool inFootprint = false;
-			for (int corner = 0; corner < 4 && !inFootprint && !fromGL.IsNone(); corner++) {
-				inFootprint = cpu(x + ((corner & 1) ? 0.5f : -0.5f),
-								  y + ((corner & 2) ? 0.5f : -0.5f)) == fromGL;
-			}
-			// How far must one look for the other picker's answer?
-			int distance = 0;
-			for (int d = 1; d <= 3 && !distance; d++) {
-				for (int dy = -d; dy <= d && !distance; dy++) {
-					for (int dx = -d; dx <= d && !distance; dx++) {
-						if (std::max(abs(dx), abs(dy)) != d) continue;
-						if (gl(x + dx, y + dy) == fromCPU || cpu(x + dx, y + dy) == fromGL)
-							distance = d;
-					}
-				}
-			}
-			if (inFootprint) footprint++;
-			if (distance) nearCount[distance - 1]++;
-			else farCount++;
-			std::string name = std::string("gl ") + PickKindName(fromGL) + ", cpu " +
-							   PickKindName(fromCPU);
-			if (fromGL.kind == fromCPU.kind && !fromGL.IsNone()) name += " (other index)";
-			classes[name]++;
-			char line[160];
-			snprintf(line, sizeof(line), "  (%d,%d): gl=%s cpu=%s %s", x, y,
-					 DescribePick(fromGL).c_str(), DescribePick(fromCPU).c_str(),
-					 distance ? ("near " + std::to_string(distance)).c_str() : "further");
-			lines.push_back(line);
-			if (inFootprint) lines.back() += " (the pixel's footprint)";
-		}
-	}
-	printf("pick-compare %s %s %dx%d step %d: %ld points\n",
-		   (const char *) gPickInput.mb_str(wxConvUTF8),
-		   (const char *) gPickStyle.mb_str(wxConvUTF8), width, height, gPickStep, points);
-	printf("  both none: %ld\n  agree on a hit: %ld\n", bothNone, agree);
-	for (const auto & entry : agreed) printf("    %s: %ld\n", entry.first.c_str(), entry.second);
-	printf("  disagree: %ld (the other picker has the answer within 1 pixel: %ld, "
-		   "2: %ld, 3: %ld, further: %ld; explained by the pixel's footprint: %ld)\n",
-		   disagree, nearCount[0], nearCount[1], nearCount[2], farCount, footprint);
-	for (const auto & entry : classes) printf("  %s: %ld\n", entry.first.c_str(), entry.second);
-	for (const std::string & line : lines) printf("%s\n", line.c_str());
-	if (gPickMaxDisagreements >= 0 &&
-		(disagree > gPickMaxDisagreements || disagree > nearCount[0])) {
-		fprintf(stderr, "pick-compare: %ld disagreements (%ld beyond 1 pixel), at most %ld "
-				"allowed and none beyond 1 pixel\n", disagree, disagree - nearCount[0],
-				gPickMaxDisagreements);
-		return 6;
-	}
-	return 0;
-}
-
 static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
 	{ wxCMD_LINE_SWITCH, "h", "help",
 		"displays help on the command line parameters" },
@@ -704,8 +567,7 @@ bool MpApp::OnInit() {
 		return true;	// OnRun returns the exit code without entering the event loop
 	}
 	if (gRenderImageMode) {
-		gRenderExitCode = gPickCompareMode ? RunPickCompare(MolWinList)
-										   : RunRenderImage(MolWinList);
+		gRenderExitCode = RunRenderImage(MolWinList);
 		return true;
 	}
 	
@@ -1053,42 +915,6 @@ int main(int argc, char **argv) {
 						(const char *) size.mb_str(wxConvUTF8));
 				return 1;
 			}
-		}
-#ifdef __WXMAC__
-		MacIgnoreSavedWindowState();
-#endif
-		argc = 1;
-		new MpApp;
-		return wxEntry(argc, argv);
-	}
-
-	// --pick-compare <input> <style> [WIDTHxHEIGHT [STEP [MAX_DISAGREEMENTS]]]
-	if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "--pick-compare")) {
-		gPickCompareMode = true;
-		gRenderImageMode = true;
-		gPickInput = wxString::FromUTF8(argv[2]);
-		gPickStyle = wxString::FromUTF8(argv[3]);
-		long width = 0, height = 0, step = 0;
-		if (argc >= 5) {
-			const wxString size = wxString::FromUTF8(argv[4]);
-			if (!size.BeforeFirst('x').ToLong(&width) || !size.AfterFirst('x').ToLong(&height) ||
-				width < 1 || height < 1) {
-				fprintf(stderr, "pick-compare: invalid size '%s' (use WIDTHxHEIGHT)\n", argv[4]);
-				return 1;
-			}
-			gPickWidth = (int) width;
-			gPickHeight = (int) height;
-		}
-		if (argc >= 6) {
-			if (!wxString::FromUTF8(argv[5]).ToLong(&step) || step < 1) {
-				fprintf(stderr, "pick-compare: invalid step '%s'\n", argv[5]);
-				return 1;
-			}
-			gPickStep = (int) step;
-		}
-		if (argc == 7 && !wxString::FromUTF8(argv[6]).ToLong(&gPickMaxDisagreements)) {
-			fprintf(stderr, "pick-compare: invalid maximum '%s'\n", argv[6]);
-			return 1;
 		}
 #ifdef __WXMAC__
 		MacIgnoreSavedWindowState();

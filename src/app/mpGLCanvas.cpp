@@ -2262,54 +2262,6 @@ void MpGLCanvas::findReal3DCoord(GLdouble x, GLdouble y, GLdouble z, GLdouble& r
 	gluUnProject (winX, winY, z, mvMatrix, projMatrix, viewport, &realX, &realY, &realZ);
 }
 
-#define SELECT_BUFFER_SIZE 128
-ScenePickId MpGLCanvas::PickWithGL(int x, int y, int viewWidth, int viewHeight) {
-	GLuint buff[SELECT_BUFFER_SIZE];
-	GLint hits;
-	GLint view[4] = {0, 0, viewWidth, viewHeight};
-
-	glViewport(0, 0, viewWidth, viewHeight);
-	glSelectBuffer(SELECT_BUFFER_SIZE, buff);
-
-	glRenderMode(GL_SELECT);
-	glInitNames();
-	glPushName(0);
-
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	gluPickMatrix(x, view[3]-y, 1.0, 1.0, view);
-	SetProjection(((float) viewWidth) / viewHeight);
-
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	MolWin->DrawGL();
-
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-	glMatrixMode(GL_MODELVIEW);
- 
-	hits = glRenderMode(GL_RENDER);
-
-	ScenePickId picked;
-	unsigned int min_depth = 0xFFFFFFFF;
-
-	// Each hit record has number of names, min depth, max depth, and a list of
-	// names on the stack for the hit.  FromSelectionNames reads the names
-	// (see ScenePick.h); the nearest hit that names something is selected.
-	int i, j;
-	for (i = 0, j = 0; i < hits; i++) {
-		const ScenePickId hit = FromSelectionNames(&buff[j + 3], buff[j]);
-		if (buff[j + 1] < min_depth && !hit.IsNone()) {
-			min_depth = buff[j + 1];
-			picked = hit;
-		}
-		j += buff[j] + 3;
-	}
-	return picked;
-}
-
 ScenePickId MpGLCanvas::PickWithCPU(float x, float y, int viewWidth, int viewHeight) {
 	if (viewWidth < 1 || viewHeight < 1) return ScenePickId();
 	// The camera DrawGL sets up: the projection of SetProjection and the
@@ -2325,20 +2277,8 @@ ScenePickId MpGLCanvas::PickWithCPU(float x, float y, int viewWidth, int viewHei
 							 x, y).id;
 }
 
-void MpGLCanvas::PrepareToPick() {
-	SetCurrent(*context);
-	if (!initialized) {
-		initGL();
-	}
-	glfSetCurrentBMFFont(bitmap_fontd);
-}
-
 void MpGLCanvas::testPicking(int x, int y) {
-	// The GL_SELECT pass stays available while the CPU picker is compared
-	// with it by hand: run with MMP_GL_PICKING=1.
-	static const bool use_gl = getenv("MMP_GL_PICKING") != NULL;
-	const ScenePickId picked = use_gl ? PickWithGL(x, y, width, height)
-									  : PickWithCPU(x, y, width, height);
+	const ScenePickId picked = PickWithCPU(x, y, width, height);
 
 	selected = -1;
 	selected_type = MMP_NULL;

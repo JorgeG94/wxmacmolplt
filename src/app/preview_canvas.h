@@ -38,8 +38,6 @@ class PreviewCanvas : public wxGLCanvas {
 		void DrawAtoms();
 		/// The index of the atom at curr_mouse, or -1.
 		int Pick();
-		/// The same with GL_SELECT (MMP_GL_PICKING=1).
-		int PickWithGL();
 		
 		wxPoint curr_mouse;
 		wxPoint prev_mouse;

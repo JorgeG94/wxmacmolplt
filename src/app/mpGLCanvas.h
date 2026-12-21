@@ -307,18 +307,9 @@ class MpGLCanvas : public wxGLCanvas {
 		/// window position (x, y), in pixels from the top left corner of the
 		/// canvas's framebuffer.
 		void testPicking(int x, int y);
-		/// What the legacy GL_SELECT pass finds at (x, y) in a window of
-		/// viewWidth by viewHeight pixels: the nearest drawn thing that names
-		/// something. Draws the scene in selection mode, so the context must
-		/// be current and the scene drawable; leaves the viewport at
-		/// (0, 0, viewWidth, viewHeight).
-		ScenePickId PickWithGL(int x, int y, int viewWidth, int viewHeight);
 		/// What the CPU picker finds at the same position, from the window's
 		/// scene and the camera the canvas draws with. Draws nothing.
 		ScenePickId PickWithCPU(float x, float y, int viewWidth, int viewHeight);
-		/// Makes the context current and the canvas ready to draw (fonts,
-		/// lists), for the headless picking comparison.
-		void PrepareToPick();
 		void SelectObj(int selected_type, long select_id, bool mode);
 		void findReal3DCoord(GLdouble x, GLdouble y, GLdouble z, GLdouble& realX, GLdouble& realY, GLdouble& realZ);
 		void findWinCoord(GLfloat x, GLfloat y, GLfloat z, GLdouble& winX, GLdouble& winY, GLdouble& winZ);

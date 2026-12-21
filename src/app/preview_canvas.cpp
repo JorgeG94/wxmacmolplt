@@ -348,12 +348,8 @@ void PreviewCanvas::OnLeftMouseDown(wxMouseEvent& event) {
  * The atom under the mouse, or -1: the nearest sphere along the ray through
  * the mouse position, for the camera Render draws with (a perspective of
  * `fov`, the eye 10 away from the centroid, turned by global_rotation).
- * MMP_GL_PICKING=1 uses the GL_SELECT pass instead (PickWithGL).
  */
 int PreviewCanvas::Pick() {
-
-	static const bool use_gl = getenv("MMP_GL_PICKING") != NULL;
-	if (use_gl) return PickWithGL();
 	if (!struc) return -1;
 
 	int width, height;
@@ -389,75 +385,6 @@ int PreviewCanvas::Pick() {
 		}
 	}
 	return nearestAtom;
-}
-
-/* ------------------------------------------------------------------------- */
-
-#define SELECT_BUFFER_SIZE 128
-int PreviewCanvas::PickWithGL() {
-
-	GLuint buff[SELECT_BUFFER_SIZE];
-	GLint hits, view[4];
-	int lSelected = -1;
-
-	glSelectBuffer(SELECT_BUFFER_SIZE, buff);
-	glGetIntegerv(GL_VIEWPORT, view);
-
-	sphere_list = glGenLists(1);
-	glNewList(sphere_list, GL_COMPILE);
-	gluSphere(quadric, 1.0f, (GLint) (1.5f * gPreferences->GetQD3DAtomQuality()),
-			  (GLint) (gPreferences->GetQD3DAtomQuality()));
-	glEndList();
-
-	glRenderMode(GL_SELECT);
-	glInitNames();
-	glPushName(0);
-
-	int width, height;
-	GetClientSize(&width, &height);
-	double scaleContent = GetContentScaleFactor();
-	width *= scaleContent;
-	height *= scaleContent;
-
-	// Set narrow window around mouse point.
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	gluPickMatrix(curr_mouse.x, view[3] - curr_mouse.y, 2.0, 2.0, view);
-	gluPerspective(fov, ((float) width) / height, 0.1f, 1000.0f);
-
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-	gluLookAt(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-	glMultMatrixf((float *) global_rotation);
-	glTranslatef(-centroid.x, -centroid.y, -centroid.z);
-
-	// Now render the atoms only.
-	if (struc) {
-		DrawAtoms();
-	}
-
-	hits = glRenderMode(GL_RENDER);
-
-	// Each hit record has number of names, min depth, max depth, and a list of
-	// names on the stack for the hit.
-	if (hits) {
-		int i;
-		unsigned int min_depth;
-
-		lSelected = buff[3] - 1;
-		min_depth = buff[1];
-		for (i = 1; i < hits; i++) {
-			if (buff[i * 4 + 1] < min_depth) {
-				min_depth = buff[i * 4 + 1];
-				lSelected = buff[i * 4 + 3] - 1;
-			}
-		}
-	}
-
-	glDeleteLists(sphere_list, 1);
-
-	return lSelected;
-
 }
 
 /* ------------------------------------------------------------------------- */
