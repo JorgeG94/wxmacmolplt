@@ -1668,9 +1668,11 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 				OrbSet=NULL;
 			}
 		}
-		OrbSet->NumAlphaOrbs = NumNOrbs;
-		OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
-		if (OrbSet) Orbs.push_back(OrbSet);
+		if (OrbSet) {	//the catch above discards the set when the vectors are cut short
+			OrbSet->NumAlphaOrbs = NumNOrbs;
+			OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
+			Orbs.push_back(OrbSet);
+		}
 	}
 }
 //Handle EOM-CC natural orbitals
@@ -1767,9 +1769,11 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 				OrbSet=NULL;
 			}
 		}
-		OrbSet->NumAlphaOrbs = NumNOrbs;
-		OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
-		if (OrbSet) Orbs.push_back(OrbSet);
+		if (OrbSet) {	//the catch above discards the set when the vectors are cut short
+			OrbSet->NumAlphaOrbs = NumNOrbs;
+			OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
+			Orbs.push_back(OrbSet);
+		}
 	}
 }
 //Parse UHF Natural Orbitals

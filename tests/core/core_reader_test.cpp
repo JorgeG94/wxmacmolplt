@@ -357,8 +357,11 @@ int main(int argc, char ** argv) {
 	CheckLineEndingsAcrossBufferBoundary();
 	CheckOrbitalResize();
 	std::string src(argv[2]);
-	for (int percent : {3, 10, 33, 50, 77, 95})
-		CheckTruncatedRead(src + "/tests/golden/inputs/gamess/exam01.log", percent);
+	// Cut inside the orbital vectors (CI and EOM-CC natural orbitals: exam32,
+	// 34, 45) the readers must give up on the orbitals, not dereference them.
+	for (const char * name : {"exam01.log", "exam32.log", "exam34.log", "exam45.log"})
+		for (int percent : {3, 10, 33, 50, 77, 95})
+			CheckTruncatedRead(src + "/tests/golden/inputs/gamess/" + name, percent);
 	CheckFile(src, "samples/water.log", 1, 3, -74.9659012171);
 	CheckFile(src, "tests/golden/inputs/water_rhf.inp", 1, 3);
 	CheckFile(src, "tests/golden/inputs/ethanol_2frames.xyz", 2, 9);
