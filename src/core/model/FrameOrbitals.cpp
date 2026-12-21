@@ -1293,7 +1293,7 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 //coef. and the Vectors positioned to accept it.
 void ReadGAMESSlogVectors(BufferFile * Buffer, float *Vectors, long MaxFuncs, long NumFuncs) {
 	long	LinePos, iorb;
-	int		nChar;
+	int		nChar = 0;
 	char	LineText[kMaxLineLength+1];
 
 	for (long ifunc=0; ifunc<MaxFuncs; ifunc++) {
