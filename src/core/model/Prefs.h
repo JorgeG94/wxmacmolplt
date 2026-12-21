@@ -106,7 +106,6 @@ class EnergyOptions {
 		float		y1Zero;
 		float		y2Zero;
 		float		yAdjustFactor;
-		float		xAdjustFactor;
 		long		EPlotBallSize;
 		RGBColor	TEColor;
 		RGBColor	MPColor;

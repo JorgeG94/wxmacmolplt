@@ -385,7 +385,6 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	int		nChar;
 	float	*Vectors, *lEnergy;
 	char	*SymType, Line[kMaxLineLength+1];
-	bool	energyError=false;
 
 	maxfuncs = NumFuncs;	//Always true
 	OrbitalRec * OrbSet = NULL;
@@ -449,7 +448,6 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 							lEnergy[iorb+jorb] = lEnergy[iorb+jorb-1];
 							jorb++;
 						}
-						energyError = true;
 					}
 					LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 				}
@@ -778,14 +776,6 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 			Buffer->SkipnLines(1);
 			lProgress->ChangeText("Reading EOM-CC Natural Orbitals");
 
-			bool	Style = false;
-			long begPos = Buffer->GetFilePos();
-			//Determine the style of the orbital output
-			Buffer->SkipnLines(1);
-			Buffer->GetLine(Line);
-			size_t t = strlen(Line);
-			if (t > 5) Style=true;
-			Buffer->SetFilePos(begPos);
 			
 			OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(EOM_CC);
