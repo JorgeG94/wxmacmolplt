@@ -143,6 +143,32 @@ void Check(bool ok, const std::string & what) {
 	}
 }
 
+/// The enum setters reject a value outside the enum and leave the setting alone
+/// (their range checks were always true and accepted anything).
+void SetterRangeChecks() {
+	InputData input;
+	input.Control->SetSCFType(GAMESS_UHF);
+	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(NumGAMESSSCFTypes + 3));
+	Check(input.Control->GetSCFType() == GAMESS_UHF, "SetSCFType ignores a value past the last type");
+	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(GAMESS_Invalid_SCFType));
+	Check(input.Control->GetSCFType() == GAMESS_UHF, "SetSCFType ignores the invalid type");
+
+	input.Data->SetCoordType(CartesianCoordType);
+	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes + 3)) == invalidCoordinateType,
+		"SetCoordType reports a value past the last type as invalid");
+	Check(input.Data->GetCoordType() == CartesianCoordType, "SetCoordType ignores a value past the last type");
+	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes)) == invalidCoordinateType,
+		"SetCoordType rejects the count of types");
+	Check(input.Data->SetCoordType(invalidCoordinateType) == invalidCoordinateType, "SetCoordType rejects the invalid type");
+	Check(input.Data->GetCoordType() == CartesianCoordType, "SetCoordType keeps the type after a rejected value");
+
+	input.Basis->SetPolar(GAMESS_BS_Common_Polar);
+	input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(NumGAMESSBSPolarItems + 3));
+	Check(input.Basis->GetPolar() == GAMESS_BS_Common_Polar, "SetPolar ignores a value past the last type");
+	input.Basis->SetPolar(GAMESS_BS_Invalid_Polar);
+	Check(input.Basis->GetPolar() == GAMESS_BS_Common_Polar, "SetPolar ignores the invalid type");
+}
+
 /// Runs a case unless it is listed as broken and --known-broken was not given.
 void Case(const std::string & name, const std::function<std::string()> & produce) {
 	if (!gOnly.empty() && gOnly != name) return;
@@ -883,6 +909,8 @@ int main(int argc, char ** argv) {
 	// Preferences
 	PrefsCase("prefs-default.xml", *gPreferences);
 	PrefsCase("prefs-changed.xml", ChangedPrefs());
+
+	SetterRangeChecks();
 
 	std::printf("%d checks, %d failures\n", gChecked, gFailures);
 	return gFailures == 0 ? 0 : 1;

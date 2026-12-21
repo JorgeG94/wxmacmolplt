@@ -717,7 +717,7 @@ short BasisGroup::SetDiffuseS(bool state) {
 	return state;
 }
 GAMESS_BS_Polarization BasisGroup::SetPolar(GAMESS_BS_Polarization NewPolar) {
-	if ((NewPolar>=GAMESS_BS_No_Polarization)||(NewPolar<NumGAMESSBSPolarItems)) {
+	if ((NewPolar>=GAMESS_BS_No_Polarization)&&(NewPolar<NumGAMESSBSPolarItems)) {
 		Polar = NewPolar;
 	}
 	return Polar;

@@ -51,7 +51,7 @@ void ControlGroup::InitProgPaneData(void) {
 	SetRPAC(false);
 }
 GAMESS_SCFType ControlGroup::SetSCFType(GAMESS_SCFType NewSCFType) {
-	if ((NewSCFType >= GAMESSDefaultSCFType)||(NewSCFType<NumGAMESSSCFTypes))
+	if ((NewSCFType >= GAMESSDefaultSCFType)&&(NewSCFType<NumGAMESSSCFTypes))
 		SCFType = NewSCFType;
 	return SCFType;
 }

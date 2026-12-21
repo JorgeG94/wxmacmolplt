@@ -178,7 +178,7 @@ CoordinateType DataGroup::SetCoordType(const char * CoordText) {
 	return (CoordinateType) Coord;
 }
 CoordinateType DataGroup::SetCoordType(CoordinateType NewType) {
-	if ((NewType<UniqueCoordType)&&(NewType>NumberCoordinateTypes)) return invalidCoordinateType;
+	if ((NewType<UniqueCoordType)||(NewType>=NumberCoordinateTypes)) return invalidCoordinateType;
 	Coord = NewType;
 	return (CoordinateType) Coord;
 }
