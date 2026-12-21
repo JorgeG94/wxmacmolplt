@@ -20,10 +20,9 @@
  *
  *   --update        write the references (only for an intended change of the
  *                   output; read the diff and explain every line).
- *   --known-broken  also run the cases in kKnownBroken. They overflow a
- *                   stack buffer today and crash (or abort under ASan), so
- *                   they are skipped otherwise. The entry goes with the fix
- *                   of the writer, and the case then runs like any other.
+ *   --known-broken  also run the cases in kKnownBroken (writer defects not yet
+ *                   fixed: they may crash, so they are skipped otherwise). The
+ *                   entry goes with the fix of the writer.
  *   --only=<case>   run one case (for example to see the sanitizer report of one
  *                   known-broken case: --known-broken --only=long-exetyp-125.inp).
  */
@@ -59,11 +58,9 @@ public:
 
 namespace {
 
-/// Cases that overflow a fixed buffer in the writer today. Each entry goes
-/// with the fix of that writer (stage 3), and the case then runs normally.
+/// Cases whose writer crashes or overflows today. An entry goes with the fix of that
+/// writer, and the case then runs like any other. Empty at present.
 const std::set<std::string> kKnownBroken = {
-	// $VEC with GUESS=MOREAD and no basis set: null pointer in GuessGroup::WriteVecGroup.
-	"guess-moread-without-basis.inp",
 };
 
 bool gUpdate = false;
@@ -468,7 +465,8 @@ std::string GuessDecks() {
 }
 
 /// GUESS=MOREAD for a molecule without a basis set or orbitals: GuessGroup::WriteVecGroup
-/// calls GetNumBasisFuncs on the null BasisSet and crashes.
+/// used to call GetNumBasisFuncs on the null BasisSet and crash; it now writes the
+/// "You must provide a $VEC group here!" reminder.
 std::string GuessMoreadWithoutBasisDeck() {
 	return WaterDeck([](MoleculeData &, InputData & input) {
 		input.Guess->SetGuess(static_cast<short>(MOREADGuessType));

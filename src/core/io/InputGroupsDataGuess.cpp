@@ -588,10 +588,12 @@ void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
 	if (GetGuess() == 3) {
 		Frame * lFrame = lData->GetCurrentFramePtr();
 		BasisSet * lBasis = lData->GetBasisSet();
-		long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
 		short tempVec = GetVecSource();
 		const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
-		if ((tempVec != 1)&&(Orbs->size() > 0)) {
+		// Without a basis set the number of basis functions is unknown, so no $VEC
+		// group can be written: leave the same reminder as for a missing orbital set.
+		if (lBasis && (tempVec != 1)&&(Orbs->size() > 0)) {
+			long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
 			if ((tempVec<=0)||(tempVec > (Orbs->size() + 2))) tempVec = 2;
 			if (tempVec > 1) {
 				OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
