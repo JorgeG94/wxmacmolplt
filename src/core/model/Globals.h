@@ -41,7 +41,6 @@ struct RGBColor {
 };
 
 #ifdef _MSC_VER
-#define snprintf _snprintf
 //VS apparently lacks these functions
 int strcasecmp(const char * a, const char * b);
 int strncasecmp(const char * a, const char * b, int l);

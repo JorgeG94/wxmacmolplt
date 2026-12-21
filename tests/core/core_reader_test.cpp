@@ -18,6 +18,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <string>
 
 static int gFailures = 0;
@@ -32,6 +33,60 @@ public:
 static void Check(bool ok, const std::string & what) {
 	printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
 	if (!ok) gFailures++;
+}
+
+static void CheckLineBackups() {
+	for (const std::string & eol : {std::string("\n"), std::string("\r\n"), std::string("\r")}) {
+		std::string text = "alpha" + eol + "bravo" + eol + "charlie";
+		BufferFile buffer(text.data(), static_cast<long>(text.size()));
+		const FileOffset last = static_cast<FileOffset>(text.find("charlie"));
+		buffer.SetFilePos(last + 2);
+		buffer.BackupnLines(0);
+		Check(buffer.GetFilePos() == last, "back up to current line");
+		buffer.SetFilePos(last + 2);
+		buffer.BackupnLines(1);
+		Check(buffer.GetFilePos() == static_cast<FileOffset>(text.find("bravo")),
+			  "back up to previous line");
+		buffer.SetFilePos(last + 2);
+		buffer.BackupnLines(9);
+		Check(buffer.GetFilePos() == 0, "back up to beginning of file");
+	}
+
+	std::string trailing = "alpha\r\n\r\ncharlie\r\n";
+	BufferFile trailingBuffer(trailing.data(), static_cast<long>(trailing.size()));
+	trailingBuffer.SetFilePos(static_cast<FileOffset>(trailing.find("charlie")));
+	char line[kMaxLineLength];
+	trailingBuffer.GetLine(line);
+	trailingBuffer.BackupnLines(0);
+	Check(trailingBuffer.GetFilePos() == static_cast<FileOffset>(trailing.size()),
+		  "back up at end of a CRLF-terminated file");
+	trailingBuffer.BackupnLines(1);
+	Check(trailingBuffer.GetFilePos() == static_cast<FileOffset>(trailing.find("charlie")),
+		  "back up from end of file");
+	trailingBuffer.BackupnLines(1);
+	Check(trailingBuffer.GetFilePos() == 7, "back up to an empty CRLF line");
+
+	std::string text(kBufferSize - 1, 'a');
+	text += "\r\nbravo\r\ncharlie";
+	std::unique_ptr<FILE, decltype(&fclose)> file(tmpfile(), &fclose);
+	if (!file) {
+		Check(false, "create temporary file for buffer boundary test");
+		return;
+	}
+	if (fwrite(text.data(), 1, text.size(), file.get()) != text.size() ||
+			fflush(file.get()) != 0) {
+		Check(false, "write temporary file for buffer boundary test");
+		return;
+	}
+	BufferFile buffer(file.get(), false);
+	buffer.SetFilePos(kBufferSize);
+	buffer.BackupnLines(0);
+	Check(buffer.GetFilePos() == kBufferSize + 1,
+		  "back up at a CRLF split between buffers");
+	buffer.SetFilePos(static_cast<FileOffset>(text.find("charlie") + 2));
+	buffer.BackupnLines(1);
+	Check(buffer.GetFilePos() == static_cast<FileOffset>(text.find("bravo")),
+		  "back up across a CRLF buffer boundary");
 }
 
 /// Reads path the way MolDisplayWin::OpenFile does for these types.
@@ -160,6 +215,7 @@ int main(int argc, char ** argv) {
 		return 2;
 	}
 	Check(InitCorePreferences(argv[1]), "default preferences read");
+	CheckLineBackups();
 	std::string src(argv[2]);
 	CheckFile(src, "samples/water.log", 1, 3, -74.9659012171);
 	CheckFile(src, "tests/golden/inputs/water_rhf.inp", 1, 3);

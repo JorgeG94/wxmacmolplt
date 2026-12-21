@@ -492,30 +492,48 @@ long BufferFile::PutText(const char * Text)	//This requires a NULL terminated st
 	return TextChars;	//Return the number of characters written
 }
 void BufferFile::BackupnLines(long nBack) {
-	for (long nBacked=0; nBacked<=nBack; nBacked++) {
-		if ((BufferStart+BufferPos)<=0) break;	//Beginning of file reached
-		if (BufferPos == 0) {
-			FileOffset cPos = GetFilePos();
-			BufferStart = MAX(0, (BufferStart-BufferSize-1)); 
-			AdvanceBuffer();
-			BufferPos = (long) (cPos-BufferStart);	//Set pos to end of buffer
+	if (nBack < 0 || GetFilePos() <= 0 || ByteCount <= 0) return;
+
+	auto byteAt = [this](FileOffset pos) {
+		// Refill a whole block behind pos when scanning backwards.
+		if (pos < BufferStart)
+			SetFilePos(MAX(static_cast<FileOffset>(0), pos - BufferSize + 1));
+		else if (pos >= BufferStart + BufferSize)
+			SetFilePos(pos);
+		return Buffer[static_cast<long>(pos - BufferStart)];
+	};
+
+	FileOffset pos = MIN(GetFilePos(), ByteCount - 1);
+	for (long nBacked = 0; ; ++nBacked) {
+		while (pos > 0 && byteAt(pos) != '\r' && byteAt(pos) != '\n')
+			--pos;
+		char c = byteAt(pos);
+		if (c != '\r' && c != '\n') {
+			SetFilePos(0);
+			return;
 		}
-		while ((Buffer[BufferPos] != 13)&&(Buffer[BufferPos] != 10)) {
-			BufferPos --;
-			if ((BufferStart+BufferPos)==0) break;	//Beginning of file reached
-			if (BufferPos == 0) {	//Back up one buffer block
-				FileOffset cPos = GetFilePos();
-				BufferStart = MAX(0, (BufferStart-BufferSize-1));
-				AdvanceBuffer();
-				BufferPos = (long) (cPos-BufferStart-1);	//Set pos to end of buffer
-				if (BufferPos<0) BufferPos = 0;	//Don't think this is possible, but just to be safe.
+		FileOffset start = pos;
+		FileOffset end = pos + 1;
+		if (c == '\n' && pos > 0 && byteAt(pos - 1) == '\r')
+			--start;
+		else if (c == '\r' && end < ByteCount && byteAt(end) == '\n')
+			++end;
+		if (nBacked == nBack) {
+			if (end == ByteCount) {
+				// SetFilePos at EOF reloads even for a borrowed memory buffer.
+				SetFilePos(end - 1);
+				++BufferPos;
+			} else {
+				SetFilePos(end);
 			}
+			return;
 		}
-		if ((Buffer[BufferPos]==10)&&(Buffer[BufferPos-1]==13)) BufferPos--;
-		BufferPos --;
+		if (start == 0) {
+			SetFilePos(0);
+			return;
+		}
+		pos = start - 1;
 	}
-	if (BufferPos>0) BufferPos += 2;
-	if (BufferPos <0) BufferPos = 0;
 }
 void BufferFile::SkipnLines(long nSkip) {
 	for (long nSkipped=0; nSkipped<nSkip; nSkipped++) {	//advance until a line feed or return is found
