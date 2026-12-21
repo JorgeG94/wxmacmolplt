@@ -22,12 +22,6 @@ GradientData::GradientData(void) {
 	Maximum = 0.0f;	//placeholder only, see HasMaximum
 	RMSKnown = false;
 	MaximumKnown = false;
-	CartesianGradient = NULL;
-	CartAllocation = 0;
-}
-
-GradientData::~GradientData(void) {
-	if (CartesianGradient) delete [] CartesianGradient;
 }
 //Buffer should be positioned at the nserch line
 bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
@@ -39,49 +33,42 @@ bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
 
 	FileOffset	StartPosition = Buffer->GetFilePos();
 	//read in the complete cartesian gradient
-	CartesianGradient = new CPoint3D[NumAtoms];
-	CartAllocation = NumAtoms;
-	if (CartesianGradient) {
-		result = true;
-		if (Style) {	//new style gradient output sans actual coordinates
-			Buffer->SkipnLines(7);
-			int lscantarget = 6;
-			if (Style == 2) lscantarget = 5;
-			for (iline=0; iline<NumAtoms; iline++) {
-				Buffer->GetLine(Line);
-				if (Style == 1)
-					scanerr = sscanf(Line, "%ld %s %f %f %f %f", &test, token, &nucCharge,
-									 &(CartesianGradient[iline].x), &(CartesianGradient[iline].y),
-									 &(CartesianGradient[iline].z));
-				else if (Style == 2)
-					scanerr = sscanf(Line, "%ld %s %f %f %f", &test, token,
-									 &(CartesianGradient[iline].x), &(CartesianGradient[iline].y),
-									 &(CartesianGradient[iline].z));
-				if ((scanerr != lscantarget)||(test!=(iline+1))) {
-					delete [] CartesianGradient;
-					CartesianGradient = NULL;
-					CartAllocation = 0;
-					result = false;
-					Buffer->SetFilePos(StartPosition);
-					break;
-				}
+	CartesianGradient.assign(static_cast<size_t>(NumAtoms), CPoint3D());
+	result = true;
+	if (Style) {	//new style gradient output sans actual coordinates
+		Buffer->SkipnLines(7);
+		int lscantarget = 6;
+		if (Style == 2) lscantarget = 5;
+		for (iline=0; iline<NumAtoms; iline++) {
+			Buffer->GetLine(Line);
+			if (Style == 1)
+				scanerr = sscanf(Line, "%ld %s %f %f %f %f", &test, token, &nucCharge,
+								 &(CartesianGradient[iline].x), &(CartesianGradient[iline].y),
+								 &(CartesianGradient[iline].z));
+			else if (Style == 2)
+				scanerr = sscanf(Line, "%ld %s %f %f %f", &test, token,
+								 &(CartesianGradient[iline].x), &(CartesianGradient[iline].y),
+								 &(CartesianGradient[iline].z));
+			if ((scanerr != lscantarget)||(test!=(iline+1))) {
+				CartesianGradient.clear();
+				result = false;
+				Buffer->SetFilePos(StartPosition);
+				break;
 			}
-		} else {		//old style, both coords and gradient on each line
-			float	xc, yc, zc;
-			Buffer->SkipnLines(9);
-			for (iline=0; iline<NumAtoms; iline++) {
-				Buffer->GetLine(Line);
-				scanerr = sscanf(Line, "%ld %s %f %f %f %f %f %f %f", &test, token,
-					&nucCharge, &xc, &yc, &zc, &(CartesianGradient[iline].x),
-					&(CartesianGradient[iline].y), &(CartesianGradient[iline].z));
-				if ((scanerr != 9)||(test!=(iline+1))) {
-					delete [] CartesianGradient;
-					CartesianGradient = NULL;
-					CartAllocation = 0;
-					result = false;
-					Buffer->SetFilePos(StartPosition);
-					break;
-				}
+		}
+	} else {		//old style, both coords and gradient on each line
+		float	xc, yc, zc;
+		Buffer->SkipnLines(9);
+		for (iline=0; iline<NumAtoms; iline++) {
+			Buffer->GetLine(Line);
+			scanerr = sscanf(Line, "%ld %s %f %f %f %f %f %f %f", &test, token,
+				&nucCharge, &xc, &yc, &zc, &(CartesianGradient[iline].x),
+				&(CartesianGradient[iline].y), &(CartesianGradient[iline].z));
+			if ((scanerr != 9)||(test!=(iline+1))) {
+				CartesianGradient.clear();
+				result = false;
+				Buffer->SetFilePos(StartPosition);
+				break;
 			}
 		}
 	}
@@ -109,7 +96,8 @@ bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
 	return result;
 }
 void GradientData::DeriveSummaryFromVectors(void) {
-	if (!CartesianGradient || CartAllocation <= 0) return;
+	if (CartesianGradient.empty()) return;
+	const long CartAllocation = static_cast<long>(CartesianGradient.size());
 	double sumSquares = 0.0, largest = 0.0;
 	for (long i = 0; i < CartAllocation; i++) {
 		const float components[3] = {CartesianGradient[i].x, CartesianGradient[i].y,
@@ -123,7 +111,7 @@ void GradientData::DeriveSummaryFromVectors(void) {
 	if (!MaximumKnown) SetMaximum((float) largest);
 }
 bool GradientData::RetrieveAtomGradient(long theAtom, CPoint3D & GradientVector) const {
-	if ((CartesianGradient!=NULL)&&(theAtom<CartAllocation)) {
+	if ((theAtom>=0)&&(theAtom<static_cast<long>(CartesianGradient.size()))) {
 		GradientVector = CartesianGradient[theAtom];
 		return true;
 	}

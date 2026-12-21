@@ -289,9 +289,7 @@ void GradientData::ReadXML(XMLElement * grad) {
 										if (cols == 3) {	//should always be exactly 3 cols
 											if (child->getAttributeValue(CML_convert(rowsAttr), rows)) {
 												if (rows > 0) {
-													delete [] CartesianGradient;
-													CartesianGradient = new CPoint3D[rows];
-													CartAllocation = rows;
+													CartesianGradient.assign(static_cast<size_t>(rows), CPoint3D());
 													int pos = 0, nchar;
 													const char * value = child->getValue();
 													for (int j=0; j<rows; j++) {
@@ -301,9 +299,7 @@ void GradientData::ReadXML(XMLElement * grad) {
 																		   &(CartesianGradient[j].z), &nchar);
 														pos += nchar;
 														if (count != 3) {
-															delete [] CartesianGradient;
-															CartesianGradient = NULL;
-															CartAllocation = 0;
+															CartesianGradient.clear();
 															break;
 														}
 													}

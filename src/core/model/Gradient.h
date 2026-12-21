@@ -20,11 +20,11 @@ class GradientData {
 		float		Maximum;	// valid only if HasMaximum()
 		bool		RMSKnown;
 		bool		MaximumKnown;
-		CPoint3D *	CartesianGradient;
-		long		CartAllocation;
+		std::vector<CPoint3D>	CartesianGradient;	// one vector per atom, empty if not available
 	public:
 		GradientData(void);
-		~GradientData(void);
+		GradientData(const GradientData &) = delete;
+		GradientData & operator=(const GradientData &) = delete;
 		float GetRMS(void) const {return RMS;};
 		float GetMaximum(void) const {return Maximum;};
 		/* The summary values are either read from the file or derived from the
@@ -51,7 +51,7 @@ class GradientData {
 		/* Test to see if the gradient vector is available for display.
 		 * @param NumAtoms the number of atoms for the coordinates to confirm the gradient vector is the same length
 		 */
-		bool GradientVectorAvailable(long NumAtoms) const {return ((CartesianGradient!=NULL)&&(CartAllocation==NumAtoms));};
+		bool GradientVectorAvailable(long NumAtoms) const {return (!CartesianGradient.empty() && (static_cast<long>(CartesianGradient.size())==NumAtoms));};
 		void WriteXML(XMLElement * parent);
 		void ReadXML(XMLElement * gradXML);
 };

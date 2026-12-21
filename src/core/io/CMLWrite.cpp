@@ -830,12 +830,12 @@ void GradientData::WriteXML(XMLElement * parent) {
 														  rbuf.str().c_str());
 		maxEle->addAttribute(CML_convert(titleAttr), CML_convert(MMP_MaxGradient));
 	}
-	if (CartAllocation) {
+	if (!CartesianGradient.empty()) {
 		//Add as a matrix
 		std::ostringstream gradbuf;
 		gradbuf << std::setprecision(digits);
 		char line[kMaxLineLength];
-		for (int i=0; i<CartAllocation; i++) {
+		for (size_t i=0; i<CartesianGradient.size(); i++) {
 			if (i>0) gradbuf << " ";
 			gradbuf << CartesianGradient[i].x << " " 
 				<< CartesianGradient[i].y << " "
@@ -846,7 +846,7 @@ void GradientData::WriteXML(XMLElement * parent) {
 		grad->addAttribute(CML_convert(dataTypeAttr), "xsd:decimal");//required for the matrix XML element
 		grad->addAttribute(CML_convert(titleAttr), CML_convert(MMP_CartesianGradient));
 		grad->addAttribute(CML_convert(columnsAttr), "3");
-		snprintf(line, kMaxLineLength, "%ld", CartAllocation);
+		snprintf(line, kMaxLineLength, "%zu", CartesianGradient.size());
 		grad->addAttribute(CML_convert(rowsAttr), line);
 	}
 }
