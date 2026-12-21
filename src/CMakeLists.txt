@@ -51,7 +51,12 @@ add_library(macmolplt_core STATIC
     core/io/Files.cpp
     core/io/InputData.cpp
     core/io/InputDataRead.cpp
-    core/io/ReaderUtil.cpp
+    core/io/InputDeckWriter.cpp
+    core/io/InputGroupsControl.cpp
+    core/io/InputGroupsDataGuess.cpp
+    core/io/InputGroupsDFTFragments.cpp
+    core/io/InputGroupsSolver.cpp
+    core/io/InputGroupsSystemBasis.cpp
     core/io/readers/GamessInputReader.cpp
     core/io/readers/GamessLogHelpers.cpp
     core/io/readers/GamessLogReader.cpp
@@ -63,6 +68,7 @@ add_library(macmolplt_core STATIC
     core/io/readers/MopacReader.cpp
     core/io/readers/PDBReader.cpp
     core/io/readers/XYZReader.cpp
+    core/io/ReaderUtil.cpp
     core/io/XML.cpp
 )
 set_target_properties(macmolplt_core PROPERTIES OUTPUT_NAME macmolplt)
@@ -92,6 +98,8 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
+            core/io/InputGroupsDFTFragments.cpp
+            core/io/InputGroupsSystemBasis.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
