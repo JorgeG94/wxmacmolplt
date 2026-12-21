@@ -19,6 +19,7 @@
 #include "GlobalExceptions.h"
 #include "MyTypes.h"
 #include "Prefs.h"
+#include <algorithm>
 #include <string.h>
 
 extern WinPrefs *	gPreferences;
@@ -199,7 +200,7 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 			throw DataError();
 		}
 		//Allocate the Buffer
-		BufferSize = (long) MIN(kBufferSize, ByteCount);
+		BufferSize = (long) std::min(static_cast<FileOffset>(kBufferSize), ByteCount);
 		BlockLengths.back() = ByteCount;
 	}
 	if (BufferSize <= 0) throw MemoryError("Invalid buffer size!");
@@ -391,7 +392,7 @@ bool BufferFile::LocateFinalEnergy(FileOffset Limit) {
 
 void BufferFile::AdvanceBuffer(void) {
 	if (IOType == 1) {	//Write mode
-		long BytesToWrite = MIN(BufferSize, BufferPos);
+		long BytesToWrite = std::min(BufferSize, BufferPos);
 		if (BytesToWrite > 0) {
 			if (!myFile) throw FileError(0);
 			if (FileSeek(myFile, BufferStart) != 0) throw FileError();
@@ -401,7 +402,7 @@ void BufferFile::AdvanceBuffer(void) {
 			BufferPos = 0;
 		}
 	} else {	//Read mode
-		long BytesToRead = (long) MIN(BufferSize, (ByteCount-(BufferStart+BufferPos)));
+		long BytesToRead = (long) std::min(static_cast<FileOffset>(BufferSize), (ByteCount-(BufferStart+BufferPos)));
 		if (BytesToRead > 0) {
 			if (!myFile) throw FileError(0);
 			if (FileSeek(myFile, BufferStart+BufferPos) != 0) throw FileError();
@@ -418,7 +419,7 @@ long BufferFile::Read(Ptr Target, long NumBytes) {
 	if ((NumBytes+BufferStart+BufferPos)>BlockLengths.back()) throw DataError();
 	while (BytesRead<NumBytes) {
 		if (BufferPos>=BufferSize) AdvanceBuffer();
-		BlockSize = MIN((NumBytes-BytesRead), (BufferSize-BufferPos));
+		BlockSize = std::min((NumBytes-BytesRead), (BufferSize-BufferPos));
 		memcpy(&(Target[BytesRead]), &(Buffer[BufferPos]), BlockSize);
 		BytesRead += BlockSize;
 		BufferPos += BlockSize;
@@ -484,13 +485,13 @@ void BufferFile::BackupnLines(long nBack) {
 	auto byteAt = [this](FileOffset pos) {
 		// Refill a whole block behind pos when scanning backwards.
 		if (pos < BufferStart)
-			SetFilePos(MAX(static_cast<FileOffset>(0), pos - BufferSize + 1));
+			SetFilePos(std::max(pos - BufferSize + 1, static_cast<FileOffset>(0)));
 		else if (pos >= BufferStart + BufferSize)
 			SetFilePos(pos);
 		return Buffer[static_cast<long>(pos - BufferStart)];
 	};
 
-	FileOffset pos = MIN(GetFilePos(), ByteCount - 1);
+	FileOffset pos = std::min(GetFilePos(), ByteCount - 1);
 	for (long nBacked = 0; ; ++nBacked) {
 		while (pos > 0 && byteAt(pos) != '\r' && byteAt(pos) != '\n')
 			--pos;
@@ -685,7 +686,7 @@ long BufferFile::Write(const char * Source, long NumBytes) {
 
 		while (BytesWritten<NumBytes) {
 			if (BufferPos>=BufferSize) AdvanceBuffer();
-			BlockSize = MIN((NumBytes-BytesWritten), (BufferSize-BufferPos));
+			BlockSize = std::min((NumBytes-BytesWritten), (BufferSize-BufferPos));
 			memcpy(&(Buffer[BufferPos]), &(Source[BytesWritten]), BlockSize);
 			BytesWritten += BlockSize;
 			BufferPos += BlockSize;

@@ -50,11 +50,6 @@ typedef char * Ptr;
 typedef unsigned char Boolean;
 typedef unsigned char Str255 [256];
 
-// Last users: src/core/io/BFiles.cpp. Everything else uses std::min/std::max;
-// remove these two macros when BFiles.cpp does.
-#define MAX(x, y)		(((x)>(y)) ? (x) : (y))
-#define MIN(x, y)		(((x)>(y)) ? (y) : (x))
-
 //#define ChipmanCode	1	//Define to include the Chipman solvent surface code
 
 /// A window rectangle in screen coordinates; -1 means "not set".
