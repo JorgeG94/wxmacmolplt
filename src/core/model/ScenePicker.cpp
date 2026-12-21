@@ -243,6 +243,22 @@ bool OffsetPipe(const View & view, const CPoint3D & p1, const CPoint3D & p2, Vec
 }
 
 // ---------------------------------------------------------------------------
+// Bond sites
+
+/// DrawBondSite: a rod from the atom's centre of the site's radius, with a
+/// sphere of that radius on its far end only.
+void TestBondSites(const Scene & scene, const View & view, Nearest & nearest) {
+	for (const SceneBondSite & site : scene.bondSites) {
+		if (!(site.radius > 0.0f) || !(site.length > 0.0f)) continue;
+		const Vec3 start(site.position);
+		const Vec3 end = start + Vec3(site.direction) * site.length;
+		double t = 0.0;
+		if (Cylinder(view.ray, start, end, site.radius, kCapAtEnd, t))
+			nearest.Offer(site.PickId(), t);
+	}
+}
+
+// ---------------------------------------------------------------------------
 // Annotations
 
 /// A dashed line of the annotation: the renderer draws a flat strip of half
@@ -405,10 +421,7 @@ ScenePicker::Result ScenePicker::Pick(const Scene & scene, const Camera & camera
 	Nearest nearest;
 	TestAtoms(scene, view, nearest);
 	TestBonds(scene, view, nearest);
-	// Bond sites (the places on an atom a bond can be added, shown in edit
-	// mode) go here when the scene carries them: sphere-sized caps on the
-	// atom, offered as ScenePickId::BondSite(atom, site), tested after the
-	// atoms and bonds so a tie goes to the atom.
+	TestBondSites(scene, view, nearest);
 	TestAnnotations(scene, view, nearest);
 	TestSurfaceHandles(scene, view, nearest);
 	return nearest.Result();

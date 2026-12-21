@@ -26,11 +26,11 @@ enum CylinderCaps : unsigned int {
 ///   1. atoms: pickable ones (SceneAtom::IsPickable); none in wireframe;
 ///   2. bonds: pickable ones, every pipe of a multiple bond, the sphere chain
 ///      of hydrogen and aromatic bonds and the end caps of wireframe bonds;
-///   3. annotations: the dashed lines, arcs, rings and half discs they draw;
-///   4. the end handles of visible 1D surfaces.
+///   3. bond sites: the capped rods of edit mode (SceneBondSite);
+///   4. annotations: the dashed lines, arcs, rings and half discs they draw;
+///   5. the end handles of visible 1D surfaces.
 /// Labels, vectors, axes, symmetry elements and the meshes of surfaces are
-/// not picked; neither are bond sites (the scene does not carry them yet:
-/// they belong after the atoms in TestBondSites's place in Pick).
+/// not picked.
 class ScenePicker {
 public:
 	struct Result {
@@ -44,8 +44,8 @@ public:
 
 	/// What is nearest to the camera at (x, y), pixels from the viewport's top
 	/// left corner. Nearest wins. A tie (the same distance exactly) goes to
-	/// the object tested first: atoms, then bonds, then annotations, then
-	/// surface handles, each in scene order; so the result never depends on
+	/// the object tested first: atoms, then bonds, then bond sites,
+	/// then annotations, then surface handles, each in scene order; so the result never depends on
 	/// anything but the scene, the camera and the position. None, with the
 	/// distance zero, when nothing is there or the camera cannot make a ray.
 	static Result Pick(const Scene & scene, const Camera & camera,

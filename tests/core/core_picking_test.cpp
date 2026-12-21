@@ -324,6 +324,38 @@ static void TestHandMadeScenes() {
 	std::get<SceneSurface1D>(lines.surfaces[0]).profile.segments.clear();
 	Check(rig.PickAt(lines, CPoint3D(-2, 0, 0)).IsNone(), "scene: an empty plot has no handles");
 
+	// Bond sites: a rod from the atom's centre with a ball on its far end.
+	Scene sites;
+	sites.atoms.push_back(MakeAtom(4, 0.0f, 0.0f, 0.0f, 0.5f));
+	SceneBondSite site;
+	site.atomIndex = 4;
+	site.site = 2;
+	site.position = CPoint3D(0, 0, 0);
+	site.direction = CPoint3D(1, 0, 0);
+	site.length = 1.5f;
+	site.radius = 0.1f;
+	sites.bondSites.push_back(site);
+	Check(rig.PickAt(sites, CPoint3D(1.0f, 0, 0)) == ScenePickId::BondSite(4, 2),
+		  "scene: a bond site is picked on its rod outside the atom");
+	Check(rig.PickAt(sites, CPoint3D(1.55f, 0, 0)) == ScenePickId::BondSite(4, 2),
+		  "scene: ...and on the ball at its end, beyond the rod");
+	Check(rig.PickAt(sites, CPoint3D(1.7f, 0, 0)).IsNone(), "scene: ...but not past the ball");
+	Check(rig.PickAt(sites, CPoint3D(1.0f, 0.3f, 0)).IsNone(), "scene: ...nor beside the rod");
+	Check(rig.PickAt(sites, CPoint3D(0, 0, 0)) == ScenePickId::Atom(4),
+		  "scene: the atom in front of a site's start wins at its centre");
+	sites.bondSites[0].direction = CPoint3D(0, 0, 1);
+	Check(rig.PickAt(sites, CPoint3D(0, 0, 1.6f)) == ScenePickId::BondSite(4, 2),
+		  "scene: a site pointing at the viewer covers the atom's centre with its ball");
+	sites.bondSites[0].direction = CPoint3D(1, 0, 0);
+	SceneBondSite second = sites.bondSites[0];
+	second.site = 3;
+	second.direction = CPoint3D(-1, 0, 0);
+	sites.bondSites.push_back(second);
+	Check(rig.PickAt(sites, CPoint3D(-1.0f, 0, 0)) == ScenePickId::BondSite(4, 3),
+		  "scene: each site of an atom is told apart");
+	sites.bondSites[1].radius = 0.0f;
+	Check(rig.PickAt(sites, CPoint3D(-1.0f, 0, 0)).IsNone(), "scene: a site of no radius is not picked");
+
 	// Ties: the same distance goes to the atom, whatever else is there.
 	Scene tie;
 	tie.atoms.push_back(MakeAtom(0, 0.0f, 0.0f, 0.0f, 1.0f));
