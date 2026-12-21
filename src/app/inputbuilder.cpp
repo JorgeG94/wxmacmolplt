@@ -2103,7 +2103,7 @@ void InputBuilderWindow::SetupGVBItems() {
 		if (TmpInputRec->SCF->GetGVBNumOpenShells() > num) {	//This shouldn't happen?
 			for (long i=num; i<TmpInputRec->SCF->GetGVBNumOpenShells(); i++)
 				t.push_back(0);
-		} else if (TmpInputRec->SCF->GetGVBNumOpenShells() > num)
+		} else if (TmpInputRec->SCF->GetGVBNumOpenShells() < num)
 			num =TmpInputRec->SCF->GetGVBNumOpenShells();
 		std::ostringstream degString;
 		for (int i=0; i<num; i++) {
