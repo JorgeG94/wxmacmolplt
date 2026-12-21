@@ -930,9 +930,10 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				if (SIMOMM) {	//copy over the MM atoms so that they will be in the same order
 					for (int iatom=0; iatom<lpFrame->GetNumAtoms(); ++iatom) {
 						if (lpFrame->Atoms[iatom].IsSIMOMMAtom()) {
-							lFrame->AddAtom(lpFrame->Atoms[iatom].Type, 
+							//mark the atom just added; its index in lFrame is not iatom unless the MM atoms lead
+							mpAtom * newAtom = lFrame->AddAtom(lpFrame->Atoms[iatom].Type,
 											lpFrame->Atoms[iatom].Position);
-							lFrame->Atoms[iatom].IsSIMOMMAtom(true);
+							if (newAtom) newAtom->IsSIMOMMAtom(true);
 						}
 					}
 				}
