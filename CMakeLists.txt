@@ -218,8 +218,8 @@ if(MMP_BUILD_TESTS)
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             # --render-image must not depend on the system appearance: the same
             # image, drawn under a dark GTK theme, matches the reference
-            # (OpenGLGraphics.cpp turns a white background black in dark mode
-            # unless gRenderImageMode is set).
+            # (MolDisplayWin::DoPrefDependent turns a white background black in
+            # dark mode unless gRenderImageMode is set).
             add_test(NAME render/dark-mode-water-default
                 COMMAND Python3::Interpreter
                     ${PROJECT_SOURCE_DIR}/tests/golden/run_render_goldens.py

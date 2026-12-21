@@ -12,8 +12,8 @@ the golden tests; `docs/renderer-plan.md` is the plan for the renderer work.
 | Path | What | Rules |
 | --- | --- | --- |
 | `src/core/` | `libmacmolplt`: model, readers (`io/`), basis sets, orbitals, grids (`quantum/`), scene builder, camera, public API (`api/`) | Plain C++17. No wxWidgets, OpenGL or app headers; they are not on its include path, and the core-only CI job enforces it. |
-| `src/render/` | Legacy OpenGL renderer (`OpenGLGraphics.cpp`, `glf.cpp`) | Draws from `Scene` records (see the plan). |
-| `src/app/` | wxWidgets GUI, canvas, dialogs, headless modes (`main.cpp`) | |
+| `src/render/` | `RenderBackend.h` (the interface), `GLRenderBackend` (legacy OpenGL), `GLPreviewRenderer` (builder preview) | Draws from `Scene` and `Camera`; no wx or GL in the interface header. |
+| `src/app/` | wxWidgets GUI, canvas (input only; it owns the backend), `WindowProjection`, dialogs, headless modes (`main.cpp`) | No GL calls. |
 | `python/` | nanobind bindings (`src/bindings.cpp`), package, pytest tests | Built by `pip install .` with the app off. |
 | `tests/core/` | C++ tests of the core: readers, camera, `scene_dump` | Built with `-Werror`. |
 | `tests/golden/` | Golden tests: data dumps, scene dumps, PNG images | See below. |
@@ -146,7 +146,7 @@ are all they know. They also cannot see each other's work.
   binding; new image goldens and a picking prototype; reviewing a diff while
   you continue.
 - Do not split one feature across agents, and never let two agents edit the
-  same file at once. `OpenGLGraphics.cpp`, `Scene.*`, `main.cpp`,
+  same file at once. `GLRenderBackend.cpp`, `Scene.*`, `main.cpp`,
   `MolDisplayWin.*`, CMake files and the test manifests have one owner at a
   time.
 - Searching and reading (where is X drawn, what calls Y) suit a read-only

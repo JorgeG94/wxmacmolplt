@@ -154,7 +154,7 @@ void TestAtoms(const Scene & scene, const View & view, Nearest & nearest) {
 }
 
 // ---------------------------------------------------------------------------
-// Bonds: DrawBond in OpenGLGraphics.cpp is the model for every number here.
+// Bonds: DrawBond in GLRenderBackend.cpp is the model for every number here.
 
 void TestSphereChain(const View & view, const Vec3 & start, const Vec3 & end, double radius,
 					 const ScenePickId & id, Nearest & nearest) {
