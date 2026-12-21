@@ -108,6 +108,10 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/GamessLogReader.cpp
             core/io/readers/GamessTrajectoryReader.cpp
             core/io/XML.cpp
+            core/io/InputDeckWriter.cpp
+            core/io/BFiles.cpp
+            core/model/MoleculeData.cpp
+            core/model/FrameVibrations.cpp
             core/quantum/BasisSet.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
