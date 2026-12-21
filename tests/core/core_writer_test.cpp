@@ -62,13 +62,8 @@ namespace {
 /// Cases that overflow a fixed buffer in the writer today. Each entry goes
 /// with the fix of that writer (stage 3), and the case then runs normally.
 const std::set<std::string> kKnownBroken = {
-	// "EXETYP=%s " is built in char[133] (InputGroupsControl.cpp): 125 or more characters overflow.
-	"long-exetyp-125.inp",
-	"long-exetyp-255.inp",
 	// $VEC with GUESS=MOREAD and no basis set: null pointer in GuessGroup::WriteVecGroup.
 	"guess-moread-without-basis.inp",
-	// INDAT by fragment reads past the end of FMOFragmentIds in MoleculeData::WriteINDAT.
-	"fmo-by-fragment.inp",
 };
 
 bool gUpdate = false;
