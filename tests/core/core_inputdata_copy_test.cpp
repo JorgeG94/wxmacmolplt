@@ -56,6 +56,18 @@ std::string Deck(InputData & options, MoleculeData & data) {
 	return eol == std::string::npos ? all : all.substr(eol + 1);
 }
 
+/// The settings of the DFT, EFP and FMO groups, which the deck does not always show.
+std::string ValueGroups(const InputData & options) {
+	std::ostringstream text;
+	text << options.DFT.GetFunctional() << ' ' << options.DFT.MethodGrid() << ' '
+		 << options.DFT.GetAuxFunctions() << ' ' << options.DFT.GetThree() << ' '
+		 << options.EFP.UseInternalCoordinates() << ' ' << options.EFP.PolMethodIsDefault() << ' '
+		 << options.EFP.GetMaxMOs() << ' ' << options.EFP.GetNumBufferMOs() << ' '
+		 << options.EFP.GetMaxBasisFunctions() << ' ' << options.FMO.IsFMOActive() << ' '
+		 << options.FMO.GetNumberFragments() << ' ' << options.FMO.UseFragmentINDAT();
+	return text.str();
+}
+
 /// The copy under test; the one place that names the copy API.
 std::unique_ptr<InputData> CopyOf(InputData & original) {
 	return std::unique_ptr<InputData>(new InputData(original));
@@ -71,6 +83,7 @@ bool ReadInput(const std::string & path, MoleculeData & data) {
 void CheckCopy(const std::string & name, MoleculeData & data) {
 	InputData * original = data.GetInputData();
 	const std::string before = Deck(*original, data);
+	const std::string valuesBefore = ValueGroups(*original);
 	Check(!before.empty(), name + ": the original writes a deck");
 
 	std::unique_ptr<InputData> copy = CopyOf(*original);
@@ -85,6 +98,7 @@ void CheckCopy(const std::string & name, MoleculeData & data) {
 	Check(copy->Control != original->Control && copy->Data != original->Data &&
 		  copy->Basis != original->Basis && copy->System != original->System,
 		  name + ": the copy owns its groups");
+	Check(ValueGroups(*copy) == valuesBefore, name + ": the copy holds the DFT, EFP and FMO settings");
 	const std::string copied = Deck(*copy, data);
 	Check(copied == before, name + ": the copy writes the same deck byte for byte");
 
@@ -98,6 +112,14 @@ void CheckCopy(const std::string & name, MoleculeData & data) {
 	copy->SCF->SetDirectSCF(!copy->SCF->GetDirectSCF());
 	copy->Guess->SetMix(!copy->Guess->GetMix());
 	copy->StatPt->SetMaxSteps(static_cast<short>(copy->StatPt->GetMaxSteps() + 7));
+	copy->DFT.SetMethodGrid(!copy->DFT.MethodGrid());
+	copy->DFT.SetThree(!copy->DFT.GetThree());
+	copy->EFP.SetMaxMOs(copy->EFP.GetMaxMOs() + 3);
+	copy->EFP.UseInternalCoordinates(!copy->EFP.UseInternalCoordinates());
+	copy->FMO.SetNumberFragments(copy->FMO.GetNumberFragments() + 2);
+	copy->FMO.UseFragmentINDAT(!copy->FMO.UseFragmentINDAT());
+	Check(ValueGroups(*copy) != valuesBefore, name + ": the DFT, EFP and FMO settings of the copy changed");
+	Check(ValueGroups(*original) == valuesBefore, name + ": changing the copy leaves the original's DFT, EFP and FMO alone");
 	const std::string changed = Deck(*copy, data);
 	Check(changed != before, name + ": the changed copy writes another deck");
 	Check(Deck(*original, data) == before, name + ": changing the copy leaves the original's deck alone");
@@ -154,6 +176,15 @@ int main(int argc, char ** argv) {
 		options->Hessian.reset(new HessianGroup);
 		options->Hessian->SetAnalyticMethod(false);
 		options->Data->SetTitle("all groups");
+		options->DFT.SetMethodGrid(true);
+		options->DFT.SetAuxFunctions(true);
+		options->EFP.SetMaxMOs(11);
+		options->EFP.SetNumBufferMOs(5);
+		options->EFP.SetMaxBasisFunctions(23);
+		options->EFP.UseInternalCoordinates(true);
+		options->FMO.FMOActive(true);
+		options->FMO.SetNumberFragments(3);
+		options->FMO.UseFragmentINDAT(true);
 		CheckCopy("water with MP2 and Hessian groups", data);
 	}
 

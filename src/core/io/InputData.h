@@ -516,9 +516,6 @@ class EffectiveFragmentsGroup {
 			/** Constructor. Sets normal default values.
 			 */
 		EffectiveFragmentsGroup(void) {flags=0; MaxBasisFuncs = MaxMOs = NumBufferMOs = -1;};
-			/** = operator to copy one instance to another.
-			 */
-		const EffectiveFragmentsGroup & operator=(const EffectiveFragmentsGroup & other) {flags=other.flags; MaxBasisFuncs=other.MaxBasisFuncs; MaxMOs=other.MaxMOs; NumBufferMOs=other.NumBufferMOs; return *this;};
 		bool UseCartesianCoordinates(void) const {return !(flags & 1);};
 		void UseCartesianCoordinates(bool v) {flags = (flags & 0xFE) + (v ? 1 : 0);};
 		bool UseInternalCoordinates(void) const {return (flags & 1);};
@@ -864,13 +861,6 @@ class DFTGroup {
 		char	BitFlags;
 	public:
 		DFTGroup(void) {InitData();};
-		const DFTGroup & operator=(const DFTGroup & other) {
-			BitFlags=other.BitFlags; 
-			GridSwitch=other.GridSwitch; Threshold=other.Threshold; Functional=other.Functional; 
-//			NumRadialGrids=other.NumRadialGrids; NumThetaGrids=other.NumThetaGrids;
-//			NumPhiGrids=other.NumPhiGrids; NumRadialGridsInit=other.NumRadialGridsInit; 
-//			NumThetaGridsInit=other.NumThetaGridsInit; NumPhiGridsInit=other.NumPhiGridsInit; 
-			return *this;};
 		void InitData(void);
 		
 		bool MethodGrid(void) const {return ((BitFlags & 1) != 0);};
@@ -1007,7 +997,6 @@ private:
 	bool	OutputStyle;		///< Flag indicating how the INDAT array will be written
 public:
 	FMOGroup(void) {InitData();};
-	const FMOGroup & operator=(const FMOGroup & other) {Active=other.Active; NumberFragments=other.NumberFragments; return *this;};
 	void InitData(void) {Active=false; NumberFragments=1; OutputStyle=false;};
 	
 	inline bool IsFMOActive(void) const {return Active;};
