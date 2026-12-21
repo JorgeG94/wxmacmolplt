@@ -163,6 +163,33 @@ int main(int argc, char ** argv) {
 		std::unique_ptr<InputData> copy = CopyOf(bare);
 		Check(!copy->MP2 && !copy->Hessian, "absent MP2 and Hessian groups stay absent in a copy");
 	}
+	// Copy assignment: over an object with other groups present, over itself, and from one with absent groups.
+	{
+		MoleculeData data(nullptr);
+		ReadInput(source + "/tests/golden/inputs/gamess/exam10.log", data);
+		InputData * original = data.GetInputData();
+		const std::string before = Deck(*original, data);
+		InputData target;
+		target.MP2.reset(new MP2Group);
+		target.Hessian.reset(new HessianGroup);
+		target.Data->SetTitle("replaced");
+		target = *original;
+		Check((target.MP2 != nullptr) == (original->MP2 != nullptr) &&
+			  (target.Hessian != nullptr) == (original->Hessian != nullptr),
+			  "assignment makes the optional groups match the source");
+		Check(target.Control != original->Control && target.Data != original->Data,
+			  "assignment copies the groups instead of sharing them");
+		Check(Deck(target, data) == before, "the assigned copy writes the same deck byte for byte");
+		target.Data->SetTitle("changed after assignment");
+		Check(Deck(*original, data) == before, "changing an assigned copy leaves the source alone");
+		InputData * alias = &target;
+		target = *alias;	// self assignment
+		Check(target.Data && std::string(target.Data->GetTitle()) == "changed after assignment",
+			  "self assignment keeps the groups");
+		InputData bare;
+		target = bare;
+		Check(!target.MP2 && !target.Hessian, "assigning from options without MP2 and Hessian removes them");
+	}
 	if (gFailures) {
 		std::printf("%d failure(s)\n", gFailures);
 		return 1;
