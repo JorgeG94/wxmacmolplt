@@ -32,6 +32,7 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -348,9 +349,9 @@ long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
 						Pos.z *= kBohr2AngConversion;
 						mpAtom * newAtom = lFrame->AddAtom(AtomType, Pos);
 						if (newAtom) newAtom->SetFragmentNumber(FragmentNumber);
-						MaxSize = MAX(MaxSize, fabs(Pos.x));
-						MaxSize = MAX(MaxSize, fabs(Pos.y));
-						MaxSize = MAX(MaxSize, fabs(Pos.z));
+						MaxSize = std::max(MaxSize, fabs(Pos.x));
+						MaxSize = std::max(MaxSize, fabs(Pos.y));
+						MaxSize = std::max(MaxSize, fabs(Pos.z));
 						++NumFragmentAtoms;
 					}
 				} else workingFragment = false;
@@ -396,9 +397,9 @@ void MoleculeData::ReadFragmentCoordinates(BufferFile * Buffer, long NumFragment
 			if (AtomType > 0) {
 				mpAtom * newAtom = lFrame->AddAtom(AtomType, Pos);
 				if (newAtom) newAtom->SetFragmentNumber(FragmentNumber);
-				MaxSize = MAX(MaxSize, fabs(Pos.x));
-				MaxSize = MAX(MaxSize, fabs(Pos.y));
-				MaxSize = MAX(MaxSize, fabs(Pos.z));
+				MaxSize = std::max(MaxSize, fabs(Pos.x));
+				MaxSize = std::max(MaxSize, fabs(Pos.y));
+				MaxSize = std::max(MaxSize, fabs(Pos.z));
 				++iatom;
 			}
 		}

@@ -32,6 +32,7 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -120,9 +121,9 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 					if ((AtomType > 115)&&!lFrame->AddSpecialAtom(Vector, i)) {
 						throw MemoryError();
 					}
-					MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.x));
-					MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.y));
-					MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.z));
+					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.x));
+					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
+					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
 				}
 				if (lVibs) lFrame->Vibs = lVibs;
 				if (Prefs->GetAutoBond())	//setup bonds, if needed

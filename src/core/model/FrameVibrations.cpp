@@ -24,6 +24,7 @@
 #include <new>
 #include <ctype.h>
 #include "MoleculeOwner.h"
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -66,7 +67,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 			static_assert(kMaxLineLength == 256, "update the field width of the %s conversions below");
 			while (imode<NumModes) {
 				if (!Buffer->LocateKeyWord("FREQUENCY:", 10)) break;
-				long NumVibs = MIN(9, NumModes-imode);
+				long NumVibs = std::min(9L, NumModes-imode);
 		//		long NumVibs = ((9) > (NumModes-imode)) ? (NumModes-imode) : (9);
 				Buffer->GetLine(LineText);
 				long LinePos = 11;

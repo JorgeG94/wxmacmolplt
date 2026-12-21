@@ -32,6 +32,7 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -147,9 +148,9 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		lFrame->AddAtom(AtomType, Pos);
 		//The offset belongs to the atom, which has to exist first
 		if ((AtomType > 115)&&!lFrame->AddSpecialAtom(Vector, j)) throw MemoryError();
-		MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.x));
-		MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.y));
-		MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.z));
+		MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.x));
+		MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
+		MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
 	}
 	if (Mode1Vibs) lFrame->Vibs = Mode1Vibs;
 	

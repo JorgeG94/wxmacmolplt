@@ -29,6 +29,7 @@
 #include <string.h>
 #include <string>
 #include <stdio.h>
+#include <algorithm>
 
 extern WinPrefs * gPreferences;
 
@@ -404,7 +405,7 @@ void MolDisplayWin::WriteVRMLFile(BufferFile * Buffer) {
 		long atom2 = lBonds[ibond].Atom2;
 		//BondOrder tmpOrder = lBonds[ibond].Order;
 		
-		//for (int ipipe = 0; ipipe < MAX(tmpOrder,1); ++ipipe) {
+		//for (int ipipe = 0; ipipe < std::max(tmpOrder,1); ++ipipe) {
 		
 		v1.x = lAtoms[atom1].Position.x; // + offset_vec.x * baseBondOffset +
 		//3.5 * tmpBondSize * offset_vec.x * ipipe;
@@ -634,8 +635,8 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 			if (Square) tempF *= tempF;
 			if (UseMult) tempF *= MultValue;
 			lGrid[n] += tempF;
-			GridMax = MAX(GridMax, lGrid[n]);
-			GridMin = MIN(GridMin, lGrid[n]);
+			GridMax = std::max(GridMax, lGrid[n]);
+			GridMin = std::min(GridMin, lGrid[n]);
 			LinePos += nchar;
 			++n;
 		}
@@ -765,8 +766,8 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 			if (Square) tempF *= tempF;
 			if (UseValue) tempF *= MultValue;
 			lGrid[n] += tempF;
-			GridMax = MAX(GridMax, lGrid[n]);
-			GridMin = MIN(GridMin, lGrid[n]);
+			GridMax = std::max(GridMax, lGrid[n]);
+			GridMin = std::min(GridMin, lGrid[n]);
 			LinePos += nchar;
 			++n;
 		}

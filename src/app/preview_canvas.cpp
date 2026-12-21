@@ -11,6 +11,7 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <algorithm>
 
 extern WinPrefs *gPreferences;
 
@@ -258,7 +259,7 @@ void PreviewCanvas::OnMouseDrag(wxMouseEvent& event) {
 		sphere_center.x = width / 2;
 		sphere_center.y = height / 2;
 
-		long sphere_radius = (long) (MAX(sphere_center.x, sphere_center.y) * 0.9f);
+		long sphere_radius = (long) (std::max(sphere_center.x, sphere_center.y) * 0.9f);
 		Matrix4D local_rotation;
 		Matrix4D tempcopyMatrix;
 

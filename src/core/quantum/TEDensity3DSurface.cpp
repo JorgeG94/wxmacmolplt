@@ -23,6 +23,7 @@
 #include <string.h>
 #include <iostream>
 #include "OrbitalsInternal.h"
+#include <algorithm>
 
 
 typedef struct TE3DGridData {
@@ -124,8 +125,8 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 					}
 				}
 				lGrid[n] = Sum;
-				lGridMax = MAX(lGridMax, lGrid[n]);
-				lGridMin = MIN(lGridMin, lGrid[n]);
+				lGridMax = std::max(lGridMax, lGrid[n]);
+				lGridMin = std::min(lGridMin, lGrid[n]);
 				n++;
 				ZGridValue += ZGridInc;
 				if (MPTask) {
@@ -144,7 +145,7 @@ float TEDensity3DSurface::CalculateGrid(long xStart, long xEnd, mpAtom * Atoms, 
 		}
 		XGridValue += XGridInc;
 	}
-	lGridMax = MAX(lGridMax, fabs(lGridMin));
+	lGridMax = std::max(lGridMax, fabs(lGridMin));
 
 	return lGridMax;
 }
@@ -285,7 +286,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 					if (! myThreads[i]->IsAlive()) {
 						//The thread is terminating
 						myThreads[i]->Wait();
-						GridMax = MAX(GridMax, DataPtrs[i].GridMax);
+						GridMax = std::max(GridMax, DataPtrs[i].GridMax);
 						delete myThreads[i];
 						myThreads[i] = NULL;
 						NumTasksRunning --;

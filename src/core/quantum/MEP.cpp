@@ -22,6 +22,7 @@
 #include "SurfaceTypes.h"
 #include "WorkerThread.h"
 #include <iostream>
+#include <algorithm>
 
 extern Boolean		gMPAware;
 extern long			gNumProcessors;
@@ -128,8 +129,8 @@ void MEP2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			lGrid[n] = lFrame->CalculateMEP(XGridValue, YGridValue, ZGridValue,
 				Basis, TotalAODensity, &GHData, &junk1, &junk2);
 			
-			GridMax = MAX(GridMax, lGrid[n]);
-			GridMin = MIN(GridMin, lGrid[n]);
+			GridMax = std::max(GridMax, lGrid[n]);
+			GridMin = std::min(GridMin, lGrid[n]);
 			n++;
 			XGridValue += lYInc.x;
 			YGridValue += lYInc.y;
@@ -200,8 +201,8 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 			for (iZPt=0; iZPt<NumZGridPoints; iZPt++) {
 				lGrid[n] = lFrame->CalculateMEP(XGridValue, YGridValue, ZGridValue,
 					Basis, TotalAODensity, GHData, &junk1, &junk2);
-				lGridMax = MAX(lGridMax, lGrid[n]);
-				lGridMin = MIN(lGridMin, lGrid[n]);
+				lGridMax = std::max(lGridMax, lGrid[n]);
+				lGridMin = std::min(lGridMin, lGrid[n]);
 				n++;
 				ZGridValue += ZGridInc;
 				if (MPTask) {
@@ -216,7 +217,7 @@ float MEP3DSurface::CalculateGrid(long xStart, long xEnd, Frame * lFrame, BasisS
 		}
 		XGridValue += XGridInc;
 	}
-	lGridMax = MAX(lGridMax, fabs(lGridMin));
+	lGridMax = std::max(lGridMax, fabs(lGridMin));
 	return lGridMax;
 }
 //Generates a 3D grid over the specified MO in the plane specified.
@@ -288,7 +289,7 @@ void MEP3DSurface::CalculateMEPGrid(MoleculeData *lData, Progress * lProgress) {
 						if (! myThreads[i]->IsAlive()) {
 							//The thread is terminating
 							myThreads[i]->Wait();
-							GridMax = MAX(GridMax, DataPtrs[i].GridMax);
+							GridMax = std::max(GridMax, DataPtrs[i].GridMax);
 							delete myThreads[i];
 							myThreads[i] = NULL;
 							NumTasksRunning --;

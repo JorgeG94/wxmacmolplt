@@ -60,6 +60,7 @@
 #include <stdio.h>
 #endif
 #include <chrono>
+#include <algorithm>
 
 extern WinPrefs * gPreferences;
 extern BuilderInterface * BuilderTool;
@@ -3556,7 +3557,7 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	else
 		sphereRadius   = ((float) (sphereCenter.y)*0.9);
 	hoffset = sphereCenter.x;
-	hsize = MAX(hsize, vsize);
+	hsize = std::max(hsize, vsize);
 	sphereRect.SetHeight(sphereRadius);
 	sphereRect.SetWidth(sphereRadius);
 	sphereRect.SetX(sphereCenter.x - sphereRadius);

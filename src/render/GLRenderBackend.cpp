@@ -1306,7 +1306,7 @@ void GLRenderBackend::DrawMoleculeCoreGL(const Scene & scene, const Camera & cam
 	int QualReduce = camera.GetViewWindowSize();
 	QualReduce /= 15;	//truncate the division
 	Quality -= QualReduce;
-	Quality = MAX(Quality, 2);	//Don't go below 2
+	Quality = std::max(Quality, 2.0f);	//Don't go below 2
 
 	glEnable(GL_RESCALE_NORMAL);
 	if (scene.atomStyle != SceneAtomStyle::Wireframe) {
@@ -2162,7 +2162,7 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 	// saved, we can go ahead and normalize.
 	len1 = vec1.Magnitude();
 	len2 = vec2.Magnitude();
-	min_len = MIN(len1, len2);
+	min_len = std::min(len1, len2);
 
 	vec1 = vec1 * (1.0f / len1);
 	vec2 = vec2 * (1.0f / len2);
@@ -2265,7 +2265,7 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 		// not be a multiple of the slice angle, we don't want to overshoot the
 		// anno angle.  Also, we subtract off an epsilon so that the texture 
 		// doesn't start to repeat.
-		next_delta = MIN(i + delta, angle) - 0.01f;
+		next_delta = std::min(i + delta, angle) - 0.01f;
 
 		DashedQuadFromLine(CPoint3D(min_len * cos(i), min_len * sin(i), 0.0f),
 						   CPoint3D(min_len * cos(next_delta), min_len * sin(next_delta), 0.0f),
@@ -2459,9 +2459,9 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 	if (logical_order == kAromaticBond) logical_order = kDoubleBond;
 	if (!scene.colorBondHalves) logical_order = kSingleBond;	//only generate multiple pipes when colored by atom color
 
-	GLdouble tmpBondSize = BondSize / MAX(logical_order, 1);
+	GLdouble tmpBondSize = BondSize / std::max(static_cast<int>(logical_order), 1);
 	if (logical_order > 1) tmpBondSize *= 1.5;
-	GLdouble baseBondOffset = -1.75 * tmpBondSize * (MAX(logical_order, 1) - 1);
+	GLdouble baseBondOffset = -1.75 * tmpBondSize * (std::max(static_cast<int>(logical_order), 1) - 1);
 
 	if (!bond.visible) return;
 	
@@ -2515,7 +2515,7 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 	}
 
 	// For each "sub-bond" between these two atoms...
-	for (int ipipe = 0; ipipe < MAX(logical_order, 1); ++ipipe) {
+	for (int ipipe = 0; ipipe < std::max(static_cast<int>(logical_order), 1); ++ipipe) {
 
 		v1 = atom1.position + offset_vec * baseBondOffset +
 			 offset_vec * tmpBondSize * ipipe * 3.5;

@@ -654,12 +654,12 @@ void Surf3DBase::SetupGridParameters(Frame * lFrame) {
 		for (int iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
 			if (lFrame->Atoms[iatom].IsSIMOMMAtom() || lFrame->Atoms[iatom].IsEffectiveFragment())
 				continue;	//Don't include MM type atoms in the surface volume since they lack basis functions
-			XGridMin = MIN(XGridMin, lFrame->Atoms[iatom].Position.x*kAng2BohrConversion);
-			XGridMax = MAX(XGridMax, lFrame->Atoms[iatom].Position.x*kAng2BohrConversion);
-			YGridMin = MIN(YGridMin, lFrame->Atoms[iatom].Position.y*kAng2BohrConversion);
-			YGridMax = MAX(YGridMax, lFrame->Atoms[iatom].Position.y*kAng2BohrConversion);
-			ZGridMin = MIN(ZGridMin, lFrame->Atoms[iatom].Position.z*kAng2BohrConversion);
-			ZGridMax = MAX(ZGridMax, lFrame->Atoms[iatom].Position.z*kAng2BohrConversion);
+			XGridMin = std::min(static_cast<double>(XGridMin), lFrame->Atoms[iatom].Position.x*kAng2BohrConversion);
+			XGridMax = std::max(static_cast<double>(XGridMax), lFrame->Atoms[iatom].Position.x*kAng2BohrConversion);
+			YGridMin = std::min(static_cast<double>(YGridMin), lFrame->Atoms[iatom].Position.y*kAng2BohrConversion);
+			YGridMax = std::max(static_cast<double>(YGridMax), lFrame->Atoms[iatom].Position.y*kAng2BohrConversion);
+			ZGridMin = std::min(static_cast<double>(ZGridMin), lFrame->Atoms[iatom].Position.z*kAng2BohrConversion);
+			ZGridMax = std::max(static_cast<double>(ZGridMax), lFrame->Atoms[iatom].Position.z*kAng2BohrConversion);
 		}
 		XGridSize = XGridMax-XGridMin;
 		YGridSize = YGridMax-YGridMin;
@@ -1282,12 +1282,12 @@ long Surf3DBase::ExportPOVSurface(CPoint3D *Vertices, CPoint3D *Normals,
 	red = (float) SurfaceColor->red / 65536.0f;
 	green = (float) SurfaceColor->green / 65536.0f;
 	blue = (float) SurfaceColor->blue / 65536.0f;
-	red = MIN(red, 1.0);
-	blue = MIN(blue, 1.0);
-	green = MIN(green, 1.0);
-	red = MAX(red, 0.0);
-	blue = MAX(blue, 0.0);
-	green = MAX(green, 0.0);
+	red = std::min(static_cast<double>(red), 1.0);
+	blue = std::min(static_cast<double>(blue), 1.0);
+	green = std::min(static_cast<double>(green), 1.0);
+	red = std::max(static_cast<double>(red), 0.0);
+	blue = std::max(static_cast<double>(blue), 0.0);
+	green = std::max(static_cast<double>(green), 0.0);
 	std::vector<myGLTriangle> transpTri((size_t) std::max(0L, NumTriangles));
 
 	if (isTransparent()) {

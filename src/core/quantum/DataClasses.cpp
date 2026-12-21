@@ -23,6 +23,7 @@
 #include "CML.h"
 #include "XML.hpp"
 #include "MMPPrefs.h"
+#include <algorithm>
 
 void OrthogonalizeMatrix(Matrix4D a);
 
@@ -116,8 +117,8 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 	for (long ipass=0; ipass<4; ipass++) {
 		if (ipass<3) {
 			RotAngle = 10.0;
-			if (ipass == 0) iOptAtoms = MIN(2, NumAtoms);
-			else if (ipass == 1) iOptAtoms = MIN(3, NumAtoms);
+			if (ipass == 0) iOptAtoms = std::min(2L, NumAtoms);
+			else if (ipass == 1) iOptAtoms = std::min(3L, NumAtoms);
 			else iOptAtoms = NumOptAtoms;
 			for (i=0; i<iOptAtoms; i++)
 				Rotate3DPt(FitMatrix, targetAtoms[i].Position, &(RotCoords[i]));

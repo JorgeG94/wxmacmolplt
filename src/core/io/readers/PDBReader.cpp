@@ -32,6 +32,7 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -134,9 +135,9 @@ long FileReader::OpenPDBFile(BufferFile * Buffer) {
 					scanerr = sscanf(&(Line[30]), "%8e%8e%8e", &(Pos.x), &(Pos.y), &(Pos.z));
 					if (scanerr == 3) {
 						lFrame->AddAtom(AtomType, Pos);
-						MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.x));
-						MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.y));
-						MainData->MaxSize = MAX(MainData->MaxSize, fabs(Pos.z));
+						MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.x));
+						MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
+						MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
 						++nAtoms;
 					}
 				}

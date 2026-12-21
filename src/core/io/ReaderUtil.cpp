@@ -32,6 +32,7 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -89,9 +90,9 @@ long ParseGLogLine(BufferFile * Buffer, Frame * lFrame, long numExpected, long T
 				Position.y *= kBohr2AngConversion;
 				Position.z *= kBohr2AngConversion;
 			}
-			*maxsize = MAX(*maxsize, Position.x);
-			*maxsize = MAX(*maxsize, Position.y);
-			*maxsize = MAX(*maxsize, Position.z);
+			*maxsize = std::max(*maxsize, Position.x);
+			*maxsize = std::max(*maxsize, Position.y);
+			*maxsize = std::max(*maxsize, Position.z);
 			if (temp == 0) temp = 115;
 			lFrame->AddAtom(temp, Position);
 		} else break;

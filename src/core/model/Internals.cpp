@@ -17,6 +17,7 @@
 #include "Frame.h"
 #include "Math3D.h"
 #include <iostream>
+#include <algorithm>
 
 Internals::Internals(void) {
 }
@@ -377,7 +378,7 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 				//note this only attempts to match the first four atoms, the others
 				//will be allowed to wander
 //			MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->GetNumAtoms(), Prefs,
-//				MAX(lFrame->GetNumAtoms(), 4));
+//				std::max(lFrame->GetNumAtoms(), 4));
 			if (ChangedAtom < 4)
 				MinimizeDifferences(lFrame->Atoms.data(), tempAtoms, lFrame->GetNumAtoms(), Prefs,
 					lFrame->GetNumAtoms());

@@ -16,6 +16,7 @@
 #include "Geometries.h"
 #include "Math3D.h"
 #include "GlobalExceptions.h"
+#include <algorithm>
 
 void InitRotationMatrix(Matrix4D RotationM)
 {
@@ -484,7 +485,7 @@ void JacobiDiagonalization(double * Matrix, double * EigenVectors, long Dimensio
 		jbig[i] = 0;
 		if ((i>0)&&(i>=Start)) {
 			long ii = (i*(i+1))/2;
-			long j = MIN(i, End);
+			long j = std::min(i, End);
 			for (long k=0; k<j; k++) {
 				if (fabs(big[i]) < fabs(Matrix[ii+k])) {
 					big[i] = Matrix[ii+k];
@@ -494,7 +495,7 @@ void JacobiDiagonalization(double * Matrix, double * EigenVectors, long Dimensio
 		}
 	}
 // 2x2 Jacobi iterations begin here
-	long MaxIt = MAX((Dimension*Dimension+Dimension)/2, 500);
+	long MaxIt = std::max((Dimension*Dimension+Dimension)/2, 500L);
 	long Iter = 0;
 		double	SD;
 		long	jj, j, it;
@@ -505,12 +506,12 @@ void JacobiDiagonalization(double * Matrix, double * EigenVectors, long Dimensio
 		jj = -1;
 		for (j=0; j<Dimension; j++) {
 			jj += j + 1;
-			SD = MIN(SD, fabs(Matrix[jj]));
+			SD = std::min(SD, fabs(Matrix[jj]));
 		}
-		double test = MAX(eps, (1.0e-12)*MAX(SD, 3.0e-06));
+		double test = std::max(eps, (1.0e-12)*std::max(SD, 3.0e-06));
 			//Find the largest off-diagonal element
 		double T = 0.0;
-		long I1 = MAX(1, Start);
+		long I1 = std::max(1L, Start);
 		long IB = I1;
 		for (i=I1; i<Dimension; i++) {
 			if (T<fabs(big[i])) {
@@ -598,7 +599,7 @@ void JacobiDiagonalization(double * Matrix, double * EigenVectors, long Dimensio
 				}
 				long kq = IEAR-ir-IA;
 				big[ir] = 0.0;
-				long ir1 = MIN(ir, End);
+				long ir1 = std::min(ir, End);
 				for (i=0; i<ir1; i++) {
 					long k = kq+i;
 					if (fabs(big[ir]) < fabs(Matrix[k])) {

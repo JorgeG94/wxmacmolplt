@@ -23,6 +23,7 @@
 #include <new>
 #include <ctype.h>
 #include "MoleculeOwner.h"
+#include <algorithm>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -49,7 +50,7 @@ void Frame::ParseGAMESSGuessVectors(BufferFile * Buffer, long NumFuncs, TypeOfWa
 		for (int i=0; i<NumFuncs; i++) Occupancies[i] = 0.0;
 		int iorb = 0;
 		while (iorb < NumOrbs) {
-			long imaxorb = MIN(10, NumOrbs-iorb);	//Max of 10 orbitals per line
+			long imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			int LinePos = 0;
 			for (int jorb=0; jorb<imaxorb; jorb++) {
@@ -226,7 +227,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 					delete OrbSet;
 					return;
 				}
-	//			imaxorb = MIN(10, NumOptOrbs-iorb);	//Max of 10 orbitals per line
+	//			imaxorb = std::min(10L, NumOptOrbs-iorb);	//Max of 10 orbitals per line
 				imaxorb = ((10) > (NumOptOrbs-iorb)) ? (NumOptOrbs-iorb) : (10);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
@@ -406,7 +407,7 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 				delete OrbSet;
 				return NULL;
 			}
-			imaxorb = MIN(10, NumOrbs-iorb);	//Max of 10 orbitals per line
+			imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			LinePos = 0;
 			for (jorb=0; jorb<imaxorb; jorb++) {
@@ -491,7 +492,7 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 					delete OrbSet;
 					return NULL;
 				}
-				imaxorb = MIN(10, NumOrbs-iorb);	//Max of 10 orbitals per line
+				imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {
@@ -706,7 +707,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 					delete OrbSet;
 					return;
 				}
-				imaxorb = MIN(10, NumNOrbs-iorb);	//Max of 10 orbitals per line
+				imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {
@@ -808,7 +809,7 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 					delete OrbSet;
 					return;
 				}
-				imaxorb = MIN(10, NumNOrbs-iorb);	//Max of 10 orbitals per line
+				imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {
@@ -895,7 +896,7 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 				delete OrbSet;
 				return;
 			}
-			imaxorb = MIN(10, NumNOrbs-iorb);	//Max of 10 orbitals per line
+			imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			LinePos = 0;
 			for (jorb=0; jorb<imaxorb; jorb++) {
@@ -983,7 +984,7 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 				delete OrbSet;
 				return;
 			}
-			imaxorb = MIN(10, NumNOrbs-iorb);	//Max of 10 orbitals per line
+			imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			LinePos = 0;
 			for (jorb=0; jorb<imaxorb; jorb++) {
@@ -1066,7 +1067,7 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 				delete TargetSet;
 				return NULL;
 			}
-			imaxorb = MIN(10, NumAlphaOrbs-iorb);	//Max of 10 orbitals per line
+			imaxorb = std::min(10L, NumAlphaOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			LinePos = 0;
 			for (long jorb=0; jorb<imaxorb; jorb++) {
@@ -1106,7 +1107,7 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 					delete TargetSet;
 					return NULL;
 				}
-				imaxorb = MIN(10, NumOccBeta-iorb);	//Max of 10 orbitals per line
+				imaxorb = std::min(10L, NumOccBeta-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
 				for (long jorb=0; jorb<imaxorb; jorb++) {
@@ -1180,7 +1181,7 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 					delete OrbSet;
 					return;
 				}
-				imaxorb = MIN(10, NumOrbs-iorb);	//Max of 10 orbitals per line
+				imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {

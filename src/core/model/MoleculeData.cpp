@@ -190,12 +190,12 @@ void MoleculeData::CenterModelWindow(void) {
 //Now find the min and max in each direction	
 	while (lFrame) {
 		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
-			XMin = MIN(XMin, lFrame->Atoms[iatom].Position.x);
-			XMax = MAX(XMax, lFrame->Atoms[iatom].Position.x);
-			YMin = MIN(YMin, lFrame->Atoms[iatom].Position.y);
-			YMax = MAX(YMax, lFrame->Atoms[iatom].Position.y);
-			ZMin = MIN(ZMin, lFrame->Atoms[iatom].Position.z);
-			ZMax = MAX(ZMax, lFrame->Atoms[iatom].Position.z);
+			XMin = std::min(XMin, lFrame->Atoms[iatom].Position.x);
+			XMax = std::max(XMax, lFrame->Atoms[iatom].Position.x);
+			YMin = std::min(YMin, lFrame->Atoms[iatom].Position.y);
+			YMax = std::max(YMax, lFrame->Atoms[iatom].Position.y);
+			ZMin = std::min(ZMin, lFrame->Atoms[iatom].Position.z);
+			ZMax = std::max(ZMax, lFrame->Atoms[iatom].Position.z);
 		}
 		lFrame = lFrame->GetNextFrame();
 	}
@@ -204,8 +204,8 @@ void MoleculeData::CenterModelWindow(void) {
 	Centroid.y = (YMax+YMin)*0.5f;
 	Centroid.z = (ZMax+ZMin)*0.5f;
 //Recompute the maximum width of the molecule
-	MaxSize = MAX((XMax-XMin), (YMax-YMin));
-	MaxSize = MAX(MaxSize, (ZMax-ZMin));
+	MaxSize = std::max((XMax-XMin), (YMax-YMin));
+	MaxSize = std::max(MaxSize, (ZMax-ZMin));
 	MolCentroid = Centroid;
 	
 }	/*CenterModelWindow*/
@@ -315,17 +315,17 @@ void MoleculeData::AtomAdded(void) {
 	XMax=YMax=ZMax=-1.0E10;
 	
 	for (long iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
-		XMin = MIN(XMin, cFrame->Atoms[iatom].Position.x);
-		XMax = MAX(XMax, cFrame->Atoms[iatom].Position.x);
-		YMin = MIN(YMin, cFrame->Atoms[iatom].Position.y);
-		YMax = MAX(YMax, cFrame->Atoms[iatom].Position.y);
-		ZMin = MIN(ZMin, cFrame->Atoms[iatom].Position.z);
-		ZMax = MAX(ZMax, cFrame->Atoms[iatom].Position.z);
+		XMin = std::min(XMin, cFrame->Atoms[iatom].Position.x);
+		XMax = std::max(XMax, cFrame->Atoms[iatom].Position.x);
+		YMin = std::min(YMin, cFrame->Atoms[iatom].Position.y);
+		YMax = std::max(YMax, cFrame->Atoms[iatom].Position.y);
+		ZMin = std::min(ZMin, cFrame->Atoms[iatom].Position.z);
+		ZMax = std::max(ZMax, cFrame->Atoms[iatom].Position.z);
 	}
 	//Recompute the maximum width of the molecule
-	MaxSize = MAX(MaxSize, (XMax-XMin));
-	MaxSize = MAX(MaxSize, (YMax-YMin));
-	MaxSize = MAX(MaxSize, (ZMax-ZMin));
+	MaxSize = std::max(MaxSize, (XMax-XMin));
+	MaxSize = std::max(MaxSize, (YMax-YMin));
+	MaxSize = std::max(MaxSize, (ZMax-ZMin));
 	
 	while (FMOFragmentIds.size() < cFrame->GetNumAtoms())
 		FMOFragmentIds.push_back(1);	//initialize the fragment id for the new atoms
@@ -499,8 +499,8 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		for (long ipass=0; ipass<4; ipass++) {
 			if (ipass<3) {
 				RotAngle = 10.0f;	TransAmount=0.1f;
-				if (ipass == 0) iOptAtoms = MIN(2, lFrame->GetNumAtoms());
-				else if (ipass == 1) iOptAtoms = MIN(3, lFrame->GetNumAtoms());
+				if (ipass == 0) iOptAtoms = std::min(2L, lFrame->GetNumAtoms());
+				else if (ipass == 1) iOptAtoms = std::min(3L, lFrame->GetNumAtoms());
 				else iOptAtoms = lFrame->GetNumAtoms();
 				for (int ii=0; ii<iOptAtoms; ii++)
 					Rotate3DPt(FitMatrix, l2Frame->Atoms[ii].Position, &(RotCoords[ii]));

@@ -7,6 +7,7 @@
 #include "Geometries.h"
 #include "Globals.h"
 #include "Math3D.h"
+#include <algorithm>
 
 typedef std::map<std::string, int, std::less<std::string> > vidx_map_t;
 
@@ -290,7 +291,7 @@ void Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
       }
 
       tmp = fabs(w[i * ncols + i]) + fabs(rv1[i]);
-      anorm = MIN(anorm, tmp);
+      anorm = std::min(anorm, tmp);
    }
 
    for (i = ncols - 1; i >= 0; i--) {
@@ -317,7 +318,7 @@ void Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
       l = i;
    }
 
-   for (i = MIN(ncols, nrows) - 1; i >= 0; i--) {
+   for (i = std::min(ncols, nrows) - 1; i >= 0; i--) {
       l = i + 1;
       g = w[i * ncols + i];
       if (i < ncols) {

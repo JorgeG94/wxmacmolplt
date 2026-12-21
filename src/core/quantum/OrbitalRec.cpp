@@ -23,6 +23,7 @@
 #include <string.h>
 #include <iostream>
 #include "OrbitalsInternal.h"
+#include <algorithm>
 
 
 //	Orbital class functions
@@ -894,7 +895,7 @@ void OrbitalRec::SetOrbitalOccupancy(const long & alpha, const long & beta) {
 		//The following doesn't guarentee the beta value is within the limits, but there
 		//should never be more beta orbitals than alpha, but ROHF wavefunctions have only
 		//one set of vectors, yet have separate occupaction counts.
-	if ((beta >= 0)&&(beta <= (MAX(NumAlphaOrbs, NumBetaOrbs)+StartingOffset))) NumOccupiedBetaOrbs = beta;
+	if ((beta >= 0)&&(beta <= (std::max(NumAlphaOrbs, NumBetaOrbs)+StartingOffset))) NumOccupiedBetaOrbs = beta;
 }
 bool OrbitalRec::TotalDensityPossible(void) const {
 	return (((getNumOccupiedAlphaOrbitals() > 0)||

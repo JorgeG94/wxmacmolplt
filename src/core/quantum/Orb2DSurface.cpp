@@ -22,6 +22,7 @@
 #include <string.h>
 #include <iostream>
 #include "OrbitalsInternal.h"
+#include <algorithm>
 
 
 
@@ -115,8 +116,8 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 			lGrid[n] = PhaseChange * CalculateMOAmplitude(XGridValue, YGridValue, ZGridValue,
 						lFrame->Atoms.data(), Basis, MOVector, lFrame->GetNumAtoms(),UseSphericalHarmonics());
 			
-			GridMax = MAX(GridMax, lGrid[n]);
-			GridMin = MIN(GridMin, lGrid[n]);
+			GridMax = std::max(GridMax, lGrid[n]);
+			GridMin = std::min(GridMin, lGrid[n]);
 			n++;
 			XGridValue += lYInc.x;
 			YGridValue += lYInc.y;
@@ -263,8 +264,8 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 				}
 			}
 			lGrid[n] = Sum;
-			GridMax = MAX(GridMax, lGrid[n]);
-			GridMin = MIN(GridMin, lGrid[n]);
+			GridMax = std::max(GridMax, lGrid[n]);
+			GridMin = std::min(GridMin, lGrid[n]);
 			n++;
 			XGridValue += lYInc.x;
 			YGridValue += lYInc.y;
@@ -434,8 +435,8 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		}
 
 		lGrid[n] = Sum;
-		GridMax = MAX(GridMax, lGrid[n]);
-		GridMin = MIN(GridMin, lGrid[n]);
+		GridMax = std::max(GridMax, lGrid[n]);
+		GridMin = std::min(GridMin, lGrid[n]);
 		n++;
 		XGridValue += lXInc.x;
 		YGridValue += lXInc.y;

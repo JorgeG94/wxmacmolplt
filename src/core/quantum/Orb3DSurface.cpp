@@ -23,6 +23,7 @@
 #include <string.h>
 #include <iostream>
 #include "OrbitalsInternal.h"
+#include <algorithm>
 
 
 //#define UseSimpleCode
@@ -202,7 +203,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 						if (! myThreads[i]->IsAlive()) {
 							//The thread is terminating
 							myThreads[i]->Wait();
-							GridMax = MAX(GridMax, DataPtrs[i].GridMax);
+							GridMax = std::max(GridMax, DataPtrs[i].GridMax);
 							delete myThreads[i];
 							myThreads[i] = NULL;
 							NumTasksRunning --;
@@ -309,8 +310,8 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 //															  Atoms, Basis, MOVector, NumAtoms,
 //															  atomScreen, shellScreen, UseSphericalHarmonics());
 			
-				lGridMax = MAX(lGridMax, lGrid[n]);
-				lGridMin = MIN(lGridMin, lGrid[n]);
+				lGridMax = std::max(lGridMax, lGrid[n]);
+				lGridMin = std::min(lGridMin, lGrid[n]);
 				n++;
 				ZGridValue += ZGridInc;
 			}
@@ -318,7 +319,7 @@ float Orb3DSurface::CalculateGrid(long xStart, long xEnd, const mpAtom * const A
 		}
 		XGridValue += XGridInc;
 	}
-	lGridMax = MAX(lGridMax, fabs(lGridMin));
+	lGridMax = std::max(lGridMax, fabs(lGridMin));
 //	wxString foo;
 //	foo << wxT(" CalculateGrid sefltime for ") << (xEnd-xStart)*NumYGridPoints*NumZGridPoints <<
 //	wxT(" points is ") << timer.Time() -selfTime;
@@ -851,8 +852,8 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 					}
 				}
 				lGrid[n] = Amplitude;
-				lGridMax = MAX(lGridMax, lGrid[n]);
-				lGridMin = MIN(lGridMin, lGrid[n]);
+				lGridMax = std::max(lGridMax, lGrid[n]);
+				lGridMin = std::min(lGridMin, lGrid[n]);
 				n++;
 				ZGridValue += ZGridInc;
 			}
@@ -860,7 +861,7 @@ float Orb3DSurface::CalculateGridStreamlined(long xStart, long xEnd, const std::
 		}
 		XGridValue += XGridInc;
 	}
-	lGridMax = MAX(lGridMax, fabs(lGridMin));
+	lGridMax = std::max(lGridMax, fabs(lGridMin));
 //	wxString foo;
 //	foo << wxT(" CalculateGridStreamLined selftime for ") << (xEnd-xStart)*NumYGridPoints*NumZGridPoints <<
 //	wxT(" points is ") << timer.Time() -selfTime;
