@@ -27,6 +27,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+#include "StringFormat.h"
 #include "XML.hpp"
 #include "CML.h"
 #include <cctype>
@@ -50,8 +51,6 @@ void DFTGroup::InitData(void) {
 	SetMethodGrid(true);
 }
 void DFTGroup::WriteToFile(BufferFile *File, InputData *IData) {
-	char	Out[kMaxLineLength];
-
 	short SCFType = IData->Control->GetSCFType();
 		//first determine wether or not the DFT group needs to be punched
 	if ((SCFType > 3)|| !IData->Control->UseDFT()) return;//only punch for HF runtypes (RHF, ROHF, UHF)
@@ -61,8 +60,7 @@ void DFTGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		//Write out the funtional, and any other optional parameters
 		//Method
 	if (!MethodGrid()) {	//punch method if it needs to be grid-free
-		sprintf(Out, "METHOD=GRIDFREE ");
-		File->WriteLine(Out, false);
+		File->WriteLine("METHOD=GRIDFREE ", false);
 	}
 
 	File->WriteLine("$END", true);
@@ -534,16 +532,13 @@ void EffectiveFragmentsGroup::ReadXML(XMLElement * parent) {
 
 #pragma mark FMOGroup
 void FMOGroup::WriteToFile(BufferFile *File, MoleculeData * MainData) {
-	char	Out[kMaxLineLength];
-	
 	if (!IsFMOActive()) return;
 	
 	//Punch the group label
 	File->WriteLine("!!!! Warning: FMO input is incomplete - you must complete by hand.", true);
 	File->WriteLine(" $FMO ", false);
 
-	sprintf(Out, "NFRAG=%ld ", GetNumberFragments());
-	File->WriteLine(Out, false);
+	File->WriteLine(mmp::Format("NFRAG=%ld ", GetNumberFragments()), false);
 	
 	//INDAT array
 	MainData->WriteINDAT(File);
@@ -552,7 +547,6 @@ void FMOGroup::WriteToFile(BufferFile *File, MoleculeData * MainData) {
 }
 void MoleculeData::WriteINDAT(BufferFile * Buffer) {
 	if (FMOFragmentIds.size() > 0) {
-		char	Out[kMaxLineLength];
 		Buffer->WriteLine("INDAT(1)=", false);
 		if (InputOptions->FMO.UseFragmentINDAT()) { //group by fragment
 			for (long ifrag=1; ifrag<=InputOptions->FMO.GetNumberFragments(); ifrag++) {
@@ -560,16 +554,14 @@ void MoleculeData::WriteINDAT(BufferFile * Buffer) {
 				Buffer->WriteLine("        ", false);
 				for (long iatom=0; iatom<FMOFragmentIds.size(); iatom++) {
 					if (FMOFragmentIds[iatom] == ifrag) {
-						sprintf(Out, " %ld,", iatom+1);
-						Buffer->WriteLine(Out, false);
+						Buffer->WriteLine(mmp::Format(" %ld,", iatom+1), false);
 						//Now see how many atoms in a row are assigned to the same fragment
 						long jatom=0;
 						for (; (jatom+iatom)<FMOFragmentIds.size(); jatom++) {
 							if (FMOFragmentIds[iatom+jatom+1] != ifrag) break;
 						}
 						if (jatom>1) {
-							sprintf(Out, " -%ld,", iatom+jatom+1);
-							Buffer->WriteLine(Out, false);
+							Buffer->WriteLine(mmp::Format(" -%ld,", iatom+jatom+1), false);
 							iatom+=jatom;
 						}
 					}
@@ -578,11 +570,9 @@ void MoleculeData::WriteINDAT(BufferFile * Buffer) {
 			Buffer->WriteLine(" 0",true);
 		} else {	//ordered by atom number
 			for (long iatom=0; iatom<(FMOFragmentIds.size() - 1); iatom++) {
-				sprintf(Out, " %ld,", FMOFragmentIds[iatom]);
-				Buffer->WriteLine(Out, false);
+				Buffer->WriteLine(mmp::Format(" %ld,", FMOFragmentIds[iatom]), false);
 			}
-			sprintf(Out, " %ld", FMOFragmentIds[FMOFragmentIds.size()-1]);
-			Buffer->WriteLine(Out, true);
+			Buffer->WriteLine(mmp::Format(" %ld", FMOFragmentIds[FMOFragmentIds.size()-1]), true);
 		}
 	}
 }
