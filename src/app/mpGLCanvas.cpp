@@ -13,7 +13,6 @@
 #include "mpGLCanvas.h"
 #include <wx/image.h>
 #include "MolDisplayWin.h"
-#include "glf.h"
 #include "ScenePicker.h"
 
 #include <wx/stdpaths.h>
@@ -37,7 +36,6 @@
 
 /* ------------------------------------------------------------------------- */
 
-extern int glf_initialized;
 extern BuilderInterface * BuilderTool;
 
 /* ------------------------------------------------------------------------- */
@@ -74,7 +72,6 @@ MpGLCanvas::MpGLCanvas(MolDisplayWin *parent, wxWindowID id,
 	first_site_clicked = -1;
 	first_atom_clicked = -1;
 	ndrag_events = 0;
-	bitmap_fontd = -1;
 
 }
 
@@ -82,13 +79,6 @@ MpGLCanvas::MpGLCanvas(MolDisplayWin *parent, wxWindowID id,
  * Deconstructs the canvas and all associated resources.
  */	
 MpGLCanvas::~MpGLCanvas() {
-
-	// Since each canvas has its own bitmap font textures, we free those
-	// resources.  Since GLF tries to free some OpenGL resources, we need to
-	// bring the canvas' context back up -- otherwise another canvas' textures
-	// will be deleted.
-	// SetCurrent(); 
-	glfUnloadBMFFontD(bitmap_fontd);
 
 }
 
@@ -100,24 +90,6 @@ MpGLCanvas::~MpGLCanvas() {
 void MpGLCanvas::initGL(void) {
 
 	glewInit();
-
-	wxString vector_font, bitmap_font;
-	wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-	wxString pathname = gStdPaths.GetResourcesDir();
-
-	vector_font = pathname + wxT("/arial1.glf");
-	bitmap_font = pathname + wxT("/arial1.bmf");
-
-	if (glfLoadBMFFont(bitmap_font.mb_str(wxConvUTF8)) < 0) {
-		std::ostringstream buf;
-		buf << "Warning: font file not found! This probably means wxmacmolplt is not "
-		       "properly installed. Looking for " << bitmap_font.mb_str(wxConvUTF8);
-		MessageAlert(buf.str().c_str());
-		glfClose();
-		glf_initialized = 0;
-	} else {
-		bitmap_fontd = glfGetCurrentBMFFont();
-	}
 
 	// Initialize the OpenGL state here.
 	glEnable(GL_DEPTH_TEST);
@@ -197,7 +169,6 @@ wxImage MpGLCanvas::getImage(const int width, const int height) {
 	if (!initialized) {
 		initGL();
 	}
-	glfSetCurrentBMFFont(bitmap_fontd);
 	// TODO:  avoid grabbing the menu
 	GLint view[4];
 	GLint cwidth, cheight;
@@ -285,7 +256,6 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 
 	(void)progress;
 	SetCurrent(*context);
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	GLint view[4];
 	GLint lwidth,lheight;
@@ -415,7 +385,6 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 	GLbyte *pixels;
 
 	SetCurrent(*context);
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	glGetIntegerv(GL_VIEWPORT, glViewport);
 	canvasWidth  = glViewport[2];
@@ -581,7 +550,6 @@ void MpGLCanvas::Draw(SceneUse use) {
 
 	// Each canvas has its own font instance and hence display lists, so
 	// we activate this canvas' lists.
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	// Setup OpenGL matrices.  The projection is defined according to the
 	// preferences, and we remain in eye space for now.
@@ -1204,7 +1172,6 @@ void MpGLCanvas::eventMouseLeftWentDown(wxMouseEvent& event) {
 
 	// Though nothing's rotating on a single mousedown event, we need to
 	// register this first mouse click position.
-	glfSetCurrentBMFFont(bitmap_fontd);
 	MolWin->Rotate(event);
 
 #ifdef __WXMAC__
@@ -1269,7 +1236,6 @@ void MpGLCanvas::eventMouseRightWentDown(wxMouseEvent& event) {
 	else {
 		// Though nothing's rotating on a single mousedown event, we need to
 		// register this first mouse click position.
-		glfSetCurrentBMFFont(bitmap_fontd);
 		MolWin->Rotate(event);
 
 #ifdef __WXMAC__
@@ -1293,7 +1259,6 @@ void MpGLCanvas::eventMouseMiddleWentDown(wxMouseEvent& event) {
 
 	// Though nothing's rotating on a single mousedown event, we need to
 	// register this first mouse click position.
-	glfSetCurrentBMFFont(bitmap_fontd);
 	MolWin->Rotate(event);
 
 #ifdef __WXMAC__
@@ -1353,7 +1318,6 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 	// clicks.
 	ndrag_events++;
 
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	// Lassoing should only be done with the left mouse button.
 	if (is_lassoing && event.LeftIsDown()) {
@@ -1439,7 +1403,6 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 	was_zooming = false;
 
 	SetCurrent(*context);
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	// If either the command or shift keys are held, we want to add to the
 	// selection, not replace it.
@@ -1793,7 +1756,6 @@ void MpGLCanvas::eventMouseRightWentUp(wxMouseEvent& event) {
 	if (ndrag_events) {
 		// We call this to erase the transformation circle that would otherwise
 		// stay when the user releases the mouse.
-		glfSetCurrentBMFFont(bitmap_fontd);
 		MolWin->Rotate(event);
 	} else if (MolWin->InEditMode()) {
 		ShowBlankPopup(unscaledMouse.x, unscaledMouse.y);
@@ -1804,7 +1766,6 @@ void MpGLCanvas::eventMouseRightWentUp(wxMouseEvent& event) {
 void MpGLCanvas::eventMouseMiddleWentUp(wxMouseEvent& event) {
 
 	SetCurrent(*context);
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	if (HasCapture()) {
 		ReleaseMouse();
@@ -1819,7 +1780,6 @@ void MpGLCanvas::eventMouseMiddleWentUp(wxMouseEvent& event) {
 void MpGLCanvas::eventMouseWheel(wxMouseEvent& event) {
 
 	SetCurrent(*context);
-	glfSetCurrentBMFFont(bitmap_fontd);
 
 	mMainData->WindowSize = Camera::ZoomFromWheel(mMainData->WindowSize,
 													 event.GetWheelRotation(),

@@ -27,7 +27,6 @@
 #include <string>
 #include <vector>
 
-#include "glf.h"
 #include "GLTextRenderer.h"
 #include "build_palette.h"
 #include "GoldenDump.h"
@@ -41,8 +40,6 @@ extern WinPrefs *  gPreferences, * gPrefDefaults;	// MMPPrefs.cpp
 extern WindowData	gWindowDefault;
 
 BuilderInterface * BuilderTool;
-
-int glf_initialized = 0;
 
 bool gGoldenDumpMode = false;
 static wxString gGoldenInput, gGoldenOutput;
@@ -531,23 +528,8 @@ bool MpApp::OnInit() {
 		return false; 
 	} 
 
-	// GLF needs to be initialized before any fonts are loaded.  The fonts
-	// are loaded in the GL canvas since the display lists need to be loaded
-	// in the right contexts.
-	glfInit();
-	glf_initialized = 1;
-	wxString vector_font;
 	wxString pathname = gStdPaths.GetResourcesDir();
-	vector_font = pathname + wxT("/arial1.glf");
-	if (glfLoadFont(vector_font.mb_str(wxConvUTF8)) < 0) {
-		std::ostringstream buf;
-		buf << "Warning: font file not found! This probably means wxmacmolplt is not "
-			   "properly installed. Looking for " << vector_font.mb_str(wxConvUTF8);
-		MessageAlert(buf.str().c_str());
-		glfClose();
-		glf_initialized = 0;
-	}
-	
+
 	// Text is drawn from glyph atlases built from this TrueType font.
 	try {
 		GLTextRenderer::LoadFont(
@@ -660,12 +642,6 @@ int MpApp::OnExit() {
 
     delete wxConfigBase::Set((wxConfigBase *) NULL);
     //delete config object if there is one created before  -Song Li
-	
-	//Free up the memory used by glf
-	if (glf_initialized) {
-		glfClose();
-		glf_initialized = 0;
-	}
 
     return 0;
 }

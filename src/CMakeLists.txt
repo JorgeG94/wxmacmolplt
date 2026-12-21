@@ -127,16 +127,12 @@ set(MMP_SOURCES
     render/GLRenderCache.cpp
     render/GLTextRenderer.cpp
     render/OpenGLGraphics.cpp
-    render/glf.cpp
 )
 
 # Runtime data loaded via wxStandardPaths::GetResourcesDir(). The code expects
 # every file flat in that directory (no fonts/ or shaders/ subfolders).
 set(MMP_RESOURCES
     ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
-    ${PROJECT_SOURCE_DIR}/resources/fonts/arial1.bmf
-    ${PROJECT_SOURCE_DIR}/resources/fonts/arial1.glf
-    ${PROJECT_SOURCE_DIR}/resources/fonts/BsVeraSans.fdb
     ${PROJECT_SOURCE_DIR}/resources/fonts/DejaVuSans.ttf
     ${PROJECT_SOURCE_DIR}/resources/organics.cml
     ${PROJECT_SOURCE_DIR}/resources/solvents.cml

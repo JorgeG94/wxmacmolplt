@@ -100,7 +100,6 @@ class MpGLCanvas : public wxGLCanvas {
 		bool did_edit;
 
 		void initGL(void);
-		int bitmap_fontd;
 
 		void interactPopupMenu(int x, int y, bool isAtom);
 		void bondPopupMenu(int x, int y);
