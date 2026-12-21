@@ -241,8 +241,8 @@ void EnergyPlotDialog::RegenData(void) {
         potentialEnergyData.push_back(make_pair(i, (currFrame->Energy - currFrame->GetKineticEnergy())*UnitFactor));
         mp2EnergyData.push_back(make_pair(i, currFrame->GetMP2Energy()*UnitFactor));
         kineticEnergyData.push_back(make_pair(i, currFrame->GetKineticEnergy()*UnitFactor));
-        if(currFrame->Gradient != NULL) rmsGradData.push_back(make_pair(i, (double)(currFrame->Gradient->GetRMS())));
-        if(currFrame->Gradient != NULL) maxGradData.push_back(make_pair(i, (double)(currFrame->Gradient->GetMaximum())));
+        if(currFrame->Gradient) rmsGradData.push_back(make_pair(i, (double)(currFrame->Gradient->GetRMS())));
+        if(currFrame->Gradient) maxGradData.push_back(make_pair(i, (double)(currFrame->Gradient->GetMaximum())));
 		float length;
 		if (currFrame->GetBondLength(atom1, atom2, &length))
 			bondLenData.push_back(make_pair(i, length));

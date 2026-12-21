@@ -81,7 +81,7 @@ class Frame {
 		std::vector<OrbitalRec *> Orbs;
 		/// Owned surfaces in display order (the order they were appended in).
 		std::vector<std::unique_ptr<Surface>> Surfaces;
-		GradientData *	Gradient;
+		std::unique_ptr<GradientData> Gradient;	///< null when the frame has no gradient data
 
 		Frame *		NextFrame;
 		Frame *		PreviousFrame;

@@ -536,8 +536,8 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 									ParseBondArrayXML(listChild, idList);
 									break;
 								case MMP_Gradient:
-									if (!Gradient) Gradient = new GradientData();
-									if (Gradient) Gradient->ReadXML(listChild);
+									if (!Gradient) Gradient = std::make_unique<GradientData>();
+									Gradient->ReadXML(listChild);
 									break;
 								case MMP_NormalModes:
 									if (!Vibs) Vibs = new VibRec;

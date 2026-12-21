@@ -46,7 +46,7 @@ public:
 	static const char * Description(const MoleculeData & data) {return data.Description;}
 	static const VibRec * Vibs(const Frame & frame) {return frame.Vibs;}
 	static VibRec * MutableVibs(Frame & frame) {return frame.Vibs;}
-	static GradientData * Gradient(Frame & frame) {return frame.Gradient;}
+	static GradientData * Gradient(Frame & frame) {return frame.Gradient.get();}
 	static const std::vector<EnergyValue> & Energies(const Frame & frame) {return frame.Energies;}
 	// GetInputData() creates the options when there are none, which the write would then carry.
 	static InputData * InputOptions(MoleculeData & data) {return data.InputOptions;}

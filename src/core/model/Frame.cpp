@@ -48,7 +48,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	BondAllocation = 0;
 	SpecialAtoms = NULL;
 	Vibs = NULL;
-	Gradient = NULL;
 
 	NextFrame = NULL;
 	PreviousFrame = NULL;
@@ -93,7 +92,6 @@ Frame::~Frame(void) {
 			OrbSet++;
 		}
 	}
-	if (Gradient) delete Gradient;
 	if (NextFrame) {
 		if (PreviousFrame) {
 			PreviousFrame->SetNextFrame(NextFrame);
@@ -247,18 +245,15 @@ void Frame::ReadGradient(BufferFile * Buffer, FileOffset SearchLength) {
 		found = true;
 	}
 	if (found) {
-		Gradient = new GradientData;
-		if (Gradient) {
-			npos = Buffer->GetFilePos();
-			if (Buffer->LocateKeyWord("COORDINATES (BOHR)                         GRADIENT (HARTREE/BOHR)",
-					60, SearchLength)) {
-				Style=0;
-				Buffer->SetFilePos(npos);
-			}
-			if (!Gradient->ParseGAMESSGradient(Buffer, NumAtoms, SearchLength, Style)) {
-				delete Gradient;
-				Gradient = NULL;
-			}
+		Gradient = std::make_unique<GradientData>();
+		npos = Buffer->GetFilePos();
+		if (Buffer->LocateKeyWord("COORDINATES (BOHR)                         GRADIENT (HARTREE/BOHR)",
+				60, SearchLength)) {
+			Style=0;
+			Buffer->SetFilePos(npos);
+		}
+		if (!Gradient->ParseGAMESSGradient(Buffer, NumAtoms, SearchLength, Style)) {
+			Gradient.reset();
 		}
 	}
 
@@ -297,12 +292,12 @@ bool Frame::HasMaxGradient(void) const {
 	return Gradient && Gradient->HasMaximum();
 }
 void Frame::SetRMSGradient(float v) {
-	if (!Gradient) Gradient = new GradientData;
-	if (Gradient) Gradient->SetRMS(v);
+	if (!Gradient) Gradient = std::make_unique<GradientData>();
+	Gradient->SetRMS(v);
 }
 void Frame::SetMaximumGradient(float v) {
-	if (!Gradient) Gradient = new GradientData;
-	if (Gradient) Gradient->SetMaximum(v);
+	if (!Gradient) Gradient = std::make_unique<GradientData>();
+	Gradient->SetMaximum(v);
 }
 bool Frame::AddSpecialAtom(CPoint3D Vector, long AtomNum) {
 	if (!SpecialAtoms) SpecialAtoms = new CPoint3D[AtomAllocation];
