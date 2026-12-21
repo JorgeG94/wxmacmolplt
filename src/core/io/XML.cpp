@@ -866,8 +866,7 @@ long XMLElement::getFloatArray(const long & count, std::vector<float> & array) c
 			}
 			line[nchar] = '\0';
 			if (nchar < kMaxCopyBuffer) {
-				itemCount = sscanf(line, "%f",
-								   &(array[readsofar]));
+				itemCount = sscanf(line, "%f", &temp);
 			} else {
 				// The following should be equivelent but is slow for very large strings
 				// Switch to this code if the copy didn't fit in the buffer for some reason

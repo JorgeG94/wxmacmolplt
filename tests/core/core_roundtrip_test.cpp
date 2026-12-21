@@ -54,7 +54,6 @@ namespace {
 
 /// Defects that are known and not yet fixed; each entry goes with its fix.
 const std::set<std::string> kKnownBroken = {
-	"vib-intensities",	// bug 7b
 	"colours",			// bug 7c
 	"title",			// bug 7d
 	"input-nosym",		// bug 7d
