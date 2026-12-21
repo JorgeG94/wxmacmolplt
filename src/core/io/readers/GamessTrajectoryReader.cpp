@@ -18,6 +18,7 @@
 #include "SurfaceTypes.h"
 #include "BFiles.h"
 #include "myFiles.h"
+#include "StringFormat.h"
 #include "FileReader.h"
 #include <iostream>
 
@@ -444,8 +445,7 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 				sscanf(&(LineText[LinePos]), "%lf", &(lFrame->Energy));
 				Buffer->SkipnLines(1);	//skip "Coordinates (bohr)... label line
 
-				sprintf(LineText, "Reading in IRC point %ld", point);
-				ProgressInd->ChangeText(LineText);
+				ProgressInd->ChangeText(mmp::Format("Reading in IRC point %ld", point).c_str());
 
 				if (!MainData->SetupFrameMemory(NumAtoms, 0)) throw MemoryError();
 
@@ -477,11 +477,10 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 	long NumAtoms = lFrame->NumAtoms;
 	long NumExpectedAtoms = NumAtoms;
 	if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF) NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
-	char NextPointKeyword[30];
-	strcpy(NextPointKeyword, "* NEXT POINT ON IRC FOUND *");
+	const char * NextPointKeyword = "* NEXT POINT ON IRC FOUND *";
 	bool KeyWordFound = Buffer->LocateKeyWord(NextPointKeyword, 27);
 	if (!KeyWordFound) {	//search for the alternative keyword needed for pace=linear IRC's
-		strcpy(NextPointKeyword, "ON THE REACTION PATH");
+		NextPointKeyword = "ON THE REACTION PATH";
 		KeyWordFound = Buffer->LocateKeyWord(NextPointKeyword, 20);
 		if (KeyWordFound) LINEAR=true;
 	}
@@ -510,8 +509,7 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 			Xpos += offset;
 			lFrame = MainData->LocateNewFrame(Xpos);
 			if (lFrame) {
-				sprintf(LineText, "Reading in IRC point %ld", point);
-				ProgressInd->ChangeText(LineText);
+				ProgressInd->ChangeText(mmp::Format("Reading in IRC point %ld", point).c_str());
 
 				lFrame->IRCPt = point;
 				if (Buffer->LocateKeyWord("ENERGY            =", 19)) {
@@ -686,8 +684,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 				&(lFrame->Energy));//Don't worry about the PE since E-KE=PE
 			lFrame->SetEnergy(KE, KineticEnergy);
 
-			sprintf(LineText, "Reading DRC time = %f", tempfloat);
-			ProgressInd->ChangeText(LineText);
+			ProgressInd->ChangeText(mmp::Format("Reading DRC time = %f", tempfloat).c_str());
 
 			if (!MainData->SetupFrameMemory(NumAtoms, 0)) throw MemoryError();
 
@@ -853,14 +850,13 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 						Buffer->SkipnLines(1);
 					} else {
 						Buffer->GetLine(LineText);
-						int geom;
+						int geom = 0;
 						int tokenLen = 25;
 						if (kw == GeomEnd2) tokenLen = 38;
 						int result = sscanf(&(LineText[tokenLen]), "%d IS %lf", &geom, &(lFrame->Energy));
 						if (result != 2)
 							LogMessage("Error parsing final energy for a geometry. Attempting to continue.");
-						sprintf(LineText, "Completed parsing geometry %d", geom);
-						ProgressInd->ChangeText(LineText);
+						ProgressInd->ChangeText(mmp::Format("Completed parsing geometry %d", geom).c_str());
 						state = 0;
 					}
 					break;
@@ -914,8 +910,7 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 					break;
 				case FailedOpt:	//optimization failed. 
 					if (state == 1) {
-						sprintf(LineText, "Geometry optimization incomplete for frame %ld", MainData->GetNumFrames()-1);
-						MessageAlert(LineText);
+						MessageAlert(mmp::Format("Geometry optimization incomplete for frame %ld", MainData->GetNumFrames()-1).c_str());
 						
 						if (Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS ARE (ANGS)", 35)) {
 							Buffer->SkipnLines(3);

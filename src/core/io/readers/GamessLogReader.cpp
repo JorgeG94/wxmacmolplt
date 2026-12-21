@@ -18,6 +18,7 @@
 #include "SurfaceTypes.h"
 #include "BFiles.h"
 #include "myFiles.h"
+#include "StringFormat.h"
 #include "FileReader.h"
 #include <iostream>
 
@@ -843,12 +844,6 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 	KeyWordFound = true;
 //	if (SIMOMM) KeyWordFound = false;	//only grab a single geometry for SIMOMM
 	double	FrameEnergy, MP2FrameEnergy;
-//	bool NewStyleGeometryKeyWord=true;
-//	char GeoSearchToken[] = "BEGINNING GEOMETRY SEARCH POINT";
-//	if (!(Buffer->LocateKeyWord(GeoSearchToken, 31))) {
-//		NewStyleGeometryKeyWord = false;
-//		strcpy(GeoSearchToken, "1NSERCH");
-//	}
 	while (KeyWordFound) {
 		if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 			{ throw UserCancel();}
@@ -904,8 +899,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 
 		if (KeyWordFound) {
 				//Let the user know we are still making progress
-			sprintf(LineText, "Reading Coordinates: frame %ld", MainData->NumFrames);
-			ProgressInd->ChangeText(LineText);
+			ProgressInd->ChangeText(mmp::Format("Reading Coordinates: frame %ld", MainData->NumFrames).c_str());
 			if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 				{ throw UserCancel();}
 			EnergyPos = Buffer->GetFilePos();
