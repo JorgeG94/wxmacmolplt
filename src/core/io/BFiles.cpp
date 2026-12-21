@@ -22,8 +22,6 @@
 #include <algorithm>
 #include <string.h>
 
-extern WinPrefs *	gPreferences;
-
 /**
  * This function checks buffer to see if it contains the keyword.  If so,
  * a value > 0 is returned.  Otherwise, -1 is returned.
@@ -174,6 +172,12 @@ static FileOffset FileLength(FILE * f) {
 	return length;
 }
 
+char BufferFile::sDefaultEOLChar = '\n';
+
+void BufferFile::SetNativeEOLDefault(bool native) {
+	sDefaultEOLChar = native ? '\n' : '\r';
+}
+
 BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 //Initialize the class data
 	Buffer = NULL;
@@ -181,11 +185,7 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 	ByteCount = BufferStart = BufferPos = LinePos = 0;
 	ColsPerLine = 80;
 	DoIt = true;
-	if (gPreferences->NativeEOLChar()) {
-		EOLchar = '\n';
-	} else {
-		EOLchar = '\r';
-	}
+	EOLchar = sDefaultEOLChar;
 	
 	//check out the file
 	myFile = TargetFileRef;
@@ -217,11 +217,7 @@ BufferFile::BufferFile(char * Data, long DataSize)
 	IOType = -1;	//No file associated with this buffer
 					//and the buffer should not be freed when this object is destroyed
 	DoIt = true;
-	if (gPreferences->NativeEOLChar()) {
-		EOLchar = '\n';
-	} else {
-		EOLchar = '\r';
-	}
+	EOLchar = sDefaultEOLChar;
 	LinePos = 0;
 	ColsPerLine = 80;
 	Buffer = Data;

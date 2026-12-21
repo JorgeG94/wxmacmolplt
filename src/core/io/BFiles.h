@@ -117,6 +117,7 @@ class BufferFile {
  		short		ColsPerLine;
  		short		IOType;
  		char		EOLchar;
+		static char	sDefaultEOLChar;	///< EOLchar given to new objects, see SetNativeEOLDefault
  		bool		DoIt;
 			///Internal routine which takes care of the actual reading/writing to disk
  		void AdvanceBuffer(void);
@@ -208,6 +209,11 @@ class BufferFile {
 		long GetNumLines(long size);
 		///Move the file position forward NumBytes.
  		FileOffset BufferSkip(FileOffset NumBytes);
+		/** Choose the end-of-line character of BufferFiles constructed after this call:
+		 * '\n' when native is true (the default), '\r' (classic Mac) otherwise. The application
+		 * sets it from the user preferences; the core never reads the preferences itself.
+		 * Not synchronized: call it from the GUI thread, not while files are being opened. */
+		static void SetNativeEOLDefault(bool native);
 		///Set the column count for line wrapping in the WriteLine routine
  		inline void SetColsPerLine(short newVal) {ColsPerLine = newVal;};
 		/// Obtain the current file position as a percentage of the file size.

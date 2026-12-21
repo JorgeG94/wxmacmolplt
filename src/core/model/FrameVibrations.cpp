@@ -30,7 +30,6 @@
 #undef AddAtom
 #endif
 
-extern WinPrefs *gPreferences;
 
 //Read in the full set of normal modes, if present from a GAMESS log file
 void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPrefs * Prefs) {

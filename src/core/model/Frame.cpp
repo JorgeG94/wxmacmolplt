@@ -34,7 +34,6 @@
 #undef AddAtom
 #endif
 
-extern WinPrefs *gPreferences;
 
 Frame::Frame(MoleculeOwner * myMolWin) {
 	MolWin = myMolWin;

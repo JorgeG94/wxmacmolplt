@@ -487,6 +487,8 @@ bool MpApp::OnInit() {
 	*gPreferences = *gPrefDefaults;
 	//attempt to read new xml pref file
 	if (!gGoldenDumpMode && !gRenderImageMode) gPreferences->ReadUserPrefs(UserPrefsPath());
+	//The core does not read the global preferences: hand it the line ending choice
+	BufferFile::SetNativeEOLDefault(gPreferences->NativeEOLChar());
 
 	BuilderTool = new BuilderInterface;
 
@@ -991,6 +993,7 @@ bool MpAppNoGUI::OnInit() {
 		gPrefDefaults->ReadDefaultPrefs(DefaultPrefsPath());
 		*gPreferences = *gPrefDefaults;
 		gPreferences->ReadUserPrefs(UserPrefsPath());
+		BufferFile::SetNativeEOLDefault(gPreferences->NativeEOLChar());
 
 		// std::cout << "(int) rc: " << (int) rc << std::endl; 
 		// std::cout << "pov_file: " << pov_file << std::endl; 

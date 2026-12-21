@@ -29,7 +29,6 @@
 #undef AddAtom
 #endif
 
-extern WinPrefs *gPreferences;
 
 void ReadGAMESSlogVectors(BufferFile * Buffer, float *Vectors, long MaxFuncs, long NumFuncs);
 

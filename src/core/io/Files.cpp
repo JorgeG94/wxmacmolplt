@@ -55,7 +55,6 @@
 #undef AddAtom
 #endif
 
-extern WinPrefs * gPreferences;
 
 	//Local function definitions
 bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairOrbs, long MaxOrbs, float * Occupancy);

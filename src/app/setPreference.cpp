@@ -211,6 +211,7 @@ void setPreference::OnOK( wxCommandEvent& event ) {
 
 	if (mIsGlobal) {
 		*gPreferences = *mPrefs;
+		BufferFile::SetNativeEOLDefault(gPreferences->NativeEOLChar());
 		gPreferences->WriteUserPrefs(UserPrefsPath());
 	} else {
 		mParent->SetWindowPreferences(mPrefs);
