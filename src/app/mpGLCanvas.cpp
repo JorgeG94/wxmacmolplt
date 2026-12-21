@@ -516,7 +516,7 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
  */
 void MpGLCanvas::SetProjection(float aspect_ratio) {
 	mCamera.SetViewSize(aspect_ratio, mMainData->WindowSize, Prefs->GetGLFOV());
-	glLoadMatrixf(mCamera.GetProjectionMatrix());
+	glMultMatrixf(mCamera.GetProjectionMatrix());
 }
 
 void MpGLCanvas::eventSize(wxSizeEvent &event) {
