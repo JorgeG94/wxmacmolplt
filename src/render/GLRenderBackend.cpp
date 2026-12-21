@@ -8,14 +8,15 @@
 	Corrected Create3DGLPICT for resolutions other than 72 dpi - BMB Feb 2002
 */
 
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <new>
 #include <string.h>
 #include <iostream>
 #include <algorithm>
-#include <wx/stdpaths.h>
+
+#include "GLRenderBackend.h"
 
 #include "Globals.h"
 #include "mmp_gl.h"
@@ -25,18 +26,14 @@
 #include "SurfaceTypes.h"
 #include "Math3D.h"
 #include "InputData.h"
-#include "MolDisplayWin.h"
-#include "mpGLCanvas.h"
-#include "mmp_gl.h"
 #include "Prefs.h"
-#include "Progress.h"
 #include "patterns.h"
 #include "Files.h"
 #include "Gradient.h"
+#include "GLBondDrawing.h"
 #include "GLRenderCache.h"
 #include "Scene.h"
 #include "SceneSurfaceGeometry.h"
-#include "main.h"
 
 // ----------------------------------------------------------------------------
 // FUNCTION PROTOTYPES
@@ -64,7 +61,7 @@ void DrawTranslucentPlane(const CPoint3D & origin, const CPoint3D & p1,
 void DrawArrow(const float & length, const float & width, const int & quality);
 void DrawSceneString(const float scale_factor, const float shift_x,
 		             const float shift_y, const float shift_z,
-					 const wxString& label);
+					 const std::string& label);
 void DrawString(const char *str);
 
 namespace {
@@ -129,39 +126,474 @@ GLfloat l_ambient[] = {0.1f,0.1f,0.1f,0.8f};
 // FUNCTION DEFINITIONS
 // ----------------------------------------------------------------------------
 
+static void DrawSceneAnnotation(const SceneAnnotation & annotation,
+								unsigned int lengthTexture);
+
+/// A 3D surface whose mesh has alpha: drawn last, depth sorted.
+static bool IsTransparentSurface(const SceneSurface & surface) {
+	const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&surface);
+	return volume && volume->mesh.blended;
+}
+
+/// Side of the square depth texture the shadows are rendered into.
+static const int kShadowMapSize = 512;
+
+GLRenderBackend::GLRenderBackend()
+	: renderCache_(new GLRenderCache) {
+	for (int column = 0; column < 4; column++) {
+		for (int row = 0; row < 4; row++) {
+			transparentSortRotation_[column][row] = (column == row) ? 1.0f : 0.0f;
+		}
+	}
+}
+
+// The GL objects die with the window's context; the cache makes no GL calls
+// when it is destroyed either.
+GLRenderBackend::~GLRenderBackend() {}
+
 /**
- * This function frees any transparent geometries and any active display
- * lists.  It should be called when the view changes (which alters sort order
- * of transparent surfaces), surfaces are updated, or the display list content
- * has been altered.  It does not remake any lists.
+ * Frees the transparent triangles and the cached meshes. It should be called
+ * when surfaces are updated (which changes the triangles) or the view changes
+ * the sort order. It does not remake anything: the next frame does.
  */
-void MolDisplayWin::ReleaseLists() {
-	InvalidateScene();
-	triangleCount = 0;
+void GLRenderBackend::ReleaseSceneResources() {
+	ReleaseTransparentTriangles();
+	if (renderCache_) renderCache_->Invalidate();
+}
 
-	delete[] transpTriList;
-	transpTriList = NULL;
-	delete[] transpSortVertex;
-	transpSortVertex = NULL;
-	delete[] transpIndex;
-	transpIndex = NULL;
-	if (renderCache) renderCache->Invalidate();
+void GLRenderBackend::ReleaseTransparentTriangles() {
+	transparentTriangles_.reset();
+	transparentSortDepth_.reset();
+	transparentOrder_.reset();
+	transparentCount_ = 0;
+	transparentValid_ = false;
+}
 
-	if (MainListActive) {
-		glDeleteLists(MainDisplayList, 1);
-		MainListActive = false;
+void GLRenderBackend::Resize(int width, int height) {
+	viewWidth_ = width;
+	viewHeight_ = height;
+}
+
+void GLRenderBackend::Finish() {
+	glFinish();
+}
+
+/**
+ * Initializes OpenGL state that does not depend on the settings. The OpenGL
+ * context isn't ready when the window is made, so this runs on the first
+ * Configure.
+ */
+void GLRenderBackend::InitializeContext() {
+
+	glewInit();
+
+	// Initialize the OpenGL state here.
+	glEnable(GL_DEPTH_TEST);
+	
+	//  glShadeModel(GL_FLAT);
+	glShadeModel(GL_SMOOTH);
+	glPolygonMode(GL_FRONT_AND_BACK,GL_FILL);
+	glPolygonOffset (1.0, 1.0);
+	
+	GLfloat mat_specular[] = {0.8f, 0.8f, 0.8f, 1.0f};
+	GLfloat mat_shininess[] = {80.0};
+	GLfloat mat_diffuse[] = {0.2f,0.2f,0.2f,0.8f};
+	GLfloat mat_ambient[] = {0.1f,0.1f,0.1f,0.8f};
+
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, mat_specular);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, mat_shininess);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, mat_diffuse);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, mat_ambient);
+
+	// Setup the static lighting properties.
+	GLfloat model_ambient[4] = {0.1f, 0.1f, 0.1f, 0.1f};
+	glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+	glEnable(GL_COLOR_MATERIAL);
+	glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+	glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
+	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, model_ambient);
+
+	// We make a texture of arrowheads for the annotations. The arrowheads
+	// will point in the direction the annotations can be moved.
+	unsigned char texture[16 * 16] = {
+		255,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255, 255,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255, 255, 255,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255, 255, 255,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255, 255,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255, 255,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255, 255,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255, 255,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255, 255,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+		255,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
+	};
+
+	GLuint texture_id = 0;
+	glGenTextures(1, &texture_id);
+	annotationTexture_ = texture_id;
+	glBindTexture(GL_TEXTURE_2D, annotationTexture_);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, 16, 16, 0, GL_ALPHA,
+				 GL_UNSIGNED_BYTE, texture);
+
+	contextInitialized_ = true;
+}
+
+void GLRenderBackend::Configure(const RenderSettings & settings) {
+	settings_ = settings;
+	if (!contextInitialized_) InitializeContext();
+	BuildSphereList();
+
+	// Set the background color to the user's preference.
+	glClearColor(settings_.background.r, settings_.background.g,
+				 settings_.background.b, 1.0f);
+
+	// Setup two lights on either side of the camera.
+	const float fillBrightness = settings_.fillBrightness;
+	const float PointBrightness = settings_.pointBrightness;
+	GLfloat diffuse[4]  = {fillBrightness, fillBrightness, fillBrightness, 0.0f};
+	GLfloat specular[4] = {PointBrightness, PointBrightness, PointBrightness, 0.0f};
+	GLfloat ambient[4] = {0.2f, 0.2f, 0.2f, 1.0};
+	GLfloat light_pos[4] = {settings_.lightPosition.x, settings_.lightPosition.y,
+							settings_.lightPosition.z, 0.0f};
+
+	// Make sure we're in eye space so that the lights always
+	// illuminate the visible scene.
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	glLightfv(GL_LIGHT0, GL_AMBIENT, ambient);
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
+	glLightfv(GL_LIGHT0, GL_SPECULAR, specular);
+	glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
+	glEnable(GL_LIGHT0);
+
+	BuildShaders();
+	configured_ = true;
+}
+
+/// All atoms are drawn using one display list that draws a sphere, whose
+/// tessellation follows the atom quality.
+void GLRenderBackend::BuildSphereList() {
+	if (sphereList_) {
+		glDeleteLists(sphereList_, 1);
 	}
-	if (SurfaceListActive) {
-		glDeleteLists(SurfaceDisplayList, 1);
-		SurfaceListActive = false;
+
+	float *verts;
+	int *faces;
+	int nverts;
+	int nfaces;
+	float *normals;
+	int nlevels;
+
+	// We do some funny mapping from display quality (2 - 40) to number of
+	// subdivisions.  2 maps to 0 levels, while all other values are mapped
+	// such that 13 -> 3 levels and 40 -> 7 levels.  Levels >7 recurse too
+	// much.
+	if (settings_.atomQuality == 2) {
+		nlevels = 0;
+	} else {
+		nlevels = (int) ((settings_.atomQuality - 13.0f) *
+						 (4.0f / 27.0f) + 3.0f);
 	}
+
+	sphereList_ = glGenLists(1);
+	glNewList(sphereList_, GL_COMPILE);
+
+	GenerateOctahedron(nlevels, &verts, nverts, &faces, nfaces, &normals);
+	glVertexPointer(3, GL_FLOAT, 0, verts);
+
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glVertexPointer(3, GL_FLOAT, 0, verts);
+	glNormalPointer(GL_FLOAT, 0, normals);
+	glDrawElements(GL_TRIANGLES, nfaces * 3, GL_UNSIGNED_INT, faces);
+	glDisableClientState(GL_NORMAL_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
+
+	delete[] verts;
+	delete[] faces;
+	delete[] normals;
+
+	glEndList();
+}
+
+void GLRenderBackend::DeleteShaderResources() {
+	if (depthFramebuffer_) {
+		GLuint framebuffer = depthFramebuffer_;
+		glDeleteFramebuffersEXT(1, &framebuffer);
+		depthFramebuffer_ = 0;
+	}
+	if (depthTexture_) {
+		GLuint texture = depthTexture_;
+		glDeleteTextures(1, &texture);
+		depthTexture_ = 0;
+	}
+	if (shaderProgram_) {
+		glDeleteProgram(shaderProgram_);
+		shaderProgram_ = 0;
+	}
+}
+
+void GLRenderBackend::BuildShaders() {
+	if (!GLEW_VERSION_2_0) return;
+	DeleteShaderResources();
+
+	std::string vpath, fpath;
+	if (settings_.shaderMode == 1) {
+		vpath = settings_.shaderDirectory + "/perpixel_dirlight_v.glsl";
+		fpath = settings_.shaderDirectory + "/perpixel_dirlight_f.glsl";
+		shaderProgram_ = GetShaderProgramFromFiles(vpath, fpath);
+	} else if (settings_.shaderMode == 2) {
+		vpath = settings_.shaderDirectory + "/shadows_v.glsl";
+		fpath = settings_.shaderDirectory + "/shadows_f.glsl";
+		shaderProgram_ = GetShaderProgramFromFiles(vpath, fpath);
+
+		GLuint depth_tex_id = 0;
+		glGenTextures(1, &depth_tex_id);
+		depthTexture_ = depth_tex_id;
+		glBindTexture(GL_TEXTURE_2D, depthTexture_);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT16, kShadowMapSize,
+					 kShadowMapSize, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+		glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_INTENSITY);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_R_TO_TEXTURE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+
+		GLuint framebuffer = 0;
+		glGenFramebuffersEXT(1, &framebuffer);
+		depthFramebuffer_ = framebuffer;
+		glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, depthFramebuffer_);
+		glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
+								  GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D,
+								  depthTexture_, 0);
+		glDrawBuffer(GL_NONE);
+		glReadBuffer(GL_NONE);
+
+		GLenum status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
+		if (status != GL_FRAMEBUFFER_COMPLETE_EXT) {
+			std::cout << "Bad status: << " << (int) status << std::endl;
+		}
+
+		glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	}
+
+	if (shaderProgram_) {
+		glUseProgram(shaderProgram_);
+
+		CPoint3D lightvec = settings_.lightPosition;
+		Normalize3D(&lightvec);
+		GLint light_pos_loc = glGetUniformLocation(shaderProgram_, "light_dir");
+		if (light_pos_loc >= 0) {
+			glUniform3f(light_pos_loc, lightvec.x, lightvec.y, lightvec.z);
+		} else {
+			std::cerr << "Can't set shader uniforms." << std::endl;
+		}
+
+		GLint uniform_loc = glGetUniformLocation(shaderProgram_, "depth_map");
+		if (uniform_loc >= 0) {
+			glUniform1i(uniform_loc, 0);
+		}
+
+		glUseProgram(0);
+	}
+}
+
+/// Loads the camera's projection and an identity model view (the eye offset
+/// for the stereo frames).
+static void LoadCameraMatrices(const Camera & camera, const CPoint3D & eyeOffset) {
+	glMatrixMode(GL_PROJECTION);
+	glLoadMatrixf(camera.GetProjectionMatrix());
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+	if (eyeOffset.x != 0.0f || eyeOffset.y != 0.0f || eyeOffset.z != 0.0f) {
+		glTranslatef(eyeOffset.x, eyeOffset.y, eyeOffset.z);
+	}
+}
+
+void GLRenderBackend::Render(const Scene & scene, const Camera & camera,
+							 const FrameOptions & frame) {
+	glViewport(0, 0, (GLint) viewWidth_, (GLint) viewHeight_);
+
+	if (frame.eye == StereoEye::None) {
+		if (settings_.shaderMode == 2) {
+			DrawShadowMap(scene, camera, frame);
+		}
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		LoadCameraMatrices(camera, CPoint3D(0.0f, 0.0f, 0.0f));
+		DrawFrame(scene, camera, frame, true);
+	} else {
+		glDrawBuffer(frame.eye == StereoEye::Left ? GL_BACK_LEFT : GL_BACK_RIGHT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		LoadCameraMatrices(camera, frame.eyeOffset);
+		DrawFrame(scene, camera, frame, true);
+	}
+}
+
+bool GLRenderBackend::BindOffscreenBuffer(int width, int height) {
+	if (!(GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object)) return false;
+	GLuint fbo = 0, colorBuffer = 0, depthBuffer = 0;
+	glGenFramebuffers(1, &fbo);
+	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+	glGenRenderbuffers(1, &colorBuffer);
+	glBindRenderbuffer(GL_RENDERBUFFER, colorBuffer);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, width, height);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+							  GL_RENDERBUFFER, colorBuffer);
+	glGenRenderbuffers(1, &depthBuffer);
+	glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+							  GL_RENDERBUFFER, depthBuffer);
+	offscreenFramebuffer_ = fbo;
+	offscreenColor_ = colorBuffer;
+	offscreenDepth_ = depthBuffer;
+	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glDeleteRenderbuffers(1, &depthBuffer);
+		glDeleteRenderbuffers(1, &colorBuffer);
+		glDeleteFramebuffers(1, &fbo);
+		offscreenFramebuffer_ = offscreenColor_ = offscreenDepth_ = 0;
+		return false;
+	}
+	return true;
+}
+
+RenderedImage GLRenderBackend::RenderOffscreen(const Scene & scene, const Camera & camera,
+											   const FrameOptions & frame,
+											   int width, int height) {
+	RenderedImage image;
+	if (!configured_ || width < 1 || height < 1) return image;
+
+	GLint savedView[4];
+	glGetIntegerv(GL_VIEWPORT, savedView);
+
+	// An offscreen framebuffer, so the image does not depend on the window's
+	// size, its scale factor, or whether it is covered: reading back a
+	// window's own buffers is undefined then.
+	if (!BindOffscreenBuffer(width, height)) {
+		fprintf(stderr, "RenderOffscreen: no offscreen framebuffer\n");
+		return image;
+	}
+	glViewport(0, 0, width, height);
+
+	// The overlays belong to the window.
+	FrameOptions offscreenFrame = frame;
+	offscreenFrame.rotationOverlay = RotationOverlay();
+	offscreenFrame.selection = SelectionRectangle();
+
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
+	glDrawBuffer(GL_COLOR_ATTACHMENT0);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	LoadCameraMatrices(camera, CPoint3D(0.0f, 0.0f, 0.0f));
+	DrawFrame(scene, camera, offscreenFrame, true);
+	glFinish();
+
+	std::vector<unsigned char> bottomUp(static_cast<size_t>(width) * height * 4, 0);
+	glReadBuffer(GL_COLOR_ATTACHMENT0);
+	glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, bottomUp.data());
+
+	GLuint fbo = offscreenFramebuffer_, colorBuffer = offscreenColor_,
+		   depthBuffer = offscreenDepth_;
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glDeleteRenderbuffers(1, &depthBuffer);
+	glDeleteRenderbuffers(1, &colorBuffer);
+	glDeleteFramebuffers(1, &fbo);
+	offscreenFramebuffer_ = offscreenColor_ = offscreenDepth_ = 0;
+	glDrawBuffer(GL_BACK);
+	glReadBuffer(GL_BACK);
+	glViewport(savedView[0], savedView[1], savedView[2], savedView[3]);
+
+	// OpenGL's rows run bottom to top.
+	image.width = width;
+	image.height = height;
+	image.rgba.resize(bottomUp.size());
+	const size_t stride = static_cast<size_t>(width) * 4;
+	for (int row = 0; row < height; row++) {
+		std::copy(bottomUp.begin() + static_cast<size_t>(height - 1 - row) * stride,
+				  bottomUp.begin() + static_cast<size_t>(height - row) * stride,
+				  image.rgba.begin() + static_cast<size_t>(row) * stride);
+	}
+	return image;
+}
+
+/// Renders the scene from the light into the depth texture, then sets the
+/// texture matrix that maps the scene's vertices into it.
+void GLRenderBackend::DrawShadowMap(const Scene & scene, const Camera & camera,
+									const FrameOptions & frame) {
+	const CPoint3D & world_focus = frame.shadowFocus;
+	const float max_reach = frame.shadowReach;
+	const CPoint3D & light = settings_.lightPosition;
+
+	// Render to depth texture.
+	glBindTexture(GL_TEXTURE_2D, depthTexture_);
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, depthFramebuffer_);
+
+	glClear(GL_DEPTH_BUFFER_BIT);
+	glViewport(0, 0, kShadowMapSize, kShadowMapSize);
+
+	CPoint3D a(light.x, light.y, light.z);
+	float dist = (world_focus - a).Magnitude();
+
+	float theta = 2.0f * atan(max_reach / dist) * kRadToDegree;
+	float my_near = dist - max_reach;
+	if (my_near < 0.0f) {
+		my_near = 0.1f;
+	}
+
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	gluPerspective(theta, 1.0f, my_near, dist + max_reach);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+	gluLookAt(light.x, light.y, light.z,
+			  world_focus.x, world_focus.y, world_focus.z,
+			  0.0, 1.0, 0.0);
+
+	glPolygonOffset(4, 4);
+	glEnable(GL_POLYGON_OFFSET_FILL);
+	FrameOptions shadowFrame = frame;
+	shadowFrame.rotationOverlay = RotationOverlay();
+	DrawFrame(scene, camera, shadowFrame, false);
+	glDisable(GL_POLYGON_OFFSET_FILL);
+
+	// Back to normal now.
+	glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+	glViewport(0, 0, (GLint) viewWidth_, (GLint) viewHeight_);
+
+	// Set up texture matrix so that it transforms vertex coordinates
+	// into indices for the depth texture.
+	glMatrixMode(GL_TEXTURE);
+	glLoadIdentity();
+	glTranslatef(0.5f, 0.5f, 0.5f);
+	glScalef(0.5f, 0.5f, 0.5f);
+	gluPerspective(theta, 1.0f, my_near, dist + max_reach);
+	gluLookAt(light.x, light.y, light.z,
+			  world_focus.x, world_focus.y, world_focus.z,
+			  0.0, 1.0, 0.0);
 }
 
 /**
  Display a transformation annotation, optionally consisting of Euler
  angles and an outline of the trackball's footprint.
  */
-void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
+void GLRenderBackend::ShowRotation(const Scene & scene, const Camera & camera,
+								   const RotationOverlay & overlay) {
 	
 	GLint matrixMode;
 	glGetIntegerv(GL_MATRIX_MODE, &matrixMode);
@@ -171,44 +603,44 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();
-	wxRect DisplayRect = glCanvas->GetRect();
-	int hsize = DisplayRect.GetWidth();
-	int vsize = DisplayRect.GetHeight();
+	int hsize = overlay.layoutWidth;
+	int vsize = overlay.layoutHeight;
 	glScalef(2.0f / hsize, -2.0f /  vsize, 1.0);
 	glTranslatef(-hsize / 2.0f, -vsize / 2.0f, 0.0);
 
-	glColor3fv(fg_color);
+	glColor3f(scene.foreground.r, scene.foreground.g, scene.foreground.b);
 
-	if (ShowAngles) {
+	if (overlay.angles) {
 		char AngleString[50];
 		float psi, phi, theta;
-		MatrixToEulerAngles(MainData->TotalRotation, &psi, &phi, &theta);
+		Matrix4D rotation;
+		CopyMatrix(camera.GetViewRotation(), rotation);
+		MatrixToEulerAngles(rotation, &psi, &phi, &theta);
 		snprintf(AngleString, sizeof(AngleString),
 				 "%.2f, %.2f, %.2f, Scale:%.2f",
-				 psi, phi, theta, MainData->WindowSize);
+				 psi, phi, theta, camera.GetViewWindowSize());
 
-		DrawStaticLabel(AngleString, 10, -20);
+		DrawStaticLabel(scene, AngleString, 10, -20, hsize, vsize);
 	}
 
 	//Draw the trackball outline
-	if (ShowTrackball) {
-		wxPoint sphereCenter;
+	if (overlay.trackball) {
+		int centerX = hsize / 2; 
+		int centerY = vsize / 2;
 		int sphereRadius;
-		sphereCenter.x = hsize / 2; 
-		sphereCenter.y = vsize / 2;
-		if (sphereCenter.x >= sphereCenter.y)
-			sphereRadius   = (int) (((float) sphereCenter.x) * 0.9);
+		if (centerX >= centerY)
+			sphereRadius   = (int) (((float) centerX) * 0.9);
 		else
-			sphereRadius   = (int) (((float) sphereCenter.y) * 0.9);
+			sphereRadius   = (int) (((float) centerY) * 0.9);
 		int NumDivisions = (int) (20.0 * (1.0 + sphereRadius / 200.0));
 		float divarc = (2 * kPi) / NumDivisions;
 
 		glLineWidth(1);
 		glBegin(GL_LINE_LOOP);
-		glVertex3d(sphereCenter.x - sphereRadius, sphereCenter.y, 0.0);
+		glVertex3d(centerX - sphereRadius, centerY, 0.0);
 		for (int i=0; i<NumDivisions; i++) {
-			float x = sphereCenter.x - (sphereRadius*cos(i*divarc));
-			float y = sphereCenter.y + (sphereRadius*sin(i*divarc));
+			float x = centerX - (sphereRadius*cos(i*divarc));
+			float y = centerY + (sphereRadius*sin(i*divarc));
 			glVertex3d(x, y, 0.0);
 		}
 		glEnd();
@@ -220,77 +652,105 @@ void MolDisplayWin::ShowRotation(bool ShowAngles, bool ShowTrackball) {
 	
 }
 
-const Scene & MolDisplayWin::CurrentScene() {
-	SceneDisplayState displayState;
-	displayState.highlightSelection = mHighliteState;
-	displayState.symmetryEdit = InSymmetryEditMode();
-	displayState.showBondSites = InEditMode() && show_bond_sites;
-	// The display state lives in the window, not the model: a change in it
-	// makes the scene stale even when nothing asked for a rebuild.
-	if (sceneValid_ && (scene_.highlightSelection != displayState.highlightSelection ||
-						scene_.symmetryEdit != displayState.symmetryEdit ||
-						scene_.showBondSites != displayState.showBondSites)) {
-		sceneValid_ = false;
-	}
-	if (!sceneValid_) {
-		MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
-		static const bool log_builds = getenv("MMP_SCENE_LOG") != NULL;
-		const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
-		// The previous scene lets the builder keep surface meshes that did not change.
-		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs, displayState, &scene_);
-		sceneValid_ = true;
-		++sceneGeneration_;
-		if (log_builds) {
-			const double milliseconds = std::chrono::duration<double, std::milli>(
-				std::chrono::steady_clock::now() - started).count();
-			size_t meshTriangles = 0;
-			for (const SceneSurface & surface : scene_.surfaces) {
-				if (const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&surface))
-					meshTriangles += volume->mesh.indices.size() / 3;
-			}
-			fprintf(stderr, "scene: rebuilt, generation %llu, build %.3f ms, %zu mesh triangles\n",
-					(unsigned long long) sceneGeneration_, milliseconds, meshTriangles);
+/// The translucent rectangle and dashed outline of an area selection.
+void GLRenderBackend::DrawSelectionRectangle(const Scene & scene,
+											 const SelectionRectangle & selection) {
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+
+	gluOrtho2D(0, viewWidth_, 0, viewHeight_);
+
+	glColor4f(0.5f, 0.5f, 0.5f, 0.4f);
+	glRectf(selection.startX, selection.startY, selection.endX, selection.endY);
+
+	glDisable(GL_DEPTH_TEST);
+	glEnable(GL_LINE_STIPPLE);
+	glLineStipple(3, (GLushort) 43690);
+	glColor4f(scene.foreground.r, scene.foreground.g, scene.foreground.b, 0.9f);
+	glLineWidth(2.0f);
+	glBegin(GL_LINE_LOOP);
+		glVertex2f(selection.startX, selection.startY);
+		glVertex2f(selection.endX, selection.startY);
+		glVertex2f(selection.endX, selection.endY);
+		glVertex2f(selection.startX, selection.endY);
+	glEnd();
+	glLineWidth(1.0f);
+	glDisable(GL_LINE_STIPPLE);
+	glEnable(GL_DEPTH_TEST);
+
+	glPopMatrix();
+
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+
+	glDisable(GL_BLEND);
+}
+
+/// Binds the shader program and, for shadows, the depth map.
+static void UseShader(unsigned int program, unsigned int depthTexture) {
+	glBindTexture(GL_TEXTURE_2D, depthTexture);
+	glUseProgram(program);
+}
+
+/// The scene's transparent surfaces as triangles, sorted back to front.
+void GLRenderBackend::BuildTransparentTriangles(const Scene & scene, const Camera & camera) {
+	long totalTriCount = 0;
+	for (const SceneSurface & surface : scene.surfaces) {
+		if (SurfaceHeader(surface).visible && IsTransparentSurface(surface)) {
+			totalTriCount += static_cast<long>(
+				std::get<SceneSurface3D>(surface).mesh.indices.size() / 3);
 		}
 	}
-	return scene_;
+	transparentTriangles_.reset(new myGLTriangle[totalTriCount]);
+	transparentSortDepth_.reset(new float[totalTriCount]);
+	transparentOrder_.reset(new long[totalTriCount]);
+	transparentCount_ = totalTriCount;
+
+	long triStartCount = 0;
+	for (const SceneSurface & surface : scene.surfaces) {
+		if (SurfaceHeader(surface).visible && IsTransparentSurface(surface)) {
+			triStartCount += DrawSceneSurfaceGL(surface, camera,
+				&(transparentTriangles_[triStartCount]));
+		}
+	}
+	transparentCount_ = triStartCount;
+	for (long i = 0; i < transparentCount_; i++) transparentOrder_[i] = i;
+	SortTransparentTriangles(camera.GetViewRotation());
+	transparentValid_ = true;
 }
 
 /**
  * Draws molecular structures, surfaces, and annotations.
- * @pre Context, projection, and viewport have been set. 
+ * @pre Context, projection, and viewport have been set; the model view
+ * matrix is the identity (or the stereo eye offset).
  */
-
-static void DrawSceneAnnotation(const SceneAnnotation & annotation,
-								const MolDisplayWin * win);
-
-/// A 3D surface whose mesh has alpha: drawn last, depth sorted.
-static bool IsTransparentSurface(const SceneSurface & surface) {
-	const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&surface);
-	return volume && volume->mesh.blended;
-}
-
-void MolDisplayWin::DrawGL(int do_shader) {
-	if (GLUpdateInProgress) return;	//a previous call in the stack is already updating this window. Do not repeat.
-	// Callers make this window's GL context current before drawing.
-	GLRenderCache::Scope renderCacheScope(renderCache.get());
-	renderCache->BeginFrame();
-	renderCache->Text().DiscardWorld();
-	// Rotating, translating and zooming change only the camera, so the scene
-	// built for the previous draw is reused unless something invalidated it.
-	const Scene & scene = CurrentScene();
+void GLRenderBackend::DrawFrame(const Scene & scene, const Camera & camera,
+								const FrameOptions & frame, bool do_shader) {
+	if (drawing_) return;	//a previous call in the stack is already drawing. Do not repeat.
+	GLRenderCache::Scope renderCacheScope(renderCache_.get());
+	renderCache_->BeginFrame();
+	renderCache_->Text().DiscardWorld();
 	
-	GLUpdateInProgress = true;	//set the flag to prevent calls from updating at the same time.
+	drawing_ = true;	//set the flag to prevent calls from drawing at the same time.
 
 	// Make (0, 0, WindowSize) the origin.  Moves geometry away from camera.
-	glTranslatef(0, 0, -MainData->WindowSize);
+	glTranslatef(0, 0, -camera.GetViewWindowSize());
 
 	if ((scene.symbolLabels || scene.numberLabels) &&
-		(shader_program == 0 || do_shader)) {
+		(shaderProgram_ == 0 || do_shader)) {
 		glMatrixMode(GL_TEXTURE);
 		glPushMatrix();
 		glLoadIdentity();
 		glMatrixMode(GL_MODELVIEW);
-		DrawLabel(scene);
+		DrawLabel(scene, camera);
 		glMatrixMode(GL_TEXTURE);
 		glPopMatrix();
 		glMatrixMode(GL_MODELVIEW);
@@ -299,39 +759,28 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	glEnable(GL_LIGHTING);
 
 	// Rotate about the origin (the molecule's centroid).
-	glMultMatrixf((const GLfloat *) &(MainData->TotalRotation));
+	glMultMatrixf((const GLfloat *) &(camera.GetViewRotation()));
 
 	// Make the molecule's centroid the origin.
-	glTranslatef(-MainData->Centroid.x, -MainData->Centroid.y,
-	             -MainData->Centroid.z);
+	const CPoint3D & centroid = camera.GetViewCentroid();
+	glTranslatef(-centroid.x, -centroid.y, -centroid.z);
 
 	// We're in a good space to draw the axis.  We've rotated, but we haven't
 	// moved around for the molecule yet.
 	if (scene.showAxes) AddAxisGL(scene);
 
+	const bool shading = GLEW_VERSION_2_0 && settings_.shaderMode && do_shader;
 	if (GLEW_VERSION_2_0 && do_shader) {
 		GLint mode;
 		glGetIntegerv(GL_RENDER_MODE, &mode);
-		if (Prefs->GetShaderMode() && mode == GL_RENDER) {
-			glBindTexture(GL_TEXTURE_2D, depth_tex_id);
-			glUseProgram(shader_program);
+		if (settings_.shaderMode && mode == GL_RENDER) {
+			UseShader(shaderProgram_, depthTexture_);
 		}
 	}
 	
 	//Draw the main molecular geometry
 	if (!scene.atoms.empty()) {
-		if (MainListActive) {
-			glCallList(MainDisplayList);
-		} else { // build the main display list
-			// Suppress this temporarily because double- and triple-bond display
-			// requires a transformation depending on the current viewing 
-			// transformation.
-			// MainDisplayList = glGenLists(1); 
-			// glNewList(MainDisplayList, GL_COMPILE_AND_EXECUTE); 
-			DrawMoleculeCoreGL(scene);
-			// glEndList(); 
-			// MainListActive = true; 
-		}
+		DrawMoleculeCoreGL(scene, camera);
 	}
 
 	if (GLEW_VERSION_2_0) {
@@ -348,7 +797,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glDisable(GL_LIGHTING);
 		for (const SceneAnnotation & annotation : annotations) {
 			SetSceneColor(annotation.color);
-			DrawSceneAnnotation(annotation, this);
+			DrawSceneAnnotation(annotation, annotationTexture_);
 		}
 		glEnable(GL_LIGHTING);
 		glMatrixMode(GL_TEXTURE);
@@ -356,13 +805,12 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glMatrixMode(GL_MODELVIEW);
 	}
 	
-	if (GLEW_VERSION_2_0 && Prefs->GetShaderMode() && do_shader) {
-		glBindTexture(GL_TEXTURE_2D, depth_tex_id);
-		glUseProgram(shader_program);
+	if (shading) {
+		UseShader(shaderProgram_, depthTexture_);
 	}
 
 	// Add any surfaces
-	haveTransparentSurfaces = false;
+	bool haveTransparentSurfaces = false;
 
 	glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, l_emissive);
 	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
@@ -374,7 +822,7 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		if (IsTransparentSurface(surface)) {
 			haveTransparentSurfaces = true;
 		} else {
-			DrawSceneSurfaceGL(surface, NULL);
+			DrawSceneSurfaceGL(surface, camera, NULL);
 		}
 	}
 	glDisable(GL_RESCALE_NORMAL);
@@ -384,10 +832,9 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	if (GLEW_VERSION_2_0) {
 		glUseProgram(0);
 	}
-	renderCache->Text().FlushWorld();
-	if (GLEW_VERSION_2_0 && Prefs->GetShaderMode() && do_shader) {
-		glBindTexture(GL_TEXTURE_2D, depth_tex_id);
-		glUseProgram(shader_program);
+	renderCache_->Text().FlushWorld();
+	if (shading) {
+		UseShader(shaderProgram_, depthTexture_);
 	}
 
 	if (scene.showSymmetryElements) {
@@ -402,9 +849,8 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glMatrixMode(GL_TEXTURE);
 		glPopMatrix();
 		glMatrixMode(GL_MODELVIEW);
-		if (GLEW_VERSION_2_0 && Prefs->GetShaderMode() && do_shader) {
-			glBindTexture(GL_TEXTURE_2D, depth_tex_id);
-			glUseProgram(shader_program);
+		if (shading) {
+			UseShader(shaderProgram_, depthTexture_);
 		}
 	}
 
@@ -412,29 +858,12 @@ void MolDisplayWin::DrawGL(int do_shader) {
 	if (haveTransparentSurfaces) {
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		if (! transpTriList) {
-			long totalTriCount = 0;
-			for (const SceneSurface & surface : scene.surfaces) {
-				if (SurfaceHeader(surface).visible && IsTransparentSurface(surface)) {
-					totalTriCount += static_cast<long>(
-						std::get<SceneSurface3D>(surface).mesh.indices.size() / 3);
-				}
-			}
-			transpTriList = new myGLTriangle[totalTriCount];
-			transpSortVertex = new float[totalTriCount];
-			transpIndex = new long[totalTriCount];
-			triangleCount = totalTriCount;
-			
-			long triStartCount = 0;
-			for (const SceneSurface & surface : scene.surfaces) {
-				if (SurfaceHeader(surface).visible && IsTransparentSurface(surface)) {
-					triStartCount += DrawSceneSurfaceGL(surface,
-						&(transpTriList[triStartCount]));
-				}
-			}
-			triangleCount = triStartCount;
-			for (int i=0; i<triangleCount; i++) transpIndex[i] = i;
-			SortTransparentTriangles();
+		if (!transparentValid_) {
+			BuildTransparentTriangles(scene, camera);
+		} else if (std::memcmp(transparentSortRotation_, camera.GetViewRotation(),
+							   sizeof(Matrix4D)) != 0) {
+			// The model turned: the order back to front changed.
+			SortTransparentTriangles(camera.GetViewRotation());
 		}
 		DrawTransparentTriangles();
 		glDisable(GL_BLEND);
@@ -444,72 +873,27 @@ void MolDisplayWin::DrawGL(int do_shader) {
 		glUseProgram(0);
 	}
 
-	/* glPopMatrix(); // unrotated scene */
-
-	if (lasso_has_area) {
-		int canvas_width, canvas_height;
-
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-		glMatrixMode(GL_MODELVIEW);
-		glPushMatrix();
-		glLoadIdentity();
-
-		glMatrixMode(GL_PROJECTION);
-		glPushMatrix();
-		glLoadIdentity();
-
-		glCanvas->GetClientSize(&canvas_width, &canvas_height);
-		double scaleContent = GetContentScaleFactor();
-		canvas_width *= scaleContent;
-		canvas_height *= scaleContent;
-		gluOrtho2D(0, canvas_width, 0, canvas_height);
-
-		glColor4f(0.5f, 0.5f, 0.5f, 0.4f);
-		glRectf(lasso_start.x, lasso_start.y, lasso_end.x, lasso_end.y);
-
-		glDisable(GL_DEPTH_TEST);
-		glEnable(GL_LINE_STIPPLE);
-		glLineStipple(3, (GLushort) 43690);
-		glColor4f(fg_color[0], fg_color[1], fg_color[2], 0.9f);
-		glLineWidth(2.0f);
-		glBegin(GL_LINE_LOOP);
-			glVertex2f(lasso_start.x, lasso_start.y);
-			glVertex2f(lasso_end.x, lasso_start.y);
-			glVertex2f(lasso_end.x, lasso_end.y);
-			glVertex2f(lasso_start.x, lasso_end.y);
-		glEnd();
-		glLineWidth(1.0f);
-		glDisable(GL_LINE_STIPPLE);
-		glEnable(GL_DEPTH_TEST);
-
-		glPopMatrix();
-
-		glMatrixMode(GL_MODELVIEW);
-		glPopMatrix();
-
-		glDisable(GL_BLEND);
+	if (frame.selection.visible) {
+		DrawSelectionRectangle(scene, frame.selection);
 	}
 
 	glDisable(GL_LIGHTING);
 
-	if (do_rotate_annotation) {
+	if (frame.rotationOverlay.IsVisible()) {
 		glMatrixMode(GL_TEXTURE);
 		glPushMatrix();
 		glLoadIdentity();
 		glMatrixMode(GL_MODELVIEW);
-		ShowRotation(Prefs->GetShowAngles() && !rotate_timer.IsRunning(),
-					 !rotate_timer.IsRunning());
+		ShowRotation(scene, camera, frame.rotationOverlay);
 		glMatrixMode(GL_TEXTURE);
 		glPopMatrix();
 		glMatrixMode(GL_MODELVIEW);
 	}
-	GLUpdateInProgress = false;	//reset the flag to allow updates.
+	drawing_ = false;	//reset the flag to allow drawing.
 }
 
 static void DrawSceneLength(const SceneAnnotation & annotation,
-							const MolDisplayWin * win) {
+							unsigned int lengthTexture) {
 	if (annotation.points.size() != 2) return;
 
 	GLdouble modelview[16];
@@ -588,19 +972,19 @@ static void DrawSceneLength(const SceneAnnotation & annotation,
 	// Draw the dashed line and label.
 	DashedQuadFromLine(annotation.points[0], annotation.points[1],
 		annotation.bondWidth * 0.25f, m, x_world, annotation.bondOffset,
-		win->GetLengthTexId(), annotation.labelSize);
+		lengthTexture, annotation.labelSize);
 }
 
 static void DrawSceneAngle(const SceneAnnotation & annotation,
-						   const MolDisplayWin * win) {
+						   unsigned int lengthTexture) {
 	if (annotation.points.size() != 3) return;
 	DrawAngleAnnotation(&annotation.points[0], &annotation.points[1],
 						&annotation.points[2], annotation.lineWidth,
-						annotation.labelSize, win->GetLengthTexId());
+						annotation.labelSize, lengthTexture);
 }
 
 static void DrawSceneDihedral(const SceneAnnotation & annotation,
-							  const MolDisplayWin * win) {
+							  unsigned int lengthTexture) {
 	if (annotation.points.size() != 4) return;
 
 	CPoint3D atom1_pos;
@@ -710,7 +1094,7 @@ static void DrawSceneDihedral(const SceneAnnotation & annotation,
 
 	glColor4f(color[0], color[1], color[2], 1.0f);
 	DrawAngleAnnotation(&pt1, &atom3_pos, &pt3, annotation.lineWidth,
-						annotation.labelSize, win->GetLengthTexId(), &normal1);
+						annotation.labelSize, lengthTexture, &normal1);
 	
 }
 
@@ -805,16 +1189,16 @@ static void DrawSceneMarker(const SceneAnnotation & annotation) {
 }
 
 static void DrawSceneAnnotation(const SceneAnnotation & annotation,
-								const MolDisplayWin * win) {
+								unsigned int lengthTexture) {
 	switch (annotation.type) {
 		case SceneAnnotationType::Length:
-			DrawSceneLength(annotation, win);
+			DrawSceneLength(annotation, lengthTexture);
 			break;
 		case SceneAnnotationType::Angle:
-			DrawSceneAngle(annotation, win);
+			DrawSceneAngle(annotation, lengthTexture);
 			break;
 		case SceneAnnotationType::Dihedral:
-			DrawSceneDihedral(annotation, win);
+			DrawSceneDihedral(annotation, lengthTexture);
 			break;
 		case SceneAnnotationType::Marker:
 			DrawSceneMarker(annotation);
@@ -824,11 +1208,10 @@ static void DrawSceneAnnotation(const SceneAnnotation & annotation,
 	}
 }
 
-void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
-	int canvasWidth, canvasHeight;
-	
-	glCanvas->GetSize(&canvasWidth, &canvasHeight);
-	glColor3fv(fg_color);
+void GLRenderBackend::DrawStaticLabel(const Scene & scene, const char *label,
+									  float x, float y,
+									  int canvasWidth, int canvasHeight) {
+	glColor3f(scene.foreground.r, scene.foreground.g, scene.foreground.b);
 	
 	GLint matrixMode;
 	glGetIntegerv(GL_MATRIX_MODE, &matrixMode);
@@ -862,7 +1245,7 @@ void MolDisplayWin::DrawStaticLabel(const char *label, GLfloat x, GLfloat y) {
 	glMatrixMode(matrixMode);
 }
 
-void MolDisplayWin::DrawLabel(const Scene & scene) {
+void GLRenderBackend::DrawLabel(const Scene & scene, const Camera & camera) {
 	GLRenderCache * cache = GLRenderCache::Current();
 	if (!cache) return;
 
@@ -871,8 +1254,8 @@ void MolDisplayWin::DrawLabel(const Scene & scene) {
 		if (overlay.space != SceneOverlaySpace::World) continue;
 
 		origPt = overlay.origin;
-		origPt -= MainData->Centroid;
-		Rotate3DPt(MainData->TotalRotation, origPt, &transPt);
+		origPt -= camera.GetViewCentroid();
+		Rotate3DPt(camera.GetViewRotation(), origPt, &transPt);
 
 		glPushMatrix();
 		glTranslatef(transPt.x, transPt.y, transPt.z + overlay.offset);
@@ -888,26 +1271,29 @@ void MolDisplayWin::DrawLabel(const Scene & scene) {
 	}
 }
 
-void MolDisplayWin::SortTransparentTriangles(void) {
+/// Orders the transparent triangles back to front for a model turned by
+/// `rotation`.
+void GLRenderBackend::SortTransparentTriangles(const Matrix4D & rotation) {
 	CPoint3D tempV;
-	for (int i=0; i<triangleCount; i++) {
-		Rotate3DPt(MainData->TotalRotation, transpTriList[i].v1,
-			&(tempV));
-		transpSortVertex[i] = tempV.z;	//We only need to save the z coordinate to sort
+	for (long i = 0; i < transparentCount_; i++) {
+		Rotate3DPt(rotation, transparentTriangles_[i].v1, &(tempV));
+		transparentSortDepth_[i] = tempV.z;	//We only need to save the z coordinate to sort
 	}
 	// Back-to-front by rotated z. Stable so that equal-depth triangles keep
 	// their order from the previous frame and don't flicker while rotating.
-	const float * depth = transpSortVertex;
-	std::stable_sort(transpIndex, transpIndex + triangleCount,
+	const float * depth = transparentSortDepth_.get();
+	std::stable_sort(transparentOrder_.get(), transparentOrder_.get() + transparentCount_,
 		[depth](long a, long b) { return depth[a] < depth[b]; });
-	if (renderCache) renderCache->TransparentOrderChanged();
+	CopyMatrix(rotation, transparentSortRotation_);
+	if (renderCache_) renderCache_->TransparentOrderChanged();
 }
 
-void MolDisplayWin::DrawTransparentTriangles(void) {
-	renderCache->DrawTransparent(transpTriList, transpIndex, triangleCount);
+void GLRenderBackend::DrawTransparentTriangles() {
+	renderCache_->DrawTransparent(transparentTriangles_.get(), transparentOrder_.get(),
+								  transparentCount_);
 }
 
-void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
+void GLRenderBackend::DrawMoleculeCoreGL(const Scene & scene, const Camera & camera) {
 	GLUquadric *core_obj;
 	core_obj = gluNewQuadric();
 
@@ -915,7 +1301,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	/* gluQuadricOrientation(core_obj, GLU_OUTSIDE); */
 	/* gluQuadricNormals(core_obj, GLU_SMOOTH); //GLU_FLAT GLU_NONE */
 
-	float Quality = Prefs->GetQD3DAtomQuality();
+	float Quality = settings_.atomQuality;
 	long NumAtoms = 0;	// one past the highest atom id in the scene
 	for (const SceneAtom & atom : scene.atoms) NumAtoms = std::max(NumAtoms, atom.index + 1);
 	std::vector<const SceneAtom *> atomsById(static_cast<size_t>(NumAtoms), nullptr);
@@ -926,7 +1312,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 	// seem to be a need for the quality to remain high. This is an attempt to silently degrade the display quality
 	// to improve performance.
 	// Could disable the reduction when printing if this ends up causing a noticable issue
-	int QualReduce = MainData->WindowSize;
+	int QualReduce = camera.GetViewWindowSize();
 	QualReduce /= 15;	//truncate the division
 	Quality -= QualReduce;
 	Quality = MAX(Quality, 2);	//Don't go below 2
@@ -941,7 +1327,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 			const float radius = atom.drawnRadius;
 
 			/* glPushMatrix(); // atom center */
-			/* glCallList(sphere_list); */
+			/* glCallList(sphereList_); */
 			/* glPopMatrix(); // atom center */
 
 			glPushMatrix(); // molecule origin
@@ -978,7 +1364,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 					glPolygonStipple(atomMaskPatterns[patternindex]);
 					glPushMatrix(); // atom center
 					glScalef(radius, radius, radius);
-					glCallList(sphere_list);
+					glCallList(sphereList_);
 					glPopMatrix(); // atom center
 					glDisable(GL_POLYGON_STIPPLE);
 				}
@@ -990,7 +1376,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 				glPolygonStipple(stippleMask);
 				glPushMatrix(); // atom center
 				glScalef(radius * 1.01f, radius * 1.01f, radius * 1.01f);
-				glCallList(sphere_list);
+				glCallList(sphereList_);
 				glPopMatrix(); // atom center
 				glDisable(GL_POLYGON_STIPPLE);
 			}
@@ -1007,7 +1393,7 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 
 			glPushMatrix(); // atom center
 			glScalef(radius, radius, radius);
-			glCallList(sphere_list);
+			glCallList(sphereList_);
 			glPopMatrix(); // atom center
 
 			// Bonding sites of the builder.
@@ -1058,8 +1444,8 @@ void MolDisplayWin::DrawMoleculeCoreGL(const Scene & scene) {
 			glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, l_shininess);
 		}
 
-		DrawBond(scene, bond, *atom1, *atom2, *Prefs, core_obj,
-				 modelview, proj, viewport, sphere_list);
+		DrawBond(scene, bond, *atom1, *atom2, settings_.atomQuality, core_obj,
+				 modelview, proj, viewport, sphereList_);
 
 	}
 	glDisable(GL_NORMALIZE);
@@ -1145,7 +1531,7 @@ void WinPrefs::GetAtomColorInverse(long atomtype, float rgb[3]) const {
 	rgb[2] = 1.0f - AtomColors[atomtype-1].blue / 65536.0f;
 }
 
-void MolDisplayWin::AddAxisGL(const Scene & scene) {
+void GLRenderBackend::AddAxisGL(const Scene & scene) {
 	glEnable(GL_COLOR_MATERIAL);
 	SetSceneColor(scene.foreground);
 
@@ -1153,7 +1539,7 @@ void MolDisplayWin::AddAxisGL(const Scene & scene) {
 	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
 	glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 30.0f);
 
-	const int quality = Prefs->GetQD3DAtomQuality();
+	const int quality = settings_.atomQuality;
 	const CPoint3D normStart(0.0f, 0.0f, 1.0f);
 	for (const SceneAxis & axis : scene.axes) {
 		Matrix4D rotMat;
@@ -1166,12 +1552,12 @@ void MolDisplayWin::AddAxisGL(const Scene & scene) {
 		DrawArrow(axis.length, axis.width, quality);
 		glTranslatef(0.0f, 0.0f, axis.length);
 		DrawSceneString(0.3f, 0.0f, 0.0f, 0.0f,
-						wxString::FromUTF8(axis.label.c_str()));
+						axis.label);
 		glPopMatrix();
 	}
 }
 
-void MolDisplayWin::AddSymmetryOperators(const Scene & scene) {
+void GLRenderBackend::AddSymmetryOperators(const Scene & scene) {
 	for (const SceneSymmetryPrimitive & primitive : scene.symmetryPrimitives) {
 		switch (primitive.type) {
 			case SceneSymmetryPrimitiveType::Plane:
@@ -1296,14 +1682,14 @@ static void DrawSceneContourLines(const SceneSurface2D & surface) {
 	}
 }
 
-void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
+void GLRenderBackend::DrawSceneProfileGL(const SceneSurface1D & surface, const Camera & camera) {
 	const SceneProfile & profile = surface.profile;
 	if (profile.segments.empty()) return;
 	const auto drawSphere = [this](const CPoint3D & center, float radius) {
 		glPushMatrix();
 		glTranslatef(center.x, center.y, center.z);
 		glScalef(radius, radius, radius);
-		glCallList(GetSphereList());
+		glCallList(sphereList_);
 		glPopMatrix();
 	};
 	drawSphere(surface.origin, profile.endpointRadius);
@@ -1312,7 +1698,7 @@ void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
 	// The one thing the camera decides: which way the plot stands off the
 	// line so that it faces the viewer. The axis and endpoint spheres keep
 	// the colour left in the GL state by what was drawn before them.
-	const Matrix4D & rotation = MainData->GetRotationMatrix();
+	const Matrix4D & rotation = camera.GetViewRotation();
 	const CPoint3D up = ProfileUpDirection(surface.origin, surface.end,
 		CPoint3D(rotation[0][2], rotation[1][2], rotation[2][2]));
 	GLUquadricObj * quadric = gluNewQuadric();
@@ -1337,11 +1723,12 @@ void MolDisplayWin::DrawSceneProfileGL(const SceneSurface1D & surface) {
 	if (quadric) gluDeleteQuadric(quadric);
 }
 
-long MolDisplayWin::DrawSceneSurfaceGL(const SceneSurface & surface,
+long GLRenderBackend::DrawSceneSurfaceGL(const SceneSurface & surface,
+									   const Camera & camera,
 									   myGLTriangle * transpTri) {
 	if (!SurfaceHeader(surface).visible) return 0;
 	if (const SceneSurface1D * profile = std::get_if<SceneSurface1D>(&surface)) {
-		DrawSceneProfileGL(*profile);
+		DrawSceneProfileGL(*profile, camera);
 		return 0;
 	}
 	if (const SceneSurface2D * contours = std::get_if<SceneSurface2D>(&surface)) {
@@ -2003,7 +2390,7 @@ void DrawAngleAnnotation(const CPoint3D *pt1, const CPoint3D *pt2,
 
 void DrawSceneString(const float scale_factor, const float shift_x,
 		             const float shift_y, const float shift_z,
-					 const wxString& label) {
+					 const std::string& label) {
 
 	// This function draws a string (label) at the origin of the current
 	// coordinate system, offset by shift_[xyz] and aligned with the screen.
@@ -2080,7 +2467,7 @@ void DrawSceneString(const float scale_factor, const float shift_x,
 		// x = -1 and ran towards +x; keep the label on the same side of the
 		// axis tip.
 		glTranslatef(-1.0f, 0.0f, 0.0f);
-		cache->Text().QueueWorld(std::string(label.utf8_str()),
+		cache->Text().QueueWorld(label,
 								 mmp::text::HorizontalAnchor::Left,
 								 mmp::text::VerticalAnchor::Middle,
 								 kVectorLabelCapHeight);
@@ -2104,17 +2491,14 @@ void DrawString(const char *str) {
 
 /* ------------------------------------------------------------------------- */
 
-void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
-							 const SceneAtom & atom1, const SceneAtom & atom2,
-							 const WinPrefs& Prefs,
-							 GLUquadric *quadric, GLdouble *modelview,
-							 GLdouble *proj, GLint *viewport,
-							 GLuint sphere_list) {
+void DrawBond(const Scene & scene, const SceneBond & bond,
+			  const SceneAtom & atom1, const SceneAtom & atom2,
+			  long Quality, GLUquadric *quadric, GLdouble *modelview,
+			  GLdouble *proj, GLint *viewport, GLuint sphere_list) {
 
 	CPoint3D v1, v2, offset, NormalOffset, NormEnd;
 	CPoint3D NormStart(0, 0, 1);
 	Matrix4D rotMat;
-	long Quality = (long) Prefs.GetQD3DAtomQuality();	// backend setting
 	GLdouble BondSize = bond.radius * 0.5;
 	
 	BondOrder logical_order = bond.order;
@@ -2267,18 +2651,19 @@ void MolDisplayWin::DrawBond(const Scene & scene, const SceneBond & bond,
 
 }
 
-void MolDisplayWin::DrawBond(const Bond & bond, const mpAtom & atom1,
-							 const mpAtom & atom2, const WinPrefs & prefs,
-							 GLUquadric * quadric, GLdouble * modelview,
-							 GLdouble * proj, GLint * viewport,
-							 GLuint sphere_list, bool highlighting_on,
-							 bool cap_dependent) {
+void DrawBond(const Bond & bond, const mpAtom & atom1,
+			  const mpAtom & atom2, const WinPrefs & prefs,
+			  GLUquadric * quadric, GLdouble * modelview,
+			  GLdouble * proj, GLint * viewport,
+			  GLuint sphere_list, bool highlighting_on,
+			  bool cap_dependent) {
 	SceneDisplayState state;
 	state.highlightSelection = highlighting_on;
 	state.symmetryEdit = cap_dependent;
 	const Scene scene = SceneBuilder::BuildBond(bond, atom1, atom2, prefs, state);
 	if (scene.bonds.empty()) return;
-	DrawBond(scene, scene.bonds[0], scene.atoms[0], scene.atoms[1], prefs, quadric,
+	DrawBond(scene, scene.bonds[0], scene.atoms[0], scene.atoms[1],
+			 (long) prefs.GetQD3DAtomQuality(), quadric,
 			 modelview, proj, viewport, sphere_list);
 }
 
@@ -2496,187 +2881,5 @@ GLuint GetShaderProgram(const std::string& vert_src,
 
 	return shader_prog;
 
-}
-
-/* ------------------------------------------------------------------------- */
-
-/**
- This function (re)generates any structures that are dependent on preference
- settings. It should be called when preferences change. It assumes that a valid
- OpenGL context exists and is current, so it should not be called by a parent's
- constructor.
- */
-void MolDisplayWin::DoPrefDependent() {
-
-	// All atoms are drawn using one display list that draws a sphere. 
-	// We delete any current list and create it anew.
-	if (sphere_list) {
-		glDeleteLists(sphere_list, 1);
-	}
-
-	GLUquadric *quad = gluNewQuadric();
-	gluQuadricOrientation(quad, GLU_OUTSIDE);
-	gluQuadricNormals(quad, GLU_SMOOTH);
-
-	sphere_list = glGenLists(1);
-	glNewList(sphere_list, GL_COMPILE);
-
-	float *verts;
-	int *faces;
-	int nverts;
-	int nfaces;
-	float *normals;
-	int nlevels;
-
-	// We do some funny mapping from display quality (2 - 40) to number of
-	// subdivisions.  2 maps to 0 levels, while all other values are mapped
-	// such that 13 -> 3 levels and 40 -> 7 levels.  Levels >7 recurse too
-	// much.
-	if (Prefs->GetQD3DAtomQuality() == 2) {
-		nlevels = 0;
-	} else {
-		nlevels = (int) ((Prefs->GetQD3DAtomQuality() - 13.0f) *
-						 (4.0f / 27.0f) + 3.0f);
-	}
-
-	GenerateOctahedron(nlevels, &verts, nverts, &faces, nfaces, &normals);
-	glVertexPointer(3, GL_FLOAT, 0, verts);
-
-	glEnableClientState(GL_VERTEX_ARRAY);
-	glEnableClientState(GL_NORMAL_ARRAY);
-	glVertexPointer(3, GL_FLOAT, 0, verts);
-	glNormalPointer(GL_FLOAT, 0, normals);
-	glDrawElements(GL_TRIANGLES, nfaces * 3, GL_UNSIGNED_INT, faces);
-	glDisableClientState(GL_NORMAL_ARRAY);
-	glDisableClientState(GL_VERTEX_ARRAY);
-
-	delete[] verts;
-	delete[] faces;
-	delete[] normals;
-
-	glEndList();
-
-	gluDeleteQuadric(quad);
-		
-	// Set the background color to the user's preference.
-	RGBColor *BackgroundColor = Prefs->GetBackgroundColorLoc();
-	float red, green, blue;
-	red = (float) BackgroundColor->red / 65536;
-	green = (float) BackgroundColor->green / 65536;
-	blue = (float) BackgroundColor->blue / 65536;
-	//Handle dark mode by inverting the black/white of the graph, if needed.
-	//Rendered reference images must not depend on the system appearance.
-	wxSystemAppearance appearance = wxSystemSettings::GetAppearance();
-	if (!gRenderImageMode && appearance.IsDark() &&
-		(red > 0.99) && (green > 0.99) && (blue > 0.99)) {
-		red = green = blue = 0.0;
-	}
-	glClearColor(red, green, blue, 1.0f);
-
-	// The foreground color is white or black, whichever has better contrast given
-	// the background color.
-	long backMagnitude = BackgroundColor->red + BackgroundColor->green + BackgroundColor->blue;
-	if (backMagnitude > 70000)
-		fg_color[0] = fg_color[1] = fg_color[2] = 0.0f;
-	else
-		fg_color[0] = fg_color[1] = fg_color[2] = 1.0f;
-	
-	// Setup two lights on either side of the camera.
-	float fillBrightness = Prefs->GetQD3DFillBrightness();
-	float PointBrightness = Prefs->GetQD3DPointBrightness();
-	GLfloat diffuse[4]  = {fillBrightness, fillBrightness, fillBrightness, 0.0f};
-	GLfloat specular[4] = {PointBrightness, PointBrightness, PointBrightness, 0.0f};
-	GLfloat ambient[4] = {0.2f, 0.2f, 0.2f, 1.0};
-
-	// Make sure we're in eye space so that the lights always
-	// illuminate the visible scene.
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	glLightfv(GL_LIGHT0, GL_AMBIENT, ambient);
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
-	glLightfv(GL_LIGHT0, GL_SPECULAR, specular);
-	glLightfv(GL_LIGHT0, GL_POSITION, light_pos);
-	glEnable(GL_LIGHT0);
-
-	/* position[0] = -6.0; */
-	/* ambient[0] = ambient[1] = ambient[2] = 0.0f; */
-	/* glLightfv(GL_LIGHT1, GL_AMBIENT, ambient); */
-	/* glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuse); */
-	/* glLightfv(GL_LIGHT1, GL_SPECULAR, specular); */
-	/* glLightfv(GL_LIGHT1, GL_POSITION, position); */
-	/* glEnable(GL_LIGHT1); */
-
-	if (GLEW_VERSION_2_0) {
-		if (depth_fbo) {
-			glDeleteFramebuffersEXT(1, &(depth_fbo));
-			depth_fbo = 0;
-		}
-
-		wxString vector_font, bitmap_font;
-		wxStandardPathsBase & gStdPaths = wxStandardPaths::Get();
-		wxString pathname = gStdPaths.GetResourcesDir();
-
-		std::string vpath, fpath;
-		if (Prefs->GetShaderMode() == 1) {
-			vpath = std::string(pathname.ToAscii()) + "/perpixel_dirlight_v.glsl";
-			fpath = std::string(pathname.ToAscii()) + "/perpixel_dirlight_f.glsl";
-			shader_program = GetShaderProgramFromFiles(vpath, fpath);
-		} else if (Prefs->GetShaderMode() == 2) {
-			vpath = std::string(pathname.ToAscii()) + "/shadows_v.glsl";
-			fpath = std::string(pathname.ToAscii()) + "/shadows_f.glsl";
-			shader_program = GetShaderProgramFromFiles(vpath, fpath);
-
-			glGenTextures(1, &(depth_tex_id));
-			glBindTexture(GL_TEXTURE_2D, depth_tex_id);
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT16, FBO_SIZE,
-						 FBO_SIZE, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
-			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
-			glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_INTENSITY);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_R_TO_TEXTURE);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
-
-			glGenFramebuffersEXT(1, &depth_fbo);
-			glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, depth_fbo);
-			glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT,
-									  GL_DEPTH_ATTACHMENT_EXT, GL_TEXTURE_2D,
-									  depth_tex_id, 0);
-			glDrawBuffer(GL_NONE);
-			glReadBuffer(GL_NONE);
-
-			GLenum status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
-			if (status != GL_FRAMEBUFFER_COMPLETE_EXT) {
-				std::cout << "Bad status: << " << (int) status << std::endl;
-			}
-
-			glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-		}
-
-		if (shader_program) {
-			glUseProgram(shader_program);
-
-			CPoint3D lightvec(light_pos[0], light_pos[1], light_pos[2]);
-			Normalize3D(&lightvec);
-			GLint light_pos_loc = glGetUniformLocation(shader_program, "light_dir");
-			if (light_pos_loc >= 0) {
-				glUniform3f(light_pos_loc, lightvec.x, lightvec.y, lightvec.z);
-			} else {
-				std::cerr << "Can't set shader uniforms." << std::endl;
-			}
-
-			GLint uniform_loc = glGetUniformLocation(shader_program, "depth_map");
-			if (uniform_loc >= 0) {
-				glUniform1i(uniform_loc, 0);
-			}
-
-			glUseProgram(0);
-		}
-	}
-				
 }
 

@@ -130,7 +130,6 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				}
 				MainData->ResetRotation();
 				ReleaseLists();
-				DrawGL();
 					//Generate the possibly hi-res image
 				glCanvas->GenerateHiResImageForExport(&memDC);
 				wxImage frame;
@@ -196,7 +195,6 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 			}
 			MainData->ResetRotation();
 			ReleaseLists();
-			DrawGL();
 			
 			if(AnimateTime < 1) AnimateTime = 1;
 			
@@ -214,7 +212,6 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 					
 					MainData->SetDrawMode(savedrawmode);
 					ReleaseLists();
-					DrawGL();
 					
 					delete [] ModeOffset;
 					delete [] SavedAtoms;
@@ -244,7 +241,6 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				
 				MainData->ResetRotation();
 				ReleaseLists();
-				DrawGL();
 			}
 
 			for (iatm=0; iatm<(lFrame->NumAtoms); iatm++) {
@@ -254,7 +250,6 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 			
 			MainData->SetDrawMode(savedrawmode);
 			ReleaseLists();
-			DrawGL();
 			
 			delete [] ModeOffset;
 			delete [] SavedAtoms;

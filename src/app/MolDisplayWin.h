@@ -48,10 +48,6 @@ typedef class MolStatusBar MolStatusBar;
 typedef class UndoSnapShot UndoSnapShot;
 //typedef class ExportOptionsDialog ExportOptionsDialog;
 class ExportOptionsDialog;
-class GLRenderCache;
-struct SceneAtom;
-struct SceneBond;
-struct SceneSurface1D;
 
 //#define ID_LOCAL_PREFERENCES 501
 /** MMP_EventID contains a series of ids used mostly for menu items within the
@@ -280,7 +276,6 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool			show_fullscreen;
 		bool			edit_symmetrically;
 		bool			do_rotate_annotation;
-		bool			GLUpdateInProgress;		///< flag to prevent multiple simultaneous GL updates
 		
 		Progress		*ProgressInd;    ///< Progress indicator window for long operations
 		MpGLCanvas		*glCanvas;
@@ -320,30 +315,12 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool show_bond_sites;
 		bool window_just_focused;
 
-		myGLTriangle *transpTriList;		///< The list of transparent triangles
-		float *transpSortVertex;	///< The rotated screen Z coordinate to sort on.
-		long *transpIndex;		///< The sorted triangle list
-		long triangleCount;		///< The number of transparent triangles
-		std::unique_ptr<GLRenderCache> renderCache;	///< GPU buffers for surface meshes
-
-		/// The scene drawn by DrawGL. Rebuilt by CurrentScene() after
-		/// InvalidateScene(); see DrawGL for what keeps it current.
+		/// The scene the canvas draws. Rebuilt by CurrentScene() after
+		/// InvalidateScene(); see MpGLCanvas::Draw for what keeps it current.
 		Scene scene_;
 		bool sceneValid_;			///< scene_ matches the model and preferences
 		uint64_t sceneGeneration_;	///< Incremented each time scene_ is rebuilt
 		
-		GLuint MainDisplayList;	///< id for a main display list
-		GLuint SurfaceDisplayList;
-		bool MainListActive;
-		bool SurfaceListActive;
-		bool haveTransparentSurfaces;	///< Flag if there are transparent surfaces
-		GLuint length_anno_tex_id;			///< texture id for length annotations
-		GLuint sphere_list;
-		GLuint shader_program;
-		GLuint depth_fbo;
-		GLuint depth_tex_id;
-		GLfloat fg_color[3];
-		GLfloat light_pos[4];
 
 			///Called by the constructor to setup the initial menubar
 		void createMenuBar();
@@ -701,19 +678,11 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		 */
 		void SetDefaultWindowData();
 	
-		//OpenGL drawing routines
-		void DrawGL(int do_shader = true);
-		void SortTransparentTriangles();
-		void DrawTransparentTriangles();
-		void DrawMoleculeCoreGL(const Scene & scene);
-		void AddAxisGL(const Scene & scene);
-		void AddSymmetryOperators(const Scene & scene);
-		void DrawLabel(const Scene & scene);
-		void DrawSceneProfileGL(const SceneSurface1D & surface);
-		long DrawSceneSurfaceGL(const SceneSurface & surface, myGLTriangle * transpTri);
+		/// Drops the scene and what the renderer derived from it (meshes,
+		/// sorted transparent triangles); the next draw rebuilds them.
 		void ReleaseLists();
 		/// Marks the cached scene stale: the model or the display preferences
-		/// changed. The next DrawGL rebuilds it.
+		/// changed. The next draw rebuilds it.
 		void InvalidateScene() { sceneValid_ = false; }
 		/// The scene to draw. Rebuilds it first if it is stale; otherwise the
 		/// cached scene is returned (the camera is not part of the scene).
@@ -721,28 +690,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// Number of times the scene has been rebuilt (for diagnostics and tests).
 		uint64_t SceneGeneration() const { return sceneGeneration_; }
 		void Rotate(wxMouseEvent&);
-		void ShowRotation(bool ShowAngles, bool ShowTrackball);
-		static void DrawBond(const Scene & scene, const SceneBond & bond,
-							 const SceneAtom & atom1, const SceneAtom & atom2,
-							 const WinPrefs& Prefs,
-							 GLUquadric *quadric, GLdouble *modelview,
-							 GLdouble *proj, GLint *viewport,
-							 GLuint sphere_list);
-		/// Draws one bond that is not part of the displayed model (the builder
-		/// preview). The two flags are the display state the scene builder
-		/// otherwise takes from the window.
-		static void DrawBond(const Bond& bond, const mpAtom& atom1,
-							 const mpAtom& atom2, const WinPrefs& Prefs,
-							 GLUquadric *quadric, GLdouble *modelview,
-							 GLdouble *proj, GLint *viewport,
-							 GLuint sphere_list, bool highlighting_on = false,
-							 bool cap_dependent = false);
 		void PrintGL(wxDC * dc, const float & scaleFactor);
 		void SetHighliteMode(bool state) { mHighliteState = state; }
-		void DrawStaticLabel(const char* label, GLfloat x, GLfloat y);
 		void SelectionChanged(bool mode);
-		GLuint GetLengthTexId() const {return length_anno_tex_id;}
-		GLuint GetSphereList() const { return sphere_list; }
 
 		bool IsRotating();
 		void eventSize(wxSizeEvent &event);

@@ -13,7 +13,7 @@
 #include "GlobalExceptions.h"
 #include "MolDisplayWin.h"
 #include "FileReader.h"
-#include "GLRenderCache.h"
+#include "RenderBackend.h"
 #include "Prefs.h"
 #include "main.h"
 #include "Frame.h"
@@ -59,6 +59,7 @@
 #ifdef __WXMSW__
 #include <stdio.h>
 #endif
+#include <chrono>
 
 extern WinPrefs * gPreferences;
 extern BuilderInterface * BuilderTool;
@@ -163,7 +164,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	mAltModifyingToolBar = false;
 	edit_symmetrically = false;
 	do_rotate_annotation = false;
-	GLUpdateInProgress = false;
+	glCanvas = NULL;	// ReleaseLists may run before the canvas exists
 	sceneValid_ = false;
 	sceneGeneration_ = 0;
 
@@ -181,24 +182,6 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	_set_printf_count_output(1);
 #endif
 
-	transpTriList = NULL;
-	transpSortVertex = NULL;
-	transpIndex = NULL;
-	triangleCount = 0;
-	renderCache.reset(new GLRenderCache);
-	sphere_list = 0;
-	shader_program = 0;
-	depth_fbo = 0;
-	depth_tex_id = 0;
-	MainListActive = false;
-	SurfaceListActive = false;
-	haveTransparentSurfaces = false;
-
-	light_pos[0] = 6.0f;
-	light_pos[1] = 6.0f;
-	light_pos[2] = 12.0f;
-	light_pos[3] = 0.0f;
-	
 	myStatus = new MolStatusBar(this);
 	SetStatusBar(myStatus);
 	
@@ -273,13 +256,6 @@ MolDisplayWin::~MolDisplayWin() {
 		delete Prefs;
 		Prefs = NULL;
 	}
-
-	delete[] transpTriList;
-	transpTriList = NULL;
-	delete[] transpSortVertex;
-	transpSortVertex = NULL;
-	delete[] transpIndex;
-	transpIndex = NULL;
 
 	// Since the periodic table dialog no longer has a parent, the application
 	// will stay open if the dialog is open but no MolDisplayWins are.  So,
@@ -3747,14 +3723,11 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	/* Update the window */
 	if (UpdateSurface) ReleaseLists();
 
-	// If the scene is actively being rotated, we call a function that sorts
-	// transparent triangles, draws the atoms and some rotation annotations.
+	// If the scene is actively being rotated, we draw the atoms and some
+	// rotation annotations (the renderer re-sorts transparent triangles).
 	// For autorotation, a left mouse click is faked, but we don't want to
 	// annotate then.
 	if (event.LeftIsDown() && event.Dragging()) {
-		if (transpTriList) { //update the transparent surface sorting
-			SortTransparentTriangles();
-		}
 		do_rotate_annotation = true;
 		glCanvas->Draw(MpGLCanvas::SceneUse::Reuse);
 		do_rotate_annotation = false;
@@ -4259,3 +4232,84 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_SYS_COLOUR_CHANGED(MolDisplayWin::OnSystemAppearanceChange)
 END_EVENT_TABLE()
 
+
+/* ------------------------------------------------------------------------- */
+
+/**
+ * Drops the scene and the renderer's copies of what came from it (uploaded
+ * meshes, sorted transparent triangles). It should be called when surfaces
+ * are updated or the model changed in a way that alters them. It does not
+ * rebuild anything: the next draw does.
+ */
+void MolDisplayWin::ReleaseLists() {
+	InvalidateScene();
+	if (glCanvas) glCanvas->ReleaseRenderResources();
+}
+
+const Scene & MolDisplayWin::CurrentScene() {
+	SceneDisplayState displayState;
+	displayState.highlightSelection = mHighliteState;
+	displayState.symmetryEdit = InSymmetryEditMode();
+	displayState.showBondSites = InEditMode() && show_bond_sites;
+	// The display state lives in the window, not the model: a change in it
+	// makes the scene stale even when nothing asked for a rebuild.
+	if (sceneValid_ && (scene_.highlightSelection != displayState.highlightSelection ||
+						scene_.symmetryEdit != displayState.symmetryEdit ||
+						scene_.showBondSites != displayState.showBondSites)) {
+		sceneValid_ = false;
+	}
+	if (!sceneValid_) {
+		MainData->UpdateSurfacesForDisplay();	// the scene builder only reads the model
+		static const bool log_builds = getenv("MMP_SCENE_LOG") != NULL;
+		const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
+		// The previous scene lets the builder keep surface meshes that did not change.
+		scene_ = SceneBuilder::BuildForDisplay(*MainData, *Prefs, displayState, &scene_);
+		sceneValid_ = true;
+		++sceneGeneration_;
+		if (log_builds) {
+			const double milliseconds = std::chrono::duration<double, std::milli>(
+				std::chrono::steady_clock::now() - started).count();
+			size_t meshTriangles = 0;
+			for (const SceneSurface & surface : scene_.surfaces) {
+				if (const SceneSurface3D * volume = std::get_if<SceneSurface3D>(&surface))
+					meshTriangles += volume->mesh.indices.size() / 3;
+			}
+			fprintf(stderr, "scene: rebuilt, generation %llu, build %.3f ms, %zu mesh triangles\n",
+					(unsigned long long) sceneGeneration_, milliseconds, meshTriangles);
+		}
+	}
+	return scene_;
+}
+
+/**
+ * Hands the renderer what depends on the preferences: tessellation, shaders,
+ * lighting and the background. It should be called when the preferences or
+ * the system's appearance change. It needs the canvas' GL context to be
+ * current, so it must not run in a parent's constructor.
+ */
+void MolDisplayWin::DoPrefDependent() {
+	RenderSettings settings;
+	settings.atomQuality = Prefs->GetQD3DAtomQuality();
+	settings.shaderMode = Prefs->GetShaderMode();
+	settings.fillBrightness = Prefs->GetQD3DFillBrightness();
+	settings.pointBrightness = Prefs->GetQD3DPointBrightness();
+
+	// The background is the user's preference.
+	RGBColor *BackgroundColor = Prefs->GetBackgroundColorLoc();
+	float red, green, blue;
+	red = (float) BackgroundColor->red / 65536;
+	green = (float) BackgroundColor->green / 65536;
+	blue = (float) BackgroundColor->blue / 65536;
+	//Handle dark mode by inverting the black/white of the graph, if needed.
+	//Rendered reference images must not depend on the system appearance.
+	wxSystemAppearance appearance = wxSystemSettings::GetAppearance();
+	if (!gRenderImageMode && appearance.IsDark() &&
+		(red > 0.99) && (green > 0.99) && (blue > 0.99)) {
+		red = green = blue = 0.0;
+	}
+	settings.background = SceneColor{red, green, blue, 1.0f};
+
+	settings.shaderDirectory =
+		std::string(wxStandardPaths::Get().GetResourcesDir().ToAscii());
+	glCanvas->ConfigureRenderer(settings);
+}

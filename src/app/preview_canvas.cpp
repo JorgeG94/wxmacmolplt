@@ -6,6 +6,7 @@
 #include "WxCoreConvert.h"
 #include "Prefs.h"
 #include "MolDisplayWin.h"
+#include "GLBondDrawing.h"
 #include "Camera.h"
 #include "ScenePicker.h"
 
@@ -243,7 +244,7 @@ void PreviewCanvas::Render() {
 
 		// Draw all the bonds.
 		for (i = 0; i < struc->nbonds; i++) {
-			MolDisplayWin::DrawBond(struc->bonds[i],
+			DrawBond(struc->bonds[i],
 								    struc->atoms[struc->bonds[i].Atom1],
 								    struc->atoms[struc->bonds[i].Atom2],
 									*gPreferences, quadric, modelview,

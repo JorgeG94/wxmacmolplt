@@ -22,7 +22,10 @@
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "Camera.h"
+#include "RenderBackend.h"
 #include "ScenePick.h"
+
+#include <memory>
 
 #define NEW_ATOM_TYPE_DIALOG 30001
 #define NEW_ATOM_TYPE_TITLE _("Select an Atom type")
@@ -69,8 +72,6 @@
 #define GL_Popup_Save_Prototype 30050
 #define GL_Popup_Change_EFP_To_AllElec 30051
 
-#define FBO_SIZE 512
-
 class BuilderDlg;
 
 typedef class MolDisplayWin MolDisplayWin;
@@ -84,7 +85,7 @@ class MpGLCanvas : public wxGLCanvas {
 		MolDisplayWin * MolWin;
 		WinPrefs * Prefs;
 		bool initialized;
-		Camera mCamera;
+		std::unique_ptr<RenderBackend> mRenderer;	///< draws the scene; the canvas owns the input
 
 		MoleculeData *mMainData;
 		//coordPopup* lPopup;
@@ -92,14 +93,21 @@ class MpGLCanvas : public wxGLCanvas {
 		
 		int mSelectState;
 		int oldSelect;
-		GLdouble atomDepth;
-		GLint winDiffX, winDiffY;
+		double atomDepth;
+		int winDiffX, winDiffY;
 		bool was_zooming;
 		bool was_just_rotating;
 		bool leftDown;
 		bool did_edit;
 
 		void initGL(void);
+		/// The camera of the view the canvas shows on a canvas of this size.
+		Camera MakeCamera(int viewWidth, int viewHeight) const;
+		/// The camera for one tile of a view `scale` times the canvas' size.
+		Camera MakeTileCamera(int tileWidth, int tileHeight, double scale,
+							  int tileX, int tileY) const;
+		/// Transient overlays and shadow setup for the next frame.
+		FrameOptions MakeFrameOptions() const;
 
 		void interactPopupMenu(int x, int y, bool isAtom);
 		void bondPopupMenu(int x, int y);
@@ -190,7 +198,12 @@ class MpGLCanvas : public wxGLCanvas {
 			Reuse		///< Only the camera changed (rotate, translate, zoom)
 		};
 		void Draw(SceneUse use = SceneUse::Rebuild);
-		void SetProjection(float aspect_ratio);
+		/// Hands the renderer settings that follow the preferences. The
+		/// canvas' context must be current.
+		void ConfigureRenderer(const RenderSettings & settings);
+		/// Drops what the renderer kept of the scene (see
+		/// RenderBackend::ReleaseSceneResources).
+		void ReleaseRenderResources();
 
 		MolDisplayWin *GetParent(void) { return MolWin; }
 
@@ -203,8 +216,8 @@ class MpGLCanvas : public wxGLCanvas {
 		* Creates an image of the canvas for purposes such as printing or
 		* saving to a file.
 		*
-		* At present, the width and height parameters are ignored, and the
-		* returned image is the resolution of the canvas.	It can be used as
+		* The image is rendered offscreen at the given size, or at the
+		* canvas' size when a size is 0.	It can be used as
 		* follows:
 		*
 		* void MyFrame::OnSS(wxCommandEvent& WXUNUSED(event))
@@ -310,8 +323,8 @@ class MpGLCanvas : public wxGLCanvas {
 		/// scene and the camera the canvas draws with. Draws nothing.
 		ScenePickId PickWithCPU(float x, float y, int viewWidth, int viewHeight);
 		void SelectObj(int selected_type, long select_id, bool mode);
-		void findReal3DCoord(GLdouble x, GLdouble y, GLdouble z, GLdouble& realX, GLdouble& realY, GLdouble& realZ);
-		void findWinCoord(GLfloat x, GLfloat y, GLfloat z, GLdouble& winX, GLdouble& winY, GLdouble& winZ);
+		void findReal3DCoord(double x, double y, double z, double& realX, double& realY, double& realZ);
+		void findWinCoord(float x, float y, float z, double& winX, double& winY, double& winZ);
 		/* MpGLCanvas *GetParent(void) { return parent; } */
 		WinPrefs *GetPrefs(void) { return Prefs; }
 		long NumberSelectedAtoms(void) const {return select_stack_top;};

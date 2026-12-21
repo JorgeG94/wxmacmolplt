@@ -120,6 +120,7 @@ set(MMP_SOURCES
     app/surfaceswindow.cpp
     app/symmetrypointgroupdlg.cpp
     app/windowparameters.cpp
+    app/WindowProjection.cpp
     app/wxFiles.cpp
     app/wxMolGraph.cpp
     app/wxUglyChoice.cpp
@@ -200,6 +201,7 @@ if(MMP_WERROR_CHANGED_FILES)
             app/MolDisplayWin.h
             app/mpGLCanvas.cpp
             app/mpGLCanvas.h
+            app/WindowProjection.cpp
             render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()

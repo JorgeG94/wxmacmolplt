@@ -14,13 +14,10 @@
 #include <wx/image.h>
 #include "MolDisplayWin.h"
 #include "ScenePicker.h"
+#include "GLRenderBackend.h"
+#include "WindowProjection.h"
 
 #include <wx/stdpaths.h>
-#if   __WXOSX_COCOA__
-#include <OpenGL/glu.h>
-#else
-#include <GL/glu.h>
-#endif
 
 #include <iostream>
 #include <sstream>
@@ -50,6 +47,9 @@ MpGLCanvas::MpGLCanvas(MolDisplayWin *parent, wxWindowID id,
 	  do_stereo(do_stereo) {
 
 	context = new wxGLContext(this);
+	// The one place that picks the renderer; the WebGPU backend of stage 8
+	// is chosen here.
+	mRenderer.reset(new GLRenderBackend);
 
 	Prefs = NULL;
 	MolWin = parent;
@@ -81,78 +81,28 @@ MpGLCanvas::MpGLCanvas(MolDisplayWin *parent, wxWindowID id,
 MpGLCanvas::~MpGLCanvas() {
 
 }
-
 /**
- Initializes OpenGL state for the canvas. The OpenGL context isn't quite ready
- in the canvas' constructor, so we have to make this a separate function and
- call it after the canvas has been shown.
+ Prepares the canvas for drawing. The OpenGL context isn't quite ready in the
+ canvas' constructor, so we have to make this a separate function and call it
+ after the canvas has been shown.
  */
 void MpGLCanvas::initGL(void) {
 
-	glewInit();
-
-	// Initialize the OpenGL state here.
-	glEnable(GL_DEPTH_TEST);
-	
-	//  glShadeModel(GL_FLAT);
-	glShadeModel(GL_SMOOTH);
-	glPolygonMode(GL_FRONT_AND_BACK,GL_FILL);
-	glPolygonOffset (1.0, 1.0);
-	
-	GLfloat mat_specular[] = {0.8f, 0.8f, 0.8f, 1.0f};
-	GLfloat mat_shininess[] = {80.0};
-	GLfloat mat_diffuse[] = {0.2f,0.2f,0.2f,0.8f};
-	GLfloat mat_ambient[] = {0.1f,0.1f,0.1f,0.8f};
-
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, mat_specular);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, mat_shininess);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, mat_diffuse);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, mat_ambient);
-
-	// Setup the static lighting properties.
-	GLfloat model_ambient[4] = {0.1f, 0.1f, 0.1f, 0.1f};
-	glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-	glEnable(GL_COLOR_MATERIAL);
-	glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
-	glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
-	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, model_ambient);
-
-	// We make a texture of arrowheads for the annotations. The arrowheads
-	// will point in the direction the annotations can be moved.
-	unsigned char texture[16 * 16] = {
-		255,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255, 255,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255, 255, 255,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255, 255, 255,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255, 255,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255, 255,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255, 255,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255, 255,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255, 255,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-		255,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0,
-	};
-
-	glGenTextures(1, &(MolWin->length_anno_tex_id));
-	glBindTexture(GL_TEXTURE_2D, MolWin->length_anno_tex_id);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, 16, 16, 0, GL_ALPHA,
-				 GL_UNSIGNED_BYTE, texture);
-
-	// Generate projection, quadric objects, shader uniforms, etc.
+	// Hands the renderer the preferences; the first call also sets up its
+	// context state.
 	MolWin->DoPrefDependent();
 
 	// Don't initialize more than once, so set a flag.
 	initialized = true;
 
+}
+
+void MpGLCanvas::ConfigureRenderer(const RenderSettings & settings) {
+	mRenderer->Configure(settings);
+}
+
+void MpGLCanvas::ReleaseRenderResources() {
+	mRenderer->ReleaseSceneResources();
 }
 
 /**
@@ -163,6 +113,95 @@ void MpGLCanvas::SetPrefs(WinPrefs *newPrefs) {
 	Prefs = newPrefs;
 }
 
+/// The camera the window shows: the preferences' field of view on a canvas of
+/// the given size, looking at the molecule the way its rotation and zoom say.
+Camera MpGLCanvas::MakeCamera(int viewWidth, int viewHeight) const {
+	Camera camera;
+	camera.SetViewSize(((float) viewWidth) / viewHeight, mMainData->WindowSize,
+					   Prefs->GetGLFOV());
+	camera.SetView(mMainData->TotalRotation, mMainData->Centroid, mMainData->WindowSize);
+	return camera;
+}
+
+/// What the renderer needs besides the scene and the camera, from the state of
+/// the window and the model.
+FrameOptions MpGLCanvas::MakeFrameOptions() const {
+	FrameOptions frame;
+	if (MolWin->do_rotate_annotation) {
+		// A turning model has no use for the angles; they would flicker.
+		const bool still = !MolWin->rotate_timer.IsRunning();
+		frame.rotationOverlay.angles = Prefs->GetShowAngles() && still;
+		frame.rotationOverlay.trackball = still;
+		const wxRect rect = GetRect();
+		frame.rotationOverlay.layoutWidth = rect.GetWidth();
+		frame.rotationOverlay.layoutHeight = rect.GetHeight();
+	}
+	if (MolWin->lasso_has_area) {
+		frame.selection.visible = true;
+		frame.selection.startX = MolWin->lasso_start.x;
+		frame.selection.startY = MolWin->lasso_start.y;
+		frame.selection.endX = MolWin->lasso_end.x;
+		frame.selection.endY = MolWin->lasso_end.y;
+	}
+	if (Prefs->GetShaderMode() == 2) {
+		// Where the light looks: the middle of the molecule, in eye space.
+		Rotate3DPt(mMainData->TotalRotation,
+				   mMainData->MolCentroid - mMainData->Centroid,
+				   &frame.shadowFocus);
+		frame.shadowFocus.z -= mMainData->WindowSize;
+		frame.shadowReach = 1.5f * sqrtf(3.0f * mMainData->MaxSize);
+	}
+	return frame;
+}
+
+/// The pixels of a rendered image as a wxImage (without the alpha channel).
+static wxImage ToWxImage(const RenderedImage & image) {
+	if (!image.IsValid()) return wxImage();
+	wxImage result(image.width, image.height, false);
+	unsigned char * rgb = result.GetData();
+	const size_t pixels = static_cast<size_t>(image.width) * image.height;
+	for (size_t i = 0; i < pixels; i++) {
+		rgb[3 * i] = image.rgba[4 * i];
+		rgb[3 * i + 1] = image.rgba[4 * i + 1];
+		rgb[3 * i + 2] = image.rgba[4 * i + 2];
+	}
+	return result;
+}
+
+/// The camera for one tile of a view `scaleX` times as wide as the canvas
+/// (the same factor for the height keeps the aspect ratio): the part that
+/// starts `tileX` tiles from the left and `tileY` tiles from the top. The
+/// full view's frustum is the one the canvas draws with.
+Camera MpGLCanvas::MakeTileCamera(int tileWidth, int tileHeight, double scale,
+								  int tileX, int tileY) const {
+	const double zNear = 0.1;
+	const double myGLperspective = zNear * tan(Prefs->GetGLFOV() * (kPi) / 180.0);
+	double hGLsize, vGLsize, GLLeft, GLTop;
+	const double aspect = ((double) tileWidth) / ((double) tileHeight);
+	if (aspect > 1.0) {
+		hGLsize = 2.0 * (myGLperspective) / scale;  //This corresponds to fov=60 with zNear=0.1
+		vGLsize = hGLsize / aspect;
+		GLLeft = -myGLperspective;
+		GLTop = -GLLeft / aspect;
+	} else {
+		vGLsize = 2.0 * (myGLperspective) / scale;
+		hGLsize = vGLsize * aspect;
+		GLTop = myGLperspective;
+		GLLeft = -GLTop * aspect;
+	}
+	//Set up the projection to view the correct piece of the view for this tile
+	const double left = GLLeft + tileX * hGLsize;
+	const double right = left + hGLsize;
+	const double top = GLTop - tileY * vGLsize;
+	const double bottom = top - vGLsize;
+
+	Camera camera;
+	camera.SetFrustum((float) left, (float) right, (float) bottom, (float) top,
+					  (float) zNear, 1000.0f);
+	camera.SetView(mMainData->TotalRotation, mMainData->Centroid, mMainData->WindowSize);
+	return camera;
+}
+
 wxImage MpGLCanvas::getImage(const int width, const int height) {
 
 	SetCurrent(*context);
@@ -170,84 +209,14 @@ wxImage MpGLCanvas::getImage(const int width, const int height) {
 		initGL();
 	}
 	// TODO:  avoid grabbing the menu
-	GLint view[4];
-	GLint cwidth, cheight;
-	unsigned char *pixels;
+	// Without a size the image is as large as the canvas.
+	const int imageWidth = (width > 0 && height > 0) ? width : this->width;
+	const int imageHeight = (width > 0 && height > 0) ? height : this->height;
+	if (imageWidth < 1 || imageHeight < 1) return wxImage();
 
-	GLint savedView[4];
-	glGetIntegerv(GL_VIEWPORT, savedView);
-
-	// An explicit size renders into an offscreen framebuffer, so the image
-	// does not depend on the window's size, its scale factor, or whether it
-	// is covered: reading back a window's own buffers is undefined then.
-	GLuint fbo = 0, colorBuffer = 0, depthBuffer = 0;
-	if (width > 0 && height > 0) {
-		cwidth = width;
-		cheight = height;
-		if (GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object) {
-			glGenFramebuffers(1, &fbo);
-			glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-			glGenRenderbuffers(1, &colorBuffer);
-			glBindRenderbuffer(GL_RENDERBUFFER, colorBuffer);
-			glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, cwidth, cheight);
-			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-									  GL_RENDERBUFFER, colorBuffer);
-			glGenRenderbuffers(1, &depthBuffer);
-			glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
-			glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, cwidth, cheight);
-			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-									  GL_RENDERBUFFER, depthBuffer);
-			if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-				glBindFramebuffer(GL_FRAMEBUFFER, 0);
-				glDeleteRenderbuffers(1, &depthBuffer);
-				glDeleteRenderbuffers(1, &colorBuffer);
-				glDeleteFramebuffers(1, &fbo);
-				fbo = 0;
-			}
-		}
-		if (!fbo) {
-			fprintf(stderr, "getImage: no offscreen framebuffer\n");
-			return wxImage();
-		}
-	} else {
-		glGetIntegerv(GL_VIEWPORT, view);
-		cwidth = view[2];
-		cheight = view[3];
-	}
-	glViewport(0, 0, cwidth, cheight);
-
-	// malloc is required by wxImage,
-	// which takes responsibility for the memory
-	pixels = (unsigned char *) malloc(3 * cwidth * cheight * sizeof(GLbyte));
-	memset(pixels, 0, 3 * cwidth * cheight * sizeof(GLbyte));
-	glPixelStorei(GL_PACK_ALIGNMENT, 1);
-
-	const GLenum buffer = fbo ? GL_COLOR_ATTACHMENT0 : GL_BACK;
-	glDrawBuffer(buffer);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	SetProjection(((float) cwidth) / cheight);
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-	MolWin->DrawGL();
-	glFinish();
-
-	glReadBuffer(buffer);
-	glReadPixels(0, 0, cwidth, cheight, GL_RGB, GL_UNSIGNED_BYTE, pixels);
-
-	if (fbo) {
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-		glDeleteRenderbuffers(1, &depthBuffer);
-		glDeleteRenderbuffers(1, &colorBuffer);
-		glDeleteFramebuffers(1, &fbo);
-		glDrawBuffer(GL_BACK);
-		glReadBuffer(GL_BACK);
-		glViewport(savedView[0], savedView[1], savedView[2], savedView[3]);
-	}
-
-	// create a wxImage from the data, and mirror it vertically
-	return wxImage(cwidth, cheight, pixels).Mirror(false);
+	const Camera camera = MakeCamera(imageWidth, imageHeight);
+	return ToWxImage(mRenderer->RenderOffscreen(MolWin->CurrentScene(), camera,
+												FrameOptions(), imageWidth, imageHeight));
 }
 
 void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor, 
@@ -256,21 +225,20 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 
 	(void)progress;
 	SetCurrent(*context);
+	if (!initialized) {
+		initGL();
+	}
 
-	GLint view[4];
-	GLint lwidth,lheight;
-	
-	glGetIntegerv(GL_VIEWPORT, view);
-	lwidth = view[2];
-	lheight = view[3];
+	// The image is made of tiles the size of the canvas.
+	const int lwidth = this->width;
+	const int lheight = this->height;
+	if (lwidth < 1 || lheight < 1) return;
 	int ScaledWidth = (int) (lwidth * ScaleFactor);
 	int ScaledHeight = (int) (lheight * ScaleFactor);
 	int NumXPasses = ScaledWidth / lwidth;
 	if ((NumXPasses * lwidth) < ScaledWidth) NumXPasses++;
 	int NumYPasses = ScaledHeight / lheight;
 	if ((NumYPasses * lheight) < ScaledHeight) NumYPasses++;
-	int ViewportScaledX = NumXPasses * lwidth;
-	int ViewportScaledY = NumYPasses * lheight;
 
 	long hOffset=0, vOffset=0;
 	if (Center) {   //Compute the offset to move the rect to center on the page
@@ -284,72 +252,20 @@ void MpGLCanvas::GenerateHiResImage(wxDC * dc, const float & ScaleFactor,
 		hOffset = PageCenterH - DCenterH;
 	}
 	
-	/* unsigned char *pixels = (unsigned char *) malloc(3 * lwidth * lheight *  */
-									/* sizeof(GLbyte)); */
-	unsigned char *pixels = new unsigned char[3 * lwidth * lheight];
-	glReadBuffer(GL_BACK);
-	 
-	GLdouble zNear = 0.1;
-	GLdouble myGLperspective = zNear*tan(Prefs->GetGLFOV()*(kPi)/180.0);
-	GLdouble hGLsize, vGLsize, GLLeft, GLTop;
-	double aspect = ((double)lwidth)/((double)lheight);
-	if (aspect > 1.0) {
-		hGLsize = 2.0*(myGLperspective) / ScaleFactor;  //This corresponds to fov=60 with zNear=0.1
-		vGLsize = hGLsize/aspect;
-		GLLeft = -myGLperspective;
-		GLTop = -GLLeft/aspect;
-	} else {
-		vGLsize = 2.0*(myGLperspective) / ScaleFactor;
-		hGLsize = vGLsize * aspect;
-		GLTop = myGLperspective;
-		GLLeft = -GLTop *aspect;
-	}
-	
 	MolWin->ReleaseLists();
 
 	for (int jpass=0; jpass<NumYPasses; jpass++) {
-		int passheight = lheight;
-		if ((jpass+1) == NumYPasses) passheight = lheight - (ViewportScaledY - ScaledHeight);
 		for (int ipass=0; ipass<NumXPasses; ipass++) {
-			int passwidth = lwidth;
-			if ((ipass+1) == NumXPasses) passwidth = lwidth - (ViewportScaledX - ScaledWidth);
-			
-			//Setup the projection matrix to view the correct piece of the view for this pass
-			glMatrixMode(GL_PROJECTION);   //Setup the model space to screen space mapping
-			glLoadIdentity();
-			GLdouble top, bottom, left, right;
-			left = GLLeft + ipass*hGLsize;
-			right = left + hGLsize;
-			top = GLTop - jpass*vGLsize;
-			bottom = top - vGLsize;
-			glFrustum(left, right, bottom, top, zNear, 1000.0);
-			
-			glDrawBuffer(GL_BACK);
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-			glMatrixMode(GL_MODELVIEW);
-			glLoadIdentity();
-			MolWin->DrawGL();
-			glFinish();
-
-			glReadBuffer(GL_BACK);
-			memset(pixels, 0, 3*lwidth*lheight*sizeof(GLbyte));
-			glPixelStorei(GL_PACK_ALIGNMENT, 1);
-			glReadPixels(0, 0, lwidth, lheight, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+			const Camera camera = MakeTileCamera(lwidth, lheight, ScaleFactor, ipass, jpass);
+			const wxImage tile = ToWxImage(mRenderer->RenderOffscreen(
+				MolWin->CurrentScene(), camera, FrameOptions(), lwidth, lheight));
+			if (!tile.IsOk()) continue;
 
 			wxCoord x = wxCoord(ipass*lwidth + hOffset);
 			wxCoord y = wxCoord(jpass*lheight + vOffset);
-			//I am not sure this is the best way to do this, but it
-			//converts the pixels to a wxImage, flips it vertically to get
-			//it into the right orientation, then converts it to a bitmap
-			//to draw into the device context. We retain ownership of the pixels
-			//and thus have to delete them below.
-			dc->DrawBitmap(wxBitmap(wxImage(lwidth, lheight, pixels, true).Mirror(false)),
-							x, y, false);
-			 
+			dc->DrawBitmap(wxBitmap(tile), x, y, false);
 		}
 	}
-	delete[] pixels;
-	/* free(pixels); */
 	 
 	if (frame) {
 		wxPen lpen = dc->GetPen();
@@ -369,124 +285,43 @@ void MpGLCanvas::GenerateHiResImageForExport(wxDC *dc) {
 	wxCoord dcWidth  = 0;
 	wxCoord dcHeight = 0;
 
-	GLint glViewport[4];
-	GLint canvasWidth  = 0;
-	GLint canvasHeight = 0;
-
-	int numPassesX = 0;
-	int numPassesY = 0;
-
-	int passWidth  = 0;
-	int passHeight = 0;
-
-	int edgePassWidth = 0;
-	int edgePassHeight = 0;
-
-	GLbyte *pixels;
-
 	SetCurrent(*context);
+	if (!initialized) {
+		initGL();
+	}
 
-	glGetIntegerv(GL_VIEWPORT, glViewport);
-	canvasWidth  = glViewport[2];
-	canvasHeight = glViewport[3];
+	// The image is made of tiles the size of the canvas.
+	const int canvasWidth  = this->width;
+	const int canvasHeight = this->height;
+	if (canvasWidth < 1 || canvasHeight < 1) return;
 
 	dc->GetSize(&dcWidth, &dcHeight);
 
-	numPassesX = dcWidth / canvasWidth;
+	int numPassesX = dcWidth / canvasWidth;
 	if (dcWidth % canvasWidth) numPassesX++;
 
-	numPassesY = dcHeight / canvasHeight;
+	int numPassesY = dcHeight / canvasHeight;
 	if (dcHeight % canvasHeight) numPassesY++;
 
-	edgePassWidth  = (canvasWidth  * numPassesX) - dcWidth;
-	edgePassHeight = (canvasHeight * numPassesY) - dcHeight;
+	const double scale = (double) dcWidth / (double) canvasWidth;
 
-	pixels = (GLbyte *)new unsigned char[3 * canvasHeight * canvasWidth * sizeof(GLbyte)];
-
-	glReadBuffer(GL_BACK);
-
-	GLdouble zNear = 0.1;
-	GLdouble myGLperspective = zNear*tan(Prefs->GetGLFOV()*(kPi)/180.0);
-	GLdouble hGLsize, vGLsize, GLLeft, GLTop;
-	double aspect = ((double)canvasWidth)/((double)canvasHeight);
-	if (aspect > 1.0) {
-		hGLsize = 2.0*(myGLperspective) / ((double)dcWidth/(double)canvasWidth);  //This corresponds to fov=60 with zNear=0.1
-		vGLsize = hGLsize/aspect;
-		GLLeft = -myGLperspective;
-		GLTop = -GLLeft/aspect;
-	} else {
-		vGLsize = 2.0*(myGLperspective) / ((double)dcWidth/(double)canvasWidth);
-		hGLsize = vGLsize * aspect;
-		GLTop = myGLperspective;
-		GLLeft = -GLTop *aspect;
-	}
-	
 	MolWin->ReleaseLists();
 	
 	for(int passY = 0; passY < numPassesY; passY++) {
-		if ((passY + 1) == numPassesY) {
-			passHeight = edgePassHeight;
-		}
-		else {
-			passHeight = canvasHeight;
-		}
 		for (int passX = 0; passX < numPassesX; passX++) {
-			if ((passX + 1) == numPassesX) {
-				passWidth = edgePassWidth;
-			}
-			else {
-				passWidth = canvasWidth;
-			}
-			
-			//Setup the projection matrix to view the correct piece of the view for this pass
-			glMatrixMode (GL_PROJECTION);   //Setup the model space to screen space mapping
-			glLoadIdentity ();
-			GLdouble top, bottom, left, right;
-			left = GLLeft + passX * hGLsize;
-			right = left + hGLsize;
-			top = GLTop - passY * vGLsize;
-			bottom = top - vGLsize;
-			glFrustum(left, right, bottom, top, zNear, 1000.0);
-			
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-			glMatrixMode(GL_MODELVIEW);
-			glLoadIdentity();
-			MolWin->DrawGL();
-			
-			glFinish();
-			memset(pixels,0, canvasWidth * canvasHeight * 3 * sizeof(GLbyte));
-			glPixelStorei( GL_PACK_ALIGNMENT, 1 );
-			glReadPixels(0, 0, canvasWidth, canvasHeight, GL_RGB,
-						 GL_UNSIGNED_BYTE, pixels);
+			const Camera camera = MakeTileCamera(canvasWidth, canvasHeight, scale, passX, passY);
+			const wxImage tile = ToWxImage(mRenderer->RenderOffscreen(
+				MolWin->CurrentScene(), camera, FrameOptions(), canvasWidth, canvasHeight));
+			if (!tile.IsOk()) continue;
 
 			wxCoord x = passX * canvasWidth;
 			wxCoord y = passY * canvasHeight;
-			//I am not sure this is the best way to do this, but it
-			//converts the pixels to a wxImage, flips it vertically to get
-			//it into the right orientation, then converts it to a bitmap
-			//to draw into the device context. We retain ownership of the pixels
-			//and thus have to delete them below.
-			dc->DrawBitmap(wxBitmap(wxImage(canvasWidth, canvasHeight,
-											(unsigned char *)pixels,
-											true).Mirror(false)),
-						   x, y, false);
+			dc->DrawBitmap(wxBitmap(tile), x, y, false);
 			
 		}
 	}
-	delete [] pixels;
 	
 	MolWin->ReleaseLists();
-}
-
-/**
- * This function multiplies the current matrix by a projection matrix defined
- * by the preferences.  The calling function should set OpenGL's matrix mode
- * to GL_PROJECTION (and call glLoadIdentity) before calling this function.
- * @param aspect_ratio The width-to-height ratio of the window.
- */
-void MpGLCanvas::SetProjection(float aspect_ratio) {
-	mCamera.SetViewSize(aspect_ratio, mMainData->WindowSize, Prefs->GetGLFOV());
-	glMultMatrixf(mCamera.GetProjectionMatrix());
 }
 
 void MpGLCanvas::eventSize(wxSizeEvent &event) {
@@ -516,12 +351,9 @@ void MpGLCanvas::eventPaint(wxPaintEvent &event) {
 
 /**
  * Draws the molecules and all related structures. This is the function that
- * should be called for normal scene drawing. It sets user-specified matrices
- * and draws to fill the canvas dimensions. If you need to do anything that
- * deviates from the standard viewport and matrices, you should call
- * MolDisplayWin::DrawGL() directly after customizing the OpenGL state for
- * your needs. If an operation is in progress, the screen is cleared and 
- * no other drawing is done.
+ * should be called for normal scene drawing. It draws the window's scene with
+ * the camera the preferences and the molecule's rotation define, to fill the
+ * canvas dimensions. If an operation is in progress, nothing is drawn.
  */
 void MpGLCanvas::Draw(SceneUse use) {
 
@@ -538,7 +370,7 @@ void MpGLCanvas::Draw(SceneUse use) {
 	}
 
 	// Set MMP_FRAME_TIMING=1 to print average/max frame times to stderr.
-	// Timing forces a glFinish() so the GPU work is included.
+	// Timing waits for the GPU so its work is included.
 	static const bool frame_timing = getenv("MMP_FRAME_TIMING") != NULL;
 	const auto frame_start = std::chrono::steady_clock::now();
 
@@ -548,93 +380,20 @@ void MpGLCanvas::Draw(SceneUse use) {
 		initGL();
 	}
 
-	// Each canvas has its own font instance and hence display lists, so
-	// we activate this canvas' lists.
-
-	// Setup OpenGL matrices.  The projection is defined according to the
-	// preferences, and we remain in eye space for now.
-	glViewport(0, 0, (GLint) width, (GLint) height);
-
-	/*glDrawBuffer(GL_BACK); */
-	/* glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); */
-
 	// Only do the drawing if there is not an operation in progress otherwise
 	// the underlying data may not be complete.
 	if (MolWin->OperInProgress()) {
 		return;
 	}
 
+	mRenderer->Resize(width, height);
+	// The scene is rebuilt here when it is stale; rotating, translating and
+	// zooming change only the camera, so the previous one is reused.
+	const Scene & scene = MolWin->CurrentScene();
+	FrameOptions frame = MakeFrameOptions();
+
 	if (!do_stereo) {
-		if (Prefs->GetShaderMode() == 2) {
-			CPoint3D world_focus;
-			Rotate3DPt(mMainData->TotalRotation,
-					   mMainData->MolCentroid - mMainData->Centroid,
-					   &world_focus);
-			world_focus.z -= mMainData->WindowSize;
-			float max_reach = 1.5f * sqrtf(3.0f * mMainData->MaxSize);
-
-			// Render to depth texture.
-			glBindTexture(GL_TEXTURE_2D, MolWin->depth_tex_id);
-			glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, MolWin->depth_fbo);
-
-			glClear(GL_DEPTH_BUFFER_BIT);
-			glViewport(0, 0, FBO_SIZE, FBO_SIZE);
-
-			CPoint3D a(MolWin->light_pos[0], MolWin->light_pos[1], MolWin->light_pos[2]);
-			float dist = (world_focus - a).Magnitude();
-
-			float theta = 2.0f * atan(max_reach / dist) * kRadToDegree;
-			float my_near = dist - max_reach;
-			if (my_near < 0.0f) {
-				my_near = 0.1f;
-			}
-
-			glMatrixMode(GL_PROJECTION);
-			glLoadIdentity();
-			gluPerspective(theta, 1.0f, my_near, dist + max_reach);
-
-			glMatrixMode(GL_MODELVIEW);
-			glLoadIdentity();
-			gluLookAt(MolWin->light_pos[0],
-					  MolWin->light_pos[1],
-					  MolWin->light_pos[2],
-					  world_focus.x, world_focus.y, world_focus.z,
-					  0.0, 1.0, 0.0);
-
-			glPolygonOffset(4, 4);
-			glEnable(GL_POLYGON_OFFSET_FILL);
-			bool prev_rotate_mode = MolWin->do_rotate_annotation;
-			MolWin->do_rotate_annotation = false;
-			MolWin->DrawGL(false);
-			MolWin->do_rotate_annotation = prev_rotate_mode;
-			glDisable(GL_POLYGON_OFFSET_FILL);
-
-			// Back to normal now.
-			glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-			glViewport(0, 0, (GLint) width, (GLint) height);
-
-			// Set up texture matrix so that it transforms vertex coordinates
-			// into indices for the depth texture.
-			glMatrixMode(GL_TEXTURE);
-			glLoadIdentity();
-			glTranslatef(0.5f, 0.5f, 0.5f);
-			glScalef(0.5f, 0.5f, 0.5f);
-			gluPerspective(theta, 1.0f, my_near, dist + max_reach);
-			gluLookAt(MolWin->light_pos[0], MolWin->light_pos[1], MolWin->light_pos[2],
-					  world_focus.x, world_focus.y, world_focus.z,
-					  0.0, 1.0, 0.0);
-		}
-
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		SetProjection(((float) width) / height);
-
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
-
-		// MolWin's got the goods, so hand off the rest of the work.
-		MolWin->DrawGL();
+		mRenderer->Render(scene, MakeCamera(width, height), frame);
 	} else {
 		float near_z = 0.1f;
 		float far_z = 1000.0f;
@@ -642,7 +401,6 @@ void MpGLCanvas::Draw(SceneUse use) {
 		float radians = Prefs->GetGLFOV() * kPi / 180.0f;
 		float half_width = near_z * tan(radians);
 		float ndfl = near_z / focal_length;
-		float left, right, bottom, top;
 		float eye_separation = focal_length / Prefs->GetStereoOffset();
 		
 		CPoint3D dir(0.0f, 0.0f, -1.0f);
@@ -652,46 +410,23 @@ void MpGLCanvas::Draw(SceneUse use) {
 		Normalize3D(&r);
 		r *= eye_separation * 0.5f;
 		
-		// Left.
-		glDrawBuffer(GL_BACK_LEFT);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		
 		float aspect_ratio = ((float) width) / height;
-		left = -aspect_ratio * half_width + 0.5f * eye_separation * ndfl;
-		right = aspect_ratio * half_width + 0.5f * eye_separation * ndfl;
-		top = half_width;
-		bottom = -half_width;
-		
-		glFrustum(left, right, bottom, top, near_z, far_z);
-		
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
-		glTranslatef(r.x, r.y, r.z);
-		MolWin->DrawGL();
-
-		// Right.
-		glDrawBuffer(GL_BACK_RIGHT);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		
-		left = -aspect_ratio * half_width - 0.5f * eye_separation * ndfl;
-		right = aspect_ratio * half_width - 0.5f * eye_separation * ndfl;
-		top = half_width;
-		bottom = -half_width;
-		
-		glFrustum(left, right, bottom, top, near_z, far_z);
-		
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
-		glTranslatef(-r.x, -r.y, -r.z);
-		MolWin->DrawGL();
+		for (const StereoEye eye : {StereoEye::Left, StereoEye::Right}) {
+			// The eyes' frusta are skewed towards each other.
+			const float shift = ((eye == StereoEye::Left) ? 0.5f : -0.5f) *
+								eye_separation * ndfl;
+			Camera camera = MakeCamera(width, height);
+			camera.SetFrustum(-aspect_ratio * half_width + shift,
+							  aspect_ratio * half_width + shift,
+							  -half_width, half_width, near_z, far_z);
+			frame.eye = eye;
+			frame.eyeOffset = (eye == StereoEye::Left) ? r : CPoint3D(-r.x, -r.y, -r.z);
+			mRenderer->Render(scene, camera, frame);
+		}
 	}
 
 	if (frame_timing) {
-		glFinish();
+		mRenderer->Finish();
 		static int frames = 0;
 		static double total_ms = 0, max_ms = 0;
 		const double ms = std::chrono::duration<double, std::milli>(
@@ -709,6 +444,7 @@ void MpGLCanvas::Draw(SceneUse use) {
 	SwapBuffers();
 
 }
+
 
 void MpGLCanvas::eventErase(wxEraseEvent &event) {
 	(void)event;
@@ -1150,7 +886,7 @@ void MpGLCanvas::eventMouseLeftWentDown(wxMouseEvent& event) {
 	
 	// User's editing and clicked on an atom.
 	else if (MolWin->InEditMode() && selected_type == MMP_ATOM) {
-		GLdouble tmpWinX, tmpWinY;
+		double tmpWinX, tmpWinY;
 
 		findWinCoord(lAtoms[selected].Position.x,
 			lAtoms[selected].Position.y,
@@ -1545,7 +1281,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 			else if (selected < 0 && !was_just_rotating) {
 
 				CPoint3D newPnt;
-				GLdouble newX, newY, newZ;
+				double newX, newY, newZ;
 				int type;
 
 				// Guess atom's depth value by projecting the center of scene
@@ -1805,7 +1541,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 	// If an atom is clicked on...
 	if (selected_type == MMP_ATOM) {
 
-		GLdouble newX, newY, newZ;
+		double newX, newY, newZ;
 
 		// If control is held down while a selected atom is clicked on, we
 		// rotate the selection only around itself.
@@ -1851,13 +1587,8 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 				}
 			}
 
-			GLdouble proj[16];
-			GLdouble mv[16];
-			GLint viewport[4];
-
-			glGetDoublev(GL_PROJECTION_MATRIX, proj);
-			glGetDoublev(GL_MODELVIEW_MATRIX, mv);
-			glGetIntegerv(GL_VIEWPORT, viewport);
+			const Camera camera = MakeCamera(width, std::max(height, 1));
+			const WindowProjection projection(camera, width, std::max(height, 1));
 
 			// The virtual sphere current and previous mouse locations.
 			wxPoint prev, curr;
@@ -1870,20 +1601,18 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			// Calculate a point at maximal distance in along the x-axis in
 			// eye space.
 			CPoint3D max_point;
-			max_point.x = centroid.x + max_distance * mv[0];
-			max_point.y = centroid.y + max_distance * mv[4];
-			max_point.z = centroid.z + max_distance * mv[8];
+			double eye_x[3];
+			projection.EyeAxis(0, eye_x);
+			max_point.x = centroid.x + max_distance * eye_x[0];
+			max_point.y = centroid.y + max_distance * eye_x[1];
+			max_point.z = centroid.z + max_distance * eye_x[2];
 
 			// Now project the centroid and max point into screen space.
 			double proj_pt[3];
 			double proj_max[3];
 			int radius;
-			gluProject(centroid.x, centroid.y, centroid.z,
-					   mv, proj, viewport,
-					   &(proj_pt[0]), &(proj_pt[1]), &(proj_pt[2]));
-			gluProject(max_point.x, max_point.y, max_point.z,
-					   mv, proj, viewport,
-					   &(proj_max[0]), &(proj_max[1]), &(proj_max[2]));
+			projection.Project(centroid.x, centroid.y, centroid.z, proj_pt);
+			projection.Project(max_point.x, max_point.y, max_point.z, proj_max);
 
 			// The centroid's projection is the center of the virtual sphere.
 			cent.x = (unsigned short) proj_pt[0];
@@ -1916,7 +1645,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 		// If Control/Command is not down, then the user is translating either
 		// in the screen plane, or in depth.
 		else {
-			GLdouble tmpX, tmpY, tmpZ;
+			double tmpX, tmpY, tmpZ;
 			findWinCoord(lAtoms[selected].Position.x,
 				lAtoms[selected].Position.y,
 				lAtoms[selected].Position.z, tmpX, tmpY, tmpZ);
@@ -1938,7 +1667,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			// If no shift, just translate.
 			else {
 				if (was_zooming == true) {
-					GLdouble tmpWinX, tmpWinY;
+					double tmpWinX, tmpWinY;
 
 					findWinCoord(lAtoms[selected].Position.x,
 								 lAtoms[selected].Position.y,
@@ -1972,7 +1701,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 
 			// Or it can follow the mouse freely.
 			else {
-				GLdouble offset_x, offset_y, offset_z;
+				double offset_x, offset_y, offset_z;
 
 				offset_x = lAtoms[selected].Position.x - newX;
 				offset_y = lAtoms[selected].Position.y - newY;
@@ -2064,7 +1793,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 	// If the user clicked on a 1-D surface, he can move the end points.
 	else if (selected_type == MMP_1DSURFACE) {
 
-		GLdouble newX, newY, newZ;
+		double newX, newY, newZ;
 		CPoint3D *end_point;
 		CPoint3D *other_end_point;
 
@@ -2082,7 +1811,7 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			other_end_point = &surf1D->Start;
 		}
 
-		GLdouble tmpX, tmpY, tmpZ;
+		double tmpX, tmpY, tmpZ;
 		findWinCoord(end_point->x, end_point->y, end_point->z,
 					 tmpX, tmpY, tmpZ);
 
@@ -2136,16 +1865,12 @@ void MpGLCanvas::HandleEditing(wxMouseEvent& event, const wxPoint& curr_pt,
 			
 void MpGLCanvas::HandleLassoing(wxMouseEvent& event, const wxPoint& curr_pt) {
 
-	GLdouble mv[16];
-	GLdouble proj[16];
-	GLint viewport[4];
-	GLdouble win_x, win_y, win_z;
+	double win[3];
 	Frame *lFrame = mMainData->cFrame;
 	mpAtom *lAtoms = lFrame->Atoms;
 
-	glGetIntegerv(GL_VIEWPORT, viewport);
-	glGetDoublev(GL_MODELVIEW_MATRIX, mv);
-	glGetDoublev(GL_PROJECTION_MATRIX, proj);
+	const Camera camera = MakeCamera(width, std::max(height, 1));
+	const WindowProjection projection(camera, width, std::max(height, 1));
 
 	if (!MolWin->LassoHasArea()) {
 		MolWin->LassoStart(curr_pt.x, curr_pt.y);
@@ -2160,11 +1885,10 @@ void MpGLCanvas::HandleLassoing(wxMouseEvent& event, const wxPoint& curr_pt) {
 
 	int nselected = 0;
 	for (int i = 0; i < lFrame->GetNumAtoms(); i++) {
-		gluProject(lAtoms[i].Position.x,
-				   lAtoms[i].Position.y,
-				   lAtoms[i].Position.z,
-				   mv, proj, viewport, &win_x, &win_y, &win_z);
-		if (MolWin->LassoContains((int) win_x, (int) win_y)) {
+		if (!projection.Project(lAtoms[i].Position.x,
+								lAtoms[i].Position.y,
+								lAtoms[i].Position.z, win)) continue;
+		if (MolWin->LassoContains((int) win[0], (int) win[1])) {
 			lFrame->SetAtomSelection(i, true);
 			nselected++;
 			MolWin->AtomsChanged(true, false);
@@ -2192,44 +1916,35 @@ void MpGLCanvas::KeyUpHandler(wxKeyEvent & event) {
 	MolWin->KeyUpHandler(event);
 }
 
-void MpGLCanvas::findWinCoord(GLfloat x, GLfloat y, GLfloat z, GLdouble& winX, GLdouble& winY, GLdouble& winZ) {
-	GLdouble mvMatrix[16];
-	GLdouble projMatrix[16];
-	GLint viewport[4];
-
-	glGetIntegerv(GL_VIEWPORT, viewport);
-	glGetDoublev (GL_MODELVIEW_MATRIX, mvMatrix);
-	glGetDoublev (GL_PROJECTION_MATRIX, projMatrix);
-
-	gluProject(x, y, z, mvMatrix, projMatrix, viewport, &winX, &winY, &winZ);
-
-	winY = viewport[3] - winY;  //"pretend" to have wx's coordinate system
+/// The window position of a model point, in wx's coordinates (y from the top)
+/// and with the depth OpenGL would give it (0 near, 1 far), for the view the
+/// canvas shows now.
+void MpGLCanvas::findWinCoord(float x, float y, float z, double& winX, double& winY, double& winZ) {
+	const int viewHeight = std::max(height, 1);
+	const WindowProjection projection(MakeCamera(width, viewHeight), width, viewHeight);
+	double window[3] = {0.0, 0.0, 0.0};
+	projection.Project(x, y, z, window);
+	winX = window[0];
+	winY = viewHeight - window[1];  //"pretend" to have wx's coordinate system
+	winZ = window[2];
 }
 
-void MpGLCanvas::findReal3DCoord(GLdouble x, GLdouble y, GLdouble z, GLdouble& realX, GLdouble& realY, GLdouble& realZ) {
-	GLdouble mvMatrix[16];
-	GLdouble projMatrix[16];
-	GLint viewport[4];
-	GLdouble winX, winY;
-
-	glGetIntegerv(GL_VIEWPORT, viewport);
-	glGetDoublev (GL_MODELVIEW_MATRIX, mvMatrix);
-	glGetDoublev (GL_PROJECTION_MATRIX, projMatrix);
-
-	winX = x;
-	winY = (GLdouble)(viewport[3])-y;
-
-	gluUnProject (winX, winY, z, mvMatrix, projMatrix, viewport, &realX, &realY, &realZ);
+/// The model point under the window position (x, y) in wx's coordinates at
+/// the depth findWinCoord reports.
+void MpGLCanvas::findReal3DCoord(double x, double y, double z, double& realX, double& realY, double& realZ) {
+	const int viewHeight = std::max(height, 1);
+	const WindowProjection projection(MakeCamera(width, viewHeight), width, viewHeight);
+	double model[3] = {0.0, 0.0, 0.0};
+	projection.Unproject(x, viewHeight - y, z, model);
+	realX = model[0];
+	realY = model[1];
+	realZ = model[2];
 }
 
 ScenePickId MpGLCanvas::PickWithCPU(float x, float y, int viewWidth, int viewHeight) {
 	if (viewWidth < 1 || viewHeight < 1) return ScenePickId();
-	// The camera DrawGL sets up: the projection of SetProjection and the
-	// model view it builds from the molecule's rotation, centroid and zoom.
-	Camera camera;
-	camera.SetViewSize(((float) viewWidth) / viewHeight, mMainData->WindowSize,
-					   Prefs->GetGLFOV());
-	camera.SetView(mMainData->TotalRotation, mMainData->Centroid, mMainData->WindowSize);
+	// The camera Draw shows the scene with.
+	const Camera camera = MakeCamera(viewWidth, viewHeight);
 	Viewport viewport;
 	viewport.width = viewWidth;
 	viewport.height = viewHeight;
@@ -2364,7 +2079,6 @@ void MpGLCanvas::SelectObj(int cSelected_type, long select_id, bool unselect_all
 		MolWin->SetHighliteMode(false);
 	}
 
-	glMatrixMode(GL_MODELVIEW);
 //	MolWin->AdjustMenus();
 }
 
