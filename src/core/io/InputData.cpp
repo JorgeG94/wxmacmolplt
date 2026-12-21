@@ -2353,6 +2353,10 @@ void DataGroup::WriteXML(XMLElement * parent) const {
 	if (GetUseSym()) Ele->addChildElement(CML_convert(MMP_IODGNoSymFlag), trueXML);
 }
 void DataGroup::ReadXML(XMLElement * parent) {
+	//WriteXML emits the NoSym and Units flags only when they are set, so an
+	//absent element means false (InitData starts NoSym at true).
+	SetUseSym(false);
+	SetUnits(false);
 	XMLElementList * children = parent->getChildren();
 	if (children) {
 		for (int i=0; i<children->length(); i++) {

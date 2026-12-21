@@ -932,6 +932,11 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 				switch (rootname) {
 					case CMLElement:
 					{
+						const char * title = root->getAttributeValue(CML_convert(titleAttr));
+						if (title) {
+							std::string label(title);	//SetDescription takes a mutable string
+							SetDescription(&label[0]);
+						}
 						XMLElementList * children = root->getChildren();
 						for (int i=0; i<children->length(); i++) {
 							XMLElement * child = children->item(i);
