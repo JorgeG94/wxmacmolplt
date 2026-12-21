@@ -2540,14 +2540,14 @@ void MolDisplayWin::menuMoleculeMinimizeFrameMovements(wxCommandEvent &/*event*/
 }
 void MolDisplayWin::menuSetPointGroup(wxCommandEvent &event) {
 	GAMESSPointGroup pg = (GAMESSPointGroup)(event.GetId() - MMP_PGC1 + GAMESS_C1);
-	if (! MainData->InputOptions) MainData->InputOptions = new InputData;
+	if (! MainData->InputOptions) MainData->InputOptions.reset(new InputData);
 	MainData->InputOptions->Data->SetPointGroup(pg);
 	ResetView();
 	Dirtify();
 }
 void MolDisplayWin::menuSetPointGroupOrder(wxCommandEvent &event) {
 	int order = event.GetId() - MMP_PGORDER2 + 2;
-	if (! MainData->InputOptions) MainData->InputOptions = new InputData;
+	if (! MainData->InputOptions) MainData->InputOptions.reset(new InputData);
 	MainData->InputOptions->Data->SetPointGroupOrder(order);
 	ResetView();
 	Dirtify();
@@ -2561,7 +2561,7 @@ void MolDisplayWin::menuMoleculeDetermineSym(wxCommandEvent &/*event*/) {
 		int order;
 		if (dlg->GetSelectedPointGroup(temp, order)) {
 			CreateFrameSnapShot();
-			if (! MainData->InputOptions) MainData->InputOptions = new InputData;
+			if (! MainData->InputOptions) MainData->InputOptions.reset(new InputData);
 			MainData->InputOptions->Data->SetPointGroup(temp);
 			MainData->InputOptions->Data->SetPointGroupOrder(order);
 			MainData->RotateToPrincipleOrientation(Prefs, dlg->GetTolerance());

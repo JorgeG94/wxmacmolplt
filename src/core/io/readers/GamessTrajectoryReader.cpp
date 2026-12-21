@@ -81,7 +81,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 		NumAIAtoms = Buffer->GetNumLines(fragStart - start) - 5;//subtract off the header lines
 	}
 	if (!Append) { //set the runtype
-		if (!MainData->InputOptions) MainData->InputOptions = new InputData;
+		if (!MainData->InputOptions) MainData->InputOptions.reset(new InputData);
 		if (runType) MainData->InputOptions->Control->SetRunType(runType);
 	}
 	Buffer->SetFilePos(0);

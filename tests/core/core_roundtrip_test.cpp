@@ -49,7 +49,7 @@ public:
 	static GradientData * Gradient(Frame & frame) {return frame.Gradient.get();}
 	static const std::vector<EnergyValue> & Energies(const Frame & frame) {return frame.Energies;}
 	// GetInputData() creates the options when there are none, which the write would then carry.
-	static InputData * InputOptions(MoleculeData & data) {return data.InputOptions;}
+	static InputData * InputOptions(MoleculeData & data) {return data.InputOptions.get();}
 	static long IRCPoint(const Frame & frame) {return frame.IRCPt;}
 };
 

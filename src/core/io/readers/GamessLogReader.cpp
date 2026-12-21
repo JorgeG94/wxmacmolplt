@@ -137,8 +137,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		if (MainData->InputOptions->Control->GetRunType() == GLOBOPRun)
 			return OpenGAMESSGlobOpLog(Buffer, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
 	} else {
-		MainData->InputOptions = new InputData;
-		if (!MainData->InputOptions) throw MemoryError();
+		MainData->InputOptions.reset(new InputData);
 		enum {
 			final=0,
 			headerEnd,

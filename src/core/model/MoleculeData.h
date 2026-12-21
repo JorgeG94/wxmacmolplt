@@ -16,6 +16,8 @@
 #include "MyTypes.h"
 #endif
 
+#include <memory>
+
 class AtomTypeList;
 class WindowData;
 
@@ -68,7 +70,7 @@ class MoleculeData {
 		Matrix4D	TotalRotation;			///< Rotation matrix for displaying the molecule
 		CPoint3D    Centroid;
 		CPoint3D    MolCentroid;
-		InputData *	InputOptions;			///< GAMESS run configuration information
+		std::unique_ptr<InputData>	InputOptions;			///< GAMESS run configuration information
 		
 		/** Flag for normal mode display & MO display
 		 *	bit 1 for showing normal modes

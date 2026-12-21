@@ -70,7 +70,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 
 	ProgressInd->ChangeText("Reading GAMESS input file...");
 
-	MainData->InputOptions = new InputData;
+	MainData->InputOptions.reset(new InputData);
 
 	EndOfGroup = false;
 	if (Buffer->FindGroup("CONTRL")) {

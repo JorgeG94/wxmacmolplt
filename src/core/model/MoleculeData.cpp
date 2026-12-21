@@ -45,7 +45,6 @@ MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	MaxSize=0.5;
 	WindowSize=3.0;
 	InitRotationMatrix(TotalRotation);
-	InputOptions = NULL;
 	DrawMode = 0;
 	DrawLabels = 0;
 	constrain_anno_id = -1;
@@ -60,7 +59,6 @@ MoleculeData::~MoleculeData(void) {
 	if (RotCoords) delete [] RotCoords;
 	if (Description) delete [] Description;
 	if (Basis) delete Basis;
-	if (InputOptions) delete InputOptions;
 }
 bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 	//Room for at least this many; a frame that already has more keeps it. The frame's
@@ -1106,7 +1104,7 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 		savedpg = InputOptions->Data->GetPointGroup();
 		savedpgOrder = InputOptions->Data->GetPointGroupOrder();
 	} else {
-		InputOptions = new InputData;
+		InputOptions.reset(new InputData);
 	}
 	//First determine the rotation axis orders and store in Cn
 	for (int i=2; i<=8; i++) {

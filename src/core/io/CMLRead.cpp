@@ -244,8 +244,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 															break;
 														case MMP_InputOptions:
 														{
-															if (InputOptions) delete InputOptions;
-															InputOptions = new InputData;
+															InputOptions.reset(new InputData);
 															InputOptions->ReadXML(mdchild, this);
 														}
 															break;

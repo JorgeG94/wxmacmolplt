@@ -196,12 +196,11 @@ short MoleculeData::GetMultiplicity(void) const {
 	return result;
 }
 InputData * MoleculeData::GetInputData(void) {
-	if (!InputOptions) InputOptions = new InputData;
-	return InputOptions;
+	if (!InputOptions) InputOptions.reset(new InputData);
+	return InputOptions.get();
 }
 InputData * MoleculeData::SetInputData(InputData * NewData) {
-	InputData * copy = new InputData(*NewData);	// before the delete: NewData may be InputOptions
-	delete InputOptions;
-	InputOptions = copy;
-	return InputOptions;
+	std::unique_ptr<InputData> copy(new InputData(*NewData));	// before the old one goes: NewData may be it
+	InputOptions = std::move(copy);
+	return InputOptions.get();
 }
