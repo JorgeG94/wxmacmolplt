@@ -224,6 +224,35 @@ void TestPhaseChange(const char * input) {
 	Check(gridMax[0] == gridMax[1] && gridMax[0] > 0.0f, "reversing the phase keeps GridMax");
 }
 
+/// An atom whose basis map entries are -1 (no basis functions) or point past
+/// the shells must not be indexed into Shells: it has no shells, and the
+/// atoms around it still get their own coefficients.
+void TestAtomWithoutBasis() {
+	const std::vector<CPoint3D> positions = {CPoint3D(0.0f, 0.0f, 0.0f), CPoint3D(0.6f, 0.2f, -0.3f), CPoint3D(-0.4f, 0.5f, 0.3f)};
+	const long maps[][2] = {{-1, -1}, {0, -1}, {-1, 0}, {5, 99}};
+	for (const long * entry : maps) {
+		const std::vector<std::vector<int> > shells = {{SShell, PShell}, {}, {DShell}};
+		SyntheticBasis sb(shells, positions, false);
+		sb.basis.BasisMap[2] = entry[0];
+		sb.basis.BasisMap[3] = entry[1];
+		const std::string name = "basis map (" + std::to_string(entry[0]) + ", " + std::to_string(entry[1]) + ") of an atom";
+		const std::vector<float> mo = Coefficients(sb.numFunctions);
+		std::vector<int> atomScreen, shellScreen, shellTypes, shellIndex;
+		std::vector<CPoint3D> atomList;
+		std::vector<short> shellsPerAtom;
+		std::vector<float> reducedVector;
+		SetupMOScreens(&sb.basis, mo.data(), sb.atoms.data(), atomScreen, shellScreen, 3, atomList, shellsPerAtom,
+					   reducedVector, shellTypes, shellIndex, false);
+		Check(shellScreen.size() == 3 && reducedVector.size() == mo.size(), name + ": the screens hold the three shells of the other atoms");
+		long screened = 0;
+		double largest = 0.0;
+		const double mismatch = StreamlinedMismatch(sb, mo, false, screened, largest);
+		Check(screened == 0 && largest > 0.0, name + ": only the shells of the other atoms are counted");
+		Check(mismatch < 1.0e-4, name + ": streamlined grid matches CalculateMOAmplitude (relative error "
+			  + std::to_string(mismatch) + ")");
+	}
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -237,6 +266,7 @@ int main(int argc, char ** argv) {
 	}
 	TestEveryShellType();
 	TestScreenedShells();
+	TestAtomWithoutBasis();
 	TestPhaseChange(argv[2]);
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;

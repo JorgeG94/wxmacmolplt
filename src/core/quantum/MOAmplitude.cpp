@@ -708,6 +708,20 @@ inline void AppendReducedCoefficients(int type, const float * const v, std::vect
 	}
 }
 
+/// The shells of one atom, first to last inclusive. An atom without basis functions has an empty range
+/// (first > last); a basis map entry outside Shells (an atom marked with -1) is treated the same way
+/// rather than indexing Shells with it.
+struct ShellRange {
+	long first;
+	long last;
+};
+inline ShellRange AtomShellRange(const BasisSet & basis, long iatom) {
+	const long first = basis.BasisMap[2*iatom];
+	const long last = basis.BasisMap[2*iatom+1];
+	if (first < 0 || last >= static_cast<long>(basis.Shells.size())) return {0, -1};
+	return {first, last};
+}
+
 } // namespace
 
 /** Setup a filtered arrays that remove unneeded atoms and shells and combine the coefficients with
@@ -726,7 +740,8 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 	for (long iatom=0; iatom<atomCount; iatom++) {
 		bool computeAtom = false;
 		int atomSkip=0;
-		for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
+		const ShellRange shellRange = AtomShellRange(*Basis, iatom);
+		for (long ishell=shellRange.first; ishell<=shellRange.last; ishell++) {
 			int	type = Shells[ishell].ShellType;
 			if (UseSphericalHarmonics) type += 10;
 			const int numFunctions = ShellFunctionCount(type);
@@ -757,7 +772,8 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 	ivec = 0;
 	for (int iatom=0; iatom<atomCount; iatom++) {
 		int shellpatom=0;
-		for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
+		const ShellRange shellRange = AtomShellRange(*Basis, iatom);
+		for (long ishell=shellRange.first; ishell<=shellRange.last; ishell++) {
 			//Now multiply by the appropriate x, y, z factors
 			int	type = Shells[ishell].ShellType;
 			if (UseSphericalHarmonics) type += 10;
@@ -791,7 +807,8 @@ float CalculateMOAmplitude(float X_value, float Y_value, float Z_value, const mp
 	for (long iatom=0; iatom<NumAtoms; iatom++) {
 		if (iatom >= Basis->MapLength) continue;
 		const PointPowers pt = MakePointPowers(X_value, Y_value, Z_value, Atoms[iatom]);
-		for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
+		const ShellRange shellRange = AtomShellRange(*Basis, iatom);
+		for (long ishell=shellRange.first; ishell<=shellRange.last; ishell++) {
 				//Now multiply by the appropriate x, y, z factors
 			int	type = Shells[ishell].ShellType;
 			if (UseSphericalHarmonics) type += 10;
