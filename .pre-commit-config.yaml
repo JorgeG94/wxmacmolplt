@@ -1,0 +1,19 @@
+# Install once: pip install pre-commit && pre-commit install
+# The hooks never rewrite lines a commit did not change.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+  - repo: local
+    hooks:
+      - id: clang-format-changed-lines
+        name: clang-format (changed lines only)
+        entry: python tools/clang_format_changed.py
+        language: python
+        additional_dependencies: ["clang-format==18.1.8"]
+        types_or: [c, c++, objective-c++, objective-c]
+        pass_filenames: false

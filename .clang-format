@@ -1,0 +1,28 @@
+# clang-format 18.1.8 (pinned in .pre-commit-config.yaml). Applied to changed
+# lines only, never to whole files: see AGENTS.md.
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForContinuationAndIndentation
+ColumnLimit: 100
+# "const T & x", "T * p": the pointer or reference sign has spaces on both sides.
+PointerAlignment: Middle
+IndentCaseLabels: true
+AccessModifierOffset: -4
+# Old files carry long hand-wrapped comments; do not re-wrap them.
+ReflowComments: false
+# "if (x) return;" and "for (...) stmt;" stay on one line.
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+# Include order can matter in the old code (wx and GL headers).
+SortIncludes: Never
+---
+Language: ObjC
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForContinuationAndIndentation
+ColumnLimit: 100
+PointerAlignment: Middle
+ReflowComments: false
+SortIncludes: Never
