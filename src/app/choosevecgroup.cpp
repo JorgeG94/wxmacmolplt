@@ -190,7 +190,7 @@ void ChooseVECgroup::SetBuffer(BufferFile * Buffer) {
 				Label[LabelLength-1] = 0;	//make it a proper C string
 			}
 		}
-		if (LabelLength <= 2) {strcpy(Label, "No label"); LabelLength = 9;}
+		if (LabelLength <= 2) {memcpy(Label, "No label", 9); LabelLength = 9;}
 		list->InsertRows(vecCount, 1, true);
 		list->SetCellValue(vecCount, 0, wxString(Label, wxConvUTF8));
 		vecCount++;

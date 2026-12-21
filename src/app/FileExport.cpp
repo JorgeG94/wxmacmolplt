@@ -25,6 +25,7 @@
 #include "MolDisplayWin.h"
 #include "InputData.h"
 #include "Prefs.h"
+#include "StringFormat.h"
 #include <string.h>
 #include <string>
 #include <stdio.h>
@@ -51,9 +52,7 @@ void MolDisplayWin::ExportGAMESS(BufferFile * Buffer, bool AllFrames) {
 		MainData->CurrentFrame = 1;
 		MainData->cFrame = MainData->Frames;
 		for (int iframe=0; iframe<MainData->GetNumFrames(); ++iframe) {
-			char		text[kMaxLineLength];
-			sprintf(text, "! Frame # %d", iframe+1);
-			Buffer->WriteLine(text, true);
+			Buffer->WriteLine(mmp::Format("! Frame # %d", iframe+1), true);
 
 			lInputOptions->Data->WriteToFile(Buffer, MainData, Prefs, basisTest);
 			
@@ -77,7 +76,7 @@ void MolDisplayWin::ExportGAMESS(BufferFile * Buffer, bool AllFrames) {
 	}
 }
 void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
-	char	text[kMaxLineLength];
+	std::string text;
 	long	a1, a2, a3;
 
 	EnergyOptions * lEOpts = Prefs->GetEnergyOptions();
@@ -97,15 +96,15 @@ void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
 	if (lPOpts->PlotBondLength()) {
 		a1 = lPOpts->Get1stAtom();
 		a2 = lPOpts->Get2ndAtom();
-		sprintf(text, "\tBond %ld-%ld", a1+1, a2+1);
-		Buffer->PutText(text);
+		text = mmp::Format("\tBond %ld-%ld", a1+1, a2+1);
+		Buffer->PutText(text.c_str());
 	}
 	if (lPOpts->PlotBondAngle()) {
 		a1 = lPOpts->Get1stAtom();
 		a2 = lPOpts->Get2ndAtom();
 		a3 = lPOpts->Get3rdAtom();
-		sprintf(text, "\tAngle %ld-%ld-%ld", a1+1, a2+1, a3+1);
-		Buffer->PutText(text);
+		text = mmp::Format("\tAngle %ld-%ld-%ld", a1+1, a2+1, a3+1);
+		Buffer->PutText(text.c_str());
 	}
 	Buffer->WriteLine("", true);
 
@@ -118,44 +117,44 @@ void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
 		NumFrames = 1;
 	}
 	for (long i=0; i<NumFrames; ++i) {
-		sprintf(text, "%f", lFrame->time);
-		Buffer->PutText(text);
+		text = mmp::Format("%f", lFrame->time);
+		Buffer->PutText(text.c_str());
 		if (PlotTE) {
-			sprintf(text, "\t%f", (lFrame->Energy-lEOpts->GetY1Zero())*UnitFactor);
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", (lFrame->Energy-lEOpts->GetY1Zero())*UnitFactor);
+			Buffer->PutText(text.c_str());
 		}
 		if (PlotMPE) {
-			sprintf(text, "\t%f", (lFrame->GetMP2Energy()-lEOpts->GetY1Zero())*UnitFactor);
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", (lFrame->GetMP2Energy()-lEOpts->GetY1Zero())*UnitFactor);
+			Buffer->PutText(text.c_str());
 		}
 		if (PlotKE) {
-			sprintf(text, "\t%f", (lFrame->GetKineticEnergy()-lEOpts->GetY2Zero())*UnitFactor);
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", (lFrame->GetKineticEnergy()-lEOpts->GetY2Zero())*UnitFactor);
+			Buffer->PutText(text.c_str());
 		}
 		if (PlotPE) {
-			sprintf(text, "\t%f", (lFrame->Energy - lFrame->GetKineticEnergy() - lEOpts->GetY1Zero())*UnitFactor);
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", (lFrame->Energy - lFrame->GetKineticEnergy() - lEOpts->GetY1Zero())*UnitFactor);
+			Buffer->PutText(text.c_str());
 		}
 		if (lPOpts->PlotRMSGradient()) {
-			sprintf(text, "\t%f", (lFrame->GetRMSGradient() - lEOpts->GetY2Zero()));
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", (lFrame->GetRMSGradient() - lEOpts->GetY2Zero()));
+			Buffer->PutText(text.c_str());
 		}
 		if (lPOpts->PlotMaxGradient()) {
-			sprintf(text, "\t%f", (lFrame->GetMaxGradient() - lEOpts->GetY2Zero()));
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", (lFrame->GetMaxGradient() - lEOpts->GetY2Zero()));
+			Buffer->PutText(text.c_str());
 		}
 		if (lPOpts->PlotBondLength()) {
 				float bLength;
 			if (lFrame->GetBondLength(a1, a2, &bLength)) {
-				sprintf(text, "\t%f", (bLength - lEOpts->GetY2Zero()));
-				Buffer->PutText(text);
+				text = mmp::Format("\t%f", (bLength - lEOpts->GetY2Zero()));
+				Buffer->PutText(text.c_str());
 			} Buffer->PutText("\t");
 		}
 		if (lPOpts->PlotBondAngle()) {
 				float bAngle;
 			if (lFrame->GetBondAngle(a1, a2, a3, &bAngle)) {
-				sprintf(text, "\t%f", (bAngle - lEOpts->GetY2Zero()));
-				Buffer->PutText(text);
+				text = mmp::Format("\t%f", (bAngle - lEOpts->GetY2Zero()));
+				Buffer->PutText(text.c_str());
 			} Buffer->PutText("\t");
 		}
 		Buffer->WriteLine("", true);
@@ -165,7 +164,7 @@ void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
 	}
 }
 void MolDisplayWin::WriteFrequencies(BufferFile * Buffer) {
-	char	text[kMaxLineLength];
+	std::string text;
 	Frame * lFrame;
 	lFrame = MainData->cFrame;
 
@@ -178,22 +177,21 @@ void MolDisplayWin::WriteFrequencies(BufferFile * Buffer) {
 	if (haveRaman) Buffer->PutText("\tRaman Intensity");
 	Buffer->WriteLine("", true);
 	for (long i=0; i<lFrame->Vibs->GetNumModes(); ++i) {
-		sprintf(text, "%s", lFrame->Vibs->Frequencies[i].c_str());
-		Buffer->PutText(text);
+		Buffer->PutText(lFrame->Vibs->Frequencies[i].c_str());
 		if (haveInten) {
-			sprintf(text, "\t%f", lFrame->Vibs->GetIntensity(i));
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", lFrame->Vibs->GetIntensity(i));
+			Buffer->PutText(text.c_str());
 		}
 		if (haveRaman) {
-			sprintf(text, "\t%f", lFrame->Vibs->GetRamanIntensity(i));
-			Buffer->PutText(text);
+			text = mmp::Format("\t%f", lFrame->Vibs->GetRamanIntensity(i));
+			Buffer->PutText(text.c_str());
 		}
 		Buffer->WriteLine("", true);
 	}
 }
 void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllModes,
 	bool AnimateMode) {
-	char	text[kMaxLineLength];
+	std::string text;
 
 	Frame * lFrame;
 	lFrame = MainData->Frames;
@@ -227,20 +225,20 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 				tempAtoms[iatm].y += offsetFactor*(ModeOffset[iatm].y);
 				tempAtoms[iatm].z += offsetFactor*(ModeOffset[iatm].z);
 			}	//Now punch out the XYZ frame
-			sprintf(text, "%ld", lFrame->NumAtoms);
+			text = mmp::Format("%ld", lFrame->NumAtoms);
 			Buffer->WriteLine(text, true);
-			sprintf(text, "Frequency %s Frame %ld", 
+			text = mmp::Format("Frequency %s Frame %ld", 
 					lFrame->Vibs->Frequencies[lFrame->Vibs->CurrentMode].c_str(), i+1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->NumAtoms; ++j) {
 					Str255	Label;
 				Prefs->GetAtomLabel(lAtoms[j].Type-1, Label);
 				Label[Label[0]+1]=0;
-				sprintf(text, "%s %.4f %.4f %.4f", &(Label[1]), tempAtoms[j].x,
+				text = mmp::Format("%s %.4f %.4f %.4f", &(Label[1]), tempAtoms[j].x,
 					tempAtoms[j].y, tempAtoms[j].z);
-				Buffer->PutText(text);
+				Buffer->PutText(text.c_str());
 				CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
-				sprintf(text," %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
+				text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 				Buffer->WriteLine(text, true);
 			}
 		}
@@ -250,44 +248,44 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 		if (!lFrame->Vibs) return;
 			mpAtom * lAtoms = lFrame->Atoms;
 		for (long i=0; i<lFrame->Vibs->GetNumModes(); ++i) {
-			sprintf(text, "%ld", lFrame->NumAtoms);
+			text = mmp::Format("%ld", lFrame->NumAtoms);
 			Buffer->WriteLine(text, true);
-			sprintf(text, "Frequency %s", 
+			text = mmp::Format("Frequency %s", 
 					lFrame->Vibs->Frequencies[i].c_str());
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->NumAtoms; ++j) {
 					Str255	Label;
 				Prefs->GetAtomLabel(lAtoms[j].Type-1, Label);
 				Label[Label[0]+1]=0;
-				sprintf(text, "%s %.4f %.4f %.4f", &(Label[1]), lAtoms[j].Position.x,
+				text = mmp::Format("%s %.4f %.4f %.4f", &(Label[1]), lAtoms[j].Position.x,
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
-				Buffer->PutText(text);
+				Buffer->PutText(text.c_str());
 				long cmode = (lFrame->NumAtoms)*i;
 				CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
-				sprintf(text," %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
+				text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 				Buffer->WriteLine(text, true);
 			}
 		}
 	} else {	
 		for (long i=0; i<NumFrames; ++i) {
 				mpAtom * lAtoms = lFrame->Atoms;
-			sprintf(text, "%ld", lFrame->NumAtoms);
+			text = mmp::Format("%ld", lFrame->NumAtoms);
 			Buffer->WriteLine(text, true);
-			sprintf(text, "%lf Frame %ld", lFrame->Energy, i+1);
+			text = mmp::Format("%lf Frame %ld", lFrame->Energy, i+1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->NumAtoms; ++j) {
 					Str255	Label;
 				Prefs->GetAtomLabel(lAtoms[j].GetType()-1, Label);
 				Label[Label[0]+1]=0;
-				sprintf(text, "%s %.4f %.4f %.4f", &(Label[1]), lAtoms[j].Position.x,
+				text = mmp::Format("%s %.4f %.4f %.4f", &(Label[1]), lAtoms[j].Position.x,
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
-				Buffer->PutText(text);
+				Buffer->PutText(text.c_str());
 				if (lFrame->Vibs) {	//There are normal modes with this frame so setup drawing parameters
 					if (MainData->GetDrawMode()) {	//Are we supposed to show the normal mode?
 						long cmode = (lFrame->NumAtoms)*(lFrame->Vibs->CurrentMode);
 						CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
-						sprintf(text," %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
-						Buffer->PutText(text);
+						text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
+						Buffer->PutText(text.c_str());
 					}
 				}
 				Buffer->WriteLine("", true);
@@ -298,7 +296,7 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 	}
 }
 void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
-	char Line[kMaxLineLength];
+	std::string Line;
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 		//The first line is the molecule name so copy out the current description
 	if (MainData->Description)
@@ -313,12 +311,12 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 		//2nd line may contain various program data
 	Buffer->PutText("  MacMolPlt                       ");
 	if (lFrame->Energy != 0.0) {
-		sprintf(Line, "%12.5f", lFrame->Energy);
-		Buffer->PutText(Line);
+		Line = mmp::Format("%12.5f", lFrame->Energy);
+		Buffer->PutText(Line.c_str());
 	}
 	Buffer->WriteLine("", true);	//finish off 2nd line and leave 3rd line blank
 	Buffer->WriteLine("", true);
-	sprintf(Line, "%3ld%3ld  0  0  0  0  0  0  0  0  0 v2000",
+	Line = mmp::Format("%3ld%3ld  0  0  0  0  0  0  0  0  0 v2000",
 		lFrame->GetNumAtoms(), lFrame->GetNumBonds());
 	Buffer->WriteLine(Line, true);
 		mpAtom * lAtoms = lFrame->Atoms;
@@ -327,7 +325,7 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 			Str255	Label;
 		Prefs->GetAtomLabel(lAtoms[i].GetType()-1, Label);
 		Label[Label[0]+1]=0;
-		sprintf(Line, "%10.4f%10.4f%10.4f %-3s 0  0  0  0  0  0  0  0  0  0  0  0",
+		Line = mmp::Format("%10.4f%10.4f%10.4f %-3s 0  0  0  0  0  0  0  0  0  0  0  0",
 			lAtoms[i].Position.x, lAtoms[i].Position.y,
 			lAtoms[i].Position.z, &(Label[1]));
 		Buffer->WriteLine(Line, true);
@@ -337,7 +335,7 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 		for (i=0; i<lFrame->GetNumBonds(); ++i) {
 			int	type = lBonds[i].Order;
 			if (type>3 || type<=0) type = 1;
-			sprintf(Line, "%3ld%3ld%3d  0  0  0  0", lBonds[i].Atom1+1,
+			Line = mmp::Format("%3ld%3ld%3d  0  0  0  0", lBonds[i].Atom1+1,
 				lBonds[i].Atom2+1, type);
 			Buffer->WriteLine(Line, true);
 		}
