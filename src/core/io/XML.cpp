@@ -494,7 +494,7 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 					value[nc] = '>';
 					c += 3;
 				} else if (!strncmp("&#xD;", &(Buffer[cstart+c]), 5)) {
-					value[nc] = '\13';
+					value[nc] = '\r';
 					c += 4;
 				} else {	//some other hash or an illegal char
 					value[nc] = '&';

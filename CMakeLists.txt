@@ -205,6 +205,16 @@ if(MMP_BUILD_TESTS)
         COMMAND core_roundtrip_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # XML entities decoded byte for byte, and the writer's escapes read back.
+    add_executable(core_xml_test tests/core/core_xml_test.cpp)
+    target_link_libraries(core_xml_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_xml_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_xml_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/xml COMMAND core_xml_test)
+
     # Writer output pinned byte for byte: GAMESS deck, $VEC, MOPAC Z-matrix, preferences.
     # Update with: core_writer_test <prefs> <source dir> --update
     add_executable(core_writer_test tests/core/core_writer_test.cpp)
