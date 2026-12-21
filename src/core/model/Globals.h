@@ -46,8 +46,6 @@ int strcasecmp(const char * a, const char * b);
 int strncasecmp(const char * a, const char * b, int l);
 #endif
 
-typedef unsigned char Boolean;
-
 //#define ChipmanCode	1	//Define to include the Chipman solvent surface code
 
 /// A window rectangle in screen coordinates; -1 means "not set".

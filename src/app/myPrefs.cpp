@@ -158,7 +158,7 @@ END_EVENT_TABLE()
 PrefsPane::PrefsPane(MolDisplayWin* /*targetWindow*/,
 					 WinPrefs* targetPrefs,
 					 short /*PaneID*/,
-					 Boolean GlobalPrefs,
+					 bool GlobalPrefs,
 					 wxBookCtrlBase *parent)
 	: wxPanel(parent, -1, wxDefaultPosition, wxDefaultSize, wxSUNKEN_BORDER) { 
 
@@ -172,7 +172,7 @@ PrefsPane::~PrefsPane() {
 
 AtomPrefsPane::AtomPrefsPane(MolDisplayWin* targetWindow,
 							 wxBookCtrlBase *parent, WinPrefs* targetPrefs,
-							 Boolean Global) 
+							 bool Global) 
 	: PrefsPane(targetWindow, targetPrefs, kAtomPrefsPane, Global, parent) {
 
 	scroll_win = new wxScrolledWindow(this, wxID_ANY, wxDefaultPosition,
@@ -267,7 +267,7 @@ void AtomPrefsPane::saveToTempPrefs() {
 BondPrefsPane::BondPrefsPane(MolDisplayWin* targetWindow,
 							 wxBookCtrlBase *parent,
 							 WinPrefs* targetPrefs,
-							 Boolean Global)
+							 bool Global)
 	: PrefsPane(targetWindow, targetPrefs, kBondPrefsPane, Global, parent) {
 
 }
@@ -412,7 +412,7 @@ void BondPrefsPane::OnChoice(wxCommandEvent &event) {
 DisplayPrefsPane::DisplayPrefsPane(MolDisplayWin* targetWindow,
 								   wxBookCtrlBase *parent,
 								   WinPrefs* targetPrefs,
-								   Boolean Global)
+								   bool Global)
 	: PrefsPane(targetWindow, targetPrefs, kDisplayPrefsPane, Global, parent) {
 	/* Create(parent, -1, wxDefaultPosition, wxDefaultSize,wxSUNKEN_BORDER); */
 
@@ -527,7 +527,7 @@ void DisplayPrefsPane::OnAnnotationLabelSlider(wxCommandEvent &/*event*/) {
 EnergyPrefsPane::EnergyPrefsPane(MolDisplayWin* targetWindow,
 								 wxBookCtrlBase *parent,
 								 WinPrefs* targetPrefs,
-								 Boolean GlobalPrefs)
+								 bool GlobalPrefs)
 	: PrefsPane(targetWindow, targetPrefs, kEPrefsPane, GlobalPrefs, parent) {
 	/* Create(parent, -1, wxDefaultPosition, wxDefaultSize,wxSUNKEN_BORDER); */
 
@@ -836,7 +836,7 @@ void EnergyPrefsPane::OnRadio(wxCommandEvent& event) {
 
 }
 
-FilePrefsPane::FilePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs)
+FilePrefsPane::FilePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs)
 	: PrefsPane(targetWindow, targetPrefs, kFilePrefsPane, GlobalPrefs, parent) {
 	/* Create(parent, -1, wxDefaultPosition, wxDefaultSize,wxSUNKEN_BORDER); */
 
@@ -922,7 +922,7 @@ void FilePrefsPane::saveToTempPrefs() {
 
 void FilePrefsPane::OnCheckBox(wxCommandEvent &event) {
 	if (event.GetId() == ID_AUTO_BOND_PASTE_OPEN) {
-		Boolean mainStatus = mChkBox[0]->GetValue();
+		bool mainStatus = mChkBox[0]->GetValue();
 		mTargetPrefs->SetAutoBond(mainStatus);
 
 		if (!mainStatus) {
@@ -964,7 +964,7 @@ void FilePrefsPane::OnSliderUpdate(wxCommandEvent &WXUNUSED(event)) {
 }
 
 
-ScalingPrefsPane::ScalingPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs)
+ScalingPrefsPane::ScalingPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs)
 	: PrefsPane(targetWindow, targetPrefs, kScalingPrefsPane, GlobalPrefs, parent) {
 
 	wxBoxSizer* itemBoxSizer4 = new wxBoxSizer(wxVERTICAL);
@@ -1013,7 +1013,7 @@ void ScalingPrefsPane::OnSliderUpdate(wxCommandEvent &event) {
 		mTargetPrefs->SetAnimateTime(mSld[2]->GetValue());
 }
 
-StereoPrefsPane::StereoPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs)
+StereoPrefsPane::StereoPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs)
 	: PrefsPane(targetWindow, targetPrefs, kStereoPrefsPane, GlobalPrefs, parent) {
 
 	mMainSizer = new wxBoxSizer(wxVERTICAL);
@@ -1064,7 +1064,7 @@ void StereoPrefsPane::OnCheckBox(wxCommandEvent& WXUNUSED(event)) {
 }
 
 
-SurfacePrefsPane::SurfacePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs)
+SurfacePrefsPane::SurfacePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs)
 	: PrefsPane(targetWindow, targetPrefs, kSurfacePrefsPane, GlobalPrefs, parent) {
   /* Create(parent, -1, wxDefaultPosition, wxDefaultSize,wxSUNKEN_BORDER); */
 
@@ -1193,7 +1193,7 @@ void SurfacePrefsPane::OnCheckBox(wxCommandEvent& event) {
 }
 
 
-QD3DPrefsPane::QD3DPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs)
+QD3DPrefsPane::QD3DPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs)
 	: PrefsPane(targetWindow, targetPrefs, kQD3DPrefsPane, GlobalPrefs, parent) {
 
 	mMainSizer = new wxFlexGridSizer(11, 2, 5, 0);

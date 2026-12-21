@@ -24,7 +24,6 @@
 #include <iostream>
 #include <algorithm>
 
-extern Boolean		gMPAware;
 extern long			gNumProcessors;
 
 //Clearly there is some work needed to support H and I functions

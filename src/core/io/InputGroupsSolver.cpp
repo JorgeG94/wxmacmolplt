@@ -477,7 +477,7 @@ void HessianGroup::InitData(void) {
 	BitOptions = 17;	//bit 1 + bit 5
 }
 void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
-	Boolean	method=false;
+	bool	method=false;
 		//Only output a force group if it's relevant to the overall run options
 	if (! IsHessianGroupNeeded(IData)) return;
 

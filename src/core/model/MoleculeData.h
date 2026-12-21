@@ -112,7 +112,7 @@ class MoleculeData {
 		void SetModelCenter(CPoint3D * center);
 		void GetModelRotation(float * Psi, float * Phi, float * Theta);
 		void SetModelRotation(float Psi, float Phi, float Theta);
-	//	inline Boolean GetFrameMode(void) {return (DrawMode & (1<<3));};
+	//	inline bool GetFrameMode(void) {return (DrawMode & (1<<3));};
 		AtomTypeList * GetAtomTypes(void);
 		bool SurfaceExportPossible(void);
 		void ParseGAMESSBasisSet(BufferFile * Buffer);

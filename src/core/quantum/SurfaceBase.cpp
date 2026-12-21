@@ -402,7 +402,7 @@ long Surf2DBase::ExportPOV(MoleculeData */*MainData*/, WinPrefs *Prefs,
 	// Scan the Grid producing the contours
 	float TestPoint1, TestPoint2, TestPoint3, TestPoint4, XGridValue, YGridValue, ZGridValue;
 	CPoint3D Contour[4];
-	Boolean HasPoint[4];
+	bool HasPoint[4];
 	std::string tmpStr;
 
 	long NumPoints = NumGridPoints;

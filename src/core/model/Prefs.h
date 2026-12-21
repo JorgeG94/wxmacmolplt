@@ -189,7 +189,7 @@ class WinPrefs {
 						BondPatterns[kMaxBondTypes], AnimationSpeed, StereoOffset;
 		unsigned char	AtomLabels[kMaxAtomTypes][3];
 		char *			RendererName;
-		Boolean			RotateMode, AnimateMode, AutoBondFlag, HHBondFlag, SetCreator;
+		bool			RotateMode, AnimateMode, AutoBondFlag, HHBondFlag, SetCreator;
 		bool			FitToPage, CenterOnPage, FrameOnPage, SymbolLabels, NumberLabels, ShowSymOps,
 						ShowGradient,		///< Toggle display of gradient
 						FlipGradient,		///< Invert the gradient to display the force
@@ -241,31 +241,31 @@ class WinPrefs {
 		inline FrequencyWindowOptions * GetFrequencyWindowOptions(void) {return &FreqWinOpts;};
 		inline char * GetRendererName(void) const {return RendererName;};
 		void SetRendererName(char * NewName);
-		inline Boolean Get2DHashMarks(void) {return SurfaceOpts.Get2DHashMarks();};
-		inline Boolean GetPrompt4Save(void) const {return (BitOptions & 1);};
-		inline Boolean SetPrompt4Save(Boolean State) {if (BitOptions&1) BitOptions--; if (State) BitOptions++; return State;};
-		inline Boolean GetShowAngles(void) const {return ((BitOptions&(1<<1)?true:false));};
-		inline Boolean SetShowAngles(Boolean state) {if (BitOptions&(1<<1)) BitOptions-=(1<<1); if (state) BitOptions+=(1<<1); return state;};
-		inline Boolean UseQD3DHardware(void) const {return ((BitOptions & (1<<2)?true:false));};
-		inline void UseQD3DHardware(Boolean State) {BitOptions = (BitOptions & 0xFFFFFFFB) + (State?4:0);};
-		inline Boolean UseStereo(void) const {return ((BitOptions & (1<<3))?true:false);};
-		inline void UseStereo(Boolean State) {BitOptions = (BitOptions & 0xFFFFFFF7) + (State?8:0);};
-		inline Boolean ColorBondHalves(void) const {return ((BitOptions & (1<<4))?true:false);};
-		inline void ColorBondHalves(Boolean State) {BitOptions = (BitOptions & 0xFFFFFFEF) + (State?16:0);};
-		inline Boolean DrawBallnStick(void) const {return ((BitOptions & (1<<5))==0);};
-		inline void DrawBallnStick(Boolean State) {BitOptions = (BitOptions & 0xFFFFFFDF) + (State?0:32);};
-		inline Boolean DrawWireFrame(void) const {return ((BitOptions & (1<<5))?true:false);};
-		inline void DrawWireFrame(Boolean State) {BitOptions = (BitOptions & 0xFFFFFFDF) + (State?32:0);};
-		inline Boolean OutLineBonds(void) const {return ((BitOptions & (1<<6))?true:false);};
-		inline void OutLineBonds(Boolean State) {BitOptions = (BitOptions & 0xFFFFFFBF) + (State?64:0);};
+		inline bool Get2DHashMarks(void) {return SurfaceOpts.Get2DHashMarks();};
+		inline bool GetPrompt4Save(void) const {return (BitOptions & 1);};
+		inline bool SetPrompt4Save(bool State) {if (BitOptions&1) BitOptions--; if (State) BitOptions++; return State;};
+		inline bool GetShowAngles(void) const {return ((BitOptions&(1<<1)?true:false));};
+		inline bool SetShowAngles(bool state) {if (BitOptions&(1<<1)) BitOptions-=(1<<1); if (state) BitOptions+=(1<<1); return state;};
+		inline bool UseQD3DHardware(void) const {return ((BitOptions & (1<<2)?true:false));};
+		inline void UseQD3DHardware(bool State) {BitOptions = (BitOptions & 0xFFFFFFFB) + (State?4:0);};
+		inline bool UseStereo(void) const {return ((BitOptions & (1<<3))?true:false);};
+		inline void UseStereo(bool State) {BitOptions = (BitOptions & 0xFFFFFFF7) + (State?8:0);};
+		inline bool ColorBondHalves(void) const {return ((BitOptions & (1<<4))?true:false);};
+		inline void ColorBondHalves(bool State) {BitOptions = (BitOptions & 0xFFFFFFEF) + (State?16:0);};
+		inline bool DrawBallnStick(void) const {return ((BitOptions & (1<<5))==0);};
+		inline void DrawBallnStick(bool State) {BitOptions = (BitOptions & 0xFFFFFFDF) + (State?0:32);};
+		inline bool DrawWireFrame(void) const {return ((BitOptions & (1<<5))?true:false);};
+		inline void DrawWireFrame(bool State) {BitOptions = (BitOptions & 0xFFFFFFDF) + (State?32:0);};
+		inline bool OutLineBonds(void) const {return ((BitOptions & (1<<6))?true:false);};
+		inline void OutLineBonds(bool State) {BitOptions = (BitOptions & 0xFFFFFFBF) + (State?64:0);};
 		inline bool CylindersForLines(void) const {return ((BitOptions & (1<<7))?true:false); };
 		inline void CylindersForLines(bool newVal) {BitOptions = (BitOptions & 0xFFFFFF7F) + (newVal?128:0);};
-		inline Boolean AllowHydrogenBonds(void) const {return ((BitOptions & (1<<8))?true:false); };
-		inline void AllowHydrogenBonds(Boolean newVal) {BitOptions = (BitOptions & 0xFFFFFEFF) + (newVal?256:0);};
-		inline Boolean DetermineBondOrder(void) const {return ((BitOptions & (1<<9))?true:false); };
-		inline void DetermineBondOrder(Boolean newVal) {BitOptions = (BitOptions & 0xFFFFFDFF) + (newVal?(1<<9):0);};
-		inline Boolean Default3DOn(void) const { return ((BitOptions & (1<<10))?true:false); };
-		inline void Default3DOn(Boolean newVal) {BitOptions = (BitOptions & 0xFFFFFBFF) + (newVal?(1<<10):0);};
+		inline bool AllowHydrogenBonds(void) const {return ((BitOptions & (1<<8))?true:false); };
+		inline void AllowHydrogenBonds(bool newVal) {BitOptions = (BitOptions & 0xFFFFFEFF) + (newVal?256:0);};
+		inline bool DetermineBondOrder(void) const {return ((BitOptions & (1<<9))?true:false); };
+		inline void DetermineBondOrder(bool newVal) {BitOptions = (BitOptions & 0xFFFFFDFF) + (newVal?(1<<9):0);};
+		inline bool Default3DOn(void) const { return ((BitOptions & (1<<10))?true:false); };
+		inline void Default3DOn(bool newVal) {BitOptions = (BitOptions & 0xFFFFFBFF) + (newVal?(1<<10):0);};
 		inline bool GetCenterOnPage(void) const {return CenterOnPage;};
 		inline void SetCenterOnPage(bool v) {CenterOnPage = v;};
 		inline bool GetFitToPage(void) const {return FitToPage;};
@@ -316,8 +316,8 @@ class WinPrefs {
 		 @param newVal If true this will overide the general wireframe mode setting for EFP atoms.
 		 */
 		inline void ShowEFPWireFrame(bool newVal) {BitOptions = (BitOptions & 0xFFFFBFFF) + (newVal?(1<<14):0);};
-		inline Boolean ChangeFileType(void) const {return (SetCreator); };
-		inline void ChangeFileType(Boolean newVal) {SetCreator = (newVal != 0);};
+		inline bool ChangeFileType(void) const {return (SetCreator); };
+		inline void ChangeFileType(bool newVal) {SetCreator = (newVal != 0);};
 		inline short GetStereoOffset(void) const {return StereoOffset;};
 		inline void SetStereoOffset(short newval) {StereoOffset = newval;};
 		/// Obtain the hi-res model space line width
@@ -380,10 +380,10 @@ class WinPrefs {
 		inline short SetAnimationSpeed(short NewValue) {
 			if ((NewValue>=1)&&(NewValue<=16)) AnimationSpeed=NewValue;
 			return AnimationSpeed;};
-		inline Boolean GetAutoBond(void) const {return AutoBondFlag;};
-		inline Boolean SetAutoBond(Boolean state) {return AutoBondFlag = state;};
-		inline Boolean GetHHBondFlag(void) const {return HHBondFlag;};
-		inline Boolean SetHHBondFlag(Boolean state) {return HHBondFlag = state;};
+		inline bool GetAutoBond(void) const {return AutoBondFlag;};
+		inline bool SetAutoBond(bool state) {return AutoBondFlag = state;};
+		inline bool GetHHBondFlag(void) const {return HHBondFlag;};
+		inline bool SetHHBondFlag(bool state) {return HHBondFlag = state;};
 		/// obtain the tolerance factor (like a percentage) for determining bonding
 		inline float GetAutoBondScale(void) const {return AutoBondScale;};
 		/// set the bonding tolerance factor (0.005 to 0.015)
@@ -464,10 +464,10 @@ class WinPrefs {
 		inline float GetAtomMass(long AtomNum) const {return (AtomMasses[AtomNum]*AtomMasses[AtomNum]);};
 		inline float GetSqrtAtomMass(long AtomNum) const {return AtomMasses[AtomNum];};
 		float SetAtomMass(long AtomNum, float NewMass);
-		inline Boolean GetRotateMode(void) const {return RotateMode;};
-		inline Boolean SetRotateMode(Boolean state) {return RotateMode = state;};
-		inline Boolean GetAnimateMode(void) const {return AnimateMode;};
-		inline Boolean SetAnimateMode(Boolean state) {return AnimateMode=state;};
+		inline bool GetRotateMode(void) const {return RotateMode;};
+		inline bool SetRotateMode(bool state) {return RotateMode = state;};
+		inline bool GetAnimateMode(void) const {return AnimateMode;};
+		inline bool SetAnimateMode(bool state) {return AnimateMode=state;};
 		inline long GetBitOpt() { return  BitOptions; } //for debugging
 		unsigned char GetOxidationNumber(int atomic_number);
 		void SetOxidationNumber(int atomic_number, int ox_num);

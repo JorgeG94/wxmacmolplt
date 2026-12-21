@@ -3092,7 +3092,7 @@ void MolDisplayWin::ChangeModes(long NewMode) {
 void MolDisplayWin::UpdateFrameText(void) {
 	// Add a little information
 	wxString output;
-	Boolean WriteEnergy=true;
+	bool WriteEnergy=true;
 	if (MainData->cFrame->Vibs) {
 	  if (MainData->GetDrawMode()) {
 		  wxString str(MainData->cFrame->Vibs->Frequencies[MainData->cFrame->Vibs->CurrentMode].c_str(), wxConvUTF8);

@@ -30,7 +30,7 @@ class colorPatternArea;
 class PrefsPane : public wxPanel {
 	public:
 		//Constructor should add the needed pane items and do one time inits
-		PrefsPane(MolDisplayWin* targetWindow, WinPrefs* targetPrefs, short PaneID, Boolean GlobalPrefs, wxBookCtrlBase *parent);
+		PrefsPane(MolDisplayWin* targetWindow, WinPrefs* targetPrefs, short PaneID, bool GlobalPrefs, wxBookCtrlBase *parent);
 
 		~PrefsPane(); 
 
@@ -40,10 +40,10 @@ class PrefsPane : public wxPanel {
 
 		virtual void saveToTempPrefs()=0;
 
-		Boolean PrefsAreGlobal(void) {return isGlobalPrefs;};
+		bool PrefsAreGlobal(void) {return isGlobalPrefs;};
 
 	private:
-		Boolean isGlobalPrefs;
+		bool isGlobalPrefs;
 
 	protected:
 		WinPrefs* mTargetPrefs;
@@ -51,7 +51,7 @@ class PrefsPane : public wxPanel {
 
 class AtomPrefsPane : public PrefsPane {
 	public:
-		AtomPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		AtomPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		~AtomPrefsPane();
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
@@ -73,7 +73,7 @@ class AtomPrefsPane : public PrefsPane {
 
 class BondPrefsPane : public PrefsPane {
 	public:
-		BondPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		BondPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		~BondPrefsPane();
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
@@ -105,7 +105,7 @@ class BondPrefsPane : public PrefsPane {
 
 class DisplayPrefsPane : public PrefsPane {
 	public:
-		DisplayPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		DisplayPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
 
@@ -130,7 +130,7 @@ class DisplayPrefsPane : public PrefsPane {
 
 class EnergyPrefsPane : public PrefsPane {
 	public:
-		EnergyPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		EnergyPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		~EnergyPrefsPane();
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
@@ -175,7 +175,7 @@ class EnergyPrefsPane : public PrefsPane {
 
 class FilePrefsPane : public PrefsPane {
 	public:
-		FilePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		FilePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
 
@@ -196,7 +196,7 @@ class FilePrefsPane : public PrefsPane {
 
 class ScalingPrefsPane : public PrefsPane {
 	public:
-		ScalingPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		ScalingPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
 
@@ -213,7 +213,7 @@ class ScalingPrefsPane : public PrefsPane {
 
 class StereoPrefsPane : public PrefsPane {
 	public:
-		StereoPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		StereoPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
 
@@ -234,7 +234,7 @@ class StereoPrefsPane : public PrefsPane {
 
 class SurfacePrefsPane : public PrefsPane {
 	public:
-		SurfacePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		SurfacePrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		~SurfacePrefsPane();
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
@@ -266,7 +266,7 @@ class SurfacePrefsPane : public PrefsPane {
 
 class QD3DPrefsPane : public PrefsPane {
 	public:
-		QD3DPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, Boolean GlobalPrefs);
+		QD3DPrefsPane(MolDisplayWin* targetWindow, wxBookCtrlBase *parent, WinPrefs* targetPrefs, bool GlobalPrefs);
 		virtual void SetupPaneItems(MolDisplayWin* targetWindow);
 		virtual void saveToTempPrefs();
 

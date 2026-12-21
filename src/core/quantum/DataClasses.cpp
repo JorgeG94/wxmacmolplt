@@ -113,7 +113,7 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 		targetAtoms[i].Position.y += Center1.y;
 		targetAtoms[i].Position.z += Center1.z;
 	}
-	Boolean	Done;
+	bool	Done;
 	for (long ipass=0; ipass<4; ipass++) {
 		if (ipass<3) {
 			RotAngle = 10.0;
@@ -127,7 +127,7 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 		Done = false;
 		while (!Done) {
 			Done = true;
-			Boolean RotDone = false;
+			bool RotDone = false;
 			for (long jpass=0; jpass<2; jpass++) {
 				while (!RotDone) {
 					RotDone = true;
