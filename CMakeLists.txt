@@ -121,6 +121,16 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/bond-sites
         COMMAND core_bond_sites_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_text_test tests/core/core_text_test.cpp)
+    target_link_libraries(core_text_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_text_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_text_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/text
+        COMMAND core_text_test ${PROJECT_SOURCE_DIR}/resources/fonts/DejaVuSans.ttf)
+
     add_executable(core_picking_test tests/core/core_picking_test.cpp)
     target_link_libraries(core_picking_test PRIVATE macmolplt_core)
     if(MSVC)

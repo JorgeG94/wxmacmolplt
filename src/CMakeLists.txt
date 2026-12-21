@@ -33,6 +33,9 @@ add_library(macmolplt_core STATIC
     core/quantum/SurfaceBase.cpp
     core/quantum/SurfaceUpdate.cpp
     core/quantum/orbitals.cpp
+    core/text/GlyphAtlas.cpp
+    core/text/TextLayout.cpp
+    core/text/TrueTypeFont.cpp
     core/io/BFiles.cpp
     core/io/CML.cpp
     core/io/Files.cpp
@@ -44,7 +47,11 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/api
     ${CMAKE_CURRENT_SOURCE_DIR}/core/model
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
-    ${CMAKE_CURRENT_SOURCE_DIR}/core/io)
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/io
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/text)
+# stb_truetype is used by core/text/TrueTypeFont.cpp only.
+target_include_directories(macmolplt_core PRIVATE
+    ${PROJECT_SOURCE_DIR}/third_party/stb)
 find_package(Threads REQUIRED)
 target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
@@ -59,6 +66,8 @@ if(MMP_WERROR_CHANGED_FILES)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp core/model/ScenePick.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
+            core/text/GlyphAtlas.cpp
+            core/text/TextLayout.cpp
             render/OpenGLGraphics.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()
