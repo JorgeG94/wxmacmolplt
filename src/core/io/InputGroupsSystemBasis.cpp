@@ -29,6 +29,7 @@
 #include <string.h>
 #include "XML.hpp"
 #include "CML.h"
+#include "StringFormat.h"
 #include <cctype>
 #include <sstream>
 
@@ -427,43 +428,33 @@ void SystemGroup::ReadXML(XMLElement * parent) {
 }
 void SystemGroup::WriteToFile(BufferFile *File) {
 	long	test;
-	char	Out[133];
-
 		//Punch the group label
 	File->WriteLine(" $SYSTEM ", false);
 		//Time limit
 	test = TimeLimit;
 	if (test==0) test = 600;
-	sprintf(Out,"TIMLIM=%ld ",test);
-	File->WriteLine(Out, false);
+	File->WriteLine(mmp::Format("TIMLIM=%ld ",test), false);
 		//Memory
 	if (Memory) {
-		sprintf(Out, "MEMORY=%ld ", (long)Memory);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("MEMORY=%ld ", (long)Memory), false);
 	}
 	if (MemDDI) {
-		sprintf(Out, "MEMDDI=%ld ", (long)MemDDI);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("MEMDDI=%ld ", (long)MemDDI), false);
 	}	//PARALL
 	if (GetParallel()) {
-		sprintf(Out, "PARALL=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("PARALL=.TRUE. ", false);
 	}	//diag method
 	if (KDiag) {
-		sprintf(Out, "KDIAG=%d ", KDiag);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("KDIAG=%d ", KDiag), false);
 	}	//core flag
 	if (GetCoreFlag()) {
-		sprintf(Out, "COREFL=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("COREFL=.TRUE. ", false);
 	}	//Balance type
 	if (GetBalanceType()) {
-		sprintf(Out, "BALTYP=NXTVAL ");
-		File->WriteLine(Out, false);
+		File->WriteLine("BALTYP=NXTVAL ", false);
 	}	//XDR
 	if (GetXDR()) {
-		sprintf(Out, "XDR=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("XDR=.TRUE. ", false);
 	}
 	File->WriteLine("$END", true);
 }
@@ -945,42 +936,33 @@ void BasisGroup::ReadXML(XMLElement * parent) {
 	}
 }
 long BasisGroup::WriteToFile(BufferFile *File, MoleculeData * lData) {
-	char	Out[133];
 		//if a general basis set is present don't punch the $Basis group
 	if (lData->GetBasisSet() && (GetBasis() == 0)) return 1;
 		//Punch the group label
 	File->WriteLine(" $BASIS ", false);
 		//Basis Set
-	sprintf(Out,"GBASIS=%s ", GetBasisText());
-	File->WriteLine(Out, false);
+	File->WriteLine(mmp::Format("GBASIS=%s ", GetBasisText()), false);
 		//Number of Gaussians
 	if (NumGauss) {
-		sprintf(Out, "NGAUSS=%d ", NumGauss);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NGAUSS=%d ", NumGauss), false);
 	}	//number of heavy atom polarization functions
 	if (GetNumDFuncs()) {
-		sprintf(Out, "NDFUNC=%d ", GetNumDFuncs());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NDFUNC=%d ", GetNumDFuncs()), false);
 	}	//number of heavy atom f type polarization functions
 	if (GetNumFFuncs()) {
-		sprintf(Out, "NFFUNC=%d ", GetNumFFuncs());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NFFUNC=%d ", GetNumFFuncs()), false);
 	}	//number of light atom polarization functions
 	if (NumPFuncs) {
-		sprintf(Out, "NPFUNC=%d ", NumPFuncs);
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("NPFUNC=%d ", NumPFuncs), false);
 	}	//type of Polarization functions
 	if ((Polar)&&((NumHeavyFuncs)||(NumPFuncs))) {
-		sprintf(Out, "POLAR=%s ", GetPolarText());
-		File->WriteLine(Out, false);
+		File->WriteLine(mmp::Format("POLAR=%s ", GetPolarText()), false);
 	}
 	if (GetDiffuseSP()) {
-		sprintf(Out, "DIFFSP=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("DIFFSP=.TRUE. ", false);
 	}
 	if (GetDiffuseS()) {
-		sprintf(Out, "DIFFS=.TRUE. ");
-		File->WriteLine(Out, false);
+		File->WriteLine("DIFFS=.TRUE. ", false);
 	}
 	File->WriteLine("$END", true);
 	return 0;
