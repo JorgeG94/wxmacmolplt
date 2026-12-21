@@ -37,7 +37,10 @@ add_library(macmolplt_core STATIC
     core/text/TextLayout.cpp
     core/text/TrueTypeFont.cpp
     core/io/BFiles.cpp
-    core/io/CML.cpp
+    core/io/CMLNames.cpp
+    core/io/CMLRead.cpp
+    core/io/CMLReadData.cpp
+    core/io/CMLWrite.cpp
     core/io/Files.cpp
     core/io/InputData.cpp
     core/io/XML.cpp

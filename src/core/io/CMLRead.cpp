@@ -1,0 +1,1090 @@
+/*
+ *  (c) 2005 Iowa State University
+ *      see the LICENSE file in the top level directory
+ */
+/* CML file parsing routines
+
+	4/20/2003 - First try at CML parsing -- Troy
+	1/2005	- Redone to use custom XML handling and CML 1 and 2 support -- Brett Bode
+*/
+/* CML file reading routines: OpenCMLFile, window and frame (split out of CML.cpp) */
+
+#include "Globals.h"
+#include "MoleculeData.h"
+#include "Frame.h"
+#include "BFiles.h"
+#include "myFiles.h"
+#include "Progress.h"
+#include "Prefs.h"
+#include "Gradient.h"
+#include "BasisSet.h"
+#include "GlobalExceptions.h"
+#include <iomanip>
+#include <limits>
+
+#include <string>
+#include <sstream>
+#include <string.h>
+#include <iomanip>
+#include <stdio.h>
+
+#include "XML.hpp"
+#include "CML.h"
+#include "Internals.h"
+#include "InputData.h"
+#include "Math3D.h"
+#if defined(WIN32)
+#undef AddAtom
+#endif
+
+
+/* Parse a CML1 or CML2 file */
+long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData * wData,
+							   Progress * ProgressInd, bool readPrefs, bool UseAutoBond) {
+	short errors = 0;
+	long result = 0;
+	long targetFrameNum = 1;
+
+	Frame * lFrame = cFrame;
+	bool firstFrame = true;
+	
+	FileOffset fsize = Buffer->GetFileSize();
+	char * xmlbuffer = new char[fsize+1];
+	Buffer->SetFilePos(0);
+	Buffer->Read(xmlbuffer, fsize);
+
+	XMLSetup();
+	
+	XMLDocument * xDoc = NULL;
+	try{
+		xDoc = new XMLDocument(xmlbuffer, fsize, true);
+		if (ProgressInd) ProgressInd->ChangeText("Parsing CML...");
+		if (xDoc->parse()) {
+			XMLElement * root = xDoc->getDocumentRoot();
+			//need to handle cases where <CML> and <Molecule> are both present
+			CML_Element rootname;
+			if (CML_convert(root->getName(), rootname)) {
+				switch (rootname) {
+					case CMLElement:
+					{
+						const char * title = root->getAttributeValue(CML_convert(titleAttr));
+						if (title) {
+							std::string label(title);	//SetDescription takes a mutable string
+							SetDescription(&label[0]);
+						}
+						XMLElementList * children = root->getChildren();
+						for (int i=0; i<children->length(); i++) {
+							XMLElement * child = children->item(i);
+							CML_Element elName;
+							CML_convert(child->getName(), elName);
+							if (ProgressInd) {
+								ProgressInd->ChangeText("Reading CML elements...");
+								if (!ProgressInd->UpdateProgress((100*i)/children->length())) { 
+									delete xDoc;
+									throw UserCancel();
+								}
+							}
+							switch (elName) {
+								case MoleculeElement:
+									if (!firstFrame) {	//Add new frame
+										lFrame = AddFrame(lFrame->NumAtoms,0);
+									}
+									firstFrame = false;
+									lFrame->ReadCMLMolecule(child);
+									if (UseAutoBond && (result < 10))	//setup bonds, if needed
+										lFrame->SetBonds(Prefs, true, ProgressInd);
+									break;
+								case MatrixElement:
+								{	//The only Matrix element we expect here is the rotation matrix
+									const char * title = child->getAttributeValue(CML_convert(titleAttr));
+									if (title) {
+										if (!strcmp(title, CML_convert(MMP_RotationMatrix))) {
+											long cols=0, rows=0;
+											child->getAttributeValue(CML_convert(columnsAttr), cols);
+											child->getAttributeValue(CML_convert(rowsAttr), rows);
+											if ((cols==4)&&(rows==4)) {
+												const char * val = child->getValue();
+												if (val) {
+													int pos=0, nchar;
+													for (int tri=0; tri<4; tri++) {
+														for (int j=0; j<4; j++) {
+															sscanf(&(val[pos]),"%f%n", &(TotalRotation[j][tri]), &nchar);
+															pos += nchar;
+														}
+													}
+												}
+												Centroid.x = TotalRotation[3][0];
+												Centroid.y = TotalRotation[3][1];
+												Centroid.z = TotalRotation[3][2];
+												TotalRotation[3][0] = 0.0f;
+												TotalRotation[3][1] = 0.0f;
+												TotalRotation[3][2] = 0.0f;
+												OrthogonalizeRotationMatrix(TotalRotation);
+											}
+										}
+									}
+								}
+									break;
+								case MetaDataListElement:
+								{
+									if (readPrefs) {
+										XMLElement * mdchild = child->getFirstChild();
+										while (mdchild != NULL) {
+											const char * name = mdchild->getAttributeValue(CML_convert(nameAttr));
+											if (name) {
+												MMP_MetadataNamespace attr;
+												if (CML_convert(name, attr)) {
+													switch (attr) {
+														case MMP_MaxSize:
+														{
+															float val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val)) {
+																if (val > 0.0) MaxSize = val;
+															}
+														}
+															break;
+														case MMP_WindowSize:
+														{
+															float val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val)) {
+																if (val > 0.0) WindowSize = val;
+															}
+														}
+															break;
+														case MMP_CurrentFrame:
+														{
+															long val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val)) {
+																targetFrameNum = val;
+															}
+														}
+															break;
+														case MMP_DrawNormalMode:
+														{
+															bool val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val))
+																SetDrawMode(val);
+														}
+															break;
+														case MMP_DrawSpecialAtoms:
+														{
+															bool val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val))
+																SetSpecialAtomDrawMode(val);
+														}
+															break;
+														case MMP_ShowAxis:
+														{
+															bool val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val))
+																SetShowAxis(val);
+														}
+															break;
+														case MMP_ShowAtomLabels:
+														{
+															bool val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val))
+																Prefs->ShowAtomicSymbolLabels(val);
+														}
+															break;
+														case MMP_LabelHAtoms:
+														{
+															bool val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val))
+																SetHLabelMode(val);
+														}
+															break;
+														case MMP_ShowAtomNumbers:
+														{
+															bool val;
+															if (mdchild->getAttributeValue(CML_convert(contentAttr), val))
+																Prefs->ShowAtomNumberLabels(val);
+														}
+															break;
+														case MMP_InternalCoordinates:
+														{	//There should be only one
+															if (!(IntCoords)) {
+																IntCoords = new Internals;
+																IntCoords->ReadXML(mdchild);
+															}
+														}
+															break;
+														case MMP_BasisSet:
+															if (!Basis) Basis = BasisSet::ReadXML(mdchild);
+															break;
+														case MMP_FragmentNameList:
+														{
+															XMLElement * frags = mdchild->getFirstChild();
+															while (frags != NULL) {
+																const char * fragName = frags->getName();
+																if (fragName) {
+																	if (!strcmp(fragName, "FRAGNAME")) {
+																		FragmentNames.push_back(std::string(frags->getValue()));
+																	}
+																}
+																frags = frags->getNextChild();
+															}
+														}
+															break;
+														case MMP_FragmentDefinitions:
+															{
+																XMLElement *frags = mdchild->getFirstChild();
+																const char *fragname;
+																while (frags != NULL) {
+																	const char *elemName = frags->getName();
+																	if (elemName) {
+																		if (!strcmp(elemName, "Fragment")) {
+																			fragname = frags->getAttributeValue(CML_convert(nameAttr));
+																			efrags.insert(std::pair<std::string, EFrag>(fragname, EFrag(frags->getValue())));
+																		}
+																	}
+																	frags = frags->getNextChild();
+																}
+															}
+															break;
+														case MMP_InputOptions:
+														{
+															if (InputOptions) delete InputOptions;
+															InputOptions = new InputData;
+															InputOptions->ReadXML(mdchild, this);
+														}
+															break;
+														case MMP_Annotations:
+														{
+															XMLElement * AnnChild = mdchild->getFirstChild();
+															while (AnnChild) {
+																if (AnnChild->isName(kAnnotationXML)) {
+																	const char * childtype = AnnChild->getAttributeValue(CML_convert(titleAttr));
+																	if (childtype) {
+																		MMP_AnnotationTypesNS annotAttr;
+																		if (CML_convert(childtype, annotAttr)) {
+																			switch (annotAttr) {
+																				case MMP_AnnotationMarker:
+																				{
+																					AnnotationMarker * t = new AnnotationMarker();
+																					if (t->ReadXML(AnnChild))
+																						Annotations.push_back(t);
+																					else
+																						delete t;
+																				}
+																					break;
+																				case MMP_AnnotationLength:
+																				{
+																					AnnotationLength * t = new AnnotationLength();
+																					if (t->ReadXML(AnnChild))
+																						Annotations.push_back(t);
+																					else
+																						delete t;
+																				}
+																					break;
+																				case MMP_AnnotationAngle:
+																				{
+																					AnnotationAngle * t = new AnnotationAngle();
+																					if (t->ReadXML(AnnChild))
+																						Annotations.push_back(t);
+																					else
+																						delete t;
+																				}
+																					break;
+																				case MMP_AnnotationDihedral:
+																				{
+																					AnnotationDihedral * t = new AnnotationDihedral();
+																					if (t->ReadXML(AnnChild))
+																						Annotations.push_back(t);
+																					else
+																						delete t;
+																				}
+																					break;
+																				default:
+																				{
+																					LogMessage("Unknown CML element in OpenCMLFile: %s", child->getName());
+																				}
+																			}
+																		}
+																	}
+																}
+																AnnChild = AnnChild->getNextChild();
+															}
+														}
+															break;
+														case MMP_Preferences:
+															if (readPrefs) {
+																Prefs->ReadMMPPrefs(mdchild);
+																result = 10;
+															}
+															break;
+														case MMP_WindowData:
+															if (wData) wData->ReadXML(mdchild);
+															break;
+														default:
+														{
+															LogMessage("Unknown CML element in OpenCMLFile: %s", child->getName());
+														}
+													}
+												}
+											}
+											mdchild = mdchild->getNextChild();
+										}
+									}
+								}
+									break;
+								default:
+								{
+									LogMessage("Unknown CML element in OpenCMLFile: %s", child->getName());
+								}
+									break;
+							}
+						}
+						delete children;
+						if (result <= 0) result = 1;
+					}
+					break;
+					case MoleculeElement:
+						lFrame->ReadCMLMolecule(root);
+						if (UseAutoBond && (result<10))	//setup bonds, if needed
+							lFrame->SetBonds(Prefs, true, ProgressInd);
+						if (result <= 0) result = 1;
+					break;
+					default:
+						MessageAlert("Unknown root element.");
+						errors++;
+				}
+			} else {
+				MessageAlert("Unable to parse XML.");
+				errors++;
+			}
+		} else {
+			errors++;
+			MessageAlert("An error occured parsing cml file");
+		}
+		delete xDoc;
+	}
+    catch (UserCancel) {
+		errors++;
+    }
+	catch (...) {
+		if (xDoc != NULL) delete xDoc;
+		MessageAlert("XML Exception");
+		errors++;
+	}
+	
+	XMLShutdown();
+	SetCurrentFrame(targetFrameNum);
+	if (errors > 0){
+//		MessageAlert("A xerces error occured parseing cml file");
+		result = 0;
+	}
+	return result;
+}
+
+void WindowData::ReadXML(XMLElement * parent) {
+	XMLElementList * children = parent->getChildren();
+	bool temp;
+	for (int i=0; i < children->length(); i++) {
+		XMLElement * child = children->item(i);
+		MMP_WindowDataNS childName;
+		if (CML_convert(child->getName(), childName)) {
+			switch (childName) {
+				case MMP_WinDataMolWin:
+					child->getRectAttribute(MolWinRect);
+					Validate(MolWinRect);
+					break;
+				case MMP_WinDataBondsWin:
+					child->getRectAttribute(BondsWinRect);
+					Validate(BondsWinRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						BondsVis = temp;
+					break;
+				case MMP_WinDataCoordsWin:
+					child->getRectAttribute(CoordsWinRect);
+					Validate(CoordsWinRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						CoordsVis = temp;
+						break;
+				case MMP_WinDataEnergyWin:
+					child->getRectAttribute(EnergyWinRect);
+					Validate(EnergyWinRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						EnergyVis = temp;
+						break;
+				case MMP_WinDataFreqWin:
+					child->getRectAttribute(FreqWinRect);
+					Validate(FreqWinRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						FreqVis = temp;
+						break;
+				case MMP_WinDataSurfacesWin:
+					child->getRectAttribute(SurfacesWinRect);
+					Validate(SurfacesWinRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						SurfacesVis = temp;
+						break;
+				case MMP_WinDataInputBWin:
+					child->getRectAttribute(InputBuilderRect);
+					Validate(InputBuilderRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						InputBVis = temp;
+						break;
+				case MMP_WinDataPrefWin:
+					child->getRectAttribute(PreferenceWinRect);
+					Validate(PreferenceWinRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						PrefVis = temp;
+						break;
+				case MMP_WinDataZMatWin:
+					child->getRectAttribute(ZMatRect);
+					Validate(ZMatRect);
+					if (child->getAttributeValue(VISIBLE_XML,temp))
+						ZMatVis = temp;
+						break;
+				default:
+				{
+					LogMessage("Unknown CML element in WindowData::ReadXML: %s", child->getName());
+				}
+					break;
+			}
+		}
+	}
+	delete children;
+}
+bool Frame::ReadCMLMolecule(XMLElement * mol) {
+	//parse the contents of a Molecule element, each molecule is a different frame
+	
+	std::map<std::string, long> idList; //map of ids to atom index
+	XMLElementList * children = mol->getChildren();
+	for (int i=0; i < children->length(); i++) {
+		XMLElement * child = children->item(i);
+		CML_Element childname;
+		if (CML_convert(child->getName(), childname)) {
+			switch (childname) {
+				case AtomArrayElement:	//This can contain atom defs in several different forms
+					ParseAtomArray(child, idList);
+					break;
+				case AtomElement:	//Simple single atom element
+					ParseAtomXML(child, idList);
+					break;
+				case BondArrayElement:
+					ParseBondArrayXML(child, idList);
+					break;
+				case BondElement:
+					ParseBondXML(child, idList);
+					break;
+				case ListElement:
+				{
+					XMLElementList * listChildren = child->getChildren();
+					for (int j=0; j<listChildren->length(); j++) {
+						XMLElement * listChild = listChildren->item(j);
+						MMP_MolListNameSpace listChildName;
+						if (CML_convert(listChild->getName(), listChildName)) {
+							switch (listChildName) {
+								case MMP_ScalarElement:
+								{
+									const char * title = listChild->getAttributeValue(CML_convert(titleAttr));
+									if (title) {
+										MMP_NameSpace mmpName;
+										if (CML_convert(title, mmpName)) {
+											switch (mmpName) {
+												case MMP_Energy:
+												{
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														Energy = temp;
+												}
+													break;
+												case MMP_KineticEnergy:
+												{
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														SetEnergy(temp, KineticEnergy);
+												}
+													break;
+												case MMP_MP2Energy:
+												{
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														SetMP2Energy(temp);
+												}
+													break;
+												case MMP_Time:
+												{
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														time = temp;
+												}
+													break;
+												case MMP_ReactionCoord:
+												{
+													long temp;
+													if (listChild->getLongValue(temp))
+														IRCPt = temp;
+												}
+													break;
+												default:
+												{
+													LogMessage("Unknown CML element in Frame::ReadCMLMolecule: %s", child->getName());
+												}
+													break;
+											}
+										}
+									}
+								}
+									break;
+								case MMP_AtomAttrArrayElement:	//"extra" atom attributes
+									ParseAtomAttributeArrayXML(listChild, idList);
+									break;
+								case MMP_BondArrayElement:
+									ParseBondArrayXML(listChild, idList);
+									break;
+								case MMP_Gradient:
+									if (!Gradient) Gradient = new GradientData();
+									if (Gradient) Gradient->ReadXML(listChild);
+									break;
+								case MMP_NormalModes:
+									if (!Vibs) Vibs = new VibRec;
+									Vibs->ReadXML(listChild, NumAtoms);
+									break;
+								case MMP_OrbitalSet:
+								{
+									OrbitalRec * orbset = new OrbitalRec();
+									if (orbset->ReadXML(listChild)) {
+										Orbs.push_back(orbset);
+									} else {
+										delete orbset;
+									}
+								}
+									break;
+								case MMP_SurfaceDescription:
+								{
+									Surface * newSurf = Surface::ReadSurface(listChild);
+									if (newSurf) AppendSurface(newSurf);
+								}
+									break;
+								default:
+								{
+									LogMessage("Unknown CML element in Frame::ReadCMLMolecule: %s", child->getName());
+								}
+									break;
+							}
+						}
+					}
+					delete listChildren;
+				}
+					break;
+				default:
+				{
+					LogMessage("Unknown CML element in Frame::ReadCMLMolecule: %s", child->getName());
+				}
+					break;
+			}
+		}
+	}
+	delete children;
+	
+	return true;
+}
+void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & idList) {
+	//The atom information can be in the form of Atom subelements or (gross) string attributes.
+	const char * etype = NULL, *xcoord = NULL, *ycoord = NULL, *zcoord=NULL, *idresult=NULL;
+	//Parse the subelements
+	XMLElementList * children = arrayXML->getChildren();
+	for (int i=0; i<children->length(); i++) {
+		XMLElement * child = children->item(i);
+		if (child != NULL) {
+			const char * nm = child->getName();
+			if (nm != NULL) {
+				CML_Element elem;
+				if (CML_convert(nm, elem)) {
+					switch (elem) {
+						case AtomElement:	//Hopefully most stuff uses this path
+							ParseAtomXML(child, idList);
+							break;
+						case StringArrayElement:
+						{
+							const char * attType = child->getAttributeValue(CML_convert(builtinAttr));
+							if (attType) {
+								CML_Attribute attr;
+								if (CML_convert(attType, attr)) {
+									switch (attr) {
+										case elementTypeAttr:
+											etype = child->getValue();
+											break;
+										case atomIdAttr:
+											idresult = child->getValue();
+											break;
+										default:
+										{
+											LogMessage("Unknown CML element in Frame::ParseAtomArray: %s", child->getName());
+										}
+											break;
+									}
+								}
+							}
+						}
+							break;
+						case FloatArrayElement:
+						{
+							const char * attType = child->getAttributeValue(CML_convert(builtinAttr));
+							if (attType) {
+								CML_Attribute attr;
+								if (CML_convert(attType, attr)) {
+									switch (attr) {
+										case X3Attr:
+											xcoord = child->getValue();
+											break;
+										case Y3Attr:
+											ycoord = child->getValue();
+											break;
+										case Z3Attr:
+											zcoord = child->getValue();
+											break;
+										default:
+										{
+											LogMessage("Unknown CML element in Frame::ParseAtomArray: %s", child->getName());
+										}
+											break;
+									}
+								}
+							}
+						}
+							break;
+						case IntegerArrayElement:
+							break;
+						default:
+						{
+							LogMessage("Unknown CML element in Frame::ParseAtomArray: %s", child->getName());
+						}
+							break;
+					}
+				}
+			}
+		}
+	}
+	delete children;
+	
+	//Look for ugly attribute based strings
+	if (etype == NULL)
+		etype = arrayXML->getAttributeValue(CML_convert(elementTypeAttr));
+	if (etype != NULL) {
+		if (xcoord == NULL)
+			xcoord = arrayXML->getAttributeValue(CML_convert(X3Attr));
+		if (ycoord == NULL)
+			ycoord = arrayXML->getAttributeValue(CML_convert(Y3Attr));
+		if (zcoord == NULL)
+			zcoord = arrayXML->getAttributeValue(CML_convert(Z3Attr));
+		if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
+			long len = strlen(xcoord);
+			char * xcstr = new char[len+1];
+			len = strlen(ycoord);
+			char * ycstr = new char[len+1];
+			len = strlen(zcoord);
+			char * zcstr = new char[len+1];
+			len = strlen(etype);
+			char * etstr = new char[len+1];
+			char * idstr=NULL;
+			if (idresult == NULL)
+				idresult = arrayXML->getAttributeValue("atomID");
+			if (idresult != NULL) {
+				len = strlen(idresult);
+				idstr = new char[len+1];
+			}
+			
+			int nchar=0;
+			long xpos=0, ypos=0, zpos=0, etpos=0, idpos=0;
+
+			bool done=false;
+			int atomType=0;
+			CPoint3D atomPos;
+			while (!done) {
+				int n1 = sscanf(&(xcoord[xpos]), "%s%n", xcstr, &nchar);
+				xpos += nchar;
+				int n2 = sscanf(&(ycoord[ypos]), "%s%n", ycstr, &nchar);
+				ypos += nchar;
+				int n3 = sscanf(&(zcoord[zpos]), "%s%n", zcstr, &nchar);
+				zpos += nchar;
+				int n4 = sscanf(&(etype[etpos]), "%s%n", etstr, &nchar);
+				etpos += nchar;
+				int n5=0;
+				if (idresult != NULL) {
+					n5 = sscanf(&(idresult[idpos]), "%s%n", idstr, &nchar);
+					idpos += nchar;
+				}
+				if ((n1!=1)||(n2!=1)||(n3!=1)||(n4!=1)) break;
+				atomType = ::SetAtomType((const unsigned char *)etstr);
+				if (atomType > 0) {
+					sscanf(xcstr, "%f", &(atomPos.x));
+					sscanf(ycstr, "%f", &(atomPos.y));
+					sscanf(zcstr, "%f", &(atomPos.z));
+					AddAtom(atomType, atomPos);
+					if (n5 == 1) {
+						idList[idstr] = GetNumAtoms() - 1;
+					} else {
+						//This can't be matched in the future, but we have to add something to keep the numbering right
+						std::ostringstream t;
+						t << idList.size();
+						idList[t.str()] = GetNumAtoms() - 1;
+					}
+				}
+			}
+			
+			if (xcstr) delete [] xcstr;
+			if (ycstr) delete [] ycstr;
+			if (zcstr) delete [] zcstr;
+			if (etstr) delete [] etstr;
+			if (idstr) delete [] idstr;
+		}
+	}
+}
+void Frame::ParseAtomAttributeArrayXML(XMLElement * arrayXML, const std::map<std::string, long> & idList) {
+	//The atom information can be in the form of Atom subelements or (gross) string attributes.
+	//Parse the subelements
+	XMLElementList * children = arrayXML->getChildren();
+	for (int i=0; i<children->length(); i++) {
+		XMLElement * child = children->item(i);
+		if (child != NULL) {
+			const char * nm = child->getName();
+			if (nm != NULL) {
+				CML_Element elem;
+				if (CML_convert(nm, elem)) {
+					if (elem == AtomElement) {
+						const char * idresult = child->getAttributeValue(CML_convert(IdAttr));
+						if (!idresult) continue;
+						long atomId=-1;
+						const std::map<std::string, long>::const_iterator it = idList.find(idresult);
+						if (it != idList.end()) {
+							atomId = it->second;
+						}
+						if ((atomId>=0)&&(atomId<NumAtoms)) {
+							bool temp;
+							if (child->getAttributeValue(CML_convert(selectedAttr),temp))
+								SetAtomSelection(atomId, temp);
+							if (child->getAttributeValue(CML_convert(invisibleAttr),temp))
+								Atoms[atomId].SetInvisibility(temp);
+							if (child->getAttributeValue(CML_convert(symmetryUniqueAttr),temp))
+								Atoms[atomId].IsSymmetryUnique(temp);
+							if (child->getAttributeValue(CML_convert(SIMOMMFlagAttr),temp))
+								Atoms[atomId].IsSIMOMMAtom(temp);
+							long templ;
+							if (child->getAttributeValue(CML_convert(effectiveFragmentIdAttr),templ)) {
+								if (templ>0) {
+									Atoms[atomId].IsEffectiveFragment(true);
+									Atoms[atomId].SetFragmentNumber(templ);
+								}
+							}
+							if (child->getAttributeValue(CML_convert(coordinationNumberAttr),templ))
+								Atoms[atomId].SetCoordinationNumber(templ);
+							if (child->getAttributeValue(CML_convert(lonePairCountAttr),templ))
+								Atoms[atomId].SetLonePairCount(templ);
+						}
+					}
+				}
+			}
+		}
+	}
+	delete children;
+}
+
+bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idList) {
+	int atomType=0;
+	CPoint3D atomPos;
+	bool	good=false;
+	
+	//Look for CML2 stuff first, all attributes
+	// <atom id="a1" elementType="C" x3="-0.0167" y3="1.3781" z3="0.0096"/>
+
+	const char * et = atomXML->getAttributeValue(CML_convert(elementTypeAttr));
+	if (et != NULL) {	//I think the presence of "elementType" as an attribute should signal CML2
+		atomType = ::SetAtomType((const unsigned char *)et);
+		if (atomType > 0) {//good element name
+			const char * xcoord = atomXML->getAttributeValue(CML_convert(X3Attr));
+			const char * ycoord = atomXML->getAttributeValue(CML_convert(Y3Attr));
+			const char * zcoord = atomXML->getAttributeValue(CML_convert(Z3Attr));
+			if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
+				sscanf(xcoord, "%f", &(atomPos.x));
+				sscanf(ycoord, "%f", &(atomPos.y));
+				sscanf(zcoord, "%f", &(atomPos.z));
+				AddAtom(atomType, atomPos);
+				good = true;
+			}
+		}
+	} else {	//parse CML1 style like:
+				// <string builtin="elementType">C</string>
+				// <float builtin="x3">1.1709</float>
+				// <float builtin="y3">2.0855</float>
+				// <float builtin="z3">0.0021</float>
+		XMLElementList * strList = atomXML->getElementsByName("string");
+		if (strList->length() > 0) {
+			for (int i=0; i< strList->length(); i++) {
+				XMLElement * strElem = strList->item(i);
+				const char * typ = strElem->getAttributeValue("builtin");
+				if (typ != NULL) {
+					if (! strcmp(typ, "elementType")) {
+						et = strElem->getValue();
+						if (et != NULL) {
+							atomType = ::SetAtomType((const unsigned char *)et);
+							if (atomType > 0) {
+								const char * xcoord=NULL, * ycoord=NULL, *zcoord=NULL;
+								XMLElementList * flList = atomXML->getElementsByName("float");
+								for (int j=0; j<flList->length(); j++) {
+									XMLElement * flElem = flList->item(j);
+									typ = flElem->getAttributeValue("builtin");
+									if (typ != NULL) {
+										CML_Attribute attrType;
+										if (CML_convert(typ, attrType)) {
+											switch (attrType) {
+												case X3Attr:
+													xcoord = flElem->getValue();
+													break;
+												case Y3Attr:
+													ycoord = flElem->getValue();
+													break;
+												case Z3Attr:
+													zcoord = flElem->getValue();
+													break;
+												default:
+												{
+													LogMessage("Unknown CML element in Frame::ParseAtomXML: %s", flElem->getName());
+												}
+													break;
+											}
+										}
+									}
+								}
+								delete flList;
+								//Did we find x, y and z coords?
+								if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
+									sscanf(xcoord, "%f", &(atomPos.x));
+									sscanf(ycoord, "%f", &(atomPos.y));
+									sscanf(zcoord, "%f", &(atomPos.z));
+									AddAtom(atomType, atomPos);
+									good = true;
+									break;	//break out of the string loop
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		delete strList;
+	}
+	if (good) {	//grab the atom id, if present
+		const char * idresult = atomXML->getAttributeValue("id");
+		if (idresult != NULL) {
+			idList[idresult] = GetNumAtoms() - 1;
+		} else {
+			std::ostringstream t;
+			t << idList.size();
+			idList[t.str()] = GetNumAtoms() - 1;
+		}
+	}
+	return good;
+}
+void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string, long> & idList) {
+	const char * ordrref=NULL, *atmref1=NULL, *atmref2=NULL;
+	int nrefs=0;
+	//Look for Bond subelements
+	XMLElementList * children = arrayXML->getChildren();
+	for (int i=0; i<children->length(); i++) {
+		XMLElement * child = children->item(i);
+		if (child != NULL) {
+			const char * nm = child->getName();
+			if (nm != NULL) {
+				CML_Element elem;
+				if (CML_convert(nm, elem)) {
+					switch (elem) {
+						case BondElement:	//Hopefully most stuff uses this path
+							ParseBondXML(child, idList);
+							break;
+						case StringArrayElement:
+						{
+							const char * attType = child->getAttributeValue(CML_convert(builtinAttr));
+							if (attType) {
+								CML_Attribute attr;
+								if (CML_convert(attType, attr)) {
+									switch (attr) {
+										case atomRefAttr:
+											if (nrefs == 0) {
+												atmref1 = child->getValue();
+												nrefs++;
+											} else if (nrefs == 1) {
+												atmref2 = child->getValue();
+												nrefs++;
+											}
+											break;
+										case orderAttr:
+											ordrref = child->getValue();
+											break;
+										default:
+										{
+											LogMessage("Unknown CML element in Frame::ParseBondrray: %s", child->getName());
+										}
+											break;
+									}
+								}
+							}
+						}
+							break;
+						default:
+						{
+							LogMessage("Unknown CML element in Frame::ParseBondArray: %s", child->getName());
+						}
+							break;
+					}
+				}
+			}
+		}
+	}
+	delete children;
+	// Check for ugly attribute arrays
+	if (atmref1 == NULL)
+		atmref1 = arrayXML->getAttributeValue(CML_convert(atomRef1Attr));
+	if (atmref2 == NULL)
+		atmref2 = arrayXML->getAttributeValue(CML_convert(atomRef2Attr));
+	if ((atmref1 != NULL)&&(atmref2 != NULL)) {
+		if (ordrref == NULL)
+			ordrref = arrayXML->getAttributeValue(CML_convert(orderAttr));
+		long ar1pos=0, ar2pos=0, ordpos=0;
+		int nchar;
+		long totalLen = strlen(atmref1);
+		char * atm1 = new char[totalLen+1];
+		totalLen = strlen(atmref1);
+		char * atm2 = new char[totalLen+1];
+		char *ordr=NULL;
+		if (ordrref != NULL) {
+			totalLen = strlen(ordrref);
+			ordr = new char[totalLen+1];
+		}
+		bool done = false;
+		while (!done) {
+			int n1 = sscanf(&(atmref1[ar1pos]), "%s%n", atm1, &nchar);
+			ar1pos += nchar;
+			int n2 = sscanf(&(atmref2[ar2pos]), "%s%n", atm2, &nchar);
+			ar2pos += nchar;
+			if ((n1!=1)||(n2!=1)) break;
+			long id1=-1, id2=-1;
+			std::map<std::string, long>::const_iterator it = idList.find(atm1);
+			if (it != idList.end()) {
+				id1 = it->second;
+			}
+			it = idList.find(atm2);
+			if (it != idList.end()) {
+				id2 = it->second;
+			}
+			int n3;
+			BondOrder b = kSingleBond;
+			if (ordrref) {
+				n3 = sscanf(&(ordrref[ordpos]), "%s%n", ordr, &nchar);
+				ordpos += nchar;
+				if (! CML_convert(ordr, b)) {
+					if (b == kUnknownBond) continue;
+				}
+			}
+			if (BondExists(id1, id2) < 0) {	//avoid duplicate bonds
+				AddBond(id1, id2, b);
+			}
+		}
+		if (atm1) delete [] atm1;
+		if (atm2) delete [] atm2;
+		if (ordr) delete [] ordr;
+	}
+}
+
+bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long> & idList) {
+	// <bond id="a1" atomRefs2="a1 a2" order="S"/>
+	
+	const char * et = bondXML->getAttributeValue(CML_convert(atomRefs2Attr));
+	if (et != NULL) {
+		size_t len = strlen(et);
+		if (len > 0) {
+			const char * order = bondXML->getAttributeValue(CML_convert(orderAttr));
+			BondOrder b = kSingleBond;
+			CML_convert(order, b);
+			if (b != kUnknownBond) {
+				char * atm1 = new char [len+1];
+				char * atm2 = new char [len+1];
+				sscanf(et, "%s %s", atm1, atm2);
+				if ((strlen(atm1) > 0)&&(strlen(atm2) > 0)) {
+					long id1=-1, id2=-1;
+					std::map<std::string, long>::const_iterator it = idList.find(atm1);
+					if (it != idList.end()) {
+						id1 = it->second;
+					}
+					it = idList.find(atm2);
+					if (it != idList.end()) {
+						id2 = it->second;
+					}
+					if (BondExists(id1, id2) < 0) {	//avoid duplicate bonds
+						AddBond(id1, id2, b); 
+					}
+				}
+				delete [] atm1;
+				delete [] atm2;
+			}
+		}
+	} else { // CML1 style bond info
+			// <bond>
+			//   <string builtin="atomRef">a1</string>
+			//   <string builtin="atomRef">a2</string>
+			//   <string builtin="order">1</string>
+			// </bond>
+		XMLElementList * strList = bondXML->getElementsByName("string");
+		if (strList->length() > 0) {
+			long id1, id2, nrefs=0;
+			BondOrder b=kSingleBond;
+			for (int i=0; i<strList->length(); i++) {
+				XMLElement * child = strList->item(i);
+				if (child != NULL) {
+					const char * attvalue = child->getAttributeValue(CML_convert(builtinAttr));
+					CML_Attribute att;
+					if (CML_convert(attvalue, att)) {
+						const char * value = child->getValue();
+						switch (att) {
+							case atomRefAttr: {
+								std::map<std::string, long>::const_iterator it = idList.find(value);
+								if (it != idList.end()) {
+									id1 = it->second;
+									if (nrefs==0) {
+										id1 = it->second;
+										nrefs++;
+									} else if (nrefs==1) {
+										id2 = it->second;
+										nrefs++;
+									}
+								}
+							}
+								/* for (unsigned int j=0; j<idList.size(); j++) {
+									if (!strcmp(value, idList[j])) {
+										if (nrefs==0) {
+											id1 = j;
+											nrefs++;
+										} else if (nrefs==1) {
+											id2 = j;
+											nrefs++;
+										}
+										break;
+									}
+								}
+								 */
+								break;
+							case orderAttr:
+								CML_convert(value, b);
+								break;
+							default:
+							{
+								LogMessage("Unknown CML element in Frame::ParseBondXML: %s", child->getName());
+							}
+								break;
+						}
+					}
+				}
+			}
+			if (nrefs >= 2) {	//technically more than 2 means invalid XML
+				if (BondExists(id1, id2) < 0) {	//avoid duplicate bonds
+					AddBond(id1, id2, b); 
+				}
+			}
+		}
+		delete strList;
+	}
+	return true;
+}
