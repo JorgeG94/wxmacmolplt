@@ -401,8 +401,9 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 		LinePos = 6;
 		if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1) return 0;	//no point number: not a usable IRC
 		lFrame->IRCPt = (long) (flip*point + offset);
-		LinePos = FindKeyWord(LineText, "STOTAL=", 7) + 7;
-		sscanf(&(LineText[LinePos]), "%f", &(lFrame->time));
+		LinePos = FindKeyWord(LineText, "STOTAL=", 7);
+		if (LinePos < 0 || sscanf(&(LineText[LinePos+7]), "%f", &(lFrame->time)) != 1)
+			return 0;	//no path length: not a usable IRC
 		lFrame->time *= flip;
 		lFrame->time += offset;
 		LinePos = FindKeyWord(LineText, "E=", 2) + 2;
@@ -435,10 +436,14 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 				KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
 				continue;
 			}
+			LinePos = FindKeyWord(LineText, "STOTAL=", 7);
+			if (LinePos < 0 || sscanf(&(LineText[LinePos+7]), "%f", &Xpos) != 1) {
+				LogMessage("Unable to read STOTAL in IRC data packet. Skipping this point.");
+				KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
+				continue;
+			}
 			nSkip = 0;
 			point *= flip;
-			LinePos = FindKeyWord(LineText, "STOTAL=", 7) + 7;
-			sscanf(&(LineText[LinePos]), "%f", &Xpos);
 			Xpos *= flip;
 			Xpos += offset;
 			lFrame = MainData->LocateNewFrame(Xpos);
@@ -641,8 +646,8 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 		lFrame->time *= flip;
 		lFrame->time += offset;
 		LinePos = EStartPos;
-		sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE,
-			&(lFrame->Energy));//Don't worry about the PE since E-KE=PE
+		if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE,
+			&(lFrame->Energy)) != 3) return 0;	//no energies: not a usable DRC
 		lFrame->SetEnergy(KE, KineticEnergy);
 
 		if (!Buffer->LocateKeyWord("VELOCITY", 8)) return 0;
@@ -679,6 +684,14 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 				KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
 				continue;
 			}
+			double totalEnergy;
+			LinePos = EStartPos;
+			if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE, &totalEnergy) != 3) {
+				//damaged energies: skip the packet without using up the skip count
+				LogMessage("Unable to read the energies in DRC data packet. Skipping this point.");
+				KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
+				continue;
+			}
 			nskip = 0;
 			tempfloat *= flip;
 			tempfloat += offset;
@@ -687,9 +700,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 				KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
 				continue;
 			}
-			LinePos = EStartPos;
-			sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE,
-				&(lFrame->Energy));//Don't worry about the PE since E-KE=PE
+			lFrame->Energy = totalEnergy;	//Don't worry about the PE since E-KE=PE
 			lFrame->SetEnergy(KE, KineticEnergy);
 
 			ProgressInd->ChangeText(mmp::Format("Reading DRC time = %f", tempfloat).c_str());

@@ -122,6 +122,27 @@ static void CheckIRC(const std::string & src) {
 	Check(Replace(first, "POINT=   1", "POINT=   x"), "damage the first point");
 	const ReadResult none = ReadAs(first, kGAMESSIRCType);
 	Check(none.status == 0, "IRC whose first point is unreadable is refused");
+
+	// A STOTAL= value that is not a number: the point cannot be placed in the
+	// sequence, so it is skipped rather than placed at the previous path length.
+	std::string noTotal = good;
+	Check(Replace(noTotal, "POINT=   2 STOTAL=    .59986", "POINT=   2 STOTAL=    xxxxx"),
+		  "damage the second path length");
+	const ReadResult noTotalRead = ReadAs(noTotal, kGAMESSIRCType);
+	Show("damaged second STOTAL", noTotalRead);
+	Check(noTotalRead.status == 1 && noTotalRead.irc == std::vector<long>({1, 3}),
+		  "IRC point with an unreadable STOTAL is skipped");
+
+	std::string noKeyword = good;
+	Check(Replace(noKeyword, "POINT=   2 STOTAL=    .59986", "POINT=   2"), "remove the second STOTAL keyword");
+	const ReadResult noKeywordRead = ReadAs(noKeyword, kGAMESSIRCType);
+	Check(noKeywordRead.status == 1 && noKeywordRead.irc == std::vector<long>({1, 3}),
+		  "IRC point without STOTAL is skipped");
+
+	std::string firstTotal = good;
+	Check(Replace(firstTotal, "STOTAL=    .29994", "STOTAL=    xxxxx"), "damage the first path length");
+	const ReadResult firstTotalRead = ReadAs(firstTotal, kGAMESSIRCType);
+	Check(firstTotalRead.status == 0, "IRC whose first STOTAL is unreadable is refused");
 }
 
 static std::string DRCPacket(const std::string & timeField) {
@@ -145,6 +166,17 @@ static void CheckDRC() {
 									  kGAMESSDRCType);
 	Check(skipped.status == 1 && skipped.irc == std::vector<long>({1, 2}),
 		  "DRC packet with an unreadable time is skipped");
+	// Energies that are not numbers: the kinetic and total energy would be
+	// uninitialised (first packet) or the previous packet's (later ones).
+	std::string damaged = DRCPacket("   0.5000");
+	Check(Replace(damaged, "-9.12710", "xxxxxxx"), "damage the energies");
+	const ReadResult energies = ReadAs(DRCPacket("   0.0000") + damaged + DRCPacket("   1.0000"), kGAMESSDRCType);
+	Show("damaged DRC energies", energies);
+	Check(energies.status == 1 && energies.irc == std::vector<long>({1, 2}),
+		  "DRC packet with unreadable energies is skipped");
+
+	const ReadResult firstEnergies = ReadAs(damaged + DRCPacket("   1.0000"), kGAMESSDRCType);
+	Check(firstEnergies.status == 0, "DRC whose first packet has unreadable energies is refused");
 }
 
 /// The longest frequency token the line buffer lets through. Lines are cut at
