@@ -1484,8 +1484,9 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 				long OrigAtomCount = lFrame->GetNumAtoms();
 
 				if (BuilderTool->InPeriodicMode()) {
-					CPoint3D vector, origin;
-					MolWin->DrawBondingSites(selected, 0, NULL, selected_site+1, &vector);
+					CPoint3D origin;
+					const CPoint3D vector = SceneBuilder::BondSiteDirection(
+						*lFrame, selected, selected_site).value_or(CPoint3D());
 					lFrame->GetAtomPosition(selected, origin);
 					mMainData->NewAtom(BuilderTool->GetSelectedElement(), origin + vector * 0.01 *
 					                   (Prefs->GetAtomSize(lFrame->GetAtomType(selected)-1) +
@@ -3305,8 +3306,8 @@ void MpGLCanvas::ConnectSelectedToSite(long src_atom, int src_site,
 	// sites point to each other.  To compute that with 
 	// SetRotationMatrix, which makes vectors point in the same
 	// direction, we have to invert one of them.
-	MolWin->DrawBondingSites(src_atom, 0, NULL, src_site + 1, &src_vec);
-	MolWin->DrawBondingSites(dst_atom, 0, NULL, dst_site + 1, &dst_vec);
+	src_vec = SceneBuilder::BondSiteDirection(*lFrame, src_atom, src_site).value_or(CPoint3D());
+	dst_vec = SceneBuilder::BondSiteDirection(*lFrame, dst_atom, dst_site).value_or(CPoint3D());
 	src_vec *= -1.0f;
 	SetRotationMatrix(rotmat, &src_vec, &dst_vec);
 

@@ -763,7 +763,6 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool InViewMode();
 		bool InEditMode();
 		bool InSymmetryEditMode() override;
-		void DrawBondingSites(long iatom, float radius, GLUquadricObj *qobj, int site_id=0, CPoint3D * vector=NULL);
 		void SetStatusText(const wxString& label);
 		/**
 			Call to push a snapshot of the current coordinates to the undo stack.

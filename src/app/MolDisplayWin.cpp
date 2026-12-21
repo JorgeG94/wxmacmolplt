@@ -2646,8 +2646,9 @@ void MolDisplayWin::menuBuilderAddHydrogens(wxCommandEvent &/*event*/) {
 				CreateFrameSnapShot();
 				snapshotCreated = true;
 			}
-			CPoint3D vector, origin;
-			DrawBondingSites(iatom, 0, NULL, k+1, &vector);
+			CPoint3D origin;
+			const CPoint3D vector = SceneBuilder::BondSiteDirection(
+				*lFrame, iatom, k).value_or(CPoint3D());
 			lFrame->GetAtomPosition(iatom, origin);
 			MainData->NewAtom(1, origin + vector * 0.01 *
 			                  (Prefs->GetAtomSize(lFrame->GetAtomType(iatom)-1) + Prefs->GetAtomSize(0)));

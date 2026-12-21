@@ -560,6 +560,10 @@ public:
 	/// an atom with no coordination number or with all its bonds made. The
 	/// atom must be a valid index of the frame, as must the atoms of its bonds.
 	static std::vector<BondSite> BondSiteDirections(const Frame & frame, long atomIndex);
+	/// The direction of one site of BondSiteDirections; none when the atom
+	/// has no such free site.
+	static std::optional<CPoint3D> BondSiteDirection(const Frame & frame, long atomIndex,
+													 int site);
 	static std::vector<SceneAnnotation> BuildAnnotations(const MoleculeData & data,
 														 const WinPrefs & prefs);
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs);

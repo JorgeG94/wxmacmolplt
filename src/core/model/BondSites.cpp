@@ -766,3 +766,11 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 #undef DO_SITE
 	return sites;
 }
+
+std::optional<CPoint3D> SceneBuilder::BondSiteDirection(const Frame & frame, long atomIndex,
+														int site) {
+	for (const BondSite & candidate : BondSiteDirections(frame, atomIndex)) {
+		if (candidate.site == site) return candidate.direction;
+	}
+	return std::nullopt;
+}
