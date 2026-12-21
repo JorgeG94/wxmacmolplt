@@ -23,6 +23,7 @@
 #include <iostream>
 #include "OrbitalsInternal.h"
 #include <algorithm>
+#include <vector>
 
 
 
@@ -45,13 +46,16 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	}
 
 	float		*MOVector=NULL;
+	std::vector<float>	AOSelector;	//owns MOVector when plotting an AO
 	if (UseAOs()) {	//Use AOs
 		MOs = (OrbitalRec *) 1;
-		MOVector = new float[NumBasisFuncs];
-		if (MOVector) {
-			for (long i=0; i<NumBasisFuncs; i++) MOVector[i] = 0.0;
-			MOVector[PlotOrb] = 1.0;	//Set the desired AO to 1
+		if (PlotOrb >= NumBasisFuncs) {	//the check above lets PlotOrb == NumBasisFuncs through
+			FreeGrid();
+			return;
 		}
+		AOSelector.assign(NumBasisFuncs, 0.0f);
+		AOSelector[PlotOrb] = 1.0f;	//Set the desired AO to 1
+		MOVector = AOSelector.data();
 	} else {
 		if ((TargetSet >= 0) && (TargetSet < lFrame->Orbs.size())) {
 			MOs = lFrame->Orbs[TargetSet];
@@ -104,7 +108,6 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 	for (long iXPt=0; iXPt<NumGridPoints; iXPt++) {
 			//Give up the CPU and check for cancels
 		if (!lProgress->UpdateProgress(iXPt*100.0/NumGridPoints)) {	//User canceled so clean things up and abort
-			if (Options&1) delete [] MOVector;
 			FreeGrid();
 			return;
 		}
@@ -125,8 +128,6 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		}
 	}
 		//Unlock the grid handle and return
-	if (Options & 1) delete [] MOVector;
-
 }
 //NOTE: This routine assumes that the atomic coordinates are in Angstroms and are thus
 //converted to Bohr when used.
@@ -172,45 +173,43 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		return;
 	}
 	float		*OccupancyA=NULL, *OccupancyB=NULL, *Vectors=NULL, *VectorsB=NULL, *AOVector;
-	bool	deleteTempOcc = false;
+	std::vector<float>	TempOccA, TempOccB;	//own OccupancyA and OccupancyB when they are made here
+	bool	haveOccA = false;	//an empty vector's data() may be null, so OccupancyA alone cannot say
 	if (MOs->getOrbitalWavefunctionType() == RHF) {
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=2.0;
+		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 2.0f);
+		OccupancyA = TempOccA.data();
+		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-		deleteTempOcc = true;
 	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
-			if (i<MOs->NumOccupiedBetaOrbs) OccupancyA[i]=2.0;
-			else OccupancyA[i]=1.0;
+		TempOccA.resize(MOs->NumOccupiedAlphaOrbs);
+		for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
+			if (i<MOs->NumOccupiedBetaOrbs) TempOccA[i]=2.0;
+			else TempOccA[i]=1.0;
 		}
+		OccupancyA = TempOccA.data();
+		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-		deleteTempOcc = true;
 	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
-			long i;
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=1.0;
-		OccupancyB = new float[MOs->NumOccupiedBetaOrbs];
-		if (OccupancyB) for (i=0; i<MOs->NumOccupiedBetaOrbs; i++) OccupancyB[i]=1.0;
+		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 1.0f);
+		OccupancyA = TempOccA.data();
+		haveOccA = true;
+		TempOccB.assign(MOs->NumOccupiedBetaOrbs, 1.0f);
+		OccupancyB = TempOccB.data();
 		Vectors = DataOrNull(MOs->Vectors);
 		VectorsB = DataOrNull(MOs->VectorsB);
-		deleteTempOcc = true;
 //	} else if ((MOs->getOrbitalWavefunctionType() == MCSCF)||(MOs->getOrbitalWavefunctionType() == RHFMP2)||
 //			   ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() == NaturalOrbital))) {
 	} else {
 		OccupancyA = DataOrNull(MOs->OrbOccupation);
+		haveOccA = (OccupancyA != NULL);
 		Vectors = DataOrNull(MOs->Vectors);
 	}
-	if ((Vectors == NULL)||(OccupancyA == NULL)) {
-		if (deleteTempOcc) {
-			if (OccupancyA) delete [] OccupancyA;
-			if (OccupancyB) delete [] OccupancyB;
-		}
+	if ((Vectors == NULL)||!haveOccA) {
 		FreeGrid();
 		return;
 	}
-	AOVector = new float[NumBasisFuncs];
-	if (AOVector == NULL) throw DataError();
+	std::vector<float> AOVectorStore(NumBasisFuncs);
+	AOVector = AOVectorStore.data();
 		//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
 	GridMin = 1.0e20;
@@ -226,11 +225,6 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 
 	for (long iXPt=0; iXPt<NumGridPoints; iXPt++) {
 		if (!lProgress->UpdateProgress(iXPt/NumGridPoints)) {	//User canceled so clean things up and abort
-			if (deleteTempOcc) {
-				if (OccupancyA) delete [] OccupancyA;
-				if (OccupancyB) delete [] OccupancyB;
-			}
-			if (AOVector) delete [] AOVector;
 			FreeGrid();
 			return;
 		}
@@ -275,12 +269,6 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		//Unlock the grid handle and return
 //	if ((MOs->getOrbitalWavefunctionType() != MCSCF)&&(MOs->getOrbitalWavefunctionType() != RHFMP2)&&
 //		!((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() == NaturalOrbital))) {
-	if (deleteTempOcc) {
-		if (OccupancyA) delete [] OccupancyA;
-		if (OccupancyB) delete [] OccupancyB;
-	}
-	if (AOVector) delete [] AOVector;
-
 }
 
 void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
@@ -335,47 +323,45 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		  *VectorsB = NULL,
 		  *AOVector;
 
-	bool deleteTempOcc = false;
+	std::vector<float> TempOccA, TempOccB;	//own OccupancyA and OccupancyB when they are made here
+	bool haveOccA = false;	//an empty vector's data() may be null, so OccupancyA alone cannot say
 	if (MOs->getOrbitalWavefunctionType() == RHF) {
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=2.0;
+		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 2.0f);
+		OccupancyA = TempOccA.data();
+		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-		deleteTempOcc = true;
 	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
-			if (i<MOs->NumOccupiedBetaOrbs) OccupancyA[i]=2.0;
-			else OccupancyA[i]=1.0;
+		TempOccA.resize(MOs->NumOccupiedAlphaOrbs);
+		for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
+			if (i<MOs->NumOccupiedBetaOrbs) TempOccA[i]=2.0;
+			else TempOccA[i]=1.0;
 		}
+		OccupancyA = TempOccA.data();
+		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-		deleteTempOcc = true;
 	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
-			long i;
-		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
-		if (OccupancyA) for (i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=1.0;
-		OccupancyB = new float[MOs->NumOccupiedBetaOrbs];
-		if (OccupancyB) for (i=0; i<MOs->NumOccupiedBetaOrbs; i++) OccupancyB[i]=1.0;
+		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 1.0f);
+		OccupancyA = TempOccA.data();
+		haveOccA = true;
+		TempOccB.assign(MOs->NumOccupiedBetaOrbs, 1.0f);
+		OccupancyB = TempOccB.data();
 		Vectors = DataOrNull(MOs->Vectors);
 		VectorsB = DataOrNull(MOs->VectorsB);
-		deleteTempOcc = true;
 //	} else if ((MOs->getOrbitalWavefunctionType() == MCSCF)||(MOs->getOrbitalWavefunctionType() == RHFMP2)||
 //			   ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() == NaturalOrbital))) {
 	} else {
 		OccupancyA = DataOrNull(MOs->OrbOccupation);
+		haveOccA = (OccupancyA != NULL);
 		Vectors = DataOrNull(MOs->Vectors);
 	}
 
-	if ((Vectors == NULL)||(OccupancyA == NULL)) {
-		if (deleteTempOcc) {
-			if (OccupancyA) delete [] OccupancyA;
-			if (OccupancyB) delete [] OccupancyB;
-		}
+	if ((Vectors == NULL)||!haveOccA) {
 		FreeGrid();
 		return;
 	}
 
-	AOVector = new float[NumBasisFuncs];
-	if (AOVector == NULL) throw DataError();
+	std::vector<float> AOVectorStore(NumBasisFuncs);
+	AOVector = AOVectorStore.data();
 
 	//Store the Grid mins and incs at the beginning of the grid
 	GridMax = -1.0e20;
@@ -395,11 +381,6 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 
 	for (long iXPt = 0; iXPt < NumGridPoints; iXPt++) {
 		if (!lProgress->UpdateProgress(iXPt/NumGridPoints)) {	//User canceled so clean things up and abort
-			if (deleteTempOcc) {
-				if (OccupancyA) delete [] OccupancyA;
-				if (OccupancyB) delete [] OccupancyB;
-			}
-			if (AOVector) delete [] AOVector;
 			FreeGrid();
 			return;
 		}
@@ -444,9 +425,4 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 	}
 
 	//Unlock the grid handle and return
-	if (deleteTempOcc) {
-		if (OccupancyA) delete [] OccupancyA;
-		if (OccupancyB) delete [] OccupancyB;
-	}
-	if (AOVector) delete [] AOVector;
 }
