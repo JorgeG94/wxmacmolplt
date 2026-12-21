@@ -71,7 +71,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 				Buffer->GetLine(LineText);
 				long LinePos = 11;
 				long LineLength = strlen(LineText);
-				for (unsigned long icol=0; icol<NumVibs; icol++) {
+				for (long icol=0; icol<NumVibs; icol++) {
 					if (LinePos<LineLength) {
 						token[0]='\0';
 						nchar = 0;
@@ -98,7 +98,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 						lVibs->Symmetry.reserve(NumModes);
 					}
 					long LineLength2 = strlen(LineText);
-					for (unsigned long icol=0; icol<NumVibs; icol++) {
+					for (long icol=0; icol<NumVibs; icol++) {
 						if (LinePos<LineLength2) {
 							token[0]='\0';
 							nchar = 0;
