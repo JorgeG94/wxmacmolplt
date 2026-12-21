@@ -32,7 +32,6 @@ static unsigned short ColorChannelFromXML(float value) {
 WinPrefs *  gPreferences = NULL, * gPrefDefaults = NULL;
 WindowData	gWindowDefault;
 
-using namespace std;
 
 
 
