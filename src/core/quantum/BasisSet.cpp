@@ -421,7 +421,7 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 	if (NumShells<=0) return NULL;	//invalid number of shells
 	if (NumAtoms <= 0) return NULL;
 	//Owned until returned: the DataErrors below must not leak it
-	std::unique_ptr<BasisSet> Basis(new BasisSet(NumAtoms, NumShells));
+	auto Basis = std::make_unique<BasisSet>(NumAtoms, NumShells);
 
 	Buffer->SetFilePos(StartPos);
 	Buffer->SkipnLines(2);	//advance to the first primitive line

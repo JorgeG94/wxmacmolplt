@@ -122,6 +122,8 @@ if(MMP_WERROR_CHANGED_FILES)
             core/quantum/BasisSet.cpp
             core/quantum/DataClasses.cpp
             core/quantum/SurfaceBase.cpp
+            core/quantum/Orb2DSurface.cpp
+            core/quantum/SurfaceUpdate.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
