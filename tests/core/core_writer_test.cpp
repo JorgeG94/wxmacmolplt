@@ -52,6 +52,14 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#include <process.h>
+#define MMP_GETPID _getpid
+#else
+#include <unistd.h>
+#define MMP_GETPID getpid
+#endif
+
 /// Reaches the private data the cases need (MoleculeData befriends it).
 class CoreAccess {
 public:
@@ -185,7 +193,7 @@ std::string Deck(MoleculeData & data) {
 	static unsigned counter = 0;
 	std::error_code ec;
 	std::filesystem::path path = std::filesystem::temp_directory_path(ec);
-	path /= "mmp_writer_test_" + std::to_string(counter++) + ".inp";
+	path /= "mmp_writer_test_" + std::to_string(MMP_GETPID()) + "_" + std::to_string(counter++) + ".inp";
 	std::string text;
 	if (ec || data.GetInputData()->WriteInputFile(path.string(), &data, gPreferences) != 1) {
 		std::printf("FAIL: the deck was not written (%s)\n", path.string().c_str());
@@ -746,7 +754,7 @@ std::string WritePrefs(const WinPrefs & prefs) {
 	static unsigned counter = 0;
 	std::error_code ec;
 	std::filesystem::path path = std::filesystem::temp_directory_path(ec);
-	path /= "mmp_writer_test_" + std::to_string(counter++) + ".prefs.xml";
+	path /= "mmp_writer_test_" + std::to_string(MMP_GETPID()) + "_" + std::to_string(counter++) + ".prefs.xml";
 	prefs.WriteUserPrefs(path.string());
 	bool ok = false;
 	std::string text = ReadWholeFile(path.string(), ok);
@@ -760,7 +768,7 @@ std::string RewritePrefs(const std::string & text) {
 	static unsigned counter = 0;
 	std::error_code ec;
 	std::filesystem::path path = std::filesystem::temp_directory_path(ec);
-	path /= "mmp_writer_test_read_" + std::to_string(counter++) + ".prefs.xml";
+	path /= "mmp_writer_test_read_" + std::to_string(MMP_GETPID()) + "_" + std::to_string(counter++) + ".prefs.xml";
 	{
 		std::ofstream out(path, std::ios::binary);
 		out << text;
@@ -797,7 +805,8 @@ void PrefsUnknownElements() {
 		"</EnergyWindowPreferences>\n"
 		"</MacMolPltPreferences>\n";
 	std::error_code ec;
-	std::filesystem::path path = std::filesystem::temp_directory_path(ec) / "mmp_writer_test_unknown.prefs.xml";
+	std::filesystem::path path = std::filesystem::temp_directory_path(ec) /
+		("mmp_writer_test_unknown_" + std::to_string(MMP_GETPID()) + ".prefs.xml");
 	{
 		std::ofstream out(path, std::ios::binary);
 		out << text;

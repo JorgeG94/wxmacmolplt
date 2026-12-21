@@ -24,6 +24,14 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#include <process.h>
+#define MMP_GETPID _getpid
+#else
+#include <unistd.h>
+#define MMP_GETPID getpid
+#endif
+
 namespace {
 
 int gFailures = 0;
@@ -40,7 +48,7 @@ std::string Deck(InputData & options, MoleculeData & data) {
 	static unsigned counter = 0;
 	std::error_code ec;
 	std::filesystem::path path = std::filesystem::temp_directory_path(ec);
-	path /= "mmp_inputdata_copy_test_" + std::to_string(counter++) + ".inp";
+	path /= "mmp_inputdata_copy_test_" + std::to_string(MMP_GETPID()) + "_" + std::to_string(counter++) + ".inp";
 	if (ec || options.WriteInputFile(path.string(), &data, gPreferences) != 1) {
 		std::printf("FAIL: the deck was not written (%s)\n", path.string().c_str());
 		gFailures++;

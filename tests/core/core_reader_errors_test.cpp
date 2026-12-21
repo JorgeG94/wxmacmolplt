@@ -31,6 +31,14 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#include <process.h>
+#define MMP_GETPID _getpid
+#else
+#include <unistd.h>
+#define MMP_GETPID getpid
+#endif
+
 #if defined(__SANITIZE_ADDRESS__)
 #define MMP_ASAN 1
 #elif defined(__has_feature)
@@ -176,7 +184,7 @@ int main(int argc, char ** argv) {
 
 	std::error_code ec;
 	const fs::path scratch = fs::temp_directory_path(ec) /
-		("mmp_reader_errors_" + std::to_string(static_cast<unsigned long>(std::rand())));
+		("mmp_reader_errors_" + std::to_string(static_cast<unsigned long>(MMP_GETPID())));
 	fs::create_directories(scratch, ec);
 	if (ec) {
 		std::fprintf(stderr, "cannot create %s\n", scratch.string().c_str());
