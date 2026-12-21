@@ -163,7 +163,7 @@ public:
 	void ShowIRIntensity(bool val) {ShowIR = val;};
 };
 
-typedef class XMLElement XMLElement;
+class XMLElement;
 
 class WinPrefs {
 	private:

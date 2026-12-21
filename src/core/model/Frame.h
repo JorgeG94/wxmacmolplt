@@ -16,16 +16,16 @@
 #include "MyTypes.h"
 /* #include "MolDisplayWin.h" */
 
-typedef class MoleculeData MoleculeData;
-typedef class WinPrefs WinPrefs;
-typedef class Progress Progress;
-typedef struct GaussHermiteData GaussHermiteData;
-typedef class BasisSet BasisSet;
-typedef class GradientData GradientData;
-typedef class AtomTypeList AtomTypeList;
-typedef class XMLElement XMLElement;
+class MoleculeData;
+class WinPrefs;
+class Progress;
+struct GaussHermiteData;
+class BasisSet;
+class GradientData;
+class AtomTypeList;
+class XMLElement;
 #ifdef USE_OPENBABEL
-typedef class OBMol OBMol;
+class OBMol;
 #endif
 
 #if defined(WIN32)
@@ -36,7 +36,7 @@ typedef class OBMol OBMol;
 #include <vector>
 #include <map>
 
-typedef class Frame Frame;
+class Frame;
 class Frame {
 		friend class MolDisplayWin;
 		friend class FileReader;

@@ -589,9 +589,9 @@ class OrbitalRec {
 		void setStartingOrbitalOffset(long v) {StartingOffset = v;};
 };
 
-typedef class SurfacePane SurfacePane;
-typedef class SurfacesWin SurfacesWin;
-typedef class Surface Surface;
+class SurfacePane;
+class SurfacesWin;
+class Surface;
 
 class myGLTriangle {
 	public:

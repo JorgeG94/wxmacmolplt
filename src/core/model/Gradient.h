@@ -19,7 +19,7 @@
 #ifndef __MyTypes__
 #include "MyTypes.h"
 #endif
-typedef class XMLElement XMLElement;
+class XMLElement;
 
 class GradientData {
 	private:

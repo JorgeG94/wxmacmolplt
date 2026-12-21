@@ -13,7 +13,7 @@
 #define __BasisSet__
 #include <vector>
 
-typedef class XMLElement XMLElement;
+class XMLElement;
 
 /**
  * The TypeOfShell enum is pretty self explanatory in that it lists the possible

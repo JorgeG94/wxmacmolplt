@@ -16,8 +16,8 @@
 #include "MyTypes.h"
 #endif
 
-typedef class AtomTypeList AtomTypeList;
-typedef class WindowData WindowData;
+class AtomTypeList;
+class WindowData;
 
 /**
  * The main data container for Molecule information.
