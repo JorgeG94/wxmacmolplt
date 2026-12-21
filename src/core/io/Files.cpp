@@ -2148,7 +2148,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 						lFrame = MainData->AddFrame(atmCount, 0);
 						lFrame->time = t+1;
 					}
-					long epos = FindKeyWord(LineText, "done:", 5);
+					long epos = FindKeyWord(LineText, "DONE:", 5);
 					if (epos > 0) {
 						sscanf(&(LineText[epos+5]), "%lf", &(lFrame->Energy));
 					}

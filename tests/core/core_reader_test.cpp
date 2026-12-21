@@ -401,6 +401,32 @@ int main(int argc, char ** argv) {
 		}
 	}
 
+	// The [GEOCONV] section repeats the energies, so cut it off to see that the
+	// "scf done:" comments of [GEOMETRIES] are read on their own.
+	{
+		std::ifstream in(src + "/tests/golden/inputs/molden/geoconv.molden", std::ios::binary);
+		std::string content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		content.resize(content.find("[GEOCONV]"));
+		const std::string cut = "core_reader_test_geometries.molden";
+		{
+			std::ofstream out(cut, std::ios::binary);
+			out << content;
+		}
+		MoleculeData molden(NULL);
+		if (!Read(cut, molden)) {
+			Check(false, "Molden [GEOMETRIES]-only input reads");
+		} else {
+			Check(molden.GetNumFrames() == 2, "Molden [GEOMETRIES]-only input has two frames");
+			molden.SetCurrentFrame(1);
+			double e1 = molden.GetCurrentFramePtr()->GetEnergy();
+			molden.SetCurrentFrame(2);
+			double e2 = molden.GetCurrentFramePtr()->GetEnergy();
+			Check(std::fabs(e1 - (-75.9)) < 1e-9 && std::fabs(e2 - (-75.95)) < 1e-9,
+				  "Molden [GEOMETRIES] energies are read from the 'scf done:' comments");
+		}
+		std::remove(cut.c_str());
+	}
+
 	CheckCMLGradientRoundTrip(src + "/tests/golden/inputs/gamess/exam02.log", 1);
 	CheckCMLGradientRoundTrip(src + "/tests/golden/inputs/gamess/exam10.log", -1);
 
