@@ -12,6 +12,7 @@ set_target_properties(macmolplt_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 nanobind_add_module(_core NB_STATIC src/bindings.cpp)
 target_link_libraries(_core PRIVATE macmolplt_core)
+mmp_enable_warnings(_core)
 
 # A usable package in the build tree (build/python/macmolplt), for the tests.
 set(MMP_PY_BUILD_DIR ${CMAKE_BINARY_DIR}/python/macmolplt)

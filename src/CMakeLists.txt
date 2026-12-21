@@ -82,17 +82,18 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io
     ${CMAKE_CURRENT_SOURCE_DIR}/core/text)
 # stb_truetype is used by core/text/TrueTypeFont.cpp only.
-target_include_directories(macmolplt_core PRIVATE
+target_include_directories(macmolplt_core SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/stb)
 find_package(Threads REQUIRED)
 target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
-option(MMP_WERROR_CHANGED_FILES "Treat warnings in renderer implementation files as errors" ON)
+mmp_enable_warnings(macmolplt_core)
+
+# MSVC only: GCC and Clang get -Werror on every target (MMP_WARNINGS_AS_ERRORS).
+option(MMP_WERROR_CHANGED_FILES "MSVC: treat warnings in the listed files as errors" ON)
 if(MMP_WERROR_CHANGED_FILES)
     if(MSVC)
         set(MMP_WERROR_OPTION /WX)
-    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-        set(MMP_WERROR_OPTION -Werror)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
@@ -268,6 +269,7 @@ if(MMP_WERROR_CHANGED_FILES)
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()
 endif()
+mmp_enable_warnings(wxmacmolplt)
 target_link_libraries(wxmacmolplt PRIVATE
     macmolplt_core ${wxWidgets_LIBRARIES} OpenGL::GL OpenGL::GLU GLEW::GLEW)
 

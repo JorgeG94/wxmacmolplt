@@ -37,9 +37,9 @@ cmake --build build
 - Python: `python -m pip install ".[test]"`, then run
   `python -m pytest -q python/tests` from outside the source tree with
   `MMP_SOURCE_DIR` set to the checkout.
-- `MMP_WERROR_CHANGED_FILES` (on by default) builds the files listed in
-  `src/CMakeLists.txt` with `-Werror`; new or rewritten files belong on that
-  list. Do not turn it off to get a build through.
+- `MMP_WARNINGS_AS_ERRORS` (on by default) builds every target of ours with
+  `-Wall -Wextra -Werror` on GCC/Clang; new targets call `mmp_enable_warnings()`.
+  Do not turn it off to get a build through. MSVC: `/WX` on files in `src/CMakeLists.txt`.
 
 ## Test
 
