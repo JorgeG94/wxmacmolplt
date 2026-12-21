@@ -2402,7 +2402,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	char		LineText[kMaxLineLength];
 	
 	Frame * lFrame = cFrame;
-	if (!Buffer->LocateKeyWord("Cartesian Coordinates of Atoms in Bulk Model", 44)) {
+	if (!Buffer->LocateKeyWord("CARTESIAN COORDINATES OF ATOMS IN BULK MODEL", 44)) {
 		return 0;
 	}	
 	//Grab the tinker coordinate output
@@ -2410,9 +2410,10 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	Buffer->SkipnLines(3);
 	FileOffset StartPos = Buffer->GetFilePos();
 	if (!(Buffer->LocateKeyWord("-----------", 11, -1))) throw DataError();
+	Buffer->BackupnLines(0);	//the dashes may be indented; count whole lines up to their line
 	FileOffset test = Buffer->GetFilePos() - StartPos;
 	Buffer->SetFilePos(StartPos);
-	long numlines = Buffer->GetNumLines(test) - 1;
+	long numlines = Buffer->GetNumLines(test);
 	if (numlines > 0) {
 		if (!SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
@@ -2441,7 +2442,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		char		LineText[kMaxLineLength];
 
 	Frame * lFrame = MainData->cFrame;
-	if (!Buffer->LocateKeyWord("Cartesian Coordinates of Atoms in Bulk Model", 44, EnergyPos)) {
+	if (!Buffer->LocateKeyWord("CARTESIAN COORDINATES OF ATOMS IN BULK MODEL", 44, EnergyPos)) {
 		return 0;
 	}	
 		//Grab the tinker coordinate output from the top of the file
@@ -2452,9 +2453,10 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 	Buffer->SkipnLines(3);
 	FileOffset StartPos = Buffer->GetFilePos();
 	if (!(Buffer->LocateKeyWord("-----------", 11, -1))) throw DataError();
+	Buffer->BackupnLines(0);	//the dashes may be indented; count whole lines up to their line
 	FileOffset test = Buffer->GetFilePos() - StartPos;
 	Buffer->SetFilePos(StartPos);
-	long numlines = Buffer->GetNumLines(test) - 1;
+	long numlines = Buffer->GetNumLines(test);
 	if (numlines > 0) {
 		if (!MainData->SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {

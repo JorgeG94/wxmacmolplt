@@ -35,6 +35,9 @@ public:
 	static void HideAtom(Frame & frame, long atomId) {
 		frame.Atoms[atomId].SetInvisibility(true);
 	}
+	static bool IsMMAtom(const Frame & frame, long atomId) {
+		return frame.Atoms[atomId].IsSIMOMMAtom();
+	}
 };
 
 static void Check(bool ok, const std::string & what) {
@@ -376,6 +379,69 @@ static void CheckFrameMemorySetup() {
 	Check(frame && frame->GetNumAtoms() == 5, "empty first frame takes the atoms it was set up for");
 }
 
+/// Reads `text` as a GAMESS log through a temporary file.
+static bool ReadGAMESSLogText(const std::string & text, MoleculeData & data) {
+	const std::string path = "core_reader_test_fragment.log";
+	{
+		std::ofstream out(path, std::ios::binary);
+		out << text;
+	}
+	bool ok = false;
+	try {
+		ok = Read(path, data);
+	} catch (const DataError &) {
+	} catch (const FileError &) {
+	}
+	std::remove(path.c_str());
+	return ok;
+}
+
+/// QM/MM (SIMOMM) logs. The fixtures are SYNTHETIC: exam01.log with the
+/// sections the parser looks for inserted in the layout the parsing code
+/// expects ("Cartesian Coordinates of Atoms in Bulk Model" with three lines
+/// before the atoms and a dashed line after them; "QM+MM Energy (Hartree):"
+/// followed by the value). They are not from a real GAMESS run.
+static void CheckQMMMLog(const std::string & src, const std::string & dashes) {
+	std::ifstream in(src + "/tests/golden/inputs/gamess/exam01.log", std::ios::binary);
+	std::string log((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+	const std::string tinker =
+		" Cartesian Coordinates of Atoms in Bulk Model\n"
+		"\n"
+		"   Atom  Name        X           Y           Z\n"
+		"     1   O       5.000000    6.000000    7.000000\n"
+		"     2   H       5.500000    6.500000    7.500000\n" + dashes + "\n";
+	size_t at = log.find(" ATOM      ATOMIC                      COORDINATES (BOHR)");
+	// The energy of a step is printed after that step's orbitals, before the next search point.
+	size_t firstFinal = log.find(" BEGINNING GEOMETRY SEARCH POINT NSERCH=   1");
+	size_t secondFinal = log.find(" BEGINNING GEOMETRY SEARCH POINT NSERCH=   2");
+	if (at == std::string::npos || firstFinal == std::string::npos || secondFinal == std::string::npos) {
+		Check(false, "exam01.log has the places for the QM/MM fixture");
+		return;
+	}
+	log.insert(secondFinal, " QM+MM Energy (Hartree):  -99.25\n" + tinker);
+	log.insert(firstFinal, " QM+MM Energy (Hartree):  -99.5\n" + tinker);
+	log.insert(at, " QMMM PROCEDURE IS ON\n" + tinker + "\n");
+
+	MoleculeData plain(NULL);
+	MoleculeData data(NULL);
+	if (!Read(src + "/tests/golden/inputs/gamess/exam01.log", plain) || !ReadGAMESSLogText(log, data)) {
+		Check(false, "QM/MM fixture reads");
+		return;
+	}
+	plain.SetCurrentFrame(1);
+	const long baseAtoms = plain.GetCurrentFramePtr()->GetNumAtoms();
+	data.SetCurrentFrame(1);
+	Frame * frame = data.GetCurrentFramePtr();
+	Check(frame->GetNumAtoms() == baseAtoms + 2, "QM/MM log has the bulk model atoms and the ab initio atoms");
+	if (frame->GetNumAtoms() >= 2) {
+		Check(SceneBuilderTestAccess::IsMMAtom(*frame, 0) && SceneBuilderTestAccess::IsMMAtom(*frame, 1) &&
+			  !SceneBuilderTestAccess::IsMMAtom(*frame, 2), "bulk model atoms are marked as MM atoms");
+		CPoint3D p;
+		Check(frame->GetAtomPosition(1, p) && fabs(p.x - 5.5) < 1e-5 && fabs(p.z - 7.5) < 1e-5,
+			  "bulk model coordinates are read");
+	}
+}
+
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,
 					  double energy = 0.0) {
 	MoleculeData data(NULL);
@@ -410,6 +476,8 @@ int main(int argc, char ** argv) {
 	for (const char * name : {"exam01.log", "exam32.log", "exam34.log", "exam45.log"})
 		for (int percent : {3, 10, 33, 50, 77, 95})
 			CheckTruncatedRead(src + "/tests/golden/inputs/gamess/" + name, percent);
+	CheckQMMMLog(src, "  -----------------------------");
+	CheckQMMMLog(src, "-----------------------------");
 	CheckFile(src, "samples/water.log", 1, 3, -74.9659012171);
 	CheckFile(src, "tests/golden/inputs/water_rhf.inp", 1, 3);
 	CheckFile(src, "tests/golden/inputs/ethanol_2frames.xyz", 2, 9);
