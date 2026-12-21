@@ -100,6 +100,24 @@ static void CheckLineBackups() {
 		  "back up across a CRLF buffer boundary");
 }
 
+/// The constructor's allocations must not leak when it throws; the leak itself
+/// is visible only under AddressSanitizer, here we check the exception.
+static void CheckEmptyFileBufferThrows() {
+	struct Closer { void operator()(FILE * f) const { fclose(f); } };
+	std::unique_ptr<FILE, Closer> file(tmpfile());
+	if (!file) {
+		Check(false, "create temporary file for empty buffer test");
+		return;
+	}
+	bool threwDataError = false;
+	try {
+		BufferFile buffer(file.get(), false);
+	} catch (const DataError &) {
+		threwDataError = true;
+	}
+	Check(threwDataError, "BufferFile on an empty file throws DataError");
+}
+
 /// Line ends are one terminator whether LF, CR or CRLF, also when the CR is the
 /// last byte of the loaded buffer and the LF is the first of the next block.
 static void CheckLineEndingsAcrossBufferBoundary() {
@@ -470,6 +488,7 @@ int main(int argc, char ** argv) {
 	CheckLineBackups();
 	CheckLastLineWithoutNewline();
 	CheckLineEndingsAcrossBufferBoundary();
+	CheckEmptyFileBufferThrows();
 	CheckOrbitalResize();
 	CheckFrameMemorySetup();
 	CheckDefaultConstructedMembers();

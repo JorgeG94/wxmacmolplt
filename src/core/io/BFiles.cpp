@@ -190,27 +190,37 @@ BufferFile::BufferFile(FILE * TargetFileRef, bool Write) {
 		EOLchar = '\r';
 	}
 	
-//check out the file
-	myFile = TargetFileRef;
-	if (Write) {
-		IOType = 1;
-		BufferSize = kBufferSize;
-	} else {
-		IOType = 0;
-		ByteCount = FileLength(myFile);
-		if (ByteCount <= 0) {
-			LogMessage("The requested file is empty.");
-			throw DataError();
+	//A throwing constructor never runs the destructor, so release what was
+	//allocated above before letting the exception go.
+	try {
+		//check out the file
+		myFile = TargetFileRef;
+		if (Write) {
+			IOType = 1;
+			BufferSize = kBufferSize;
+		} else {
+			IOType = 0;
+			ByteCount = FileLength(myFile);
+			if (ByteCount <= 0) {
+				LogMessage("The requested file is empty.");
+				throw DataError();
+			}
+			//Allocate the Buffer
+			BufferSize = (long) MIN(kBufferSize, ByteCount);
+			BlockLengths[0] = ByteCount;
 		}
-//Allocate the Buffer
-		BufferSize = (long) MIN(kBufferSize, ByteCount);
-		BlockLengths[0] = ByteCount;
+		if (BufferSize <= 0) throw MemoryError("Invalid buffer size!");
+		Buffer = new char[BufferSize];
+		if (!Buffer) throw MemoryError("Unable to allocate file buffer");
+		//Got the Buffer so read in the first block
+		AdvanceBuffer();
+	} catch (...) {
+		delete [] Buffer;
+		delete [] BlockLengths;
+		Buffer = NULL;
+		BlockLengths = NULL;
+		throw;
 	}
-	if (BufferSize <= 0) throw MemoryError("Invalid buffer size!");
-	Buffer = new char[BufferSize];
-	if (!Buffer) throw MemoryError("Unable to allocate file buffer");
-//Got the Buffer so read in the first block
-	AdvanceBuffer();
 }
 BufferFile::BufferFile(char * Data, long DataSize)
 {
