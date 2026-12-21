@@ -67,7 +67,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
-            render/OpenGLGraphics.cpp
+            render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
     endif()
 endif()
@@ -126,7 +126,7 @@ set(MMP_SOURCES
     app/zmatrixcalculator.cpp
     render/GLRenderCache.cpp
     render/GLTextRenderer.cpp
-    render/OpenGLGraphics.cpp
+    render/GLRenderBackend.cpp
 )
 
 # Runtime data loaded via wxStandardPaths::GetResourcesDir(). The code expects
