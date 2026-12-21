@@ -16,6 +16,7 @@ add_library(macmolplt_core STATIC
     core/model/MMPPrefs.cpp
     core/model/Scene.cpp
     core/model/ScenePick.cpp
+    core/model/ScenePicker.cpp
     core/model/SceneSurfaceGeometry.cpp
     core/model/Math3D.cpp
     core/model/Messages.cpp
@@ -56,6 +57,7 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp core/model/ScenePick.cpp
+            core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
             render/OpenGLGraphics.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")

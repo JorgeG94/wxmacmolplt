@@ -121,6 +121,19 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/bond-sites
         COMMAND core_bond_sites_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_picking_test tests/core/core_picking_test.cpp)
+    target_link_libraries(core_picking_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_picking_test PRIVATE /WX)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(core_picking_test PRIVATE -Werror)
+    endif()
+    add_test(NAME core/picking
+        COMMAND core_picking_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/samples/water.log
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs/ethanol.pdb)
+
     add_executable(core_scene_records_test tests/core/core_scene_records_test.cpp)
     target_link_libraries(core_scene_records_test PRIVATE macmolplt_core)
     if(MSVC)
