@@ -2023,8 +2023,7 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 	// We make space for the new structure here.  The memory will be owned
 	// by the build palette.
 	struc = new Structure;
-	struc->natoms = natoms_selected;
-	struc->atoms = new mpAtom[struc->natoms];
+	struc->atoms.resize(natoms_selected);
 
 	// The IDs of the selected atoms will be collapsed so that they're
 	// consecutive within the structure.  But to export bonds to the structure,
@@ -2089,13 +2088,7 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 		}
 	}
 
-	struc->nbonds = new_bonds.size();
-	struc->bonds = new Bond[MAX(struc->nbonds,10)];
-	if (new_bonds.size() > 0) {
-		for (size_t i = 0; i < new_bonds.size(); i++) {
-			struc->bonds[i] = new_bonds[i];
-		}
-	}
+	struc->bonds = std::move(new_bonds);
 	delete[] new_ids;
 
 	wxTextEntryDialog *dlg =

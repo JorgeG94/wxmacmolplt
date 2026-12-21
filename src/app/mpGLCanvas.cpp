@@ -1242,7 +1242,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 							MolWin->SetHighliteMode(true);
 							
 							// Add all atoms and select them so they can be adjusted.
-							for (int i = 0; i < structure->natoms; i++) {
+							for (int i = 0; i < structure->GetNumAtoms(); i++) {
 								new_atom = mpAtom(structure->atoms[i]);
 								mMainData->NewAtom(new_atom);
 								lFrame->Atoms[lFrame->GetNumAtoms() - 1].IsSymmetryUnique(MolWin->InSymmetryEditMode());
@@ -1251,7 +1251,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 
 							Bond *bond;
 							bool result;
-							for (int i = 0; i < structure->nbonds; i++) {
+							for (int i = 0; i < structure->GetNumBonds(); i++) {
 								bond = &structure->bonds[i];
 								result = lFrame->AddBond(bond->Atom1 + prev_natoms,
 														 bond->Atom2 + prev_natoms,
@@ -1372,7 +1372,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 							}
 						}
 
-						for (int i = 0; i < structure->natoms; i++) {
+						for (int i = 0; i < structure->GetNumAtoms(); i++) {
 							new_atom = mpAtom(structure->atoms[i]);
 							if (fragId > 0) new_atom.SetFragmentNumber(fragId);
 							mMainData->NewAtom(new_atom);
@@ -1382,7 +1382,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 						}
 
 						Bond *bond;
-						for (int i = 0; i < structure->nbonds; i++) {
+						for (int i = 0; i < structure->GetNumBonds(); i++) {
 							bond = &structure->bonds[i];
 							lFrame->AddBond(bond->Atom1 + prev_natoms,
 											bond->Atom2 + prev_natoms,

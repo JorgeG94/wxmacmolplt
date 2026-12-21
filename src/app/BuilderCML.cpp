@@ -192,11 +192,11 @@ void Structure::WriteXML(XMLElement *parent) const {
 	}
 
 	XMLElement *atoms_el = struc_el->addChildElement("atoms");
-	atoms_el->addAttribute(CML_convert(sizeAttr), natoms);
+	atoms_el->addAttribute(CML_convert(sizeAttr), GetNumAtoms());
 
 	// Export all atoms.
 	XMLElement *atom_el;
-	for (i = 0; i < natoms; i++) {
+	for (i = 0; i < GetNumAtoms(); i++) {
 		atom_el = atoms_el->addChildElement("atom");
 
 		snprintf(line, kMaxLineLength, "a%d", i);
@@ -221,10 +221,10 @@ void Structure::WriteXML(XMLElement *parent) const {
 
 	// Export all bonds.
 	XMLElement *bonds_el = struc_el->addChildElement("bonds");
-	bonds_el->addAttribute(CML_convert(sizeAttr), nbonds);
+	bonds_el->addAttribute(CML_convert(sizeAttr), GetNumBonds());
 
 	XMLElement *bond_el;
-	for (i = 0; i < nbonds; i++) {
+	for (i = 0; i < GetNumBonds(); i++) {
 		bond_el = bonds_el->addChildElement("bond");
 
 		snprintf(line, kMaxLineLength, "b%d", i);
@@ -271,10 +271,12 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 
 	attr = el->getAttributeValue(CML_convert(sizeAttr));
 	if (!attr) return false;
+	long natoms = 0;
 	sscanf(attr, "%ld", &natoms);
+	if (natoms < 0) return false;
 	if (!natoms) return true;
 
-	atoms = new mpAtom[natoms];
+	atoms.assign(natoms, mpAtom());
 
 	i = 0;
 	atom_el = el->getFirstChild();
@@ -322,12 +324,14 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 
 	attr = el->getAttributeValue(CML_convert(sizeAttr));
 	if (!attr) return false;
+	long nbonds = 0;
 	sscanf(attr, "%ld", &nbonds);
+	if (nbonds < 0) return false;
 
 	// Nothing else to do if there aren't any bonds.
 	if (!nbonds) return true;
 
-	bonds = new Bond[nbonds];
+	bonds.assign(nbonds, Bond());
 	i = 0;
 	bond_el = el->getFirstChild();
 	while (bond_el) {

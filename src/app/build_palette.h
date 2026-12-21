@@ -40,10 +40,8 @@ class Structure {
 	friend std::ostream& operator<<(std::ostream& stream, const Structure& s);
 
 	public:
-		mpAtom *atoms;
-		long natoms;
-		Bond *bonds;
-		long nbonds;
+		std::vector<mpAtom> atoms;
+		std::vector<Bond> bonds;
 		std::string FragName;
 		std::string frag_def;
 		wxString name;
@@ -52,7 +50,9 @@ class Structure {
 		int link_site;
 
 		Structure();
-		~Structure();
+
+		long GetNumAtoms() const {return static_cast<long>(atoms.size());}
+		long GetNumBonds() const {return static_cast<long>(bonds.size());}
 
 		void WriteXML(XMLElement *parent) const;
 		bool ReadXML(XMLElement *struc_el);

@@ -91,10 +91,10 @@ void PreviewCanvas::Render() {
 
 	PreviewFrame frame;
 	if (struc) {
-		frame.atoms = struc->atoms;
-		frame.atomCount = struc->natoms;
-		frame.bonds = struc->bonds;
-		frame.bondCount = struc->nbonds;
+		frame.atoms = struc->atoms.data();
+		frame.atomCount = struc->GetNumAtoms();
+		frame.bonds = struc->bonds.data();
+		frame.bondCount = struc->GetNumBonds();
 		frame.pruneAtom = struc->atom_to_prune;
 	}
 	frame.prefs = gPreferences;
@@ -132,10 +132,10 @@ void PreviewCanvas::SetStructure(Structure *structure) {
 	// structures, we need to consider the spatial extent in setting the fov.
 	if (struc) {
 		centroid = CPoint3D(0, 0, 0);
-		for (int i = 0; i < struc->natoms; i++) {
+		for (int i = 0; i < struc->GetNumAtoms(); i++) {
 			centroid += struc->atoms[i].Position;
 		}
-		centroid *= 1.0f / struc->natoms;
+		centroid *= 1.0f / struc->GetNumAtoms();
 	}
 
 	selected = -1;
@@ -194,7 +194,7 @@ int PreviewCanvas::Pick() {
 
 	int nearestAtom = -1;
 	float nearest = 0.0f;
-	for (int i = 0; i < struc->natoms; i++) {
+	for (int i = 0; i < struc->GetNumAtoms(); i++) {
 		const mpAtom & atom = struc->atoms[i];
 		// The sphere GLPreviewRenderer draws.
 		const float radius = gPreferences->GetAtomScale() *

@@ -256,7 +256,7 @@ void BuilderInterface::TabChanged(int index) {
 }
 void BuilderInterface::AddUserStructure(Structure *structure) {
 	if (structure->FragName.size() <= 0) {
-		for (long i = structure->natoms - 1; i >= 0; i--) {
+		for (long i = structure->GetNumAtoms() - 1; i >= 0; i--) {
 			if (structure->atoms[i].Type == 1) {
 				structure->SetPruneAtom(i);
 				break;
@@ -782,23 +782,12 @@ bool BuilderDlg::InStructuresMode(void) const {
 
 Structure::Structure() {
 
-	atoms = NULL;
-	bonds = NULL;
-	natoms = 0;
-	nbonds = 0;
 	atom_to_prune = -1;
 	link_atom = -1;
 
 }
 
 /* ------------------------------------------------------------------------- */
-
-Structure::~Structure() {
-
-	if (atoms) delete[] atoms;
-	if (bonds) delete[] bonds;
-
-}
 
 void BuilderDlg::AddUserStructure(Structure *structure) {
 	
@@ -828,12 +817,12 @@ std::ostream& operator<<(std::ostream& stream, const Structure& s) {
 	
 	std::cout << "------------------------" << std::endl;
 	std::cout << s.name.ToAscii() << std::endl;
-	std::cout << "natoms: " << s.natoms << std::endl;
-	for (i = 0; i < s.natoms; i++) {
+	std::cout << "natoms: " << s.GetNumAtoms() << std::endl;
+	for (i = 0; i < s.GetNumAtoms(); i++) {
 		std::cout << "s.atoms[" << i << "]: " << s.atoms[i] << std::endl;
 	}
-	std::cout << "nbonds: " << s.nbonds << std::endl;
-	for (i = 0; i < s.nbonds; i++) {
+	std::cout << "nbonds: " << s.GetNumBonds() << std::endl;
+	for (i = 0; i < s.GetNumBonds(); i++) {
 		std::cout << "s.bonds[" << i << "]: " << s.bonds[i] << std::endl;
 	}
 	std::cout << "------------------------" << std::endl << std::endl;
@@ -970,7 +959,7 @@ void Structure::SetPruneAtom(long atom_id) {
 	long i;
 
 	// Do nothing if id is out of range.
-	if (atom_id < 0 || atom_id >= natoms) {
+	if (atom_id < 0 || atom_id >= GetNumAtoms()) {
 		return;
 	}
 
@@ -980,7 +969,7 @@ void Structure::SetPruneAtom(long atom_id) {
 	// we're pruning, there should only be one bond for it, and the atom to
 	// link to the bonding site should be on the opposite end.
 	link_atom = -1;
-	for (i = 0; i < nbonds && link_atom == -1; i++) {
+	for (i = 0; i < GetNumBonds() && link_atom == -1; i++) {
 		if (bonds[i].Atom1 == atom_to_prune) {
 			link_atom = bonds[i].Atom2;
 		} else if (bonds[i].Atom2 == atom_to_prune) {
@@ -990,7 +979,7 @@ void Structure::SetPruneAtom(long atom_id) {
 
 	// Now we figure out what the bonding site number of opposite atom is.
 	link_site = 0;
-	for (i = 0; i < nbonds; i++) {
+	for (i = 0; i < GetNumBonds(); i++) {
 		if (bonds[i].Atom1 == link_atom || bonds[i].Atom2 == link_atom) {
 			link_site++;
 		}
