@@ -121,6 +121,8 @@ class BufferFile {
  		bool		DoIt;
 			///Internal routine which takes care of the actual reading/writing to disk
  		void AdvanceBuffer(void);
+			///If at a CR, move onto a following LF (even across a buffer boundary) so CR+LF is one terminator
+ 		void StepOntoLFAfterCR(void);
  	public:
  			//Build a read buffer on the specified (already open!) file
 		///Contructor used to operate on a pre-opened file.

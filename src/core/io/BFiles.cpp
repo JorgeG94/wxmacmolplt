@@ -535,6 +535,21 @@ void BufferFile::BackupnLines(long nBack) {
 		pos = start - 1;
 	}
 }
+//If the current byte is a CR, move onto the LF that follows it so that CR+LF is one line
+//terminator, even when the CR is the last byte of the loaded buffer. Any other byte, a lone CR
+//and a CR at the very end of the file are left as they are. Nothing is read outside the data
+//or the buffer.
+void BufferFile::StepOntoLFAfterCR(void) {
+	FileOffset crPos = BufferStart + BufferPos;
+	if (crPos >= ByteCount || Buffer[BufferPos] != 13) return;
+	if ((crPos + 1) >= ByteCount) return;	//CR is the last byte of the file
+	if ((BufferPos + 1) < BufferSize) {
+		if (Buffer[BufferPos+1] == 10) BufferPos++;
+		return;
+	}
+	SetFilePos(crPos + 1);	//Peek across the buffer boundary: loads the next block
+	if (Buffer[BufferPos] != 10) SetFilePos(crPos);	//not a CRLF, go back to the CR
+}
 void BufferFile::SkipnLines(long nSkip) {
 	for (long nSkipped=0; nSkipped<nSkip; nSkipped++) {	//advance until a line feed or return is found
 		if ((BufferStart+BufferPos)>=ByteCount) throw FileError(eofErr);	//End of file reached
@@ -544,7 +559,7 @@ void BufferFile::SkipnLines(long nSkip) {
 			if ((BufferStart+BufferPos)>=ByteCount) break;	//End of file reached, assume EOL
 			if (BufferPos>=BufferSize) AdvanceBuffer();
 		}
-		if ((Buffer[BufferPos]==13)&&(Buffer[BufferPos+1]==10)) BufferPos++;
+		StepOntoLFAfterCR();
 		BufferPos ++;	//Advance to the first character of the next line
 	}
 }
@@ -577,7 +592,7 @@ FileOffset BufferFile::FindBlankLine(void) {
 			if ((BufferStart+BufferPos)>=ByteCount) break;	//End of file reached, assume EOL
 			if (BufferPos>=BufferSize) AdvanceBuffer();
 		}
-		if ((Buffer[BufferPos]==13)&&(Buffer[BufferPos+1]==10)) BufferPos++;
+		StepOntoLFAfterCR();
 		if (done) BlankLinePos = LineStart;
 		BufferPos ++;
 	}
@@ -657,7 +672,7 @@ long BufferFile::GetNumLines(long size) {
 	while ((BufferStart+BufferPos) < EndPos) {
 		if (BufferPos>=BufferSize) AdvanceBuffer();
 		if ((Buffer[BufferPos] == 13)||(Buffer[BufferPos]==10)) NumLines++;
-		if ((Buffer[BufferPos]==13)&&(Buffer[BufferPos+1]==10)) BufferPos++;
+		StepOntoLFAfterCR();
 		
 		BufferPos++;
 	}

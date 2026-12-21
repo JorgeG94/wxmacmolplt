@@ -15,11 +15,16 @@
 #include "BFiles.h"
 #include "FileReader.h"
 #include "Scene.h"
+#include "GlobalExceptions.h"
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
+#include <vector>
 
 static int gFailures = 0;
 
@@ -88,6 +93,40 @@ static void CheckLineBackups() {
 	buffer.BackupnLines(1);
 	Check(buffer.GetFilePos() == static_cast<FileOffset>(text.find("bravo")),
 		  "back up across a CRLF buffer boundary");
+}
+
+/// Line ends are one terminator whether LF, CR or CRLF, also when the CR is the
+/// last byte of the loaded buffer and the LF is the first of the next block.
+static void CheckLineEndingsAcrossBufferBoundary() {
+	struct Closer { void operator()(FILE * f) const { fclose(f); } };
+	for (const std::string & eol : {std::string("\n"), std::string("\r\n"), std::string("\r")}) {
+		std::string text(kBufferSize - 1, 'a');	// the first terminator starts at the last byte of the buffer
+		text += eol + "bravo" + eol + eol + "delta";
+		const std::string name = eol == "\n" ? "LF" : (eol == "\r" ? "CR" : "CRLF");
+		std::unique_ptr<FILE, Closer> file(tmpfile());
+		if (!file || fwrite(text.data(), 1, text.size(), file.get()) != text.size() ||
+				fflush(file.get()) != 0) {
+			Check(false, "write temporary file for " + name + " line ending test");
+			continue;
+		}
+		const FileOffset bravo = static_cast<FileOffset>(text.find("bravo"));
+		const FileOffset blank = bravo + 5 + static_cast<FileOffset>(eol.size());
+		const FileOffset delta = static_cast<FileOffset>(text.find("delta"));
+
+		BufferFile skipper(file.get(), false);
+		skipper.SkipnLines(1);
+		Check(skipper.GetFilePos() == bravo, name + " skip one line across the buffer end");
+		skipper.SetFilePos(0);
+		skipper.SkipnLines(3);
+		Check(skipper.GetFilePos() == delta, name + " skip three lines across the buffer end");
+
+		BufferFile finder(file.get(), false);
+		Check(finder.FindBlankLine() == blank, name + " find blank line after a boundary line end");
+		Check(finder.GetFilePos() == 0, name + " find blank line restores the position");
+
+		BufferFile counter(file.get(), false);
+		Check(counter.GetNumLines(-1) == 4, name + " count lines across the buffer end");
+	}
 }
 
 /// Reads path the way MolDisplayWin::OpenFile does for these types.
@@ -194,6 +233,50 @@ static void CheckGradientSummary(const std::string & path, long frameIndex,
 		  std::string("gradient maximum is ") + expected + ": " + path);
 }
 
+/// A BufferFile over memory that ends exactly at the last character, so that
+/// reading one byte too far is a heap overflow the sanitizers see.
+static void CheckLastLineWithoutNewline() {
+	for (const std::string & text : {std::string("alpha\nbravo"), std::string("alpha\r\nbravo"),
+									 std::string("alpha\n\n"), std::string("alpha\r")}) {
+		std::vector<char> copy(text.begin(), text.end());
+		BufferFile skipper(copy.data(), static_cast<long>(copy.size()));
+		try {
+			skipper.SkipnLines(2);	// to or past the end of the data, with no newline after the last line
+		} catch (const FileError &) {	// asking for more lines than there are is an error, not a crash
+		}
+		Check(skipper.GetFilePos() <= static_cast<FileOffset>(copy.size()) + 1,
+			  "skip lines up to the end of an unterminated file");
+		BufferFile finder(copy.data(), static_cast<long>(copy.size()));
+		finder.FindBlankLine();
+		Check(finder.GetFilePos() == 0, "find blank line in an unterminated file leaves the position");
+	}
+}
+
+/// Reads a copy of `path` cut to `percent` of its length; the reader must
+/// neither crash nor read outside its buffers. The result is not checked.
+static void CheckTruncatedRead(const std::string & path, int percent) {
+	std::ifstream in(path, std::ios::binary);
+	std::string content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+	content.resize(content.size() * percent / 100);
+	std::string name = path.substr(path.rfind('/') + 1);
+	std::string cut = "core_reader_test_cut_" + name;
+	{
+		std::ofstream out(cut, std::ios::binary);
+		out.write(content.data(), static_cast<std::streamsize>(content.size()));
+	}
+	MoleculeData data(NULL);
+	bool read = false;
+	try {
+		read = Read(cut, data);
+	} catch (const DataError &) {	// the app reports these to the user; a crash is the failure
+	} catch (const FileError &) {
+	} catch (const MemoryError &) {
+	}
+	std::remove(cut.c_str());
+	Check(true, name + " cut to " + std::to_string(percent) + "% reads without crashing (" +
+				(read ? "partial result" : "rejected") + ")");
+}
+
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,
 					  double energy = 0.0) {
 	MoleculeData data(NULL);
@@ -217,7 +300,11 @@ int main(int argc, char ** argv) {
 	}
 	Check(InitCorePreferences(argv[1]), "default preferences read");
 	CheckLineBackups();
+	CheckLastLineWithoutNewline();
+	CheckLineEndingsAcrossBufferBoundary();
 	std::string src(argv[2]);
+	for (int percent : {3, 10, 33, 50, 77, 95})
+		CheckTruncatedRead(src + "/tests/golden/inputs/gamess/exam01.log", percent);
 	CheckFile(src, "samples/water.log", 1, 3, -74.9659012171);
 	CheckFile(src, "tests/golden/inputs/water_rhf.inp", 1, 3);
 	CheckFile(src, "tests/golden/inputs/ethanol_2frames.xyz", 2, 9);
