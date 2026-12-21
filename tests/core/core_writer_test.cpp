@@ -37,6 +37,8 @@
 #include "Internals.h"
 #include "InputData.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -627,17 +629,57 @@ std::string Capture(const std::function<void(BufferFile *)> & write) {
 	return text;
 }
 
-std::string ZMatrixOutput(const std::string & source, int style) {
-	MoleculeData data(NULL);
+/// Distance of x from the nearest half integer (where printing rounds up or down).
+double DistanceFromRoundingBoundary(double x) {
+	const double frac = x - std::floor(x);
+	return std::fabs(frac - 0.5);
+}
+
+/// Reads ethanol.mol and gives it a Z-matrix whose values are not on a rounding
+/// boundary. The writers compute every value from the Cartesian coordinates, and
+/// those of ethanol.mol give a dihedral of about -121.22805, which prints as ...80
+/// or ...81 depending on whether the compiler contracts multiply-adds (arm64 does).
+/// So the connectivity comes from GuessInit, the values are set to chosen round
+/// numbers (two decimals, a dihedral near 180 moved to 170 so that its sign cannot
+/// flip), and the Cartesians are rebuilt from them. The writers then recompute values
+/// within float noise of the chosen ones, and this checks that each printed value is
+/// at least 1e-3 of its last digit away from a rounding boundary.
+bool ReadEthanolWithChosenZMatrix(const std::string & source, MoleculeData & data) {
 	if (!ReadInput(source + "/tests/golden/inputs/ethanol.mol", data)) {
 		std::printf("FAIL: could not read ethanol.mol\n");
 		gFailures++;
-		return std::string();
+		return false;
 	}
 	data.InitializeInternals();
 	Internals * internals = data.GetInternalCoordinates();
 	internals->CreateMOPacInternals(3 * data.GetMaximumAtomCount());
-	internals->GetMOPacStyle()->GuessInit(&data);
+	MOPacInternals * zmat = internals->GetMOPacStyle();
+	zmat->GuessInit(&data);
+	const long natoms = data.GetCurrentFramePtr()->GetNumAtoms();
+	for (long atom = 1; atom < natoms; atom++) {
+		for (short part = 0; part < std::min<long>(atom, 3); part++) {
+			double value = std::round(zmat->GetValue(atom, part) * 100.0) / 100.0;
+			if (part == 2 && std::fabs(value) > 179.0) value = std::copysign(170.0, value);
+			zmat->SetValue(atom, part, static_cast<float>(value));
+		}
+	}
+	zmat->InternalsToCartesians(&data, gPreferences, 0);
+	zmat->CartesiansToInternals(&data);
+	for (long atom = 1; atom < natoms; atom++) {
+		for (short part = 0; part < std::min<long>(atom, 3); part++) {
+			const double digits = (part == 0) ? 1e5 : 1e4;	// %10.5f for a bond, %8.4f for an angle
+			const double margin = DistanceFromRoundingBoundary(zmat->GetValue(atom, part) * digits);
+			Check(margin >= 1e-3, "Z-matrix value " + std::to_string(atom) + "." + std::to_string(part)
+				+ " is away from a rounding boundary");
+		}
+	}
+	return true;
+}
+
+std::string ZMatrixOutput(const std::string & source, int style) {
+	MoleculeData data(NULL);
+	if (!ReadEthanolWithChosenZMatrix(source, data)) return std::string();
+	Internals * internals = data.GetInternalCoordinates();
 	return Capture([&](BufferFile * file) {
 		if (style == 0) internals->WriteCoordinatesToFile(file, &data, gPreferences);
 		else if (style == 1) internals->WriteMPCZMatCoordinatesToFile(file, &data, gPreferences);
@@ -648,11 +690,7 @@ std::string ZMatrixOutput(const std::string & source, int style) {
 /// The whole deck with a Z-matrix and a $ZMAT group, for ethanol.
 std::string ZMatrixDeck(const std::string & source, CoordinateType coord) {
 	MoleculeData data(NULL);
-	if (!ReadInput(source + "/tests/golden/inputs/ethanol.mol", data)) {
-		std::printf("FAIL: could not read ethanol.mol\n");
-		gFailures++;
-		return std::string();
-	}
+	if (!ReadEthanolWithChosenZMatrix(source, data)) return std::string();
 	InputData * options = data.GetInputData();
 	options->Data->SetCoordType(coord);
 	options->Data->SetNumZVar(3 * data.GetCurrentFramePtr()->GetNumAtoms() - 6);
