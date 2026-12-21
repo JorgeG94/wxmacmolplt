@@ -27,7 +27,6 @@ class WindowData;
  * basis set, geometries, GAMESS options, etc.
  */
 class MoleculeData {
-		friend class MolDisplayWin;
 		friend class FileReader;
 		friend class GoldenDump;
 		friend class CoreAccess;
@@ -317,6 +316,17 @@ class MoleculeData {
 		const CPoint3D & GetCentroid(void) const {return Centroid;}
 		const CPoint3D & GetMolCentroid(void) const {return MolCentroid;}
 		float GetMaxSize(void) const {return MaxSize;}
+		/// The one line label of the molecule, null when it has none.
+		const char * GetDescription(void) const {return Description;}
+		/// True when GAMESS input options exist. GetInputData creates them when they do not.
+		bool HasInputData(void) const {return InputOptions != nullptr;}
+		/// Set the rotation matrix (SetModelRotation takes Euler angles instead).
+		void SetRotationMatrix(const Matrix4D rotation);
+		/** Take over the current frame of source (a molecule read from the clipboard) in place of
+		 * this molecule's current frame, which is deleted. The frame keeps its place in the frame list.
+		 * The larger of the two MaxAtoms (and its rotated coordinates) and a basis set this molecule lacks
+		 * come along. source is left without frames and must not be used except for deleting it. */
+		void ReplaceCurrentFrame(MoleculeData & source);
 		const std::vector<Annotation *> & GetAnnotations(void) const {return Annotations;}
 		/// The annotation at index (unchecked, as before); the molecule owns it.
 		Annotation * GetAnnotation(long index) const {return Annotations[index];}

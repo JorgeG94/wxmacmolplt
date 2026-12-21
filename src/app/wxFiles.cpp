@@ -89,7 +89,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 		Prefs->SetLineWidth(dlg->getImageRatio());
 
 		if (dlg->GetMovieChoice() == 0) {	//Multi-frame animation
-			ProgressInd->SetScaleFactor(100.0f / MainData->NumFrames);
+			ProgressInd->SetScaleFactor(100.0f / MainData->GetNumFrames());
 			includeEP = dlg->AddEnergyPlot();
 			
 			if(includeEP) {	//Add the energy plot to the movie
@@ -109,14 +109,15 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				ePlotmemDC.SelectObject(*ePlotbmp);
 			}
 
-			for(int i = 1; i <= MainData->NumFrames; ++i) {
+			for(int i = 1; i <= MainData->GetNumFrames(); ++i) {
 				if(!ProgressInd->UpdateProgress((float)i)) {
 					throw UserCancel();
 				}
 				
 				MainData->SetCurrentFrame(i);
 				
-				for (const std::unique_ptr<Surface> & temp : MainData->cFrame->Surfaces) temp->RotateEvent(MainData);
+				for (long iSurf = 0; iSurf < MainData->GetCurrentFramePtr()->GetNumSurfaces(); iSurf++)
+					MainData->GetCurrentFramePtr()->GetSurface(iSurf)->RotateEvent(MainData);
 				MainData->ResetRotation();
 				ReleaseLists();
 					//Generate the possibly hi-res image
@@ -151,13 +152,13 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 			}
 		} else { //normal mode movie
 			bool savedrawmode=false;
-			if(!MainData->cFrame->Vibs) {
+			if(!MainData->GetCurrentFramePtr()->GetFrequencies()) {
 				wxLogMessage(_("Error! No normal modes found when trying to create a normal mode animation. Aborted!"));
 				throw UserCancel();
 			}
-			Frame * lFrame = MainData->cFrame;
+			Frame * lFrame = MainData->GetCurrentFramePtr();
 			
-			long cmode = (lFrame->GetNumAtoms()) * (lFrame->Vibs->CurrentMode);
+			long cmode = (lFrame->GetNumAtoms()) * (lFrame->GetFrequencies()->CurrentMode);
 			long AnimationSpeed = Prefs->GetAnimationSpeed();
 			float offsetFactor = 1.0f/(4.5f*AnimationSpeed);
 			float VectorScale = Prefs->GetVectorScale();
@@ -177,11 +178,11 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				if(!Prefs->GetAnimateMode()) MainData->SetDrawMode(false);
 			}
 
-			mpAtom *lAtoms = lFrame->Atoms.data();
+			mpAtom *lAtoms = lFrame->GetAtomData();
 			long iatm;
 			for(iatm = 0; iatm < (lFrame->GetNumAtoms()); ++iatm) {
 				SavedAtoms[iatm] = lAtoms[iatm].Position;
-				ModeOffset[iatm] = lFrame->Vibs->NormMode[iatm + cmode];
+				ModeOffset[iatm] = lFrame->GetFrequencies()->NormMode[iatm + cmode];
 				ModeOffset[iatm] *= VectorScale;
 			}
 			MainData->ResetRotation();

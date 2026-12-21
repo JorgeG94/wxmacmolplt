@@ -169,6 +169,10 @@ void MoleculeData::GetRotationMatrix(Matrix4D copy) {
 	CopyMatrix(TotalRotation, copy);
 }
 
+void MoleculeData::SetRotationMatrix(const Matrix4D rotation) {
+	CopyMatrix(rotation, TotalRotation);
+}
+
 const Matrix4D& MoleculeData::GetRotationMatrix() const {
 	return TotalRotation;
 }
@@ -1708,6 +1712,28 @@ void MoleculeData::SetCurrentFrame(long FrameNum) {
 		if (cFrame->NextFrame) cFrame = cFrame->NextFrame;
 		CurrentFrame++;
 	}
+}
+void MoleculeData::ReplaceCurrentFrame(MoleculeData & source) {
+	Frame * incoming = source.cFrame;
+	incoming->PreviousFrame = cFrame->PreviousFrame;
+	incoming->NextFrame = cFrame->NextFrame;
+	if (cFrame->PreviousFrame) cFrame->PreviousFrame->NextFrame = incoming;
+	if (cFrame->NextFrame) cFrame->NextFrame->PreviousFrame = incoming;
+	cFrame->PreviousFrame = cFrame->NextFrame = NULL;
+	if (cFrame == Frames) Frames = incoming;
+	delete cFrame;
+	cFrame = incoming;
+	if (source.MaxAtoms > MaxAtoms) {
+		MaxAtoms = source.MaxAtoms;
+		if (RotCoords) delete [] RotCoords;
+		RotCoords = source.RotCoords;
+		source.RotCoords = NULL;
+	}
+	if (source.Basis && !Basis) {
+		Basis = source.Basis;
+		source.Basis = NULL;
+	}
+	source.cFrame = source.Frames = NULL;	//this frame is now in use here
 }
 bool MoleculeData::SurfaceExportPossible(void) {
 	return cFrame->SurfaceExportPossible();

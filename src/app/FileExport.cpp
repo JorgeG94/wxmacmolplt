@@ -51,8 +51,7 @@ void MolDisplayWin::ExportGAMESS(BufferFile * Buffer, bool AllFrames) {
 		lInputOptions->Data->WriteToFile(Buffer, MainData, Prefs, basisTest);
 	} else {
 		long savedFrame	= MainData->GetCurrentFrame();
-		MainData->CurrentFrame = 1;
-		MainData->cFrame = MainData->Frames;
+		MainData->SetCurrentFrame(1);
 		for (int iframe=0; iframe<MainData->GetNumFrames(); ++iframe) {
 			Buffer->WriteLine(mmp::Format("! Frame # %d", iframe+1), true);
 
@@ -60,8 +59,7 @@ void MolDisplayWin::ExportGAMESS(BufferFile * Buffer, bool AllFrames) {
 			
 			MainData->AdvanceFrame();
 		}
-		MainData->CurrentFrame = 1;
-		MainData->cFrame = MainData->Frames;
+		MainData->SetCurrentFrame(1);
 		MainData->SetCurrentFrame(savedFrame);
 
 		if ((lInputOptions->Data->GetCoordType() == ZMTCoordType)||
@@ -110,19 +108,19 @@ void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
 	}
 	Buffer->WriteLine("", true);
 
-	Frame * lFrame = MainData->Frames;
+	Frame * lFrame = MainData->GetFirstFrame();
 	float	UnitFactor = 1.0f;
 	if (lEOpts->GetDisplayUnits() == kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
-	long NumFrames = MainData->NumFrames;
+	long NumFrames = MainData->GetNumFrames();
 	if (!AllFrames) {
-		lFrame = MainData->cFrame;
+		lFrame = MainData->GetCurrentFramePtr();
 		NumFrames = 1;
 	}
 	for (long i=0; i<NumFrames; ++i) {
-		text = mmp::Format("%f", lFrame->time);
+		text = mmp::Format("%f", lFrame->GetTime());
 		Buffer->PutText(text.c_str());
 		if (PlotTE) {
-			text = mmp::Format("\t%f", (lFrame->Energy-lEOpts->GetY1Zero())*UnitFactor);
+			text = mmp::Format("\t%f", (lFrame->GetEnergy()-lEOpts->GetY1Zero())*UnitFactor);
 			Buffer->PutText(text.c_str());
 		}
 		if (PlotMPE) {
@@ -134,7 +132,7 @@ void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
 			Buffer->PutText(text.c_str());
 		}
 		if (PlotPE) {
-			text = mmp::Format("\t%f", (lFrame->Energy - lFrame->GetKineticEnergy() - lEOpts->GetY1Zero())*UnitFactor);
+			text = mmp::Format("\t%f", (lFrame->GetEnergy() - lFrame->GetKineticEnergy() - lEOpts->GetY1Zero())*UnitFactor);
 			Buffer->PutText(text.c_str());
 		}
 		if (lPOpts->PlotRMSGradient()) {
@@ -161,31 +159,31 @@ void MolDisplayWin::WriteTabbedEnergies(BufferFile * Buffer, bool AllFrames) {
 		}
 		Buffer->WriteLine("", true);
 
-		lFrame = lFrame->NextFrame;
+		lFrame = lFrame->GetNextFrame();
 		if (!lFrame) break;
 	}
 }
 void MolDisplayWin::WriteFrequencies(BufferFile * Buffer) {
 	std::string text;
 	Frame * lFrame;
-	lFrame = MainData->cFrame;
+	lFrame = MainData->GetCurrentFramePtr();
 
-	if (!lFrame->Vibs) return;
+	if (!lFrame->GetFrequencies()) return;
 
-	bool haveInten = (lFrame->Vibs->Intensities.size() > 0);
-	bool haveRaman = (lFrame->Vibs->RamanIntensity.size() > 0);
+	bool haveInten = (lFrame->GetFrequencies()->Intensities.size() > 0);
+	bool haveRaman = (lFrame->GetFrequencies()->RamanIntensity.size() > 0);
 
 	Buffer->PutText("Frequency\tIntensity");
 	if (haveRaman) Buffer->PutText("\tRaman Intensity");
 	Buffer->WriteLine("", true);
-	for (long i=0; i<lFrame->Vibs->GetNumModes(); ++i) {
-		Buffer->PutText(lFrame->Vibs->Frequencies[i].c_str());
+	for (long i=0; i<lFrame->GetFrequencies()->GetNumModes(); ++i) {
+		Buffer->PutText(lFrame->GetFrequencies()->Frequencies[i].c_str());
 		if (haveInten) {
-			text = mmp::Format("\t%f", lFrame->Vibs->GetIntensity(i));
+			text = mmp::Format("\t%f", lFrame->GetFrequencies()->GetIntensity(i));
 			Buffer->PutText(text.c_str());
 		}
 		if (haveRaman) {
-			text = mmp::Format("\t%f", lFrame->Vibs->GetRamanIntensity(i));
+			text = mmp::Format("\t%f", lFrame->GetFrequencies()->GetRamanIntensity(i));
 			Buffer->PutText(text.c_str());
 		}
 		Buffer->WriteLine("", true);
@@ -196,25 +194,25 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 	std::string text;
 
 	Frame * lFrame;
-	lFrame = MainData->Frames;
-	long NumFrames = MainData->NumFrames;
+	lFrame = MainData->GetFirstFrame();
+	long NumFrames = MainData->GetNumFrames();
 	if (!AllFrames) {
-		lFrame = MainData->cFrame;
+		lFrame = MainData->GetCurrentFramePtr();
 		NumFrames = 1;
 	}
 
 	if (AnimateMode) {	//One geometry with all normal modes
-		if (!lFrame->Vibs) return;
-		mpAtom * lAtoms = lFrame->Atoms.data();
+		if (!lFrame->GetFrequencies()) return;
+		mpAtom * lAtoms = lFrame->GetAtomData();
 		long	i, iatm;
-		long cmode = (lFrame->GetNumAtoms())*(lFrame->Vibs->CurrentMode);
+		long cmode = (lFrame->GetNumAtoms())*(lFrame->GetFrequencies()->CurrentMode);
 		std::vector<CPoint3D> ModeOffset(lFrame->GetNumAtoms());
 		std::vector<CPoint3D> tempAtoms(lFrame->GetNumAtoms());
 		float	VectorScale = Prefs->GetVectorScale();
 		float offsetFactor = 1.0/40.0;
 		for (iatm=0; iatm<(lFrame->GetNumAtoms()); ++iatm) {
 			tempAtoms[iatm] = lAtoms[iatm].Position;
-			ModeOffset[iatm] = lFrame->Vibs->NormMode[iatm+cmode];
+			ModeOffset[iatm] = lFrame->GetFrequencies()->NormMode[iatm+cmode];
 			ModeOffset[iatm] *= VectorScale;
 		}
 		for (i=0; i<20; ++i) {
@@ -229,26 +227,26 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
 			text = mmp::Format("Frequency %s Frame %ld", 
-					lFrame->Vibs->Frequencies[lFrame->Vibs->CurrentMode].c_str(), i+1);
+					lFrame->GetFrequencies()->Frequencies[lFrame->GetFrequencies()->CurrentMode].c_str(), i+1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
 				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].Type-1);
 				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), tempAtoms[j].x,
 					tempAtoms[j].y, tempAtoms[j].z);
 				Buffer->PutText(text.c_str());
-				CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
+				CPoint3D * lMode = &(lFrame->GetFrequencies()->NormMode[(j + cmode)]);
 				text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 				Buffer->WriteLine(text, true);
 			}
 		}
 	} else if (AllModes) {
-		if (!lFrame->Vibs) return;
-			mpAtom * lAtoms = lFrame->Atoms.data();
-		for (long i=0; i<lFrame->Vibs->GetNumModes(); ++i) {
+		if (!lFrame->GetFrequencies()) return;
+			mpAtom * lAtoms = lFrame->GetAtomData();
+		for (long i=0; i<lFrame->GetFrequencies()->GetNumModes(); ++i) {
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
 			text = mmp::Format("Frequency %s", 
-					lFrame->Vibs->Frequencies[i].c_str());
+					lFrame->GetFrequencies()->Frequencies[i].c_str());
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
 				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].Type-1);
@@ -256,34 +254,34 @@ void MolDisplayWin::WriteXYZFile(BufferFile * Buffer, bool AllFrames, bool AllMo
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
 				Buffer->PutText(text.c_str());
 				long cmode = (lFrame->GetNumAtoms())*i;
-				CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
+				CPoint3D * lMode = &(lFrame->GetFrequencies()->NormMode[(j + cmode)]);
 				text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 				Buffer->WriteLine(text, true);
 			}
 		}
 	} else {	
 		for (long i=0; i<NumFrames; ++i) {
-				mpAtom * lAtoms = lFrame->Atoms.data();
+				mpAtom * lAtoms = lFrame->GetAtomData();
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
-			text = mmp::Format("%lf Frame %ld", lFrame->Energy, i+1);
+			text = mmp::Format("%lf Frame %ld", lFrame->GetEnergy(), i+1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
 				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].GetType()-1);
 				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), lAtoms[j].Position.x,
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
 				Buffer->PutText(text.c_str());
-				if (lFrame->Vibs) {	//There are normal modes with this frame so setup drawing parameters
+				if (lFrame->GetFrequencies()) {	//There are normal modes with this frame so setup drawing parameters
 					if (MainData->GetDrawMode()) {	//Are we supposed to show the normal mode?
-						long cmode = (lFrame->GetNumAtoms())*(lFrame->Vibs->CurrentMode);
-						CPoint3D * lMode = &(lFrame->Vibs->NormMode[(j + cmode)]);
+						long cmode = (lFrame->GetNumAtoms())*(lFrame->GetFrequencies()->CurrentMode);
+						CPoint3D * lMode = &(lFrame->GetFrequencies()->NormMode[(j + cmode)]);
 						text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 						Buffer->PutText(text.c_str());
 					}
 				}
 				Buffer->WriteLine("", true);
 			}
-			lFrame = lFrame->NextFrame;
+			lFrame = lFrame->GetNextFrame();
 			if (!lFrame) break;
 		}
 	}
@@ -292,10 +290,10 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 	std::string Line;
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 		//The first line is the molecule name so copy out the current description
-	if (MainData->Description)
-		Buffer->PutText(MainData->Description);
-	else if (MainData->InputOptions) {
-		const char * temp = MainData->InputOptions->Data->GetTitle();
+	if (MainData->GetDescription())
+		Buffer->PutText(MainData->GetDescription());
+	else if (MainData->HasInputData()) {
+		const char * temp = MainData->GetInputData()->Data->GetTitle();
 		if (temp) {
 			Buffer->PutText(temp);
 		}
@@ -303,8 +301,8 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 	Buffer->WriteLine("", true);
 		//2nd line may contain various program data
 	Buffer->PutText("  MacMolPlt                       ");
-	if (lFrame->Energy != 0.0) {
-		Line = mmp::Format("%12.5f", lFrame->Energy);
+	if (lFrame->GetEnergy() != 0.0) {
+		Line = mmp::Format("%12.5f", lFrame->GetEnergy());
 		Buffer->PutText(Line.c_str());
 	}
 	Buffer->WriteLine("", true);	//finish off 2nd line and leave 3rd line blank
@@ -312,7 +310,7 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 	Line = mmp::Format("%3ld%3ld  0  0  0  0  0  0  0  0  0 v2000",
 		lFrame->GetNumAtoms(), lFrame->GetNumBonds());
 	Buffer->WriteLine(Line, true);
-		mpAtom * lAtoms = lFrame->Atoms.data();
+		mpAtom * lAtoms = lFrame->GetAtomData();
 		long i;
 	for (i=0; i<lFrame->GetNumAtoms(); ++i) {
 		const std::string Label = Prefs->GetAtomLabel(lAtoms[i].GetType()-1);
@@ -322,7 +320,7 @@ void MolDisplayWin::WriteMDLMolFile(BufferFile * Buffer) {
 		Buffer->WriteLine(Line, true);
 	}
 	if (lFrame->GetNumBonds() > 0) {
-		Bond * lBonds = lFrame->Bonds.data();
+		Bond * lBonds = lFrame->GetBondData();
 		for (i=0; i<lFrame->GetNumBonds(); ++i) {
 			int	type = lBonds[i].Order;
 			if (type>3 || type<=0) type = 1;
@@ -340,7 +338,7 @@ void MolDisplayWin::WriteVRMLFile(BufferFile * Buffer) {
 	Buffer->PutText("\n");
 
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	mpAtom * lAtoms = lFrame->Atoms.data();
+	mpAtom * lAtoms = lFrame->GetAtomData();
 
 	//drawing atoms
 
@@ -380,7 +378,7 @@ void MolDisplayWin::WriteVRMLFile(BufferFile * Buffer) {
 	}
 
 	//drawing bonds
-	Bond * lBonds = lFrame->Bonds.data();
+	Bond * lBonds = lFrame->GetBondData();
 	long NumBonds = lFrame->GetNumBonds();
 	double BondSize = Prefs->GetQD3DBondWidth();
 	//float dotProd;

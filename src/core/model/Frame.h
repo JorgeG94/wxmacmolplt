@@ -38,7 +38,6 @@ class OBMol;
 
 class Frame;
 class Frame {
-		friend class MolDisplayWin;
 		friend class FileReader;
 		friend class GoldenDump;
 		friend class CoreAccess;
@@ -101,6 +100,8 @@ class Frame {
 		const Surface * GetSurface(long SurfaceNum) const;
 		Surface * GetSurfaceWithID(long SurfaceID);
 		const std::vector<OrbitalRec *> * GetOrbitalSetVector(void) const {return &Orbs;};
+		/// Append an orbital set; the frame takes ownership.
+		void AddOrbitalSet(OrbitalRec * orbitals) {Orbs.push_back(orbitals);}
 		void DeleteSurface(long SurfaceNum);
 		void DeleteSurfaceWithID(long SurfaceID);
 		/// The frame takes ownership of the surface and returns it (non-owning,

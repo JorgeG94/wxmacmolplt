@@ -316,8 +316,8 @@ void MolDisplayWin::StopAnimations(void) {
 	if (ModeAnimationData) { //if data already exists toggle off the animation
 		ModeAnimationData->m_timer.Stop();
 		MainData->SetDrawMode(ModeAnimationData->SavedDrawMode);
-		for (int iatm=0; iatm<(MainData->cFrame->GetNumAtoms()); iatm++) {
-			MainData->cFrame->Atoms[iatm].Position = ModeAnimationData->SavedCoordinates[iatm];
+		for (int iatm=0; iatm<(MainData->GetCurrentFramePtr()->GetNumAtoms()); iatm++) {
+			MainData->GetCurrentFramePtr()->GetAtom(iatm).Position = ModeAnimationData->SavedCoordinates[iatm];
 		}
 		delete ModeAnimationData;
 		ModeAnimationData = NULL;
@@ -334,10 +334,10 @@ void MolDisplayWin::StopAnimations(void) {
 }
 
 void MolDisplayWin::OnFrameAnimationTimer(wxTimerEvent & /*event*/) {
-	if (MainData->CurrentFrame>=MainData->NumFrames)
+	if (MainData->GetCurrentFrame()>=MainData->GetNumFrames())
 		ChangeFrames(1);
 	else
-		ChangeFrames(MainData->CurrentFrame+1);
+		ChangeFrames(MainData->GetCurrentFrame()+1);
 }
 
 void MolDisplayWin::createMenuBar(void) {
@@ -571,17 +571,17 @@ void MolDisplayWin::AdjustMenus(void) {
 	else
 		menuViewStyle->Check(MMP_BALLANDSTICKMODE, true);
 
-	if (MainData->NumFrames > 1 ) {
+	if (MainData->GetNumFrames() > 1 ) {
 		menuFile->Enable(MMP_DELETEFRAME, true);
 		menuView->Enable(MMP_ANIMATEFRAMES, true);
 		menuMolecule->Enable(MMP_MINFRAMEMOVEMENTS, true);
 	}
-	if (MainData->cFrame->Vibs) {
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
 		menuView->Enable(MMP_SHOWMODE, true);
 		menuView->Enable(MMP_ANIMATEMODE, true);
 		menuView->Check(MMP_SHOWMODE, MainData->GetDrawMode());
-		if (MainData->cFrame->Vibs->CurrentMode>0) menuView->Enable(MMP_PREVMODE, true);
-		if (MainData->cFrame->Vibs->CurrentMode<(MainData->cFrame->Vibs->NumModes-1))
+		if (MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode>0) menuView->Enable(MMP_PREVMODE, true);
+		if (MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode<(MainData->GetCurrentFramePtr()->GetFrequencies()->NumModes-1))
 			menuView->Enable(MMP_NEXTMODE, true);
 		menuView->Enable(MMP_OFFSETMODE, true);
 		menuMolecule->Enable(MMP_INVERTNORMALMODE, true);
@@ -609,8 +609,8 @@ void MolDisplayWin::OnRedoUpdate( wxUpdateUIEvent& event ) {
 }
 
 void MolDisplayWin::OnAddHydrogensUpdate( wxUpdateUIEvent& event ) {
-	event.Enable((MainData->cFrame->GetNumAtoms() > 0) && InEditMode());
-	menuBuild->Enable(MMP_DELETEHYDROGENS, (MainData->cFrame->GetNumAtoms() > 0) &&
+	event.Enable((MainData->GetCurrentFramePtr()->GetNumAtoms() > 0) && InEditMode());
+	menuBuild->Enable(MMP_DELETEHYDROGENS, (MainData->GetCurrentFramePtr()->GetNumAtoms() > 0) &&
 	                  InEditMode());
 }
 
@@ -632,7 +632,7 @@ void MolDisplayWin::OnShowSymmetryEdit(wxUpdateUIEvent& event) {
  * @param event The update event.
  */
 void MolDisplayWin::UpdateAtomsOptions(wxUpdateUIEvent& event) {
-	event.Enable(MainData->cFrame->GetNumAtoms() > 0);
+	event.Enable(MainData->GetCurrentFramePtr()->GetNumAtoms() > 0);
 }
 
 /*!
@@ -648,7 +648,7 @@ void MolDisplayWin::OnPasteUpdate(wxUpdateUIEvent& event) {
 
 	event.Enable(false);
 	//paste is allowed for empty frames or while in edit mode
-	if ((MainData->cFrame->GetNumAtoms() == 0)||InEditMode()) {
+	if ((MainData->GetCurrentFramePtr()->GetNumAtoms() == 0)||InEditMode()) {
 		if (wxTheClipboard->Open()) {
 			if (wxTheClipboard->IsSupported(wxDF_TEXT) ||
 				wxTheClipboard->IsSupported(wxDF_UNICODETEXT) ||
@@ -665,12 +665,12 @@ void MolDisplayWin::OnPasteUpdate(wxUpdateUIEvent& event) {
 
 void MolDisplayWin::OnSelectNoneUpdate(wxUpdateUIEvent& event) {
 	/* menuEdit->Enable(wxID_CLEAR, mHighliteState && InEditMode()); */
-	event.Enable(MainData->cFrame->GetNumAtomsSelected() > 0);
+	event.Enable(MainData->GetCurrentFramePtr()->GetNumAtomsSelected() > 0);
 }
 
 void MolDisplayWin::OnSelectAllUpdate(wxUpdateUIEvent& event) {
 	/* menuEdit->Enable(wxID_CLEAR, mHighliteState && InEditMode()); */
-	event.Enable(MainData->cFrame->GetNumAtoms() > 0);
+	event.Enable(MainData->GetCurrentFramePtr()->GetNumAtoms() > 0);
 }
 
 /**
@@ -696,9 +696,9 @@ void MolDisplayWin::OnAnnotationDihedralUpdate( wxUpdateUIEvent& event ) {
 }
 void MolDisplayWin::OnShowSymOpsUpdate( wxUpdateUIEvent& event ) {
 	bool state = false;
-	if (MainData->InputOptions) {
-		if (MainData->InputOptions->Data) {
-			GAMESSPointGroup pg = MainData->InputOptions->Data->GetPointGroup();
+	if (MainData->HasInputData()) {
+		if (MainData->GetInputData()->Data) {
+			GAMESSPointGroup pg = MainData->GetInputData()->Data->GetPointGroup();
 			if ((pg > GAMESS_C1)&&(pg!=GAMESS_S2N)&&(pg <GAMESS_TD)) {
 				state = true;
 			}
@@ -715,7 +715,7 @@ void MolDisplayWin::OnShowPatternUpdate( wxUpdateUIEvent& event ) {
 	event.Check(Prefs->Show2DPattern());
 }
 void MolDisplayWin::OnEFPWireFrameUpdate( wxUpdateUIEvent& event ) {
-	event.Enable(MainData->FragmentNames.size()>0);
+	event.Enable(MainData->GetFragmentNames().size()>0);
 	event.Check(Prefs->ShowEFPWireFrame());
 }
 void MolDisplayWin::OnAutoRotationUpdate( wxUpdateUIEvent& event ) {
@@ -729,9 +729,9 @@ void MolDisplayWin::OnShowPointGroupUpdate( wxUpdateUIEvent& event ) {
 	event.Enable(false);
 	GAMESSPointGroup pg = GAMESS_C1;
 	int pgOrder = 1;
-	if (MainData->InputOptions) {
-		pg = MainData->InputOptions->Data->GetPointGroup();
-		pgOrder = MainData->InputOptions->Data->GetPointGroupOrder();
+	if (MainData->HasInputData()) {
+		pg = MainData->GetInputData()->Data->GetPointGroup();
+		pgOrder = MainData->GetInputData()->Data->GetPointGroupOrder();
 	}
 	if ((pg<GAMESS_C1)||(pg>NumberGAMESSPointGroups)) pg = GAMESS_C1;
 	wxString pgString;
@@ -760,14 +760,14 @@ void MolDisplayWin::OnShowPointGroupUpdate( wxUpdateUIEvent& event ) {
 }
 void MolDisplayWin::OnMoleculeCreateLLMPathUpdate( wxUpdateUIEvent& event ) {
 	event.Enable(false);
-	if (MainData->NumFrames > 1 ) {
-		if (MainData->CurrentFrame < MainData->NumFrames) {
+	if (MainData->GetNumFrames() > 1 ) {
+		if (MainData->GetCurrentFrame() < MainData->GetNumFrames()) {
 			Frame * lFrame = MainData->GetCurrentFramePtr();
 			Frame * lnFrame = lFrame->GetNextFrame();
 			if (lFrame->GetNumAtoms() == lnFrame->GetNumAtoms()) {
 				bool good = true;
 				for (long i=0; i<lFrame->GetNumAtoms(); i++) {
-					if (lFrame->Atoms[i].Type != lnFrame->Atoms[i].Type) {
+					if (lFrame->GetAtom(i).Type != lnFrame->GetAtom(i).Type) {
 						good = false;
 						break;
 					}
@@ -877,7 +877,7 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 										OrbSet = NULL;
 									}
 								}
-								if (OrbSet != NULL) lFrame->Orbs.push_back(OrbSet);
+								if (OrbSet != NULL) lFrame->AddOrbitalSet(OrbSet);
 							}
 						}
 					}
@@ -931,7 +931,7 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 		//Many of the exports are specific to a single frame so need to make sure a frame animation or a mode animation is stopped.
 	StopAnimations();
 	itemCount = 11;
-	if (MainData->cFrame->GetNumberNormalModes() > 0) {
+	if (MainData->GetCurrentFramePtr()->GetNumberNormalModes() > 0) {
 		vibs = true;
 		wildcards.Append(wxT("|Frequencies (*.txt)|*.txt"));
 		itemCount++;
@@ -995,7 +995,7 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 			exportOptionsDlg = new ExportOptionsDialog(this);
 			exportOptionsDlg->setFileType(type);
 			if (index == animGIFIndex) {
-				exportOptionsDlg->EnableModeMovie((MainData->cFrame->GetNumberNormalModes() > 0));
+				exportOptionsDlg->EnableModeMovie((MainData->GetCurrentFramePtr()->GetNumberNormalModes() > 0));
 				if (MainData->GetNumFrames() > 1) {
 					exportOptionsDlg->EnableFrameMovie(true);
 					exportOptionsDlg->SetMovieChoice(0);
@@ -1086,12 +1086,12 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 							}
 							bool AllModes = false;
 							bool AnimateMode = false;
-							if (!AllFrames && MainData->cFrame->Vibs) {
-								if (MainData->cFrame->Vibs->GetNumModes() > 1) {
+							if (!AllFrames && MainData->GetCurrentFramePtr()->GetFrequencies()) {
+								if (MainData->GetCurrentFramePtr()->GetFrequencies()->GetNumModes() > 1) {
 									AllModes = (wxMessageBox(wxT("Should all normal modes be included\?"),
 															  wxT(""), wxYES_NO | wxICON_QUESTION) == wxYES);
 								}
-								if (!AllModes && (MainData->cFrame->Vibs->GetNumModes() > 0)) {
+								if (!AllModes && (MainData->GetCurrentFramePtr()->GetFrequencies()->GetNumModes() > 0)) {
 									AnimateMode = (wxMessageBox(wxT("Would you like to include data to animate the current normal mode\?"),
 															 wxT(""), wxYES_NO | wxICON_QUESTION) == wxYES);
 								}
@@ -1138,7 +1138,7 @@ void MolDisplayWin::menuFileOpen(wxCommandEvent &event) {
 	//Its possible we could handle this here if the current data is empty?
 	//On the Mac Open always opens a new window
 #ifndef __WXMAC__
-	if (!Dirty && (MainData->NumFrames == 1) && (MainData->MaxAtoms == 0)) {
+	if (!Dirty && (MainData->GetNumFrames() == 1) && (MainData->GetMaximumAtomCount() == 0)) {
 		//First need to use an open file dialog
 		wxString filename = wxFileSelector(wxT("Choose a file to open"),
 										   wxT(""), wxT(""), wxT(""),
@@ -1556,8 +1556,8 @@ void MolDisplayWin::menuEditUndo(wxCommandEvent &/*event*/) {
 	}
 	mUndoBuffer.UndoOperation();
 	mHighliteState = false;
-	for (long i=0; i<MainData->cFrame->GetNumAtoms(); i++) {
-		if (MainData->cFrame->Atoms[i].GetSelectState()) {
+	for (long i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 			mHighliteState = true;
 			break;
 		}
@@ -1571,8 +1571,8 @@ void MolDisplayWin::menuEditUndo(wxCommandEvent &/*event*/) {
 void MolDisplayWin::menuEditRedo(wxCommandEvent &/*event*/) {
 	mUndoBuffer.RedoOperation();
 	mHighliteState = false;
-	for (long i=0; i<MainData->cFrame->GetNumAtoms(); i++) {
-		if (MainData->cFrame->Atoms[i].GetSelectState()) {
+	for (long i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 			mHighliteState = true;
 			break;
 		}
@@ -1639,20 +1639,20 @@ void MolDisplayWin::menuEditCopyNWChemCoordinates(wxCommandEvent &/*event*/) {
 }
 void MolDisplayWin::CopyCoordinates(short ctype) const {
 	//Now copy the coords
-	Frame *     lFrame = MainData->cFrame;
+	Frame *     lFrame = MainData->GetCurrentFramePtr();
 	wxString textBuffer;
 	
 	try {
 		if (ctype == 0) {	// GAMESS style atomic_symbol  atomic_number  x  y  z
 			wxString    Label;
 			for (long iatm=0; iatm<lFrame->GetNumAtoms(); iatm++) {
-				if (mHighliteState && !lFrame->Atoms[iatm].GetSelectState()) continue;
-				Label = AtomLabel(Prefs, lFrame->Atoms[iatm].GetType()-1);
+				if (mHighliteState && !lFrame->GetAtom(iatm).GetSelectState()) continue;
+				Label = AtomLabel(Prefs, lFrame->GetAtom(iatm).GetType()-1);
 				textBuffer.Append(Label);
 				Label.Printf(wxT("   %5.1f  %13.8f  %13.8f  %13.8f\r"),
-								 (float) (lFrame->Atoms[iatm].GetType()), 
-								 lFrame->Atoms[iatm].Position.x, lFrame->Atoms[iatm].Position.y,
-								 lFrame->Atoms[iatm].Position.z);
+								 (float) (lFrame->GetAtom(iatm).GetType()), 
+								 lFrame->GetAtom(iatm).Position.x, lFrame->GetAtom(iatm).Position.y,
+								 lFrame->GetAtom(iatm).Position.z);
 				textBuffer.Append(Label);
 			}
 		} else if (ctype == 1) {	// GAMESS style z-matrix
@@ -1672,12 +1672,12 @@ void MolDisplayWin::CopyCoordinates(short ctype) const {
 		} else if (ctype == 2) {
 			wxString    Label;
 			for (long iatm=0; iatm<lFrame->GetNumAtoms(); iatm++) {
-				if (mHighliteState && !lFrame->Atoms[iatm].GetSelectState()) continue;
-				Label = AtomLabel(Prefs, lFrame->Atoms[iatm].GetType()-1);
+				if (mHighliteState && !lFrame->GetAtom(iatm).GetSelectState()) continue;
+				Label = AtomLabel(Prefs, lFrame->GetAtom(iatm).GetType()-1);
 				textBuffer.Append(Label);
 				Label.Printf(wxT("   %13.8f  %13.8f  %13.8f\r"),
-							 lFrame->Atoms[iatm].Position.x, lFrame->Atoms[iatm].Position.y,
-							 lFrame->Atoms[iatm].Position.z);
+							 lFrame->GetAtom(iatm).Position.x, lFrame->GetAtom(iatm).Position.y,
+							 lFrame->GetAtom(iatm).Position.z);
 				textBuffer.Append(Label);
 			}
 		}
@@ -1702,7 +1702,7 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 				if (CML) {
 					BeginOperation();
 					try {
-						if ((MainData->NumFrames > 1)||InEditMode()) {
+						if ((MainData->GetNumFrames() > 1)||InEditMode()) {
 							MoleculeData *	tdatap = new MoleculeData(this);
 							if (!tdatap) return;
 							BufferFile *Buffer = new BufferFile(CML, strlen(CML));
@@ -1711,50 +1711,30 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 									CreateFrameSnapShot();
 									//In builder mode copy the selected atoms over
 									bool CopyAllAtoms = true;
-									for (long i=0; i<tdatap->cFrame->GetNumAtoms(); i++) {
-										if (tdatap->cFrame->Atoms[i].GetSelectState()) {
+									for (long i=0; i<tdatap->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+										if (tdatap->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 											CopyAllAtoms = false;
 											break;
 										}
 									}
-									long initialAtomCount = MainData->cFrame->GetNumAtoms();
-									for (long i=0; i<tdatap->cFrame->GetNumAtoms(); i++) {
-										if (CopyAllAtoms || tdatap->cFrame->Atoms[i].GetSelectState()) {
-											MainData->NewAtom(tdatap->cFrame->Atoms[i], false);
+									long initialAtomCount = MainData->GetCurrentFramePtr()->GetNumAtoms();
+									for (long i=0; i<tdatap->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+										if (CopyAllAtoms || tdatap->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
+											MainData->NewAtom(tdatap->GetCurrentFramePtr()->GetAtom(i), false);
 										}
 									}
 									for (long i=0; i<initialAtomCount; i++) {
-										MainData->cFrame->SetAtomSelection(i, false);
+										MainData->GetCurrentFramePtr()->SetAtomSelection(i, false);
 									}
-									for (long i=initialAtomCount; i<MainData->cFrame->GetNumAtoms(); i++) {
-										MainData->cFrame->SetAtomSelection(i, true);
+									for (long i=initialAtomCount; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+										MainData->GetCurrentFramePtr()->SetAtomSelection(i, true);
 									}
 									MainData->AtomAdded();//update global structures after all atoms are added
 									if (Prefs->GetAutoBond())
-										MainData->cFrame->SetBonds(Prefs, false, ProgressInd);
+										MainData->GetCurrentFramePtr()->SetBonds(Prefs, false, ProgressInd);
 									mHighliteState = true;
 								} else {
-									tdatap->cFrame->PreviousFrame = MainData->cFrame->PreviousFrame;
-									tdatap->cFrame->NextFrame = MainData->cFrame->NextFrame;
-									if (MainData->cFrame->PreviousFrame)
-										MainData->cFrame->PreviousFrame->NextFrame = tdatap->cFrame;
-									if (MainData->cFrame->NextFrame)
-										MainData->cFrame->NextFrame->PreviousFrame = tdatap->cFrame;
-									MainData->cFrame->PreviousFrame = MainData->cFrame->NextFrame = NULL;
-									if (MainData->cFrame == MainData->Frames) MainData->Frames = tdatap->cFrame;
-									delete MainData->cFrame;
-									MainData->cFrame = tdatap->cFrame;
-									if (tdatap->MaxAtoms > MainData->MaxAtoms) {
-										MainData->MaxAtoms = tdatap->MaxAtoms;
-										if (MainData->RotCoords) delete [] MainData->RotCoords;
-										MainData->RotCoords = tdatap->RotCoords;
-										tdatap->RotCoords = NULL;
-									}
-									if (tdatap->Basis && !MainData->Basis) {
-										MainData->Basis = tdatap->Basis;
-										tdatap->Basis = NULL;
-									}
-									tdatap->cFrame = tdatap->Frames = NULL; //this frame is now in use in MainData
+									MainData->ReplaceCurrentFrame(*tdatap);
 								}
 							}
 							if (Buffer) delete Buffer;
@@ -1795,7 +1775,7 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 void MolDisplayWin::PasteText(void) {
 	StopAnimations();
 	//relax this restriction later (while in build mode)
-	if ((MainData->cFrame->GetNumAtoms() != 0)&&!InEditMode()) return;    //Do not allow pasting if there are already atoms in this frame
+	if ((MainData->GetCurrentFramePtr()->GetNumAtoms() != 0)&&!InEditMode()) return;    //Do not allow pasting if there are already atoms in this frame
 	if (wxTheClipboard->Open()) {
 		if (wxTheClipboard->IsSupported(wxDF_TEXT)||
 			wxTheClipboard->IsSupported(wxDF_UNICODETEXT)) {
@@ -1803,7 +1783,7 @@ void MolDisplayWin::PasteText(void) {
 			long        iline;
 			int			test, Type;
 			CPoint3D    Position, offset;
-			long initialAtomCount = MainData->cFrame->GetNumAtoms();
+			long initialAtomCount = MainData->GetCurrentFramePtr()->GetNumAtoms();
 			
 			wxTextDataObject data;
 			wxTheClipboard->GetData(data);
@@ -1816,9 +1796,13 @@ void MolDisplayWin::PasteText(void) {
 			BufferFile * TextBuffer=NULL;
 			try {
 				TextBuffer = new BufferFile(tbuf, text.Length());
-				if ((MainData->NumFrames == 1)&&(MainData->cFrame->GetNumAtoms()==0)) {
+				if ((MainData->GetNumFrames() == 1)&&(MainData->GetCurrentFramePtr()->GetNumAtoms()==0)) {
 					//If this is the only frame, make sure it is init'ed
-					InitRotationMatrix(MainData->TotalRotation);
+					{
+						Matrix4D initial_rotation;
+						InitRotationMatrix(initial_rotation);
+						MainData->SetRotationMatrix(initial_rotation);
+					}
 				}
 				long NumLines = TextBuffer->GetNumLines(-1);
 				// There may be up to NumLines atoms so dimension memory accordingly
@@ -1843,7 +1827,7 @@ void MolDisplayWin::PasteText(void) {
 						if ((Type > 255)&&(((Type - 255) < 1)||((Type - 255) > NumLines))) break;
 						MainData->NewAtom(Type, Position, false);
 						//A special atom was entered, store its offset (with the atom it belongs to).
-						if ((Type > 115)&&!MainData->cFrame->AddSpecialAtom(offset, MainData->cFrame->GetNumAtoms()-1)) break;
+						if ((Type > 115)&&!MainData->GetCurrentFramePtr()->AddSpecialAtom(offset, MainData->GetCurrentFramePtr()->GetNumAtoms()-1)) break;
 					}
 				}
 				MainData->AtomAdded();
@@ -1862,20 +1846,20 @@ void MolDisplayWin::PasteText(void) {
 			}
 
 			//If there were special atoms found turn on drawing by default
-			if (!MainData->cFrame->SpecialAtoms.empty()) MainData->SetSpecialAtomDrawMode(true);
+			if (!MainData->GetCurrentFramePtr()->GetSpecialAtomOffsets().empty()) MainData->SetSpecialAtomDrawMode(true);
 
 			for (long i=0; i<initialAtomCount; i++) {
-				MainData->cFrame->SetAtomSelection(i, false);
+				MainData->GetCurrentFramePtr()->SetAtomSelection(i, false);
 			}
-			for (long i=initialAtomCount; i<MainData->cFrame->GetNumAtoms(); i++) {
-				MainData->cFrame->SetAtomSelection(i, true);
+			for (long i=initialAtomCount; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+				MainData->GetCurrentFramePtr()->SetAtomSelection(i, true);
 			}
 			if (Prefs->GetAutoBond())
-				MainData->cFrame->SetBonds(Prefs, false, ProgressInd);
+				MainData->GetCurrentFramePtr()->SetBonds(Prefs, false, ProgressInd);
 			//Now reset the display to take into account the new atoms
 			if (initialAtomCount == 0) {
 				MainData->CenterModelWindow();
-				if (MainData->MaxSize > 0.1) MainData->WindowSize = 2.0*MainData->MaxSize;
+				if (MainData->GetMaxSize() > 0.1) MainData->SetMoleculeSize(2.0*MainData->GetMaxSize());
 				MainData->ResetRotation();
 			} else {
 				mHighliteState = true;
@@ -1894,8 +1878,8 @@ void MolDisplayWin::menuEditSelectAll(wxCommandEvent &/*event*/) {
 
 	// Select each atom in the current frame and update.
 	SetHighliteMode(true);
-	for (int i = 0; i < MainData->cFrame->GetNumAtoms(); i++) {
-		MainData->cFrame->SetAtomSelection(i, true);
+	for (int i = 0; i < MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		MainData->GetCurrentFramePtr()->SetAtomSelection(i, true);
 	}
 	SelectionChanged(true);
 	UpdateModelDisplay();
@@ -1907,7 +1891,7 @@ void MolDisplayWin::menuEditSelectAll(wxCommandEvent &/*event*/) {
 void MolDisplayWin::menuEditSelectNone(wxCommandEvent &/*event*/) {
 
 	// Deselect each atom in the current frame and update.
-	MainData->cFrame->resetAllSelectState();
+	MainData->GetCurrentFramePtr()->resetAllSelectState();
 	SetHighliteMode(false);
 	SelectionChanged(true);
 	UpdateModelDisplay();
@@ -1998,16 +1982,16 @@ void MolDisplayWin::OnSaveStructureUpdate(wxUpdateUIEvent& event) {
 
 	// Only require some atoms to be selected in order to save a 
 	// prototype. A single atom as a prototype doesn't make sense.
-	event.Enable(MainData->cFrame->GetNumAtomsSelected() > 1);
+	event.Enable(MainData->GetCurrentFramePtr()->GetNumAtomsSelected() > 1);
 
 }
 
 void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 
 	StopAnimations();
-	Frame *frame = MainData->cFrame;
-	mpAtom *atoms = frame->Atoms.data();
-	Bond *bonds = frame->Bonds.data();
+	Frame *frame = MainData->GetCurrentFramePtr();
+	mpAtom *atoms = frame->GetAtomData();
+	Bond *bonds = frame->GetBondData();
 	Structure *struc;
 	int si = 0;
 	int ai, bi;
@@ -2044,7 +2028,7 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 				has_efrag = true;
 				if (fragId < 0) {
 					fragId = atoms[ai].GetFragmentNumber();
-					struc->FragName = MainData->FragmentNames[fragId-1];
+					struc->FragName = MainData->GetFragmentName(fragId-1);
 				} else if (fragId != atoms[ai].GetFragmentNumber()) {
 					MessageAlert("A prototype can consist of only a single effective fragment.");
 					delete struc;
@@ -2070,10 +2054,9 @@ void MolDisplayWin::menuBuilderSaveStructure(wxCommandEvent &/*event*/) {
 	// If this prototype is an effective fragment with a special definition,
 	// we have to save out its raw text.
 	if (struc->FragName.size()) {
-		std::map<std::string, EFrag>::iterator frag;
-		frag = MainData->efrags.find(struc->FragName);
-		if (frag != MainData->efrags.end()) {
-			struc->frag_def = std::string(frag->second.GetText());
+		const EFrag * frag = MainData->GetEffectiveFragmentDefinition(struc->FragName);
+		if (frag) {
+			struc->frag_def = std::string(frag->GetText());
 		}
 	}
 
@@ -2128,16 +2111,16 @@ void MolDisplayWin::menuViewShowNormalMode(wxCommandEvent &/*event*/) {
 }
 
 void MolDisplayWin::menuViewPrevNormalMode(wxCommandEvent &/*event*/) {
-	if (MainData->cFrame->Vibs) {
-		if (MainData->cFrame->Vibs->CurrentMode>0) {
-			ChangeModes(MainData->cFrame->Vibs->CurrentMode - 1);
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
+		if (MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode>0) {
+			ChangeModes(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode - 1);
 		}
 	}
 }
 void MolDisplayWin::menuViewNextNormalMode(wxCommandEvent &/*event*/) {
-	if (MainData->cFrame->Vibs) {
-		if (MainData->cFrame->Vibs->CurrentMode<(MainData->cFrame->Vibs->NumModes-1)) {
-			ChangeModes(MainData->cFrame->Vibs->CurrentMode + 1);
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
+		if (MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode<(MainData->GetCurrentFramePtr()->GetFrequencies()->NumModes-1)) {
+			ChangeModes(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode + 1);
 		}
 	}
 }
@@ -2187,8 +2170,8 @@ void MolDisplayWin::OnModeAnimation(wxTimerEvent & /*event*/) {
 			ModeAnimationData->offsetFactor *= -1.0;
 		}
 		ModeAnimationData->iPoint += ModeAnimationData->inc;
-		Frame * lFrame = MainData->cFrame;
-		mpAtom * lAtoms = lFrame->Atoms.data();
+		Frame * lFrame = MainData->GetCurrentFramePtr();
+		mpAtom * lAtoms = lFrame->GetAtomData();
 		for (int iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 			lAtoms[iatm].Position.x += ModeAnimationData->offsetFactor*(ModeAnimationData->ModeOffset[iatm].x);
 			lAtoms[iatm].Position.y += ModeAnimationData->offsetFactor*(ModeAnimationData->ModeOffset[iatm].y);
@@ -2201,15 +2184,15 @@ void MolDisplayWin::menuViewAnimateMode(wxCommandEvent &/*event*/) {
 	if (ModeAnimationData) { //if data already exists toggle off the animation
 		ModeAnimationData->m_timer.Stop();
 		MainData->SetDrawMode(ModeAnimationData->SavedDrawMode);
-		for (int iatm=0; iatm<(MainData->cFrame->GetNumAtoms()); iatm++) {
-			MainData->cFrame->Atoms[iatm].Position = ModeAnimationData->SavedCoordinates[iatm];
+		for (int iatm=0; iatm<(MainData->GetCurrentFramePtr()->GetNumAtoms()); iatm++) {
+			MainData->GetCurrentFramePtr()->GetAtom(iatm).Position = ModeAnimationData->SavedCoordinates[iatm];
 		}
 		delete ModeAnimationData;
 		ModeAnimationData = NULL;
 		ResetModel(false);
 	} else {
-		if (!MainData->cFrame->Vibs) return;
-		Frame * lFrame = MainData->cFrame;
+		if (!MainData->GetCurrentFramePtr()->GetFrequencies()) return;
+		Frame * lFrame = MainData->GetCurrentFramePtr();
 		ModeAnimationData = new ModeAnimation();
 		ModeAnimationData->SavedDrawMode = false;
 		ModeAnimationData->iPoint = 1;
@@ -2221,16 +2204,16 @@ void MolDisplayWin::menuViewAnimateMode(wxCommandEvent &/*event*/) {
 			ModeAnimationData->SavedDrawMode = true;
 			if (!Prefs->GetAnimateMode()) MainData->SetDrawMode(false);
 		}
-		long cmode = (lFrame->GetNumAtoms())*(lFrame->Vibs->CurrentMode);
+		long cmode = (lFrame->GetNumAtoms())*(lFrame->GetFrequencies()->CurrentMode);
 		//The offset factor may need some work yet...
 		ModeAnimationData->NumPoints = Prefs->GetAnimationSpeed();
 		ModeAnimationData->offsetFactor = 1.0/(4.5*Prefs->GetAnimationSpeed());
 		float   VectorScale = Prefs->GetVectorScale();
-		mpAtom * lAtoms = lFrame->Atoms.data();
+		mpAtom * lAtoms = lFrame->GetAtomData();
 		CPoint3D temp;
 		for (int iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 			ModeAnimationData->SavedCoordinates.push_back(lAtoms[iatm].Position);
-			temp = lFrame->Vibs->NormMode[iatm+cmode];
+			temp = lFrame->GetFrequencies()->NormMode[iatm+cmode];
 			temp *= VectorScale;
 			ModeAnimationData->ModeOffset.push_back(temp);
 		}
@@ -2280,10 +2263,10 @@ void MolDisplayWin::menuViewShowBothAtomLabels(wxCommandEvent &/*event*/)
 	Dirtify();
 }
 void MolDisplayWin::menuViewAddMarkAnnotation(wxCommandEvent &/*event*/) {
-	for (int i=0; i<MainData->cFrame->GetNumAtoms(); i++) {
-		if (MainData->cFrame->GetAtomSelection(i)) {
+	for (int i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		if (MainData->GetCurrentFramePtr()->GetAtomSelection(i)) {
 			AnnotationMarker * t = new AnnotationMarker(i);
-			MainData->Annotations.push_back(t);
+			MainData->AddAnnotation(t);
 		}
 	}
 	UpdateModelDisplay();
@@ -2329,19 +2312,19 @@ void MolDisplayWin::menuViewEFP_Wireframe(wxCommandEvent &/*event*/)
 }
 
 void MolDisplayWin::menuViewToggleAIAtomsVis(wxCommandEvent &/*event*/) {
-	MainData->cFrame->toggleAbInitioVisibility();
+	MainData->GetCurrentFramePtr()->toggleAbInitioVisibility();
 	ResetModel(false);
 	Dirtify();
 }
 
 void MolDisplayWin::menuViewToggleMMAtomsVis(wxCommandEvent &/*event*/) {
-	MainData->cFrame->toggleMMAtomVisibility();
+	MainData->GetCurrentFramePtr()->toggleMMAtomVisibility();
 	ResetModel(false);
 	Dirtify();
 }
 
 void MolDisplayWin::menuViewToggleEFPAtomsVis(wxCommandEvent &/*event*/) {
-	MainData->cFrame->toggleEFPVisibility();
+	MainData->GetCurrentFramePtr()->toggleEFPVisibility();
 	ResetModel(false);
 	Dirtify();
 }
@@ -2353,10 +2336,10 @@ void MolDisplayWin::menuViewAnimateFrames(wxCommandEvent &/*event*/) {
 		m_timer.Stop();
 		timerRunning = false;
 	} else {
-		if (MainData->CurrentFrame >= MainData->NumFrames)
+		if (MainData->GetCurrentFrame() >= MainData->GetNumFrames())
 			ChangeFrames(1);
 		else
-			ChangeFrames(MainData->CurrentFrame+1);
+			ChangeFrames(MainData->GetCurrentFrame()+1);
 		m_timer.SetOwner(this, MMP_ANIMATEFRAMESTIMER);
 		m_timer.Start(AnimateTime, wxTIMER_CONTINUOUS);
 		timerRunning = true;
@@ -2364,13 +2347,13 @@ void MolDisplayWin::menuViewAnimateFrames(wxCommandEvent &/*event*/) {
 }
 
 void MolDisplayWin::menuViewShrink_10(wxCommandEvent &/*event*/) {
-	MainData->WindowSize = Camera::ZoomByFactor(MainData->WindowSize, 1.1f);
+	MainData->SetMoleculeSize(Camera::ZoomByFactor(MainData->GetMoleculeSize(), 1.1f));
 	ResetView();
 	Dirtify();
 }
 
 void MolDisplayWin::menuViewEnlarge_10(wxCommandEvent &/*event*/) {
-	MainData->WindowSize = Camera::ZoomByFactor(MainData->WindowSize, 0.9f);
+	MainData->SetMoleculeSize(Camera::ZoomByFactor(MainData->GetMoleculeSize(), 0.9f));
 	ResetView();
 	Dirtify();
 }
@@ -2388,15 +2371,18 @@ void MolDisplayWin::menuViewRotateInPlace(const Matrix4D new_m) {
 	Matrix4D ri;
 	CPoint3D trans_centroid, rot_centroid, rot2_centroid;
 
-	trans_centroid = MainData->MolCentroid - MainData->Centroid;
-	Rotate3DPt(MainData->TotalRotation, trans_centroid, &rot_centroid);
+	Matrix4D rotation;
+	MainData->GetRotationMatrix(rotation);
+	trans_centroid = MainData->GetMolCentroid() - MainData->GetCentroid();
+	Rotate3DPt(rotation, trans_centroid, &rot_centroid);
 
-	CopyMatrix(new_m, MainData->TotalRotation);
+	MainData->SetRotationMatrix(new_m);
 
-	InverseMatrix(MainData->TotalRotation, ri);
+	InverseMatrix(new_m, ri);
 	Rotate3DPt(ri, rot_centroid, &rot2_centroid);
-	MainData->Centroid = rot2_centroid - MainData->MolCentroid;
-	MainData->Centroid *= -1.0;
+	CPoint3D new_centroid = rot2_centroid - MainData->GetMolCentroid();
+	new_centroid *= -1.0;
+	MainData->SetModelCenter(&new_centroid);
 	MainData->ResetRotation();
 	ResetView();
 	Dirtify();
@@ -2438,10 +2424,10 @@ void MolDisplayWin::menuViewRotate180_horizontal(wxCommandEvent &/*event*/) {
 
 	Matrix4D tmp;
 	Matrix4D new_m;
-	CopyMatrix(MainData->TotalRotation, tmp);
+	MainData->GetRotationMatrix(tmp);
 	MainData->FlipRotation(0);
-	CopyMatrix(MainData->TotalRotation, new_m);
-	CopyMatrix(tmp, MainData->TotalRotation);
+	MainData->GetRotationMatrix(new_m);
+	MainData->SetRotationMatrix(tmp);
 	menuViewRotateInPlace(new_m);
 }
 
@@ -2449,10 +2435,10 @@ void MolDisplayWin::menuViewRotate180_vertical(wxCommandEvent &/*event*/) {
 
 	Matrix4D tmp;
 	Matrix4D new_m;
-	CopyMatrix(MainData->TotalRotation, tmp);
+	MainData->GetRotationMatrix(tmp);
 	MainData->FlipRotation(1);
-	CopyMatrix(MainData->TotalRotation, new_m);
-	CopyMatrix(tmp, MainData->TotalRotation);
+	MainData->GetRotationMatrix(new_m);
+	MainData->SetRotationMatrix(tmp);
 	menuViewRotateInPlace(new_m);
 }
 
@@ -2465,7 +2451,10 @@ void MolDisplayWin::menuViewRotatePrinciple_orientation(wxCommandEvent &/*event*
 
 void MolDisplayWin::menuViewRotateOther(wxCommandEvent &/*event*/) {
 	StopAnimations();
-	MainData->Centroid = MainData->MolCentroid;
+	{
+		CPoint3D center = MainData->GetMolCentroid();
+		MainData->SetModelCenter(&center);
+	}
 	SetScreenPlane * temp = new SetScreenPlane(this);
 	temp->Show();
 }
@@ -2540,15 +2529,15 @@ void MolDisplayWin::menuMoleculeMinimizeFrameMovements(wxCommandEvent &/*event*/
 }
 void MolDisplayWin::menuSetPointGroup(wxCommandEvent &event) {
 	GAMESSPointGroup pg = (GAMESSPointGroup)(event.GetId() - MMP_PGC1 + GAMESS_C1);
-	if (! MainData->InputOptions) MainData->InputOptions.reset(new InputData);
-	MainData->InputOptions->Data->SetPointGroup(pg);
+	MainData->GetInputData();	//creates the input options when they do not exist
+	MainData->GetInputData()->Data->SetPointGroup(pg);
 	ResetView();
 	Dirtify();
 }
 void MolDisplayWin::menuSetPointGroupOrder(wxCommandEvent &event) {
 	int order = event.GetId() - MMP_PGORDER2 + 2;
-	if (! MainData->InputOptions) MainData->InputOptions.reset(new InputData);
-	MainData->InputOptions->Data->SetPointGroupOrder(order);
+	MainData->GetInputData();	//creates the input options when they do not exist
+	MainData->GetInputData()->Data->SetPointGroupOrder(order);
 	ResetView();
 	Dirtify();
 }
@@ -2561,9 +2550,9 @@ void MolDisplayWin::menuMoleculeDetermineSym(wxCommandEvent &/*event*/) {
 		int order;
 		if (dlg->GetSelectedPointGroup(temp, order)) {
 			CreateFrameSnapShot();
-			if (! MainData->InputOptions) MainData->InputOptions.reset(new InputData);
-			MainData->InputOptions->Data->SetPointGroup(temp);
-			MainData->InputOptions->Data->SetPointGroupOrder(order);
+			MainData->GetInputData();	//creates the input options when they do not exist
+			MainData->GetInputData()->Data->SetPointGroup(temp);
+			MainData->GetInputData()->Data->SetPointGroupOrder(order);
 			MainData->RotateToPrincipleOrientation(Prefs, dlg->GetTolerance());
 			MainData->StickCoordinates();
 			//update the list of symmetry unique atoms
@@ -2608,16 +2597,16 @@ void MolDisplayWin::menuMoleculeInvertNormalMode(wxCommandEvent &/*event*/) {
 
 void MolDisplayWin::menuBuilderAddHydrogens(wxCommandEvent &/*event*/) {
 	bool snapshotCreated=false;
-	Frame *	lFrame=MainData->cFrame;
+	Frame *	lFrame=MainData->GetCurrentFramePtr();
 	long NumAtoms = lFrame->GetNumAtoms();
 	
 	for (int iatom=0; iatom<NumAtoms; iatom++) {
-		short coordination = lFrame->Atoms[iatom].GetCoordinationNumber();
+		short coordination = lFrame->GetAtom(iatom).GetCoordinationNumber();
 		int bondCount = 0;
 		for (long i=0; i<lFrame->GetNumBonds(); i++) {
-			if ((iatom == lFrame->Bonds[i].Atom1 ||
-			     iatom == lFrame->Bonds[i].Atom2) &&
-			     lFrame->Bonds[i].Order > kHydrogenBond) {
+			if ((iatom == lFrame->GetBond(i).Atom1 ||
+			     iatom == lFrame->GetBond(i).Atom2) &&
+			     lFrame->GetBond(i).Order > kHydrogenBond) {
 				bondCount++;
 			}
 		}
@@ -2632,7 +2621,7 @@ void MolDisplayWin::menuBuilderAddHydrogens(wxCommandEvent &/*event*/) {
 			lFrame->GetAtomPosition(iatom, origin);
 			MainData->NewAtom(1, origin + vector * 0.01 *
 			                  (Prefs->GetAtomSize(lFrame->GetAtomType(iatom)-1) + Prefs->GetAtomSize(0)));
-			lFrame->Atoms[lFrame->GetNumAtoms()-1].SetCoordinationNumber(1);
+			lFrame->GetAtom(lFrame->GetNumAtoms()-1).SetCoordinationNumber(1);
 			lFrame->AddBond(iatom,lFrame->GetNumAtoms()-1,kSingleBond);
 		}
 	}
@@ -2648,16 +2637,16 @@ void MolDisplayWin::menuBuilderDeleteHydrogens(wxCommandEvent &/*event*/) {
 	//added as part of a precomputed fragment as well. I don't have the infrastructure for that
 	//in place yet though.
 	bool snapshotCreated=false;
-	Frame *	lFrame=MainData->cFrame;
+	Frame *	lFrame=MainData->GetCurrentFramePtr();
 	
 	for (int iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
-		if (lFrame->Atoms[iatom].Type == 1 ) {
-			if (lFrame->Atoms[iatom].IsEffectiveFragment() || lFrame->Atoms[iatom].IsSIMOMMAtom()) continue;
+		if (lFrame->GetAtom(iatom).Type == 1 ) {
+			if (lFrame->GetAtom(iatom).IsEffectiveFragment() || lFrame->GetAtom(iatom).IsSIMOMMAtom()) continue;
 			bool hasBonds=false;
 			for (long i=0; i<lFrame->GetNumBonds(); i++) {
-				if ((iatom == lFrame->Bonds[i].Atom1 ||
-				     iatom == lFrame->Bonds[i].Atom2) &&
-				    lFrame->Bonds[i].Order > kHydrogenBond) {
+				if ((iatom == lFrame->GetBond(i).Atom1 ||
+				     iatom == lFrame->GetBond(i).Atom2) &&
+				    lFrame->GetBond(i).Order > kHydrogenBond) {
 					hasBonds = true;
 					break;
 				}
@@ -2691,9 +2680,9 @@ void MolDisplayWin::menuBuilderSymmetryEdit(wxCommandEvent &/*event*/) {
 	// atoms so they don't bundled together with operations that blindly
 	// edit all selected atoms.
 	if (edit_symmetrically) {
-		Frame *lFrame = MainData->cFrame;
+		Frame *lFrame = MainData->GetCurrentFramePtr();
 		for (int i = 0; i < lFrame->GetNumAtoms(); i++) {
-			if (!lFrame->Atoms[i].IsSymmetryUnique()) {
+			if (!lFrame->GetAtom(i).IsSymmetryUnique()) {
 				lFrame->SetAtomSelection(i, false);
 			}
 		}
@@ -2712,15 +2701,15 @@ void MolDisplayWin::KeyHandler(wxKeyEvent & event) {
 				// default and which nothing reads.
 				break;
 			case '[':
-				if (MainData->cFrame->Vibs &&
-				    MainData->cFrame->Vibs->CurrentMode > 0) {
-					ChangeModes(MainData->cFrame->Vibs->CurrentMode - 1);
+				if (MainData->GetCurrentFramePtr()->GetFrequencies() &&
+				    MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode > 0) {
+					ChangeModes(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode - 1);
 				}
 				break;
 			case ']':
-				if (MainData->cFrame->Vibs &&
-				    MainData->cFrame->Vibs->CurrentMode < MainData->cFrame->Vibs->NumModes - 1) {
-					ChangeModes(MainData->cFrame->Vibs->CurrentMode + 1);
+				if (MainData->GetCurrentFramePtr()->GetFrequencies() &&
+				    MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode < MainData->GetCurrentFramePtr()->GetFrequencies()->NumModes - 1) {
+					ChangeModes(MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode + 1);
 				}
 				break;
 			case WXK_BACK:
@@ -2730,23 +2719,23 @@ void MolDisplayWin::KeyHandler(wxKeyEvent & event) {
 				return;
 				break;
 			case WXK_LEFT:
-				if (MainData->CurrentFrame>1) {
-					ChangeFrames(MainData->CurrentFrame - 1);
+				if (MainData->GetCurrentFrame()>1) {
+					ChangeFrames(MainData->GetCurrentFrame() - 1);
 				}
 				break;
 			case WXK_RIGHT:
-				if (MainData->CurrentFrame<MainData->NumFrames) {
-					ChangeFrames(MainData->CurrentFrame + 1);
+				if (MainData->GetCurrentFrame()<MainData->GetNumFrames()) {
+					ChangeFrames(MainData->GetCurrentFrame() + 1);
 				}
 				break;
 			case WXK_HOME:
-				if (MainData->CurrentFrame>1) {
+				if (MainData->GetCurrentFrame()>1) {
 					ChangeFrames(1);
 				}
 				break;
 			case WXK_END:
-				if (MainData->CurrentFrame<MainData->NumFrames) {
-					ChangeFrames(MainData->NumFrames);
+				if (MainData->GetCurrentFrame()<MainData->GetNumFrames()) {
+					ChangeFrames(MainData->GetNumFrames());
 				}
 				break;
 			case WXK_ESCAPE:
@@ -2776,17 +2765,17 @@ void MolDisplayWin::KeyHandler(wxKeyEvent & event) {
 	} else if (event.AltDown()) {
 		switch (key) {	//as long as we are called from a keydown handler these will upper case
 			case 'A':   //option - a
-				MainData->cFrame->toggleAbInitioVisibility();
+				MainData->GetCurrentFramePtr()->toggleAbInitioVisibility();
 				ResetModel(false);
 				Dirtify();
 				break;
 			case 'E':   //option - e
-				MainData->cFrame->toggleEFPVisibility();
+				MainData->GetCurrentFramePtr()->toggleEFPVisibility();
 				ResetModel(false);
 				Dirtify();
 				break;
 			case 'S':   //option - s
-				MainData->cFrame->toggleMMAtomVisibility();
+				MainData->GetCurrentFramePtr()->toggleMMAtomVisibility();
 				ResetModel(false);
 				Dirtify();
 				break;
@@ -2805,11 +2794,11 @@ void MolDisplayWin::DeleteSelected() {
 			CreateFrameSnapShot();
 
 			// Delete each atom that's selected.
-			for (long i=MainData->cFrame->GetNumAtoms()-1; i>=0; i--) {
-				if (MainData->cFrame->Atoms[i].GetSelectState()) {
+			for (long i=MainData->GetCurrentFramePtr()->GetNumAtoms()-1; i>=0; i--) {
+				if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 					long j = MainData->DeleteAtom(i, false);
 						//restart the scan if more than 1 atom is removed.
-					if ((j==0)&&(i!=0)) i = MainData->cFrame->GetNumAtoms()-1;
+					if ((j==0)&&(i!=0)) i = MainData->GetCurrentFramePtr()->GetNumAtoms()-1;
 				}
 			}
 
@@ -2990,7 +2979,7 @@ void MolDisplayWin::RegenerateSymmetryDependent() {
 
 	// Index through the frame: deleting an atom changes the storage.
 	for (long i = lFrame->GetNumAtoms() - 1; i >= 0; i--) {
-		if (!lFrame->Atoms[i].IsSymmetryUnique()) {
+		if (!lFrame->GetAtom(i).IsSymmetryUnique()) {
 			MainData->DeleteAtom(i, false);
 		}
 	}
@@ -3033,21 +3022,15 @@ void MolDisplayWin::BondsChanged(void) {
 //scan the new frame changing any mode bits for consistency
 void MolDisplayWin::FrameChanged(void) {
 	//Check for and update any surfaces depending on the screen plane
-	for (const std::unique_ptr<Surface> & temp : MainData->cFrame->Surfaces) temp->RotateEvent(MainData);
+	for (long iSurf = 0; iSurf < MainData->GetCurrentFramePtr()->GetNumSurfaces(); iSurf++)
+		MainData->GetCurrentFramePtr()->GetSurface(iSurf)->RotateEvent(MainData);
 	UpdateModelDisplay();
 	Dirtify();
 	AdjustMenus();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
-	if ((NewFrame>0)&&(NewFrame<=MainData->NumFrames)) {
-		if (NewFrame < MainData->CurrentFrame) {
-			MainData->cFrame = MainData->Frames;
-			MainData->CurrentFrame = 1;
-		}
-		while (MainData->CurrentFrame < NewFrame) {
-			MainData->cFrame = MainData->cFrame->NextFrame;
-			MainData->CurrentFrame++;
-		}
+	if ((NewFrame>0)&&(NewFrame<=MainData->GetNumFrames())) {
+		MainData->SetCurrentFrame(NewFrame);
 		MainData->ResetRotation();
 		FrameChanged();
 
@@ -3057,7 +3040,7 @@ void MolDisplayWin::ChangeFrames(long NewFrame) {
 		if (frequenciesWindow) frequenciesWindow->FrameChanged();
 		if (surfacesWindow) surfacesWindow->Reset();
 		if (zMatCalcDlg) zMatCalcDlg->UpdateValues();
-		myStatus->SetScrollBarValue((int) MainData->CurrentFrame-1);
+		myStatus->SetScrollBarValue((int) MainData->GetCurrentFrame()-1);
 	}
 }
 
@@ -3083,8 +3066,8 @@ void MolDisplayWin::ModeChanged(void) {
 	Dirtify();
 }
 void MolDisplayWin::ChangeModes(long NewMode) {
-	if(NewMode >= 0 && NewMode < MainData->cFrame->Vibs->GetNumModes()) {
-		MainData->cFrame->Vibs->CurrentMode = NewMode;
+	if(NewMode >= 0 && NewMode < MainData->GetCurrentFramePtr()->GetFrequencies()->GetNumModes()) {
+		MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode = NewMode;
 		ModeChanged();
 	}
 }
@@ -3093,9 +3076,9 @@ void MolDisplayWin::UpdateFrameText(void) {
 	// Add a little information
 	wxString output;
 	bool WriteEnergy=true;
-	if (MainData->cFrame->Vibs) {
+	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
 	  if (MainData->GetDrawMode()) {
-		  wxString str(MainData->cFrame->Vibs->Frequencies[MainData->cFrame->Vibs->CurrentMode].c_str(), wxConvUTF8);
+		  wxString str(MainData->GetCurrentFramePtr()->GetFrequencies()->Frequencies[MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode].c_str(), wxConvUTF8);
 		  output.Printf(wxT("Freq=%s"), str.c_str());
 		  WriteEnergy = false;
 	  }
@@ -3107,32 +3090,32 @@ void MolDisplayWin::UpdateFrameText(void) {
 		float   UnitFactor = 1.0;
 		if (lEOpts->GetDisplayUnits() == kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
 		if (lEOpts->PlotMPEnergy())
-			Energy = (MainData->cFrame->GetMP2Energy()-lEOpts->GetY1Zero())*UnitFactor;
+			Energy = (MainData->GetCurrentFramePtr()->GetMP2Energy()-lEOpts->GetY1Zero())*UnitFactor;
 		else if (lEOpts->PlotEnergy())
-			Energy = (MainData->cFrame->GetEnergy()-lEOpts->GetY1Zero())*UnitFactor;
+			Energy = (MainData->GetCurrentFramePtr()->GetEnergy()-lEOpts->GetY1Zero())*UnitFactor;
 		else if (lEOpts->PlotKEnergy())
-			Energy = (MainData->cFrame->GetKineticEnergy()-lEOpts->GetY2Zero())*UnitFactor;
+			Energy = (MainData->GetCurrentFramePtr()->GetKineticEnergy()-lEOpts->GetY2Zero())*UnitFactor;
 		else if (lEOpts->PlotPEnergy())
-			Energy = (MainData->cFrame->Energy - MainData->cFrame->GetKineticEnergy()-lEOpts->GetY1Zero())*UnitFactor;
+			Energy = (MainData->GetCurrentFramePtr()->GetEnergy() - MainData->GetCurrentFramePtr()->GetKineticEnergy()-lEOpts->GetY1Zero())*UnitFactor;
 		if (Energy != 0.0) {
 			output.Printf(wxT("E=%.*f"), lEOpts->GetNumDigits(), Energy);
 		}
 		if (lPOpts->PlotRMSGradient()) {
 			wxString temp;
 			temp.Printf(wxT(" RMS=%.*f"), lEOpts->GetNumDigits(),
-					MainData->cFrame->GetRMSGradient()-lEOpts->GetY2Zero());
+					MainData->GetCurrentFramePtr()->GetRMSGradient()-lEOpts->GetY2Zero());
 			output += temp;
 		} else if (lPOpts->PlotMaxGradient()) {
 			wxString temp;
 			temp.Printf(wxT(" Max Grad=%.*f"), lEOpts->GetNumDigits(),
-					MainData->cFrame->GetMaxGradient()-lEOpts->GetY2Zero());
+					MainData->GetCurrentFramePtr()->GetMaxGradient()-lEOpts->GetY2Zero());
 			output += temp;
 		} else if (lPOpts->PlotBondLength()) {
 			long a1, a2;
 			float bLength;
 			a1 = lPOpts->Get1stAtom();
 			a2 = lPOpts->Get2ndAtom();
-			if (MainData->cFrame->GetBondLength(a1, a2, &bLength)) {
+			if (MainData->GetCurrentFramePtr()->GetBondLength(a1, a2, &bLength)) {
 				wxString temp;
 				temp.Printf(wxT(" Bond %ld-%ld=%.*f"), a1+1, a2+1,
 						lEOpts->GetNumDigits(), bLength-lEOpts->GetY2Zero());
@@ -3144,7 +3127,7 @@ void MolDisplayWin::UpdateFrameText(void) {
 			a1 = lPOpts->Get1stAtom();
 			a2 = lPOpts->Get2ndAtom();
 			a3 = lPOpts->Get3rdAtom();
-			if (MainData->cFrame->GetBondAngle(a1, a2, a3, &bAngle)) {
+			if (MainData->GetCurrentFramePtr()->GetBondAngle(a1, a2, a3, &bAngle)) {
 				wxString temp;
 				temp.Printf(wxT(" Angle %ld-%ld-%ld=%.*f"), a1+1, a2+1, a3+1,
 						lEOpts->GetNumDigits(), bAngle-lEOpts->GetY2Zero());
@@ -3172,11 +3155,12 @@ void MolDisplayWin::UpdateModelDisplay(void) {
 
 void MolDisplayWin::ResetView(void) {
 	//Check for and update any surfaces depending on the screen plane
-	for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces) lSurface->RotateEvent(MainData);
+	for (long iSurf = 0; iSurf < MainData->GetCurrentFramePtr()->GetNumSurfaces(); iSurf++)
+		MainData->GetCurrentFramePtr()->GetSurface(iSurf)->RotateEvent(MainData);
 	//Check the select state
 	mHighliteState = false;
-	for (long i=0; i<MainData->cFrame->GetNumAtoms(); i++) {
-		if (MainData->cFrame->Atoms[i].GetSelectState()) {
+	for (long i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 			mHighliteState = true;
 			break;
 		}
@@ -3188,14 +3172,15 @@ void MolDisplayWin::ResetView(void) {
 void MolDisplayWin::ResetModel(bool Center) {
 	if (Center) {
 		MainData->CenterModelWindow();
-		MainData->WindowSize = 1.25*(MainData->MaxSize+1.0);
+		MainData->SetMoleculeSize(1.25*(MainData->GetMaxSize()+1.0));
 	}
 	MainData->ResetRotation();
 	//Check for and update any surfaces depending on the screen plane
-	for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces) lSurface->RotateEvent(MainData);
+	for (long iSurf = 0; iSurf < MainData->GetCurrentFramePtr()->GetNumSurfaces(); iSurf++)
+		MainData->GetCurrentFramePtr()->GetSurface(iSurf)->RotateEvent(MainData);
 	ReleaseLists();
 	// Reset the frame scroll bar
-	myStatus->SetScrollBar((int)MainData->CurrentFrame-1, (int)MainData->NumFrames);
+	myStatus->SetScrollBar((int)MainData->GetCurrentFrame()-1, (int)MainData->GetNumFrames());
 	UpdateFrameText();
 
 	glCanvas->Draw();
@@ -3413,8 +3398,8 @@ long MolDisplayWin::OpenCMLFile(BufferFile * Buffer, bool readPrefs, bool readWi
 		}
 	} else
 		test = MainData->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd, readPrefs);
-	for (long i=0; i<MainData->cFrame->GetNumAtoms(); i++) {
-		if (MainData->cFrame->Atoms[i].GetSelectState()) {
+	for (long i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 			mHighliteState = true;
 			break;
 		}
@@ -3541,8 +3526,8 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	/* glCanvas->SetCurrent(); */
 	
 	// Some surfaces need to be adjusted for the new screen plane.
-	for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces)
-		UpdateSurface = UpdateSurface || lSurface->NeedsUpdateDuringRotation();
+	for (long iSurf = 0; iSurf < MainData->GetCurrentFramePtr()->GetNumSurfaces(); iSurf++)
+		UpdateSurface = UpdateSurface || MainData->GetCurrentFramePtr()->GetSurface(iSurf)->NeedsUpdateDuringRotation();
 
 	wxRect DisplayRect = glCanvas->GetRect();
 	hsize = DisplayRect.GetWidth();
@@ -3630,30 +3615,36 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 				// If shift is also held down, we depth-translate along the
 				// viewing direction.
 				if (event.ShiftDown()) {
-					float factor = 1.2f * MainData->WindowSize / hsize;
-					CPoint3D eye_z_in_obj(MainData->TotalRotation[0][2],
-							              MainData->TotalRotation[1][2],
-										  MainData->TotalRotation[2][2]);
+					float factor = 1.2f * MainData->GetMoleculeSize() / hsize;
+					const Matrix4D & view_rotation = MainData->GetRotationMatrix();
+					CPoint3D eye_z_in_obj(view_rotation[0][2],
+							              view_rotation[1][2],
+										  view_rotation[2][2]);
 
 					eye_z_in_obj *= -inertia.y * factor;
-					MainData->Centroid -= eye_z_in_obj;
+					CPoint3D center = MainData->GetCentroid();
+					center -= eye_z_in_obj;
+					MainData->SetModelCenter(&center);
 				}
 				
 				// Otherwise we move in proportion to the window size along
 				// the screen's x- and y-axes.
 				else {
-					float factor = 1.2f * MainData->WindowSize / hsize;
-					CPoint3D eye_x_in_obj(MainData->TotalRotation[0][0],
-							              MainData->TotalRotation[1][0],
-										  MainData->TotalRotation[2][0]);
-					CPoint3D eye_y_in_obj(MainData->TotalRotation[0][1],
-							              MainData->TotalRotation[1][1],
-										  MainData->TotalRotation[2][1]);
+					float factor = 1.2f * MainData->GetMoleculeSize() / hsize;
+					const Matrix4D & view_rotation = MainData->GetRotationMatrix();
+					CPoint3D eye_x_in_obj(view_rotation[0][0],
+							              view_rotation[1][0],
+										  view_rotation[2][0]);
+					CPoint3D eye_y_in_obj(view_rotation[0][1],
+							              view_rotation[1][1],
+										  view_rotation[2][1]);
 
 					eye_x_in_obj *= inertia.x * factor;
 					eye_y_in_obj *= -inertia.y * factor;
-					MainData->Centroid -= eye_x_in_obj;
-					MainData->Centroid -= eye_y_in_obj;
+					CPoint3D center = MainData->GetCentroid();
+					center -= eye_x_in_obj;
+					center -= eye_y_in_obj;
+					MainData->SetModelCenter(&center);
 				}
 			}
 			
@@ -3665,21 +3656,24 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 				if (event.ShiftDown() || event.MiddleIsDown()) {
 					if (dy == 0) return;
 					if (dy > 99) dy = 99;
-					MainData->WindowSize *= 1.0 + 0.01*dy;
+					MainData->SetMoleculeSize(MainData->GetMoleculeSize() * (1.0 + 0.01*dy));
 				}
 				
 				// Rotate.
 				else {
+					Matrix4D totalRotation;
+					MainData->GetRotationMatrix(totalRotation);
 					Camera::TrackballRotate(ToScreenPoint(mouse_start), ToScreenPoint(q),
 											ToScreenPoint(sphereCenter), sphereRadius,
-											MainData->TotalRotation, rotationMatrix);
+											totalRotation, rotationMatrix);
 
 					// Concatenate the new rotation with the current rotation
-					MultiplyMatrix(rotationMatrix, MainData->TotalRotation, tempcopyMatrix);
-					CopyMatrix(tempcopyMatrix, MainData->TotalRotation);
+					MultiplyMatrix(rotationMatrix, totalRotation, tempcopyMatrix);
+					CopyMatrix(tempcopyMatrix, totalRotation);
 
 					// Clean up the rotation matrix make the rotation part orthogonal and magnitude 1
-					OrthogonalizeRotationMatrix (MainData->TotalRotation);
+					OrthogonalizeRotationMatrix (totalRotation);
+					MainData->SetRotationMatrix(totalRotation);
 				}
 			}
 			
@@ -3702,7 +3696,8 @@ void MolDisplayWin::Rotate(wxMouseEvent &event) {
 	// any surfaces that depend on the screen plane.
 	// This may update a little more than needed, but it needs to be here to handle the mouse wheel event
 	if (UpdateSurface) {
-		for (const std::unique_ptr<Surface> & lSurface : MainData->cFrame->Surfaces) lSurface->RotateEvent(MainData);
+		for (long iSurf = 0; iSurf < MainData->GetCurrentFramePtr()->GetNumSurfaces(); iSurf++)
+			MainData->GetCurrentFramePtr()->GetSurface(iSurf)->RotateEvent(MainData);
 	}
 	
 	/* Update the window */
@@ -3796,8 +3791,8 @@ void MolDisplayWin::ChangeAtomOrder(long index) {
 	//first make a list of the selected atoms to move.
 	//we have to be careful since the initial index may move around as atoms are moved.
 	long sel1atom=-1;
-	for (long i=0; i < MainData->cFrame->GetNumAtoms(); i++) {
-		if (MainData->cFrame->Atoms[i].GetSelectState()) {
+	for (long i=0; i < MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+		if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 			sel1atom = i;
 			break;
 		}
@@ -3812,8 +3807,8 @@ void MolDisplayWin::ChangeAtomOrder(long index) {
 			index++;
 			long i = sel1atom;
 			sel1atom = -1;
-			for ( ; i<MainData->cFrame->GetNumAtoms(); i++) {
-				if (MainData->cFrame->Atoms[i].GetSelectState()) {
+			for ( ; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
+				if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 					sel1atom = i;
 					break;
 				}
@@ -3828,11 +3823,11 @@ void MolDisplayWin::ChangeAtomOrder(long index) {
 		while (sel1atom > 0) {
 			long i = sel1atom;
 			sel1atom = -1;
-			for ( ; i<MainData->cFrame->GetNumAtoms(); i++) {
+			for ( ; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
 				if (i == skipstart) {
 					i += skipcount;
 					index++;
-					while (MainData->cFrame->Atoms[i].GetSelectState()) {
+					while (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 						//selected atoms immediately after the already moved atoms are fine
 						//where they are.
 						i++;
@@ -3840,7 +3835,7 @@ void MolDisplayWin::ChangeAtomOrder(long index) {
 					}
 					continue;
 				}
-				if (MainData->cFrame->Atoms[i].GetSelectState()) {
+				if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 					sel1atom = i;
 					break;
 				}
