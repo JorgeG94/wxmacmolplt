@@ -58,18 +58,18 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 		long total = 0, OldOrbType;
 	if (code == 1) {
 		total = Buffer->BufferSkip(8*sizeof(long));
-		total += Buffer->Read((Ptr) &NumAlphaOrbs, sizeof(long));
-		total += Buffer->Read((Ptr) &NumBetaOrbs, sizeof(long));
-		total += Buffer->Read((Ptr) &OldOrbType, sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&NumAlphaOrbs), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&NumBetaOrbs), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&OldOrbType), sizeof(long));
 	} else if (code == 11) {
-		total = Buffer->Read((Ptr) &NumAlphaOrbs, sizeof(long));
-		total += Buffer->Read((Ptr) &NumBetaOrbs, sizeof(long));
-		total += Buffer->Read((Ptr) &OldOrbType, sizeof(long));
+		total = Buffer->Read(reinterpret_cast<char *>(&NumAlphaOrbs), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&NumBetaOrbs), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&OldOrbType), sizeof(long));
 	} else if (code == 12) {
-		total = Buffer->Read((Ptr) &NumAlphaOrbs, sizeof(long));
-		total += Buffer->Read((Ptr) &NumBetaOrbs, sizeof(long));
-		total += Buffer->Read((Ptr) &BaseWavefunction, sizeof(long));
-		total += Buffer->Read((Ptr) &OrbitalType, sizeof(long));
+		total = Buffer->Read(reinterpret_cast<char *>(&NumAlphaOrbs), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&NumBetaOrbs), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&BaseWavefunction), sizeof(long));
+		total += Buffer->Read(reinterpret_cast<char *>(&OrbitalType), sizeof(long));
 	} else throw DataError();
 	Buffer->BufferSkip(length - total);
 	if ((code==1)||(code==11)) {	//convert old OrbType to separate variables
@@ -250,7 +250,7 @@ void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, c
 	if (LabelLength > 1) {
 		Label.assign(LabelLength-1, '\0');
 		Buffer->SetFilePos(back3Pos);
-		Buffer->Read((Ptr) &Label[0], LabelLength-1);	//note: buffer position should be back at $vec
+		Buffer->Read(&Label[0], LabelLength-1);	//note: buffer position should be back at $vec
 		
 		//Attempt to parse the Label for keywords to indicate the wavefunction and type of vectors
 		if (-1 < FindKeyWord(Line, "VB2000 VB ORBITALS", 17))

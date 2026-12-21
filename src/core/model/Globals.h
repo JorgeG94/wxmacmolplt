@@ -46,7 +46,6 @@ int strcasecmp(const char * a, const char * b);
 int strncasecmp(const char * a, const char * b, int l);
 #endif
 
-typedef char * Ptr;
 typedef unsigned char Boolean;
 typedef unsigned char Str255 [256];
 

@@ -60,11 +60,11 @@ void WinPrefs::ReadAtomDefaults(void) {
 	CopyAtomPrefs(gPrefDefaults);
 }
 void WinPrefs::CopyAtomPrefs(WinPrefs * Orig) {
-	memcpy((Ptr) AtomColors, Orig->AtomColors, kMaxAtomTypes*sizeof(RGBColor));
-	memcpy((Ptr) AtomPatterns, Orig->AtomPatterns, kMaxAtomTypes*sizeof(short));
-	memcpy((Ptr) AtomLabels, Orig->AtomLabels, kMaxAtomTypes*3*sizeof(char));
-	memcpy((Ptr) AtomSizes, Orig->AtomSizes, kMaxAtomTypes*sizeof(long));
-	memcpy((Ptr) AtomMasses, Orig->AtomMasses, kMaxAtomTypes*sizeof(float));
+	memcpy(AtomColors, Orig->AtomColors, kMaxAtomTypes*sizeof(RGBColor));
+	memcpy(AtomPatterns, Orig->AtomPatterns, kMaxAtomTypes*sizeof(short));
+	memcpy(AtomLabels, Orig->AtomLabels, kMaxAtomTypes*3*sizeof(char));
+	memcpy(AtomSizes, Orig->AtomSizes, kMaxAtomTypes*sizeof(long));
+	memcpy(AtomMasses, Orig->AtomMasses, kMaxAtomTypes*sizeof(float));
 }
 
 void WinPrefs::ReadBondDefaults(void) {

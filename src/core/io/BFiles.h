@@ -158,7 +158,7 @@ class BufferFile {
 		 * @param Target The pre-allocated buffer to read into which must be at least NumBytes+1 bytes long.
 		 * @param NumBytes The number of bytes to read.
 		 */
-		long Read(Ptr Target, long NumBytes);
+		long Read(char * Target, long NumBytes);
 		/** Read characters up to the next end of line.
 		 * The EOL char is consumed, but not included in the Line. At most kMaxLineLength-1 chars will
 		 * be read so the pre-allocated Line buffer should be at least kMaxLineLength long.

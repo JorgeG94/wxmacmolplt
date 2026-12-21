@@ -186,7 +186,7 @@ void ChooseVECgroup::SetBuffer(BufferFile * Buffer) {
 			LabelLength = VecPos - back3Pos + 1;
 			if (LabelLength > 2) {
 				Buffer->SetFilePos(back3Pos);
-				Buffer->Read((Ptr) Label, LabelLength-1);	//note: buffer position should be back at $vec
+				Buffer->Read(Label, LabelLength-1);	//note: buffer position should be back at $vec
 				Label[LabelLength-1] = 0;	//make it a proper C string
 			}
 		}

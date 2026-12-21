@@ -413,7 +413,7 @@ void BufferFile::AdvanceBuffer(void) {
 		}
 	}
 }
-long BufferFile::Read(Ptr Target, long NumBytes) {
+long BufferFile::Read(char * Target, long NumBytes) {
 	long BytesRead=0, BlockSize;
 	if ((NumBytes+BufferStart+BufferPos)>ByteCount) throw FileError(eofErr);
 	if ((NumBytes+BufferStart+BufferPos)>BlockLengths.back()) throw DataError();
