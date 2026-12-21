@@ -667,6 +667,7 @@ TEDensity3DSurface::TEDensity3DSurface(XMLElement * sxml) {
 					if (child->getDoubleValue(tf))
 						MaxMEPValue = tf;
 				}
+					break;
 				case MMP_OrbSurfTargetSet:
 				{
 					long tl;
@@ -869,6 +870,7 @@ void Surf1DBase::Read1DXML(XMLElement *parent) {
 						Start.y = tf;
 					if (child->getAttributeValue(CML_convert(Z3Attr), tf))
 						Start.z = tf;
+					break;
 				case MMP_SurfEndpoint2:
 					if (child->getAttributeValue(CML_convert(X3Attr), tf))
 						End.x = tf;
@@ -876,6 +878,7 @@ void Surf1DBase::Read1DXML(XMLElement *parent) {
 						End.y = tf;
 					if (child->getAttributeValue(CML_convert(Z3Attr), tf))
 						End.z = tf;
+					break;
 				case MMP_SurfGrid:
 					if (NumGridPoints > 0) {
 						long count = NumGridPoints*NumGridPoints;

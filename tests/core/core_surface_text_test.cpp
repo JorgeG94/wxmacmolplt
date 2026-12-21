@@ -11,6 +11,7 @@
 #include "BFiles.h"
 #include "Prefs.h"
 #include "SurfaceTypes.h"
+#include "CML.h"
 #include "XML.hpp"
 
 #include <cstdio>
@@ -211,6 +212,54 @@ static void TestLabelInCML() {
 		  "a custom label is written escaped");
 }
 
+/// Reading the maximum MEP value of a 3D density must not touch the target orbital
+/// set: the reader used to fall through from one element to the other, so an integer
+/// value became the target set.
+static void TestDensity3DReadKeepsOrbitalSet() {
+	TEDensity3DSurface written(gPreferences);
+	written.SetMaxSurfaceValue(2.0f);
+	written.setTargetOrbSet(-1);
+	XMLDocument document("root", true);
+	written.WriteXML(document.getDocumentRoot());
+	XMLElement * description = document.getDocumentRoot()->getFirstChild();
+	Check(description != NULL, "3D density writes a surface description");
+	if (!description) return;
+	TEDensity3DSurface read(description);
+	Check(read.GetMaxSurfaceValue() == 2.0f, "3D density max value survives CML");
+	Check(read.getTargetOrbSet() == -1, "3D density max value does not become the target orbital set");
+}
+
+/// An endpoint element sets only its own endpoint and never reads the grid: the 1D
+/// reader used to fall through from the first endpoint to the second and from the
+/// second to the grid, which freed a grid that came before the second endpoint.
+static void TestSurface1DReadEndpoints() {
+	{
+		TEDensity1DSurface s(gPreferences);
+		const CPoint3D end0 = s.End;
+		XMLDocument document("root", true);
+		XMLElement * element = document.getDocumentRoot()->addChildElement(CML_convert(MMP_1DSurface));
+		XMLElement * start = element->addChildElement(CML_convert(MMP_SurfEndpoint1));
+		start->addAttribute(CML_convert(X3Attr), "1.5");
+		start->addAttribute(CML_convert(Y3Attr), "2.5");
+		start->addAttribute(CML_convert(Z3Attr), "3.5");
+		s.Read1DXML(element);
+		Check(s.Start.x == 1.5f && s.Start.y == 2.5f && s.Start.z == 3.5f, "1D first endpoint sets the start");
+		Check(s.End.x == end0.x && s.End.y == end0.y && s.End.z == end0.z, "1D first endpoint leaves the end alone");
+	}
+	{
+		TEDensity1DSurface s(gPreferences);
+		XMLDocument document("root", true);
+		XMLElement * element = document.getDocumentRoot()->addChildElement(CML_convert(MMP_1DSurface));
+		element->addChildElement(CML_convert(MMP_SurfNumGridPoints), "2");
+		element->addChildElement(CML_convert(MMP_SurfGrid), "1 2 3 4");
+		XMLElement * end = element->addChildElement(CML_convert(MMP_SurfEndpoint2));
+		end->addAttribute(CML_convert(X3Attr), "4.5");
+		s.Read1DXML(element);
+		Check(s.End.x == 4.5f, "1D second endpoint sets the end");
+		Check(s.HasGrid(), "1D second endpoint keeps the grid read before it");
+	}
+}
+
 static void TestTextExport() {
 	{
 		TEDensity1DSurface line(gPreferences);
@@ -273,6 +322,8 @@ int main(int argc, char ** argv) {
 	TestLabelCopies();
 	TestLabelInCML();
 	TestTextExport();
+	TestSurface1DReadEndpoints();
+	TestDensity3DReadKeepsOrbitalSet();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }
