@@ -536,6 +536,64 @@ void CheckLegacySymmetryTitle(const std::string & source) {
 		  "labels titled 'invalid' still load, and are not mixed into the frequencies");
 }
 
+/// The symmetry list of an orbital set read from hand-edited CML: more entries than
+/// orbitals, a label longer than the 4 characters a slot holds, and a list that ends early
+/// or without the trailing space the writer adds. Excess entries are ignored and labels
+/// are cut to 4 characters; the other slots stay empty. Under the ASan build a write past
+/// the end of the array fails this test.
+void CheckSymmetryListParsing(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("orbital-symmetry-list", false, "water.log reads");
+		return;
+	}
+	const std::string text = WriteCML(data);
+	const std::string title = "title=\"Symmetries\" size=\"";
+	const size_t at = text.find(title);
+	const size_t open = (at == std::string::npos) ? at : text.find('>', at);
+	const size_t close = (open == std::string::npos) ? open : text.find("</", open);
+	Check("orbital-symmetry-list", close != std::string::npos, "the symmetries are written");
+	if (close == std::string::npos) return;
+	const long count = atol(text.c_str() + at + title.size());
+	Check("orbital-symmetry-list", count >= 3, "the orbital set has at least 3 orbitals");
+	if (count < 3) return;
+
+	auto parse = [&](const std::string & list, std::vector<char> & symbols) {
+		std::string edited(text);
+		edited.replace(open + 1, close - open - 1, list);
+		MoleculeData copy(NULL);
+		if (!ReadCML(edited, copy, false)) return false;
+		const std::vector<OrbitalRec *> & sets = *copy.GetCurrentFramePtr()->GetOrbitalSetVector();
+		if (sets.empty()) return false;
+		symbols = sets[0]->SymType;
+		return symbols.size() == static_cast<size_t>(5 * count);
+	};
+	auto slot = [](const std::vector<char> & symbols, long i) {
+		return std::string(&symbols[5 * i], strnlen(&symbols[5 * i], 5));
+	};
+	std::vector<char> symbols;
+
+	// More entries than orbitals, the first one too long.
+	std::string list = "ABCDEF";
+	for (long i = 1; i < count + 3; i++) list += " B" + std::to_string(i) + " ";
+	Check("orbital-symmetry-list", parse(list, symbols) && slot(symbols, 0) == "ABCD" &&
+			slot(symbols, 1) == "B1" && slot(symbols, count - 1) == "B" + std::to_string(count - 1),
+		  "excess entries are ignored and a 6 character label is cut to 4");
+
+	// Exactly as many entries as orbitals, the last one too long and not followed by a space.
+	list.clear();
+	for (long i = 0; i < count - 1; i++) list += "A" + std::to_string(i) + " ";
+	list += "ABCDEF";
+	Check("orbital-symmetry-list", parse(list, symbols) && slot(symbols, 0) == "A0" &&
+			slot(symbols, count - 1) == "ABCD",
+		  "a long last label without a trailing space is cut to 4");
+
+	// Fewer entries than orbitals.
+	Check("orbital-symmetry-list", parse("A1 B2", symbols) && slot(symbols, 1) == "B2" &&
+			slot(symbols, 2).empty(),
+		  "a short list leaves the remaining labels empty");
+}
+
 /// Reads CML text edited by hand so that the normal modes do not fit. The
 /// reader must give up on the modes, not on the file, and must not divide by
 /// zero or read an unset count.
@@ -668,6 +726,7 @@ int main(int argc, char ** argv) {
 	CheckPreferences(source);
 	CheckGradientSummaryValues(source);
 	CheckLegacySymmetryTitle(source);
+	CheckSymmetryListParsing(source);
 	CheckBadNormalModes(source);
 	CheckLegacyModesAttribute(source);
 	CheckTitleEscaping(source);

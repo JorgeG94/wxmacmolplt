@@ -536,6 +536,23 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 		delete children;
 	}
 }
+/// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
+/// rest of the program stores them. A label is cut to 4 characters (the writer and the %4s
+/// readers assume that), entries beyond count are ignored, and slots without an entry stay
+/// empty.
+static void ParseSymmetryLabels(const char * list, long count, std::vector<char> & symbols) {
+	symbols.assign((count > 0) ? 5*(size_t) count : 0, 0);
+	long pos = 0;
+	for (long slot=0; slot<count && list[pos]; slot++) {
+		int n=0;
+		while (list[pos] && list[pos] != ' ') {
+			if (n < 4) symbols[n+5*slot] = list[pos];
+			n++;
+			pos++;
+		}
+		while (list[pos]==' ') pos++;
+	}
+}
 bool OrbitalRec::ReadXML(XMLElement * orbset) {
 	bool result = false;	//return true only if we get a good, complete element
 	const char * otyp = orbset->getAttributeValue(CML_convert(MMP_OrbitalTypeAttr));
@@ -657,23 +674,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 									if (temp == NumAlphaOrbs) {
 										const char * sym = child->getValue();
 										if (sym) {
-											size_t len = strlen(sym);
-											SymType.assign(5*NumAlphaOrbs, 0);
-											long pos = 0;
-											for (long ialpha=0; ialpha<NumAlphaOrbs; ialpha++) {
-												int n=0;
-												while (sym[pos] != ' ') {
-													SymType[n+5*ialpha] = sym[pos];
-													pos++;
-													n++;
-													if (pos >= len) {
-														ialpha = NumAlphaOrbs;
-														break;
-													}
-												}
-												SymType[n+5*ialpha] = '\0';
-												while (sym[pos]==' ') pos++;
-											}
+											ParseSymmetryLabels(sym, NumAlphaOrbs, SymType);
 										}
 									}
 								}
@@ -686,23 +687,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 									if (temp == NumBetaOrbs) {
 										const char * sym = child->getValue();
 										if (sym) {
-											size_t len = strlen(sym);
-											SymTypeB.assign(5*NumBetaOrbs, 0);
-											long pos = 0;
-											for (long ii=0; ii<NumBetaOrbs; ii++) {
-												int n=0;
-												while (sym[pos] != ' ') {
-													SymTypeB[n+5*ii] = sym[pos];
-													pos++;
-													n++;
-													if (pos >= len) {
-														ii = NumBetaOrbs;
-														break;
-													}
-												}
-												SymTypeB[n+5*ii] = '\0';
-												while (sym[pos]==' ') pos++;
-											}
+											ParseSymmetryLabels(sym, NumBetaOrbs, SymTypeB);
 										}
 									}
 								}
