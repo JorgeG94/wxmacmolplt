@@ -454,6 +454,17 @@ if(MMP_BUILD_TESTS)
             set_tests_properties(render/dark-mode-water-default PROPERTIES
                 ENVIRONMENT "GTK_THEME=Adwaita:dark")
         endif()
+        # Every app test connects to the one X display the suite runs on (the
+        # outer xvfb-run). Under ctest -j a burst of simultaneous connections
+        # makes Xvfb drop some (XOpenDisplay fails with ECONNRESET or EAGAIN,
+        # GTK does not start and the test exits 255). The lock runs one app
+        # test at a time; tests that need no display still run in parallel.
+        get_directory_property(MMP_ALL_TESTS TESTS)
+        foreach(test IN LISTS MMP_ALL_TESTS)
+            if(test MATCHES "^(golden-app|render)/")
+                set_tests_properties(${test} PROPERTIES RESOURCE_LOCK mmp_display)
+            endif()
+        endforeach()
     endif()
 endif()
 
