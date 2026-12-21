@@ -618,7 +618,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					}
 					OrbSet->OrbOccupation[alphaCount] = occ;
 				}
-				strncpy(&(OrbSet->SymType[alphaCount*5]), symLabel, 4);
+				strncpy(&(OrbSet->SymType[alphaCount*5]), symLabel, 5);
 			} else {
 				vector = &(OrbSet->VectorsB[betaCount*NumFuncs]);
 				OrbSet->EnergyB[betaCount] = energy;
@@ -628,7 +628,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					}
 					OrbSet->OrbOccupationB[betaCount] = occ;
 				}
-				strncpy(&(OrbSet->SymTypeB[betaCount*5]), symLabel, 4);
+				strncpy(&(OrbSet->SymTypeB[betaCount*5]), symLabel, 5);
 			}
 			
 			for (int i=0; i<NumFuncs; i++) {	//loop over the vector itself
