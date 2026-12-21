@@ -9,18 +9,51 @@
 #include "Prefs.h"
 #include "InputData.h"
 
-#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <random>
 #include <string>
 #include <system_error>
+
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
 
 namespace {
 
 // Grids are only computed for small basis sets so the test suite stays fast.
 const long kMaxGridBasisFunctions = 300;
 const long kGridPoints = 12;
+
+/// Creates an empty file with a name no other process or call can have, in the
+/// temp directory, and returns its path (empty on failure). Parallel test runs
+/// start many processes with identical allocator behaviour, so neither a
+/// counter nor an address is unique; the process id, a random value and the
+/// exclusive create ("x") are.
+std::filesystem::path CreateUniqueTempFile() {
+	std::error_code ec;
+	const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
+	if (ec) return std::filesystem::path();
+#ifdef _WIN32
+	const long pid = static_cast<long>(_getpid());
+#else
+	const long pid = static_cast<long>(getpid());
+#endif
+	std::random_device random;
+	for (int attempt = 0; attempt < 100; attempt++) {
+		std::filesystem::path path = dir / ("mmp_golden_" + std::to_string(pid) + "_" +
+											std::to_string(random()) + ".inp");
+		FILE * created = fopen(path.string().c_str(), "wbx");
+		if (created) {
+			fclose(created);
+			return path;
+		}
+	}
+	return std::filesystem::path();
+}
 
 void PrintFloats(FILE * out, const char * key, const float * v, long n) {
 	fprintf(out, "%s: %ld", key, n);
@@ -160,14 +193,10 @@ void GoldenDump::DumpGAMESSInput(FILE * out, MoleculeData * data, WinPrefs * pre
 		return;
 	}
 	// The deck writer takes a path, so go through a file in the temp directory.
+	const std::filesystem::path path = CreateUniqueTempFile();
 	std::error_code ec;
-	std::filesystem::path path = std::filesystem::temp_directory_path(ec);
-	if (!ec) {
-		static unsigned counter = 0;
-		path /= "mmp_golden_" + std::to_string(counter++) + "_" +
-				std::to_string(reinterpret_cast<std::uintptr_t>(data)) + ".inp";
-	}
-	if (ec || !data->InputOptions->WriteInputFile(path.string(), data, prefs)) {
+	if (path.empty() || !data->InputOptions->WriteInputFile(path.string(), data, prefs)) {
+		if (!path.empty()) std::filesystem::remove(path, ec);
 		fprintf(out, "gamess_input: failed\n");
 		return;
 	}
