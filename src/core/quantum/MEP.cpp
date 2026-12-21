@@ -21,6 +21,7 @@
 #include "GaussHermite.h"
 #include "SurfaceTypes.h"
 #include "WorkerThread.h"
+#include <vector>
 #include <iostream>
 #include <algorithm>
 
@@ -882,37 +883,34 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 
 	if (!AODensityArray) throw MemoryError();	//Memory must be allocated by the caller
 	const float	*OccupancyA=NULL, *OccupancyB=NULL;
-	float	*LocalOccA=NULL, *LocalOccB=NULL;	//computed occupations, owned here
-	bool OccMemIsLocal = false;
+	std::vector<float>	LocalOccA, LocalOccB;	//computed occupations, owned here
+	bool HaveOccA = !OrbOccupation.empty();	//an empty vector's data() may be null
 	OccupancyA = DataOrNull(OrbOccupation);
 	OccupancyB = DataOrNull(OrbOccupationB);
 	const float * AlphaVectors = DataOrNull(Vectors);
 	const float * BetaVectors = DataOrNull(VectorsB);
 	if (OrbOccupation.empty()) {
 		if (BaseWavefunction == RHF) {
-			LocalOccA = new float[NumOccAlpha];
-			for (i=0; i<NumOccAlpha; i++) LocalOccA[i]=2.0;
-			OccupancyA = LocalOccA;
-			OccMemIsLocal = true;
+			LocalOccA.assign(NumOccAlpha, 2.0f);
+			OccupancyA = LocalOccA.data();
+			HaveOccA = true;
 		} else if (BaseWavefunction == ROHF) {
-			LocalOccA = new float[NumOccAlpha];
+			LocalOccA.resize(NumOccAlpha);
 			for (i=0; i<NumOccAlpha; i++) {
 				if (i<NumOccBeta) LocalOccA[i]=2.0;
 				else LocalOccA[i]=1.0;
 			}
-			OccupancyA = LocalOccA;
-			OccMemIsLocal = true;
+			OccupancyA = LocalOccA.data();
+			HaveOccA = true;
 		} else if ((BaseWavefunction == UHF)&&(OrbitalType != NaturalOrbital)) {
-			LocalOccA = new float[NumOccAlpha];
-			for (i=0; i<NumOccAlpha; i++) LocalOccA[i]=1.0;
-			LocalOccB = new float[NumOccBeta];
-			for (i=0; i<NumOccBeta; i++) LocalOccB[i]=1.0;
-			OccupancyA = LocalOccA;
-			OccupancyB = LocalOccB;
-			OccMemIsLocal = true;
+			LocalOccA.assign(NumOccAlpha, 1.0f);
+			LocalOccB.assign(NumOccBeta, 1.0f);
+			OccupancyA = LocalOccA.data();
+			OccupancyB = LocalOccB.data();
+			HaveOccA = true;
 		}
 	}
-	if (!OccupancyA) throw MemoryError();
+	if (!HaveOccA) throw MemoryError();
 		//clear the AO density array
 	n=0;
 	for (i=0; i<NumBasisFuncs; i++) {
@@ -942,11 +940,6 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 				}
 			}
 		}
-	}
-		//delete memory if it was allocated above
-	if (OccMemIsLocal) {
-		delete[] LocalOccA;
-		delete[] LocalOccB;
 	}
 }
 
