@@ -724,17 +724,19 @@ long BufferFile::WriteLine(const char *text, bool NewLine) {
 		}
 		if (((nchar+LinePos)>ColsPerLine)&&(nchar<ColsPerLine)) {
 				//Wrap line and indent the next line, but don't wrap a single huge line
-			sprintf(&(Buffer[BufferPos]), "%c    ", EOLchar);
+				//(nchar < ColsPerLine here, so the 5 bytes fit in the room made above)
+			Buffer[BufferPos] = EOLchar;
+			memset(&(Buffer[BufferPos+1]), ' ', 4);
 			BufferPos+=5;
 			LinePos=4;
 		}
-		for (long i=0; i<nchar; i++) {
-			Buffer[BufferPos+i] = text[i];
-		}
-		BufferPos += nchar;
+		//Write copies in blocks, advancing the buffer as needed, so text longer
+		//than the buffer is written whole instead of past its end.
+		Write(text, nchar);
 		LinePos += nchar;
 		if (NewLine) {	//User requested a newline (no blanks for the next line)
 						//Tack on an EOL char as set when the Buffer was initialized.
+			if (BufferPos >= BufferSize) AdvanceBuffer();	//the text may have filled it
 			Buffer[BufferPos] = EOLchar;
 			BufferPos ++;
 			LinePos = 0;
