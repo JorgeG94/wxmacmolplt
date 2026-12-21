@@ -24,7 +24,9 @@
 #include "Prefs.h"
 #include "Progress.h"
 
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -68,18 +70,90 @@ bool ReadFileText(const std::string & path, std::string & text) {
 	return true;
 }
 
-/// Line number and text of the first difference, for the failure message.
+/// A line split into whitespace gaps and tokens: gap0 tok0 gap1 tok1 ... gapN.
+void SplitLine(const std::string & line, std::vector<std::string> & gaps, std::vector<std::string> & tokens) {
+	gaps.clear();
+	tokens.clear();
+	size_t i = 0;
+	for (;;) {
+		const size_t gapEnd = line.find_first_not_of(" \t\r\n", i);
+		if (gapEnd == std::string::npos) {
+			gaps.push_back(line.substr(i));
+			return;
+		}
+		gaps.push_back(line.substr(i, gapEnd - i));
+		const size_t tokEnd = line.find_first_of(" \t\r\n", gapEnd);
+		const size_t end = (tokEnd == std::string::npos) ? line.size() : tokEnd;
+		tokens.push_back(line.substr(gapEnd, end - gapEnd));
+		i = end;
+	}
+}
+
+bool ParseNumber(const std::string & token, double & value) {
+	if (token.empty()) return false;
+	char * end = NULL;
+	value = std::strtod(token.c_str(), &end);
+	return end == token.c_str() + token.size();
+}
+
+/// Tokens match when identical, or when both are numbers that differ by no
+/// more than half a unit in the last printed decimal place of the reference
+/// (plus a tiny epsilon). That accepts floating point noise below the printed
+/// precision (-0.0000 against 0.0000, as fused multiply-add on arm64 gives)
+/// but not a changed digit.
+bool TokensMatch(const std::string & expected, const std::string & actual) {
+	if (expected == actual) return true;
+	double e, a;
+	if (!ParseNumber(expected, e) || !ParseNumber(actual, a)) return false;
+	if (expected.find_first_of("eE") != std::string::npos) return false;	// no printed decimals to reason about
+	int decimals = 0;
+	const size_t dot = expected.find('.');
+	if (dot != std::string::npos) decimals = static_cast<int>(expected.size() - dot - 1);
+	return std::fabs(e - a) <= 0.5 * std::pow(10.0, -decimals) + 1e-9;
+}
+
+/// Same whitespace between the tokens, and every token matching.
+bool LinesMatch(const std::string & expected, const std::string & actual) {
+	if (expected == actual) return true;
+	std::vector<std::string> ga, gb, ta, tb;
+	SplitLine(expected, ga, ta);
+	SplitLine(actual, gb, tb);
+	if (ga != gb || ta.size() != tb.size()) return false;
+	for (size_t i = 0; i < ta.size(); ++i)
+		if (!TokensMatch(ta[i], tb[i])) return false;
+	return true;
+}
+
+/// Line number and text of the first difference, or an empty string when the
+/// texts match line by line (numbers within their printed precision).
 std::string FirstDifference(const std::string & expected, const std::string & actual) {
 	std::istringstream a(expected), b(actual);
 	std::string la, lb;
 	for (int line = 1;; ++line) {
 		const bool ga = static_cast<bool>(std::getline(a, la));
 		const bool gb = static_cast<bool>(std::getline(b, lb));
-		if (!ga && !gb) return "same lines, different line endings or trailing bytes";
-		if (ga != gb || la != lb)
+		if (!ga && !gb) break;
+		if (ga != gb || !LinesMatch(la, lb))
 			return "line " + std::to_string(line) + ": expected '" + (ga ? la : "<end>") +
 				   "' got '" + (gb ? lb : "<end>") + "'";
 	}
+	if (!expected.empty() && !actual.empty() && (expected.back() == '\n') != (actual.back() == '\n'))
+		return "different final line ending";
+	return std::string();
+}
+
+void SelfCheck() {
+	auto expect = [](bool ok, const char * what) {
+		if (!ok) Fail(std::string("comparison self-check: ") + what);
+	};
+	expect(FirstDifference("O 0.0000 1.5\n", "O -0.0000 1.5\n").empty(), "-0.0000 must equal 0.0000");
+	expect(!FirstDifference("O 0.0372\n", "O 0.0373\n").empty(), "0.0372 must differ from 0.0373");
+	expect(!FirstDifference("O 0.0372\n", "O  0.0372\n").empty(), "a changed separator must differ");
+	expect(!FirstDifference("O 0.0372\n", "O 0.0372 \n").empty(), "trailing space must differ");
+	expect(!FirstDifference("O 0.0372\n", "N 0.0372\n").empty(), "a changed label must differ");
+	expect(!FirstDifference("a\nb\n", "a\n").empty(), "a missing line must differ");
+	expect(FirstDifference("3 4\n", "3 4\n").empty(), "identical text must match");
+	expect(!FirstDifference("3 4\n", "3 5\n").empty(), "integers must match exactly");
 }
 
 struct Case {
@@ -98,8 +172,9 @@ public:
 			Fail(label + ": no reference file");
 			return;
 		}
-		if (expected != actual)
-			Fail(label + ": output differs from the reference, " + FirstDifference(expected, actual));
+		const std::string difference = FirstDifference(expected, actual);
+		if (!difference.empty())
+			Fail(label + ": output differs from the reference, " + difference);
 		else
 			++passed;
 	}
@@ -179,6 +254,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "core_export_writers_test: unable to load preferences\n");
 		return 2;
 	}
+	SelfCheck();
 	const std::string source = argv[2];
 	const std::vector<Case> cases = {
 		{"samples/water.log", "water.log"},
