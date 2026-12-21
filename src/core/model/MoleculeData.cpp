@@ -24,6 +24,7 @@
 #include "Prefs.h"
 #include "SurfaceTypes.h"
 #include "myFiles.h"
+#include "StringFormat.h"
 #include <string.h>
 #include <new>
 #include <map>
@@ -354,7 +355,7 @@ void MoleculeData::SetDescription(char * NewLabel) {
 	if (Description) delete [] Description;
 	long LineLength = strlen(NewLabel);
 	Description = new char[LineLength+1];
-	if (Description) strcpy(Description, NewLabel);
+	if (Description) memcpy(Description, NewLabel, LineLength+1);
 }
 void MoleculeData::InvertMode(void) {
 	if (!cFrame->Vibs) return;
@@ -2025,35 +2026,30 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 	int curAtomType;
 	RGBColor * AtomColor;
 	float red, green, blue;
-	char tmpStr[500];
 
 	Buffer->PutText("#include \"transforms.inc\"\n\n");
 
-	sprintf(tmpStr,
+	Buffer->PutText(mmp::Format(
 			"camera {\n"
 			"\tlocation <0, 0, 0>\n"
 			"\tsky <0, 1, 0>\n"
 			"\tlook_at <0, 0, -1>\n"
-			"}\n\n");
-	Buffer->PutText(tmpStr);
+			"}\n\n").c_str());
 
-	sprintf(tmpStr,
+	Buffer->PutText(mmp::Format(
 			"light_source {\n"
 			"\t<6, 6, 12>, rgb <1, 1, 1>\n"
-			"}\n\n");
-	Buffer->PutText(tmpStr);
+			"}\n\n").c_str());
 
-	sprintf(tmpStr,
+	Buffer->PutText(mmp::Format(
 			"light_source {\n"
 			"\t<-6, 6, 12>, rgb <1, 1, 1>\n"
-			"}\n\n");
-	Buffer->PutText(tmpStr);
+			"}\n\n").c_str());
 
-	sprintf(tmpStr,
+	Buffer->PutText(mmp::Format(
 			"background {\n"
 			"\trgb <1, 1, 1>\n"
-			"}\n\n");
-	Buffer->PutText(tmpStr);
+			"}\n\n").c_str());
 
 	Buffer->PutText("#declare AtomBondFinish = finish {specular 0.95 roughness 0.005}\n");
 	Buffer->PutText("#declare SurfaceFinish = finish {specular 0.95 roughness 0.001}\n\n");
@@ -2070,16 +2066,14 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 
 		float radius = AtomScale*Prefs->GetAtomSize(curAtomType);
 		Buffer->PutText("sphere {\n");
-		sprintf(tmpStr, "\t<%f, %f, %f>, %f\n",
+		Buffer->PutText(mmp::Format("\t<%f, %f, %f>, %f\n",
 				lAtoms[iatom].Position.x,
 				lAtoms[iatom].Position.y,
-				lAtoms[iatom].Position.z, radius);
-		Buffer->PutText(tmpStr);
-		sprintf(tmpStr, "\ttexture {\n"
+				lAtoms[iatom].Position.z, radius).c_str());
+		Buffer->PutText(mmp::Format("\ttexture {\n"
 				"\t\tpigment {color rgb <%f, %f, %f>}\n"
 				"\t\tfinish {AtomBondFinish}\n"
-				"\t}\n", red, green, blue);
-		Buffer->PutText(tmpStr);
+				"\t}\n", red, green, blue).c_str());
 		Buffer->PutText("}\n\n");
 	}
 
@@ -2106,17 +2100,15 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 		blue = AtomColor->blue / 65536.0;
 
 		Buffer->PutText("cylinder {\n");
-		sprintf(tmpStr, "\t<%f, %f, %f>, <%f, %f, %f>, %f\n",
+		Buffer->PutText(mmp::Format("\t<%f, %f, %f>, <%f, %f, %f>, %f\n",
 				atom1.Position.x, atom1.Position.y, atom1.Position.z,
-				halfway.x, halfway.y, halfway.z, BondSize);
-		Buffer->PutText(tmpStr);
-		sprintf(tmpStr,
+				halfway.x, halfway.y, halfway.z, BondSize).c_str());
+		Buffer->PutText(mmp::Format(
 				"\ttexture {\n"
 				"\t\tpigment {color rgb <%f, %f, %f>}\n"
 				"\t\tfinish {AtomBondFinish}\n"
 				"\t}\n",
-				red, green, blue);
-		Buffer->PutText(tmpStr);
+				red, green, blue).c_str());
 		Buffer->PutText("}\n\n");
 
 		AtomColor = Prefs->GetAtomColorLoc(atom2.GetType() - 1);
@@ -2125,15 +2117,13 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 		blue = AtomColor->blue / 65536.0;
 
 		Buffer->PutText("cylinder {\n");
-		sprintf(tmpStr, "\t<%f, %f, %f>, <%f, %f, %f> %f\n",
+		Buffer->PutText(mmp::Format("\t<%f, %f, %f>, <%f, %f, %f> %f\n",
 				atom2.Position.x, atom2.Position.y, atom2.Position.z,
-				halfway.x, halfway.y, halfway.z, BondSize);
-		Buffer->PutText(tmpStr);
-		sprintf(tmpStr, "\ttexture {\n"
+				halfway.x, halfway.y, halfway.z, BondSize).c_str());
+		Buffer->PutText(mmp::Format("\ttexture {\n"
 				"\t\tpigment {color rgb <%f, %f, %f>}\n"
 				"\t\tfinish {AtomBondFinish}\n"
-				"\t}\n", red, green, blue);
-		Buffer->PutText(tmpStr);
+				"\t}\n", red, green, blue).c_str());
 		Buffer->PutText("}\n\n");
 	}
 
@@ -2149,17 +2139,15 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 
 	// Now, transform scene to mimic current rotation and translation.
 	float *m = (float *) TotalRotation;
-	sprintf(tmpStr,
+	Buffer->PutText(mmp::Format(
 			"\n\tmatrix <%f, %f, %f,"
 			"\n\t        %f, %f, %f,"
 			"\n\t        %f, %f, %f,"
 			"\n\t        %f, %f, %f>\n",
 			m[0], m[1], m[2], m[4], m[5], m[6],
-			m[8], m[9], m[10], m[12], m[13], m[14]);
-	Buffer->PutText(tmpStr);
+			m[8], m[9], m[10], m[12], m[13], m[14]).c_str());
 	Buffer->PutText("\n\tscale <-1, 1, 1>\n");
-	sprintf(tmpStr, "\n\ttranslate <0, 0, %f>\n", -WindowSize);
-	Buffer->PutText(tmpStr);
+	Buffer->PutText(mmp::Format("\n\ttranslate <0, 0, %f>\n", -WindowSize).c_str());
 	Buffer->PutText("}\n\n");
 
 	if (Prefs->ShowAtomicSymbolLabels()) {
@@ -2169,13 +2157,12 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 
 		for (i = 0; i < kMaxAtomTypes; i++) {
 			atomic_symbol = Prefs->GetAtomLabel(i);
-			sprintf(tmpStr,
+			Buffer->PutText(mmp::Format(
 					"#declare Atom_%03d = "
 					"   text {"
 					"      ttf \"timrom.ttf\", \"%s\", 0.01, 0"
 					"   }\n\n",
-					i, atomic_symbol.c_str());
-			Buffer->PutText(tmpStr);
+					i, atomic_symbol.c_str()).c_str());
 		}
 
 		Buffer->PutText("union {\n");
@@ -2192,7 +2179,7 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 			green = AtomColor->green / 65536.0;
 			blue = AtomColor->blue / 65536.0;
 
-			sprintf(tmpStr,
+			Buffer->PutText(mmp::Format(
 					"object {\n"
 					"   Atom_%03d\n"
 					"   Center_Trans(Atom_%03d, x + y)\n"
@@ -2202,12 +2189,10 @@ void MoleculeData::ExportPOV(BufferFile *Buffer, WinPrefs *Prefs) {
 					"   pigment { color rgb <%f, %f, %f> }\n"
 					"}\n\n", curAtomType, curAtomType,
 					text_pos.x, text_pos.y, text_pos.z + radius,
-					1.0f - red, 1.0f - green, 1.0f - blue);
-			Buffer->PutText(tmpStr);
+					1.0f - red, 1.0f - green, 1.0f - blue).c_str());
 		}
 		Buffer->PutText("\n\tscale <-1, 1, 1>\n");
-		sprintf(tmpStr, "\n\ttranslate <0, 0, %f>\n", -WindowSize);
-		Buffer->PutText(tmpStr);
+		Buffer->PutText(mmp::Format("\n\ttranslate <0, 0, %f>\n", -WindowSize).c_str());
 		Buffer->PutText("}\n");
 	}
 

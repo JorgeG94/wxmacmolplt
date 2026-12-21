@@ -19,6 +19,7 @@
 #include "Prefs.h"
 #include "Gradient.h"
 #include "AtomTypeList.h"
+#include "StringFormat.h"
 #include <string.h>
 #include <new>
 #include <ctype.h>
@@ -244,8 +245,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 		//			}
 		//		}
 				LastPass = imode;
-				sprintf(LineText, "Read in %ld normal modes", LastPass);
-				ProgressInd->ChangeText(LineText);
+				ProgressInd->ChangeText(mmp::Format("Read in %ld normal modes", LastPass).c_str());
 				if (!ProgressInd->UpdateProgress((100*Buffer->GetFilePos())/Buffer->GetFileLength()))
 					{throw UserCancel();}
 			}
