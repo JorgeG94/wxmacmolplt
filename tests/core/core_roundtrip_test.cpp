@@ -602,6 +602,23 @@ void CheckLegacyModesAttribute(const std::string & source) {
 		  "a file with the old attribute name loads its vibrations");
 }
 
+/// Characters that XML reserves in a title must be escaped and come back.
+void CheckTitleEscaping(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("well-formed", false, "water.log reads");
+		return;
+	}
+	char title[] = "a & b < c > \"d\" 'e'";
+	data.SetDescription(title);
+	const std::string text = WriteCML(data);
+	const std::string problem = WellFormednessProblem(text);
+	Check("well-formed", problem.empty(), "title with reserved characters: " + problem);
+	MoleculeData copy(NULL);
+	Check("title", ReadCML(text, copy, false) && std::string(CoreAccess::Description(copy)) == title,
+		  "title with reserved characters comes back");
+}
+
 int Report() {
 	int failed = 0;
 	for (const auto & entry : gGroups) {
@@ -647,5 +664,6 @@ int main(int argc, char ** argv) {
 	CheckLegacySymmetryTitle(source);
 	CheckBadNormalModes(source);
 	CheckLegacyModesAttribute(source);
+	CheckTitleEscaping(source);
 	return Report() == 0 ? 0 : 1;
 }

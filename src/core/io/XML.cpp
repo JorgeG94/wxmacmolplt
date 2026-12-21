@@ -338,9 +338,52 @@ bool XMLAttribute::isName(const char * target) const {
 	return result;
 }
 
+//Attribute values are written inside double quotes: escape what XML reserves
+//there, and the white space an attribute value would otherwise lose.
+static void WriteEscapedAttributeValue(std::ostream & target, const char * value) {
+	if (value == NULL) return;
+	for (; *value; value++) {
+		switch (*value) {
+			case '&': target << "&amp;"; break;
+			case '<': target << "&lt;"; break;
+			case '>': target << "&gt;"; break;
+			case '"': target << "&quot;"; break;
+			case '\n': target << "&#xA;"; break;
+			case '\r': target << "&#xD;"; break;
+			case '\t': target << "&#x9;"; break;
+			default: target << *value;
+		}
+	}
+}
+//Undo WriteEscapedAttributeValue in place. Anything else after an & is kept
+//as it is, so files written before values were escaped read as before.
+static void UnescapeAttributeValue(char * value) {
+	static const struct {const char * entity; char character;} entities[] = {
+		{"&amp;", '&'}, {"&lt;", '<'}, {"&gt;", '>'}, {"&quot;", '"'}, {"&apos;", '\''},
+		{"&#xA;", '\n'}, {"&#xD;", '\r'}, {"&#x9;", '\t'}};
+	char * out = value;
+	for (const char * in = value; *in; ) {
+		bool replaced = false;
+		if (*in == '&') {
+			for (const auto & e : entities) {
+				const size_t len = strlen(e.entity);
+				if (!strncmp(in, e.entity, len)) {
+					*out++ = e.character;
+					in += len;
+					replaced = true;
+					break;
+				}
+			}
+		}
+		if (!replaced) *out++ = *in++;
+	}
+	*out = '\0';
+}
+
 std::ostream & operator << (std::ostream & target, const XMLAttribute & toWrite) {
-	target << toWrite.getName() << "=\""
-		<< toWrite.getValue() << "\"";
+	target << toWrite.getName() << "=\"";
+	WriteEscapedAttributeValue(target, toWrite.getValue());
+	target << "\"";
 	return target;
 }
 
@@ -411,6 +454,7 @@ XMLElement::XMLElement(const char * Buffer, int & bytesConsumed, int recursionDe
 			char * tval = new char[(k-j)+1];
 			strncpy(tval, &(Buffer[j]), (k-j));
 			tval[(k-j)] = '\0';
+			UnescapeAttributeValue(tval);
 			addAttribute(tname, tval);
 			delete [] tname;
 			delete [] tval;
