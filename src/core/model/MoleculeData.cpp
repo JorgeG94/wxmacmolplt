@@ -78,8 +78,11 @@ bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 		if (tempBonds) delete [] tempBonds;
 		return false;
 	}
-	memcpy(tempAtoms, cFrame->Atoms, cFrame->NumAtoms*sizeof(mpAtom));
-	memcpy(tempBonds, cFrame->Bonds, cFrame->NumBonds*sizeof(Bond));
+	//The arrays of a new frame are null; memcpy must not get a null source even for zero bytes
+	if (cFrame->Atoms && cFrame->NumAtoms > 0)
+		memcpy(tempAtoms, cFrame->Atoms, cFrame->NumAtoms*sizeof(mpAtom));
+	if (cFrame->Bonds && cFrame->NumBonds > 0)
+		memcpy(tempBonds, cFrame->Bonds, cFrame->NumBonds*sizeof(Bond));
 	if (cFrame->Atoms) delete [] cFrame->Atoms;	//delete old arrays, if any
 	if (cFrame->Bonds) delete [] cFrame->Bonds;
 	cFrame->Atoms = tempAtoms;

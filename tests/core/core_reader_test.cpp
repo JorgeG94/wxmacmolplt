@@ -365,6 +365,17 @@ static void CheckDefaultConstructedMembers() {
 	Check(copy.GetFragmentNumber() == 0, "a copy of a default mpAtom is in no fragment");
 }
 
+/// The first frame of a new molecule has no atoms or bonds to copy when its
+/// memory is set up; memcpy must not be handed the null arrays (UBSan reports
+/// it, the copy is of zero bytes).
+static void CheckFrameMemorySetup() {
+	MoleculeData data(NULL);
+	Check(data.SetupFrameMemory(5, 4), "frame memory is set up for an empty first frame");
+	Frame * frame = data.GetCurrentFramePtr();
+	for (int i = 0; frame && i < 5; i++) frame->AddAtom(1, CPoint3D());
+	Check(frame && frame->GetNumAtoms() == 5, "empty first frame takes the atoms it was set up for");
+}
+
 static void CheckFile(const std::string & dir, const char * file, long frames, long atoms,
 					  double energy = 0.0) {
 	MoleculeData data(NULL);
@@ -391,6 +402,7 @@ int main(int argc, char ** argv) {
 	CheckLastLineWithoutNewline();
 	CheckLineEndingsAcrossBufferBoundary();
 	CheckOrbitalResize();
+	CheckFrameMemorySetup();
 	CheckDefaultConstructedMembers();
 	std::string src(argv[2]);
 	// Cut inside the orbital vectors (CI and EOM-CC natural orbitals: exam32,
