@@ -1,8 +1,9 @@
 # Core cleanup plan
 
 Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
-`BufferFile` leak); stage 1 items 1-3 and 6 done, items 4 and 5 (format
-fixtures, writer tests) open; stage 2 done (see its notes). Goal: make the old part of
+`BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
+4 (format fixtures) open; stage 2 done (see its notes). Goal: make the old
+part of
 `src/core/` safe, readable and testable without changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
 builds and passes, no reference changes without an explanation, one owner per
@@ -214,6 +215,19 @@ Not reproduced, listed so they are not lost: the `ExeType` overflow (see
 state), `Matrix2D::Init` and `~Matrix2D` using `delete` for `new float[]`
 (clang-tidy; `Matrix2D` is not reached by any test), the `strncpy` without
 terminator in `OpenGAMESSDRC` (`Files.cpp:4841-4850`).
+
+Found by `core/writers` (stage 1 item 5), listed in its `kKnownBroken`:
+
+10. **`EXETYP` overflow**, now reproduced: an `EXETYP` of 125 or more
+    characters writes past `char Out[133]` in `InputGroupsControl.cpp`
+    (ASan stack-buffer-overflow in `vsprintf`). Stage 3.
+11. **`GUESS=MOREAD` without a basis set**: `GuessGroup::WriteVecGroup`
+    calls a member of a null `BasisSet` (`InputGroupsDataGuess.cpp:602`,
+    UBSan; segfault in a normal build).
+12. **`MoleculeData::WriteINDAT` overread**: with FMO fragments it reads
+    `FMOFragmentIds[size]` for the fragment of the last atom
+    (`InputGroupsDFTFragments.cpp:568`, ASan heap-buffer-overflow).
+13. **`WinPrefs::ReadUserPrefs` always returns false**: `result` is never set.
 
 ## Stages
 
