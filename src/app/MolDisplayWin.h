@@ -204,6 +204,7 @@ private:
 	Frame *		mTarget;	///< The target Frame.
 	std::vector<mpAtom> Atoms;	///< Saved atom list
 	std::vector<Bond> Bonds;	///< Saved bond list
+	std::vector<CPoint3D> SpecialAtoms;	///< Saved special atom offsets, empty or one per atom
 	std::vector<std::string> FragmentNames;	///< Effective Fragment name for each fragment (FRAGNAME)
 	std::unique_ptr<Internals> IntCoords;	///< Set of internal coordinate definitions, null if none
 };

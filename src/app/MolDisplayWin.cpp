@@ -3973,6 +3973,7 @@ FrameSnapShot::FrameSnapShot(MoleculeData * target) {
 	mTarget = target->cFrame;
 	Atoms = mTarget->Atoms;
 	Bonds = mTarget->Bonds;
+	SpecialAtoms = mTarget->SpecialAtoms;
 	FragmentNames = target->FragmentNames;
 	if (target->IntCoords) {
 		IntCoords = std::make_unique<Internals>(target->IntCoords.get());
@@ -3986,6 +3987,7 @@ void FrameSnapShot::Restore(void) {
 	if (mTarget) {
 		mTarget->Atoms = Atoms;
 		mTarget->Bonds = Bonds;
+		mTarget->SpecialAtoms = SpecialAtoms;	//must match the restored atoms
 
 		targetData->FragmentNames = FragmentNames;
 		
