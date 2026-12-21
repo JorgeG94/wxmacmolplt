@@ -767,9 +767,9 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 				shellIndex.push_back((int)ishell);
 				shellpatom++;
 			}
-			//The spherical harmonic d to i shells add their coefficients even for a shell that is screened out
-			//(the other shell types add only the shells that are kept).
-			if (keepShell || type >= SHDShell)
+			//Only the shells that are kept add their coefficients: the grid kernels step through the
+			//reduced vector one kept shell at a time, so a screened shell must leave no gap in it.
+			if (keepShell)
 				AppendReducedCoefficients(type, MOVector+ivec, reducedVector);
 			ivec += ShellFunctionCount(type);
 			nshell++;

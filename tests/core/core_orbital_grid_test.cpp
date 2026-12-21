@@ -152,6 +152,36 @@ void TestEveryShellType() {
 	}
 }
 
+/// Shells that are screened out between kept shells: the coefficients of the
+/// shells behind them must not move. Spherical d to i shells used to keep
+/// the coefficients of a screened shell in the reduced vector.
+void TestScreenedShells() {
+	const std::vector<CPoint3D> positions = {CPoint3D(0.0f, 0.0f, 0.0f), CPoint3D(0.6f, 0.2f, -0.3f), CPoint3D(-0.4f, 0.5f, 0.3f)};
+	const int types[] = {SShell, PShell, DShell, FShell, GShell, HShell, IShell};
+	for (bool spherical : {false, true}) {
+		for (int type : types) {
+			// Atom 1 owns the shell that gets screened out (its coefficients are zero).
+			const std::vector<std::vector<int> > shells = {{SShell, type}, {type, PShell}, {SShell, type}};
+			SyntheticBasis sb(shells, positions, spherical);
+			std::vector<float> mo = Coefficients(sb.numFunctions);
+			long ivec = 0;
+			const long zeroShell = sb.basis.BasisMap[2];
+			for (long ishell = 0; ishell < zeroShell; ishell++) ivec += sb.basis.Shells[ishell].GetNumFuncs(spherical);
+			const long count = sb.basis.Shells[zeroShell].GetNumFuncs(spherical);
+			for (long i = 0; i < count; i++) mo[static_cast<size_t>(ivec + i)] = 0.0f;
+
+			long screened = 0;
+			double largest = 0.0;
+			const double mismatch = StreamlinedMismatch(sb, mo, spherical, screened, largest);
+			const std::string name = std::string(spherical ? "spherical" : "cartesian") + " shell type " + std::to_string(type)
+				+ " screened out";
+			Check(screened == 1 && largest > 0.0, name + ": only the zeroed shell is screened, orbital not zero");
+			Check(mismatch < 1.0e-4, name + ": streamlined grid matches CalculateMOAmplitude (relative error "
+				  + std::to_string(mismatch) + ")");
+		}
+	}
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -164,6 +194,7 @@ int main(int argc, char ** argv) {
 		return 2;
 	}
 	TestEveryShellType();
+	TestScreenedShells();
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;
 }
