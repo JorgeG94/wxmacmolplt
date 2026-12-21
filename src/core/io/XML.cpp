@@ -1145,7 +1145,7 @@ std::ostream & operator << (std::ostream & target, const XMLElement & toWrite) {
 		if (toWrite.getValue() != NULL) {
 			const char * value = toWrite.getValue();
 			size_t len = strlen(value);
-			for (int i=0; i<len; i++) {
+			for (size_t i=0; i<len; i++) {
 				switch (value[i]) {
 					case '&':
 						target << "&amp;";

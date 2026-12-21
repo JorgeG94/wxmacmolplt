@@ -102,7 +102,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		aoVector[PlotOrb] = 1.0;	//Set the desired AO to 1
 		MOVector = aoVector.data();
 	} else {
-		if ((TargetSet >= 0) && (TargetSet < lFrame->Orbs.size())) {
+		if ((TargetSet >= 0) && (TargetSet < static_cast<long>(lFrame->Orbs.size()))) {
 			MOs = lFrame->Orbs[TargetSet];
 			if (MOs != NULL) {	//They should never be NULL!
 				if (UseBetaSet()) {
@@ -588,7 +588,7 @@ inline float PointAmplitude(float XGridValue, float YGridValue, float ZGridValue
 								   const std::vector<int> & shellIndex, const std::vector<short> & shellsPerAtom) {
 	float	x, y, z, x2, y2, z2, r2, VectorSum = 0.0, expcr2, Amplitude=0.0;
 	int nShell = 0, ivec=0;
-	for (long iatom=0; iatom<atomList.size(); iatom++) {
+	for (long iatom=0; iatom<static_cast<long>(atomList.size()); iatom++) {
 		x = XGridValue - atomList[iatom].x*kAng2BohrConversion;
 		y = YGridValue - atomList[iatom].y*kAng2BohrConversion;
 		z = ZGridValue - atomList[iatom].z*kAng2BohrConversion;

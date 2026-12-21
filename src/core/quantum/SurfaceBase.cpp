@@ -1074,13 +1074,13 @@ void Surf3DBase::AdjustSurfaceNormals(void) {
 //		}
 //		NumTriangles = NumPosContourTriangles + NumNegContourTriangles;
 		NumTriangles = NumPosContourTriangles;
-		for (TestPt=0; TestPt<NumVertices; TestPt++) {
+		for (TestPt=0; TestPt<static_cast<unsigned long>(NumVertices); TestPt++) {
 			NumHits = 1;
 			AveVec = ContourNorm[TestPt];
 			HitArray[0] = TestPt;
 			for (unsigned long i=0; i<NumTriangles; i++) {
-				if ((VertexList[3*i] == TestPt) || (VertexList[3*i+1] == TestPt)||
-					(VertexList[3*i+2] == TestPt)) {	//This triangle contains the test point
+				if ((VertexList[3*i] == static_cast<long>(TestPt)) || (VertexList[3*i+1] == static_cast<long>(TestPt))||
+					(VertexList[3*i+2] == static_cast<long>(TestPt))) {	//This triangle contains the test point
 					unsigned long	PtA, PtB, PtC;
 					PtA = VertexList[3*i];
 					PtB = VertexList[3*i + 1];

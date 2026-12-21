@@ -115,7 +115,7 @@ void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 			std::ostringstream temp;
 			for (long i=0; i< GVBNumOpenShells; i++) {
 				if (i != 0) temp << ",";
-				if (i < GVBOpenShellDeg.size()) {
+				if (i < static_cast<long>(GVBOpenShellDeg.size())) {
 					temp << GVBOpenShellDeg[i];
 				} else {
 					temp << "0";	//default value
@@ -263,7 +263,7 @@ void SCFGroup::SetGVBNumOpenShells(const long &no) {
 	}
 }
 void SCFGroup::SetGVBNODegValue(int index, long value) {
-	if ((index >= 0)&&(value >= 0)&&(index < GVBOpenShellDeg.size())) {
+	if ((index >= 0)&&(value >= 0)&&(index < static_cast<int>(GVBOpenShellDeg.size()))) {
 		GVBOpenShellDeg[index] = value;
 	}
 }

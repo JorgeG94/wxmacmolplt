@@ -362,7 +362,7 @@ void SymmetryOps::AddMatrix(const Matrix4D work) {
 	}
 }
 void SymmetryOps::ApplyOperator(const CPoint3D & source, CPoint3D & dest, long theOp) const {
-	if ((theOp >= 0)&&(theOp < (operations.size()/9))) {
+	if ((theOp >= 0)&&(theOp < static_cast<long>(operations.size()/9))) {
 		long base = theOp*9;
 		dest.x = ((source.x)*operations[base] +
 				( source.y)*operations[base+3] +
@@ -414,17 +414,17 @@ bool VibRec::Resize(long NumAtoms) {	//reduce the allocation to the current # of
 }
 float VibRec::GetIntensity(long Mode) const {
 	float result = 1.0f;	//default to 1.0
-	if ((Mode>=0)&&(Mode<Intensities.size())) result = Intensities[Mode];
+	if ((Mode>=0)&&(Mode<static_cast<long>(Intensities.size()))) result = Intensities[Mode];
 	return result;
 }
 float VibRec::GetRamanIntensity(long Mode) const {
 	float result = 0.0f;
-	if ((Mode>=0)&&(Mode<RamanIntensity.size())) result = RamanIntensity[Mode];
+	if ((Mode>=0)&&(Mode<static_cast<long>(RamanIntensity.size()))) result = RamanIntensity[Mode];
 	return result;
 }
 float VibRec::GetFrequency(long Mode) const {
 	float result = 0.0f;
-	if ((Mode >= 0) && (Mode < Frequencies.size())) {
+	if ((Mode >= 0) && (Mode < static_cast<long>(Frequencies.size()))) {
 		sscanf(Frequencies[Mode].c_str(), "%f", &result);
 		if (((Frequencies[Mode])[Frequencies[Mode].length()-1] == 'i') ||
 			((Frequencies[Mode])[Frequencies[Mode].length()-1] == 'I'))

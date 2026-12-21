@@ -718,7 +718,7 @@ void SetupMOScreens(const BasisSet * const Basis, const float * const MOVector, 
 					std::vector<short> & shellsPerAtom, std::vector<float> & reducedVector, std::vector<int> & shellTypes, std::vector<int> &shellIndex, bool UseSphericalHarmonics) {
 	long ivec = 0, nshell=0;
 	long atomCount = NumAtoms;
-	if (atomCount > (Basis->BasisMap.size()/2)) atomCount = Basis->BasisMap.size()/2;
+	if (atomCount > static_cast<long>(Basis->BasisMap.size()/2)) atomCount = static_cast<long>(Basis->BasisMap.size()/2);
 	float VectorSum;
 	const std::vector<BasisShell> & Shells=Basis->Shells;
 	AtomScreen.reserve(NumAtoms);
@@ -974,7 +974,7 @@ AODensity * Frame::GetAODensity(BasisSet * basis, const long & targetOrbSet) {
 				OrbSet++;
 			}
 		}
-		if ((targetOrbSet >= 0)&&(targetOrbSet < Orbs.size())) {
+		if ((targetOrbSet >= 0)&&(targetOrbSet < static_cast<long>(Orbs.size()))) {
 			t = Orbs[targetOrbSet];
 			if (t->getNumOccupiedAlphaOrbitals() <= 0) t = NULL;
 		}

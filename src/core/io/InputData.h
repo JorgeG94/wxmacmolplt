@@ -653,7 +653,7 @@ class SCFGroup {
 		void ClearGVBOpenShellDeg(void) {GVBOpenShellDeg.clear();};
 		void SetGVBNODegValue(int index, long value);
 		void AddGVBOpenShellDeg(const long & d) {GVBOpenShellDeg.push_back(d);};
-		long GetGVBOpenShellDeg(const long & d) {return ((d<GVBOpenShellDeg.size())?GVBOpenShellDeg[d]:0);};
+		long GetGVBOpenShellDeg(const long & d) {return (((d>=0)&&(d<static_cast<long>(GVBOpenShellDeg.size())))?GVBOpenShellDeg[d]:0);};
 			/// ClearNPREOArry zeros out the array
 		void ClearNPREOArray(void) {NPREOVector.clear();};
 			/// Add a value to the end of the NPREO array

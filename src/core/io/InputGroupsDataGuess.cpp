@@ -272,7 +272,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			bool unique=true;
 			int atomT = cFrame->Atoms[i].GetType();
-			for (int j=0; j<atomTypes.size(); j++) {
+			for (int j=0; j<static_cast<int>(atomTypes.size()); j++) {
 				if (atomTypes[j] == atomT) {
 					unique = false;
 					break;
@@ -280,7 +280,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 			}
 			if (unique) atomTypes.push_back(atomT);
 		}
-		for (int i=0; i<atomTypes.size(); i++) {
+		for (int i=0; i<static_cast<int>(atomTypes.size()); i++) {
 			const std::string AtomLabel = Prefs->GetAtomLabel(atomTypes[i]-1);
 			// the position is unnescessary, these are here to generate the basis set only.
 			File->WriteLine(mmp::Format("%s   %d", AtomLabel.c_str(), atomTypes[i]), true);
@@ -521,7 +521,7 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 			short tempVec = GetVecSource();
 			const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
 			if (Orbs->size() > 0) {
-				if ((tempVec<=0)||(tempVec>Orbs->size() + 2)) tempVec = 2;
+				if ((tempVec<=0)||(tempVec>static_cast<long>(Orbs->size()) + 2)) tempVec = 2;
 				if (tempVec > 1) {
 					OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
 					nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
@@ -551,7 +551,7 @@ void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
 		// group can be written: leave the same reminder as for a missing orbital set.
 		if (lBasis && (tempVec != 1)&&(Orbs->size() > 0)) {
 			long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
-			if ((tempVec<=0)||(tempVec > (Orbs->size() + 2))) tempVec = 2;
+			if ((tempVec<=0)||(tempVec > (static_cast<long>(Orbs->size()) + 2))) tempVec = 2;
 			if (tempVec > 1) {
 				OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
 				long nOrbs = GetNumOrbs();

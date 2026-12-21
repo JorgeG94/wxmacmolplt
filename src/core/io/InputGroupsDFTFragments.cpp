@@ -543,7 +543,7 @@ void MoleculeData::WriteINDAT(BufferFile * Buffer) {
 			for (long ifrag=1; ifrag<=InputOptions->FMO.GetNumberFragments(); ifrag++) {
 				Buffer->WriteLine(" 0,",true);
 				Buffer->WriteLine("        ", false);
-				for (long iatom=0; iatom<FMOFragmentIds.size(); iatom++) {
+				for (long iatom=0; iatom<static_cast<long>(FMOFragmentIds.size()); iatom++) {
 					if (FMOFragmentIds[iatom] == ifrag) {
 						Buffer->WriteLine(mmp::Format(" %ld,", iatom+1), false);
 						//Now see how many atoms in a row are assigned to the same fragment
@@ -560,7 +560,7 @@ void MoleculeData::WriteINDAT(BufferFile * Buffer) {
 			}
 			Buffer->WriteLine(" 0",true);
 		} else {	//ordered by atom number
-			for (long iatom=0; iatom<(FMOFragmentIds.size() - 1); iatom++) {
+			for (long iatom=0; iatom<(static_cast<long>(FMOFragmentIds.size()) - 1); iatom++) {
 				Buffer->WriteLine(mmp::Format(" %ld,", FMOFragmentIds[iatom]), false);
 			}
 			Buffer->WriteLine(mmp::Format(" %ld", FMOFragmentIds[FMOFragmentIds.size()-1]), true);

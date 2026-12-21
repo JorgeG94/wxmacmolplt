@@ -162,7 +162,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		// go back to the line right after $BASIS so we can parse the data
 		Buffer->SetFilePos(startOfSection);
 		// reiterate through Basis section to get and save BasisSet data
-		while (iShell < nShells && iAtom < nAtoms && !error) {
+		while (iShell < static_cast<long>(nShells) && iAtom < nAtoms && !error) {
 			Buffer->GetLine(Line);
 			
 			// we only use IType read; nFunc is redundant; Sc(ale Factor) we don't use
@@ -346,7 +346,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 					long iCoef = 0;
 					float tmpCoef;
 					// get coefficients line at a time, "symCount" times
-					while (bytesRead < lineBytes && iCoef < symCount) {
+					while (bytesRead < lineBytes && iCoef < static_cast<long>(symCount)) {
 						scanCount = sscanf(&Line[bytesRead], "%f%n", &tmpCoef, &bytesConsumed);
 						if (scanCount == 1) {
 							OrbSet->Vectors[(symCount-iSymCount)*nOrbs+iCoef*nOrbs+iLine] = tmpCoef;
@@ -355,7 +355,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 						} else
 							break;
 					}
-					if (iCoef < iSymCount) error = true;
+					if (iCoef < static_cast<long>(iSymCount)) error = true;
 					if (error) break;
 				} // got coefs block
 				if (error) break;
@@ -432,7 +432,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 					long iCoef = 0;
 					float tmpCoef;
 					// get coefficients line at a time, "symCount" times
-					while (bytesRead < lineBytes && iCoef < symCount) {
+					while (bytesRead < lineBytes && iCoef < static_cast<long>(symCount)) {
 						scanCount = sscanf(&Line[bytesRead], "%f%n", &tmpCoef, &bytesConsumed);
 						if (scanCount == 1) {
 							lFrame->Orbs[0]->VectorsB[(symCount-iSymCount)*nOrbs+iCoef*nOrbs+iLine] = tmpCoef;
@@ -441,7 +441,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 						} else
 							break;
 					}
-					if (iCoef < iSymCount) error = true;
+					if (iCoef < static_cast<long>(iSymCount)) error = true;
 					if (error) break;
 				} // get coef block
 				if (error) break;

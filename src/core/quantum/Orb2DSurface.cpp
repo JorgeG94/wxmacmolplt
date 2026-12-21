@@ -57,7 +57,7 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		AOSelector[PlotOrb] = 1.0f;	//Set the desired AO to 1
 		MOVector = AOSelector.data();
 	} else {
-		if ((TargetSet >= 0) && (TargetSet < lFrame->Orbs.size())) {
+		if ((TargetSet >= 0) && (TargetSet < static_cast<long>(lFrame->Orbs.size()))) {
 			MOs = lFrame->Orbs[TargetSet];
 			if (MOs != NULL) {	//They should never be NULL!
 				if (UseBetaSet()) {

@@ -878,13 +878,13 @@ void AnnotationDihedral::WriteXML(XMLElement * parent) const {
 XMLElement * XMLElement::AddLongArray(const std::vector<long> & array, const char * myname, const char * title, long count) {
 	XMLElement * result=NULL;
 	long num = count;
-	if (num>array.size()) num = array.size();
-	if (num<0) num = array.size();
+	if (num>static_cast<long>(array.size())) num = static_cast<long>(array.size());
+	if (num<0) num = static_cast<long>(array.size());
 	if (num<1) return result; //If the array is empty there is nothing to add!
 	std::ostringstream temp;
 	for (long i=0; i< num; i++) {
 		if (i != 0) temp << " ";
-		if (i < array.size()) {
+		if (i < static_cast<long>(array.size())) {
 			temp << array[i];
 		}
 	}

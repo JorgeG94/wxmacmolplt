@@ -221,7 +221,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				int nchar = 0;
 				size_t tlen = strlen(token);
 				MainData->InputOptions->SCF->ClearGVBOpenShellDeg();
-				while (nchar < tlen) {
+				while (nchar < static_cast<int>(tlen)) {
 					int nchar2=0;
 					long shellDeg;
 					if (sscanf(&(token[nchar]), "%ld%n", &shellDeg, &nchar2) == 1) {
@@ -236,7 +236,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				size_t tlen = strlen(token);
 				int npreoValues=0;
 				MainData->InputOptions->SCF->ClearNPREOArray();
-				while (nchar < tlen) {
+				while (nchar < static_cast<int>(tlen)) {
 					int nchar2=0;
 					long npreoVal;
 					if (sscanf(&(token[nchar]), "%ld%n", &npreoVal, &nchar2) == 1) {
