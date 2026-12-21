@@ -544,7 +544,8 @@ float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
 		GHInt.xi = xi;
 		GHInt.yi = yi;
 		GHInt.zi = zi;
-		for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
+		const ShellRange iShells = Basis->AtomShells(iatom);
+		for (long ishell=iShells.first; ishell<=iShells.last; ishell++) {
 			TotalIShells ++;
 			long Lishell = Shells[ishell].GetShellType();
 			long NumIFuncs = Shells[ishell].GetNumFuncs(false);
@@ -563,9 +564,10 @@ float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
 				GHInt.yj = yj;
 				GHInt.zj = zj;
 				r2 = (xi-xj)*(xi-xj) + (yi-yj)*(yi-yj) + (zi-zj)*(zi-zj);
-				long jShellMax = Basis->BasisMap[2*jatom+1];
+				const ShellRange jShells = Basis->AtomShells(jatom);
+				long jShellMax = jShells.last;
 				if (iatom == jatom) jShellMax = ishell;
-				for (long jshell=Basis->BasisMap[2*jatom]; jshell<=jShellMax; jshell++) {
+				for (long jshell=jShells.first; jshell<=jShellMax; jshell++) {
 					TotalJShells ++;
 					bool IequalsJ = (iatom == jatom) && (ishell == jshell);
 					long Ljshell = Shells[jshell].GetShellType();
@@ -766,7 +768,8 @@ AODensity * OrbitalRec::GetAODensity(BasisSet * lBasis, long NumAtoms) {
 			double sqrt11 = sqrt(11.0);
 			for (iatom=0; iatom < NumAtoms; iatom++) {
 				if (iatom >= lBasis->MapLength) continue;
-				for (long ishell=lBasis->BasisMap[2*iatom]; ishell<=lBasis->BasisMap[2*iatom+1]; ishell++) {
+				const ShellRange iShells = lBasis->AtomShells(iatom);
+				for (long ishell=iShells.first; ishell<=iShells.last; ishell++) {
 					TotalIShells ++;
 	//				long Lishell = Shells[ishell].GetShellType();
 					long NumIFuncs = Shells[ishell].GetNumFuncs(false);
@@ -777,9 +780,10 @@ AODensity * OrbitalRec::GetAODensity(BasisSet * lBasis, long NumAtoms) {
 					
 					TotalJShells = -1;
 					for (jatom=0; jatom <= iatom; jatom++) {
-						long jShellMax = lBasis->BasisMap[2*jatom+1];
+						const ShellRange jShells = lBasis->AtomShells(jatom);
+						long jShellMax = jShells.last;
 						if (iatom == jatom) jShellMax = ishell;
-						for (long jshell=lBasis->BasisMap[2*jatom]; jshell<=jShellMax; jshell++) {
+						for (long jshell=jShells.first; jshell<=jShellMax; jshell++) {
 							TotalJShells ++;
 							bool IequalsJ = (iatom == jatom) && (ishell == jshell);
 	//						long Ljshell = Shells[jshell].GetShellType();

@@ -69,6 +69,13 @@ class BasisShell {
 		inline long GetShellType(void) const {return ((ShellType>=0) ? ShellType : -ShellType);};
 };
 
+/// The shells of one atom, first to last inclusive. An atom without basis functions has an empty range
+/// (first > last).
+struct ShellRange {
+	long first;
+	long last;
+};
+
 /**
  * The BasisSet class packages up the basis set information for a typical computation.
  * This include a set of basis shells and a mapping of the shells to the atoms in the molecule.
@@ -95,6 +102,19 @@ class BasisSet {
 		static BasisSet * ReadXML(XMLElement * parent);
 		/// Output the basis for the specifed atom in GAMESS input file format.
 		void WriteBasis(BufferFile * File, long AtomNum) const;
+		/**
+		 * The shells of atom iatom as an inclusive range of indices into Shells. Every loop over an atom's
+		 * shells takes its bounds from here rather than from BasisMap: an atom that is not mapped (iatom
+		 * outside the map) or whose entries lie outside Shells (an atom marked with -1, or a map read from
+		 * a file) gets an empty range instead of an out of range index.
+		 */
+		ShellRange AtomShells(long iatom) const {
+			if (iatom < 0 || iatom >= MapLength || 2*static_cast<size_t>(iatom)+1 >= BasisMap.size()) return {0, -1};
+			const long first = BasisMap[2*static_cast<size_t>(iatom)];
+			const long last = BasisMap[2*static_cast<size_t>(iatom)+1];
+			if (first < 0 || last >= static_cast<long>(Shells.size())) return {0, -1};
+			return {first, last};
+		}
 		/// Returns the number of basis functions taking spherical harmonics into account.
 		/// This is the expected dimension for an MO vector.
 		long GetNumBasisFuncs(bool UseSphericalHarmonics) const;

@@ -518,7 +518,8 @@ void RotateOrbital(const Matrix4D rotation, const CartesianShellRotation & shell
 	long ivec = 0;
 	for (long iatom=0; iatom<numAtoms; iatom++) {
 		if (iatom >= basis.MapLength) break;
-		for (long ishell=basis.BasisMap[2*iatom]; ishell<=basis.BasisMap[2*iatom+1]; ishell++) {
+		const ShellRange shellRange = basis.AtomShells(iatom);
+		for (long ishell=shellRange.first; ishell<=shellRange.last; ishell++) {
 			switch (basis.Shells[ishell].ShellType) {
 				case SShell:	//No rotation needed!
 					ivec++;

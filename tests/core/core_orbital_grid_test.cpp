@@ -10,6 +10,9 @@
 #include "Globals.h"
 #include "FileReader.h"
 #include "Frame.h"
+#include "GaussHermite.h"
+#include "Math3D.h"
+#include "MyTypes.h"
 #include "MoleculeData.h"
 #include "BasisSet.h"
 #include "Prefs.h"
@@ -253,6 +256,62 @@ void TestAtomWithoutBasis() {
 	}
 }
 
+
+/// The other functions that walk the shells of every atom must give an atom with a basis map entry
+/// outside Shells no shells, rather than index Shells with it (run under ASan to see the difference).
+void TestBasisMapConsumers() {
+	const std::vector<CPoint3D> positions = {CPoint3D(0.0f, 0.0f, 0.0f), CPoint3D(0.6f, 0.2f, -0.3f), CPoint3D(-0.4f, 0.5f, 0.3f)};
+	const long maps[][2] = {{-1, -1}, {0, -1}, {-1, 0}, {5, 99}};
+	for (const long * entry : maps) {
+		const std::vector<std::vector<int> > shells = {{SShell, PShell}, {}, {DShell}};
+		SyntheticBasis sb(shells, positions, false);
+		sb.basis.BasisMap[2] = entry[0];
+		sb.basis.BasisMap[3] = entry[1];
+		sb.basis.NumFuncs = sb.numFunctions;
+		const std::string name = "basis map (" + std::to_string(entry[0]) + ", " + std::to_string(entry[1]) + ") of an atom: ";
+		const long numFuncs = sb.numFunctions;
+		const std::vector<float> mo = Coefficients(numFuncs);
+
+		Check(sb.basis.AtomShells(1).last < sb.basis.AtomShells(1).first, name + "AtomShells is empty");
+		Check(sb.basis.AtomShells(-1).last < sb.basis.AtomShells(-1).first
+			  && sb.basis.AtomShells(3).last < sb.basis.AtomShells(3).first, name + "AtomShells of an atom outside the map is empty");
+		Check(sb.basis.GetNumBasisFuncs(true) == 1 + 3 + 5, name + "GetNumBasisFuncs counts the other atoms' functions");
+		Check(sb.basis.GetNumBasisFuncs(false) == numFuncs, name + "GetNumBasisFuncs without spherical harmonics");
+
+		std::vector<long> index(static_cast<size_t>(numFuncs));
+		sb.basis.GetShellIndexArray(index.data());
+		Check(index[0] == 0 && index[1] == 1 && index[2] == 4, name + "GetShellIndexArray skips the atom");
+
+		std::vector<float> ao(static_cast<size_t>(numFuncs), 0.0f);
+		CalculateAOAmplitudeVector(0.3f, -0.2f, 0.5f, sb.atoms.data(), &sb.basis, ao.data(), 3);
+		double dot = 0.0;
+		for (long i = 0; i < numFuncs; i++) dot += static_cast<double>(ao[static_cast<size_t>(i)]) * mo[static_cast<size_t>(i)];
+		const float reference = CalculateMOAmplitude(0.3f, -0.2f, 0.5f, sb.atoms.data(), &sb.basis, mo.data(), 3, false);
+		Check(std::fabs(dot - reference) < 1.0e-4 * (1.0 + std::fabs(reference)), name + "CalculateAOAmplitudeVector agrees with CalculateMOAmplitude");
+
+		OrbitalRec orbitals(1, 0, numFuncs);
+		orbitals.Vectors = mo;
+		orbitals.NumOccupiedAlphaOrbs = 1;
+		orbitals.setOrbitalWavefunctionType(RHF);
+		Matrix4D identity;
+		InitRotationMatrix(identity);
+		orbitals.RotateVectors(identity, &sb.basis, 3);
+		double moved = 0.0;
+		for (long i = 0; i < numFuncs; i++)
+			moved = std::max(moved, static_cast<double>(std::fabs(orbitals.Vectors[static_cast<size_t>(i)] - mo[static_cast<size_t>(i)])));
+		Check(moved < 1.0e-5, name + "RotateVectors by the identity leaves the vectors");
+
+		Frame frame(NULL);
+		for (const CPoint3D & position : positions) frame.AddAtom(1, position);
+		AODensity * density = orbitals.GetAODensity(&sb.basis, 3);
+		GaussHermiteData hermite;
+		InitGaussHermite(&hermite);
+		float electronic = 0.0f, nuclear = 0.0f;
+		const float potential = frame.CalculateMEP(0.3f, -0.2f, 0.5f, &sb.basis, density, &hermite, &electronic, &nuclear);
+		Check(density != NULL && std::isfinite(potential) && std::isfinite(electronic), name + "CalculateMEP gives a finite potential");
+	}
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -267,6 +326,7 @@ int main(int argc, char ** argv) {
 	TestEveryShellType();
 	TestScreenedShells();
 	TestAtomWithoutBasis();
+	TestBasisMapConsumers();
 	TestPhaseChange(argv[2]);
 	if (gFailures) std::printf("%d check(s) failed\n", gFailures);
 	return gFailures ? 1 : 0;

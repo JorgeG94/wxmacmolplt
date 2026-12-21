@@ -48,19 +48,19 @@ long BasisSet::GetNumBasisFuncs(bool UseSphericalHarmonics) const {
 	else {
 		result=0;
 		for (long atom=0; atom<MapLength; atom++) {
-			for (long i=BasisMap[2*atom]; i<=BasisMap[2*atom+1]; i++)
+			const ShellRange range = AtomShells(atom);
+			for (long i=range.first; i<=range.last; i++)
 				result += Shells[i].GetNumFuncs(UseSphericalHarmonics);
 		}
 	}
 	return result;
 }
 void BasisSet::GetShellIndexArray(long * IndexArray) const {
-		long i, ShellStart, ShellEnd, j, index=0, shell=0;
+		long i, j, index=0, shell=0;
 	for (i=0; i<NumFuncs; i++) IndexArray[i] = -1;
 	for (i=0; i<MapLength; i++) {
-		ShellStart = BasisMap[2*i];
-		ShellEnd = BasisMap[2*i+1];
-		for (j=ShellStart; j<=ShellEnd; j++) {
+		const ShellRange range = AtomShells(i);
+		for (j=range.first; j<=range.last; j++) {
 			IndexArray[shell] = index;
 			index += Shells[j].GetNumFuncs(false);
 			shell++;
@@ -154,9 +154,8 @@ double InputCoefficient(const BasisShell & shell, long iprim, bool pPart) {
 
 void BasisSet::WriteBasis(BufferFile * File, long AtomNum) const {
 	if ((AtomNum < MapLength)&&(AtomNum>=0)) {
-		long StartShell = BasisMap[2*AtomNum];
-		long EndShell = BasisMap[2*AtomNum + 1];
-		for (long ishell=StartShell; ishell<=EndShell; ishell++) {
+		const ShellRange range = AtomShells(AtomNum);
+		for (long ishell=range.first; ishell<=range.last; ishell++) {
 			const BasisShell & shell = Shells[ishell];
 			const char ShellLabel = ShellLabelFor(shell.ShellType);
 			File->WriteLine(mmp::Format("    %c %d", ShellLabel, shell.NumPrims), true);
