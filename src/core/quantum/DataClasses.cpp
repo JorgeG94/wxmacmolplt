@@ -25,6 +25,7 @@
 #include "MMPPrefs.h"
 #include <algorithm>
 #include <memory>
+#include <vector>
 
 void OrthogonalizeMatrix(Matrix4D a);
 
@@ -97,8 +98,7 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 	Matrix4D	FitMatrix, TempRotMat;
 	float		SquaresValue, NewSquareValue, RotAngle;
 	long		iOptAtoms, i;
-	CPoint3D *	RotCoords = new CPoint3D[NumAtoms];
-	if (!RotCoords) return;
+	std::vector<CPoint3D>	RotCoords(NumAtoms);
 
 	InitRotationMatrix(FitMatrix);		//zero out the fit matrix to start with...
 		//Move the center of mass of the target to the same point as the fixed set
@@ -123,7 +123,7 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 			else iOptAtoms = NumOptAtoms;
 			for (i=0; i<iOptAtoms; i++)
 				Rotate3DPt(FitMatrix, targetAtoms[i].Position, &(RotCoords[i]));
-			SquaresValue = CalculateSquaresValue(iOptAtoms, FixedAtoms, RotCoords);
+			SquaresValue = CalculateSquaresValue(iOptAtoms, FixedAtoms, RotCoords.data());
 		}
 		Done = false;
 		while (!Done) {
@@ -137,7 +137,7 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 						ApplyRotation(TempRotMat, ii, RotAngle);
 						for (i=0; i<iOptAtoms; i++)
 							Rotate3DPt(TempRotMat, targetAtoms[i].Position, &(RotCoords[i]));
-						NewSquareValue = CalculateSquaresValue(iOptAtoms, FixedAtoms, RotCoords);
+						NewSquareValue = CalculateSquaresValue(iOptAtoms, FixedAtoms, RotCoords.data());
 						if (NewSquareValue<SquaresValue) {
 							RotDone = Done = false;
 							SquaresValue = NewSquareValue;
@@ -146,7 +146,7 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 							ApplyRotation(TempRotMat, ii, -2.0*RotAngle);
 							for (i=0; i<iOptAtoms; i++)
 								Rotate3DPt(TempRotMat, targetAtoms[i].Position, &(RotCoords[i]));
-							NewSquareValue = CalculateSquaresValue(iOptAtoms, FixedAtoms, RotCoords);
+							NewSquareValue = CalculateSquaresValue(iOptAtoms, FixedAtoms, RotCoords.data());
 							if (NewSquareValue<SquaresValue) {
 								RotDone = Done = false;
 								SquaresValue = NewSquareValue;
@@ -169,7 +169,6 @@ void MinimizeDifferences(mpAtom * FixedAtoms, mpAtom * targetAtoms, long NumAtom
 		Rotate3DPt(FitMatrix, targetAtoms[i].Position, &(RotCoords[i]));
 	for (i=0; i<NumAtoms; i++)
 		targetAtoms[i].Position = RotCoords[i];
-	delete [] RotCoords;
 }	/*MinimizeDifferences*/
 
 SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
@@ -1469,7 +1468,7 @@ bool Surface::ReadXML(XMLElement * parent) {
 	return true;
 }
 Surface * Surface::ReadSurface(XMLElement * parent) {
-	Surface * result = NULL;
+	std::unique_ptr<Surface> result;	//owned until returned: the constructors can throw
 	const char * surftype = parent->getAttributeValue(CML_convert(dataTypeAttr));
 	try {
 		if (surftype) {
@@ -1477,33 +1476,33 @@ Surface * Surface::ReadSurface(XMLElement * parent) {
 			if (TextToSurfaceType(surftype, t)) {
 				switch (t) {
 					case kOrb3DType:
-						result = new Orb3DSurface(parent);
+						result = std::make_unique<Orb3DSurface>(parent);
 						break;
 					case kOrb2DType:
-						result = new Orb2DSurface(parent);
+						result = std::make_unique<Orb2DSurface>(parent);
 						break;
 					case kTotalDensity3D:
-						result = new TEDensity3DSurface(parent);
+						result = std::make_unique<TEDensity3DSurface>(parent);
 						break;
 					case kTotalDensity2D:
-						result = new TEDensity2DSurface(parent);
+						result = std::make_unique<TEDensity2DSurface>(parent);
 						break;
 					case kTotalDensity1D:
-						result = new TEDensity1DSurface(parent);
+						result = std::make_unique<TEDensity1DSurface>(parent);
 						break;
 					case kMEP2D:
-						result = new MEP2DSurface(parent);
+						result = std::make_unique<MEP2DSurface>(parent);
 						break;
 					case kMEP3D:
-						result = new MEP3DSurface(parent);
+						result = std::make_unique<MEP3DSurface>(parent);
 						break;
 					case kSolventType3D:
 						break;
 					case kGeneral3DSurface:
-						result = new General3DSurface(parent);
+						result = std::make_unique<General3DSurface>(parent);
 						break;
 					case kGeneral2DSurface:
-						result = new General2DSurface(parent);
+						result = std::make_unique<General2DSurface>(parent);
 						break;
 					default:
 					{
@@ -1515,12 +1514,9 @@ Surface * Surface::ReadSurface(XMLElement * parent) {
 		}
 	}
 	catch (...) {
-		if (result) {
-			delete result;
-			result = NULL;
-		}
+		result.reset();
 	}
-	return result;
+	return result.release();
 }
 
 MEP2DSurface::MEP2DSurface(WinPrefs * Prefs) : Surf2DBase(Prefs) {
