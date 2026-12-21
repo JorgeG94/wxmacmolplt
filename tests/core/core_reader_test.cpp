@@ -358,10 +358,11 @@ static void CheckOrbitalResize() {
 // An OrbitalRec owns its arrays and its AO density; it is moved or exchanged, never copied.
 static_assert(!std::is_copy_constructible<OrbitalRec>::value, "OrbitalRec owns its AODensity uniquely");
 
-// Gradients and z-matrices are never copied (internals are cloned through the pointer
-// constructor); the full build proves nothing copies them.
+// The gradient and the internal coordinates are cloned explicitly (Internals(Internals *)),
+// never copied; the full build proves nothing copies them.
 static_assert(!std::is_copy_constructible<GradientData>::value, "GradientData is never copied");
 static_assert(!std::is_copy_constructible<MOPacInternals>::value, "MOPacInternals is cloned through its pointer constructor");
+static_assert(!std::is_copy_constructible<Internals>::value, "Internals owns its styles uniquely");
 
 /// Exchange, occupancy and label operations on the container-backed arrays.
 static void CheckOrbitalOwnership() {

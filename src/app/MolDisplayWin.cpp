@@ -4000,7 +4000,6 @@ void UndoData::RedoOperation(void) {
 }
 
 FrameSnapShot::FrameSnapShot(MoleculeData * target) {
-	IntCoords = NULL;
 	targetData = target;
 	mTarget = target->cFrame;
 	NumAtoms = mTarget->GetNumAtoms();
@@ -4013,14 +4012,13 @@ FrameSnapShot::FrameSnapShot(MoleculeData * target) {
 		Bonds[i] = mTarget->Bonds[i];
 	FragmentNames = target->FragmentNames;
 	if (target->IntCoords) {
-		IntCoords = new Internals(target->IntCoords);
+		IntCoords = std::make_unique<Internals>(target->IntCoords.get());
 	}
 }
 
 FrameSnapShot::~FrameSnapShot(void) {
 	if (Atoms) delete [] Atoms;
 	if (Bonds) delete [] Bonds;
-	if (IntCoords) delete IntCoords;
 }
 
 void FrameSnapShot::Restore(void) {
@@ -4046,8 +4044,7 @@ void FrameSnapShot::Restore(void) {
 		targetData->FragmentNames = FragmentNames;
 		
 		if (IntCoords) {	//restore the internal coordinate definitions
-			if (targetData->IntCoords) delete targetData->IntCoords;
-			targetData->IntCoords = new Internals(IntCoords);
+			targetData->IntCoords = std::make_unique<Internals>(IntCoords.get());
 		}
 	}
 }

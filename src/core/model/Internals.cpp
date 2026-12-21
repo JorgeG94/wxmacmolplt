@@ -19,22 +19,14 @@
 #include <iostream>
 
 Internals::Internals(void) {
-	MOPacStyle = NULL;
-	GeneralStyle = NULL;
 }
 Internals::Internals(Internals * copy) {
-	MOPacStyle = NULL;
-	GeneralStyle = NULL;
 	if (copy->MOPacStyle)
-		MOPacStyle = new MOPacInternals(copy->MOPacStyle);
-}
-Internals::~Internals(void) {
-	if (MOPacStyle) delete MOPacStyle;
-	if (GeneralStyle) delete GeneralStyle;
+		MOPacStyle = std::make_unique<MOPacInternals>(copy->MOPacStyle.get());
 }
 void Internals::CreateMOPacInternals(long Num) {
 	if (!MOPacStyle) {
-		MOPacStyle = new MOPacInternals(Num);
+		MOPacStyle = std::make_unique<MOPacInternals>(Num);
 	}
 }
 MOPacInternals::MOPacInternals(long Num) {

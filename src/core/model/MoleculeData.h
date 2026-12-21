@@ -46,7 +46,7 @@ class MoleculeData {
 		CPoint3D	*RotCoords;				///< The currently displayed, rotated coordinates in 2D mode
 		Frame *		cFrame;					///< pointer to the currently drawn frame
 		Frame *		Frames;					///< pointer to the first frame
-		Internals *	IntCoords;				///< The set of internal coordinate definitions
+		std::unique_ptr<Internals>	IntCoords;	///< The set of internal coordinate definitions, null if none
 		BasisSet *	Basis;					///< The full basis set used in a computation
 
 		/** efrags is a hash from fragment name to a structure containing
@@ -304,7 +304,7 @@ class MoleculeData {
 		/**
 			Accessor for the internal coordinates class.
 		 */
-		inline Internals * GetInternalCoordinates(void) const {return IntCoords;};
+		inline Internals * GetInternalCoordinates(void) const {return IntCoords.get();};
 		/**
 			Delete an atom.
 			The return value is the index of the next atom in the list. This routine may remove

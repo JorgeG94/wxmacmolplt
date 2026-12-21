@@ -37,7 +37,6 @@ MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	cFrame = Frames = new Frame(MolWin);
 	CurrentFrame=1;
 	NumFrames = 1;
-	IntCoords = NULL;
 	Basis = NULL;
 	Description = NULL;
 	MaxAtoms = 0;
@@ -58,7 +57,6 @@ MoleculeData::~MoleculeData(void) {
 	}
 	if (RotCoords) delete [] RotCoords;
 	if (Description) delete [] Description;
-	if (IntCoords) delete IntCoords;
 	if (Basis) delete Basis;
 	if (InputOptions) delete InputOptions;
 }
@@ -243,7 +241,7 @@ void MoleculeData::ResetRotation(void) {
 //	SortzBuffer(RotCoords, zBuffer, cFrame->NumAtoms);
 }
 void MoleculeData::InitializeInternals(void) {
-	if (!IntCoords) IntCoords = new Internals;
+	if (!IntCoords) IntCoords = std::make_unique<Internals>();
 }
 // Stick the coordinates by moving the rotated coordinates to the file coordinates
 // being careful to invalidate any orbital info
@@ -740,7 +738,7 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 //Parse a gaussian style zmatrix as would be formated in GAMESS input
 void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs) {
 	if (!IntCoords) {
-		IntCoords = new Internals;
+		IntCoords = std::make_unique<Internals>();
 	}
 	MOPacInternals * mInts = IntCoords->GetMOPacStyle();
 	if (!mInts) {
@@ -898,7 +896,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	
 	std::unique_ptr<MOPacInternals> localInternals;	//scratch z-matrix when one already exists
 	if (!IntCoords) {
-		IntCoords = new Internals;
+		IntCoords = std::make_unique<Internals>();
 	}
 	MOPacInternals * mInts = IntCoords->GetMOPacStyle();
 	if (!mInts) {
@@ -1031,7 +1029,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 }
 void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs) {
 	if (!IntCoords) {
-		IntCoords = new Internals;
+		IntCoords = std::make_unique<Internals>();
 	}
 	MOPacInternals * mInts = IntCoords->GetMOPacStyle();
 	if (!mInts) {

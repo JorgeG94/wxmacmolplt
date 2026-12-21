@@ -204,7 +204,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 														case MMP_InternalCoordinates:
 														{	//There should be only one
 															if (!(IntCoords)) {
-																IntCoords = new Internals;
+																IntCoords = std::make_unique<Internals>();
 																IntCoords->ReadXML(mdchild);
 															}
 														}

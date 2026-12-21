@@ -207,7 +207,7 @@ private:
 	long		NumAtoms;	///< atom count
 	long		NumBonds;	///< bond count
 	std::vector<std::string> FragmentNames;	///< Effective Fragment name for each fragment (FRAGNAME)
-	Internals * IntCoords;	///< Set of internal coordinate definitions
+	std::unique_ptr<Internals> IntCoords;	///< Set of internal coordinate definitions, null if none
 };
 
 /** Container class for undo/redo data. This class manages the list of

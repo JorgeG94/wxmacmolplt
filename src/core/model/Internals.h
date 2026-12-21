@@ -192,16 +192,17 @@ class GeneralInternals {
 */
 class Internals {
 	private:
-		MOPacInternals *	MOPacStyle;
-		GeneralInternals *	GeneralStyle;
+		std::unique_ptr<MOPacInternals>		MOPacStyle;		///< Owned, null if there is no z-matrix
+		std::unique_ptr<GeneralInternals>	GeneralStyle;	///< Owned, currently never created
 	public:
 		Internals(void);
 		/**
 		 Copy constructor
 		 */
 		Internals(Internals * copy);
-		~Internals(void);
-		inline MOPacInternals * GetMOPacStyle(void) {return MOPacStyle;};
+		Internals(const Internals &) = delete;
+		Internals & operator=(const Internals &) = delete;
+		inline MOPacInternals * GetMOPacStyle(void) {return MOPacStyle.get();};
 		void ReadXML(XMLElement * parent);
 		void WriteXML(XMLElement * parent) const;
 		void CreateMOPacInternals(long Num);

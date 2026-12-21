@@ -106,7 +106,7 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 	// data in this file will be treated as a zMatrix 
 	// cartesian mop files exist, but usually have a different extension
 	if (!(MainData->IntCoords)) 
-		MainData->IntCoords = new Internals;
+		MainData->IntCoords = std::make_unique<Internals>();
 	MOPacInternals * mInts = MainData->IntCoords->GetMOPacStyle();
 	if (!mInts) {
 		MainData->IntCoords->CreateMOPacInternals(3*nAtoms);

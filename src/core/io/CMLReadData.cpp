@@ -40,7 +40,7 @@ void Internals::ReadXML(XMLElement * parent) {
 			const char * name = child->getName();
 			if (!strcmp(name, CML_convert(MMP_MOPacStyleInternals))) {
 				if (!MOPacStyle) {
-					MOPacStyle = new MOPacInternals(child);
+					MOPacStyle = std::make_unique<MOPacInternals>(child);
 				}
 			}
 		}
