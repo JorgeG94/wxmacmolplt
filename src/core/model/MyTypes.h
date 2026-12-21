@@ -535,32 +535,31 @@ bool ConvertTypeOfOrbital(const char * s, TypeOfOrbital & t);
 
 class OrbitalRec {
 	public:
-		float *			Vectors;			///< Eigenvectors (Alpha set in UHF, Natural Orbs in MCSCF)
-		float *			VectorsB;			///< Eigenvectors (Beta set in UHF, Optimized MOs in MCSCF)
-		float *			Energy;				///< Orbital Energies (Alpha set in UHF, Natural Orbs in MCSCF)
-		float *			EnergyB;			///< Orbital Energies (Beta set in UHF, Optimized MOs in MCSCF)
-		float *			OrbOccupation;		///< Orbital occupation numbers
-		float *			OrbOccupationB;		///< Orbital occupation numbers for Beta set
-		char *			SymType;			///< Symmetry of each MO (Alpha set in UHF, Natural Orbs in MCSCF)
-		char *			SymTypeB;			///< Symmetry of each MO (Beta set in UHF, Optimized MOs in MCSCF)
-		AODensity *		TotalAODensity;		///< AO Density corresponding to these orbitals
+		std::vector<float>	Vectors;			///< Eigenvectors (Alpha set in UHF, Natural Orbs in MCSCF)
+		std::vector<float>	VectorsB;			///< Eigenvectors (Beta set in UHF, Optimized MOs in MCSCF)
+		std::vector<float>	Energy;				///< Orbital Energies (Alpha set in UHF, Natural Orbs in MCSCF)
+		std::vector<float>	EnergyB;			///< Orbital Energies (Beta set in UHF, Optimized MOs in MCSCF)
+		std::vector<float>	OrbOccupation;		///< Orbital occupation numbers
+		std::vector<float>	OrbOccupationB;		///< Orbital occupation numbers for Beta set
+		std::vector<char>	SymType;			///< 5 chars per MO, not NUL-terminated: symmetry of each MO (Alpha set in UHF, Natural Orbs in MCSCF)
+		std::vector<char>	SymTypeB;			///< 5 chars per MO, not NUL-terminated: symmetry of each MO (Beta set in UHF, Optimized MOs in MCSCF)
+		std::unique_ptr<AODensity>	TotalAODensity;	///< (owned, built on demand) AO Density corresponding to these orbitals
 		long			NumAlphaOrbs;		///< # alpha orbitals (or total # of orbitals)
 		long			NumBetaOrbs;		///< # beta orbitals or MCSCF optimized orbs, 0 otherwise
 		long			NumOccupiedAlphaOrbs;	///< # occupied orbs, normally just the
 		long			NumOccupiedBetaOrbs;	///< # of e's except for ECP runs
 		long			NumBasisFunctions;	///< This should be constant reflecting one dimension of the vectors
 		long			StartingOffset;		///< An offset for the starting orbital, if greater than 0
-		char *			Label;				///< label lines from a $vec group
+		std::string		Label;				///< label lines from a $vec group
 		TypeOfWavefunction	BaseWavefunction;	///< RHF, UHF, ...
 		TypeOfOrbital	OrbitalType;		///< Optimized, Natural, localized...
 		
 		OrbitalRec(long nAlphaOrbs=0, long nBetaOrbs=0, long nBasis=0);
 		OrbitalRec(BufferFile *Buffer, long code, long length);
-		~OrbitalRec(void);
 		void ReSize(long nAlphaOrbs, long nBetaOrbs);
 		void WriteXML(XMLElement * parent) const;
 		bool ReadXML(XMLElement * parent);
-		const char * getLabel(void) const {return Label;};
+		const char * getLabel(void) const {return Label.c_str();};
 		const char * getOrbitalTypeText(void) const;
 		void setLabel(const char * c);
 		void ReadVecGroup(BufferFile *Buffer, const long &NumBasisFuncs, const TypeOfWavefunction &Type);

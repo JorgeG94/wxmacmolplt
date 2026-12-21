@@ -518,7 +518,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 	XMLElement * orbElem = parent->addChildElement(CML_convert(MMP_OrbitalSet));
 	orbElem->addAttribute(CML_convert(MMP_OrbitalTypeAttr), ConvertTypeOfOrbital(OrbitalType));
 	orbElem->addAttribute(CML_convert(MMP_WavefunctionType), ConvertTypeOfWavefunction(BaseWavefunction));
-	if (Label) orbElem->addChildElement(CML_convert(MMP_OrbitalLabel), Label);
+	if (!Label.empty()) orbElem->addChildElement(CML_convert(MMP_OrbitalLabel), Label.c_str());
 	if (NumAlphaOrbs) {
 		std::ostringstream rbuf;
 		rbuf << NumAlphaOrbs;
@@ -549,7 +549,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		bbuf << StartingOffset;
 		orbElem->addAttribute(CML_convert(MMP_StartingOrbOffset), bbuf.str().c_str());
 	}
-	if (Vectors) {
+	if (!Vectors.empty()) {
 		std::ostringstream fbuf;
 		for (int i=0; i<NumAlphaOrbs; i++) {
 			for (int j=0; j<NumBasisFunctions; j++) {
@@ -565,7 +565,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumBasisFunctions);
 		vectors->addAttribute(CML_convert(rowsAttr), line);
 	}
-	if (VectorsB) {
+	if (!VectorsB.empty()) {
 		std::ostringstream fbuf;
 		for (int i=0; i<NumBetaOrbs; i++) {
 			for (int j=0; j<NumBasisFunctions; j++) {
@@ -581,7 +581,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumBasisFunctions);
 		vectors->addAttribute(CML_convert(rowsAttr), line);
 	}
-	if (Energy) {
+	if (!Energy.empty()) {
 		std::ostringstream fbuf;
 		for (int i=0; i<NumAlphaOrbs; i++) {
 			fbuf << Energy[i] << " ";
@@ -593,7 +593,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumAlphaOrbs);
 		vectors->addAttribute(CML_convert(sizeAttr), line);
 	}
-	if (EnergyB) {
+	if (!EnergyB.empty()) {
 		std::ostringstream fbuf;
 		for (int i=0; i<NumBetaOrbs; i++) {
 			fbuf << EnergyB[i] << " ";
@@ -605,7 +605,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumBetaOrbs);
 		vectors->addAttribute(CML_convert(sizeAttr), line);
 	}
-	if (OrbOccupation) {
+	if (!OrbOccupation.empty()) {
 		std::ostringstream fbuf;
 		for (int i=0; i<NumAlphaOrbs; i++) {
 			fbuf << OrbOccupation[i] << " ";
@@ -617,7 +617,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumAlphaOrbs);
 		vectors->addAttribute(CML_convert(sizeAttr), line);
 	}
-	if (OrbOccupationB) {
+	if (!OrbOccupationB.empty()) {
 		std::ostringstream fbuf;
 		for (int i=0; i<NumBetaOrbs; i++) {
 			fbuf << OrbOccupationB[i] << " " ;
@@ -629,7 +629,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumBetaOrbs);
 		vectors->addAttribute(CML_convert(sizeAttr), line);
 	}
-	if (SymType) {
+	if (!SymType.empty()) {
 		std::ostringstream sbuf;
 		long pos = 0;
 		for (int i=0; i<NumAlphaOrbs; i++) {
@@ -647,7 +647,7 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%ld", NumAlphaOrbs);
 		vectors->addAttribute(CML_convert(sizeAttr), line);
 	}
-	if (SymTypeB) {
+	if (!SymTypeB.empty()) {
 		std::ostringstream sbuf;
 		long pos = 0;
 		for (int i=0; i<NumBetaOrbs; i++) {

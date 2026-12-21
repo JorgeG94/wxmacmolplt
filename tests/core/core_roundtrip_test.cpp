@@ -110,6 +110,15 @@ bool SameSymmetry(const char * a, const char * b, long n) {
 	return true;
 }
 
+/// Orbital arrays are std::vectors; an empty one is "absent" for the comparison.
+bool NearArrays(const std::vector<float> & a, const std::vector<float> & b, long n) {
+	return NearArrays(a.empty() ? nullptr : a.data(), b.empty() ? nullptr : b.data(), n);
+}
+
+bool SameSymmetry(const std::vector<char> & a, const std::vector<char> & b, long n) {
+	return SameSymmetry(a.empty() ? nullptr : a.data(), b.empty() ? nullptr : b.data(), n);
+}
+
 std::string Describe(const std::string & input, long frame) {
 	return input + " frame " + std::to_string(frame);
 }
@@ -238,7 +247,7 @@ void CompareOrbitals(const std::string & name, long index, const Frame & a, cons
 				x->StartingOffset == y->StartingOffset, set + ": counts");
 		Check("orbitals", x->BaseWavefunction == y->BaseWavefunction &&
 				x->OrbitalType == y->OrbitalType, set + ": kind");
-		Check("orbitals", std::string(x->Label ? x->Label : "") == std::string(y->Label ? y->Label : ""),
+		Check("orbitals", x->Label == y->Label,
 			  set + ": label");
 		if (x->NumAlphaOrbs != y->NumAlphaOrbs || x->NumBetaOrbs != y->NumBetaOrbs ||
 				x->NumBasisFunctions != y->NumBasisFunctions) continue;

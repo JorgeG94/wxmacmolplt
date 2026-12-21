@@ -28,27 +28,15 @@
 //	Orbital class functions
 //		Constructors and destructor
 OrbitalRec::OrbitalRec(long nAlphaOrbs, long nBetaOrbs, long nBasis) {
-
-		Vectors = NULL;
-		VectorsB = NULL;
-		Energy = NULL;
-		EnergyB = NULL;
-		SymType = NULL;
-		SymTypeB = NULL;
-		OrbOccupation = OrbOccupationB = NULL;
-		Label = NULL;
-		TotalAODensity = NULL;
 	if (nAlphaOrbs>0) {
-		Vectors = new float[nAlphaOrbs*nBasis];
-		Energy = new float[nAlphaOrbs];
-		SymType = new char[nAlphaOrbs*5];
-		if ((!Vectors)||(!Energy)||(!SymType)) throw MemoryError();
+		Vectors.resize(nAlphaOrbs*nBasis);
+		Energy.resize(nAlphaOrbs);
+		SymType.resize(nAlphaOrbs*5);
 	}
 	if (nBetaOrbs > 0) {
-		VectorsB = new float[nBetaOrbs*nBasis];
-		EnergyB = new float[nBetaOrbs];
-		SymTypeB = new char[nBetaOrbs*5];
-		if ((!VectorsB)||(!EnergyB)||(!SymTypeB)) throw MemoryError();
+		VectorsB.resize(nBetaOrbs*nBasis);
+		EnergyB.resize(nBetaOrbs);
+		SymTypeB.resize(nBetaOrbs*5);
 	}
 	NumAlphaOrbs = nAlphaOrbs;
 	NumBetaOrbs = nBetaOrbs;
@@ -60,14 +48,9 @@ OrbitalRec::OrbitalRec(long nAlphaOrbs, long nBetaOrbs, long nBasis) {
 }
 OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 		//copy the data from the buffer
-	Vectors = VectorsB = Energy = EnergyB = NULL;
-	OrbOccupation = OrbOccupationB = NULL;
-	SymType = SymTypeB = NULL;
-	TotalAODensity = NULL;
 	NumOccupiedAlphaOrbs = NumOccupiedBetaOrbs = 0;
 	NumBasisFunctions = 0;
 	StartingOffset = 0;
-	Label = NULL;
 	OrbitalType = unknownOrbitalType;
 	BaseWavefunction = unknownWavefunction;
 
@@ -124,29 +107,15 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 		}
 	}
 }
-OrbitalRec::~OrbitalRec(void) {
-	if (Vectors) delete [] Vectors;
-	if (VectorsB) delete [] VectorsB;
-	if (Energy) delete [] Energy;
-	if (EnergyB) delete [] EnergyB;
-	if (OrbOccupation) delete [] OrbOccupation;
-	if (OrbOccupationB) delete [] OrbOccupationB;
-	if (SymType) delete [] SymType;
-	if (SymTypeB) delete [] SymTypeB;
-	if (TotalAODensity) delete TotalAODensity;
-	if (Label) delete [] Label;
-}
-//Returns a new[] array of newCount elements holding the first min(oldCount, newCount) elements
-//of old (which may be null); the rest is zero. Frees old, which must come from new[].
+//Resizes v to n elements: the first min(old size, n) are kept, new ones are zero. A vector that
+//shrinks gives its memory back, as the exact-size arrays it replaces did (ReadVecGroup shrinks
+//the vectors to the occupied orbitals).
 template <typename T>
-static T * ResizedCopy(T * old, long oldCount, long newCount) {
-	T * result = new T[newCount]();
-	if (old) {
-		long keep = (oldCount < newCount) ? oldCount : newCount;
-		if (keep > 0) memcpy(result, old, keep*sizeof(T));
-		delete [] old;
-	}
-	return result;
+static void ResizeExact(std::vector<T> & v, long n) {
+	const size_t newSize = (n > 0) ? (size_t) n : 0;
+	const bool shrinks = newSize < v.size();
+	v.resize(newSize);
+	if (shrinks) v.shrink_to_fit();
 }
 void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 	//You can adjust the # of vectors, but not the # of basis functions
@@ -155,28 +124,28 @@ void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 	}
 	if (NumAlphaOrbs != nAlphaOrbs) {	//Need to change the size of the alpha arrays
 		if (nAlphaOrbs <= 0) {
-			if (Vectors) { delete [] Vectors;	Vectors = NULL;}
-			if (Energy) { delete [] Energy;	Energy = NULL;}
-			if (SymType) { delete [] SymType;	SymType = NULL;}
+			Vectors = {};
+			Energy = {};
+			SymType = {};
 		} else {
-			Vectors = ResizedCopy(Vectors, NumAlphaOrbs*NumBasisFunctions, nAlphaOrbs*NumBasisFunctions);
-			if (Energy) Energy = ResizedCopy(Energy, NumAlphaOrbs, nAlphaOrbs);
-			if (SymType) {	//MC natural orbitals don't have sym labels
-				SymType = ResizedCopy(SymType, NumAlphaOrbs*5, nAlphaOrbs*5);
+			ResizeExact(Vectors, nAlphaOrbs*NumBasisFunctions);
+			if (!Energy.empty()) ResizeExact(Energy, nAlphaOrbs);
+			if (!SymType.empty()) {	//MC natural orbitals don't have sym labels
+				ResizeExact(SymType, nAlphaOrbs*5);
 			}
 		}
 		NumAlphaOrbs = nAlphaOrbs;
 	}
 	if (NumBetaOrbs != nBetaOrbs) {	//Need to change the size of the beta arrays
 		if (nBetaOrbs <= 0) {
-			if (VectorsB) { delete [] VectorsB;	VectorsB = NULL;}
-			if (EnergyB) { delete [] EnergyB;	EnergyB = NULL;}
-			if (SymTypeB) { delete [] SymTypeB;	SymTypeB = NULL;}
+			VectorsB = {};
+			EnergyB = {};
+			SymTypeB = {};
 		} else {
-			VectorsB = ResizedCopy(VectorsB, NumBetaOrbs*NumBasisFunctions, nBetaOrbs*NumBasisFunctions);
-			if (EnergyB) EnergyB = ResizedCopy(EnergyB, NumBetaOrbs, nBetaOrbs);
-			if (SymTypeB) {
-				SymTypeB = ResizedCopy(SymTypeB, NumBetaOrbs*5, nBetaOrbs*5);
+			ResizeExact(VectorsB, nBetaOrbs*NumBasisFunctions);
+			if (!EnergyB.empty()) ResizeExact(EnergyB, nBetaOrbs);
+			if (!SymTypeB.empty()) {
+				ResizeExact(SymTypeB, nBetaOrbs*5);
 			}
 		}
 		NumBetaOrbs = nBetaOrbs;
@@ -278,11 +247,9 @@ void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, c
 	}
 	long LabelLength = VecPos - back3Pos + 2;
 	if (LabelLength > 1) {
-		Label = new char[LabelLength];
-		if (!Label) throw MemoryError();
+		Label.assign(LabelLength-1, '\0');
 		Buffer->SetFilePos(back3Pos);
-		Buffer->Read((Ptr) Label, LabelLength-1);	//note: buffer position should be back at $vec
-		Label[LabelLength-1] = 0;	//make it a proper C string
+		Buffer->Read((Ptr) &Label[0], LabelLength-1);	//note: buffer position should be back at $vec
 		
 		//Attempt to parse the Label for keywords to indicate the wavefunction and type of vectors
 		if (-1 < FindKeyWord(Line, "VB2000 VB ORBITALS", 17))
@@ -300,10 +267,11 @@ void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, c
 	if (-1 >= FindKeyWord(Line, "$VEC", 4)) throw DataError();
 		long ivec, nVec, nOrbs,n, nAlpha=0, nBeta=0, nScan, nLine, OrbCount;
 		int	i,j,linevec;
-	float * Vector = Vectors;
+	std::vector<float> * Target = &Vectors;
 
 	for (int iPass=0; iPass<2; iPass++) {
-		if (!Vector) throw MemoryError();
+		if (Target->empty()) throw MemoryError();
+		float * Vector = Target->data();
 		nOrbs = 0;
 		nVec = 0;
 		OrbCount = 0;
@@ -343,24 +311,24 @@ void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, c
 			nAlpha = nOrbs;
 		} else nBeta = nOrbs;
 		if (Type == UHF) {
-			Vector = VectorsB;
+			Target = &VectorsB;
 			if (nOrbs < NumBasisFuncs) Buffer->BackupnLines(1);
 		} else iPass++;
 	}
 // resize in case only the occupied orbs were present
 	ReSize(nAlpha, nBeta);
 	setOrbitalWavefunctionType(Type);
-	if ((Type == UHF)&&(-1 < FindKeyWord(Label, "UHF NATURAL ORBITALS", 20))) {
+	if ((Type == UHF)&&(-1 < FindKeyWord(Label.c_str(), "UHF NATURAL ORBITALS", 20))) {
 		Buffer->SetFilePos(VecPos);
 		ReadUHFVECOccupancies(*Buffer);
 	}
 	if (Type != 1) {
-		if (Energy) { delete [] Energy; Energy = NULL;}
-		if (SymType) { delete [] SymType; SymType = NULL;}
+		Energy = {};
+		SymType = {};
 	}
 	if (Type != 0) {
-		if (EnergyB) {delete [] EnergyB; EnergyB = NULL;}
-		if (SymTypeB) {delete [] SymTypeB; SymTypeB = NULL;}
+		EnergyB = {};
+		SymTypeB = {};
 	}
 	setOrbitalType(OrbType);
 }
@@ -371,8 +339,7 @@ void OrbitalRec::ReadUHFVECOccupancies(BufferFile & Buffer) {
 	Buffer.BackupnLines(expected);
 	
 	if (Buffer.LocateKeyWord("UHF OCCUPATION NUMBERS", 22, VecPos)) {
-		if (OrbOccupation) delete [] OrbOccupation;
-		OrbOccupation = new float[NumAlphaOrbs];
+		OrbOccupation.assign((NumAlphaOrbs > 0) ? (size_t) NumAlphaOrbs : 0, 0.0f);
 		Buffer.SkipnLines(1);
 		
 		long lineocc=0, linepos=0;
@@ -394,15 +361,8 @@ void OrbitalRec::ReadUHFVECOccupancies(BufferFile & Buffer) {
 	}
 }
 void OrbitalRec::setLabel(const char * str) {
-	if (Label) {
-		delete [] Label;
-		Label = NULL;
-	}
-	if (str) {
-		size_t len = strlen(str);
-		Label = new char[len+1];
-		strncpy(Label, str, len);
-	}
+	if (str) Label = str;
+	else Label.clear();
 }
 void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long NumAtoms) {
 	std::vector<BasisShell> & Shells=Basis->Shells;
@@ -414,9 +374,10 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 	float sqrt7 = sqrt(7.0);
 	long NumOrbs = NumAlphaOrbs;
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
-	float * BaseVector = Vectors;
+	std::vector<float> * Base = &Vectors;
 	for (int j=0; j<2; j++) {
-		if (!BaseVector) continue;
+		if (Base->empty()) continue;
+		float * BaseVector = Base->data();
 		for (long i=0; i<NumOrbs; i++) {
 			float * MOVector = &(BaseVector[i*NumBasisFuncs]);
 			long ivec = 0;
@@ -425,7 +386,7 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 				if (iatom >= Basis->MapLength) break;
 				for (long ishell=Basis->BasisMap[2*iatom]; ishell<=Basis->BasisMap[2*iatom+1]; ishell++) {
 						//Now multiply by the appropriate x, y, z factors
-						float * OrigVec=NULL;
+						float OrigVec[15];
 					switch (Shells[ishell].ShellType) {
 						case SShell:	//No rotation needed!
 							ivec++;
@@ -448,8 +409,6 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 							//D, F, and G shells require higher order tensors. For simplicity the
 							//resulting multiplications are expanded out below.
 						case DShell:
-							OrigVec = new float[6];
-							if (!OrigVec) throw MemoryError();
 							OrigVec[0] = MOVector[ivec];
 							OrigVec[1] = MOVector[ivec+1];
 							OrigVec[2] = MOVector[ivec+2];
@@ -495,8 +454,6 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 							ivec += 6;
 						break;
 						case FShell:
-							OrigVec = new float[10];
-							if (!OrigVec) throw MemoryError();
 							OrigVec[0] = MOVector[ivec];
 							OrigVec[1] = MOVector[ivec+1];
 							OrigVec[2] = MOVector[ivec+2];
@@ -611,8 +568,6 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 							ivec += 10;
 						break;
 						case GShell:
-							OrigVec = new float[15];
-							if (!OrigVec) throw MemoryError();
 							OrigVec[0] = MOVector[ivec];
 							OrigVec[1] = MOVector[ivec+1];
 							OrigVec[2] = MOVector[ivec+2];
@@ -913,41 +868,26 @@ void OrbitalRec::RotateVectors(Matrix4D rotationMatrix, BasisSet * Basis, long N
 							ivec+=28;
 							break;
 					}
-					if (OrigVec) delete [] OrigVec;
-					OrigVec = NULL;
 				}
 			}
 		}
 		NumOrbs = NumBetaOrbs;
-		BaseVector = VectorsB;
+		Base = &VectorsB;
 	}
 }
 //Call to exchange the alpha/beta or natural/optimized orbital sets
 void OrbitalRec::ExchangeVectors(void) {
-	float * temp;
-	temp = Vectors;
-	Vectors = VectorsB;
-	VectorsB = temp;
-	temp = Energy;
-	Energy = EnergyB;
-	EnergyB = temp;
-	temp = OrbOccupation;
-	OrbOccupation = OrbOccupationB;
-	OrbOccupationB = temp;
-	char * tempc = SymType;
-	SymType = SymTypeB;
-	SymTypeB = tempc;
+	Vectors.swap(VectorsB);
+	Energy.swap(EnergyB);
+	OrbOccupation.swap(OrbOccupationB);
+	SymType.swap(SymTypeB);
 	long templ = NumAlphaOrbs;
 	NumAlphaOrbs = NumBetaOrbs;
 	NumBetaOrbs = templ;
 }
 void OrbitalRec::SetOccupancy(float * Occ, long numVec) {
-	if (OrbOccupation) {delete OrbOccupation; OrbOccupation = NULL;}
-	if (OrbOccupationB) {delete OrbOccupationB; OrbOccupationB = NULL;}
-	OrbOccupation = new float[numVec];
-	if (!OrbOccupation) throw MemoryError();
-	memcpy(OrbOccupation, Occ, numVec*sizeof(float));
-	for (long i=0; i<numVec; i++) OrbOccupation[i] = Occ[i];
+	OrbOccupationB = {};
+	OrbOccupation.assign(Occ, Occ + ((numVec > 0) ? numVec : 0));
 }
 void OrbitalRec::SetOrbitalOccupancy(const long & alpha, const long & beta) {
 	if ((alpha >= 0)&&(alpha <= (NumAlphaOrbs+StartingOffset))) NumOccupiedAlphaOrbs = alpha;
@@ -958,5 +898,5 @@ void OrbitalRec::SetOrbitalOccupancy(const long & alpha, const long & beta) {
 }
 bool OrbitalRec::TotalDensityPossible(void) const {
 	return (((getNumOccupiedAlphaOrbitals() > 0)||
-			(OrbOccupation != NULL))&&(StartingOffset<=0));	//Is this a good enough test?
+			(!OrbOccupation.empty()))&&(StartingOffset<=0));	//Is this a good enough test?
 }

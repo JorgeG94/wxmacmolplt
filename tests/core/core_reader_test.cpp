@@ -26,6 +26,7 @@
 #include <memory>
 #include <new>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 static int gFailures = 0;
@@ -308,7 +309,7 @@ static void CheckOrbitalResize() {
 		for (long i = 0; i < nAlpha * nBasis; i++) orbs->Vectors[i] = static_cast<float>(i);
 		for (long i = 0; i < nAlpha; i++) {
 			orbs->Energy[i] = 10.0f + static_cast<float>(i);
-			memcpy(orbs->SymType + 5 * i, "A1   ", 5);
+			memcpy(orbs->SymType.data() + 5 * i, "A1   ", 5);
 			orbs->SymType[5 * i] = static_cast<char>('A' + i);
 		}
 		for (long i = 0; i < nBeta * nBasis; i++) orbs->VectorsB[i] = 100.0f + static_cast<float>(i);
@@ -338,18 +339,60 @@ static void CheckOrbitalResize() {
 	Check(orbs->NumAlphaOrbs == 2 && orbs->NumBetaOrbs == 1 && alphaKept(*orbs, 2) && betaKept(*orbs, 1),
 		  "orbitals resized down keep the first alpha and beta orbitals");
 	orbs->ReSize(2, 0);
-	Check(orbs->VectorsB == NULL && orbs->EnergyB == NULL && orbs->SymTypeB == NULL && alphaKept(*orbs, 2),
+	Check(orbs->VectorsB.empty() && orbs->EnergyB.empty() && orbs->SymTypeB.empty() && alphaKept(*orbs, 2),
 		  "orbitals resized to no beta orbitals drop the beta arrays");
 	orbs->ReSize(0, 0);
-	Check(orbs->Vectors == NULL && orbs->Energy == NULL && orbs->SymType == NULL,
+	Check(orbs->Vectors.empty() && orbs->Energy.empty() && orbs->SymType.empty(),
 		  "orbitals resized to nothing drop all arrays");
 
 	// A set made without beta orbitals has no beta arrays to copy from, and no
 	// beta energies to resize.
 	orbs = filled(3, 0);
 	orbs->ReSize(3, 2);
-	Check(orbs->NumBetaOrbs == 2 && orbs->VectorsB != NULL && alphaKept(*orbs, 3),
+	Check(orbs->NumBetaOrbs == 2 && !orbs->VectorsB.empty() && alphaKept(*orbs, 3),
 		  "orbitals gain beta orbitals without a beta source");
+}
+
+// An OrbitalRec owns its arrays and its AO density; it is moved or exchanged, never copied.
+static_assert(!std::is_copy_constructible<OrbitalRec>::value, "OrbitalRec owns its AODensity uniquely");
+
+/// Exchange, occupancy and label operations on the container-backed arrays.
+static void CheckOrbitalOwnership() {
+	OrbitalRec orbs(2, 1, 3);
+	Check(orbs.Vectors.size() == 6 && orbs.Energy.size() == 2 && orbs.SymType.size() == 10 &&
+			  orbs.VectorsB.size() == 3 && orbs.EnergyB.size() == 1 && orbs.SymTypeB.size() == 5 &&
+			  orbs.OrbOccupation.empty() && orbs.Label.empty() && !orbs.TotalAODensity,
+		  "a new orbital set sizes its alpha and beta arrays and nothing else");
+	orbs.Vectors[5] = 5.0f;
+	orbs.VectorsB[2] = 7.0f;
+	orbs.ExchangeVectors();
+	Check(orbs.NumAlphaOrbs == 1 && orbs.NumBetaOrbs == 2 && orbs.Vectors.size() == 3 &&
+			  orbs.VectorsB.size() == 6 && orbs.Vectors[2] == 7.0f && orbs.VectorsB[5] == 5.0f,
+		  "exchanging the vectors swaps the alpha and beta arrays");
+
+	const float occ[3] = {2.0f, 1.0f, 0.5f};
+	orbs.OrbOccupationB.assign(1, 9.0f);
+	orbs.SetOccupancy(const_cast<float *>(occ), 3);
+	Check(orbs.OrbOccupation.size() == 3 && orbs.OrbOccupation[2] == 0.5f && orbs.OrbOccupationB.empty() &&
+			  orbs.TotalDensityPossible(),
+		  "setting occupancies copies them and drops the beta set");
+
+	orbs.setLabel("first label");
+	orbs.setLabel("second");
+	Check(std::strcmp(orbs.getLabel(), "second") == 0, "a label is replaced, not appended");
+	orbs.setLabel(NULL);
+	Check(std::strcmp(orbs.getLabel(), "") == 0, "a null label clears it");
+
+	AODensity density;
+	density.SetupMemory(4);
+	Check(density.CheckDimension(4) && density.GetDensityArray() != NULL && density.GetDensityIndex() != NULL &&
+			  density.GetDensityCheck() != NULL,
+		  "an AO density sizes its arrays");
+	density.GetDensityArray()[9] = 1.0f;	// the last of 4*5/2 elements
+	AODensity copy = density;
+	copy.GetDensityArray()[9] = 2.0f;
+	Check(density.GetDensityArray()[9] == 1.0f && copy.GetDensityArray()[9] == 2.0f,
+		  "a copied AO density is independent of the original");
 }
 
 /// True only if the bool's byte is 0; a stray 0xBE would pass `== false`
@@ -490,6 +533,7 @@ int main(int argc, char ** argv) {
 	CheckLineEndingsAcrossBufferBoundary();
 	CheckEmptyFileBufferThrows();
 	CheckOrbitalResize();
+	CheckOrbitalOwnership();
 	CheckFrameMemorySetup();
 	CheckDefaultConstructedMembers();
 	std::string src(argv[2]);

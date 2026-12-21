@@ -470,9 +470,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		bool error = false;
 		// the number of orbital occupations should be the number of basis functions
 		long nOrbs = MainData->Basis->GetNumBasisFuncs(false);
-		lFrame->Orbs[0]->OrbOccupation = new float[nOrbs];
-		// if the array was allocated fine, we can continue
-		if (lFrame->Orbs[0]->OrbOccupation != NULL) {
+		lFrame->Orbs[0]->OrbOccupation.assign(nOrbs, 0.0f);
+		{
 			// counters and a temporary slot for data read one item at a time
 			long occCount = 0, lineOccs;
 			float tmpOcc;
@@ -509,10 +508,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 				lFrame->Orbs[0]->NumOccupiedAlphaOrbs = occCount;		
 		}
 		if (error) {
-			// free what we have and set NULL so dependent functions won't crash
-			if (lFrame->Orbs[0]->OrbOccupation != NULL) 
-				delete lFrame->Orbs[0]->OrbOccupation;
-			lFrame->Orbs[0]->OrbOccupation = NULL;
+			// free what we have so dependent functions won't crash
+			lFrame->Orbs[0]->OrbOccupation = {};
 			MessageAlert("Error while reading. No Alpha Occupations added.");
 		}
 		else
@@ -526,8 +523,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 
 		lFrame->Orbs[0]->setOrbitalWavefunctionType(UHF);
 		long nOrbs = MainData->Basis->GetNumBasisFuncs(false);
-		lFrame->Orbs[0]->OrbOccupationB = new float[nOrbs];
-		if (lFrame->Orbs[0]->OrbOccupationB != NULL) {
+		lFrame->Orbs[0]->OrbOccupationB.assign(nOrbs, 0.0f);
+		{
 			// counters and a temporary slot for data read one item at a time
 			long occCount = 0, lineOccs;
 			float tmpOcc;
@@ -564,10 +561,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 				lFrame->Orbs[0]->NumOccupiedBetaOrbs = occCount;		
 		}
 		if (error) {
-			// free what we have and set NULL so dependent functions won't crash
-			if (lFrame->Orbs[0]->OrbOccupationB != NULL)
-				delete lFrame->Orbs[0]->OrbOccupationB;
-			lFrame->Orbs[0]->OrbOccupationB = NULL; 
+			// free what we have so dependent functions won't crash
+			lFrame->Orbs[0]->OrbOccupationB = {};
 			MessageAlert("Error while reading. No Beta Occupations added.");
 		}
 		else

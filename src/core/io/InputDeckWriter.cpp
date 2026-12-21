@@ -114,8 +114,8 @@ void MOPacInternals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeDa
 }
 void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, const long & OrbCount) const {
 //First check for and write out the vec label
-	if (Label) {	//The label should include any necessary linefeeds
-		File->WriteLine(Label, true);
+	if (!Label.empty()) {	//The label should include any necessary linefeeds
+		File->WriteLine(Label.c_str(), true);
 	}
 //Punch the Group title
 	File->WriteLine(" $VEC", true);
@@ -133,12 +133,13 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 	if ((OrbCount > 0) && (OrbCount <= NumAlphaOrbs)) nOrbs = OrbCount;
 	else nOrbs = NumAlphaOrbs;
 		char	Line[kMaxLineLength];
-		float * Vector=Vectors;
+		const std::vector<float> * Target = &Vectors;
 	for (int ipass=0; ipass<2; ipass++) {
-		if (!Vector) {
+		if (Target->empty()) {
 			File->WriteLine("Error in Vectors request!", true);
 			return;
 		}
+		const float * Vector = Target->data();
 		nn = 0;	pOrb = 0;
 		for (long i=0; i<nOrbs; i++) {
 			iline = 1;	nVec = 0;
@@ -162,7 +163,7 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 			File->WriteLine("", true);
 		}
 		if (BaseWavefunction == UHF) {	//Repeat for beta set of orbitals for UHF wavefunctions
-			Vector = VectorsB;
+			Target = &VectorsB;
 			if ((OrbCount > 0) && (OrbCount <= NumBetaOrbs)) nOrbs = OrbCount;
 			else nOrbs = NumBetaOrbs;
 		} else ipass++;

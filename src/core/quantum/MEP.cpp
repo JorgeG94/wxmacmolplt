@@ -744,8 +744,8 @@ void AODensity::SetupMemory(long NumBasisFunctions) {
 AODensity * OrbitalRec::GetAODensity(BasisSet * lBasis, long NumAtoms) {
 	if (!TotalAODensity) {
 		long lNumBasisFunctions = lBasis->GetNumBasisFuncs(false);
-		TotalAODensity = new AODensity;
-		if (TotalAODensity) {
+		TotalAODensity = std::make_unique<AODensity>();
+		{
 			TotalAODensity->SetupMemory(lNumBasisFunctions);
 			GetAODensityMatrix(TotalAODensity->GetDensityArray(), NumOccupiedAlphaOrbs,
 				NumOccupiedBetaOrbs, lNumBasisFunctions);
@@ -885,9 +885,8 @@ AODensity * OrbitalRec::GetAODensity(BasisSet * lBasis, long NumAtoms) {
 			}
 
 		}
-		if (!TotalAODensity) throw MemoryError();
 	}
-	return TotalAODensity;
+	return TotalAODensity.get();
 }
 
 void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, long NumOccBeta,
@@ -895,27 +894,34 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 	long	n, i, j, m;
 
 	if (!AODensityArray) throw MemoryError();	//Memory must be allocated by the caller
-	float	*OccupancyA=NULL, *OccupancyB=NULL;
+	const float	*OccupancyA=NULL, *OccupancyB=NULL;
+	float	*LocalOccA=NULL, *LocalOccB=NULL;	//computed occupations, owned here
 	bool OccMemIsLocal = false;
-	OccupancyA = OrbOccupation;
-	OccupancyB = OrbOccupationB;
-	if (!OrbOccupation) {
+	OccupancyA = OrbOccupation.data();
+	OccupancyB = OrbOccupationB.data();
+	const float * AlphaVectors = Vectors.data();
+	const float * BetaVectors = VectorsB.data();
+	if (OrbOccupation.empty()) {
 		if (BaseWavefunction == RHF) {
-			OccupancyA = new float[NumOccAlpha];
-			if (OccupancyA) for (i=0; i<NumOccAlpha; i++) OccupancyA[i]=2.0;
+			LocalOccA = new float[NumOccAlpha];
+			for (i=0; i<NumOccAlpha; i++) LocalOccA[i]=2.0;
+			OccupancyA = LocalOccA;
 			OccMemIsLocal = true;
 		} else if (BaseWavefunction == ROHF) {
-			OccupancyA = new float[NumOccAlpha];
-			if (OccupancyA) for (i=0; i<NumOccAlpha; i++) {
-				if (i<NumOccBeta) OccupancyA[i]=2.0;
-				else OccupancyA[i]=1.0;
+			LocalOccA = new float[NumOccAlpha];
+			for (i=0; i<NumOccAlpha; i++) {
+				if (i<NumOccBeta) LocalOccA[i]=2.0;
+				else LocalOccA[i]=1.0;
 			}
+			OccupancyA = LocalOccA;
 			OccMemIsLocal = true;
 		} else if ((BaseWavefunction == UHF)&&(OrbitalType != NaturalOrbital)) {
-			OccupancyA = new float[NumOccAlpha];
-			if (OccupancyA) for (i=0; i<NumOccAlpha; i++) OccupancyA[i]=1.0;
-			OccupancyB = new float[NumOccBeta];
-			if (OccupancyB) for (i=0; i<NumOccBeta; i++) OccupancyB[i]=1.0;
+			LocalOccA = new float[NumOccAlpha];
+			for (i=0; i<NumOccAlpha; i++) LocalOccA[i]=1.0;
+			LocalOccB = new float[NumOccBeta];
+			for (i=0; i<NumOccBeta; i++) LocalOccB[i]=1.0;
+			OccupancyA = LocalOccA;
+			OccupancyB = LocalOccB;
 			OccMemIsLocal = true;
 		}
 	}
@@ -933,7 +939,7 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 		n=0;
 		for (i=0; i<NumBasisFuncs; i++) {
 			for (j=0; j<=i; j++) {
-				AODensityArray[n] += Vectors[i+m*NumBasisFuncs]*OccupancyA[m]*Vectors[j+m*NumBasisFuncs];
+				AODensityArray[n] += AlphaVectors[i+m*NumBasisFuncs]*OccupancyA[m]*AlphaVectors[j+m*NumBasisFuncs];
 				n++;
 			}
 		}
@@ -944,15 +950,16 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 			n=0;
 			for (i=0; i<NumBasisFuncs; i++) {
 				for (j=0; j<=i; j++) {
-					AODensityArray[n] += VectorsB[i+m*NumBasisFuncs]*OccupancyB[m]*VectorsB[j+m*NumBasisFuncs];
+					AODensityArray[n] += BetaVectors[i+m*NumBasisFuncs]*OccupancyB[m]*BetaVectors[j+m*NumBasisFuncs];
 					n++;
 				}
 			}
 		}
 	}
 		//delete memory if it was allocated above
-	if (OccMemIsLocal)
-		delete[] OccupancyA;
-	if (OccMemIsLocal && OccupancyB) delete[] OccupancyB;
+	if (OccMemIsLocal) {
+		delete[] LocalOccA;
+		delete[] LocalOccB;
+	}
 }
 

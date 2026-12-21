@@ -73,18 +73,18 @@ void DumpBasis(FILE * out, BasisSet * basis) {
 
 void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
 	fprintf(out, "orbital_set %ld: label \"%s\" wavefunction %d type %d\n", index,
-			o->Label ? o->Label : "", (int) o->BaseWavefunction, (int) o->OrbitalType);
+			o->Label.c_str(), (int) o->BaseWavefunction, (int) o->OrbitalType);
 	fprintf(out, "  counts: alpha %ld beta %ld occ_alpha %ld occ_beta %ld basis %ld offset %ld\n",
 			o->NumAlphaOrbs, o->NumBetaOrbs, o->NumOccupiedAlphaOrbs, o->NumOccupiedBetaOrbs,
 			o->NumBasisFunctions, o->StartingOffset);
-	if (o->Energy) PrintFloats(out, "  energy_alpha", o->Energy, o->NumAlphaOrbs);
-	if (o->EnergyB) PrintFloats(out, "  energy_beta", o->EnergyB, o->NumBetaOrbs);
-	if (o->OrbOccupation) PrintFloats(out, "  occupation_alpha", o->OrbOccupation, o->NumAlphaOrbs);
-	if (o->OrbOccupationB) PrintFloats(out, "  occupation_beta", o->OrbOccupationB, o->NumBetaOrbs);
-	PrintChars(out, "  symmetry_alpha", o->SymType, o->NumAlphaOrbs);
-	if (o->SymTypeB) PrintChars(out, "  symmetry_beta", o->SymTypeB, o->NumBetaOrbs);
-	if (o->Vectors) PrintFloats(out, "  vectors_alpha", o->Vectors, o->NumAlphaOrbs * o->NumBasisFunctions);
-	if (o->VectorsB) PrintFloats(out, "  vectors_beta", o->VectorsB, o->NumBetaOrbs * o->NumBasisFunctions);
+	if (!o->Energy.empty()) PrintFloats(out, "  energy_alpha", o->Energy.data(), o->NumAlphaOrbs);
+	if (!o->EnergyB.empty()) PrintFloats(out, "  energy_beta", o->EnergyB.data(), o->NumBetaOrbs);
+	if (!o->OrbOccupation.empty()) PrintFloats(out, "  occupation_alpha", o->OrbOccupation.data(), o->NumAlphaOrbs);
+	if (!o->OrbOccupationB.empty()) PrintFloats(out, "  occupation_beta", o->OrbOccupationB.data(), o->NumBetaOrbs);
+	PrintChars(out, "  symmetry_alpha", o->SymType.empty() ? NULL : o->SymType.data(), o->NumAlphaOrbs);
+	if (!o->SymTypeB.empty()) PrintChars(out, "  symmetry_beta", o->SymTypeB.data(), o->NumBetaOrbs);
+	if (!o->Vectors.empty()) PrintFloats(out, "  vectors_alpha", o->Vectors.data(), o->NumAlphaOrbs * o->NumBasisFunctions);
+	if (!o->VectorsB.empty()) PrintFloats(out, "  vectors_beta", o->VectorsB.data(), o->NumBetaOrbs * o->NumBasisFunctions);
 }
 
 }  // namespace
@@ -127,7 +127,7 @@ void GoldenDump::DumpGrids(FILE * out, MoleculeData * data, WinPrefs * prefs) {
 	const long targets[2] = {homo, homo + 1};
 	const char * names[2] = {"homo", "lumo"};
 	for (int i = 0; i < 2; i++) {
-		if (targets[i] < 0 || targets[i] >= orbs->NumAlphaOrbs || !orbs->Vectors) continue;
+		if (targets[i] < 0 || targets[i] >= orbs->NumAlphaOrbs || orbs->Vectors.empty()) continue;
 		Orb3DSurface surf(prefs);
 		surf.SetNumGridPoints(kGridPoints);
 		surf.SetTargetSet(0);

@@ -514,26 +514,26 @@ void OrbSurfacePane::makeMOList() {
 		if (lMOs) {
 			bool Alpha = !(OrbOptions & 16);
 			long	NumMOs;
-			char * SymLabel;
-			float * Energy;
-			float * OccNum;
+			const char * SymLabel;	//NULL if the set has none
+			const float * Energy;
+			const float * OccNum;
 
 			if (Alpha) {
 				NumMOs=lMOs->NumAlphaOrbs;
-				SymLabel = lMOs->SymType;
-				Energy = lMOs->Energy;
-				OccNum = lMOs->OrbOccupation;
+				SymLabel = lMOs->SymType.empty() ? NULL : lMOs->SymType.data();
+				Energy = lMOs->Energy.empty() ? NULL : lMOs->Energy.data();
+				OccNum = lMOs->OrbOccupation.empty() ? NULL : lMOs->OrbOccupation.data();
 				defaultOrb = lMOs->getNumOccupiedAlphaOrbitals()-lMOs->getStartingOrbitalOffset()-1;
 			} else {
 				NumMOs=lMOs->NumBetaOrbs;
-				SymLabel = lMOs->SymTypeB;
-				Energy = lMOs->EnergyB;
-				OccNum = lMOs->OrbOccupationB;
+				SymLabel = lMOs->SymTypeB.empty() ? NULL : lMOs->SymTypeB.data();
+				Energy = lMOs->EnergyB.empty() ? NULL : lMOs->EnergyB.data();
+				OccNum = lMOs->OrbOccupationB.empty() ? NULL : lMOs->OrbOccupationB.data();
 				defaultOrb = lMOs->getNumOccupiedBetaOrbitals()-lMOs->getStartingOrbitalOffset()-1;
 			}
 			int OrbOffset = (int) lMOs->getStartingOrbitalOffset();
 
-			char* oneSymLabel;
+			const char* oneSymLabel;
 			if ((lMOs->getOrbitalWavefunctionType() == RHF)|| (lMOs->getOrbitalWavefunctionType() == UHF)||
 				(lMOs->getOrbitalWavefunctionType() == ROHF)) HOMOOrb = defaultOrb;
 			if (OccNum) {

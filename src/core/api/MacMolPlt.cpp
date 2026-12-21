@@ -138,13 +138,14 @@ public:
 		return out;
 	}
 
-	static void Floats(std::vector<double> & out, const float * v, long n) {
-		if (v) out.assign(v, v + n);
+	static void Floats(std::vector<double> & out, const std::vector<float> & v, long n) {
+		if (!v.empty()) out.assign(v.data(), v.data() + n);
 	}
 
-	static void Symmetries(std::vector<std::string> & out, const char * s, long n) {
+	static void Symmetries(std::vector<std::string> & out, const std::vector<char> & symbols, long n) {
 		// Stored as fixed-width (5 char) blocks.
-		if (!s) return;
+		if (symbols.empty()) return;
+		const char * s = symbols.data();
 		for (long i = 0; i < n; i++) {
 			std::string label;
 			for (int c = 0; c < 5 && s[5*i + c]; c++)
@@ -155,7 +156,7 @@ public:
 
 	static mmp::OrbitalSet Convert(const OrbitalRec * o) {
 		mmp::OrbitalSet out;
-		out.label = o->Label ? o->Label : "";
+		out.label = o->Label;
 		out.wavefunction = (mmp::WavefunctionType) o->BaseWavefunction;
 		out.orbital_type = (mmp::OrbitalType) o->OrbitalType;
 		out.num_alpha = o->NumAlphaOrbs;
@@ -253,7 +254,7 @@ Grid Molecule::OrbitalGrid(long frame, long orbitalSet, long orbital, long point
 	const OrbitalRec * o = orbs[orbitalSet];
 	long count = beta ? o->NumBetaOrbs : o->NumAlphaOrbs;
 	if (orbital < 0 || orbital >= count) throw Error("no such orbital");
-	if (!(beta ? o->VectorsB : o->Vectors)) throw Error("this orbital set has no coefficients");
+	if ((beta ? o->VectorsB : o->Vectors).empty()) throw Error("this orbital set has no coefficients");
 	if (!HasBasis()) throw Error("no basis set in this file");
 	Orb3DSurface surf(Prefs());
 	surf.SetNumGridPoints(points);

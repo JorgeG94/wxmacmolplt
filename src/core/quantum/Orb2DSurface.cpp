@@ -175,7 +175,7 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	if (MOs->getOrbitalWavefunctionType() == RHF) {
 		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
 		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=2.0;
-		Vectors = MOs->Vectors;
+		Vectors = MOs->Vectors.data();
 		deleteTempOcc = true;
 	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
 		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
@@ -183,7 +183,7 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 			if (i<MOs->NumOccupiedBetaOrbs) OccupancyA[i]=2.0;
 			else OccupancyA[i]=1.0;
 		}
-		Vectors = MOs->Vectors;
+		Vectors = MOs->Vectors.data();
 		deleteTempOcc = true;
 	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
 			long i;
@@ -191,14 +191,14 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		if (OccupancyA) for (i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=1.0;
 		OccupancyB = new float[MOs->NumOccupiedBetaOrbs];
 		if (OccupancyB) for (i=0; i<MOs->NumOccupiedBetaOrbs; i++) OccupancyB[i]=1.0;
-		Vectors = MOs->Vectors;
-		VectorsB = MOs->VectorsB;
+		Vectors = MOs->Vectors.data();
+		VectorsB = MOs->VectorsB.data();
 		deleteTempOcc = true;
 //	} else if ((MOs->getOrbitalWavefunctionType() == MCSCF)||(MOs->getOrbitalWavefunctionType() == RHFMP2)||
 //			   ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() == NaturalOrbital))) {
 	} else {
-		OccupancyA = MOs->OrbOccupation;
-		Vectors = MOs->Vectors;
+		OccupancyA = MOs->OrbOccupation.data();
+		Vectors = MOs->Vectors.data();
 	}
 	if ((Vectors == NULL)||(OccupancyA == NULL)) {
 		if (deleteTempOcc) {
@@ -338,7 +338,7 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 	if (MOs->getOrbitalWavefunctionType() == RHF) {
 		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
 		if (OccupancyA) for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=2.0;
-		Vectors = MOs->Vectors;
+		Vectors = MOs->Vectors.data();
 		deleteTempOcc = true;
 	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
 		OccupancyA = new float[MOs->NumOccupiedAlphaOrbs];
@@ -346,7 +346,7 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 			if (i<MOs->NumOccupiedBetaOrbs) OccupancyA[i]=2.0;
 			else OccupancyA[i]=1.0;
 		}
-		Vectors = MOs->Vectors;
+		Vectors = MOs->Vectors.data();
 		deleteTempOcc = true;
 	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
 			long i;
@@ -354,14 +354,14 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		if (OccupancyA) for (i=0; i<MOs->NumOccupiedAlphaOrbs; i++) OccupancyA[i]=1.0;
 		OccupancyB = new float[MOs->NumOccupiedBetaOrbs];
 		if (OccupancyB) for (i=0; i<MOs->NumOccupiedBetaOrbs; i++) OccupancyB[i]=1.0;
-		Vectors = MOs->Vectors;
-		VectorsB = MOs->VectorsB;
+		Vectors = MOs->Vectors.data();
+		VectorsB = MOs->VectorsB.data();
 		deleteTempOcc = true;
 //	} else if ((MOs->getOrbitalWavefunctionType() == MCSCF)||(MOs->getOrbitalWavefunctionType() == RHFMP2)||
 //			   ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() == NaturalOrbital))) {
 	} else {
-		OccupancyA = MOs->OrbOccupation;
-		Vectors = MOs->Vectors;
+		OccupancyA = MOs->OrbOccupation.data();
+		Vectors = MOs->Vectors.data();
 	}
 
 	if ((Vectors == NULL)||(OccupancyA == NULL)) {

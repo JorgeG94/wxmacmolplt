@@ -128,12 +128,12 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 			OrbSet = new OrbitalRec(NumNOrbs, 0, maxfuncs);
 			OrbSet->setOrbitalWavefunctionType(MCSCF);
 			OrbSet->setOrbitalType(NaturalOrbital);
-			Vectors = OrbSet->Vectors;
-			lEnergy = OrbSet->Energy;
-			SymType = OrbSet->SymType;
+			Vectors = OrbSet->Vectors.data();
+			lEnergy = OrbSet->Energy.data();
+			SymType = OrbSet->SymType.data();
 			bool SymmetriesFound = true;
-			OccNums = OrbSet->OrbOccupation = new float [NumNOrbs];
-			if (!OccNums) throw MemoryError();
+			OrbSet->OrbOccupation.assign(NumNOrbs, 0.0f);
+			OccNums = OrbSet->OrbOccupation.data();
 				//Clear the occupation numbers just in case a full set is not read in
 			for (iorb=0; iorb<NumNOrbs; iorb++) OccNums[iorb] = 0.0;
 
@@ -191,9 +191,8 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 				iorb += imaxorb;
 				Buffer->SkipnLines(1);	//Skip blank line between blocks
 			}
-			if (!SymmetriesFound && (OrbSet->SymType!=NULL)) {
-				delete [] OrbSet->SymType;
-				OrbSet->SymType = NULL;
+			if (!SymmetriesFound) {
+				OrbSet->SymType = {};
 			}			
 			OrbSet->ReSize(NumNOrbs, 0);
 		}
@@ -212,9 +211,9 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 	try {
 		if (NumOptOrbs) {
 			OrbSet = new OrbitalRec(NumOptOrbs, 0, maxfuncs);
-			Vectors = OrbSet->Vectors;
-			lEnergy = OrbSet->Energy;
-			SymType = OrbSet->SymType;
+			Vectors = OrbSet->Vectors.data();
+			lEnergy = OrbSet->Energy.data();
+			SymType = OrbSet->SymType.data();
 			OrbSet->setOrbitalWavefunctionType(MCSCF);
 			OrbSet->setOrbitalType(OptimizedOrbital);
 
@@ -295,12 +294,12 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 		OrbSet = new OrbitalRec(NumNOrbs, 0, maxfuncs);
 		OrbSet->setOrbitalWavefunctionType(MCSCF);
 		OrbSet->setOrbitalType(DiabaticMolecularOrbital);
-		Vectors = OrbSet->Vectors;
-		lEnergy = OrbSet->Energy;
-		SymType = OrbSet->SymType;
+		Vectors = OrbSet->Vectors.data();
+		lEnergy = OrbSet->Energy.data();
+		SymType = OrbSet->SymType.data();
 		bool SymmetriesFound = true;
-		OccNums = OrbSet->OrbOccupation = new float [NumNOrbs];
-		if (!OccNums) throw MemoryError();
+		OrbSet->OrbOccupation.assign(NumNOrbs, 0.0f);
+		OccNums = OrbSet->OrbOccupation.data();
 		//Clear the occupation numbers just in case a full set is not read in
 		for (iorb=0; iorb<NumNOrbs; iorb++) OccNums[iorb] = 0.0;
 		
@@ -358,9 +357,8 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 			iorb += imaxorb;
 			Buffer->SkipnLines(1);	//Skip blank line between blocks
 		}
-		if (!SymmetriesFound && (OrbSet->SymType!=NULL)) {
-			delete [] OrbSet->SymType;
-			OrbSet->SymType = NULL;
+		if (!SymmetriesFound) {
+			OrbSet->SymType = {};
 		}			
 		OrbSet->ReSize(NumNOrbs, 0);
 	}
@@ -393,9 +391,9 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	OrbitalRec * OrbSet = NULL;
 	try {
 		OrbSet = new OrbitalRec(NumOrbs, (NumBetaOrbs?NumOrbs:0), NumFuncs);
-		Vectors = OrbSet->Vectors;
-		lEnergy = OrbSet->Energy;
-		SymType = OrbSet->SymType;
+		Vectors = OrbSet->Vectors.data();
+		lEnergy = OrbSet->Energy.data();
+		SymType = OrbSet->SymType.data();
 		OrbSet->setOrbitalWavefunctionType(RHF);
 		OrbSet->setOrbitalType(OptimizedOrbital);
 
@@ -464,8 +462,8 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 						LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 					}
 				} else if (SymType) {
-					delete [] OrbSet->SymType;
-					SymType = OrbSet->SymType = NULL;
+					OrbSet->SymType = {};
+					SymType = NULL;
 				}
 					//read in the vector block
 				ReadGAMESSlogVectors(Buffer, &(Vectors[iorb*maxfuncs]), maxfuncs, imaxorb);
@@ -476,9 +474,9 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 		OrbSet->ReSize(NumOrbs, (NumBetaOrbs?NumOrbs:0));
 		if (NumBetaOrbs) {
 			OrbSet->setOrbitalWavefunctionType(UHF);
-			Vectors = OrbSet->VectorsB;
-			lEnergy = OrbSet->EnergyB;
-			SymType = OrbSet->SymTypeB;
+			Vectors = OrbSet->VectorsB.data();
+			lEnergy = OrbSet->EnergyB.data();
+			SymType = OrbSet->SymTypeB.data();
 			Buffer->BackupnLines(2);
 			if (!Buffer->LocateKeyWord("BETA SET",8)) throw DataError();
 				//UHF orbs are not always organized in the same format
@@ -538,8 +536,8 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 							LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 						}
 					} else if (SymType) {
-						delete [] OrbSet->SymTypeB;
-						SymType = OrbSet->SymTypeB = NULL;
+						OrbSet->SymTypeB = {};
+						SymType = NULL;
 					}
 						//read in the vector block
 					ReadGAMESSlogVectors(Buffer, &(Vectors[iorb*maxfuncs]), maxfuncs, imaxorb);
@@ -617,8 +615,8 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 				vector = &(OrbSet->Vectors[alphaCount*NumFuncs]);
 				OrbSet->Energy[alphaCount] = energy;
 				if (occ > -1.0) {
-					if (!(OrbSet->OrbOccupation)) {
-						OrbSet->OrbOccupation = new float[NumFuncs];
+					if (OrbSet->OrbOccupation.empty()) {
+						OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
 					}
 					OrbSet->OrbOccupation[alphaCount] = occ;
 				}
@@ -627,8 +625,8 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 				vector = &(OrbSet->VectorsB[betaCount*NumFuncs]);
 				OrbSet->EnergyB[betaCount] = energy;
 				if (occ > -1.0) {
-					if (!(OrbSet->OrbOccupationB)) {
-						OrbSet->OrbOccupationB = new float[NumFuncs];
+					if (OrbSet->OrbOccupationB.empty()) {
+						OrbSet->OrbOccupationB.assign(NumFuncs, 0.0f);
 					}
 					OrbSet->OrbOccupationB[betaCount] = occ;
 				}
@@ -650,9 +648,9 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 		}
 		
 		OrbSet->NumAlphaOrbs = alphaCount;
-		if (OrbSet->OrbOccupation) OrbSet->NumOccupiedAlphaOrbs = alphaCount;
+		if (!OrbSet->OrbOccupation.empty()) OrbSet->NumOccupiedAlphaOrbs = alphaCount;
 		OrbSet->NumBetaOrbs = betaCount;
-		if (OrbSet->OrbOccupationB) OrbSet->NumOccupiedBetaOrbs = betaCount;
+		if (!OrbSet->OrbOccupationB.empty()) OrbSet->NumOccupiedBetaOrbs = betaCount;
 	}
 	catch (...) {
 		if (OrbSet) {
@@ -687,25 +685,18 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			OrbSet->setOrbitalWavefunctionType(CI);
 			OrbSet->setOrbitalType(NaturalOrbital);
 
-			Vectors = OrbSet->Vectors;
-			if (OrbSet->Energy) {
-				delete [] OrbSet->Energy;
-				OrbSet->Energy = NULL;
-			}
+			Vectors = OrbSet->Vectors.data();
+			OrbSet->Energy = {};
 			if (Style) {
-				if (OrbSet->SymType == NULL) {
-					OrbSet->SymType = new char [NumFuncs*5];
-					if (!OrbSet->SymType) throw MemoryError();
+				if (OrbSet->SymType.empty()) {
+					OrbSet->SymType.assign(NumFuncs*5, 0);
 				}
-				SymType = OrbSet->SymType;
+				SymType = OrbSet->SymType.data();
 			} else {
-				if (OrbSet->SymType) {	//symmetry labels are not printed for NO's
-					delete [] OrbSet->SymType;
-					OrbSet->SymType = NULL;
-				}
+				OrbSet->SymType = {};	//symmetry labels are not printed for NO's
 			}
-			OccNums = OrbSet->OrbOccupation = new float [NumFuncs];
-			if (!OccNums) throw MemoryError();
+			OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
+			OccNums = OrbSet->OrbOccupation.data();
 
 			iorb=0;
 			NumNOrbs = NumFuncs;
@@ -800,18 +791,14 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 			OrbSet->setOrbitalWavefunctionType(EOM_CC);
 			OrbSet->setOrbitalType(NaturalOrbital);
 			
-			Vectors = OrbSet->Vectors;
-			if (OrbSet->Energy) {
-				delete [] OrbSet->Energy;
-				OrbSet->Energy = NULL;
+			Vectors = OrbSet->Vectors.data();
+			OrbSet->Energy = {};
+			if (OrbSet->SymType.empty()) {
+				OrbSet->SymType.assign(NumFuncs*5, 0);
 			}
-			if (OrbSet->SymType == NULL) {
-				OrbSet->SymType = new char [NumFuncs*5];
-				if (!OrbSet->SymType) throw MemoryError();
-			}
-			SymType = OrbSet->SymType;
-			OccNums = OrbSet->OrbOccupation = new float [NumFuncs];
-			if (!OccNums) throw MemoryError();
+			SymType = OrbSet->SymType.data();
+			OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
+			OccNums = OrbSet->OrbOccupation.data();
 			
 			iorb=0;
 			NumNOrbs = NumFuncs;
@@ -891,18 +878,14 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 		OrbSet->setOrbitalWavefunctionType(UHF);
 		OrbSet->setOrbitalType(NaturalOrbital);
 		
-		Vectors = OrbSet->Vectors;
-		if (OrbSet->Energy) {
-			delete [] OrbSet->Energy;
-			OrbSet->Energy = NULL;
+		Vectors = OrbSet->Vectors.data();
+		OrbSet->Energy = {};
+		if (OrbSet->SymType.empty()) {
+			OrbSet->SymType.assign(NumFuncs*5, 0);
 		}
-		if (OrbSet->SymType == NULL) {
-			OrbSet->SymType = new char [NumFuncs*5];
-			if (!OrbSet->SymType) throw MemoryError();
-		}
-		SymType = OrbSet->SymType;
-		OccNums = OrbSet->OrbOccupation = new float [NumFuncs];
-		if (!OccNums) throw MemoryError();
+		SymType = OrbSet->SymType.data();
+		OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
+		OccNums = OrbSet->OrbOccupation.data();
 		
 		iorb=0;
 		NumNOrbs = NumFuncs;
@@ -986,17 +969,11 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 		OrbSet->setOrbitalWavefunctionType(TDDFT);
 		OrbSet->setOrbitalType(NaturalOrbital);
 		
-		Vectors = OrbSet->Vectors;
-		if (OrbSet->Energy) {
-			delete [] OrbSet->Energy;
-			OrbSet->Energy = NULL;
-		}
-		if (OrbSet->SymType) {
-			delete [] OrbSet->SymType;
-			OrbSet->SymType = NULL;
-		}
-		OccNums = OrbSet->OrbOccupation = new float [NumFuncs];
-		if (!OccNums) throw MemoryError();
+		Vectors = OrbSet->Vectors.data();
+		OrbSet->Energy = {};
+		OrbSet->SymType = {};
+		OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
+		OccNums = OrbSet->OrbOccupation.data();
 		
 		iorb=0;
 		NumNOrbs = NumFuncs;
@@ -1075,16 +1052,12 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 			TargetSet->setOrbitalType(OrientedLocalizedOrbital);
 		}
 	//	TargetSet->setOrbitalWavefunctionType(RHF);
-		Vectors = TargetSet->Vectors;
-		if (TargetSet->Energy) delete [] TargetSet->Energy;
-		TargetSet->Energy = NULL;
-		if (TargetSet->SymType) delete [] TargetSet->SymType;
-		TargetSet->SymType = NULL;
+		Vectors = TargetSet->Vectors.data();
+		TargetSet->Energy = {};
+		TargetSet->SymType = {};
 		if (NumOccBeta) {
-			if (TargetSet->EnergyB) delete [] TargetSet->EnergyB;
-			TargetSet->EnergyB = NULL;
-			if (TargetSet->SymTypeB) delete [] TargetSet->SymTypeB;
-			TargetSet->SymTypeB = NULL;
+			TargetSet->EnergyB = {};
+			TargetSet->SymTypeB = {};
 		}
 
 		while (iorb<NumAlphaOrbs) {
@@ -1118,7 +1091,7 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 		}
 		if (NumOccBeta) {
 			TargetSet->setOrbitalWavefunctionType(UHF);
-			Vectors = TargetSet->VectorsB;
+			Vectors = TargetSet->VectorsB.data();
 				//GAMESS now punchs out the Fock operator for ruedenburg type localization
 				//which I need to skip if it is present
 			if (Buffer->LocateKeyWord("FOCK OPERATOR FOR THE LOCALIZED ORBITALS",40))
@@ -1197,15 +1170,9 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 			OrbSet->setOrbitalWavefunctionType(GVB);
 			OrbSet->setOrbitalType(NaturalOrbital);
 			
-			float * Vectors = OrbSet->Vectors;
-			if (OrbSet->Energy) {
-				delete [] OrbSet->Energy;
-				OrbSet->Energy = NULL;
-			}
-			if (OrbSet->SymType) {	//symmetry labels are not printed for NO's
-				delete [] OrbSet->SymType;
-				OrbSet->SymType = NULL;
-			}
+			float * Vectors = OrbSet->Vectors.data();
+			OrbSet->Energy = {};
+			OrbSet->SymType = {};	//symmetry labels are not printed for NO's
 
 			while (iorb<NumOrbs) {
 					// Allow a little backgrounding and user cancels
@@ -1286,8 +1253,8 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 				OrbSet->ReadVecGroup(DatBuffer, NumFuncs, RHFMP2);
 
 				long lNumOrbs = OrbSet->NumAlphaOrbs;
-				float * OccNums = OrbSet->OrbOccupation = new float [lNumOrbs];
-				if (!OccNums) throw MemoryError();
+				OrbSet->OrbOccupation.assign(lNumOrbs, 0.0f);
+				float * OccNums = OrbSet->OrbOccupation.data();
 				Buffer->GetLine(Line);
 					long scanerr, LinePos;
 					int nchar;
