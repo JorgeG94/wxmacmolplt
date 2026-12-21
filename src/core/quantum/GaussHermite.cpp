@@ -106,6 +106,8 @@ void DoGaussHermite(GaussHermiteData * ldata, GaussHermiteIntegral * lInt) {
 			H = ldata->H7;
 			W = ldata->W7;
 		break;
+		default:	//more points than the tables hold: leave the integrals at zero
+			return;
 	}
 	for (iPt=0; iPt<=NumPts; iPt++) {
 		Px = Py = Pz = W[iPt];

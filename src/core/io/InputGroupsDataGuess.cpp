@@ -298,7 +298,7 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 
 		long last_frag = 0;
 		long curr_frag;
-		long atomsWritten=0, HydrogenIndex;
+		long atomsWritten=0, HydrogenIndex=2;
 		const char *frag_name;
 		for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
 			if (cFrame->Atoms[iatom].IsEffectiveFragment()) {

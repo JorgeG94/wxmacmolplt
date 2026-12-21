@@ -611,7 +611,7 @@ float Frame::CalculateMEP(float X_value, float Y_value, float Z_value,
 							bool Double = IequalsJ && (iprim != jprim);
 							nn=0;
 							jmax = JAngMax;
-							double DensityFactorI, DensityFactorJ;
+							double DensityFactorI = 0.0, DensityFactorJ = 0.0;
 									//Compute the primitive coefficient factors
 							for (iang=IAngMin; iang<IAngMax; iang++) {
 								if (IAngMin == iang)

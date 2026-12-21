@@ -182,7 +182,7 @@ BasisShell::~BasisShell(void) {
 }
 long BasisShell::GetNumFuncs(bool UseSphericalHarmonics) const {
 		//returns the # of functions for the shell based on the shell type
-	long ret;
+	long ret = 0;
 	long type = ShellType;
 	if (UseSphericalHarmonics) type += 10;
 	switch (type) {
@@ -233,7 +233,7 @@ long BasisShell::GetNumFuncs(bool UseSphericalHarmonics) const {
 }
 //Return the start of the function in the angular momenta list (MINI)
 long BasisShell::GetAngularStart(bool UseSphericalHarmonics) const {
-	long ret;
+	long ret = 0;
 	long type = ShellType;
 	if (UseSphericalHarmonics) type += 10;
 	switch (type) {
