@@ -494,7 +494,7 @@ void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		if (GetDoubleDiff()) {
 			File->WriteLine("NVIB=2 ", false);
 		}	//Vib Size
-		if (DisplacementSize != 0.01) {
+		if (static_cast<double>(DisplacementSize) != 0.01) {	//float vs 0.01: true for the default 0.01f, so VIBSIZ is always written (kept; the deck is pinned)
 			File->WriteLine(mmp::Format("VIBSIZ=%f ", DisplacementSize), false);
 		}
 	}	//Purify

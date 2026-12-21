@@ -100,6 +100,10 @@ if(MMP_WERROR_CHANGED_FILES)
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
             core/io/StringFormat.cpp
+            core/io/InputGroupsControl.cpp
+            core/io/InputGroupsDFTFragments.cpp
+            core/io/InputGroupsSolver.cpp
+            core/io/InputGroupsSystemBasis.cpp
             render/GLPreviewRenderer.cpp
             render/GLRenderBackend.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
