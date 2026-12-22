@@ -2151,7 +2151,10 @@ void MpGLCanvas::FitToPlane(wxCommandEvent& event) {
 	
 	// Perform SVD on covariance matrix.
 	Matrix2D out, gain, in;
-	cov.SVD(&out, &gain, &in);
+	if (!cov.SVD(&out, &gain, &in)) {
+		// No convergence: leave the atoms where they are.
+		return;
+	}
 
 	// Project the atoms onto the plane.  The plane's normal is the eigenvector
 	// with the smallest eigenvalue.  The other two vectors are more principal,

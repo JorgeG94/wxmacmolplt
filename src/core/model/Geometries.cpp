@@ -189,330 +189,332 @@ static inline float PYTHAG(float a, float b) {
    return 0.0f;
 }
 
-void Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
+// Golub-Reinsch SVD of the m x n row-major matrix a, m >= n (Numerical Recipes
+// svdcmp). On success a holds U (m x n, orthonormal columns for the nonzero
+// singular values), w the n singular values sorted in descending order, and v
+// the n x n matrix V, so that A = U diag(w) V^T. v and w are overwritten.
+// Returns false, with the outputs unspecified, if the QR iteration has not
+// converged after 30 sweeps for some singular value.
+static bool GolubReinschSVD(float *a, int m, int n, float *w, float *v) {
+	int flag, i, its, j, jj, k;
+	int nm = 0;
+	// l is always assigned (l = i at the end of each iteration) before the
+	// i < n - 1 block reads it; GCC cannot prove that, so initialize it.
+	int l = 0;
+	float anorm, c, f, g, h, s, scale, x, y, z;
+	float tmp;
+	const int maxIter = 30;
+	std::vector<float> rv1(n, 0.0f);
 
-   /* Decompose matrix a into its constituent u, w, and v matrices using
-    * singular value decomposition, so that a = u * w * v'.  a is replaced
-    * by u, only the diagonal elements are contained in w.  a is an m x n-
-    * matrix, w an n-vector, and v an n x n-matrix.  These should all be 
-    * allocated prior to calling this function.
-    *
-    * This method was taken from Numerical Recipes.  It can be used to find
-    * an orthonormal basis to fit a dataset.  The steps to achieve this are:
-    *
-    *    1. Find mean mu of data A.
-    *    2. Subtract mean from all items to get B.  B = A .- mu.
-    *    3. Find covariance matrix C of B.  C = B * B' ./ N, where N is
-    *       the number of data items.
-    *    4. Perform singular value decomposition on C.
-    *    5. The axes of the new basis are stored as columns in a.  It's
-    *       likely you'll want to sort these axes so that the most principle
-    *       axis is in the first column, the next most in the second, and so
-    *       on.  Do this by calling cj_eig_sort(n, w, a).
-    */
+	g = scale = anorm = 0.0f;
 
-   int flag, i, its, j, jj, k, nm;
-   // l is always assigned (l = i at the end of each iteration) before the
-   // i < ncols - 1 block reads it; GCC cannot prove that, so initialize it.
-   int l = 0;
-   float anorm, c, f, g, h, s, scale, x, y, z, *rv1;
-   float tmp;
-   int maxIter = 30;
-   float *a, *w, *v;
+	// Householder reduction to bidiagonal form.
+	for (i = 0; i < n; i++) {
+		l = i + 1;
+		rv1[i] = scale * g;
+		g = s = scale = 0.0f;
 
-   *out = Matrix2D(*this);
-   *gain = Matrix2D(nrows, ncols);
-   *in = Matrix2D(ncols, ncols);
+		if (i < m) {
+			for (k = i; k < m; k++) {
+				scale += fabs(a[k * n + i]);
+			}
 
-   *gain = 0.0f;
+			if (scale) {
+				for (k = i; k < m; k++) {
+					a[k * n + i] /= scale;
+					s += a[k * n + i] * a[k * n + i];
+				}
+				f = a[i * n + i];
+				g = -NR_SIGN(sqrtf(s), f);
+				h = f * g - s;
+				a[i * n + i] = f - g;
+				for (j = l; j < n; j++) {
+					for (s = 0.0f, k = i; k < m; k++) {
+						s += a[k * n + i] * a[k * n + j];
+					}
+					f = s / h;
+					for (k = i; k < m; k++) {
+						a[k * n + j] += f * a[k * n + i];
+					}
+				}
+				for (k = i; k < m; k++) {
+					a[k * n + i] *= scale;
+				}
+			}
+		}
 
-   a = out->data;
-   w = gain->data;
-   v = in->data;
+		w[i] = scale * g;
+		g = s = scale = 0.0f;
 
-   rv1 = new float[ncols];
+		if (i < m && i != n - 1) {
+			for (k = l; k < n; k++) {
+				scale += fabs(a[i * n + k]);
+			}
+			if (scale) {
+				for (k = l; k < n; k++) {
+					a[i * n + k] /= scale;
+					s += a[i * n + k] * a[i * n + k];
+				}
 
-   g = scale = anorm = 0.0f;
+				f = a[i * n + l];
+				g = -NR_SIGN(sqrtf(s), f);
+				h = f * g - s;
+				a[i * n + l] = f - g;
+				for (k = l; k < n; k++) {
+					rv1[k] = a[i * n + k] / h;
+				}
 
-   for (i = 0; i < ncols; i++) {
-      l = i + 1;
-      rv1[i] = scale * g;
-      g = s = scale = 0.0f;
+				for (j = l; j < m; j++) {
+					for (s = 0.0f, k = l; k < n; k++) {
+						s += a[j * n + k] * a[i * n + k];
+					}
 
-      if (i < nrows) {
-         for (k = i; k < nrows; k++) {
-            scale += fabs(a[k * ncols + i]);
-         }
+					for (k = l; k < n; k++) {
+						a[j * n + k] += s * rv1[k];
+					}
+				}
 
-         if (scale) {
-            for (k = i; k < nrows; k++) {
-               a[k * ncols + i] /= scale;
-               s += a[k * ncols + i] * a[k * ncols + i];
-            }
-            f = a[i * ncols + i];
-            g = -NR_SIGN(sqrtf(s), f);
-            h = f * g - s;
-            a[i * ncols + i] = f - g;
-            for (j = l; j < ncols; j++) {
-               for (s = 0.0f, k = i; k < nrows; k++) {
-                  s += a[k * ncols + i] * a[k * ncols + j];
-               }
-               f = s / h;
-               for (k = i; k < nrows; k++) {
-                  a[k * ncols + j] += f * a[k * ncols + i];
-               }
-            }
-            for (k = i; k < nrows; k++) {
-               a[k * ncols + i] *= scale;
-            }
-         }
-      }
+				for (k = l; k < n; k++) {
+					a[i * n + k] *= scale;
+				}
+			}
+		}
 
-      w[i * ncols + i] = scale * g;
-      g = s = scale = 0.0f;
+		tmp = fabs(w[i]) + fabs(rv1[i]);
+		anorm = std::max(anorm, tmp);
+	}
 
-      if (i < nrows && i != ncols - 1) {
-         for (k = l; k < ncols; k++) {
-            scale += fabs(a[i * ncols + k]);
-         }
-         if (scale) {
-            for (k = l; k < ncols; k++) {
-               a[i * ncols + k] /= scale;
-               s += a[i * ncols + k] * a[i * ncols + k];
-            }
+	// Accumulation of the right-hand transformations.
+	for (i = n - 1; i >= 0; i--) {
+		if (i < n - 1) {
+			if (g) {
+				for (j = l; j < n; j++) {
+					v[j * n + i] = (a[i * n + j] / a[i * n + l]) / g;
+				}
+				for (j = l; j < n; j++) {
+					for (s = 0.0f, k = l; k < n; k++) {
+						s += a[i * n + k] * v[k * n + j];
+					}
+					for (k = l; k < n; k++) {
+						v[k * n + j] += s * v[k * n + i];
+					}
+				}
+			}
+			for (j = l; j < n; j++) {
+				v[i * n + j] = v[j * n + i] = 0.0f;
+			}
+		}
+		v[i * n + i] = 1.0f;
+		g = rv1[i];
+		l = i;
+	}
 
-            f = a[i * ncols + l];
-            g = -NR_SIGN(sqrtf(s), f);
-            h = f * g - s;
-            a[i * ncols + l] = f - g;
-            for (k = l; k < ncols; k++) {
-               rv1[k] = a[i * ncols + k] / h;
-            }
+	// Accumulation of the left-hand transformations.
+	for (i = std::min(n, m) - 1; i >= 0; i--) {
+		l = i + 1;
+		g = w[i];
+		for (j = l; j < n; j++) {
+			a[i * n + j] = 0.0f;
+		}
 
-            for (j = l; j < nrows; j++) {
-               for (s = 0.0, k = l; k < ncols; k++) {
-                  s += a[j * ncols + k] * a[i * ncols + k];
-               }
+		if (g) {
+			g = 1.0f / g;
+			for (j = l; j < n; j++) {
+				for (s = 0.0f, k = l; k < m; k++) {
+					s += a[k * n + i] * a[k * n + j];
+				}
+				f = (s / a[i * n + i]) * g;
+				for (k = i; k < m; k++) {
+					a[k * n + j] += f * a[k * n + i];
+				}
+			}
+			for (j = i; j < m; j++) {
+				a[j * n + i] *= g;
+			}
+		} else {
+			for (j = i; j < m; j++) {
+				a[j * n + i] = 0.0f;
+			}
+		}
 
-               for (k = l; k < ncols; k++) {
-                  a[j * ncols + k] += s * rv1[k];
-               }
-            }
+		a[i * n + i]++;
+	}
 
-            for (k = l; k < ncols; k++) {
-               a[i * ncols + k] *= scale;
-            }
-         }
-      }
+	// Diagonalization of the bidiagonal form: QR iteration per singular value.
+	for (k = n - 1; k >= 0; k--) {
+		for (its = 0;; its++) {
+			flag = 1;
+			for (l = k; l >= 0; l--) {
+				nm = l - 1;
+				// rv1[0] is always 0, so the loop ends before nm = -1 is used.
+				if (fabs(rv1[l]) + anorm == anorm) {
+					flag = 0;
+					break;
+				}
+				if (fabs(w[nm]) + anorm == anorm) {
+					break;
+				}
+			}
 
-      tmp = fabs(w[i * ncols + i]) + fabs(rv1[i]);
-      anorm = std::min(anorm, tmp);
-   }
+			if (flag) {
+				c = 0.0f;
+				s = 1.0f;
+				for (i = l; i <= k; i++) {
+					f = s * rv1[i];
+					rv1[i] = c * rv1[i];
+					if (fabs(f) + anorm == anorm) {
+						break;
+					}
+					g = w[i];
+					h = PYTHAG(f, g);
+					w[i] = h;
+					h = 1.0f / h;
+					c = g * h;
+					s = (-f * h);
+					for (j = 0; j < m; j++) {
+						y = a[j * n + nm];
+						z = a[j * n + i];
+						a[j * n + nm] = y * c + z * s;
+						a[j * n + i] = z * c - y * s;
+					}
+				}
+			}
+			z = w[k];
+			if (l == k) {
+				if (z < 0.0f) {
+					w[k] = -z;
+					for (j = 0; j < n; j++) {
+						v[j * n + k] = -v[j * n + k];
+					}
+				}
+				break;
+			}
 
-   for (i = ncols - 1; i >= 0; i--) {
-      if (i < ncols - 1) {
-         if (g) {
-            for (j = l; j < ncols; j++) {
-               v[j * ncols + i] = (a[i * ncols + j] / a[i * ncols + l]) / g;
-            } 
-            for (j = l; j < ncols; j++) {
-               for (s = 0.0f, k = l; k < ncols; k++) {
-                  s += a[i * ncols + k] * v[k * ncols + j];
-               }
-               for (k = l; k < ncols; k++) {
-                  v[k * ncols + j] += s * v[k * ncols + i];
-               }
-            }
-         }
-         for (j = l; j < ncols; j++) {
-            v[i * ncols + j] = v[j * ncols + i] = 0.0f;
-         }
-      }
-      v[i * ncols + i] = 1.0f;
-      g = rv1[i];
-      l = i;
-   }
+			if (its == maxIter) {
+				return false;
+			}
 
-   for (i = std::min(ncols, nrows) - 1; i >= 0; i--) {
-      l = i + 1;
-      g = w[i * ncols + i];
-      if (i < ncols) {
-         for (j = l; j < ncols; j++) {
-            a[i * ncols + j] = 0.0f;
-         }
-      }
+			x = w[l];
+			nm = k - 1;
+			y = w[nm];
+			g = rv1[nm];
+			h = rv1[k];
+			f = ((y - z) * (y + z) + (g - h) * (g + h)) / (2.0f * h * y);
+			g = PYTHAG(f, 1.0f);
+			f = ((x - z) * (x + z) + h * ((y / (f + NR_SIGN(g, f))) - h)) / x;
+			c = s = 1.0f;
+			for (j = l; j <= nm; j++) {
+				i = j + 1;
+				g = rv1[i];
+				y = w[i];
+				h = s * g;
+				g = c * g;
+				z = PYTHAG(f, h);
+				rv1[j] = z;
+				c = f / z;
+				s = h / z;
+				f = x * c + g * s;
+				g = g * c - x * s;
+				h = y * s;
+				y *= c;
+				for (jj = 0; jj < n; jj++) {
+					x = v[jj * n + j];
+					z = v[jj * n + i];
+					v[jj * n + j] = x * c + z * s;
+					v[jj * n + i] = z * c - x * s;
+				}
+				z = PYTHAG(f, h);
+				w[j] = z;
+				if (z) {
+					z = 1.0f / z;
+					c = f * z;
+					s = h * z;
+				}
+				f = (c * g) + (s * y);
+				x = (c * y) - (s * g);
+				for (jj = 0; jj < m; jj++) {
+					y = a[jj * n + j];
+					z = a[jj * n + i];
+					a[jj * n + j] = y * c + z * s;
+					a[jj * n + i] = z * c - y * s;
+				}
+			}
+			rv1[l] = 0.0f;
+			rv1[k] = f;
+			w[k] = x;
+		}
+	}
 
-      if (g) {
-         g = 1.0f / g;
-         for (j = l; j < ncols; j++) {
-            for (s = 0.0f, k = l; k < nrows; k++) {
-               s += a[k * ncols + i] * a[k * ncols + j];
-            }
-            f = (s / a[i * ncols + i]) * g;
-            for (k = i; k < nrows; k++) {
-               a[k * ncols + j] += f * a[k * ncols + i];
-            }
-         }
-         for (j = i; j < nrows; j++) {
-            a[j * ncols + i] *= g;
-         }
-      } else {
-         for (j = i; j < nrows; j++) {
-            a[j * ncols + i] = 0.0f;
-         }
-      }
+	// Sort the singular values in descending order (selection sort; the
+	// matrices are small), applying the same column permutation to U and V.
+	for (i = 0; i < n; i++) {
+		int i_max = i;
+		for (j = i + 1; j < n; j++) {
+			if (w[j] > w[i_max]) {
+				i_max = j;
+			}
+		}
+		if (i_max == i) {
+			continue;
+		}
+		std::swap(w[i], w[i_max]);
+		for (j = 0; j < m; j++) {
+			std::swap(a[j * n + i], a[j * n + i_max]);
+		}
+		for (j = 0; j < n; j++) {
+			std::swap(v[j * n + i], v[j * n + i_max]);
+		}
+	}
 
-      a[i * ncols + i]++;
-   }
+	return true;
+}
 
-   for (k = ncols - 1; k >= 0; k--) {
-      for (its = 0; its < maxIter; its++) {
-         flag = 1;
-         for (l = k; l >= 0; l--) {
-            nm = l - 1;
-            if (fabs(rv1[l]) < 1e-6f) {
-               flag = 0;
-               break;
-            }
-            if (fabs(w[nm * ncols + nm]) + anorm == anorm) {
-               break;
-            }
-         }
-
-         if (flag) {
-            c = 0.0f;
-            s = 1.0f;
-            for (i = l; i <= k; i++) {
-               f = s * rv1[i];
-               rv1[i] = c * rv1[i];
-               if (fabs(f) + anorm != anorm) {
-                  break;
-               }
-               g = w[i * ncols + i];
-               h = PYTHAG(f, g);
-               w[i * ncols + i] = h;
-               h = 1.0f / h;
-               c = g * h;
-               s = (-f * h);
-               for (j = 0; j < nrows; j++) {
-                  y = a[j * ncols + nm];
-                  z = a[j * ncols + i];
-                  a[j * ncols + nm] = y * c + z * s;
-                  a[j * ncols + i] = z * c - y * s;
-               }
-            }
-         }
-         z = w[k * ncols + k];
-         if (l == k) {
-            if (z < 0.0f) {
-               w[k * ncols + k] = -z;
-               for (j = 0; j < ncols; j++) {
-                  v[j * ncols + k] = -v[j * ncols + k];
-               }
-            }
-            break;
-         }
-
-         if (its == maxIter) {
-			 std::cerr << "No convergence in SVDCMP" << std::endl;
-			 return;
-         }
-
-         x = w[l * ncols + l];
-         nm = k - 1;
-         y = w[nm * ncols + nm];
-         g = rv1[nm];
-         h = rv1[k];
-         f = ((y - z) * (y + z) + (g - h) * (g + h)) / (2.0f * h * y);
-         g = PYTHAG(f, 1.0f);
-         f = ((x - z) * (x + z) + h * ((y / (f + NR_SIGN(g, f))) - h)) / x;
-         c = s = 1.0f;
-         for (j = l; j <= nm; j++) {
-            i = j + 1;
-            g = rv1[i];
-            y = w[i * ncols + i];
-            h = s * g;
-            g = c * g;
-            z = PYTHAG(f, h);
-            rv1[j] = z;
-            c = f / z;
-            s = h / z;
-            f = x * c + g * s;
-            g = g * c - x * s;
-            h = y * s;
-            y *= c;
-            for (jj = 0; jj < ncols; jj++) {
-               x = v[jj * ncols + j];
-               z = v[jj * ncols + i];
-               v[jj * ncols + j] = x * c + z * s;
-               v[jj * ncols + i] = z * c - x * s;
-            }
-            z = PYTHAG(f, h);
-            w[j * ncols + j] = z;
-            if (z) {
-               z = 1.0f / z;
-               c = f * z;
-               s = h * z;
-            }
-            f = (c * g) + (s * y);
-            x = (c * y) - (s * g);
-            for (jj = 0; jj < nrows; jj++) {
-               y = a[jj * ncols + j];
-               z = a[jj * ncols + i];
-               a[jj * ncols + j] = y * c + z * s;
-               a[jj * ncols + i] = z * c - y * s;
-            }
-         }
-         rv1[l] = 0.0f;
-         rv1[k] = f;
-         w[k * ncols + k] = x;
-      }
-   }
-
-   delete[] rv1;
-
-   int i_max;
-
-   /* We sort the eigenvalues vector in place.  qsort is faster for sorting,
-    * but we're usually working with small matrices.  This O(n^2) sort should
-    * be fine.  Plus qsort would make ordering the eigenvectors more
-    * complicated. */
-
-   /* For each spot in the eigenvalues vector... */
-   for (i = 0; i < ncols; i++) {
-
-      /* ... find the largest eigenvalue from the unsorted pool. */
-      i_max = i;
-      for (j = i + 1; j < ncols; j++) {
-         if (w[j * ncols + j] > w[i_max * ncols + i_max]) {
-            i_max = j;
-         }
-      }
-
-      /* And put the largest eigenvalue in its place, swapping it with 
-       * whatever eigenvalue is already there. */
-	  tmp = w[i * ncols + i];
-	  w[i * ncols + i] = w[i_max * ncols + i_max];
-	  w[i_max * ncols + i_max] = tmp;
-
-      /* Now we sort the eigenvectors, which are bundled together in a matrix
-       * and where each column corresponds to the nth eigenvalue.  We have to
-       * arrange these columns in the same order that we arranged the
-       * eigenvalues.  So, we go to the first column and swap in the
-       * eigenvector with the largest eigenvalue, then the second, and so
-       * on... */
-
-      /* To swap the eigenvectors, we have to do one element at a time
-       * since they are column vectors and C is row-major.  We could work
-       * with the transpose, but these are small matrices, usually. */
-      for (j = 0; j < ncols; j++) {
-         tmp = a[j * ncols + i];
-         a[j * ncols + i] = a[j * ncols + i_max];
-         a[j * ncols + i_max] = tmp;
-      }
-
-   }
-
+/* Singular value decomposition A = U diag(W) V^T of this nrows x ncols matrix,
+ * A in any shape, with k = min(nrows, ncols):
+ *   *out  (U) is nrows x k,
+ *   *gain (W) is k x k, diagonal, with the singular values >= 0 in descending
+ *             order down the diagonal,
+ *   *in   (V) is ncols x k.
+ * The columns of U and V are orthonormal for every nonzero singular value; for
+ * a zero singular value the matching column of U (or V, for a wide matrix) is
+ * not guaranteed to be orthonormal or unique.
+ * For a symmetric positive semi-definite matrix U equals V, and its columns
+ * are the eigenvectors in the order of the eigenvalues in W.
+ * Returns false, leaving the outputs unspecified, if the matrix is empty or
+ * the iteration does not converge.
+ *
+ * Golub-Reinsch, from Numerical Recipes. It can be used to find an orthonormal
+ * basis to fit a dataset: subtract the mean, form the covariance matrix
+ * C = B' * B / N, and take its SVD; the columns of U are the principal axes,
+ * most principal first.
+ */
+bool Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
+	if (nrows <= 0 || ncols <= 0) {
+		return false;
+	}
+	const int k = std::min(nrows, ncols);
+	std::vector<float> w(k, 0.0f);
+	bool ok;
+	if (nrows >= ncols) {
+		*out = Matrix2D(*this);
+		*in = Matrix2D(ncols, ncols);
+		*in = 0.0f;
+		ok = GolubReinschSVD(out->data, nrows, ncols, w.data(), in->data);
+	} else {
+		// A' = V W U' is tall: decompose it and swap the roles of U and V.
+		Matrix2D u = Transpose();
+		Matrix2D v(nrows, nrows);
+		v = 0.0f;
+		ok = GolubReinschSVD(u.data, ncols, nrows, w.data(), v.data);
+		*out = v;
+		*in = u;
+	}
+	*gain = Matrix2D(k, k);
+	*gain = 0.0f;
+	for (int i = 0; i < k; i++) {
+		gain->data[i * k + i] = w[i];
+	}
+	return ok;
 }
 
 // --------------------------------------------------------------------------- 

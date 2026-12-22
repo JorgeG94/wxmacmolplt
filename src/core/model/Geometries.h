@@ -32,7 +32,7 @@ class Matrix2D {
 
 		void Init(const int nrows, const int ncols, const float *data);
 		Matrix2D Transpose(void) const;
-		void SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const;
+		[[nodiscard]] bool SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const;
 
 		float *data;
 		int nrows;
