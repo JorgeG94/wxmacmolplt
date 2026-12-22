@@ -527,16 +527,18 @@ std::string GuessCases(const std::string & source) {
 // ---------------------------------------------------------------------------
 // $SCF
 
-/// The NPREO writer reads two values when there are two and four otherwise, so
-/// only sizes 2 and 4 or more can be set here.
+void SetNpreo(State & state, int size) {
+	state.input->SCF->ClearNPREOArray();
+	for (int i = 0; i < size; i++) state.input->SCF->AddNPREOValue(i * 11 - 1);
+}
+
+/// Sizes 1 and 3 are cases of their own in ScfCases, so that the sweeps keep
+/// the values they choose from.
 Setting Npreo() {
 	Setting s{"npreo", {}};
 	for (int size : {2, 4, 5}) {
-		s.values.push_back({std::to_string(size), [size](State & state) {
-								state.input->SCF->ClearNPREOArray();
-								for (int i = 0; i < size; i++)
-									state.input->SCF->AddNPREOValue(i * 11 - 1);
-							}});
+		s.values.push_back(
+			{std::to_string(size), [size](State & state) { SetNpreo(state, size); }});
 	}
 	return s;
 }
@@ -580,6 +582,9 @@ std::string ScfCases() {
 	m.Singles("direct", direct, settings);
 	m.Sweep(500, Nothing, settings);
 	m.Sweep(100, gvb, Settings(settings.begin() + 1, settings.end()));
+	for (int size : {1, 3}) {
+		m.One("npreo of " + std::to_string(size), [size](State & s) { SetNpreo(s, size); });
+	}
 	return m.Text();
 }
 

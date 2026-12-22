@@ -85,13 +85,14 @@ void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		{"SHIFT", [](const Context & c) { return Flag(c.scf.GetShift(), ".T."); }},
 		{"RSTRCT", [](const Context & c) { return Flag(c.scf.GetRestriction(), ".T."); }},
 		{"DEM", [](const Context & c) { return Flag(c.scf.GetDEM(), ".T."); }},
-		//reduced orbital printout, can either have two or four values
+		//reduced orbital printout, GAMESS takes up to four values
 		{"NPREO(1)",
 		 [](const Context & c) -> Value {
 			 const std::vector<long> & n = c.scf.NPREOVector;
 			 if (n.empty()) return std::nullopt;
-			 if (n.size() == 2) return mmp::Format("%ld,%ld", n[0], n[1]);
-			 return mmp::Format("%ld,%ld,%ld,%ld", n[0], n[1], n[2], n[3]);
+			 std::string list = mmp::Format("%ld", n[0]);
+			 for (std::size_t i = 1; i < n.size() && i < 4; i++) list += mmp::Format(",%ld", n[i]);
+			 return list;
 		 }},
 		//UHF Natural Orbitals
 		{"UHFNOS", [](const Context & c) { return Flag(c.scf.GetUHFNO()); }},

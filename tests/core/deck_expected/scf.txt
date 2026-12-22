@@ -1768,3 +1768,7 @@
     NPREO(1)=-1,10,21,32 NCO=3 $END
 !---- sweep 99: fockdiff=on damp=on dem=on npair=2
  $SCF DIRSCF=.TRUE. DAMP=.T. DEM=.T. NCO=0 NPAIR=2 $END
+!---- npreo of 1
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1 $END
+!---- npreo of 3
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21 $END
