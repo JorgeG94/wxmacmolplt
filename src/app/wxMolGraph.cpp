@@ -1,4 +1,5 @@
 #include "wxMolGraph.h"
+#include <cmath>
 #include <stdexcept>
 
 using namespace std;
@@ -163,6 +164,22 @@ void wxMolGraph::setSelection(int xSet, int index) {
     }
 
     Refresh();
+}
+
+void wxMolGraph::clearSelection(int xSet) {
+	data[xSet].first.second = -1;
+
+	Refresh();
+}
+
+wxCoord wxMolGraph::xToPixel(double value) const {
+	const int offset = (int)((value - xMin) * xConversion);
+	return xReversed ? xScaleMax - offset : xScaleMin + offset;
+}
+
+double wxMolGraph::pixelToX(wxCoord column) const {
+	const wxCoord offset = xReversed ? xScaleMax - column : column - xScaleMin;
+	return offset / xConversion + xMin;
 }
 
 void wxMolGraph::setYAxisMin(int axis, double val) {
@@ -372,7 +389,9 @@ void wxMolGraph::reset() {
     numY2Graphs = 0;
     numY2Visible = 0;
     precision = 4;
-    xAxisRegion.Clear();
+	xReversed = false;
+	xTickLabels = false;
+	xAxisRegion.Clear();
     y1AxisRegion.Clear();
     y2AxisRegion.Clear();
     graphRegion.Clear();
@@ -584,12 +603,13 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
     dc.GetTextExtent(y2MinText, &x, &y);
     y2MinTextSize.Set(x, y);
 
-    
-    // Calculate axis and graph regions.
-    y2 = canvasSize.GetHeight() -
-         (xAxisTextSize.GetHeight() + BORDER +
-          wxMax(xMaxTextSize.GetWidth(), xMinTextSize.GetWidth()));
-    y3 = canvasSize.GetHeight() - BORDER;
+	// Calculate axis and graph regions.
+	// The end values are written upright, the tick labels level.
+	y2 = canvasSize.GetHeight() -
+		 (xAxisTextSize.GetHeight() + BORDER +
+		  (xTickLabels ? 2 * dc.GetCharHeight()
+					   : wxMax(xMaxTextSize.GetWidth(), xMinTextSize.GetWidth())));
+	y3 = canvasSize.GetHeight() - BORDER;
     if(numY1Visible > 0 || numY2Visible == 0) {
         x2 = y1AxisTextSize.GetHeight() + BORDER +
              wxMax(y1MaxTextSize.GetWidth(), y1MinTextSize.GetWidth());
@@ -622,13 +642,15 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
     x = x2 + ((x3 - x2) / 2) - (xAxisTextSize.GetWidth() / 2);
     y = y3 - xAxisTextSize.GetHeight();
     dc.DrawText(xAxisText, x, y);
-    x = x2;
-    y = y2 + xMinTextSize.GetWidth();
-    dc.DrawRotatedText(xMinText, x, y, 90.0);
-    x = x3 - xMaxTextSize.GetHeight();
-    y = y2 + xMaxTextSize.GetWidth();
-    dc.DrawRotatedText(xMaxText, x, y, 90.0);
-    x = x2 + 3;
+	if (!xTickLabels) {
+		x = x2;
+		y = y2 + (xReversed ? xMaxTextSize : xMinTextSize).GetWidth();
+		dc.DrawRotatedText(xReversed ? xMaxText : xMinText, x, y, 90.0);
+		x = x3 - (xReversed ? xMinTextSize : xMaxTextSize).GetHeight();
+		y = y2 + (xReversed ? xMinTextSize : xMaxTextSize).GetWidth();
+		dc.DrawRotatedText(xReversed ? xMinText : xMaxText, x, y, 90.0);
+	}
+	x = x2 + 3;
     y = y2 - (dc.GetCharHeight() / 2);
     lineX = x3 - 2;
     dc.DrawLine(x, y, lineX, y);
@@ -643,12 +665,30 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
     lineY = y2 - (dc.GetCharHeight() / 2);
     // TODO:  Find first tick
     firstTick = xMin;
-    for(i = 0; i * spacing + firstTick < xMax; i++) {
-        x = xScaleMin + (int)(((double)i * spacing + firstTick - xMin) * xConversion);
-        dc.DrawLine(x, y, x, lineY);
-    }
+	if (xTickLabels && xMax > xMin && numTicks > 0) {
+		// Steps of 1, 2 or 5 times a power of ten.
+		const double power = std::pow(10.0, std::floor(std::log10(spacing)));
+		const double step = power * (spacing <= power         ? 1.0
+									 : spacing <= 2.0 * power ? 2.0
+									 : spacing <= 5.0 * power ? 5.0
+															  : 10.0);
+		const int decimals = wxMax(0, -(int)std::floor(std::log10(step) + 1e-9));
+		for (double tick = std::ceil(xMin / step); tick * step <= xMax; tick += 1.0) {
+			x = xToPixel(tick * step);
+			dc.DrawLine(x, y + 3, x, lineY);
+			const wxString label = wxString::Format(wxT("%.*f"), decimals, tick * step);
+			wxCoord width = 0, height = 0;
+			dc.GetTextExtent(label, &width, &height);
+			dc.DrawText(label, x - width / 2, y2 + 2);
+		}
+	} else {
+		for (i = 0; i * spacing + firstTick < xMax; i++) {
+			x = xToPixel((double)i * spacing + firstTick);
+			dc.DrawLine(x, y, x, lineY);
+		}
+	}
 
-    // Y1 Axis
+	// Y1 Axis
     if(numY1Visible > 0 || numY2Visible == 0) {
         x = BORDER;
         y = BORDER + ((y2 - BORDER) / 2) + (y1AxisTextSize.GetWidth() / 2);
@@ -737,8 +777,8 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
                     for(k = 0; k < static_cast<int>(data[i].second[j].size()); k++) {
                         xCoord = data[i].first.first.at(data[i].second[j][k].first);
                         yCoord = data[i].second[j][k].second;
-                        x = xScaleMin + (int)((xCoord - xMin) * xConversion);
-                        switch(dataSettings[i][j].axis) {
+						x = xToPixel(xCoord);
+						switch(dataSettings[i][j].axis) {
                             case MG_AXIS_Y1:
                                 y = yScaleMin - (int)((yCoord - y1Min) * y1Conversion);
                                 break;
@@ -756,8 +796,8 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
                             if(k + 1 < static_cast<int>(data[i].second[j].size())) {
                                 xCoord = data[i].first.first.at(data[i].second[j][k+1].first);
                                 yCoord = data[i].second[j][k+1].second;
-                                lineX = xScaleMin + (int)((xCoord - xMin) * xConversion);
-                                switch(dataSettings[i][j].axis) {
+								lineX = xToPixel(xCoord);
+								switch(dataSettings[i][j].axis) {
                                     case MG_AXIS_Y1:
                                         lineY = yScaleMin - (int)((yCoord - y1Min) * y1Conversion);
                                         break;
@@ -843,8 +883,8 @@ void wxMolGraph::onLeftClick(wxMouseEvent &event) {
            graphRegion.Contains(p) == wxInRegion) {
             clickedX = 0;
             clickedY = 0;
-            x = (event.GetX() - xScaleMin) / xConversion + xMin;
-            for(i = 0; i < data.size(); i++) {
+			x = pixelToX(event.GetX());
+			for(i = 0; i < data.size(); i++) {
                 if(x <= data[i].first.first[0]) {
                     data[i].first.second = 0;
                 }
