@@ -2195,16 +2195,10 @@ void InputBuilderWindow::SetupMOGuessItems() {
 		mMOSourceChoice->Clear();
 		mVecOrbCountText->Enable(true);
 		mMOSourceChoice->Append(wxString(_("By Hand Later")));
-		short tempVec = TmpInputRec->Guess->GetVecSource();
-		if (Orbs->size() > 0) {
-			if ((tempVec<=0)||(static_cast<size_t>(tempVec) > (Orbs->size() + 2))) tempVec = 2;
-			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs->begin();
-			while (OrbSet != Orbs->end()) {	//Build the popup menu
-				mMOSourceChoice->Append(wxString((*OrbSet)->getOrbitalTypeText(), wxConvUTF8));
-				OrbSet++;
-			}
-		} else {	//No orbs so the only choice is by hand later
-			tempVec = 1;
+		//1 (by hand later, the only choice without orbital sets) to Orbs->size() + 1
+		const short tempVec = TmpInputRec->Guess->EffectiveVecSource(Orbs->size());
+		for (const OrbitalRec * OrbSet : *Orbs) { //Build the popup menu
+			mMOSourceChoice->Append(wxString(OrbSet->getOrbitalTypeText(), wxConvUTF8));
 		}
 		mMOSourceChoice->SetSelection(tempVec-1);
 
