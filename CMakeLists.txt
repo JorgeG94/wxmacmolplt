@@ -78,6 +78,14 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/reader-input-defects
         COMMAND core_reader_input_defects_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+    # metalquicha and terco files, and the trajectory xyz both write.
+    add_executable(core_program_readers_test tests/core/core_program_readers_test.cpp)
+    target_link_libraries(core_program_readers_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_program_readers_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/program-readers
+        COMMAND core_program_readers_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
     # Compile-only: each header listed is the first include of its own file.
     add_executable(core_headers_test tests/core/headers/main.cpp
         tests/core/headers/first_xml.cpp tests/core/headers/first_gradient.cpp

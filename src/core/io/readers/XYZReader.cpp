@@ -33,11 +33,30 @@
 //using namespace std;
 #include <new>
 #include <algorithm>
+#include <cmath>
 
 #if defined(WIN32)
 #undef AddAtom
 #endif
 
+namespace {
+
+/// The number after a word "E" followed by "=", as in the comment lines
+/// "step 1  E =  -76.1 Hartree" of metalquicha and terco trajectories.
+bool ReadEnergyAfterE(const char * line, double & energy) {
+	for (const char * p = strchr(line, 'E'); p; p = strchr(p + 1, 'E')) {
+		if (p != line && p[-1] != ' ' && p[-1] != '\t') continue;
+		const char * after = p + 1 + strspn(p + 1, " \t");
+		if (*after != '=') continue;
+		double value;
+		if (sscanf(after + 1, "%lf", &value) != 1 || !std::isfinite(value)) return false;
+		energy = value;
+		return true;
+	}
+	return false;
+}
+
+} // namespace
 
 long FileReader::OpenXYZFile(BufferFile * Buffer) {
 	char	Line[kMaxLineLength];
@@ -68,7 +87,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 	else {
 		//if that fails look for VB2000 style output of the form:
 		//REACTOR RUN - POINT NUMBER 02    Energy =     -74.99581248
-		if (::ReadDoubleKeyword(Line, "ENERGY", temp)) {
+		if (::ReadDoubleKeyword(Line, "ENERGY", temp) || ReadEnergyAfterE(Line, temp)) {
 			lFrame->SetEnergy(temp);
 		}
 	}
@@ -148,7 +167,8 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 						else {
 							//if that fails look for VB2000 style output of the form:
 							//REACTOR RUN - POINT NUMBER 02    Energy =     -74.99581248
-							if (::ReadDoubleKeyword(Line, "ENERGY", temp)) {
+							if (::ReadDoubleKeyword(Line, "ENERGY", temp) ||
+								ReadEnergyAfterE(Line, temp)) {
 								lFrame->SetEnergy(temp);
 							}
 						}
