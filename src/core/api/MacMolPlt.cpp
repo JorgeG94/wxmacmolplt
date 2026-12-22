@@ -78,7 +78,7 @@ public:
 		return f;
 	}
 
-	static const std::vector<OrbitalRec *> & Orbitals(::Frame * f) { return f->Orbs; }
+	static const std::vector<OrbitalRec *> & Orbitals(::Frame * f) { return f->Orbs.View(); }
 
 	static mmp::Frame Convert(::Frame * f) {
 		mmp::Frame out;

@@ -623,12 +623,9 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 								} break;
 								case MMP_OrbitalSet:
 								{
-									OrbitalRec * orbset = new OrbitalRec();
-									if (orbset->ReadXML(listChild)) {
-										Orbs.push_back(orbset);
-									} else {
-										delete orbset;
-									}
+									auto orbset = std::make_unique<OrbitalRec>();
+									if (orbset->ReadXML(listChild))
+										AddOrbitalSet(std::move(orbset));
 								}
 									break;
 								case MMP_SurfaceDescription:

@@ -35,7 +35,9 @@ static void Check(bool ok, const std::string & what) {
 /// Reaches the orbitals of a frame and the grids of the surfaces.
 class CoreAccess {
 public:
-	static std::vector<OrbitalRec *> & Orbitals(Frame & frame) {return frame.Orbs;}
+	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {
+		return frame.Orbs.View();
+	}
 	static mpAtom * Atoms(Frame & frame) {return frame.Atoms.data();}
 };
 class SceneBuilderTestAccess {

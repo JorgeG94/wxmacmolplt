@@ -54,7 +54,9 @@ public:
 		surface.AllocateGrid(kPoints * kPoints * kPoints);
 	}
 	static const std::vector<float> & Grid(const Orb3DSurface & surface) {return surface.Grid;}
-	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {return frame.Orbs;}
+	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {
+		return frame.Orbs.View();
+	}
 };
 
 namespace {

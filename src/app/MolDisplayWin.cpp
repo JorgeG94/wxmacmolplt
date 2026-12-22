@@ -846,42 +846,30 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 								long NumBetaOrbs = 0;
 								if (SCFType == UHF) NumBetaOrbs = NumFuncs;
 								else SCFType = 0;
-								OrbitalRec * OrbSet = NULL;
+								std::unique_ptr<OrbitalRec> OrbSet;
 								try {
-									OrbSet = new OrbitalRec(NumFuncs, NumBetaOrbs, NumFuncs);
-									if (OrbSet) {
-										OrbSet->ReadVecGroup(Buffer, NumFuncs, (TypeOfWavefunction) SCFType);
-									}
+									OrbSet = std::make_unique<OrbitalRec>(NumFuncs, NumBetaOrbs,
+																		  NumFuncs);
+									OrbSet->ReadVecGroup(Buffer, NumFuncs,
+														 (TypeOfWavefunction)SCFType);
 								}
 								catch (DataError) {
 									MessageAlert("Invalid data encountered while reading $Vec group. Import aborted!");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
 								catch (MemoryError) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
 								catch (const std::bad_alloc &) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
 								catch (FileError) {
 									MessageAlert("Unexpected end of file encountered.");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
-								if (OrbSet != NULL) lFrame->AddOrbitalSet(OrbSet);
+								if (OrbSet) lFrame->AddOrbitalSet(std::move(OrbSet));
 							}
 						}
 					}

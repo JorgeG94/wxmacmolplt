@@ -207,6 +207,27 @@ static void CheckVibrations(const std::string & src) {
 	}
 }
 
+/// A Molekel file whose orbital coefficients cannot be read: the half-filled
+/// orbital set is discarded, not left in the list as a null entry.
+static void CheckMKL() {
+	const std::string good = "$COORD\n1 0.0 0.0 0.0\n$END\n"
+							 "$BASIS\n1 S 1.00\n1.0 1.0\n$END\n"
+							 "$COEFF_ALPHA\na1g\n-0.5\n1.0\n$END\n";
+	std::string damaged = good;
+	Check(Replace(damaged, "-0.5\n1.0", "-0.5\nx"), "damage the coefficient");
+	for (const bool intact : {true, false}) {
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(intact ? good : damaged);
+		const long status = reader.Read(&buffer.file, MolekelFile);
+		const size_t sets = data.GetCurrentFramePtr()->GetOrbitalSetVector()->size();
+		Check(status == 1 && sets == (intact ? 1u : 0u),
+			  intact ? "MKL file reads one orbital set"
+					 : "MKL file with unreadable coefficients has no orbital set");
+	}
+}
+
 static void CheckBasis(const std::string & src) {
 	const std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam01.log");
 	const size_t at = log.find("ATOMIC BASIS SET");
@@ -251,5 +272,6 @@ int main(int argc, char ** argv) {
 	CheckDRC();
 	CheckVibrations(src);
 	CheckBasis(src);
+	CheckMKL();
 	return gFailures ? 1 : 0;
 }

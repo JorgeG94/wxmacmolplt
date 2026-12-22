@@ -294,8 +294,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		// coefficients.  Otherwise we should throw an error
 		long nOrbs = MainData->Basis->GetNumBasisFuncs(false);
 		// create the OrbitalRec and save it if successful
-		OrbitalRec *OrbSet = new OrbitalRec(nOrbs, nOrbs, nOrbs);
-		if (OrbSet != NULL) lFrame->Orbs.push_back(OrbSet);
+		OrbitalRec * OrbSet =
+			lFrame->AddOrbitalSet(std::make_unique<OrbitalRec>(nOrbs, nOrbs, nOrbs));
 
 		// read the section until we hit the end.  should be modified to halt on EOF
 		while ((Buffer->GetFilePos()<Buffer->GetFileSize())&&!error) {
@@ -364,9 +364,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 				break; // found $END of $COEFF_ALPHA
 		}
 		if (error) {
-			// free what we have and set NULL so dependent functions won't crash
-			if (OrbSet != NULL) delete OrbSet;
-			lFrame->Orbs[0] = NULL;
+			// discard the incomplete set
+			lFrame->Orbs.RemoveLast();
 			MessageAlert("Error while reading. No orbital set created.");
 		}
 		else

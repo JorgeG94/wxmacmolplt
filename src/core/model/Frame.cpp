@@ -49,13 +49,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 }
 
 Frame::~Frame(void) {
-	if (Orbs.size() > 0) {
-		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-		while (OrbSet != Orbs.end()) {
-			delete (*OrbSet);
-			OrbSet++;
-		}
-	}
 	if (NextFrame) {
 		if (PreviousFrame) {
 			PreviousFrame->SetNextFrame(NextFrame);
@@ -65,16 +58,7 @@ Frame::~Frame(void) {
 		PreviousFrame->SetNextFrame(NULL);
 	}
 }
-void Frame::DeleteOrbitals(void) {
-	if (Orbs.size() > 0) {
-		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-		while (OrbSet != Orbs.end()) {
-			delete (*OrbSet);
-			OrbSet++;
-		}
-		Orbs.clear();
-	}
-}
+void Frame::DeleteOrbitals(void) { Orbs.clear(); }
 
 void Frame::SetNextFrame(Frame * next) { NextFrame = next; }
 
