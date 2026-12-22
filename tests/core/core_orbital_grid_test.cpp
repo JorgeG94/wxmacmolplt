@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -189,6 +190,49 @@ void TestScreenedShells() {
 	}
 }
 
+/// Every spherical function of the d to i shells has a mean square of 1 over the unit sphere (the
+/// common 1/sqrt(4pi) left out). Unlike a comparison of the two kernels this catches a wrong factor
+/// that they share. Gauss-Legendre in cos(theta) and equal steps in phi integrate the square of
+/// an i function (degree 12) exactly.
+void TestSphericalNormalization() {
+	// The nonnegative nodes and the weights of the 7 point Gauss-Legendre rule on [-1, 1].
+	const double nodes[4] = {0.0, 0.4058451513773972, 0.7415311855993945, 0.9491079123427585};
+	const double weights[4] = {0.4179591836734694, 0.3818300505051189, 0.2797053914892767,
+							   0.1294849661688697};
+	const int numPhi = 16;
+	const double pi = std::acos(-1.0);
+	for (int type : {DShell, FShell, GShell, HShell, IShell}) {
+		const SyntheticBasis sb({{type}}, {CPoint3D(0.0f, 0.0f, 0.0f)}, true);
+		const BasisShell & shell = sb.basis.Shells[0];
+		double radial = 0.0; // the contracted exponential at r = 1
+		for (long i = 0; i < shell.NumPrims; i++)
+			radial += shell.NormCoef[i] * std::exp(-static_cast<double>(shell.Exponent[i]));
+		for (long f = 0; f < sb.numFunctions; f++) {
+			std::vector<float> unit(static_cast<size_t>(sb.numFunctions), 0.0f);
+			unit[static_cast<size_t>(f)] = 1.0f;
+			double meanSquare = 0.0;
+			for (int k = -3; k <= 3; k++) {
+				const double cosTheta = k < 0 ? -nodes[-k] : nodes[k];
+				const double sinTheta = std::sqrt(1.0 - cosTheta * cosTheta);
+				for (int j = 0; j < numPhi; j++) {
+					const double phi = 2.0 * pi * j / numPhi;
+					const double value =
+						CalculateMOAmplitude(static_cast<float>(sinTheta * std::cos(phi)),
+											 static_cast<float>(sinTheta * std::sin(phi)),
+											 static_cast<float>(cosTheta), sb.atoms.data(),
+											 &sb.basis, unit.data(), 1, true) /
+						radial;
+					meanSquare += 0.5 * weights[std::abs(k)] / numPhi * value * value;
+				}
+			}
+			Check(std::fabs(meanSquare - 1.0) < 1.0e-4,
+				  "spherical shell type " + std::to_string(type) + " function " +
+					  std::to_string(f) + ": mean square over the unit sphere is 1 (" +
+					  std::to_string(meanSquare) + ")");
+		}
+	}
+}
+
 /// "Reverse phase" flips the sign of the orbital: the grid is the negative of
 /// the plain one. (The streamlined path used to ignore the flag.)
 void TestPhaseChange(const char * input) {
@@ -326,6 +370,7 @@ int main(int argc, char ** argv) {
 	}
 	TestEveryShellType();
 	TestScreenedShells();
+	TestSphericalNormalization();
 	TestAtomWithoutBasis();
 	TestBasisMapConsumers();
 	TestPhaseChange(argv[2]);

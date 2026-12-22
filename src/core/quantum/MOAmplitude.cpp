@@ -322,7 +322,7 @@ MMP_FORCE_INLINE float ShellAngularSphericalH(const PointPowers & p, const float
 				(sqrt5*sqrt3/4.0)*y*(21*z4-14.0*z2*r2+r2*r2)*v[6]+
 				(sqrt7*sqrt5*sqrt3)*x*y*z*(3*z2-r2)*v[7]+
 				(sqrt5*sqrt7/(4.0*sqrt(2.0)))*(3.0*x2*y-y3)*(9*z2-r2)*v[8]+
-				(sqrt5*sqrt7*sqrt9/4.0)*(x2*y-y3)*x*z*v[9]+
+				(sqrt5*sqrt7*sqrt9)*(x2*y-y3)*x*z*v[9]+
 				(sqrt9*sqrt7/(4.0*sqrt(2.0)))*(5*x4*y-10.0*x2*y3+y5)*v[10]);
 	return VectorSum;
 }
@@ -634,7 +634,7 @@ inline void AppendReducedSphericalH(const float * const v, std::vector<float> & 
 	out.push_back(sqrt11*0.5*(sqrt5*sqrt3/4.0)*v[6]);
 	out.push_back(sqrt11*0.5*(sqrt7*sqrt5*sqrt3)*v[7]);
 	out.push_back(sqrt11*0.5*(sqrt5*sqrt7/(4.0*sqrt(2.0)))*v[8]);
-	out.push_back(sqrt11*0.5*(sqrt5*sqrt7*sqrt9/4.0)*v[9]);
+	out.push_back(sqrt11*0.5*(sqrt5*sqrt7*sqrt9)*v[9]);
 	out.push_back(sqrt11*0.5*(sqrt9*sqrt7/(4.0*sqrt(2.0)))*v[10]);
 }
 

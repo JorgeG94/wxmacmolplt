@@ -584,7 +584,7 @@ std::vector<Polynomial> SphericalFunctions(int l) {
 					(s5 * s3 / 4) * y * (21 * z4 - 14 * z2 * r2 + r2 * r2),
 					(s7 * s5 * s3) * x * y * z * (3 * z2 - r2),
 					(s5 * s7 / (4 * s2)) * (3 * x2 * y - y3) * (9 * z2 - r2),
-					(s5 * s7 * 3 / 4) * (x2 * y - y3) * x * z,
+					(s5 * s7 * 3) * (x2 * y - y3) * x * z,
 					(3 * s7 / (4 * s2)) * (5 * x4 * y - 10 * x2 * y3 + y5)};
 		case 6:
 			return {(s11 * s7 * s3 / (4 * s2)) * (x6 - 15 * x4 * y2 + 15 * x2 * y4 - y6),
