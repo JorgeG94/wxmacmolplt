@@ -546,9 +546,6 @@ struct Polynomial {
  * with the relative normalization of CalculateMOAmplitude: a coefficient c
  * stands for the term c times the polynomial. (Factors common to a whole shell
  * do not matter to a rotation.)
- *
- * Function 1 of the i shell is written with the degree 6 it must have; the
- * kernels multiply it by one z too many.
  */
 std::vector<Polynomial> SphericalFunctions(int l) {
 	const Polynomial x = Polynomial::Monomial(1, 0, 0), y = Polynomial::Monomial(0, 1, 0),

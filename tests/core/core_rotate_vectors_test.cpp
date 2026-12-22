@@ -12,7 +12,6 @@
  *     random alpha and beta MO vectors, so that every shell type is rotated;
  *   - the same with the spherical harmonic shell types (2l+1 functions per
  *     shell) mixed with Cartesian ones. No reader produces such shells.
- * The spherical i shell is checked separately, see CheckSphericalI.
  *
  * Tolerance: the vectors, coefficients and amplitudes are float (epsilon
  * 1.2e-7). Rotating a d to i shell sums up to a few dozen products of three matrix
@@ -237,71 +236,6 @@ static void CheckSynthetic(const std::string & label, const std::vector<short> &
 	CheckRotation(label, atoms, basis, orbs);
 }
 
-/**
- * The spherical i shell. CalculateMOAmplitude evaluates its function 1 with one
- * power of z too many (x*z*z*(x4-10x2y2+5y4), degree 7), so its amplitudes are
- * not those of an l = 6 shell and cannot be preserved by any rotation. The
- * amplitude here is built from the amplitudes of the single functions with that
- * z divided out again. When the kernel is fixed this division must be removed.
- * One i shell on an atom at the origin, so the z is that of the point.
- */
-static void CheckSphericalI() {
-	std::vector<mpAtom> atoms(1);
-	atoms[0].Position.x = 0.0f;
-	atoms[0].Position.y = 0.0f;
-	atoms[0].Position.z = 0.0f;
-	BasisSet basis(1, 1);
-	BasisShell shell;
-	shell.ShellType = SHIShell;
-	shell.NumPrims = 1;
-	shell.Exponent = {0.5f};
-	shell.NormCoef = {1.0f};
-	shell.InputCoef = shell.NormCoef;
-	basis.Shells.push_back(shell);
-	basis.BasisMap[0] = 0;
-	basis.BasisMap[1] = 0;
-	basis.NumShells = 1;
-	basis.NumFuncs = 13;
-
-	Matrix4D rotation;
-	MakeRotation(rotation);
-	Random rng(99);
-	OrbitalRec orbs(4, 0, 13);
-	for (float & v : orbs.Vectors) v = rng.Next();
-	const std::vector<float> original = orbs.Vectors;
-	orbs.RotateVectors(rotation, &basis, 1);
-
-	auto amplitude = [&](const float * coefficients, const CPoint3D & p) {
-		float sum = 0.0f;
-		for (int f = 0; f < 13; f++) {
-			std::vector<float> unit(13, 0.0f);
-			unit[static_cast<size_t>(f)] = 1.0f;
-			float value =
-				CalculateMOAmplitude(p.x, p.y, p.z, atoms.data(), &basis, unit.data(), 1, false);
-			if (f == 1) value /= p.z;
-			sum += coefficients[f] * value;
-		}
-		return sum;
-	};
-	float scale = 0.0f, worst = 0.0f;
-	long count = 0;
-	for (const CPoint3D & p : SamplePoints(atoms)) {
-		const CPoint3D q = Rotated(rotation, p);
-		if (std::fabs(p.z) < 0.2f || std::fabs(q.z) < 0.2f) continue; //too close to divide by z
-		for (size_t orb = 0; orb < 4; orb++) {
-			const float before = amplitude(&original[13 * orb], p);
-			scale = std::max(scale, std::fabs(before));
-			worst = std::max(worst, std::fabs(amplitude(&orbs.Vectors[13 * orb], q) - before));
-			count++;
-		}
-	}
-	const float tolerance = 1.0e-4f * scale + 1.0e-6f;
-	Check(count >= 8 && scale > 0.0f && worst <= tolerance,
-		  "spherical i shell: amplitudes unchanged (largest difference " + std::to_string(worst) +
-			  ", tolerance " + std::to_string(tolerance) + ", " + std::to_string(count) +
-			  " amplitudes)");
-}
-
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -321,8 +255,8 @@ int main(int argc, char ** argv) {
 	CheckSynthetic("spherical f shell", {SHFShell, DShell});
 	CheckSynthetic("spherical g shell", {SHGShell, DShell});
 	CheckSynthetic("spherical h shell", {SHHShell, DShell});
+	CheckSynthetic("spherical i shell", {SHIShell, DShell});
 	CheckSynthetic("spherical and Cartesian shells together",
 				   {SHSShell, SHDShell, FShell, SHFShell, SHGShell, PShell, SHHShell, DShell});
-	CheckSphericalI();
 	return gFailures ? 1 : 0;
 }
