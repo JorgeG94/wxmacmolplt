@@ -21,8 +21,7 @@ namespace {
 
 const double kDefaultFwhm = 0.4; ///< eV
 const int kCurvePoints = 800;
-/// The sets of the plot: the sticks are drawn over the curve.
-const int kCurveSet = 0;
+/// The plot's second set, the sticks, which are drawn over the curve.
 const int kStickSet = 1;
 /// More rows of couplings than this are not listed.
 const std::size_t kMaxCouplingRows = 2000;
@@ -317,7 +316,12 @@ void SpectraDialog::RebuildUvVis(const mmp::SpectrumData & data) {
 	const std::vector<mmp::PlotPoint> curve = mmp::AbsorptionCurve(
 		data.states, fwhm,
 		nanometres ? mmp::EnergyAxis::Nanometres : mmp::EnergyAxis::ElectronVolts, kCurvePoints);
-	if (curve.empty()) return;
+	if (curve.empty()) {
+		// No plot, so no stick a row could highlight.
+		stickOfRow_.assign(stickOfRow_.size(), -1);
+		rowOfStick_.clear();
+		return;
+	}
 	Plot(curve, sticks);
 	graph_->setXAxisMin(curve.front().x);
 	graph_->setXAxisMax(curve.back().x);

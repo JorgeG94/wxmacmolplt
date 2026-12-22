@@ -885,6 +885,7 @@ void wxMolGraph::onLeftClick(wxMouseEvent &event) {
             clickedY = 0;
 			x = pixelToX(event.GetX());
 			for(i = 0; i < data.size(); i++) {
+				if (data[i].first.first.empty()) continue; // nothing to select
                 if(x <= data[i].first.first[0]) {
                     data[i].first.second = 0;
                 }
