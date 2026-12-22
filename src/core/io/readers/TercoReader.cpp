@@ -65,7 +65,36 @@ bool Close(const Geometry & a, const Geometry & b, double tolerance) {
 					  [tolerance](double x, double y) { return std::fabs(x - y) <= tolerance; });
 }
 
-/// The energies, gradient and normal modes of the run, for the geometry in frame.
+/// The roots of "tddft": parallel lists, in ascending energy.
+void AddExcitedStates(const Json & root, FrameRecord & frame) {
+	const Json * section = Member(root, "tddft");
+	if (!section) return;
+	const Json * energies = Member(*section, "excitation energies ev");
+	const Json * strengths = Member(*section, "oscillator strengths");
+	if (!energies && !strengths) return;
+	if (!energies || !strengths || !energies->is_array())
+		throw Error("tddft needs the lists of excitation energies ev and oscillator strengths.");
+	RequireSize(*strengths, energies->size(), "oscillator strengths");
+	if (const std::optional<double> roots = Number(Member(*section, "roots")))
+		if (*roots != static_cast<double>(energies->size()))
+			throw Error(Format("tddft has %.0f roots but %zu excitation energies.", *roots,
+							   energies->size()));
+	const std::string spin = Text(Member(*section, "spin"));
+	for (std::size_t i = 0; i < energies->size(); i++) {
+		const std::optional<double> energy = Number(&(*energies)[i]);
+		const std::optional<double> strength = Number(&(*strengths)[i]);
+		const long number = static_cast<long>(i) + 1;
+		if (!energy || !strength) {
+			LogMessage("Excited state %ld has no numeric energy and strength and was skipped.",
+					   number);
+			continue;
+		}
+		frame.spectra.states.push_back({number, *energy, *strength, spin});
+	}
+}
+
+/// The energies, gradient, normal modes and excited states of the run, for the
+/// geometry in frame.
 void AddResults(const Json & root, const WinPrefs & prefs, FrameRecord & frame) {
 	const std::string method = Text(Member(root, "method"));
 	const TypeOfEnergy reference = method.rfind("RKS", 0) == 0 || method.rfind("UKS", 0) == 0
@@ -90,6 +119,7 @@ void AddResults(const Json & root, const WinPrefs & prefs, FrameRecord & frame) 
 	if (best) frame.energy = best;
 
 	AddGradient(root, frame);
+	AddExcitedStates(root, frame);
 	const Json * hessian = Member(root, "hessian");
 	AddVibrations(hessian ? Member(*hessian, "matrix") : nullptr, Member(root, "frequencies"),
 				  prefs, frame);

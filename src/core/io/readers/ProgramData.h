@@ -10,6 +10,7 @@
 
 #include "BFiles.h"
 #include "MyTypes.h"
+#include "SpectrumData.h"
 
 #include <optional>
 #include <stdexcept>
@@ -57,6 +58,7 @@ struct FrameRecord {
 	std::vector<std::pair<TypeOfEnergy, double>> typedEnergies;
 	std::vector<double> gradient; ///< empty or 3 per atom, hartree/bohr
 	std::optional<Vibrations> vibrations;
+	SpectrumData spectra; ///< per-atom lists for geometry's atoms
 };
 
 struct Document {

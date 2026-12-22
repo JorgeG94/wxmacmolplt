@@ -63,7 +63,8 @@ tests/golden/inputs/gamess/exam47.log   # IP-EOM ionization potentials
 tests/golden/inputs/gamess/exam48.log   # DFTB3 protein gradient (138 atoms)
 tests/golden/inputs/gamess/exam49.log   # molecular dynamics
 
-# metalquicha 26ab1e4 (built from source, gfortran 15.3), HF or MP2 / STO-3G:
+# metalquicha 26ab1e4 (built from source, gfortran 15.3), HF or MP2 / STO-3G
+# unless noted:
 # input decks, the outputs mqc wrote from them and their companions.
 tests/golden/inputs/metalquicha/gly10.json                          # deck: inline geometry, 9 of its bonds listed
 tests/golden/inputs/metalquicha/multi.json                          # deck: three molecules in xyz files
@@ -74,6 +75,10 @@ tests/golden/inputs/metalquicha/output_water_mp2.json               # MP2 and SC
 tests/golden/inputs/metalquicha/output_water_opt.json               # optimization: geometry from the record
 tests/golden/inputs/metalquicha/output_water_opt_optimization.json  # optimization record with its trajectory
 tests/golden/inputs/metalquicha/output_water_opt_trajectory.xyz     # "E =" comment lines
+tests/golden/inputs/metalquicha/output_ethanol_nmr.json             # HF/6-31G shieldings and couplings
+tests/golden/inputs/metalquicha/output_tms_nmr.json                 # HF/6-31G shieldings, the NMR reference
+tests/golden/inputs/metalquicha/output_ch2o_tda.json                # 12 TDA states, singlets and triplets
+tests/golden/inputs/metalquicha/output_water_raman.json             # Hessian with Raman activities
 
 # terco 8b7bddc (CPU build, gfortran 15.3), HF/STO-3G: TOML inputs, the --json
 # results and the xyz files they name or terco wrote.
@@ -87,3 +92,4 @@ tests/golden/inputs/terco/water_c2v_out.json     # symmetry frame, not the frame
 tests/golden/inputs/terco/hcn_neb_out.json       # NEB: one frame per image
 tests/golden/inputs/terco/hcn_ts_out.json        # imaginary frequency
 tests/golden/inputs/terco/water_traj.xyz         # "E =" comment lines
+tests/golden/inputs/terco/ch2o_td_out.json       # 4 TDA singlets

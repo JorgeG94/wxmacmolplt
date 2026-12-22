@@ -73,6 +73,9 @@ void FileReader::AddDocument(const mmp::program::Document & document) {
 				frame->AddBond(bond.first, bond.second, bond.order);
 		}
 
+		// The readers check the sizes, so this does not fail.
+		if (!frame->SetSpectrumData(record.spectra))
+			throw mmp::program::Error("The spectrum data does not fit the atoms.");
 		for (const auto & [type, value] : record.typedEnergies) frame->SetEnergy(value, type);
 		if (record.energy) frame->SetEnergy(*record.energy);
 

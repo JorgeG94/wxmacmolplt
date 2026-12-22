@@ -3,11 +3,15 @@
  * to them, that CML keeps them, and what Spectrum.h makes of them, with numbers
  * worked out by hand.
  *
- * Usage: core_spectra_test <MacMolPlt.Prefs.xml>
+ * The readers are checked on the real outputs in tests/golden/inputs and on
+ * damaged copies of them.
+ *
+ * Usage: core_spectra_test <MacMolPlt.Prefs.xml> <tests/golden/inputs>
  */
 
 #include "Globals.h"
 #include "BFiles.h"
+#include "FileReader.h"
 #include "Frame.h"
 #include "MoleculeData.h"
 #include "Prefs.h"
@@ -16,9 +20,22 @@
 
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <process.h>
+#define MMP_GETPID _getpid
+#else
+#include <unistd.h>
+#define MMP_GETPID getpid
+#endif
+
+namespace fs = std::filesystem;
 
 namespace {
 
@@ -311,13 +328,218 @@ void TestNmr() {
 	CHECK(mmp::LorentzianCurve({{10.0, 1.0}}, 1.0, {0.0, 30.0}, 1).empty());
 }
 
+fs::path inputs;  ///< tests/golden/inputs
+fs::path scratch; ///< for damaged copies
+
+std::string Contents(const fs::path & path) {
+	std::ifstream in(path, std::ios::binary);
+	const std::string content((std::istreambuf_iterator<char>(in)),
+							  std::istreambuf_iterator<char>());
+	CHECK(!content.empty());
+	return content;
+}
+
+/// text with the first what after the first occurrence of from replaced.
+std::string Replaced(std::string text, const std::string & from, const std::string & what,
+					 const std::string & with) {
+	const std::size_t start = text.find(from);
+	const std::size_t at = start == std::string::npos ? start : text.find(what, start);
+	CHECK(at != std::string::npos);
+	if (at != std::string::npos) text.replace(at, what.size(), with);
+	return text;
+}
+
+/// One file read into fresh molecule data.
+struct Loaded {
+	MoleculeData data{NULL};
+	Progress progress;
+	FileReader reader{&data, gPreferences, &progress};
+	long result = 0;
+
+	explicit Loaded(const fs::path & path) { result = reader.ReadFile(path.string()); }
+	const mmp::SpectrumData & Spectra() { return data.GetCurrentFramePtr()->GetSpectrumData(); }
+	std::vector<int> Elements() {
+		const Frame & frame = *data.GetCurrentFramePtr();
+		std::vector<int> elements;
+		for (long i = 0; i < frame.GetNumAtoms(); i++) elements.push_back(frame.GetAtomType(i));
+		return elements;
+	}
+	std::vector<mmp::NmrLine> Lines(int element) {
+		return mmp::NmrLines(Spectra().shieldings, Elements(), element);
+	}
+	bool Refused(const std::string & text) const {
+		const std::string message = reader.AbortMessage() ? reader.AbortMessage() : "";
+		const bool refused = result == 0 && message.find(text) != std::string::npos;
+		if (!refused) std::printf("      got result %ld, \"%s\"\n", result, message.c_str());
+		return refused;
+	}
+};
+
+void TestShieldingsAndCouplings() {
+	Loaded ethanol(inputs / "metalquicha/output_ethanol_nmr.json");
+	CHECK(ethanol.result > 0);
+	const mmp::SpectrumData & spectra = ethanol.Spectra();
+	CHECK(spectra.states.empty());
+	CHECK(spectra.shieldings.size() == 9);
+	CHECK(spectra.couplings.size() == 81);
+	CHECK(spectra.isotopes.size() == 9 && spectra.isotopes[0] == "13C" &&
+		  spectra.isotopes[2] == "17O" && spectra.isotopes[8] == "1H");
+	if (spectra.shieldings.size() != 9 || spectra.couplings.size() != 81) return;
+	CHECK(Near(spectra.shieldings[0].isotropic, 189.65603367194527, 1e-10));
+	CHECK(Near(spectra.shieldings[0].anisotropy, -22.71142488392897, 1e-10));
+	for (std::size_t i = 0; i < 9; i++)
+		for (std::size_t j = 0; j < 9; j++)
+			CHECK(Near(spectra.couplings[9 * i + j], spectra.couplings[9 * j + i], 1e-9));
+
+	// The OH hydrogen, the methyl one in the plane of the heavy atoms and the two
+	// beside it, and the CH2 pair: four lines in this rigid geometry.
+	const auto hydrogens = ethanol.Lines(1);
+	CHECK(hydrogens.size() == 4);
+	if (hydrogens.size() == 4) {
+		CHECK((hydrogens[0].atoms == std::vector<long>{7, 8}));
+		CHECK((hydrogens[1].atoms == std::vector<long>{5, 6}));
+		CHECK((hydrogens[2].atoms == std::vector<long>{4}));
+		CHECK((hydrogens[3].atoms == std::vector<long>{3}));
+	}
+
+	// TMS, computed the same way, is the reference.
+	Loaded tms(inputs / "metalquicha/output_tms_nmr.json");
+	const auto methyls = tms.Lines(6);
+	CHECK(!methyls.empty());
+	if (methyls.empty()) return;
+	CHECK(Near(methyls.front().shielding, 205.33, 0.005));
+	const auto carbons = ethanol.Lines(6);
+	CHECK(carbons.size() == 2);
+	if (carbons.size() != 2) return;
+	// Ascending shielding: CH2 first, with the larger shift.
+	CHECK(Near(mmp::ChemicalShift(205.33, carbons[0].shielding), 51.38, 0.005));
+	CHECK(Near(mmp::ChemicalShift(205.33, carbons[1].shielding), 15.67, 0.005));
+}
+
+void TestExcitedStates() {
+	Loaded mqc(inputs / "metalquicha/output_ch2o_tda.json");
+	CHECK(mqc.result > 0);
+	const std::vector<mmp::ElectronicState> & states = mqc.Spectra().states;
+	CHECK(states.size() == 12);
+	CHECK(mqc.Spectra().shieldings.empty() && mqc.Spectra().couplings.empty());
+	Loaded terco(inputs / "terco/ch2o_td_out.json");
+	CHECK(terco.result > 0);
+	const std::vector<mmp::ElectronicState> & singlets = terco.Spectra().states;
+	CHECK(singlets.size() == 4);
+	if (states.size() != 12 || singlets.size() != 4) return;
+	CHECK(states[0].number == 1 && states[0].spin == "triplet");
+	CHECK(Near(states[0].energyEv, 3.20344308849037, 1e-12));
+	CHECK(states[0].oscillatorStrength == 0.0);
+
+	// The two programs agree about the singlets.
+	std::size_t next = 0;
+	for (const mmp::ElectronicState & state : states) {
+		if (state.spin != "singlet" || next >= singlets.size()) continue;
+		CHECK(singlets[next].spin == "singlet" &&
+			  singlets[next].number == static_cast<long>(next) + 1);
+		CHECK(Near(state.energyEv, singlets[next].energyEv, 1e-4));
+		CHECK(Near(state.oscillatorStrength, singlets[next].oscillatorStrength, 1e-5));
+		next++;
+	}
+	CHECK(next == 4);
+}
+
+/// A copy of a metalquicha output with its deck and geometry, the output edited.
+fs::path Damaged(const std::string & name, const std::string & xyz, const std::string & output) {
+	const fs::path source = inputs / "metalquicha";
+	fs::copy_file(source / (name + ".json"), scratch / (name + ".json"),
+				  fs::copy_options::overwrite_existing);
+	fs::copy_file(source / xyz, scratch / xyz, fs::copy_options::overwrite_existing);
+	const fs::path path = scratch / ("output_" + name + ".json");
+	std::ofstream(path, std::ios::binary) << output;
+	return path;
+}
+
+void TestDamagedNmr() {
+	const std::string good = Contents(inputs / "metalquicha/output_ethanol_nmr.json");
+	auto edited = [](const std::string & text) {
+		return Damaged("ethanol_nmr", "ethanol.xyz", text);
+	};
+	const std::string shieldings = "\"nmr_shielding\"", couplings = "\"spin_spin_coupling\"";
+	auto refused = [&](const std::string & from, const std::string & what, const std::string & with,
+					   const std::string & message) {
+		Loaded file(edited(Replaced(good, from, what, with)));
+		CHECK(file.Refused(message));
+		CHECK(file.data.GetCurrentFramePtr()->GetNumAtoms() == 0);
+	};
+	refused(shieldings, "\"element\": \"C\"", "\"element\": \"N\"",
+			"Entry 1 of nmr_shielding.atoms is not atom 1");
+	refused(shieldings, "\"atom\": 2", "\"atom\": 3",
+			"Entry 2 of nmr_shielding.atoms is not atom 2");
+	refused(shieldings, "\"units\": \"ppm\"", "\"units\": \"au\"", "not ppm");
+	refused(shieldings, "\"atoms\": [", "\"atoms\": [{},", "has 10 entries where 9 are expected");
+	refused(couplings, "\"element\": \"O\"", "\"element\": \"S\"",
+			"Entry 3 of spin_spin_coupling.atoms is not atom 3");
+	refused(couplings, "\"j_hz\": [", "\"j_hz\": [[],", "j_hz (for 9 atoms) has 10 entries");
+
+	// A value that is not a number drops its section and nothing else.
+	Loaded noShielding(
+		edited(Replaced(good, shieldings, "\"isotropic\": ", "\"isotropic\": \"NaN\", \"was\": ")));
+	CHECK(noShielding.result > 0);
+	CHECK(noShielding.Spectra().shieldings.empty());
+	CHECK(noShielding.Spectra().couplings.size() == 81);
+	Loaded noCoupling(edited(Replaced(good, "\"j_hz\"", "0.0E+0", "\"NaN\"")));
+	CHECK(noCoupling.result > 0);
+	CHECK(noCoupling.Spectra().shieldings.size() == 9);
+	CHECK(noCoupling.Spectra().couplings.empty() && noCoupling.Spectra().isotopes.empty());
+}
+
+void TestDamagedStates() {
+	const std::string good = Contents(inputs / "metalquicha/output_ch2o_tda.json");
+	auto edited = [](const std::string & text) { return Damaged("ch2o_tda", "ch2o.xyz", text); };
+	Loaded one(edited(Replaced(good, "\"states\"", "\"excitation_energy_ev\": ",
+							   "\"excitation_energy_ev\": \"NaN\", \"was\": ")));
+	CHECK(one.result > 0);
+	// The others keep their numbers.
+	CHECK(one.Spectra().states.size() == 11 && one.Spectra().states.front().number == 2);
+	Loaded count(
+		edited(Replaced(good, "\"excited_states\"", "\"n_states\": 12", "\"n_states\": 13")));
+	CHECK(count.Refused("n_states is 13"));
+
+	const std::string terco = Contents(inputs / "terco/ch2o_td_out.json");
+	fs::copy_file(inputs / "terco/ch2o.xyz", scratch / "ch2o.xyz",
+				  fs::copy_options::overwrite_existing);
+	auto tercoFile = [](const std::string & text) {
+		const fs::path path = scratch / "ch2o_td_out.json";
+		std::ofstream(path, std::ios::binary) << text;
+		return path;
+	};
+	Loaded shortList(tercoFile(Replaced(terco, "\"oscillator strengths\"", "[", "[1.0,")));
+	CHECK(shortList.Refused("oscillator strengths has 5 entries where 4 are expected"));
+	Loaded roots(tercoFile(Replaced(terco, "\"approximation\"", "\"roots\": 4", "\"roots\": 5")));
+	CHECK(roots.Refused("5 roots"));
+	Loaded renamed(
+		tercoFile(Replaced(terco, "\"approximation\"", "\"oscillator strengths\"", "\"x\"")));
+	CHECK(renamed.Refused("needs the lists"));
+}
+
+/// What a reader filled survives saving.
+void TestReadThenCML() {
+	for (const char * name : {"metalquicha/output_ethanol_nmr.json",
+							  "metalquicha/output_ch2o_tda.json", "terco/ch2o_td_out.json"}) {
+		Loaded file(inputs / name);
+		const mmp::SpectrumData before = file.Spectra();
+		CHECK(!before.Empty());
+		CHECK(Same(ReadBack(WriteCML(file.data)), before));
+	}
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
-	if (argc != 2 || !InitCorePreferences(argv[1])) {
-		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+	if (argc != 3 || !InitCorePreferences(argv[1])) {
+		std::fprintf(stderr, "usage: %s <preferences> <golden inputs>\n", argv[0]);
 		return 2;
 	}
+	inputs = argv[2];
+	scratch = fs::temp_directory_path() /
+			  ("mmp_spectra_" + std::to_string(static_cast<unsigned long>(MMP_GETPID())));
+	fs::create_directories(scratch);
 	TestSizes();
 	TestAtomChanges();
 	TestCML();
@@ -325,6 +547,13 @@ int main(int argc, char ** argv) {
 	TestAbsorptivity();
 	TestAbsorptionCurve();
 	TestNmr();
+	TestShieldingsAndCouplings();
+	TestExcitedStates();
+	TestDamagedNmr();
+	TestDamagedStates();
+	TestReadThenCML();
+	std::error_code ec;
+	fs::remove_all(scratch, ec);
 	if (failures) std::printf("%d failed\n", failures);
 	return failures ? 1 : 0;
 }

@@ -76,7 +76,8 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_spectra_test PRIVATE /WX)
     endif()
     add_test(NAME core/spectra
-        COMMAND core_spectra_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+        COMMAND core_spectra_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs)
 
     add_executable(core_reader_input_defects_test tests/core/core_reader_input_defects_test.cpp)
     target_link_libraries(core_reader_input_defects_test PRIVATE macmolplt_core)

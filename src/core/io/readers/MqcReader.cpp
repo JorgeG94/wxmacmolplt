@@ -226,12 +226,96 @@ void AddEnergies(const Json & body, const Molecule & molecule, const std::string
 	}
 }
 
+/**
+ * The entries of a section's per-atom list, after checking that they are the
+ * atoms of the geometry in order: numbered from 1, with its elements.
+ */
+const Json & AtomEntries(const Json & section, const Geometry & geometry, const char * name) {
+	const std::string what = name;
+	const Json * atoms = Member(section, "atoms");
+	if (!atoms) throw Error(what + " has no atoms.");
+	RequireSize(*atoms, geometry.Atoms(), what + ".atoms");
+	for (std::size_t i = 0; i < geometry.Atoms(); i++) {
+		const Json & entry = (*atoms)[i];
+		if (Number(Member(entry, "atom")) != static_cast<double>(i + 1) ||
+			ElementNumber(Text(Member(entry, "element"))) != geometry.elements[i])
+			throw Error(Format("Entry %zu of %s.atoms is not atom %zu of the molecule.", i + 1,
+							   what.c_str(), i + 1));
+	}
+	return *atoms;
+}
+
+/// The isotropic shieldings and anisotropies; the tensors are not kept.
+void AddShieldings(const Json & body, FrameRecord & frame) {
+	const Json * section = Member(body, "nmr_shielding");
+	if (!section) return;
+	const std::string units = Text(Member(*section, "units"));
+	if (!units.empty() && Lowercase(units) != "ppm")
+		throw Error("nmr_shielding is in " + units + ", not ppm.");
+	std::vector<NmrShielding> shieldings;
+	for (const Json & entry : AtomEntries(*section, frame.geometry, "nmr_shielding")) {
+		const std::optional<double> isotropic = Number(Member(entry, "isotropic"));
+		const std::optional<double> anisotropy = Number(Member(entry, "anisotropy"));
+		if (!isotropic || !anisotropy) {
+			LogMessage("The NMR shieldings hold values that are not numbers and were skipped.");
+			return;
+		}
+		shieldings.push_back({*isotropic, *anisotropy});
+	}
+	frame.spectra.shieldings = std::move(shieldings);
+}
+
+void AddCouplings(const Json & body, FrameRecord & frame) {
+	const Json * section = Member(body, "spin_spin_coupling");
+	if (!section) return;
+	std::vector<std::string> isotopes;
+	for (const Json & entry : AtomEntries(*section, frame.geometry, "spin_spin_coupling"))
+		isotopes.push_back(Text(Member(entry, "isotope")));
+	const Json * rows = Member(*section, "j_hz");
+	if (!rows) throw Error("spin_spin_coupling has no j_hz.");
+	const std::size_t atoms = frame.geometry.Atoms();
+	auto couplings = Matrix(*rows, atoms, atoms, "j_hz (for " + std::to_string(atoms) + " atoms)");
+	if (!couplings) {
+		LogMessage("The spin-spin couplings hold values that are not numbers and were skipped.");
+		return;
+	}
+	frame.spectra.couplings = std::move(*couplings);
+	frame.spectra.isotopes = std::move(isotopes);
+}
+
+/// The spin_orbit levels of the section are not read.
+void AddExcitedStates(const Json & body, FrameRecord & frame) {
+	const Json * section = Member(body, "excited_states");
+	const Json * states = section ? Member(*section, "states") : nullptr;
+	if (!states) return;
+	if (!states->is_array()) throw Error("excited_states.states is not a list.");
+	if (const std::optional<double> stated = Number(Member(*section, "n_states")))
+		if (*stated != static_cast<double>(states->size()))
+			throw Error(Format("n_states is %.0f but excited_states has %zu states.", *stated,
+							   states->size()));
+	long number = 0;
+	for (const Json & entry : *states) {
+		number++;
+		const std::optional<double> energy = Number(Member(entry, "excitation_energy_ev"));
+		const std::optional<double> strength = Number(Member(entry, "oscillator_strength"));
+		if (!energy || !strength) {
+			LogMessage("Excited state %ld has no numeric energy and strength and was skipped.",
+					   number);
+			continue;
+		}
+		frame.spectra.states.push_back({number, *energy, *strength, Text(Member(entry, "spin"))});
+	}
+}
+
 /// What the output says about one molecule, at the geometry already in frame.
 void AddResults(const Json & body, const Molecule & molecule, const std::string & method,
 				const WinPrefs & prefs, FrameRecord & frame) {
 	AddEnergies(body, molecule, method, frame);
 	AddGradient(body, frame);
 	AddVibrations(Member(body, "hessian"), Member(body, "vibrational_analysis"), prefs, frame);
+	AddShieldings(body, frame);
+	AddCouplings(body, frame);
+	AddExcitedStates(body, frame);
 }
 
 /// The deck's basename, which is the output's one key, and the output's molecules.
