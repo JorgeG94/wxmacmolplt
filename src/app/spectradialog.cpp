@@ -21,8 +21,7 @@ namespace {
 
 const double kDefaultFwhm = 0.4; ///< eV
 const int kCurvePoints = 800;
-/// The sets of the plot: the sticks are drawn over the curve.
-const int kCurveSet = 0;
+/// The plot's second set, the sticks, which are drawn over the curve.
 const int kStickSet = 1;
 /// More rows of couplings than this are not listed.
 const std::size_t kMaxCouplingRows = 2000;
