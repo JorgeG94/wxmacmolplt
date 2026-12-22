@@ -273,6 +273,10 @@ static void TestMatrix2DStorage() {
 	Check(b.nrows == 2 && b.ncols == 3 && b.data[5] == 6.0f, "Matrix2D copy keeps its shape and values");
 	Check(c.nrows == 3 && c.ncols == 2 && c.data[5] == 6.0f, "Matrix2D::Init replaces the contents");
 	Check(t.nrows == 3 && t.ncols == 2 && t.data[1] == 4.0f && t.data[2] == 2.0f, "Matrix2D::Transpose swaps rows and columns");
+	Matrix2D z(2, 2);
+	Check(z.data.size() == 4 && z.data[3] == 0.0f, "a Matrix2D made from a shape starts zero-filled");
+	c.Init(2, 3, c.data.data());	//reshapes from its own values
+	Check(c.nrows == 2 && c.ncols == 3 && c.data.size() == 6 && c.data[4] == 5.0f, "Matrix2D::Init may read from the matrix's own array");
 }
 
 int main(int argc, char ** argv) {

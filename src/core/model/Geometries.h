@@ -23,10 +23,6 @@ class Matrix2D {
 		Matrix2D();
 		Matrix2D(const int nrows, const int ncols);
 		Matrix2D(const int nrows, const int ncols, const float *data);
-		Matrix2D(const Matrix2D& src);
-		~Matrix2D();
-
-		const Matrix2D& operator=(const Matrix2D& m);
 		const Matrix2D& operator=(float x);
 		Matrix2D operator*(const Matrix2D& b) const;
 		Matrix2D operator*=(float x);
@@ -35,7 +31,7 @@ class Matrix2D {
 		Matrix2D Transpose(void) const;
 		[[nodiscard]] bool SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const;
 
-		float *data;
+		std::vector<float> data;	///< nrows*ncols values, row by row
 		int nrows;
 		int ncols;
 

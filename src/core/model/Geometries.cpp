@@ -25,29 +25,18 @@ void IssueTriangleOcta(float *verts,
 
 // --------------------------------------------------------------------------- 
 
-Matrix2D::Matrix2D() {
-	data = NULL;
-	Init(0, 0, NULL);
-}
-
-// --------------------------------------------------------------------------- 
-
-Matrix2D::Matrix2D(const Matrix2D& src) {
-	data = NULL;
-	Init(src.nrows, src.ncols, src.data);
+Matrix2D::Matrix2D() : nrows(0), ncols(0) {
 }
 
 // --------------------------------------------------------------------------- 
 
 Matrix2D::Matrix2D(const int nrows, const int ncols) {
-	data = NULL;
 	Init(nrows, ncols, NULL);
 }
 
 // --------------------------------------------------------------------------- 
 
 Matrix2D::Matrix2D(const int nrows, const int ncols, const float *data) {
-	this->data = NULL;
 	Init(nrows, ncols, data);
 }
 
@@ -58,22 +47,12 @@ void Matrix2D::Init(const int inrows, const int incols, const float *indata) {
 	nrows = inrows;
 	ncols = incols;
 
-	if (data) {
-		delete[] data;
-	}
-
-	data = new float[nrows * ncols];
-
+	// Fill a new array before replacing the old one, so indata may point into this matrix.
+	std::vector<float> fresh((nrows > 0 && ncols > 0) ? static_cast<size_t>(nrows) * ncols : 0, 0.0f);
 	if (indata) {
-		memcpy(data, indata, sizeof(float) * nrows * ncols);
+		std::copy(indata, indata + fresh.size(), fresh.begin());
 	}
-}
-
-// --------------------------------------------------------------------------- 
-
-Matrix2D::~Matrix2D() {
-	delete[] data;
-	data = NULL;
+	data.swap(fresh);
 }
 
 // --------------------------------------------------------------------------- 
@@ -100,18 +79,6 @@ Matrix2D Matrix2D::operator*=(float x) {
 		data[i] *= x;
 	}
 	return *this;
-}
-
-// --------------------------------------------------------------------------- 
-
-const Matrix2D& Matrix2D::operator=(const Matrix2D& m) {
-	
-	if (this != &m) {
-		Init(m.nrows, m.ncols, m.data);
-	}
-
-	return *this;
-
 }
 
 // --------------------------------------------------------------------------- 
@@ -499,13 +466,13 @@ bool Matrix2D::SVD(Matrix2D *out, Matrix2D *gain, Matrix2D *in) const {
 		*out = Matrix2D(*this);
 		*in = Matrix2D(ncols, ncols);
 		*in = 0.0f;
-		ok = GolubReinschSVD(out->data, nrows, ncols, w.data(), in->data);
+		ok = GolubReinschSVD(out->data.data(), nrows, ncols, w.data(), in->data.data());
 	} else {
 		// A' = V W U' is tall: decompose it and swap the roles of U and V.
 		Matrix2D u = Transpose();
 		Matrix2D v(nrows, nrows);
 		v = 0.0f;
-		ok = GolubReinschSVD(u.data, ncols, nrows, w.data(), v.data);
+		ok = GolubReinschSVD(u.data.data(), ncols, nrows, w.data(), v.data.data());
 		*out = v;
 		*in = u;
 	}
