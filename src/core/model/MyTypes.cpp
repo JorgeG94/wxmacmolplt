@@ -1,3 +1,4 @@
+#include <vector>
 #include "MyTypes.h"
 #include "Frame.h"
 #include <iostream>
@@ -586,9 +587,9 @@ void EFrag::ParseText() {
 	float tmp1;
 	float tmp2;
 
-	char *buf_input = new char[raw_text.length()];
-	memcpy(buf_input, raw_text.c_str(), sizeof(char) * raw_text.length());
-	BufferFile buf(buf_input, raw_text.length());
+	//BufferFile takes a mutable pointer and does not own or free it
+	std::vector<char> buf_input(raw_text.begin(), raw_text.end());
+	BufferFile buf(buf_input.data(), static_cast<long>(buf_input.size()));
 
 	// Skip group name, title, and COORDINATES.
 	buf.SkipnLines(3);
@@ -606,8 +607,6 @@ void EFrag::ParseText() {
 			labeled_atoms.push_back(EFragAtom(label, pos, atomic_number));
 		}
 	} while (atomic_number);
-
-	delete[] buf_input;
 
 }
 
