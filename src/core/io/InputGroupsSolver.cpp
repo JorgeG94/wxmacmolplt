@@ -62,71 +62,73 @@ short SCFGroup::SetConvergance(short NewConv) {
 	return ConvCriteria;
 }
 void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
-	long	test=false;
-		//first determine wether or not the SCF group needs to be punched
-	if (IData->Control->GetSCFType() > 4) return;	//not relavent to the selected SCF type
-	if (ConvCriteria > 0) test = true;
-	if (GetDirectSCF()) test = true;
-	if (IData->Control->GetSCFType() == GAMESS_GVB) test = true;
-	if (NPREOVector.size() > 0) test = true;
-	
-	if (!test) return;
-
-		//Punch the group label
-	File->WriteLine(" $SCF ", false);
-		//Direct SCF
-	if (GetDirectSCF()) {
-		File->WriteLine("DIRSCF=.TRUE. ", false);
-		if (!GetFockDiff()) {	//Fock Differencing requires direct SCF
-			File->WriteLine("FDIFF=.FALSE. ", false);
-		}
-	}
-		//convergance
-	if (ConvCriteria > 0) {
-		File->WriteLine(mmp::Format("NCONV=%d ", ConvCriteria), false);
-	}
-	if (GetDIIS()) File->WriteLine("DIIS=.T. ", false);
-	if (GetSOSCF()) File->WriteLine("SOSCF=.T. ", false);
-	if (GetExtrapolation()) File->WriteLine("EXTRAP=.T. ", false);
-	if (GetDamp()) File->WriteLine("DAMP=.T. ", false);
-	if (GetShift()) File->WriteLine("SHIFT=.T. ", false);
-	if (GetRestriction()) File->WriteLine("RSTRCT=.T. ", false);
-	if (GetDEM()) File->WriteLine("DEM=.T. ", false);
+	using namespace mmp::deck;
+	struct Context {
+		const SCFGroup & scf;
+		bool gvb; ///< GVB runs have their own orbital settings
+	};
+	static const Keyword<Context> keywords[] = {
+		{"DIRSCF", [](const Context & c) { return Flag(c.scf.GetDirectSCF()); }},
+		//Fock differencing requires direct SCF
+		{"FDIFF",
+		 [](const Context & c) {
+			 return Flag(c.scf.GetDirectSCF() && !c.scf.GetFockDiff(), ".FALSE.");
+		 }},
+		{"NCONV",
+		 [](const Context & c) {
+			 return c.scf.ConvCriteria > 0 ? Int(c.scf.ConvCriteria) : std::nullopt;
+		 }},
+		{"DIIS", [](const Context & c) { return Flag(c.scf.GetDIIS(), ".T."); }},
+		{"SOSCF", [](const Context & c) { return Flag(c.scf.GetSOSCF(), ".T."); }},
+		{"EXTRAP", [](const Context & c) { return Flag(c.scf.GetExtrapolation(), ".T."); }},
+		{"DAMP", [](const Context & c) { return Flag(c.scf.GetDamp(), ".T."); }},
+		{"SHIFT", [](const Context & c) { return Flag(c.scf.GetShift(), ".T."); }},
+		{"RSTRCT", [](const Context & c) { return Flag(c.scf.GetRestriction(), ".T."); }},
+		{"DEM", [](const Context & c) { return Flag(c.scf.GetDEM(), ".T."); }},
 		//reduced orbital printout, can either have two or four values
-	if (NPREOVector.size() > 0) {
-		if (NPREOVector.size() == 2) {
-			File->WriteLine(mmp::Format("NPREO(1)=%ld,%ld ", NPREOVector[0], NPREOVector[1]), false);
-		} else {
-			File->WriteLine(mmp::Format("NPREO(1)=%ld,%ld,%ld,%ld ", NPREOVector[0], NPREOVector[1], NPREOVector[2], NPREOVector[3]), false);
-		}
-	}
+		{"NPREO(1)",
+		 [](const Context & c) -> Value {
+			 const std::vector<long> & n = c.scf.NPREOVector;
+			 if (n.empty()) return std::nullopt;
+			 if (n.size() == 2) return mmp::Format("%ld,%ld", n[0], n[1]);
+			 return mmp::Format("%ld,%ld,%ld,%ld", n[0], n[1], n[2], n[3]);
+		 }},
 		//UHF Natural Orbitals
-	if (GetUHFNO()) {
-		File->WriteLine("UHFNOS=.TRUE. ", false);
-	}
-	//GVB related items if this is a GVB run
-	if (IData->Control->GetSCFType() == GAMESS_GVB) {
-		File->WriteLine(mmp::Format("NCO=%ld ", GVBNumCoreOrbs), false);
-		if (GVBNumPairs>0) {
-			File->WriteLine(mmp::Format("NPAIR=%ld ", GVBNumPairs), false);
-		}
-		if (GVBNumOpenShells>0) {
-			File->WriteLine(mmp::Format("NSETO=%ld ", GVBNumOpenShells), false);
-			File->WriteLine("NO=", false);
-			std::ostringstream temp;
-			for (long i=0; i< GVBNumOpenShells; i++) {
-				if (i != 0) temp << ",";
-				if (i < static_cast<long>(GVBOpenShellDeg.size())) {
-					temp << GVBOpenShellDeg[i];
-				} else {
-					temp << "0";	//default value
-				}
-			}
-			temp << " ";
-			File->WriteLine(temp.str().c_str(), false);
-		}
-	}
+		{"UHFNOS", [](const Context & c) { return Flag(c.scf.GetUHFNO()); }},
+		{"NCO", [](const Context & c) { return c.gvb ? Int(c.scf.GVBNumCoreOrbs) : std::nullopt; }},
+		{"NPAIR",
+		 [](const Context & c) {
+			 return c.gvb && c.scf.GVBNumPairs > 0 ? Int(c.scf.GVBNumPairs) : std::nullopt;
+		 }},
+		{"NSETO",
+		 [](const Context & c) {
+			 return c.gvb && c.scf.GVBNumOpenShells > 0 ? Int(c.scf.GVBNumOpenShells)
+														: std::nullopt;
+		 }},
+	};
+	const GAMESS_SCFType scfType = IData->Control->GetSCFType();
+	//first determine wether or not the SCF group needs to be punched
+	if (scfType > GAMESS_GVB) return; //not relavent to the selected SCF type
+	const bool gvb = scfType == GAMESS_GVB;
+	if (!(ConvCriteria > 0 || GetDirectSCF() || gvb || NPREOVector.size() > 0)) return;
 
+	File->WriteLine(" $SCF ", false);
+	WriteKeywords(File, keywords, Context{*this, gvb});
+	//the open shell degeneracies, an array written in its own pieces
+	if (gvb && GVBNumOpenShells > 0) {
+		File->WriteLine("NO=", false);
+		std::ostringstream temp;
+		for (long i = 0; i < GVBNumOpenShells; i++) {
+			if (i != 0) temp << ",";
+			if (i < static_cast<long>(GVBOpenShellDeg.size())) {
+				temp << GVBOpenShellDeg[i];
+			} else {
+				temp << "0"; //default value
+			}
+		}
+		temp << " ";
+		File->WriteLine(temp.str().c_str(), false);
+	}
 	File->WriteLine("$END", true);
 }
 void SCFGroup::WriteXML(XMLElement * parent) const {
