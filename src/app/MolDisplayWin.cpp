@@ -3045,7 +3045,7 @@ void MolDisplayWin::ChangeFrames(long NewFrame) {
 	}
 }
 
-void MolDisplayWin::SetStatusText(const wxString& label) {
+void MolDisplayWin::ShowStatusText(const wxString& label) {
 	status_timer.Start(5000, true);
 	myStatus->SetStatusText(label);
 }

@@ -1037,25 +1037,25 @@ void MpGLCanvas::eventMouseDragging(wxMouseEvent& event) {
 		testPicking(curr_mouse.x, curr_mouse.y);
 		if (MolWin->InEditMode() && selected_site >= 0) {
 			if (BuilderTool->InPeriodicMode()) {
-				MolWin->SetStatusText(_("Bond an atom here."));
+				MolWin->ShowStatusText(_("Bond an atom here."));
 			}
 		} else if (MolWin->InEditMode() && selected < 0 && 
 		           BuilderTool->GetSelectedElement()) {
 			if (BuilderTool->InPeriodicMode()) {
-				MolWin->SetStatusText(_("Add new atom here."));
+				MolWin->ShowStatusText(_("Add new atom here."));
 			} else {
-				MolWin->SetStatusText(_("Add new prototype here."));
+				MolWin->ShowStatusText(_("Add new prototype here."));
 			}
 		} else if (selected_type == MMP_ATOM) {
 			wxString info, id;
 			info = AtomLabel(Prefs, lFrame->GetAtom(selected).GetType() - 1);
 			id.Printf(wxT(" (%ld)"), selected + 1);
 			info.Append(id);
-			MolWin->SetStatusText(info);
+			MolWin->ShowStatusText(info);
 		} else if (selected_type == MMP_BOND) {
 			wxString msg;
 			msg.Printf(_("Bond (%ld)"), selected + 1);
-			MolWin->SetStatusText(msg);
+			MolWin->ShowStatusText(msg);
 		} else {
 			MolWin->UpdateFrameText();
 		}
@@ -1187,7 +1187,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 
 			if (BuilderTool->GetSelectedElement() == 0) {
 				if (selected_site >= 0 || selected < 0) {
-					MolWin->SetStatusText(wxT("Select an atom in the periodic table."));
+					MolWin->ShowStatusText(wxT("Select an atom in the periodic table."));
 				}
 			}
 
@@ -1209,7 +1209,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetLonePairCount(BuilderTool->GetSelectedLonePairCount());
 					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
 					lFrame->AddBond(selected,lFrame->GetNumAtoms()-1,kSingleBond);
-					MolWin->SetStatusText(wxT("Added new atom."));
+					MolWin->ShowStatusText(wxT("Added new atom."));
 
 					// Let's select the new atom.
 					selected = lFrame->GetNumAtoms() - 1;
@@ -1231,7 +1231,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 
 					if (structure) {
 						if (structure->link_atom == -1) {
-							MolWin->SetStatusText(wxT("Prototype has no connecting bonding site."));
+							MolWin->ShowStatusText(wxT("Prototype has no connecting bonding site."));
 						} else {
 							lFrame->resetAllSelectState();
 							MolWin->SetHighliteMode(true);
@@ -1322,7 +1322,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 					selected_type = MMP_ATOM;
 					SelectObj(selected_type, selected, deSelectAll);
 					MolWin->AtomsChanged(true, false);
-					MolWin->SetStatusText(wxT("Added new atom."));
+					MolWin->ShowStatusText(wxT("Added new atom."));
 					MolWin->SelectionChanged(true);
 				} else if (BuilderTool->InStructuresMode()) {
 					Structure *structure; 
@@ -1429,7 +1429,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 			// selected atoms so the second site is aligned with the first.
 			if (event.ControlDown() || event.CmdDown()) {
 				if (lFrame->GetAtomSelection(selected)) {
-					MolWin->SetStatusText(_("Destination atom must not be selected."));
+					MolWin->ShowStatusText(_("Destination atom must not be selected."));
 					okay_to_continue = false;
 				} else {
 					ConnectSelectedToSite(first_atom_clicked, first_site_clicked,

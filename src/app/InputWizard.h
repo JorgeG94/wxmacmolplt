@@ -14,6 +14,7 @@ class InputWizard : public wxWizard {
 		InputWizard(wxWindow *parent,
 					int id = wxID_ANY);
 
+		using wxWizard::RunWizard;
 		void RunWizard();
 
 	private:

@@ -140,7 +140,6 @@ private:
     int filetype;
     bool transparency;
 
-    wxChoice        *fileTypeChoice;
     wxChoice        *resChoice;
     wxStaticText    *txt0;
     wxStaticText    *txt1;

@@ -137,7 +137,6 @@ private:
 ////@end SurfacesWindow member variables
     MoleculeData* mData;
     WinPrefs* mPrefs;
-	bool	setValueCalled;	///< Flag to enable a workaround for setvalue generating a text event.
 	
 	///Display a dialog for the user to select the type of a new surface.
 	int selectSurfaceType();

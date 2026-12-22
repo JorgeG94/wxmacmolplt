@@ -58,7 +58,6 @@ class AtomPrefsPane : public PrefsPane {
 
 	private:
 		wxScrolledWindow *scroll_win;
-		short	ActiveEdit;
 		wxString mLabels[NUM_ATOM_LABELS];
 		
 		wxFlexGridSizer* mMainSizer;
@@ -167,7 +166,6 @@ class EnergyPrefsPane : public PrefsPane {
 		wxRadioBox* mRdoMisc;
 		wxTextCtrl* mAtomText[3];
 
-		short	ActiveEdit;
 
 		DECLARE_EVENT_TABLE()
 };
@@ -189,7 +187,6 @@ class FilePrefsPane : public PrefsPane {
 		wxSlider* mSldTol;
 		wxTextCtrl* mPointSkip;
 
-		short	ActiveEdit;
 		DECLARE_EVENT_TABLE()
 };
 
@@ -226,7 +223,6 @@ class StereoPrefsPane : public PrefsPane {
 		wxCheckBox* mChkActive;
 		wxTextCtrl* mOffDegree;
 
-		short	ActiveEdit;
 
 		DECLARE_EVENT_TABLE()
 };
@@ -258,7 +254,6 @@ class SurfacePrefsPane : public PrefsPane {
 		wxCheckBox* mZeroContour;
 		wxCheckBox* mAtomPosition;
 
-		short	ActiveEdit;
 
 		DECLARE_EVENT_TABLE()
 };

@@ -125,7 +125,6 @@ public:
     wxChoicebook   *m_choiceBook;
     //wxNotebook* m_noteBook;
     wxBoxSizer *m_sizer;
-    wxImageList *m_imageList;
     wxBoxSizer *m_bottomSizer;
     wxBoxSizer *m_midSizer;
     wxBoxSizer *m_midLeftSizer;

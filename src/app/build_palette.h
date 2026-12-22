@@ -203,7 +203,6 @@ private:
 	int selectedElement;
 	unsigned char keyBuffer[3];
 	wxStopWatch	secondKeytimer;
-	element_t *elements;
 	int targetList;	///< Which of the structure groups is selected?
 	int selectedStructure; ///< Index of the selected structure in the currently selected group
 	std::vector<StructureGroup *> StructureGroups;	///< One group per molecule grouping in the builder

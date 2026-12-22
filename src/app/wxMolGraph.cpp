@@ -536,7 +536,6 @@ void wxMolGraph::draw(wxDC &dc, bool toScreen) {
     int       i          = 0;
     int       j          = 0;
     int       k          = 0;
-    DataSet::iterator pos;
     wxPoint polyPoints[4];
 
     GetClientSize(&x, &y);

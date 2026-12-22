@@ -676,7 +676,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool InViewMode();
 		bool InEditMode();
 		bool InSymmetryEditMode() override;
-		void SetStatusText(const wxString& label);
+		void ShowStatusText(const wxString& label);
 		/**
 			Call to push a snapshot of the current coordinates to the undo stack.
 		 */
