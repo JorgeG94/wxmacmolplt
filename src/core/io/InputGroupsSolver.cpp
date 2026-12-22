@@ -474,8 +474,8 @@ void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		 [](const Context & c) { return Flag(!c.analytic && c.hess.GetDoubleDiff(), "2"); }},
 		{"VIBSIZ",
 		 [](const Context & c) {
-			 //float vs 0.01: true for the default 0.01f, so VIBSIZ is always written (kept; the deck is pinned)
-			 const bool set = !c.analytic && static_cast<double>(c.hess.DisplacementSize) != 0.01;
+			 //written only when not the default; 0.01f, as the double 0.01 differs from it
+			 const bool set = !c.analytic && c.hess.DisplacementSize != 0.01f;
 			 return set ? Value(mmp::Format("%f", c.hess.DisplacementSize)) : std::nullopt;
 		 }},
 		{"PURIFY", [](const Context & c) { return Flag(c.hess.GetPurify()); }},

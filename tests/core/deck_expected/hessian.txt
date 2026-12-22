@@ -77,31 +77,31 @@
 !---- hessian run: scf=1
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- hessian run: scf=2
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: scf=3
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- hessian run: scf=4
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- hessian run: scf=5
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: scf=6
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: mp2=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: dft=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: basis=3
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- hessian run: basis=79
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: basis=80
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: basis=81
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: basis=82
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- hessian run: numeric=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- hessian run: nvib2=on
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- hessian run: purify=on
@@ -128,8 +128,7 @@
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
 !---- hessian run: all settings, round 3
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- hessian run: all settings, round 4
 (nothing)
 !---- hessian run: all settings, round 5
@@ -148,8 +147,7 @@
 !---- hessian run: all settings, round 11
 (nothing)
 !---- hessian run: all settings, round 12
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- hessian run: all settings, round 13
 (nothing)
 !---- hessian run: all settings, round 14
@@ -191,16 +189,15 @@
 !---- hessian run: all settings, round 32
 (nothing)
 !---- hessian run: all settings, round 33
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- seminumeric: base
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: run=1
 (nothing)
 !---- seminumeric: run=2
 (nothing)
 !---- seminumeric: run=3
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: run=4
 (nothing)
 !---- seminumeric: run=5
@@ -220,7 +217,7 @@
 !---- seminumeric: run=12
 (nothing)
 !---- seminumeric: run=13
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: run=14
 (nothing)
 !---- seminumeric: run=15
@@ -262,57 +259,57 @@
 !---- seminumeric: run=33
 (nothing)
 !---- seminumeric: run=34
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: hess=calc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: hssend=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: scf=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: scf=2
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: scf=3
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: scf=4
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: scf=5
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: scf=6
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: mp2=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: dft=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: basis=3
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: basis=79
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: basis=80
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: basis=81
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: basis=82
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: numeric=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: nvib2=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- seminumeric: purify=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- seminumeric: prtifc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- seminumeric: novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- seminumeric: vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: vibsiz=0.02
  $FORCE METHOD=SEMINUM VIBSIZ=0.020000 VIBANL=.TRUE. $END
 !---- seminumeric: vibsiz=1e-07
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 VIBANL=.TRUE. $END
 !---- seminumeric: sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- seminumeric: sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- seminumeric: all settings, round 0
 (nothing)
 !---- seminumeric: all settings, round 1
@@ -321,8 +318,7 @@
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
 !---- seminumeric: all settings, round 3
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- seminumeric: all settings, round 4
 (nothing)
 !---- seminumeric: all settings, round 5
@@ -341,8 +337,7 @@
 !---- seminumeric: all settings, round 11
 (nothing)
 !---- seminumeric: all settings, round 12
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- seminumeric: all settings, round 13
 (nothing)
 !---- seminumeric: all settings, round 14
@@ -384,8 +379,7 @@
 !---- seminumeric: all settings, round 32
 (nothing)
 !---- seminumeric: all settings, round 33
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- optimize: base
 (nothing)
 !---- optimize: run=1
@@ -514,8 +508,7 @@
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
 !---- optimize: all settings, round 3
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- optimize: all settings, round 4
 (nothing)
 !---- optimize: all settings, round 5
@@ -534,8 +527,7 @@
 !---- optimize: all settings, round 11
 (nothing)
 !---- optimize: all settings, round 12
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- optimize: all settings, round 13
 (nothing)
 !---- optimize: all settings, round 14
@@ -577,10 +569,9 @@
 !---- optimize: all settings, round 32
 (nothing)
 !---- optimize: all settings, round 33
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 0: hess=calc=on scf=2 mp2=on dft=on basis=79 numeric=on nvib2=on purify=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 1: run=9 mp2=on basis=3 purify=on prtifc=on novib=on
 (nothing)
 !---- sweep 2: hess=calc=on hssend=on scf=4 mp2=on basis=3 nvib2=on purify=on novib=on vibsiz=0.01
@@ -592,21 +583,19 @@
 !---- sweep 5: run=29 hssend=on scf=4 dft=on basis=81 nvib2=on purify=on prtifc=on vibsiz=0.02
 (nothing)
 !---- sweep 6: mp2=on numeric=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 7: run=31 hess=calc=on scf=1 dft=on numeric=on nvib2=on vibsiz=1e-07 sclfac=1
 (nothing)
 !---- sweep 8: hssend=on scf=2 mp2=on nvib2=on purify=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 9: hess=calc=on hssend=on dft=on basis=82 prtifc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 10: hssend=on scf=2 mp2=on basis=79 purify=on vibsiz=1e-07 sclfac=1
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 11: run=6 mp2=on dft=on basis=3 prtifc=on sclfac=1
 (nothing)
 !---- sweep 12: hess=calc=on hssend=on scf=2 dft=on numeric=on nvib2=on purify=on prtifc=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 13: run=11 mp2=on numeric=on nvib2=on vibsiz=0.01
 (nothing)
 !---- sweep 14: run=23 hess=calc=on hssend=on scf=5 dft=on numeric=on nvib2=on purify=on
@@ -632,10 +621,10 @@
 !---- sweep 24: run=21 numeric=on prtifc=on
 (nothing)
 !---- sweep 25: basis=81 purify=on prtifc=on vibsiz=0.01 sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. 
+    SCLFAC=0.900000 $END
 !---- sweep 26: run=34 hess=calc=on hssend=on mp2=on basis=3 nvib2=on purify=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 27: run=23 hess=calc=on mp2=on basis=82 nvib2=on purify=on prtifc=on novib=on sclfac=1
 (nothing)
 !---- sweep 28: run=11 hess=calc=on hssend=on scf=3 mp2=on basis=79 nvib2=on vibsiz=0.01
@@ -643,11 +632,11 @@
 !---- sweep 29: run=3 hess=calc=on mp2=on prtifc=on vibsiz=1e-07
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 30: hess=calc=on hssend=on scf=5 mp2=on basis=82 numeric=on nvib2=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 31: run=29 hess=calc=on scf=3 mp2=on dft=on numeric=on nvib2=on purify=on sclfac=0.9
 (nothing)
 !---- sweep 32: run=3 scf=6 mp2=on dft=on numeric=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- sweep 33: hess=calc=on hssend=on scf=4 mp2=on dft=on basis=82 vibsiz=0.01 sclfac=1
  $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
 !---- sweep 34: run=33 hssend=on dft=on basis=3 prtifc=on novib=on
@@ -665,7 +654,7 @@
 !---- sweep 40: run=11 mp2=on numeric=on novib=on sclfac=1
 (nothing)
 !---- sweep 41: scf=2 dft=on basis=3 nvib2=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 42: hess=calc=on scf=4 dft=on basis=81 nvib2=on purify=on novib=on vibsiz=1e-07 sclfac=1
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 43: hssend=on scf=1 basis=80 nvib2=on novib=on vibsiz=0.02
@@ -682,21 +671,19 @@
 !---- sweep 48: run=32 hssend=on mp2=on numeric=on nvib2=on
 (nothing)
 !---- sweep 49: scf=2 dft=on numeric=on nvib2=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 50: scf=2 mp2=on dft=on numeric=on nvib2=on purify=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 51: hess=calc=on mp2=on dft=on numeric=on nvib2=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 52: hssend=on scf=4 basis=82 numeric=on nvib2=on purify=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 53: run=30 hess=calc=on hssend=on scf=1 mp2=on nvib2=on vibsiz=0.02
 (nothing)
 !---- sweep 54: hess=calc=on hssend=on scf=5 dft=on nvib2=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 55: hess=calc=on scf=6 mp2=on purify=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. 
-    SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 56: run=5 hess=calc=on hssend=on mp2=on nvib2=on purify=on prtifc=on sclfac=0.9
 (nothing)
 !---- sweep 57: run=22 hssend=on dft=on numeric=on
@@ -706,7 +693,7 @@
 !---- sweep 59: hess=calc=on scf=4 mp2=on nvib2=on prtifc=on novib=on sclfac=1
  $FORCE METHOD=ANALYTIC PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 60: run=13 hssend=on basis=81 purify=on novib=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 61: scf=3 dft=on prtifc=on vibsiz=1e-07
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 62: run=17 mp2=on basis=82 sclfac=1
@@ -725,11 +712,11 @@
 !---- sweep 68: run=6 hssend=on mp2=on dft=on numeric=on nvib2=on prtifc=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 69: mp2=on dft=on basis=79 numeric=on prtifc=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 70: hess=calc=on hssend=on dft=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 71: hssend=on basis=81 nvib2=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 72: run=21 hess=calc=on hssend=on mp2=on numeric=on novib=on
 (nothing)
 !---- sweep 73: hess=calc=on nvib2=on prtifc=on vibsiz=1e-07 sclfac=1
@@ -737,7 +724,7 @@
 !---- sweep 74: run=28 hess=calc=on hssend=on scf=6 mp2=on basis=82 nvib2=on purify=on prtifc=on vibsiz=0.02 sclfac=1
 (nothing)
 !---- sweep 75: scf=6 mp2=on dft=on basis=82 numeric=on purify=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 76: hess=calc=on hssend=on mp2=on basis=82 nvib2=on purify=on prtifc=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.TRUE. $END
@@ -747,22 +734,21 @@
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 79: hess=calc=on hssend=on dft=on nvib2=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 80: scf=5 dft=on numeric=on purify=on prtifc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 81: hess=calc=on hssend=on scf=1 mp2=on dft=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- sweep 82: hess=calc=on hssend=on mp2=on dft=on basis=81 novib=on vibsiz=1e-07 sclfac=0.9
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 VIBANL=.FALSE. $END
 !---- sweep 83: scf=3 dft=on basis=79 numeric=on nvib2=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 84: run=24 hess=calc=on hssend=on scf=3 mp2=on nvib2=on purify=on sclfac=0.9
 (nothing)
 !---- sweep 85: run=19 hssend=on scf=2 mp2=on dft=on nvib2=on prtifc=on novib=on
 (nothing)
 !---- sweep 86: hssend=on mp2=on nvib2=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 87: run=3 hssend=on scf=5 nvib2=on novib=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 VIBANL=.FALSE. $END
 !---- sweep 88: hess=calc=on dft=on basis=79 nvib2=on purify=on prtifc=on vibsiz=1e-07
@@ -771,7 +757,7 @@
 !---- sweep 89: run=14 hess=calc=on hssend=on scf=6 nvib2=on purify=on prtifc=on sclfac=0.9
 (nothing)
 !---- sweep 90: hssend=on numeric=on nvib2=on purify=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 91: run=31 mp2=on basis=82 numeric=on nvib2=on prtifc=on novib=on vibsiz=0.02 sclfac=1
 (nothing)
 !---- sweep 92: run=21 scf=4 dft=on numeric=on purify=on vibsiz=0.02
@@ -781,12 +767,11 @@
 !---- sweep 94: run=28 hess=calc=on hssend=on mp2=on purify=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 95: hess=calc=on mp2=on dft=on basis=79 numeric=on prtifc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 96: hess=calc=on mp2=on basis=81 numeric=on nvib2=on prtifc=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 97: hess=calc=on hssend=on scf=2 mp2=on dft=on nvib2=on purify=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 98: run=13 scf=5 dft=on nvib2=on vibsiz=1e-07 sclfac=0.9
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 99: run=19 hssend=on scf=2 dft=on basis=79 nvib2=on prtifc=on novib=on vibsiz=0.02 sclfac=0.9
@@ -794,14 +779,13 @@
 !---- sweep 100: run=16 scf=4 mp2=on dft=on basis=82 numeric=on novib=on vibsiz=0.01
 (nothing)
 !---- sweep 101: run=4 hess=calc=on hssend=on mp2=on dft=on basis=80 numeric=on nvib2=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 102: run=2 hess=calc=on scf=2 mp2=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 103: run=34 hess=calc=on scf=2 basis=3 purify=on prtifc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 104: hess=calc=on hssend=on scf=2 mp2=on dft=on basis=3 purify=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 105: run=2 mp2=on basis=3 numeric=on nvib2=on purify=on vibsiz=0.01
 (nothing)
 !---- sweep 106: run=18 mp2=on dft=on basis=79 numeric=on prtifc=on
@@ -817,7 +801,7 @@
 !---- sweep 110: run=10 hssend=on mp2=on numeric=on nvib2=on sclfac=1
 (nothing)
 !---- sweep 111: hess=calc=on scf=2 basis=81 purify=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 112: run=20 hess=calc=on hssend=on scf=3 mp2=on numeric=on vibsiz=0.02
 (nothing)
 !---- sweep 113: run=20 mp2=on dft=on basis=81 purify=on vibsiz=1e-07 sclfac=1
@@ -831,25 +815,23 @@
 !---- sweep 117: run=22 purify=on vibsiz=1e-07
 (nothing)
 !---- sweep 118: run=4 hssend=on dft=on numeric=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 119: hess=calc=on scf=6 mp2=on dft=on numeric=on purify=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 120: hssend=on mp2=on prtifc=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. 
-    SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 121: scf=2 basis=82 purify=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 122: purify=on novib=on vibsiz=0.01
  $FORCE METHOD=ANALYTIC PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 123: hssend=on dft=on basis=79 numeric=on prtifc=on novib=on vibsiz=0.02
  $FORCE METHOD=SEMINUM VIBSIZ=0.020000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 124: dft=on basis=3 numeric=on nvib2=on prtifc=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 125: mp2=on numeric=on prtifc=on novib=on vibsiz=1e-07
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 126: run=3 hssend=on basis=81 prtifc=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 127: dft=on nvib2=on purify=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 128: run=30 hess=calc=on hssend=on mp2=on dft=on basis=82 numeric=on purify=on prtifc=on novib=on vibsiz=0.02 sclfac=0.9
@@ -859,10 +841,9 @@
 !---- sweep 130: dft=on basis=81 nvib2=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 VIBANL=.TRUE. $END
 !---- sweep 131: hess=calc=on scf=6 dft=on basis=3 prtifc=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 132: run=6 hess=calc=on hssend=on dft=on nvib2=on purify=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 133: run=15 scf=6 mp2=on dft=on basis=82 nvib2=on prtifc=on novib=on vibsiz=0.02
 (nothing)
 !---- sweep 134: run=23 hess=calc=on hssend=on prtifc=on vibsiz=1e-07 sclfac=1
@@ -872,32 +853,29 @@
 !---- sweep 136: dft=on nvib2=on prtifc=on novib=on vibsiz=1e-07 sclfac=1
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 137: hess=calc=on hssend=on scf=6 dft=on basis=3 nvib2=on prtifc=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 138: hssend=on scf=5 dft=on basis=3 numeric=on purify=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 139: hess=calc=on hssend=on scf=5 basis=82 numeric=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- sweep 140: run=22 hess=calc=on scf=3 dft=on nvib2=on prtifc=on novib=on vibsiz=0.01
 (nothing)
 !---- sweep 141: hssend=on scf=3 dft=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 142: run=25 hess=calc=on hssend=on scf=6 basis=81 nvib2=on sclfac=1
 (nothing)
 !---- sweep 143: run=17 hess=calc=on hssend=on dft=on basis=82 purify=on novib=on vibsiz=0.02
 (nothing)
 !---- sweep 144: hssend=on numeric=on purify=on prtifc=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 145: run=2 hssend=on scf=1 basis=82 nvib2=on purify=on sclfac=1
 (nothing)
 !---- sweep 146: hssend=on mp2=on nvib2=on purify=on prtifc=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 147: scf=6 basis=81 prtifc=on novib=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 148: run=4 hess=calc=on mp2=on numeric=on nvib2=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 149: run=33 hess=calc=on scf=6 numeric=on nvib2=on novib=on sclfac=1
 (nothing)
 !---- sweep 150: run=23 hssend=on scf=4 mp2=on basis=81 nvib2=on novib=on
@@ -909,19 +887,18 @@
 !---- sweep 153: run=21 hess=calc=on scf=2 mp2=on dft=on numeric=on prtifc=on vibsiz=0.02
 (nothing)
 !---- sweep 154: hess=calc=on scf=2 mp2=on basis=80 nvib2=on purify=on prtifc=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 155: scf=5 dft=on nvib2=on purify=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 156: numeric=on nvib2=on prtifc=on vibsiz=0.02 sclfac=0.9
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PRTIFC=.TRUE. VIBANL=.TRUE. 
     SCLFAC=0.900000 $END
 !---- sweep 157: run=11 hess=calc=on hssend=on basis=81 purify=on prtifc=on vibsiz=0.02
 (nothing)
 !---- sweep 158: scf=5 basis=81 numeric=on prtifc=on novib=on vibsiz=0.01 sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 159: scf=1 dft=on nvib2=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 160: run=8 mp2=on dft=on basis=3 numeric=on nvib2=on purify=on sclfac=1
 (nothing)
 !---- sweep 161: hess=calc=on hssend=on dft=on numeric=on vibsiz=0.02 sclfac=0.9
@@ -929,19 +906,19 @@
 !---- sweep 162: hess=calc=on scf=2 dft=on basis=3 purify=on novib=on vibsiz=0.02
  $FORCE METHOD=SEMINUM VIBSIZ=0.020000 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 163: hess=calc=on hssend=on dft=on numeric=on prtifc=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 164: run=31 mp2=on dft=on numeric=on purify=on
 (nothing)
 !---- sweep 165: run=20 hssend=on mp2=on dft=on basis=80 numeric=on nvib2=on prtifc=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 166: hess=calc=on hssend=on mp2=on dft=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- sweep 167: run=13 dft=on numeric=on nvib2=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 168: run=25 mp2=on numeric=on purify=on sclfac=0.9
 (nothing)
 !---- sweep 169: scf=6 mp2=on dft=on basis=3 novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 170: run=19 hess=calc=on hssend=on scf=4 mp2=on dft=on basis=79 prtifc=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 171: hess=calc=on basis=81 numeric=on nvib2=on prtifc=on vibsiz=0.02 sclfac=0.9
@@ -952,15 +929,14 @@
 !---- sweep 173: run=27 hssend=on dft=on basis=3 numeric=on nvib2=on prtifc=on novib=on vibsiz=0.02 sclfac=1
 (nothing)
 !---- sweep 174: hess=calc=on hssend=on mp2=on dft=on basis=80 numeric=on nvib2=on purify=on prtifc=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 175: run=9 hess=calc=on dft=on basis=81 numeric=on nvib2=on purify=on novib=on
 (nothing)
 !---- sweep 176: scf=4 numeric=on nvib2=on purify=on prtifc=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.TRUE. $END
 !---- sweep 177: dft=on nvib2=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 178: run=25 hess=calc=on basis=3 numeric=on purify=on novib=on vibsiz=1e-07
 (nothing)
 !---- sweep 179: run=7 mp2=on dft=on basis=82 nvib2=on purify=on prtifc=on vibsiz=0.01 sclfac=1
@@ -972,25 +948,23 @@
 !---- sweep 182: run=20 hssend=on scf=6 mp2=on numeric=on nvib2=on purify=on prtifc=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 183: hssend=on mp2=on nvib2=on purify=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 184: run=32 hess=calc=on hssend=on scf=5 novib=on vibsiz=0.02
 (nothing)
 !---- sweep 185: run=26 hess=calc=on scf=6 mp2=on basis=81 nvib2=on sclfac=1
 (nothing)
 !---- sweep 186: hess=calc=on mp2=on nvib2=on purify=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 187: run=11 mp2=on dft=on basis=80 numeric=on sclfac=0.9
 (nothing)
 !---- sweep 188: run=3 hess=calc=on hssend=on mp2=on dft=on basis=79 nvib2=on purify=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 189: run=18 hess=calc=on hssend=on scf=3 mp2=on numeric=on nvib2=on purify=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 190: run=7 hssend=on mp2=on basis=79 numeric=on vibsiz=0.01 sclfac=0.9
 (nothing)
 !---- sweep 191: run=34 hess=calc=on scf=3 dft=on numeric=on purify=on prtifc=on novib=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 192: run=33 hess=calc=on hssend=on mp2=on dft=on basis=79 numeric=on nvib2=on purify=on vibsiz=1e-07
 (nothing)
 !---- sweep 193: run=13 hess=calc=on basis=82 nvib2=on prtifc=on novib=on sclfac=0.9
@@ -998,7 +972,7 @@
 !---- sweep 194: run=2 hssend=on scf=4 dft=on nvib2=on prtifc=on
 (nothing)
 !---- sweep 195: hess=calc=on hssend=on scf=6 mp2=on dft=on vibsiz=0.01 sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 196: run=22 hess=calc=on dft=on numeric=on novib=on vibsiz=0.02 sclfac=1
 (nothing)
 !---- sweep 197: run=1 dft=on numeric=on prtifc=on novib=on
@@ -1015,8 +989,7 @@
  $FORCE METHOD=SEMINUM VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
 !---- sweep 203: hess=calc=on hssend=on scf=6 mp2=on dft=on basis=3 numeric=on prtifc=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. 
-    SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 204: hess=calc=on dft=on numeric=on purify=on prtifc=on novib=on vibsiz=0.02
  $FORCE METHOD=SEMINUM VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
@@ -1025,17 +998,17 @@
 !---- sweep 206: run=33 mp2=on basis=80 novib=on vibsiz=0.01
 (nothing)
 !---- sweep 207: hess=calc=on hssend=on scf=2 mp2=on nvib2=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 208: run=5 scf=2 dft=on numeric=on nvib2=on purify=on sclfac=1
 (nothing)
 !---- sweep 209: hess=calc=on hssend=on basis=3 numeric=on nvib2=on purify=on novib=on vibsiz=1e-07
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 210: hess=calc=on hssend=on scf=2 numeric=on nvib2=on purify=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 211: hess=calc=on hssend=on scf=4 basis=81 numeric=on nvib2=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 212: run=3 basis=79 sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 213: run=7 hess=calc=on basis=82 numeric=on purify=on sclfac=0.9
 (nothing)
 !---- sweep 214: hess=calc=on scf=3 mp2=on dft=on basis=81 numeric=on nvib2=on prtifc=on vibsiz=1e-07
@@ -1045,7 +1018,7 @@
 !---- sweep 216: run=25 hess=calc=on dft=on numeric=on nvib2=on novib=on sclfac=1
 (nothing)
 !---- sweep 217: run=3 hess=calc=on hssend=on mp2=on nvib2=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 218: hess=calc=on hssend=on novib=on vibsiz=0.01 sclfac=0.9
  $FORCE METHOD=ANALYTIC VIBANL=.FALSE. $END
 !---- sweep 219: scf=5 mp2=on dft=on basis=82 numeric=on nvib2=on purify=on novib=on vibsiz=1e-07
@@ -1053,8 +1026,7 @@
 !---- sweep 220: run=14 hess=calc=on scf=4 mp2=on dft=on numeric=on purify=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 221: hess=calc=on hssend=on scf=1 dft=on basis=79 nvib2=on purify=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 222: run=22 hess=calc=on numeric=on nvib2=on purify=on prtifc=on vibsiz=0.02
 (nothing)
 !---- sweep 223: run=8 hess=calc=on scf=4 mp2=on dft=on basis=80 purify=on vibsiz=0.01
@@ -1062,32 +1034,31 @@
 !---- sweep 224: run=10 hess=calc=on scf=6 mp2=on basis=81 numeric=on prtifc=on novib=on vibsiz=0.01
 (nothing)
 !---- sweep 225: scf=5 mp2=on numeric=on nvib2=on purify=on prtifc=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 226: run=1 hess=calc=on hssend=on scf=5 mp2=on dft=on basis=79 numeric=on nvib2=on purify=on sclfac=1
 (nothing)
 !---- sweep 227: run=11 hess=calc=on scf=4 dft=on basis=79 numeric=on purify=on prtifc=on sclfac=0.9
 (nothing)
 !---- sweep 228: hssend=on dft=on basis=82 numeric=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 229: run=11 hess=calc=on scf=4 dft=on basis=82 numeric=on vibsiz=1e-07
 (nothing)
 !---- sweep 230: hess=calc=on scf=5 dft=on basis=81 novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 231: run=20 hssend=on basis=3 purify=on sclfac=0.9
 (nothing)
 !---- sweep 232: run=6 hess=calc=on dft=on numeric=on nvib2=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 233: run=2 basis=81 numeric=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.02
 (nothing)
 !---- sweep 234: run=23 hssend=on mp2=on dft=on basis=79 numeric=on nvib2=on prtifc=on vibsiz=1e-07
 (nothing)
 !---- sweep 235: hess=calc=on mp2=on basis=82 nvib2=on prtifc=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 236: run=12 hess=calc=on mp2=on dft=on basis=82 numeric=on vibsiz=0.02 sclfac=0.9
 (nothing)
 !---- sweep 237: scf=3 mp2=on numeric=on nvib2=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 238: run=8 hess=calc=on dft=on basis=79 numeric=on nvib2=on prtifc=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 239: run=27 scf=3 basis=3 nvib2=on novib=on sclfac=0.9
@@ -1105,27 +1076,26 @@
 !---- sweep 245: run=33 hess=calc=on hssend=on scf=3 mp2=on basis=82 nvib2=on novib=on vibsiz=0.01
 (nothing)
 !---- sweep 246: hess=calc=on scf=3 mp2=on basis=82 purify=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 247: run=20 hess=calc=on dft=on numeric=on purify=on
 (nothing)
 !---- sweep 248: run=33 hess=calc=on hssend=on scf=4 dft=on sclfac=0.9
 (nothing)
 !---- sweep 249: mp2=on dft=on numeric=on nvib2=on prtifc=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 250: run=4 hssend=on numeric=on purify=on prtifc=on novib=on vibsiz=0.02 sclfac=1
  $FORCE METHOD=SEMINUM VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
 !---- sweep 251: hess=calc=on scf=4 mp2=on dft=on numeric=on nvib2=on purify=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 252: scf=5 mp2=on basis=80 numeric=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 253: run=25 scf=3 mp2=on sclfac=0.9
 (nothing)
 !---- sweep 254: run=27 hess=calc=on basis=80 nvib2=on purify=on prtifc=on vibsiz=0.02
 (nothing)
 !---- sweep 255: hess=calc=on mp2=on basis=80 nvib2=on purify=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 256: run=28 hess=calc=on scf=3 mp2=on dft=on numeric=on purify=on prtifc=on novib=on
 (nothing)
 !---- sweep 257: hssend=on mp2=on dft=on numeric=on nvib2=on purify=on novib=on vibsiz=0.02 sclfac=1
@@ -1135,14 +1105,13 @@
 !---- sweep 259: run=19 hess=calc=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.01 sclfac=0.9
 (nothing)
 !---- sweep 260: hssend=on basis=81 numeric=on prtifc=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. 
-    SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 261: hess=calc=on mp2=on basis=81 nvib2=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 262: hess=calc=on mp2=on dft=on nvib2=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 263: mp2=on basis=3 numeric=on nvib2=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 264: run=8 hssend=on scf=3 mp2=on numeric=on novib=on vibsiz=0.02
 (nothing)
 !---- sweep 265: hess=calc=on hssend=on mp2=on basis=81 numeric=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.02 sclfac=1
@@ -1151,8 +1120,7 @@
 !---- sweep 266: run=12 hssend=on scf=4 numeric=on nvib2=on prtifc=on novib=on
 (nothing)
 !---- sweep 267: run=13 hess=calc=on scf=5 basis=81 numeric=on nvib2=on purify=on vibsiz=0.01 sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. 
-    SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 268: run=33 hess=calc=on hssend=on scf=2 mp2=on nvib2=on prtifc=on novib=on vibsiz=0.01 sclfac=1
 (nothing)
 !---- sweep 269: run=30 hess=calc=on scf=6 nvib2=on purify=on prtifc=on vibsiz=0.02 sclfac=0.9
@@ -1173,28 +1141,27 @@
 !---- sweep 276: run=9 numeric=on nvib2=on prtifc=on novib=on sclfac=1
 (nothing)
 !---- sweep 277: hssend=on scf=6 purify=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 278: run=11 scf=3 mp2=on dft=on basis=82 numeric=on purify=on prtifc=on
 (nothing)
 !---- sweep 279: run=4 hess=calc=on hssend=on mp2=on dft=on prtifc=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 280: run=17 hess=calc=on hssend=on scf=3 mp2=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.01 sclfac=0.9
 (nothing)
 !---- sweep 281: run=6 hess=calc=on scf=4 mp2=on basis=79 numeric=on purify=on novib=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 282: hess=calc=on scf=3 dft=on basis=82 novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 283: run=19 hssend=on mp2=on dft=on numeric=on purify=on
 (nothing)
 !---- sweep 284: run=29 hssend=on basis=82 numeric=on prtifc=on novib=on vibsiz=0.01 sclfac=1
 (nothing)
 !---- sweep 285: run=34 hess=calc=on hssend=on scf=1 mp2=on dft=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- sweep 286: run=32 scf=2 basis=81 nvib2=on purify=on novib=on vibsiz=0.02
 (nothing)
 !---- sweep 287: hssend=on scf=4 mp2=on basis=81 numeric=on nvib2=on purify=on prtifc=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 288: run=13 hssend=on scf=5 mp2=on nvib2=on purify=on prtifc=on novib=on vibsiz=1e-07 sclfac=0.9
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.FALSE. $END
@@ -1215,9 +1182,9 @@
 !---- sweep 295: run=17 hssend=on scf=6 mp2=on dft=on nvib2=on vibsiz=0.01 sclfac=0.9
 (nothing)
 !---- sweep 296: hess=calc=on hssend=on basis=79 numeric=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 297: hess=calc=on scf=4 mp2=on numeric=on nvib2=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 298: run=30 nvib2=on sclfac=0.9
 (nothing)
 !---- sweep 299: run=20 hess=calc=on dft=on basis=81 numeric=on novib=on vibsiz=0.01
@@ -1225,7 +1192,7 @@
 !---- sweep 300: hssend=on scf=1 basis=81 numeric=on nvib2=on prtifc=on novib=on vibsiz=1e-07 sclfac=1
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 301: hess=calc=on hssend=on scf=2 mp2=on dft=on purify=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 302: run=12 hssend=on mp2=on dft=on novib=on
 (nothing)
 !---- sweep 303: run=33 hess=calc=on scf=4 mp2=on basis=80 numeric=on novib=on vibsiz=0.02 sclfac=0.9
@@ -1236,9 +1203,9 @@
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 306: numeric=on nvib2=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 307: hess=calc=on hssend=on dft=on numeric=on nvib2=on prtifc=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 308: run=19 hess=calc=on basis=79 purify=on prtifc=on vibsiz=1e-07
 (nothing)
 !---- sweep 309: hess=calc=on mp2=on basis=81 numeric=on prtifc=on novib=on vibsiz=0.02 sclfac=1
@@ -1252,20 +1219,19 @@
 !---- sweep 313: run=26 hssend=on dft=on basis=79 purify=on prtifc=on vibsiz=0.02
 (nothing)
 !---- sweep 314: hssend=on scf=1 dft=on basis=79 nvib2=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 315: hssend=on scf=1 mp2=on basis=3 vibsiz=1e-07 sclfac=1
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 VIBANL=.TRUE. $END
 !---- sweep 316: run=32 hess=calc=on mp2=on dft=on basis=80 numeric=on
 (nothing)
 !---- sweep 317: hess=calc=on hssend=on numeric=on nvib2=on purify=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 318: run=23 mp2=on basis=79 numeric=on prtifc=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 319: mp2=on dft=on basis=79 numeric=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 320: scf=6 mp2=on dft=on nvib2=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 321: basis=3 nvib2=on novib=on
  $FORCE METHOD=ANALYTIC VIBANL=.FALSE. $END
 !---- sweep 322: run=27 hssend=on scf=5 mp2=on basis=80 novib=on sclfac=1
@@ -1275,7 +1241,7 @@
 !---- sweep 324: numeric=on nvib2=on prtifc=on novib=on vibsiz=1e-07 sclfac=0.9
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 325: scf=5 mp2=on dft=on nvib2=on novib=on sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 326: run=17 hssend=on scf=6 dft=on basis=80 purify=on prtifc=on vibsiz=1e-07 sclfac=1
 (nothing)
 !---- sweep 327: run=26 hssend=on novib=on vibsiz=1e-07 sclfac=1
@@ -1329,15 +1295,15 @@
 !---- sweep 350: run=18 hess=calc=on scf=2 mp2=on purify=on novib=on
 (nothing)
 !---- sweep 351: hess=calc=on hssend=on dft=on basis=80 nvib2=on prtifc=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 352: run=28 scf=3 dft=on numeric=on novib=on sclfac=1
 (nothing)
 !---- sweep 353: hess=calc=on hssend=on mp2=on dft=on basis=80 purify=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 354: run=6 dft=on basis=81 numeric=on nvib2=on prtifc=on
 (nothing)
 !---- sweep 355: hssend=on dft=on numeric=on purify=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 356: run=13 hssend=on mp2=on basis=81 numeric=on nvib2=on purify=on prtifc=on vibsiz=0.02
  $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.020000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.TRUE. $END
@@ -1348,7 +1314,7 @@
 !---- sweep 359: run=11 hssend=on mp2=on basis=3 numeric=on sclfac=0.9
 (nothing)
 !---- sweep 360: hess=calc=on hssend=on scf=5 basis=82 numeric=on purify=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 361: run=10 mp2=on dft=on basis=3 purify=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 362: run=18 dft=on numeric=on purify=on vibsiz=1e-07
@@ -1356,27 +1322,26 @@
 !---- sweep 363: run=33 scf=1 dft=on basis=81 purify=on novib=on vibsiz=1e-07 sclfac=1
 (nothing)
 !---- sweep 364: scf=2 dft=on numeric=on nvib2=on prtifc=on novib=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 365: run=24 hess=calc=on hssend=on dft=on nvib2=on novib=on vibsiz=0.02 sclfac=0.9
 (nothing)
 !---- sweep 366: run=29 scf=4 mp2=on dft=on basis=82 prtifc=on
 (nothing)
 !---- sweep 367: scf=3 mp2=on dft=on basis=3 numeric=on nvib2=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 368: basis=79 prtifc=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 369: run=18 hssend=on scf=5 mp2=on dft=on numeric=on nvib2=on prtifc=on novib=on vibsiz=0.02 sclfac=0.9
 (nothing)
 !---- sweep 370: hess=calc=on hssend=on scf=6 dft=on basis=3 numeric=on nvib2=on purify=on sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. 
-    SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.TRUE. SCLFAC=0.900000 $END
 !---- sweep 371: hess=calc=on hssend=on scf=3 mp2=on dft=on basis=80 numeric=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 372: purify=on novib=on vibsiz=0.01 sclfac=0.9
  $FORCE METHOD=ANALYTIC PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 373: hess=calc=on hssend=on mp2=on basis=3 nvib2=on purify=on prtifc=on sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. 
+    SCLFAC=0.900000 $END
 !---- sweep 374: run=34 hssend=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.01 sclfac=0.9
  $FORCE METHOD=ANALYTIC PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 375: run=9 hess=calc=on hssend=on mp2=on dft=on basis=3 numeric=on nvib2=on prtifc=on novib=on sclfac=1
@@ -1385,26 +1350,25 @@
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PURIFY=.TRUE. PRTIFC=.TRUE. 
     VIBANL=.TRUE. $END
 !---- sweep 377: scf=2 mp2=on dft=on basis=82 numeric=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.FALSE. $END
 !---- sweep 378: run=19 hssend=on scf=4 mp2=on basis=81 numeric=on novib=on sclfac=1
 (nothing)
 !---- sweep 379: run=4 hess=calc=on scf=4 mp2=on basis=81 prtifc=on vibsiz=1e-07
  $FORCE METHOD=SEMINUM VIBSIZ=0.000000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 380: hess=calc=on hssend=on mp2=on dft=on basis=3 numeric=on nvib2=on purify=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 381: run=21 hess=calc=on hssend=on scf=6 dft=on numeric=on nvib2=on prtifc=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 382: run=9 hess=calc=on dft=on basis=81 numeric=on purify=on sclfac=1
 (nothing)
 !---- sweep 383: run=4 hssend=on basis=81 numeric=on purify=on novib=on vibsiz=0.01 sclfac=0.9
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 384: run=10 hess=calc=on hssend=on scf=6 mp2=on basis=80 numeric=on nvib2=on prtifc=on novib=on
 (nothing)
 !---- sweep 385: hess=calc=on hssend=on scf=2 basis=3 numeric=on nvib2=on purify=on prtifc=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 386: hess=calc=on hssend=on dft=on basis=81 nvib2=on purify=on novib=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 387: run=6 scf=4 mp2=on basis=81 numeric=on nvib2=on prtifc=on novib=on vibsiz=1e-07 sclfac=0.9
 (nothing)
 !---- sweep 388: run=1 hess=calc=on hssend=on scf=2 dft=on basis=79 numeric=on purify=on prtifc=on
@@ -1421,17 +1385,16 @@
 !---- sweep 393: run=8 hess=calc=on scf=1 mp2=on basis=79 numeric=on vibsiz=1e-07
 (nothing)
 !---- sweep 394: hess=calc=on hssend=on scf=2 dft=on nvib2=on purify=on prtifc=on vibsiz=0.01 sclfac=0.9
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. SCLFAC=0.900000 $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. 
+    SCLFAC=0.900000 $END
 !---- sweep 395: hess=calc=on hssend=on dft=on numeric=on nvib2=on purify=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 396: run=1 scf=4 mp2=on dft=on numeric=on nvib2=on purify=on prtifc=on novib=on vibsiz=0.01
 (nothing)
 !---- sweep 397: hssend=on scf=5 basis=80 nvib2=on prtifc=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 398: run=3 hess=calc=on scf=2 mp2=on nvib2=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 399: run=20 scf=2 mp2=on basis=79 numeric=on nvib2=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 0: hess=calc=on scf=2 mp2=on dft=on basis=79 numeric=on nvib2=on purify=on novib=on
@@ -1499,7 +1462,7 @@
 !---- sweep 31: run=29 hess=calc=on scf=3 mp2=on dft=on numeric=on nvib2=on purify=on sclfac=0.9
 (nothing)
 !---- sweep 32: run=3 scf=6 mp2=on dft=on numeric=on sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBANL=.TRUE. $END
 !---- sweep 33: hess=calc=on hssend=on scf=4 mp2=on dft=on basis=82 vibsiz=0.01 sclfac=1
 (nothing)
 !---- sweep 34: run=33 hssend=on dft=on basis=3 prtifc=on novib=on
@@ -1555,7 +1518,7 @@
 !---- sweep 59: hess=calc=on scf=4 mp2=on nvib2=on prtifc=on novib=on sclfac=1
 (nothing)
 !---- sweep 60: run=13 hssend=on basis=81 purify=on novib=on vibsiz=0.01 sclfac=1
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 61: scf=3 dft=on prtifc=on vibsiz=1e-07
 (nothing)
 !---- sweep 62: run=17 mp2=on basis=82 sclfac=1
@@ -1637,7 +1600,7 @@
 !---- sweep 100: run=16 scf=4 mp2=on dft=on basis=82 numeric=on novib=on vibsiz=0.01
 (nothing)
 !---- sweep 101: run=4 hess=calc=on hssend=on mp2=on dft=on basis=80 numeric=on nvib2=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 102: run=2 hess=calc=on scf=2 mp2=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 103: run=34 hess=calc=on scf=2 basis=3 purify=on prtifc=on
@@ -1671,7 +1634,7 @@
 !---- sweep 117: run=22 purify=on vibsiz=1e-07
 (nothing)
 !---- sweep 118: run=4 hssend=on dft=on numeric=on prtifc=on novib=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 119: hess=calc=on scf=6 mp2=on dft=on numeric=on purify=on novib=on sclfac=0.9
 (nothing)
 !---- sweep 120: hssend=on mp2=on prtifc=on sclfac=0.9
@@ -1687,7 +1650,7 @@
 !---- sweep 125: mp2=on numeric=on prtifc=on novib=on vibsiz=1e-07
 (nothing)
 !---- sweep 126: run=3 hssend=on basis=81 prtifc=on vibsiz=0.01
- $FORCE METHOD=SEMINUM VIBSIZ=0.010000 PRTIFC=.TRUE. VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 127: dft=on nvib2=on purify=on vibsiz=0.02
 (nothing)
 !---- sweep 128: run=30 hess=calc=on hssend=on mp2=on dft=on basis=82 numeric=on purify=on prtifc=on novib=on vibsiz=0.02 sclfac=0.9
@@ -1699,8 +1662,7 @@
 !---- sweep 131: hess=calc=on scf=6 dft=on basis=3 prtifc=on vibsiz=0.01
 (nothing)
 !---- sweep 132: run=6 hess=calc=on hssend=on dft=on nvib2=on purify=on prtifc=on sclfac=1
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. PRTIFC=.TRUE. 
-    VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. PRTIFC=.TRUE. VIBANL=.TRUE. $END
 !---- sweep 133: run=15 scf=6 mp2=on dft=on basis=82 nvib2=on prtifc=on novib=on vibsiz=0.02
 (nothing)
 !---- sweep 134: run=23 hess=calc=on hssend=on prtifc=on vibsiz=1e-07 sclfac=1
@@ -1732,7 +1694,7 @@
 !---- sweep 147: scf=6 basis=81 prtifc=on novib=on vibsiz=0.01 sclfac=1
 (nothing)
 !---- sweep 148: run=4 hess=calc=on mp2=on numeric=on nvib2=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.FALSE. $END
 !---- sweep 149: run=33 hess=calc=on scf=6 numeric=on nvib2=on novib=on sclfac=1
 (nothing)
 !---- sweep 150: run=23 hssend=on scf=4 mp2=on basis=81 nvib2=on novib=on
@@ -1770,7 +1732,7 @@
 !---- sweep 166: hess=calc=on hssend=on mp2=on dft=on sclfac=1
 (nothing)
 !---- sweep 167: run=13 dft=on numeric=on nvib2=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 VIBANL=.TRUE. $END
 !---- sweep 168: run=25 mp2=on numeric=on purify=on sclfac=0.9
 (nothing)
 !---- sweep 169: scf=6 mp2=on dft=on basis=3 novib=on sclfac=0.9
@@ -1812,7 +1774,7 @@
 !---- sweep 187: run=11 mp2=on dft=on basis=80 numeric=on sclfac=0.9
 (nothing)
 !---- sweep 188: run=3 hess=calc=on hssend=on mp2=on dft=on basis=79 nvib2=on purify=on novib=on
- $FORCE METHOD=SEMINUM NVIB=2 VIBSIZ=0.010000 PURIFY=.TRUE. VIBANL=.FALSE. $END
+ $FORCE METHOD=SEMINUM NVIB=2 PURIFY=.TRUE. VIBANL=.FALSE. $END
 !---- sweep 189: run=18 hess=calc=on hssend=on scf=3 mp2=on numeric=on nvib2=on purify=on prtifc=on sclfac=1
 (nothing)
 !---- sweep 190: run=7 hssend=on mp2=on basis=79 numeric=on vibsiz=0.01 sclfac=0.9
