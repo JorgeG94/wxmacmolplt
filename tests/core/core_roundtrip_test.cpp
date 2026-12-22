@@ -740,6 +740,30 @@ int Report() {
 
 }  // namespace
 
+/// One annotation of each kind survives a write and a read, in order.
+void CheckAnnotations(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("annotations", false, "water.log reads");
+		return;
+	}
+	data.DeleteAllAnnotations();
+	data.AddAnnotation(std::make_unique<AnnotationMarker>(0));
+	data.AddAnnotation(std::make_unique<AnnotationLength>(0, 1));
+	data.AddAnnotation(std::make_unique<AnnotationAngle>(1, 0, 2));
+	data.AddAnnotation(std::make_unique<AnnotationDihedral>(0, 1, 2, 0));
+	MoleculeData copy(NULL);
+	const bool read = ReadCML(WriteCML(data), copy, true);
+	Check("annotations", read && copy.GetAnnotationCount() == 4, "four annotations are read back");
+	if (!read || copy.GetAnnotationCount() != 4) return;
+	for (int i = 0; i < 4; i++) {
+		const Annotation * a = data.GetAnnotation(i);
+		const Annotation * b = copy.GetAnnotation(i);
+		Check("annotations", a->getType() == b->getType() && a->getAtom(0) == b->getAtom(0),
+			  "annotation " + std::to_string(i) + " keeps its kind and first atom");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc < 3) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory> [--strict]\n", argv[0]);
@@ -762,5 +786,6 @@ int main(int argc, char ** argv) {
 	CheckBadNormalModes(source);
 	CheckLegacyModesAttribute(source);
 	CheckTitleEscaping(source);
+	CheckAnnotations(source);
 	return Report() == 0 ? 0 : 1;
 }

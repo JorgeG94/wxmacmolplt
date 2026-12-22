@@ -38,6 +38,12 @@
 #undef AddAtom
 #endif
 
+/// The annotation of type T described by element, or null when it cannot be read.
+template <class T> static std::unique_ptr<Annotation> ReadAnnotation(XMLElement * element) {
+	auto annotation = std::make_unique<T>();
+	if (!annotation->ReadXML(element)) return nullptr;
+	return annotation;
+}
 
 /* Parse a CML1 or CML2 file */
 long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData * wData,
@@ -260,40 +266,28 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 																		if (CML_convert(childtype, annotAttr)) {
 																			switch (annotAttr) {
 																				case MMP_AnnotationMarker:
-																				{
-																					AnnotationMarker * t = new AnnotationMarker();
-																					if (t->ReadXML(AnnChild))
-																						Annotations.push_back(t);
-																					else
-																						delete t;
-																				}
+																					AddAnnotation(
+																						ReadAnnotation<
+																							AnnotationMarker>(
+																							AnnChild));
 																					break;
 																				case MMP_AnnotationLength:
-																				{
-																					AnnotationLength * t = new AnnotationLength();
-																					if (t->ReadXML(AnnChild))
-																						Annotations.push_back(t);
-																					else
-																						delete t;
-																				}
+																					AddAnnotation(
+																						ReadAnnotation<
+																							AnnotationLength>(
+																							AnnChild));
 																					break;
 																				case MMP_AnnotationAngle:
-																				{
-																					AnnotationAngle * t = new AnnotationAngle();
-																					if (t->ReadXML(AnnChild))
-																						Annotations.push_back(t);
-																					else
-																						delete t;
-																				}
+																					AddAnnotation(
+																						ReadAnnotation<
+																							AnnotationAngle>(
+																							AnnChild));
 																					break;
 																				case MMP_AnnotationDihedral:
-																				{
-																					AnnotationDihedral * t = new AnnotationDihedral();
-																					if (t->ReadXML(AnnChild))
-																						Annotations.push_back(t);
-																					else
-																						delete t;
-																				}
+																					AddAnnotation(
+																						ReadAnnotation<
+																							AnnotationDihedral>(
+																							AnnChild));
 																					break;
 																				default:
 																				{

@@ -178,12 +178,8 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 		if (Annotations.size() > 0) {
 			XMLElement * Ele = MetaDataListXML->addChildElement(CML_convert(MetaDataElement));
 			Ele->addAttribute(CML_convert(nameAttr), CML_convert(MMP_Annotations));
-			std::vector<Annotation *>::const_iterator anno;
-			anno = Annotations.begin();
-			for (anno = Annotations.begin(); anno != Annotations.end(); ) {
-				(*anno)->WriteXML(Ele);
-				anno++;
-			}
+			for (const std::unique_ptr<Annotation> & annotation : Annotations)
+				annotation->WriteXML(Ele);
 		}
 		//Prefs
 		if (Prefs) {

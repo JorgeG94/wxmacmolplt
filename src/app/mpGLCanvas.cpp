@@ -2339,7 +2339,7 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 	wxMenuItem *item;
 	Frame *lFrame = mMainData->GetCurrentFramePtr();
 	bool already_exists = false;
-	std::vector<Annotation *>::const_iterator anno;
+	std::vector<std::unique_ptr<Annotation>>::const_iterator anno;
 	int anno_id = 0;
 
 	if (selected_type == MMP_ATOM) {
@@ -2602,7 +2602,7 @@ void MpGLCanvas::ConstrainToAnnotation(wxCommandEvent& event) {
 void MpGLCanvas::DeleteAnnotation(wxCommandEvent& event) {
 	(void)event;
 
-	delete mMainData->RemoveAnnotation(selected);
+	mMainData->RemoveAnnotation(selected); //the returned owner destroys it
 
 	long constrain_anno_id = mMainData->GetConstrainAnnotation();
 	if (constrain_anno_id != -1) {
@@ -2845,28 +2845,25 @@ void MpGLCanvas::AddAnnotation(wxCommandEvent& event) {
 	switch (event.GetId()) {
 		case GL_Popup_Mark_Atom:
 		{
-			AnnotationMarker * t = new AnnotationMarker(selected);
-			mMainData->AddAnnotation(t);
+			mMainData->AddAnnotation(std::make_unique<AnnotationMarker>(selected));
 		}
 			break;
 		case GL_Popup_Measure_Length:
 		{
-			AnnotationLength * t = new AnnotationLength(select_stack[0], select_stack[1]);
-			mMainData->AddAnnotation(t);
+			mMainData->AddAnnotation(
+				std::make_unique<AnnotationLength>(select_stack[0], select_stack[1]));
 		}
 			break;
 		case GL_Popup_Measure_Angle:
 		{
-			AnnotationAngle * t = new AnnotationAngle(select_stack[0], select_stack[1],
-													  select_stack[2]);
-			mMainData->AddAnnotation(t);
+			mMainData->AddAnnotation(std::make_unique<AnnotationAngle>(
+				select_stack[0], select_stack[1], select_stack[2]));
 		}
 			break;
 		case GL_Popup_Measure_Dihedral:
 		{
-			AnnotationDihedral * t = new AnnotationDihedral(select_stack[0], select_stack[1],
-													  select_stack[2], select_stack[3]);
-			mMainData->AddAnnotation(t);
+			mMainData->AddAnnotation(std::make_unique<AnnotationDihedral>(
+				select_stack[0], select_stack[1], select_stack[2], select_stack[3]));
 		}
 			break;
 		default:

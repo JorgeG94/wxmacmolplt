@@ -47,11 +47,11 @@ public:
 		return surface;
 	}
 	static void AddAnnotations(MoleculeData & data) {
-		data.Annotations.push_back(new AnnotationMarker(0));
-		data.Annotations.push_back(new AnnotationLength(0, 1));
-		data.Annotations.push_back(new AnnotationAngle(0, 1, 2));
-		data.Annotations.push_back(new AnnotationLength(0, 99));	// no such atom
-		data.Annotations.push_back(new AnnotationMarker(1));
+		data.AddAnnotation(std::make_unique<AnnotationMarker>(0));
+		data.AddAnnotation(std::make_unique<AnnotationLength>(0, 1));
+		data.AddAnnotation(std::make_unique<AnnotationAngle>(0, 1, 2));
+		data.AddAnnotation(std::make_unique<AnnotationLength>(0, 99)); // no such atom
+		data.AddAnnotation(std::make_unique<AnnotationMarker>(1));
 	}
 };
 

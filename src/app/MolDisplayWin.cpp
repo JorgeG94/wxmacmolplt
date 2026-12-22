@@ -2263,8 +2263,7 @@ void MolDisplayWin::menuViewShowBothAtomLabels(wxCommandEvent &/*event*/)
 void MolDisplayWin::menuViewAddMarkAnnotation(wxCommandEvent &/*event*/) {
 	for (int i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
 		if (MainData->GetCurrentFramePtr()->GetAtomSelection(i)) {
-			AnnotationMarker * t = new AnnotationMarker(i);
-			MainData->AddAnnotation(t);
+			MainData->AddAnnotation(std::make_unique<AnnotationMarker>(i));
 		}
 	}
 	UpdateModelDisplay();

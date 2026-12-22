@@ -48,7 +48,6 @@ MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	constrain_anno_id = -1;
 }
 MoleculeData::~MoleculeData(void) {
-	DeleteAllAnnotations();
 	while (Frames) {
 		cFrame = Frames->GetNextFrame();
 		delete Frames;
@@ -265,9 +264,8 @@ void MoleculeData::NewAtom(const mpAtom& atom, bool updateGlobal, long index, co
 
 	// Adjust annotations that connect higher-numbered atoms.
 	if (index >= 0 && index < cFrame->GetNumAtoms() - 1) {
-		std::vector<Annotation *>::iterator anno;
-		for (anno = Annotations.begin(); anno != Annotations.end(); ++anno) {
-			(*anno)->adjustIds(index - 1, 1);
+		for (const std::unique_ptr<Annotation> & annotation : Annotations) {
+			annotation->adjustIds(index - 1, 1);
 		}
 	}
 
@@ -283,9 +281,8 @@ void MoleculeData::NewAtom(int AtomType, const CPoint3D & AtomPosition, bool upd
 
 	// Adjust annotations that connect higher-numbered atoms.
 	if (index >= 0 && index < cFrame->GetNumAtoms() - 1) {
-		std::vector<Annotation *>::iterator anno;
-		for (anno = Annotations.begin(); anno != Annotations.end(); ++anno) {
-			(*anno)->adjustIds(index - 1, 1);
+		for (const std::unique_ptr<Annotation> & annotation : Annotations) {
+			annotation->adjustIds(index - 1, 1);
 		}
 	}
 
@@ -1748,18 +1745,15 @@ long MoleculeData::DeleteAtom(long AtomNum, bool allFrames) {
 		MOPacInternals * mInts = IntCoords->GetMOPacStyle();
 		if (mInts) mInts->DeleteAtom(this, AtomNum);
 	}
-	std::vector<Annotation *>::iterator anno;
-	anno = Annotations.begin();
-	for (anno = Annotations.begin(); anno != Annotations.end(); ) {
+	for (auto anno = Annotations.begin(); anno != Annotations.end();) {
 		if ((*anno)->containsAtom(AtomNum)) {
-			delete (*anno);
 			anno = Annotations.erase(anno);
 		} else {
 			(*anno)->adjustIds(AtomNum, -1);
 			anno++;
 		}
 	}
-	
+
 	if (fragId > 0) { //recurse to delete the other atoms in the same fragment
 		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			if (cFrame->Atoms[i].IsEffectiveFragment() &&
@@ -1843,15 +1837,7 @@ AtomTypeList * MoleculeData::GetAtomTypes(void) {return cFrame->GetAtomTypes();}
 long MoleculeData::GetNumBasisFunctions(void) const {
 	return ((Basis!=NULL)?Basis->NumFuncs : 0);
 }
-void MoleculeData::DeleteAllAnnotations(void) {
-	std::vector<Annotation *>::const_iterator anno;
-	anno = Annotations.begin();
-	for (anno = Annotations.begin(); anno != Annotations.end(); ) {
-		delete (*anno);
-		anno++;
-	}
-	Annotations.clear();
-}
+void MoleculeData::DeleteAllAnnotations(void) { Annotations.clear(); }
 
 const char * MoleculeData::GetFragmentName(unsigned long index) const {
 	if (index < FragmentNames.size())
