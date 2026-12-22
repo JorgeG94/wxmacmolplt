@@ -114,7 +114,25 @@ mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
 	}
 	DeleteOrbitals();
 	Surfaces.clear();
+	DiscardSpectrumData();
 	return result;
+}
+
+bool Frame::SetSpectrumData(mmp::SpectrumData data) {
+	if (!data.FitsAtoms(Atoms.size())) return false;
+	Spectra = std::move(data);
+	return true;
+}
+
+void Frame::RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms, const std::vector<Bond> & bonds,
+								 const std::vector<CPoint3D> & specialAtoms) {
+	const bool sameElements =
+		std::equal(Atoms.begin(), Atoms.end(), atoms.begin(), atoms.end(),
+				   [](const mpAtom & a, const mpAtom & b) { return a.GetType() == b.GetType(); });
+	if (!sameElements) DiscardSpectrumData();
+	Atoms = atoms;
+	Bonds = bonds;
+	SpecialAtoms = specialAtoms;
 }
 
 mpAtom *Frame::AddAtom(int AtomType, const CPoint3D & AtomPosition,
@@ -408,12 +426,15 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		}
 		DeleteOrbitals();
 		Surfaces.clear();
+		DiscardSpectrumData();
 	}
 }
 bool Frame::SetAtomType(long theAtom, short atmType) {
 	bool result = false;
 	if ((theAtom>=0)&&(theAtom<GetNumAtoms())) {
+		const long before = Atoms[theAtom].GetType();
 		result = Atoms[theAtom].SetType(atmType);
+		if (Atoms[theAtom].GetType() != before) DiscardSpectrumData();
 		Atoms[theAtom].SetDefaultCoordinationNumber();
 		Atoms[theAtom].SetDefaultLonePairCount();
 	}

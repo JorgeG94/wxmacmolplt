@@ -127,7 +127,7 @@ enum MMP_MetadataNamespace {
 };
 
 enum MMP_MolListNameSpace {
-	invalid_MMPMolList=0,
+	invalid_MMPMolList = 0,
 	MMP_ScalarElement,
 	MMP_BondArrayElement,
 	MMP_Gradient,
@@ -135,7 +135,8 @@ enum MMP_MolListNameSpace {
 	MMP_OrbitalSet,
 	MMP_SurfaceDescription,
 	MMP_AtomAttrArrayElement,
-	
+	MMP_Spectra,
+
 	NumberMMPMolListItems
 };
 

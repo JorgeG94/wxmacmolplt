@@ -321,6 +321,45 @@ void BasisShell::WriteXML(XMLElement * parent) const {
 	}
 }
 
+namespace {
+
+/// Numbers separated by spaces, with the digits that read back as the same doubles.
+std::string SpectrumNumbers(std::initializer_list<double> values) {
+	std::ostringstream buf;
+	buf << std::setprecision(std::numeric_limits<double>::max_digits10);
+	const char * separator = "";
+	for (double value : values) {
+		buf << separator << value;
+		separator = " ";
+	}
+	return buf.str();
+}
+
+/// The per-atom elements are in the order of the atom array.
+void WriteSpectraXML(XMLElement * parent, const mmp::SpectrumData & spectra) {
+	XMLElement * element = parent->addChildElement(CML_convert(MMP_Spectra));
+	for (const mmp::ElectronicState & state : spectra.states) {
+		XMLElement * excitation = element->addChildElement(
+			"excitation", SpectrumNumbers({state.energyEv, state.oscillatorStrength}).c_str());
+		excitation->addAttribute("number", state.number);
+		if (!state.spin.empty()) excitation->addAttribute("spin", state.spin.c_str());
+	}
+	for (const mmp::NmrShielding & shielding : spectra.shieldings)
+		element->addChildElement(
+			"shielding", SpectrumNumbers({shielding.isotropic, shielding.anisotropy}).c_str());
+	for (const std::string & isotope : spectra.isotopes)
+		element->addChildElement("isotope", isotope.c_str());
+	if (!spectra.couplings.empty()) {
+		std::ostringstream buf;
+		buf << std::setprecision(std::numeric_limits<double>::max_digits10);
+		for (size_t i = 0; i < spectra.couplings.size(); i++)
+			buf << (i ? " " : "") << spectra.couplings[i];
+		element->addChildElement("couplings", buf.str().c_str());
+	}
+}
+
+} // namespace
+
 long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 	XMLElement * molElement = parent->addChildElement(CML_convert(MoleculeElement));
 	XMLElement * AArrayElement = molElement->addChildElement(CML_convert(AtomArrayElement));
@@ -369,9 +408,9 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 	if (AllData) { //Add in the extra stuff that CML doesn't appear to support yet
 					//These are non-standard XML extensions to CML
 		XMLElement * listElement = NULL;
-		if ((Orbs.size() > 0)||(Energy != 0.0)||(Energies.size() > 0) ||
-			(time != 0.0)||(IRCPt != 0)||Gradient||Vibs||!Surfaces.empty()||NonCMLBonds||
-			 AtomAttributes) {
+		if ((Orbs.size() > 0) || (Energy != 0.0) || (Energies.size() > 0) || (time != 0.0) ||
+			(IRCPt != 0) || Gradient || Vibs || !Surfaces.empty() || NonCMLBonds ||
+			AtomAttributes || !Spectra.Empty()) {
 			listElement = molElement->addChildElement(CML_convert(ListElement));
 		}
 		if (AtomAttributes) {
@@ -508,6 +547,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		}
 		if (Gradient) Gradient->WriteXML(listElement);
 		if (Vibs) Vibs->WriteXML(listElement, GetNumAtoms());
+		if (!Spectra.Empty()) WriteSpectraXML(listElement, Spectra);
 		//MOVectors  put this in a list element
 		if (Orbs.size() > 0) {
 			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();

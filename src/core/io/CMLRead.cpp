@@ -445,6 +445,55 @@ void WindowData::ReadXML(XMLElement * parent) {
 		}
 	}
 }
+namespace {
+
+/// The numbers of an element's text, separated by spaces. Empty if one of them is not.
+std::vector<double> SpectrumNumbers(const XMLElement & element) {
+	std::vector<double> result;
+	const char * text = element.getValue();
+	while (text && *text) {
+		char * end;
+		const double value = strtod(text, &end);
+		if (end == text) return {};
+		result.push_back(value);
+		text = end;
+		while (*text == ' ') text++;
+	}
+	return result;
+}
+
+/// What Frame::WriteCMLFrame wrote. A damaged entry drops all of it: the per-atom
+/// lists are matched to the atoms by their order.
+mmp::SpectrumData ReadSpectraXML(XMLElement * element) {
+	mmp::SpectrumData spectra;
+	XMLElementList children = element->getChildren();
+	for (int i = 0; i < children.length(); i++) {
+		const XMLElement * child = children.item(i);
+		const std::string name = child->getName();
+		const std::vector<double> numbers = SpectrumNumbers(*child);
+		if (name == "excitation" && numbers.size() == 2) {
+			mmp::ElectronicState state;
+			state.energyEv = numbers[0];
+			state.oscillatorStrength = numbers[1];
+			child->getAttributeValue("number", state.number);
+			if (const char * spin = child->getAttributeValue("spin")) state.spin = spin;
+			spectra.states.push_back(std::move(state));
+		} else if (name == "shielding" && numbers.size() == 2) {
+			spectra.shieldings.push_back({numbers[0], numbers[1]});
+		} else if (name == "isotope") {
+			spectra.isotopes.emplace_back(child->getValue() ? child->getValue() : "");
+		} else if (name == "couplings" && !numbers.empty()) {
+			spectra.couplings = numbers;
+		} else {
+			LogMessage("Damaged spectrum data was dropped.");
+			return {};
+		}
+	}
+	return spectra;
+}
+
+} // namespace
+
 bool Frame::ReadCMLMolecule(XMLElement * mol) {
 	//parse the contents of a Molecule element, each molecule is a different frame
 	
@@ -566,6 +615,12 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 									if (!Vibs) Vibs = new VibRec;
 									Vibs->ReadXML(listChild, GetNumAtoms());
 									break;
+								case MMP_Spectra: {
+									mmp::SpectrumData spectra = ReadSpectraXML(listChild);
+									if (!SetSpectrumData(std::move(spectra)))
+										LogMessage("The spectrum data does not fit the atoms and "
+												   "was dropped.");
+								} break;
 								case MMP_OrbitalSet:
 								{
 									OrbitalRec * orbset = new OrbitalRec();

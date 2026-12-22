@@ -280,6 +280,8 @@ const char * CML_convert(MMP_MolListNameSpace t)
             return "Surface";
         case MMP_AtomAttrArrayElement:
             return "atomArray";
+		case MMP_Spectra:
+			return "Spectra";
 		default:
             return "invalid";
     }
