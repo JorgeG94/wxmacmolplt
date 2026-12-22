@@ -834,6 +834,7 @@ void CoordinatesWindow::OnSelectCell( wxGridEvent& event ) {
 
 	Parent->ReleaseLists();
 	Parent->ResetView();
+	Parent->UpdateSpectraSelection();
 
 	event.Skip();
 }
@@ -860,6 +861,7 @@ void CoordinatesWindow::OnRangeSelect( wxGridRangeSelectEvent& event ) {
 
 	Parent->ReleaseLists();
 	Parent->ResetView();
+	Parent->UpdateSpectraSelection();
 
 	event.Skip();
 }

@@ -3775,8 +3775,12 @@ void MolDisplayWin::SelectionChanged(bool mode) {
 		coordsWindow->UpdateSelection(mode);
 	if (bondsWindow)
 		bondsWindow->UpdateSelection(mode);
-	if (spectraWindow) spectraWindow->SelectionChanged();
+	UpdateSpectraSelection();
 	Dirtify();
+}
+
+void MolDisplayWin::UpdateSpectraSelection() {
+	if (spectraWindow) spectraWindow->SelectionChanged();
 }
 
 //The following is the amount of space to leave for the window sizing box used by

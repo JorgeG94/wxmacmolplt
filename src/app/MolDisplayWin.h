@@ -663,6 +663,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool PrintGL(wxDC * dc, const float & scaleFactor);
 		void SetHighliteMode(bool state) { mHighliteState = state; }
 		void SelectionChanged(bool mode);
+		/// Tells the Spectra window alone that the selected atoms changed, for
+		/// the Coordinates window, whose grid SelectionChanged would rewrite.
+		void UpdateSpectraSelection();
 
 		bool IsRotating();
 		void eventSize(wxSizeEvent &event);
