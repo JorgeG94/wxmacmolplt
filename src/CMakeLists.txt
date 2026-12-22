@@ -195,6 +195,7 @@ set(MMP_SOURCES
     app/setPreference.cpp
     app/setbondlength.cpp
     app/setscreenplane.cpp
+    app/spectradialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
     app/symmetrypointgroupdlg.cpp

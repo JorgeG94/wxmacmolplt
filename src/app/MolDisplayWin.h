@@ -38,6 +38,7 @@ class BondsDlg;
 class CoordinatesWindow;
 class EnergyPlotDialog;
 class FrequenciesDialog;
+class SpectraDialog;
 class SurfacesWindow;
 class InputBuilderWindow;
 class ModeAnimation;
@@ -54,7 +55,7 @@ class ExportOptionsDialog;
  * to the parent window.
  */
 enum MMP_EventID {
-	MMP_SHRINK10=wxID_HIGHEST+1,
+	MMP_SHRINK10 = wxID_HIGHEST + 1,
 	MMP_ENLARGE10,
 	MMP_SHOWMODE,
 	MMP_PREVMODE,
@@ -99,7 +100,7 @@ enum MMP_EventID {
 	MMP_INVERTNORMALMODE,
 	MMP_ADDHYDROGENS,
 	MMP_DELETEHYDROGENS,
-		// The following is grouped together to be used in an UPDATE_UI_RANGE with the same handler
+	// The following is grouped together to be used in an UPDATE_UI_RANGE with the same handler
 	MMP_NEWFRAME,
 	MMP_COPYCOORDS,
 	MMP_COPYNWCOORDS,
@@ -109,7 +110,7 @@ enum MMP_EventID {
 	MMP_SYMADAPTCOORDS,
 	MMP_EXPORT,
 	MMP_ANNOTATIONSSUBMENU,
-	
+
 	MMP_ADDFRAMES,
 	MMP_DELETEFRAME,
 	MMP_IMPORTMENU,
@@ -118,6 +119,7 @@ enum MMP_EventID {
 	MMP_COORDSWINDOW,
 	MMP_ENERGYPLOTWINDOW,
 	MMP_FREQUENCIESWINDOW,
+	MMP_SPECTRAWINDOW,
 	MMP_INPUTBUILDERWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
@@ -168,7 +170,7 @@ enum MMP_EventID {
 	/* MMP_SYMMETRY_REGEN, */
 	MMP_SAVESTRUCTURE,
 	MMP_SHOW_FULLSCREEN,
-	
+
 	Number_MMP_Ids
 };
 
@@ -286,6 +288,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		CoordinatesWindow	*coordsWindow;
 		EnergyPlotDialog	*energyPlotWindow;
 		FrequenciesDialog	*frequenciesWindow;
+		SpectraDialog * spectraWindow;
 		SurfacesWindow		*surfacesWindow;
 		InputBuilderWindow	*inputBuilderWindow;
 		setPreference		*prefsDlg;
@@ -557,6 +560,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowCoordinates(wxCommandEvent &event);
 		void menuWindowEnergy_plot(wxCommandEvent &event);
 		void menuWindowFrequencies(wxCommandEvent &event);
+		void menuWindowSpectra(wxCommandEvent & event);
+		/// Enables the Spectra item when the current frame has such data.
+		void OnSpectraWindowUpdate(wxUpdateUIEvent & event);
 		void menuWindowInput_builder(wxCommandEvent &event);
 		void menuWindowSurfaces(wxCommandEvent &event);
 		void menuWindowZMatrixCalc(wxCommandEvent &event);
@@ -570,6 +576,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseCoordsWindow();
 		void CloseEnergy_plotWindow();
 		void CloseFrequenciesWindow();
+		void CloseSpectraWindow();
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();
 		void CloseZMatrixCalc();
