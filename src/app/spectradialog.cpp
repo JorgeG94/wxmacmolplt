@@ -316,7 +316,12 @@ void SpectraDialog::RebuildUvVis(const mmp::SpectrumData & data) {
 	const std::vector<mmp::PlotPoint> curve = mmp::AbsorptionCurve(
 		data.states, fwhm,
 		nanometres ? mmp::EnergyAxis::Nanometres : mmp::EnergyAxis::ElectronVolts, kCurvePoints);
-	if (curve.empty()) return;
+	if (curve.empty()) {
+		// No plot, so no stick a row could highlight.
+		stickOfRow_.assign(stickOfRow_.size(), -1);
+		rowOfStick_.clear();
+		return;
+	}
 	Plot(curve, sticks);
 	graph_->setXAxisMin(curve.front().x);
 	graph_->setXAxisMax(curve.back().x);
