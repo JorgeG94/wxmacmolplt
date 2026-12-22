@@ -462,9 +462,18 @@ time as the named stages without sharing a file.
   Step 6: `BufferFile` holds a `std::vector<char>` and a `BlockLengths`
   vector; the `XML*` classes hold `std::string`s, `std::optional` values and
   `std::vector<std::unique_ptr<>>` children, and `XMLDocument` owns its
-  buffer (CML parsing got about 20% faster). Open: step 5 (the frame list,
-  needs the owner), `MoleculeData::RotCoords`, and `XMLElement::getChildren()`,
-  which still returns a raw `new XMLElementList` that about 50 callers delete.
+  buffer (CML parsing got about 20% faster). Then (2026-12-22): no `new[]`
+  is left in `src/core/model`: `MoleculeData::RotCoords` and `Description`,
+  the `CreateLLM`/`CreateInternalLLM` and Jacobi scratch arrays,
+  `EFrag::ParseText`, the guess-vector occupancies (leaked on the normal
+  path), `Matrix2D` and `GenerateOctahedron` (an `OctahedronMesh` of
+  vectors, `core/geometries`). `XMLElement::getChildren()` and
+  `getElementsByName()` return a non-owning list by value, and the CML
+  reader's text buffers are vectors (one was sized from the wrong token).
+  Open: step 5 (the frame list, needs the owner); objects that `new`
+  creates and the model adopts (`Vibs`, `OrbitalRec`, annotations in
+  `CMLRead.cpp`); `GamessLogHelpers.cpp` and `GamessLogReader.cpp`
+  occupancies (left while the reader work is in progress).
 
 ### 5. Error handling (medium; after 3, partly with 4)
 
