@@ -594,19 +594,19 @@ void EFrag::ParseText() {
 	// Skip group name, title, and COORDINATES.
 	buf.SkipnLines(3);
 
-	// Now read lines that start with A.  Stop after the first one
-	// that doesn't start with A.
-	do {
+	// Each atom or point is "label x y z mass charge". The atoms end at a line
+	// that is something else (the section closes with STOP) or at a point
+	// without charge (the bond midpoints).
+	while (true) {
 		buf.GetLine(line);
-		sscanf(line, "%s %f %f %f %f %f", label,
-			   &pos.x, &pos.y, &pos.z, &tmp1, &tmp2);
+		if (sscanf(line, "%s %f %f %f %f %f", label,
+				   &pos.x, &pos.y, &pos.z, &tmp1, &tmp2) != 6) break;
 		atomic_number = (int) tmp2;
-		if (atomic_number) {
-			// Input is in atomic units; move to angstroms.
-			pos *= kBohr2AngConversion;
-			labeled_atoms.push_back(EFragAtom(label, pos, atomic_number));
-		}
-	} while (atomic_number);
+		if (!atomic_number) break;
+		// Input is in atomic units; move to angstroms.
+		pos *= kBohr2AngConversion;
+		labeled_atoms.push_back(EFragAtom(label, pos, atomic_number));
+	}
 
 }
 

@@ -7,6 +7,7 @@
 
 #include "Globals.h"
 #include "InputData.h"
+#include "MyTypes.h"
 
 #include <cstdio>
 #include <string>
@@ -74,11 +75,34 @@ void CheckEnumRanges() {
 	Check(opt.GetMethod() == StatPt_OptMethod_ConOpt, "SetMethod rejects NumberStatPtOptMethods");
 }
 
+/// The atoms of a fragment definition: the COORDINATES section of a $FRAGNAME
+/// group, closed by STOP, with other sections after it.
+void CheckFragmentAtoms() {
+	const std::string head = " $NAMED\n a fragment\n COORDINATES (BOHR)\n"
+							 "A01O1 0.0 0.0 0.0 16.0 8.0\n"
+							 "A02H2 0.0 1.4 1.1 1.0 1.0\n"
+							 "A03H3 0.0 -1.4 1.1 1.0 1.0\n";
+	const std::string tail = " STOP\n MONOPOLES\nA01O1 -8.0 8.0\n STOP\n $END\n";
+	const std::string midpoint = "BO21 0.0 0.7 0.5 0.0 0.0\n";
+	for (const std::string & text : {head + tail, head + midpoint + tail}) {
+		const char * which = text == head + tail ? "ended by STOP" : "ended by a midpoint";
+		try {
+			const EFrag fragment(text);
+			Check(fragment.GetAtoms().size() == 3 && fragment.GetAtoms()[2].GetLabel() == "A03H3" &&
+					  fragment.GetAtoms()[2].GetAtomicNumber() == 1,
+				  std::string("three atoms, ") + which);
+		} catch (...) {
+			Check(false, std::string("reading the definition throws, atoms ") + which);
+		}
+	}
+}
+
 } // namespace
 
 int main() {
 	CheckModeFollow();
 	CheckEnumRanges();
+	CheckFragmentAtoms();
 	std::printf("%d failures\n", gFailures);
 	return gFailures == 0 ? 0 : 1;
 }
