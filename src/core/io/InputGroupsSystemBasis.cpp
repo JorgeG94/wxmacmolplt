@@ -11,6 +11,7 @@
 
 #include "Globals.h"
 #include "InputData.h"
+#include "InputDataKeywords.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "myFiles.h"
@@ -430,35 +431,21 @@ void SystemGroup::ReadXML(XMLElement * parent) {
 	}
 }
 void SystemGroup::WriteToFile(BufferFile *File) {
-	long	test;
-		//Punch the group label
+	using namespace mmp::deck;
+	static const Keyword<SystemGroup> keywords[] = {
+		{"TIMLIM", [](const SystemGroup & s) { return Int(s.TimeLimit ? s.TimeLimit : 600); }},
+		{"MEMORY",
+		 [](const SystemGroup & s) { return s.Memory ? Int((long)s.Memory) : std::nullopt; }},
+		{"MEMDDI",
+		 [](const SystemGroup & s) { return s.MemDDI ? Int((long)s.MemDDI) : std::nullopt; }},
+		{"PARALL", [](const SystemGroup & s) { return Flag(s.GetParallel()); }},
+		{"KDIAG", [](const SystemGroup & s) { return NonZero(s.KDiag); }},
+		{"COREFL", [](const SystemGroup & s) { return Flag(s.GetCoreFlag()); }},
+		{"BALTYP", [](const SystemGroup & s) { return Flag(s.GetBalanceType(), "NXTVAL"); }},
+		{"XDR", [](const SystemGroup & s) { return Flag(s.GetXDR()); }},
+	};
 	File->WriteLine(" $SYSTEM ", false);
-		//Time limit
-	test = TimeLimit;
-	if (test==0) test = 600;
-	File->WriteLine(mmp::Format("TIMLIM=%ld ",test), false);
-		//Memory
-	if (Memory) {
-		File->WriteLine(mmp::Format("MEMORY=%ld ", (long)Memory), false);
-	}
-	if (MemDDI) {
-		File->WriteLine(mmp::Format("MEMDDI=%ld ", (long)MemDDI), false);
-	}	//PARALL
-	if (GetParallel()) {
-		File->WriteLine("PARALL=.TRUE. ", false);
-	}	//diag method
-	if (KDiag) {
-		File->WriteLine(mmp::Format("KDIAG=%d ", KDiag), false);
-	}	//core flag
-	if (GetCoreFlag()) {
-		File->WriteLine("COREFL=.TRUE. ", false);
-	}	//Balance type
-	if (GetBalanceType()) {
-		File->WriteLine("BALTYP=NXTVAL ", false);
-	}	//XDR
-	if (GetXDR()) {
-		File->WriteLine("XDR=.TRUE. ", false);
-	}
+	WriteKeywords(File, keywords, *this);
 	File->WriteLine("$END", true);
 }
 		//BasisGroup member functions
