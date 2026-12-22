@@ -279,11 +279,6 @@ void GLRenderBackend::BuildSphereList() {
 		glDeleteLists(sphereList_, 1);
 	}
 
-	float *verts;
-	int *faces;
-	int nverts;
-	int nfaces;
-	float *normals;
 	int nlevels;
 
 	// We do some funny mapping from display quality (2 - 40) to number of
@@ -300,20 +295,16 @@ void GLRenderBackend::BuildSphereList() {
 	sphereList_ = glGenLists(1);
 	glNewList(sphereList_, GL_COMPILE);
 
-	GenerateOctahedron(nlevels, &verts, nverts, &faces, nfaces, &normals);
-	glVertexPointer(3, GL_FLOAT, 0, verts);
+	const OctahedronMesh mesh = GenerateOctahedron(nlevels);
+	glVertexPointer(3, GL_FLOAT, 0, mesh.verts.data());
 
 	glEnableClientState(GL_VERTEX_ARRAY);
 	glEnableClientState(GL_NORMAL_ARRAY);
-	glVertexPointer(3, GL_FLOAT, 0, verts);
-	glNormalPointer(GL_FLOAT, 0, normals);
-	glDrawElements(GL_TRIANGLES, nfaces * 3, GL_UNSIGNED_INT, faces);
+	glVertexPointer(3, GL_FLOAT, 0, mesh.verts.data());
+	glNormalPointer(GL_FLOAT, 0, mesh.normals.data());
+	glDrawElements(GL_TRIANGLES, mesh.NumFaces() * 3, GL_UNSIGNED_INT, mesh.faces.data());
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glDisableClientState(GL_VERTEX_ARRAY);
-
-	delete[] verts;
-	delete[] faces;
-	delete[] normals;
 
 	glEndList();
 }

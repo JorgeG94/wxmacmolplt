@@ -111,16 +111,16 @@ void InputData::WriteXML(XMLElement * parent, MoleculeData * p) const {
 	FMO.WriteXML(Ele, p);
 }
 void InputData::ReadXML(XMLElement * parent, MoleculeData * p) {
-	XMLElementList * ipxml = parent->getChildren();
-	if (ipxml) {
-		if (ipxml->length() > 0) {
-			XMLElement * ipx = ipxml->item(0);
+	XMLElementList ipxml = parent->getChildren();
+	{
+		if (ipxml.length() > 0) {
+			XMLElement * ipx = ipxml.item(0);
 			if (ipx) {
 				if (!strcmp(ipx->getName(),CML_convert(MMP_InputOptionsElement))) {
-					XMLElementList * children = ipx->getChildren();
-					if (children) {
-						for (int i=0; i<children->length(); i++) {
-							XMLElement * child = children->item(i);
+					XMLElementList children = ipx->getChildren();
+					{
+						for (int i=0; i<children.length(); i++) {
+							XMLElement * child = children.item(i);
 							MMP_InputOptionsNS IOchild;
 							if (CML_convert(child->getName(), IOchild)) {
 								switch (IOchild) {
@@ -176,12 +176,10 @@ void InputData::ReadXML(XMLElement * parent, MoleculeData * p) {
 								}
 							}
 						}
-						delete children;
 					}
 				}
 			}
 		}
-		delete ipxml;
 	}
 }
 

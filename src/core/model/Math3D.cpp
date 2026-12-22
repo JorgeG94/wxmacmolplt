@@ -12,6 +12,7 @@
    Part of Virtual Sphere Sample Code Release v1.1
 
 */
+#include <vector>
 #include "Globals.h"
 #include "Geometries.h"
 #include "Math3D.h"
@@ -471,10 +472,8 @@ void JacobiDiagonalization(double * Matrix, double * EigenVectors, long Dimensio
 	const double root2=sqrt((double)2.0);
 	long ieaa=0, ieab=0, i;
 	double tt=0.0;
-	double * big = new double[Dimension];
-	long * jbig = new long[Dimension];
-
-	if (!big || !jbig) throw MemoryError();
+	std::vector<double> big(static_cast<size_t>(Dimension));
+	std::vector<long> jbig(static_cast<size_t>(Dimension));
 
 	double eps = 64.0*EPSLON(1.0);
 
@@ -523,8 +522,6 @@ void JacobiDiagonalization(double * Matrix, double * EigenVectors, long Dimensio
 		if (T<test) break;
 
 		if (Iter > MaxIt) {
-			delete [] big;
-			delete [] jbig;
 			throw DataError();
 		}
 
@@ -619,8 +616,6 @@ l220:		IEAR++;
 		}
 	}
 	
-	delete [] big;
-	delete [] jbig;
 }
 
 void SortEigenValues(double * EigenVectors, double * EigenValues, long Dimension) {

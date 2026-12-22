@@ -150,11 +150,11 @@ void CheckOwnershipTree() {
 		Check(root->getAttributeValue("absent") == NULL, "missing attribute is NULL");
 
 		Check(root->getElementCount("item") == count, "element count by name");
-		std::unique_ptr<XMLElementList> items(root->getElementsByName("item"));
-		Check(items->length() == count && items->item(count - 1) != NULL && items->item(count) == NULL
-			&& items->item(-1) == NULL, "elements by name, item() out of range is NULL");
-		std::unique_ptr<XMLElementList> all(root->getChildren());
-		Check(all->length() == count + 1 && all->item(0) == first, "all children");
+		XMLElementList items = root->getElementsByName("item");
+		Check(items.length() == count && items.item(count - 1) != NULL && items.item(count) == NULL
+			&& items.item(-1) == NULL, "elements by name, item() out of range is NULL");
+		XMLElementList all = root->getChildren();
+		Check(all.length() == count + 1 && all.item(0) == first, "all children");
 	}	// the whole tree is freed here (checked by the leak sanitizer)
 
 	XMLElement top("a", "text");
@@ -182,10 +182,10 @@ void CheckParsedTree() {
 	CheckText(root->getName(), "top", "namespace tag stripped from the element");
 	CheckText(root->getAttributeValue("a"), "1", "namespace tag stripped from the attribute");
 	Check(root->getElementCount("c") == count, "all siblings parsed");
-	std::unique_ptr<XMLElementList> kids(root->getChildren());
+	XMLElementList kids = root->getChildren();
 	long k = -1;
-	Check(kids->item(count - 1)->getAttributeValue("k", k) && k == count - 1, "last sibling");
-	CheckText(kids->item(7)->getValue(), "v", "sibling text");
+	Check(kids.item(count - 1)->getAttributeValue("k", k) && k == count - 1, "last sibling");
+	CheckText(kids.item(7)->getValue(), "v", "sibling text");
 
 	// Deep nesting: freed by the root's destructor.
 	std::string deep;

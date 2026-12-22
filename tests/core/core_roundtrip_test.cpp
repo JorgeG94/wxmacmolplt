@@ -43,7 +43,7 @@
 /// Reaches the private data the comparison needs (the classes befriend it).
 class CoreAccess {
 public:
-	static const char * Description(const MoleculeData & data) {return data.Description;}
+	static const char * Description(const MoleculeData & data) {return data.GetDescription();}
 	static const VibRec * Vibs(const Frame & frame) {return frame.Vibs;}
 	static VibRec * MutableVibs(Frame & frame) {return frame.Vibs;}
 	static GradientData * Gradient(Frame & frame) {return frame.Gradient.get();}

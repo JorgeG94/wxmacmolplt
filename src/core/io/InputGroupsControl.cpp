@@ -457,10 +457,10 @@ bool ControlGroup::SetNormP(bool State) {
 	return GetNormP();
 }
 void ControlGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOControlGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -609,7 +609,6 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 void ControlGroup::WriteXML(XMLElement * parent) const {

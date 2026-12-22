@@ -151,6 +151,13 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/frame-storage
         COMMAND core_frame_storage_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_geometries_test tests/core/core_geometries_test.cpp)
+    target_link_libraries(core_geometries_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_geometries_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/geometries COMMAND core_geometries_test)
+
     add_executable(core_basis_labels_test tests/core/core_basis_labels_test.cpp)
     target_link_libraries(core_basis_labels_test PRIVATE macmolplt_core)
     if(MSVC)

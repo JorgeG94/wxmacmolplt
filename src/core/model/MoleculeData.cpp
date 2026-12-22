@@ -35,12 +35,10 @@
 
 MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	this->MolWin = MolWin;
-	RotCoords = NULL;
 	cFrame = Frames = new Frame(MolWin);
 	CurrentFrame=1;
 	NumFrames = 1;
 	Basis = NULL;
-	Description = NULL;
 	MaxAtoms = 0;
 	MaxSize=0.5;
 	WindowSize=3.0;
@@ -56,8 +54,6 @@ MoleculeData::~MoleculeData(void) {
 		delete Frames;
 		Frames = cFrame;
 	}
-	if (RotCoords) delete [] RotCoords;
-	if (Description) delete [] Description;
 	if (Basis) delete Basis;
 }
 bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
@@ -73,9 +69,7 @@ bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 	NumAtoms = static_cast<long>(cFrame->Atoms.capacity());
 	if (NumAtoms > MaxAtoms) {	//Need to extend the size of the zbuffer arrays
 		try {
-			CPoint3D * bigger = new CPoint3D[NumAtoms];
-			delete [] RotCoords;
-			RotCoords = bigger;
+			RotCoords.assign(static_cast<size_t>(NumAtoms), CPoint3D());
 			MaxAtoms = NumAtoms;
 		}
 		catch (const std::bad_alloc &) {
@@ -213,12 +207,8 @@ void MoleculeData::CenterModelWindow(void) {
 }	/*CenterModelWindow*/
 
 void MoleculeData::ResetRotation(void) {
-	if ((cFrame->GetNumAtoms() > MaxAtoms)||(RotCoords==NULL)) {
-		if (RotCoords != NULL) {
-			delete [] RotCoords;
-			RotCoords = NULL;
-		}
-		RotCoords = new CPoint3D[cFrame->GetNumAtoms()];
+	if (cFrame->GetNumAtoms() > MaxAtoms || RotCoords.empty()) {
+		RotCoords.assign(static_cast<size_t>(cFrame->GetNumAtoms()), CPoint3D());
 		MaxAtoms = cFrame->GetNumAtoms();
 	}
 	for (long i=0; i<cFrame->GetNumAtoms(); i++) {
@@ -310,8 +300,7 @@ void MoleculeData::AtomAdded(void) {
 	//Size the rotated coordinates to the room the frame has, as the allocation did
 	const long atomRoom = static_cast<long>(cFrame->Atoms.capacity());
 	if (atomRoom>MaxAtoms) {
-		if (RotCoords) delete [] RotCoords;
-		RotCoords = new CPoint3D[atomRoom];
+		RotCoords.assign(static_cast<size_t>(atomRoom), CPoint3D());
 		MaxAtoms = atomRoom;
 	}
 	float	XMin, XMax, YMin, YMax, ZMin, ZMax;
@@ -338,10 +327,7 @@ void MoleculeData::AtomAdded(void) {
 	ResetRotation();
 }
 void MoleculeData::SetDescription(char * NewLabel) {
-	if (Description) delete [] Description;
-	long LineLength = strlen(NewLabel);
-	Description = new char[LineLength+1];
-	if (Description) memcpy(Description, NewLabel, LineLength+1);
+	Description = std::string(NewLabel);
 }
 void MoleculeData::InvertMode(void) {
 	if (!cFrame->Vibs) return;
@@ -509,7 +495,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 				else iOptAtoms = lFrame->GetNumAtoms();
 				for (int ii=0; ii<iOptAtoms; ii++)
 					Rotate3DPt(FitMatrix, l2Frame->Atoms[ii].Position, &(RotCoords[ii]));
-				SquaresValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
+				SquaresValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 			}
 			Done = false;
 			while (!Done) {
@@ -523,7 +509,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							ApplyRotation(TempRotMat, ii, RotAngle);
 							for (int i=0; i<iOptAtoms; i++)
 								Rotate3DPt(TempRotMat, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
+							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 							if (NewSquareValue<SquaresValue) {
 								RotDone = Done = false;
 								SquaresValue = NewSquareValue;
@@ -532,7 +518,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 								ApplyRotation(TempRotMat, ii, -2.0f*RotAngle);
 								for (int i=0; i<iOptAtoms; i++)
 									Rotate3DPt(TempRotMat, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
+								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 								if (NewSquareValue<SquaresValue) {
 									RotDone = Done = false;
 									SquaresValue = NewSquareValue;
@@ -555,7 +541,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							FitMatrix[3][ii] += TransAmount;
 							for (int i=0; i<iOptAtoms; i++)
 								Rotate3DPt(FitMatrix, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
+							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 							if (NewSquareValue<SquaresValue) {
 								TransDone = Done = false;
 								SquaresValue = NewSquareValue;
@@ -563,7 +549,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 								FitMatrix[3][ii] -= 2.0*TransAmount;
 								for (int i=0; i<iOptAtoms; i++)
 									Rotate3DPt(FitMatrix, l2Frame->Atoms[i].Position, &(RotCoords[i]));
-								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords);
+								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 								if (NewSquareValue<SquaresValue) {
 									TransDone = Done = false;
 									SquaresValue = NewSquareValue;
@@ -1189,6 +1175,8 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 	
 	InitRotationMatrix(result);
 	//First compute and offset to the center of mass
+	//Scratch coordinates: this method is const and must not overwrite the displayed RotCoords
+	std::vector<CPoint3D> RotatedCoords(static_cast<size_t>(cFrame->GetNumAtoms()));
 	CPoint3D centerOfMass;
 	CalculateCenterOfMass(cFrame->Atoms.data(), cFrame->GetNumAtoms(),
 						  Prefs->GetAtomMassLoc(), &centerOfMass);
@@ -1240,15 +1228,15 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 
 	for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 		CPoint3D temp = (cFrame->Atoms[i].Position) + centerOfMass;
-		Rotate3DPt(result, temp, &(RotCoords[i]));
+		Rotate3DPt(result, temp, &(RotatedCoords[i]));
 	}
 	//generate the moments of inertia
 	xx = yy = zz = xy = xz = yz = 0.0;
 	for (int i=0; i<cFrame->GetNumAtoms(); i++) {
 		double atmMass = Prefs->GetAtomMass(cFrame->Atoms[i].GetType()-1);
-		double xc = RotCoords[i].x;
-		double yc = RotCoords[i].y;
-		double zc = RotCoords[i].z;
+		double xc = RotatedCoords[i].x;
+		double yc = RotatedCoords[i].y;
+		double zc = RotatedCoords[i].z;
 		xx += atmMass*xc*xc;
 		yy += atmMass*yc*yc;
 		zz += atmMass*zc*zc;
@@ -1262,12 +1250,12 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 		//x or y axis we can skip as well. If the z axis is not unique we skip as well
 		bool needRot = true;
 		for (int i=0; i<cFrame->GetNumAtoms(); i++) {
-			if (fabs(RotCoords[i].x)>1.0e-4) {
-				if (fabs(RotCoords[i].y)<1.0e-4) {
+			if (fabs(RotatedCoords[i].x)>1.0e-4) {
+				if (fabs(RotatedCoords[i].y)<1.0e-4) {
 					needRot = false;	//Atom already on y-axis
 					break;
 				}
-			} else if (fabs(RotCoords[i].y)>1.0e-4) {
+			} else if (fabs(RotatedCoords[i].y)>1.0e-4) {
 				needRot	= false;	//Atom already on x-axis
 				break;
 			}
@@ -1275,8 +1263,8 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 		if (needRot) {
 			//ok pick the first atom off of the z-axis
 			for (int i=0; i<cFrame->GetNumAtoms(); i++) {
-				if ((fabs(RotCoords[i].x)>1.0e-4)||(fabs(RotCoords[i].y)>1.0e-4)) {
-					double theta = atan(RotCoords[i].y/RotCoords[i].x);
+				if ((fabs(RotatedCoords[i].x)>1.0e-4)||(fabs(RotatedCoords[i].y)>1.0e-4)) {
+					double theta = atan(RotatedCoords[i].y/RotatedCoords[i].x);
 					double costh = cos(-theta);
 					double sinth = sin(-theta);
 					Matrix4D rotation;
@@ -1309,7 +1297,7 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 		
 		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			CPoint3D temp = (cFrame->Atoms[i].Position) + centerOfMass;
-			Rotate3DPt(result, temp, &(RotCoords[i]));
+			Rotate3DPt(result, temp, &(RotatedCoords[i]));
 		}
 
 		SymmetryOps symOps(pg, pgOrder);
@@ -1348,7 +1336,7 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 				bool SymMatch = true;
 				for (int atm=0; atm<cFrame->GetNumAtoms(); atm++) {
 					CPoint3D test;
-					Rotate3DPt(permuteMatrix, RotCoords[atm], &test);
+					Rotate3DPt(permuteMatrix, RotatedCoords[atm], &test);
 					CPoint3D OpResult;
 					symOps.ApplyOperator(test, OpResult, iOp);
 					bool match = false;
@@ -1356,7 +1344,7 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 						if (cFrame->Atoms[atm].GetType() != cFrame->Atoms[testatom].GetType())
 							continue;
 						CPoint3D testpt;
-						Rotate3DPt(permuteMatrix, RotCoords[testatom], &testpt);
+						Rotate3DPt(permuteMatrix, RotatedCoords[testatom], &testpt);
 						CPoint3D offset = OpResult - testpt;
 							//test the difference in position. They should be quite close!
 						if (offset.Magnitude() < precision) {
@@ -1568,8 +1556,7 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 	long NumAtoms = lFrame->GetNumAtoms();
 	
-	CPoint3D * offset = new CPoint3D[NumAtoms];
-	if (!offset) throw MemoryError();
+	std::vector<CPoint3D> offset(static_cast<size_t>(NumAtoms));
 	NumPts++;
 	for (long i=0; i<NumAtoms; i++) {
 		offset[i].x = (lEndFrame->Atoms[i].Position.x-lFrame->Atoms[i].Position.x)/NumPts;
@@ -1593,7 +1580,6 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 		}
 		NewFrame2 = NewFrame;
 	}
-	delete [] offset;
 } /*CreateLLM*/
 
 //CreateInternalLLM creates a linear least motion path based on the internal
@@ -1617,10 +1603,9 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	}
 	MOPacInternals * lInternals = IntCoords->GetMOPacStyle();
 	if (!lInternals) return;
-	float * OffsetValues = new float[3*NumAtoms];
-	float * StartValues = new float[3*NumAtoms];
-	if (!OffsetValues || !StartValues) throw MemoryError();
-	Progress * lProg = Progress::Create();
+	std::vector<float> OffsetValues(static_cast<size_t>(3*NumAtoms), 0.0f);
+	std::vector<float> StartValues(static_cast<size_t>(3*NumAtoms), 0.0f);
+	std::unique_ptr<Progress> lProg(Progress::Create());
 		//Make sure the internals are up to date for the first frame
 	lInternals->CartesiansToInternals(this);
 		long i, part;
@@ -1679,17 +1664,12 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 		lInternals->InternalsToCartesians(this, Prefs, 0);
 
 		if (Prefs->GetAutoBond())
-			NewFrame->SetBonds(Prefs, false, lProg);
+			NewFrame->SetBonds(Prefs, false, lProg.get());
 		NewFrame2 = NewFrame;
 	}
 	cFrame = lFrame;	//reset the current frame pointer
 	CurrentFrame = SavedFrameNum;
-	delete [] OffsetValues;
-	delete [] StartValues;
-	if (lProg) {
-		LinearLeastSquaresFit(lProg);
-		delete lProg;
-	}
+	if (lProg) LinearLeastSquaresFit(lProg.get());
 }
 
 void MoleculeData::AdvanceFrame(void) {
@@ -1718,9 +1698,8 @@ void MoleculeData::ReplaceCurrentFrame(MoleculeData & source) {
 	cFrame = incoming;
 	if (source.MaxAtoms > MaxAtoms) {
 		MaxAtoms = source.MaxAtoms;
-		if (RotCoords) delete [] RotCoords;
-		RotCoords = source.RotCoords;
-		source.RotCoords = NULL;
+		RotCoords = std::move(source.RotCoords);
+		source.RotCoords.clear();
 	}
 	if (source.Basis && !Basis) {
 		Basis = source.Basis;
