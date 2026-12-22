@@ -11,6 +11,7 @@
 
 #include "Globals.h"
 #include "InputData.h"
+#include "InputDataKeywords.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "myFiles.h"
@@ -663,93 +664,99 @@ void ControlGroup::WriteXML(XMLElement * parent) const {
 	if (GetNormP()) Ele->addChildElement(CML_convert(MMP_IOCGNormP), trueXML);
 }
 void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElectrons) {
-		//Punch the group label
+	using namespace mmp::deck;
+	struct Context {
+		ControlGroup & control;  ///< not const: GetExeType is not
+		const InputData & input; ///< $CONTRL also carries settings of other groups
+		bool oddElectrons;
+	};
+	static const Keyword<Context> keywords[] = {
+		{"SCFTYP",
+		 [](const Context & c) {
+			 if (c.control.SCFType) return Text(c.control.GetSCFTypeText());
+			 return Text(c.oddElectrons ? "ROHF" : "RHF"); //the default wavefunction
+		 }},
+		{"RUNTYP",
+		 [](const Context & c) {
+			 const TypeOfRun t = c.control.GetRunType();
+			 return Text(GetGAMESSRunText(t <= InvalidRunType ? Energy : t));
+		 }},
+		{"EXETYP",
+		 [](const Context & c) { //FRIEND replaces EXETYP
+			 return c.control.ExeType && !c.control.Friend ? c.control.ExeType : std::nullopt;
+		 }},
+		{"MPLEVL", [](const Context & c) { return Flag(c.control.GetMPLevel() > 0, "2"); }},
+		{"CITYP",
+		 [](const Context & c) {
+			 //also with SCFTYP=NONE (and no CI type: CITYP=NONE)
+			 const bool ci = c.control.GetCIType() || c.control.GetSCFType() == GAMESS_NO_SCF;
+			 return ci ? Text(c.control.GetCIType(c.control.GetCIType())) : std::nullopt;
+		 }},
+		{"CCTYP",
+		 [](const Context & c) {
+			 return c.control.GetCCType() != CC_None ? Text(GetGAMESSCCType(c.control.CCType))
+													 : std::nullopt;
+		 }},
+		{"DFTTYP",
+		 [](const Context & c) {
+			 return c.control.UseDFT() ? Text(c.input.DFT.GetFunctionalText()) : std::nullopt;
+		 }},
+		{"MAXIT", [](const Context & c) { return NonZero(c.control.MaxIt); }},
+		{"ICHARG", [](const Context & c) { return NonZero(c.control.Charge); }},
+		{"MULT",
+		 [](const Context & c) {
+			 if (c.control.Multiplicity) return Int(c.control.Multiplicity);
+			 return Flag(c.oddElectrons, "2"); //odd electron systems get a default doublet
+		 }},
+		{"LOCAL",
+		 [](const Context & c) {
+			 return c.control.Local ? Text(c.control.GetLocalText()) : std::nullopt;
+		 }},
+		{"PP",
+		 [](const Context & c) {
+			 const BasisGroup * basis = c.input.Basis.get();
+			 return basis && basis->GetECPPotential() ? Text(basis->GetECPPotentialText())
+													  : std::nullopt;
+		 }},
+		{"ISPHER",
+		 [](const Context & c) { //the correlation consistent and PC sets need it
+			 const BasisGroup * basis = c.input.Basis.get();
+			 const bool sphericalSet = basis && basis->GetBasis() >= GAMESS_BS_CC_PVDZ &&
+									   basis->GetBasis() <= GAMESS_BS_APC4;
+			 return Flag(c.control.UseSphericalHarmonics() || sphericalSet, "1");
+		 }},
+		{"COORD",
+		 [](const Context & c) {
+			 const DataGroup * data = c.input.Data.get();
+			 return data && data->GetCoordType() ? Text(data->GetCoordText()) : std::nullopt;
+		 }},
+		{"UNITS",
+		 [](const Context & c) { return Flag(c.input.Data && c.input.Data->GetUnits(), "BOHR"); }},
+		{"NZVAR",
+		 [](const Context & c) {
+			 return c.input.Data ? NonZero(c.input.Data->GetNumZVar()) : std::nullopt;
+		 }},
+		{"NOSYM",
+		 [](const Context & c) { return Flag(c.input.Data && !c.input.Data->GetUseSym(), "1"); }},
+		//punchs out input to other programs, disables exetype (forces check run)
+		{"FRIEND",
+		 [](const Context & c) {
+			 return c.control.Friend ? Text(c.control.GetFriendText()) : std::nullopt;
+		 }},
+		{"MOLPLT", [](const Context & c) { return Flag(c.control.GetMolPlot()); }},
+		{"PLTORB", [](const Context & c) { return Flag(c.control.GetPlotOrb()); }},
+		//not for check runs (which includes FRIEND)
+		{"AIMPAC",
+		 [](const Context & c) {
+			 return Flag(c.control.GetExeType() != 1 && !c.control.Friend && c.control.GetAIMPAC());
+		 }},
+		{"RPAC",
+		 [](const Context & c) {
+			 return Flag(c.control.GetExeType() != 1 && !c.control.Friend && c.control.GetRPAC());
+		 }},
+	};
 	File->WriteLine(" $CONTRL ", false);
-		//punch the SCF type and Run type
-	if (SCFType) {
-		File->WriteLine(mmp::Format("SCFTYP=%s ",GetSCFTypeText()), false);
-	} else {	//Punch out the default RHF/ROHF wavefunction
-		File->WriteLine((NumElectrons & 1) ? "SCFTYP=ROHF " : "SCFTYP=RHF ", false);
-	}
-	TypeOfRun t = GetRunType();
-	if (t <= InvalidRunType) t = Energy;
-	File->WriteLine(mmp::Format("RUNTYP=%s ", GetGAMESSRunText(t)), false);
-	if ((ExeType)&&(!Friend)) {	//punch out ExeType if it is other than run
-		File->WriteLine(mmp::Format("EXETYP=%s ", ExeType->c_str()), false);
-	}
-	if (GetMPLevel() > 0) {	//Write out MP level only if > zero
-		File->WriteLine("MPLEVL=2 ", false);
-	}
-	if (GetCIType() || (GetSCFType() == 6)) {	//punch CIType if CI requested
-		File->WriteLine(mmp::Format("CITYP=%s ", GetCIType(GetCIType())), false);
-	}
-	if (GetCCType() != CC_None) {
-		File->WriteLine(mmp::Format("CCTYP=%s ", GetGAMESSCCType(CCType)), false);
-	}
-
-	if (UseDFT()) {
-		File->WriteLine(mmp::Format("DFTTYP=%s ", IData->DFT.GetFunctionalText()), false);
-	}
-	
-	if (MaxIt) {	//Punch Maxit if non-default value
-		File->WriteLine(mmp::Format("MAXIT=%d ",MaxIt), false);
-	}
-	if (Charge) {
-		File->WriteLine(mmp::Format("ICHARG=%d ", Charge), false);
-	}
-	if (Multiplicity) {
-		File->WriteLine(mmp::Format("MULT=%d ", Multiplicity), false);
-	} else if (NumElectrons & 1) {	//for odd electron systems punch out a default doublet
-		File->WriteLine("MULT=2 ", false);
-	}
-	if (Local) {
-		File->WriteLine(mmp::Format("LOCAL=%s ", GetLocalText()), false);
-	}
-	if (IData->Basis) {
-		if (IData->Basis->GetECPPotential()) {
-			File->WriteLine(mmp::Format("PP=%s ",IData->Basis->GetECPPotentialText()), false);
-		}
-	}
-	bool tempSphere = UseSphericalHarmonics();
-	if (!tempSphere && IData->Basis) {
-		if ((IData->Basis->GetBasis()>=GAMESS_BS_CC_PVDZ)&&(IData->Basis->GetBasis()<=GAMESS_BS_APC4))
-			tempSphere = true;
-	}
-	if (tempSphere) {
-		File->WriteLine("ISPHER=1 ", false);
-	}
-	if (IData->Data) {
-		if (IData->Data->GetCoordType()) {
-			File->WriteLine(mmp::Format("COORD=%s ", IData->Data->GetCoordText()), false);
-		}
-		if (IData->Data->GetUnits()) {
-			File->WriteLine("UNITS=BOHR ", false);
-		}
-		if (IData->Data->GetNumZVar()) {
-			File->WriteLine(mmp::Format("NZVAR=%d ",IData->Data->GetNumZVar()), false);
-		}
-		if (!IData->Data->GetUseSym()) {
-			File->WriteLine("NOSYM=1 ", false);
-		}
-	}
-	if (Friend) {	//punchs out input to other programs, disables exetype (forces check run)
-		File->WriteLine(mmp::Format("FRIEND=%s ", GetFriendText()), false);
-	}
-	if (GetMolPlot()) {
-		File->WriteLine("MOLPLT=.TRUE. ", false);
-	}
-	if (GetPlotOrb()) {
-		File->WriteLine("PLTORB=.TRUE. ", false);
-	}
-	if ((1!=GetExeType())&&(Friend==0)) {
-		if (GetAIMPAC()) {
-			File->WriteLine("AIMPAC=.TRUE. ", false);
-		}
-		if (GetRPAC()) {
-			File->WriteLine("RPAC=.TRUE. ", false);
-		}
-	}
-
+	WriteKeywords(File, keywords, Context{*this, *IData, (NumElectrons & 1) != 0});
 	File->WriteLine("$END", true);
 }
 void ControlGroup::RevertControlPane(ControlGroup *OldData) {
