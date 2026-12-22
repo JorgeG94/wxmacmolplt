@@ -681,7 +681,6 @@ void OrbSurfacePane::makeAOList() {
 						//punch out the atom # and symbol if this is the 1st function for this atom
 
 						if ((ishell==minshell)&&(theCell==ifunc)) {
-							sprintf(label, "%ld", iatom+1);
 							tmpStr.Printf(wxT("<td width=\"%d%%\">%ld&nbsp;</td>"), percents[0], iatom + 1);
 							aChoice.Append(tmpStr);
 
