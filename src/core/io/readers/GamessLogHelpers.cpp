@@ -228,7 +228,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		{ throw UserCancel();}
 		try {
 			MainData->ParseGAMESSBasisSet(Buffer);
-			BasisSet * Basis = MainData->Basis;
+			BasisSet * Basis = MainData->Basis.get();
 			if (Basis) {	//generate the nuclear charge array
 				if (Basis->NuclearCharge[0] == -1) {
 					if (MainData->cFrame->GetNumAtoms() == Basis->MapLength) {
@@ -244,19 +244,16 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 			}
 		}
 		catch (MemoryError) {
-			if (MainData->Basis) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 			MessageAlert("Insufficient Memory to read the Basis Set.");
 		}
 		catch (const std::bad_alloc &) {
-			if (MainData->Basis) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 			MessageAlert("Insufficient Memory to read the Basis Set.");
 		}
 		catch (DataError) {
 			MessageAlert("An error occured while reading the basis set, basis set skipped.");
-			if (MainData->Basis) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 		}
 	}
 

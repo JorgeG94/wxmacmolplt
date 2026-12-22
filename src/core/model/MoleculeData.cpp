@@ -38,7 +38,6 @@ MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	cFrame = Frames = new Frame(MolWin);
 	CurrentFrame=1;
 	NumFrames = 1;
-	Basis = NULL;
 	MaxAtoms = 0;
 	MaxSize=0.5;
 	WindowSize=3.0;
@@ -53,7 +52,6 @@ MoleculeData::~MoleculeData(void) {
 		delete Frames;
 		Frames = cFrame;
 	}
-	if (Basis) delete Basis;
 }
 bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 	//Room for at least this many; a frame that already has more keeps it. The frame's
@@ -230,7 +228,7 @@ void MoleculeData::StickCoordinates(void) {
 	if (cFrame->Orbs.size() > 0) {	// rotate any MO vectors and update the surface list
 		std::vector<OrbitalRec *>::const_iterator OrbSet = cFrame->Orbs.begin();
 		while (OrbSet != cFrame->Orbs.end()) {
-			(*OrbSet)->RotateVectors(TotalRotation, Basis, cFrame->GetNumAtoms());
+			(*OrbSet)->RotateVectors(TotalRotation, Basis.get(), cFrame->GetNumAtoms());
 			OrbSet++;
 		}
 		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces) lSurface->RotateSurface(TotalRotation);
@@ -1699,8 +1697,7 @@ void MoleculeData::ReplaceCurrentFrame(MoleculeData & source) {
 		source.RotCoords.clear();
 	}
 	if (source.Basis && !Basis) {
-		Basis = source.Basis;
-		source.Basis = NULL;
+		Basis = std::move(source.Basis);
 	}
 	source.cFrame = source.Frames = NULL;	//this frame is now in use here
 }

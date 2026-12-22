@@ -44,7 +44,7 @@ class MoleculeData {
 		Frame *		cFrame;					///< pointer to the currently drawn frame
 		Frame *		Frames;					///< pointer to the first frame
 		std::unique_ptr<Internals>	IntCoords;	///< The set of internal coordinate definitions, null if none
-		BasisSet *	Basis;					///< The full basis set used in a computation
+		std::unique_ptr<BasisSet> Basis;        ///< The full basis set used in a computation
 
 		/** efrags is a hash from fragment name to a structure containing
 		 * fragment text and parsed coordinates.  There's only one entry for
@@ -136,7 +136,7 @@ class MoleculeData {
 		 @param Buffer the file buffer stream
 		 */
 		void WriteINDAT(BufferFile * Buffer);
-		inline BasisSet * GetBasisSet(void) const {return Basis;};
+		inline BasisSet * GetBasisSet(void) const { return Basis.get(); };
 		long GetNumBasisFunctions(void) const;
 		inline long GetNumFrames(void) const {return NumFrames;};
 		/**

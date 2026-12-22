@@ -400,7 +400,8 @@ void BasisShell::GetLabel(char * label, short FuncNum, bool UseSphericalHarmonic
 	memcpy(label, text.c_str(), text.size() + 1);
 }
 //Read in a general basis set from a GAMESS log file
-BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, const mpAtom * Atoms) {
+std::unique_ptr<BasisSet> BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms,
+														const mpAtom * Atoms) {
 	long NumShells=0, NextAtom=0, ShellStart=0,
 		fShellStart=0, nTotFuncs=0, LinePos, EndPos, iatom, items;
 	char	LineText[kMaxLineLength+1];
@@ -586,8 +587,8 @@ BasisSet * BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, con
 		}
 		if (fShell >= NumShells) break;
 	}
-	return Basis.release();
-}	/*ParseGAMESSBasisSet*/
+	return Basis;
+} /*ParseGAMESSBasisSet*/
 
 #include <iostream>
 bool BasisSet::ReadMolDenBasisSet(BufferFile * Buffer, long NumAtoms) {

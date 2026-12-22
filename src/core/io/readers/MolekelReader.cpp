@@ -156,9 +156,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		}
 
 		// Now that shells are counted, we can create the BasisSet and parse data
-		MainData->Basis = new BasisSet(nAtoms, nShells);
-		if (MainData->Basis == NULL) error = true;
-		
+		MainData->Basis = std::make_unique<BasisSet>(nAtoms, nShells);
+
 		// go back to the line right after $BASIS so we can parse the data
 		Buffer->SetFilePos(startOfSection);
 		// reiterate through Basis section to get and save BasisSet data
@@ -274,8 +273,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		} // creating BasisSet
 		if (error && !BasisDone) {
 			// Free what we have and set it NULL so dependent functions won't crash
-			if (MainData->Basis != NULL) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 			MessageAlert("Error while reading. No basis set created.");
 		} else {
 			BasisDone = true;

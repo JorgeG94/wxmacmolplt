@@ -239,9 +239,8 @@ static void CheckBasis(const std::string & src) {
 	// of the basis has no atom to map to.
 	std::unique_ptr<mpAtom[]> atoms(new mpAtom[1]);
 	TextBuffer buffer(text);
-	BasisSet * basis = BasisSet::ParseGAMESSBasisSet(&buffer.file, 1, atoms.get());
+	std::unique_ptr<BasisSet> basis = BasisSet::ParseGAMESSBasisSet(&buffer.file, 1, atoms.get());
 	Check(basis == NULL, "basis set naming more atoms than the molecule has is refused");
-	delete basis;
 
 	// A shell label that is not a shell type: the parse throws DataError after
 	// the BasisSet is allocated, which must not leak it (reported by
@@ -251,13 +250,12 @@ static void CheckBasis(const std::string & src) {
 	std::unique_ptr<mpAtom[]> threeAtoms(new mpAtom[3]);
 	TextBuffer damaged(unknown);
 	bool threw = false;
-	BasisSet * parsed = NULL;
+	std::unique_ptr<BasisSet> parsed;
 	try {
 		parsed = BasisSet::ParseGAMESSBasisSet(&damaged.file, 3, threeAtoms.get());
 	} catch (const DataError &) {
 		threw = true;
 	}
-	delete parsed;
 	Check(threw, "basis set with an unknown shell type throws DataError");
 }
 

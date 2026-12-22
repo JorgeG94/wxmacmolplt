@@ -180,13 +180,12 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 		if (Buffer->LocateKeyWord("[GTO]", 5, -1)) {
 				//We really don't know how many shells there will be so this is just
 				//a rough estimate.
-			BasisSet * lbasis = new BasisSet(lFrame->GetNumAtoms(), 5*lFrame->GetNumAtoms());
-			if (lbasis->ReadMolDenBasisSet(Buffer, lFrame->GetNumAtoms())) {
-				if (MainData->Basis) delete MainData->Basis;
-				MainData->Basis = lbasis;
-				lbasis->Normalize(false, false);
-			} else
-				delete lbasis;
+				auto lbasis =
+					std::make_unique<BasisSet>(lFrame->GetNumAtoms(), 5 * lFrame->GetNumAtoms());
+				if (lbasis->ReadMolDenBasisSet(Buffer, lFrame->GetNumAtoms())) {
+					MainData->Basis = std::move(lbasis);
+					MainData->Basis->Normalize(false, false);
+				}
 		}
 		bool sphericalHarmonics=false;
 		//Should look for [5D], [5D10F], [5D7F] to catch unsupported spherical harmonics
