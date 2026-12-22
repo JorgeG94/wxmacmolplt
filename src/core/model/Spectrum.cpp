@@ -55,9 +55,14 @@ double MolarAbsorptivity(const std::vector<ElectronicState> & states, double ene
 }
 
 PlotRange AbsorptionRange(const std::vector<ElectronicState> & states, double fwhm) {
+	const bool anyBright =
+		std::any_of(states.begin(), states.end(), [](const ElectronicState & state) {
+			return state.energyEv > 0.0 && state.oscillatorStrength >= kDarkStrength;
+		});
 	double lowest = 0.0, highest = 0.0;
 	for (const ElectronicState & state : states) {
 		if (!(state.energyEv > 0.0)) continue;
+		if (anyBright && !(state.oscillatorStrength >= kDarkStrength)) continue;
 		lowest = lowest > 0.0 ? std::min(lowest, state.energyEv) : state.energyEv;
 		highest = std::max(highest, state.energyEv);
 	}

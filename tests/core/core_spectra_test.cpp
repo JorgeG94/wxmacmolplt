@@ -268,13 +268,17 @@ void TestAbsorptionCurve() {
 	const std::vector<mmp::ElectronicState> states = {{1, 4.0, 0.0, "triplet"},
 													  {2, 8.0, 0.1, "singlet"}};
 	const mmp::PlotRange range = mmp::AbsorptionRange(states, 0.4);
-	CHECK(Near(range.from, 2.8, 1e-12) && Near(range.to, 9.2, 1e-12));
+	// The dark state at 4 eV does not widen the range.
+	CHECK(Near(range.from, 6.8, 1e-12) && Near(range.to, 9.2, 1e-12));
 	// A wide band does not take the range to zero energy.
-	CHECK(Near(mmp::AbsorptionRange(states, 3.0).from, 2.0, 1e-12));
+	CHECK(Near(mmp::AbsorptionRange(states, 3.0).from, 4.0, 1e-12));
+	// With nothing but dark states they are what is shown.
+	const mmp::PlotRange dark = mmp::AbsorptionRange({{1, 4.0, 0.0, "triplet"}}, 0.4);
+	CHECK(Near(dark.from, 2.8, 1e-12) && Near(dark.to, 5.2, 1e-12));
 
 	const auto ev = mmp::AbsorptionCurve(states, 0.4, mmp::EnergyAxis::ElectronVolts, 50);
 	CHECK(Ascending(ev));
-	CHECK(Near(ev.front().x, 2.8, 1e-12) && Near(ev.back().x, 9.2, 1e-9));
+	CHECK(Near(ev.front().x, 6.8, 1e-12) && Near(ev.back().x, 9.2, 1e-9));
 	// The maximum is a point of the curve however coarse the sampling.
 	CHECK(Near(Top(ev).x, 8.0, 1e-12));
 	CHECK(Near(Top(ev).y, mmp::PeakAbsorptivity(0.1, 0.4), 1e-6));
@@ -282,7 +286,7 @@ void TestAbsorptionCurve() {
 	const auto nm = mmp::AbsorptionCurve(states, 0.4, mmp::EnergyAxis::Nanometres, 50);
 	CHECK(Ascending(nm));
 	CHECK(Near(nm.front().x, 1239.841984 / 9.2, 1e-9));
-	CHECK(Near(nm.back().x, 1239.841984 / 2.8, 1e-9));
+	CHECK(Near(nm.back().x, 1239.841984 / 6.8, 1e-9));
 	CHECK(Near(Top(nm).x, 154.980248, 1e-9));
 	CHECK(Near(Top(nm).y, Top(ev).y, 1e-6)); // not rescaled
 

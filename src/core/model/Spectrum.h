@@ -16,6 +16,8 @@ inline constexpr double kWavenumbersPerEv = 8065.543937; ///< cm^-1 (CODATA 2018
 inline constexpr double kEvNanometres = 1239.841984;     ///< eV * nm (CODATA 2018)
 /// Shieldings of one element closer than this (ppm) are one line.
 inline constexpr double kSameShieldingPpm = 0.01;
+/// A state with a smaller oscillator strength is dark: no band can be seen.
+inline constexpr double kDarkStrength = 1.0e-6;
 
 struct PlotPoint {
 	double x;
@@ -45,8 +47,11 @@ double MolarAbsorptivity(const std::vector<ElectronicState> & states, double ene
 
 enum class EnergyAxis { ElectronVolts, Nanometres };
 
-/// The energies (eV) that show all states with a positive energy, three widths
-/// beyond the outermost; from is kept above half the lowest. {0, 0} without such a state.
+/**
+ * The energies (eV) to plot: three widths beyond the outermost states that are
+ * not dark, or beyond all states when every one is dark; from is kept above
+ * half the lowest of them. {0, 0} without a state of positive energy.
+ */
 PlotRange AbsorptionRange(const std::vector<ElectronicState> & states, double fwhm);
 
 /**
