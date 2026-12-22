@@ -612,7 +612,7 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 									Gradient->ReadXML(listChild);
 									break;
 								case MMP_NormalModes:
-									if (!Vibs) Vibs = new VibRec;
+									if (!Vibs) Vibs = std::make_unique<VibRec>();
 									Vibs->ReadXML(listChild, GetNumAtoms());
 									break;
 								case MMP_Spectra: {

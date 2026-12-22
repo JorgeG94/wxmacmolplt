@@ -68,7 +68,7 @@ class Frame {
 		/// atom is stored; afterwards it is exactly as long as Atoms and kept in step by
 		/// AddAtom and DeleteAtom (so an offset stays with its atom).
 		std::vector<CPoint3D> SpecialAtoms;
-		VibRec *	Vibs;
+		std::unique_ptr<VibRec> Vibs; ///< null when the frame has no normal modes
 		std::vector<OrbitalRec *> Orbs;
 		/// Owned surfaces in display order (the order they were appended in).
 		std::vector<std::unique_ptr<Surface>> Surfaces;
@@ -265,7 +265,7 @@ class Frame {
 		bool HasMaxGradient(void) const;
 		void SetRMSGradient(float val);
 		void SetMaximumGradient(float val);
-		inline VibRec * GetFrequencies(void) const {return Vibs;};
+		inline VibRec * GetFrequencies(void) const { return Vibs.get(); };
 		inline long GetNumberNormalModes(void) const {return ((Vibs!=NULL)?Vibs->GetNumModes():0);}
 		void ParseNormalModes(BufferFile * Buffer, Progress *, WinPrefs *);
 		/** Parse raman intensity information from TDHFX output */	

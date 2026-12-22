@@ -98,10 +98,9 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 
 	//Need to keep the single mode storage separated off as the AddAtom function will delete it
 	//from the Frame record otherwise.
-	VibRec * Mode1Vibs = NULL;
+	std::unique_ptr<VibRec> Mode1Vibs;
 	if (Mode == -1) {
-		Mode1Vibs = new VibRec(1, fileAtoms);
-		if (!Mode1Vibs) throw MemoryError();
+		Mode1Vibs = std::make_unique<VibRec>(1, fileAtoms);
 	}
 	Buffer->SkipnLines(nkinds);
 
@@ -118,24 +117,20 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		if (AtomType==-1) {	//invalid atom type
 				//Choices would seem to be to punt and abort or change to some sort of valid type
 			LogMessage("Error: An invalid Atom Type was encountered in the atom list.");
-			if (Mode1Vibs) delete Mode1Vibs;
 			throw DataError();
 		} 
 		if (test<0) {
 			LogMessage("An error occured while reading the file. Open File Aborted!");
-			if (Mode1Vibs) delete Mode1Vibs;
 			throw DataError();
 		}
 		if (AtomType > 115) {
 			if (Mode < 0) {
 				LogMessage("Error: Special Atom types may not be used with Normal Modes!");
-				if (Mode1Vibs) delete Mode1Vibs;
 				throw DataError();
 			}
 			if (AtomType > 255) {
 				if (((AtomType - 255) < 1)||((AtomType - 255) > fileAtoms)) {
 					LogMessage("Invalid atom number detected in special atom list.");
-					if (Mode1Vibs) delete Mode1Vibs;
 					throw DataError();
 				}
 			}
@@ -152,8 +147,8 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
 		MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
 	}
-	if (Mode1Vibs) lFrame->Vibs = Mode1Vibs;
-	
+	if (Mode1Vibs) lFrame->Vibs = std::move(Mode1Vibs);
+
 	if (fileBonds > 0) {						/* read in the array of bonds */
 		long	ibond=-1, temp;
 		Buffer->GetLine(LineText);
@@ -203,8 +198,8 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 	}
 	if (Mode > 0) {
 		nkinds = 3*(lFrame->GetNumAtoms());		/* In general there will be 3N normal modes */
-		VibRec * lVibs = MainData->cFrame->Vibs = new VibRec(nkinds, fileAtoms);
-		if (!lVibs) throw MemoryError();
+		MainData->cFrame->Vibs = std::make_unique<VibRec>(nkinds, fileAtoms);
+		VibRec * lVibs = MainData->cFrame->Vibs.get();
 		catm = 0;
 		ii=0;
 		try {

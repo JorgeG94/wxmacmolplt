@@ -40,7 +40,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	Energy = 0.0;
 	time = 0.0;
 	IRCPt = 0;
-	Vibs = NULL;
 
 	NextFrame = NULL;
 	PreviousFrame = NULL;
@@ -50,7 +49,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 }
 
 Frame::~Frame(void) {
-	if (Vibs) delete Vibs;
 	if (Orbs.size() > 0) {
 		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
 		while (OrbSet != Orbs.end()) {
@@ -108,10 +106,7 @@ mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
 		}
 	}
 	//Delete any orbitals and normal modes
-	if (Vibs) {
-		delete Vibs;
-		Vibs = NULL;
-	}
+	Vibs.reset();
 	DeleteOrbitals();
 	Surfaces.clear();
 	DiscardSpectrumData();
@@ -420,10 +415,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		}
 
 		// Delete any orbitals and normal modes
-		if (Vibs) {
-			delete Vibs;
-			Vibs = NULL;
-		}
+		Vibs.reset();
 		DeleteOrbitals();
 		Surfaces.clear();
 		DiscardSpectrumData();

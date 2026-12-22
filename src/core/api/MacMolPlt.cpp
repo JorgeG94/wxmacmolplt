@@ -113,7 +113,7 @@ public:
 			}
 		}
 		if (f->Vibs) {
-			const VibRec * v = f->Vibs;
+			const VibRec * v = f->Vibs.get();
 			mmp::Vibrations & o = out.vibrations;
 			out.has_vibrations = true;
 			o.num_modes = v->NumModes;

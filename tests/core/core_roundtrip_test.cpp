@@ -45,8 +45,8 @@
 class CoreAccess {
 public:
 	static const char * Description(const MoleculeData & data) {return data.GetDescription();}
-	static const VibRec * Vibs(const Frame & frame) {return frame.Vibs;}
-	static VibRec * MutableVibs(Frame & frame) {return frame.Vibs;}
+	static const VibRec * Vibs(const Frame & frame) { return frame.Vibs.get(); }
+	static VibRec * MutableVibs(Frame & frame) { return frame.Vibs.get(); }
 	static GradientData * Gradient(Frame & frame) {return frame.Gradient.get();}
 	static const std::vector<EnergyValue> & Energies(const Frame & frame) {return frame.Energies;}
 	// GetInputData() creates the options when there are none, which the write would then carry.

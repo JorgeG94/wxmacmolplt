@@ -294,7 +294,7 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 		}
 
 		if (frame->Vibs) {
-			const VibRec * v = frame->Vibs;
+			const VibRec * v = frame->Vibs.get();
 			fprintf(out, "vibrations: modes %ld\n", v->NumModes);
 			fprintf(out, "  frequencies:");
 			for (size_t i = 0; i < v->Frequencies.size(); i++)

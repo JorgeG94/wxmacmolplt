@@ -570,9 +570,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 	if ((0<lFrame->GetNumAtoms())&&(Buffer->LocateKeyWord("$FREQ", 5))) {
 		Buffer->SkipnLines(1);	// skip $FREQ line
 		// create the VibRec
-		lFrame->Vibs = new VibRec(3*lFrame->GetNumAtoms(), lFrame->GetNumAtoms());
-		//continue only if we're successful
-		if (lFrame->Vibs != NULL) {
+		lFrame->Vibs = std::make_unique<VibRec>(3 * lFrame->GetNumAtoms(), lFrame->GetNumAtoms());
+		{
 			long nModes=0;
 			char freq[kMaxLineLength];
 			bool error = false;	//Use the error flag to bail out once we hit an error
@@ -624,7 +623,6 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 			lFrame->Vibs->Resize(nModes);
 		}
 	} // vibrational frequencies done
-	// Don't need an else, case, since lFrame->Vibs would be NULL, anyway
 	// We don't handle the $DIPOLE section in MKL files
 	// OpenMKLFile() can return "success" because we are done parsing the file
 	return 1;

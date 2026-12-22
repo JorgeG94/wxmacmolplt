@@ -52,13 +52,14 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 				NumActiveAtoms = GetNumAtoms() - NumSIMOMMAtoms;
 				NumModes = (NumActiveAtoms)*3;
 			}
-			VibRec * lVibs = Vibs = new VibRec(NumModes, GetNumAtoms());
+			Vibs = std::make_unique<VibRec>(NumModes, GetNumAtoms());
+			VibRec * lVibs = Vibs.get();
 
-	//insufficient memory available to store the normal modes, so abort reading them in...
-	// should alert the user to the reason he didn't get normal modes...
-	//		if (!lVibs) {
-	//			break;
-	//		}
+			//insufficient memory available to store the normal modes, so abort reading them in...
+			// should alert the user to the reason he didn't get normal modes...
+			//		if (!lVibs) {
+			//			break;
+			//		}
 			long	imode=0, ifreq, LastPass=0, test, cmode;
 			int		nchar;
 			char	LineText[kMaxLineLength], token[kMaxLineLength];
@@ -255,17 +256,15 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 			}
 			lVibs->NumModes = LastPass;
 		}
-	}	//trap errors here and delete the VibRec
-	catch (const std::bad_alloc &) {//Memory error, cleanup and return.
-		if (Vibs) { delete Vibs; Vibs = NULL; }
+	} //trap errors here and discard the VibRec
+	catch (const std::bad_alloc &) { //Memory error, cleanup and return.
+		Vibs.reset();
 		MessageAlert("Insufficient memory to read normal modes. Normal Modes will be skipped!");
-	}
-	catch (UserCancel) {//We need to rethrow this one since the whole operation should be aborted
-		if (Vibs) { delete Vibs; Vibs = NULL; }
+	} catch (UserCancel) { //We need to rethrow this one since the whole operation should be aborted
+		Vibs.reset();
 		throw;
-	}
-	catch (...) {//File and data errors. Either way delete the vectors and return.
-		if (Vibs) { delete Vibs; Vibs = NULL; }
+	} catch (...) { //File and data errors. Either way delete the vectors and return.
+		Vibs.reset();
 		MessageAlert("Error parsing normal modes. Normal modes will be skipped.");
 	}
 }
@@ -301,8 +300,9 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 		if (Buffer->LocateKeyWord("[FREQ]", 6)) {
 			Buffer->SkipnLines(1);
 			long NumModes = 3*GetNumAtoms();
-			VibRec * lVibs = Vibs = new VibRec(NumModes, GetNumAtoms());
-			
+			Vibs = std::make_unique<VibRec>(NumModes, GetNumAtoms());
+			VibRec * lVibs = Vibs.get();
+
 			char	LineText[kMaxLineLength], token[kMaxLineLength];
 			for (int i=0; i<NumModes; i++) {
 				Buffer->GetLine(LineText);
@@ -367,13 +367,12 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 			}
 			lVibs->NumModes = NumModes;
 		}
-	}	//trap errors here and delete the VibRec
-	catch (const std::bad_alloc &) {//Memory error, cleanup and return.
-		if (Vibs) { delete Vibs; Vibs = NULL; }
+	} //trap errors here and discard the VibRec
+	catch (const std::bad_alloc &) { //Memory error, cleanup and return.
+		Vibs.reset();
 		MessageAlert("Insufficient memory to read normal modes. Normal Modes will be skipped!");
-	}
-	catch (...) {//File and data errors. Either way delete the vectors and return.
-		if (Vibs) { delete Vibs; Vibs = NULL; }
+	} catch (...) { //File and data errors. Either way delete the vectors and return.
+		Vibs.reset();
 		MessageAlert("Error parsing normal modes. Normal modes will be skipped.");
 	}
 }
