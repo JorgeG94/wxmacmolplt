@@ -938,7 +938,7 @@ class StatPtGroup {
 		inline float GetStatJump(void) const {return StatJumpSize;};
 		inline void SetStatJump(float NewVal) {if (NewVal>0.0) StatJumpSize = NewVal;};
 		inline long GetModeFollow(void) const {return ModeFollow;};
-		inline void SetModeFollow(long NewVal) {if (NewVal>0) ModeFollow = 1;};
+		inline void SetModeFollow(long NewVal) {if (NewVal>0) ModeFollow = NewVal;};
 		static const char * GetMethodText(OptMethod d);
 		inline short GetMethod(void) const {return method;};
 		inline void SetMethod(short NewVal) {if ((NewVal>0)&&(NewVal<=NumberStatPtOptMethods)) method = NewVal;};

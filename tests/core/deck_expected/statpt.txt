@@ -147,8 +147,8 @@
 !---- optimize: all settings, round 4
 (nothing)
 !---- optimize: all settings, round 5
- $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid DXMAX=1e-07 STPT=.TRUE. 
-    STSTEP=0.02 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid DXMAX=1e-07 IFOLOW=2 
+    STPT=.TRUE. STSTEP=0.02 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
 [message] Invalid method in GetMethodText
 !---- optimize: all settings, round 6
 (nothing)
@@ -355,7 +355,7 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- saddle point: ifolow=on
- $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 IFOLOW=2 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- saddle point: stpt=on
@@ -410,8 +410,8 @@
 !---- saddle point: all settings, round 4
 (nothing)
 !---- saddle point: all settings, round 5
- $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid DXMAX=1e-07 STPT=.TRUE. 
-    STSTEP=0.02 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid DXMAX=1e-07 IFOLOW=2 
+    STPT=.TRUE. STSTEP=0.02 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
 [message] Invalid method in GetMethodText
 !---- saddle point: all settings, round 6
 (nothing)
@@ -619,8 +619,8 @@
 !---- with trust radii and STPT: all settings, round 4
 (nothing)
 !---- with trust radii and STPT: all settings, round 5
- $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid DXMAX=1e-07 STPT=.TRUE. 
-    STSTEP=0.02 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid DXMAX=1e-07 IFOLOW=2 
+    STPT=.TRUE. STSTEP=0.02 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
 [message] Invalid method in GetMethodText
 !---- with trust radii and STPT: all settings, round 6
 (nothing)
@@ -1506,7 +1506,7 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 328: run=6 nstep=1 dxmax=0.3 ifolow=on hess=3 nprt=on
- $STATPT OPTTOL=0.0001 NSTEP=1 DXMAX=0.3 HESS=CALC NPRT=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=1 DXMAX=0.3 IFOLOW=2 HESS=CALC NPRT=1 $END
 !---- sweep 329: run=31 dxmax=1e-07 trmax=0.7 ifolow=on stpt=on hess=1 ihrep=1 nprt=on
 (nothing)
 !---- sweep 330: opttol=0.000123456 method=2 trmax=0.7 hess=3 ihrep=5 nprt=on hssend=on
@@ -1947,10 +1947,10 @@
 (nothing)
 !---- sweep 0: opttol=0.001 method=2 dxmax=1e-07 notrupd=on trmax=0.7 trmin=0.2 ifolow=on stpt=on hess=3 hssend=on
  $STATPT OPTTOL=0.001 NSTEP=20 Method=RFO DXMAX=1e-07 TRUPD=.FALSE. TRMAX=0.7 
-    TRMIN=0.2 STPT=.TRUE. HESS=CALC HSSEND=.t. $END
+    TRMIN=0.2 IFOLOW=2 STPT=.TRUE. HESS=CALC HSSEND=.t. $END
 !---- sweep 1: method=4 notrupd=on ifolow=on stpt=on ststep=0.02 hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 Method=SCHLEGEL STPT=.TRUE. STSTEP=0.02 
-    HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 Method=SCHLEGEL IFOLOW=2 STPT=.TRUE. 
+    STSTEP=0.02 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 2: run=11 opttol=0.001 nstep=50 dxmax=0.3 trmax=0.7 trmin=0.05 stpt=on ststep=0.01 ihrep=1 hssend=on
@@ -1965,7 +1965,8 @@
 !---- sweep 5: run=10 opttol=0.001 method=4 dxmax=1e-07 notrupd=on trmin=0.050001 nprt=on
 (nothing)
 !---- sweep 6: opttol=0.001 notrupd=on trmin=0.050001 ifolow=on stpt=on hess=1 nprt=on
- $STATPT OPTTOL=0.001 NSTEP=20 TRUPD=.FALSE. STPT=.TRUE. HESS=GUESS NPRT=1 $END
+ $STATPT OPTTOL=0.001 NSTEP=20 TRUPD=.FALSE. IFOLOW=2 STPT=.TRUE. HESS=GUESS 
+    NPRT=1 $END
 !---- sweep 7: run=13 opttol=0.001 notrupd=on trmax=0.7 stpt=on ststep=0.010001 hess=2
  $STATPT OPTTOL=0.001 NSTEP=20 TRUPD=.FALSE. TRMAX=0.7 STPT=.TRUE. HESS=READ 
     $END
@@ -1974,16 +1975,16 @@
 !---- sweep 8: run=7 opttol=1e-05 nstep=1 notrupd=on trmin=0.05 ifolow=on hess=2 ihrep=5
 (nothing)
 !---- sweep 9: opttol=1e-05 trmin=0.050001 ifolow=on stpt=on hess=1 hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=20 STPT=.TRUE. HESS=GUESS HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=20 IFOLOW=2 STPT=.TRUE. HESS=GUESS HSSEND=.t. $END
 !---- sweep 10: nstep=1 method=6 dxmax=1e-07 ifolow=on stpt=on ststep=0.01 hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=1 Method=invalid DXMAX=1e-07 STPT=.TRUE. 
+ $STATPT OPTTOL=0.0001 NSTEP=1 Method=invalid DXMAX=1e-07 IFOLOW=2 STPT=.TRUE. 
     HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] Invalid method in GetMethodText
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 11: nstep=50 dxmax=0.3 notrupd=on trmax=0.7 ifolow=on ststep=0.010001 hess=2 ihrep=1 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=50 DXMAX=0.3 TRUPD=.FALSE. TRMAX=0.7 HESS=READ 
-    IHREP=1 NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=50 DXMAX=0.3 TRUPD=.FALSE. TRMAX=0.7 IFOLOW=2 
+    HESS=READ IHREP=1 NPRT=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 12: opttol=0.001 nstep=1 trmax=0.7 stpt=on ststep=0.02 hssend=on
@@ -1991,16 +1992,17 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 13: opttol=1e-05 nstep=1 method=3 dxmax=0.3 trmax=0.7 ifolow=on stpt=on ststep=0.01
- $STATPT OPTTOL=1e-05 NSTEP=1 DXMAX=0.3 TRMAX=0.7 STPT=.TRUE. $END
+ $STATPT OPTTOL=1e-05 NSTEP=1 DXMAX=0.3 TRMAX=0.7 IFOLOW=2 STPT=.TRUE. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 14: opttol=1e-05 method=4 dxmax=0.3 ifolow=on stpt=on ststep=0.01 hess=2 ihrep=5 hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=20 Method=SCHLEGEL DXMAX=0.3 STPT=.TRUE. HESS=READ 
-    IHREP=5 HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=20 Method=SCHLEGEL DXMAX=0.3 IFOLOW=2 STPT=.TRUE. 
+    HESS=READ IHREP=5 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 15: opttol=0.001 nstep=50 method=6 dxmax=0.3 ifolow=on ststep=0.01 hess=1 nprt=on
- $STATPT OPTTOL=0.001 NSTEP=50 Method=invalid DXMAX=0.3 HESS=GUESS NPRT=1 $END
+ $STATPT OPTTOL=0.001 NSTEP=50 Method=invalid DXMAX=0.3 IFOLOW=2 HESS=GUESS 
+    NPRT=1 $END
 [message] Invalid method in GetMethodText
 !---- sweep 16: opttol=0.000123456 method=3 trmin=0.050001 stpt=on ihrep=5 hssend=on
  $STATPT OPTTOL=0.000123456 NSTEP=20 STPT=.TRUE. IHREP=5 HSSEND=.t. $END
@@ -2011,7 +2013,7 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 18: opttol=0.000123456 nstep=50 trmax=0.7 ifolow=on ststep=0.02 ihrep=5 nprt=on
- $STATPT OPTTOL=0.000123456 NSTEP=50 TRMAX=0.7 IHREP=5 NPRT=1 $END
+ $STATPT OPTTOL=0.000123456 NSTEP=50 TRMAX=0.7 IFOLOW=2 IHREP=5 NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 19: run=8 nstep=1 notrupd=on trmax=0.7 trmin=0.050001 stpt=on ststep=0.01 nprt=on hssend=on
@@ -2020,7 +2022,8 @@
  $STATPT OPTTOL=1e-05 NSTEP=20 Method=NR HESS=GUESS IHREP=5 NPRT=1 HSSEND=.t. 
     $END
 !---- sweep 21: dxmax=1e-07 trmax=0.7 trmin=0.050001 ifolow=on ihrep=1 hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 DXMAX=1e-07 TRMAX=0.7 IHREP=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 DXMAX=1e-07 TRMAX=0.7 IFOLOW=2 IHREP=1 
+    HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 22: run=26 opttol=0.001 method=3 dxmax=0.3 trmax=0.7 nprt=on
@@ -2035,14 +2038,15 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 26: opttol=0.001 nstep=1 method=4 dxmax=1e-07 notrupd=on trmax=0.7 ifolow=on ststep=0.01 hssend=on
- $STATPT OPTTOL=0.001 NSTEP=1 Method=SCHLEGEL DXMAX=1e-07 HSSEND=.t. $END
+ $STATPT OPTTOL=0.001 NSTEP=1 Method=SCHLEGEL DXMAX=1e-07 IFOLOW=2 HSSEND=.t. 
+    $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 27: opttol=0.000123456 nstep=50 notrupd=on hess=1 nprt=on
  $STATPT OPTTOL=0.000123456 NSTEP=50 TRUPD=.FALSE. HESS=GUESS NPRT=1 $END
 !---- sweep 28: opttol=1e-05 nstep=1 method=5 dxmax=1e-07 trmax=0.7 trmin=0.050001 ifolow=on hess=2 ihrep=1 hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=1 Method=CONOPT DXMAX=1e-07 HESS=READ IHREP=1 
-    HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=1 Method=CONOPT DXMAX=1e-07 IFOLOW=2 HESS=READ 
+    IHREP=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 29: run=32 nstep=1 method=1 dxmax=1e-07 trmax=0.7 trmin=0.05 ifolow=on ihrep=1 nprt=on
@@ -2080,7 +2084,7 @@
 !---- sweep 40: run=8 opttol=0.000123456 dxmax=0.3 notrupd=on ifolow=on ststep=0.010001 nprt=on hssend=on
 (nothing)
 !---- sweep 41: trmin=0.050001 ifolow=on nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 IFOLOW=2 NPRT=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 42: method=2 trmin=0.05 stpt=on ststep=0.01 hess=1 ihrep=1
@@ -2098,7 +2102,7 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 46: opttol=1e-05 method=1 dxmax=0.3 trmax=0.7 trmin=0.05 ifolow=on nprt=on hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=20 Method=NR NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=20 Method=NR IFOLOW=2 NPRT=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 47: run=32 nstep=50 method=2 dxmax=0.3 trmax=0.7 trmin=0.05 ststep=0.02 nprt=on hssend=on
@@ -2110,16 +2114,16 @@
 !---- sweep 50: run=16 dxmax=0.3 trmin=0.2 ifolow=on stpt=on hess=3 hssend=on
 (nothing)
 !---- sweep 51: nstep=1 method=1 trmax=0.7 ifolow=on stpt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=1 Method=NR STPT=.TRUE. HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=1 Method=NR IFOLOW=2 STPT=.TRUE. HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 52: method=3 dxmax=0.3 notrupd=on trmax=0.7 ifolow=on ihrep=5 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 DXMAX=0.3 TRUPD=.FALSE. TRMAX=0.7 IHREP=5 
-    NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 DXMAX=0.3 TRUPD=.FALSE. TRMAX=0.7 IFOLOW=2 
+    IHREP=5 NPRT=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 53: nstep=1 method=2 notrupd=on ifolow=on ststep=0.01
- $STATPT OPTTOL=0.0001 NSTEP=1 Method=RFO TRUPD=.FALSE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=1 Method=RFO TRUPD=.FALSE. IFOLOW=2 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 54: nstep=1 dxmax=1e-07 hess=2 ihrep=5
@@ -2174,7 +2178,7 @@
 !---- sweep 71: run=5 opttol=0.001 method=6 notrupd=on trmin=0.050001 ifolow=on stpt=on hess=2 nprt=on hssend=on
 (nothing)
 !---- sweep 72: ifolow=on stpt=on ststep=0.01 nprt=on
- $STATPT OPTTOL=0.0001 NSTEP=20 STPT=.TRUE. NPRT=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 IFOLOW=2 STPT=.TRUE. NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 73: method=2 trmax=0.7 trmin=0.050001 stpt=on ststep=0.02 ihrep=5 nprt=on
@@ -2215,7 +2219,8 @@
 [message] Invalid method in GetMethodText
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 84: nstep=1 trmin=0.05 ifolow=on stpt=on hess=1 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=1 STPT=.TRUE. HESS=GUESS NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=1 IFOLOW=2 STPT=.TRUE. HESS=GUESS NPRT=1 
+    HSSEND=.t. $END
 !---- sweep 85: method=6 notrupd=on trmax=0.7 trmin=0.2 stpt=on ststep=0.01 hess=2 ihrep=5 nprt=on
  $STATPT OPTTOL=0.0001 NSTEP=20 Method=invalid STPT=.TRUE. HESS=READ IHREP=5 
     NPRT=1 $END
@@ -2244,17 +2249,18 @@
 !---- sweep 92: run=14 dxmax=0.3 notrupd=on trmax=0.7 ifolow=on stpt=on hess=3 ihrep=1 hssend=on
 (nothing)
 !---- sweep 93: opttol=0.001 nstep=1 method=5 dxmax=0.3 notrupd=on ifolow=on stpt=on ststep=0.010001 hess=3 ihrep=5
- $STATPT OPTTOL=0.001 NSTEP=1 Method=CONOPT DXMAX=0.3 STPT=.TRUE. HESS=CALC 
-    IHREP=5 $END
+ $STATPT OPTTOL=0.001 NSTEP=1 Method=CONOPT DXMAX=0.3 IFOLOW=2 STPT=.TRUE. 
+    HESS=CALC IHREP=5 $END
 !---- sweep 94: opttol=1e-05 nstep=1 dxmax=1e-07 notrupd=on trmax=0.7 ifolow=on stpt=on ststep=0.01 hess=1 ihrep=1 hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=1 DXMAX=1e-07 TRUPD=.FALSE. TRMAX=0.7 STPT=.TRUE. 
-    HESS=GUESS IHREP=1 HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=1 DXMAX=1e-07 TRUPD=.FALSE. TRMAX=0.7 IFOLOW=2 
+    STPT=.TRUE. HESS=GUESS IHREP=1 HSSEND=.t. $END
 !---- sweep 95: nstep=50 method=4 dxmax=1e-07 trmax=0.7 trmin=0.2 nprt=on
  $STATPT OPTTOL=0.0001 NSTEP=50 Method=SCHLEGEL DXMAX=1e-07 NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 96: opttol=0.000123456 nstep=50 method=6 notrupd=on ifolow=on hess=2 ihrep=1
- $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid HESS=READ IHREP=1 $END
+ $STATPT OPTTOL=0.000123456 NSTEP=50 Method=invalid IFOLOW=2 HESS=READ IHREP=1 
+    $END
 ! A $HESS group must be manually added to this file!
 [message] Invalid method in GetMethodText
 [message] You must manually add a $HESS group to the input file!
@@ -2271,20 +2277,20 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 100: opttol=0.000123456 nstep=1 method=6 trmin=0.2 ifolow=on ststep=0.02 hess=1 ihrep=1 nprt=on
- $STATPT OPTTOL=0.000123456 NSTEP=1 Method=invalid HESS=GUESS IHREP=1 NPRT=1 
-    $END
+ $STATPT OPTTOL=0.000123456 NSTEP=1 Method=invalid IFOLOW=2 HESS=GUESS IHREP=1 
+    NPRT=1 $END
 [message] Invalid method in GetMethodText
 !---- sweep 101: opttol=0.000123456 trmin=0.05 ihrep=1 hssend=on
  $STATPT OPTTOL=0.000123456 NSTEP=20 IHREP=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 102: notrupd=on trmax=0.7 trmin=0.2 ifolow=on ststep=0.01 ihrep=5 hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 TRUPD=.FALSE. TRMAX=0.7 TRMIN=0.2 IHREP=5 
-    HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 TRUPD=.FALSE. TRMAX=0.7 TRMIN=0.2 IFOLOW=2 
+    IHREP=5 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 103: nstep=50 method=6 ifolow=on ststep=0.02 ihrep=5
- $STATPT OPTTOL=0.0001 NSTEP=50 Method=invalid IHREP=5 $END
+ $STATPT OPTTOL=0.0001 NSTEP=50 Method=invalid IFOLOW=2 IHREP=5 $END
 ! A $HESS group must be manually added to this file!
 [message] Invalid method in GetMethodText
 [message] You must manually add a $HESS group to the input file!
@@ -2306,8 +2312,8 @@
  $STATPT OPTTOL=0.0001 NSTEP=50 DXMAX=1e-07 STPT=.TRUE. IHREP=1 NPRT=1 
     HSSEND=.t. $END
 !---- sweep 111: nstep=50 dxmax=1e-07 notrupd=on trmax=0.7 ifolow=on ststep=0.010001 ihrep=5 hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=50 DXMAX=1e-07 TRUPD=.FALSE. TRMAX=0.7 IHREP=5 
-    HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=50 DXMAX=1e-07 TRUPD=.FALSE. TRMAX=0.7 IFOLOW=2 
+    IHREP=5 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 112: nstep=1 dxmax=1e-07 ststep=0.010001 nprt=on
@@ -2315,13 +2321,15 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 113: nstep=50 notrupd=on ifolow=on stpt=on ststep=0.010001 hess=1
- $STATPT OPTTOL=0.0001 NSTEP=50 TRUPD=.FALSE. STPT=.TRUE. HESS=GUESS $END
+ $STATPT OPTTOL=0.0001 NSTEP=50 TRUPD=.FALSE. IFOLOW=2 STPT=.TRUE. HESS=GUESS 
+    $END
 !---- sweep 114: trmin=0.050001 stpt=on ststep=0.01 hssend=on
  $STATPT OPTTOL=0.0001 NSTEP=20 STPT=.TRUE. HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 115: nstep=50 method=5 dxmax=0.3 trmin=0.05 ifolow=on stpt=on
- $STATPT OPTTOL=0.0001 NSTEP=50 Method=CONOPT DXMAX=0.3 STPT=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=50 Method=CONOPT DXMAX=0.3 IFOLOW=2 STPT=.TRUE. 
+    $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 116: opttol=0.000123456 nstep=50 method=5 dxmax=1e-07 trmax=0.7 trmin=0.05 stpt=on hssend=on
@@ -2335,8 +2343,8 @@
 !---- sweep 118: run=26 dxmax=0.3 trmax=0.7 nprt=on
 (nothing)
 !---- sweep 119: opttol=1e-05 nstep=50 notrupd=on trmin=0.050001 ifolow=on stpt=on hess=3 ihrep=5 nprt=on hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=50 TRUPD=.FALSE. STPT=.TRUE. HESS=CALC IHREP=5 
-    NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=50 TRUPD=.FALSE. IFOLOW=2 STPT=.TRUE. HESS=CALC 
+    IHREP=5 NPRT=1 HSSEND=.t. $END
 !---- sweep 120: opttol=0.000123456 nstep=50 method=5 dxmax=0.3 notrupd=on trmin=0.050001 hssend=on
  $STATPT OPTTOL=0.000123456 NSTEP=50 Method=CONOPT DXMAX=0.3 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
@@ -2351,13 +2359,13 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 123: opttol=0.001 method=2 dxmax=1e-07 notrupd=on ifolow=on hess=2 ihrep=1 nprt=on
- $STATPT OPTTOL=0.001 NSTEP=20 Method=RFO DXMAX=1e-07 TRUPD=.FALSE. HESS=READ 
-    IHREP=1 NPRT=1 $END
+ $STATPT OPTTOL=0.001 NSTEP=20 Method=RFO DXMAX=1e-07 TRUPD=.FALSE. IFOLOW=2 
+    HESS=READ IHREP=1 NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 124: opttol=0.000123456 nstep=1 notrupd=on trmax=0.7 trmin=0.2 ifolow=on ststep=0.01 ihrep=1 nprt=on hssend=on
- $STATPT OPTTOL=0.000123456 NSTEP=1 TRUPD=.FALSE. TRMAX=0.7 TRMIN=0.2 IHREP=1 
-    NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.000123456 NSTEP=1 TRUPD=.FALSE. TRMAX=0.7 TRMIN=0.2 IFOLOW=2 
+    IHREP=1 NPRT=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 125: opttol=0.001 nstep=1 method=5 hess=2 nprt=on hssend=on
@@ -2378,20 +2386,22 @@
 !---- sweep 131: run=20 method=6 notrupd=on trmax=0.7 trmin=0.05 hess=2 ihrep=1 hssend=on
 (nothing)
 !---- sweep 132: dxmax=1e-07 trmin=0.05 ifolow=on stpt=on ststep=0.01 hess=3 hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 DXMAX=1e-07 STPT=.TRUE. HESS=CALC HSSEND=.t. 
-    $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 DXMAX=1e-07 IFOLOW=2 STPT=.TRUE. HESS=CALC 
+    HSSEND=.t. $END
 !---- sweep 133: opttol=0.001 trmax=0.7 trmin=0.05 ifolow=on stpt=on ihrep=1 nprt=on
- $STATPT OPTTOL=0.001 NSTEP=20 TRMAX=0.7 STPT=.TRUE. IHREP=1 NPRT=1 $END
+ $STATPT OPTTOL=0.001 NSTEP=20 TRMAX=0.7 IFOLOW=2 STPT=.TRUE. IHREP=1 NPRT=1 
+    $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 134: opttol=0.001 method=4 dxmax=1e-07 ifolow=on nprt=on
- $STATPT OPTTOL=0.001 NSTEP=20 Method=SCHLEGEL DXMAX=1e-07 NPRT=1 $END
+ $STATPT OPTTOL=0.001 NSTEP=20 Method=SCHLEGEL DXMAX=1e-07 IFOLOW=2 NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 135: run=24 opttol=1e-05 notrupd=on trmin=0.2 ifolow=on hess=2 nprt=on hssend=on
 (nothing)
 !---- sweep 136: method=4 trmax=0.7 ifolow=on ihrep=1 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 Method=SCHLEGEL IHREP=1 NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 Method=SCHLEGEL IFOLOW=2 IHREP=1 NPRT=1 
+    HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 137: trmax=0.7 stpt=on nprt=on hssend=on
@@ -2401,14 +2411,15 @@
 !---- sweep 138: run=33 opttol=0.000123456 nstep=50 method=2 trmax=0.7 stpt=on ststep=0.01 nprt=on
 (nothing)
 !---- sweep 139: opttol=0.000123456 nstep=1 dxmax=1e-07 ifolow=on stpt=on ihrep=5 hssend=on
- $STATPT OPTTOL=0.000123456 NSTEP=1 DXMAX=1e-07 STPT=.TRUE. IHREP=5 HSSEND=.t. 
-    $END
+ $STATPT OPTTOL=0.000123456 NSTEP=1 DXMAX=1e-07 IFOLOW=2 STPT=.TRUE. IHREP=5 
+    HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 140: run=23 nstep=1 method=4 dxmax=1e-07 trmax=0.7 ifolow=on hess=3 hssend=on
 (nothing)
 !---- sweep 141: nstep=1 notrupd=on trmin=0.050001 ifolow=on stpt=on hess=1 ihrep=1
- $STATPT OPTTOL=0.0001 NSTEP=1 TRUPD=.FALSE. STPT=.TRUE. HESS=GUESS IHREP=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=1 TRUPD=.FALSE. IFOLOW=2 STPT=.TRUE. HESS=GUESS 
+    IHREP=1 $END
 !---- sweep 142: run=15 opttol=0.001 dxmax=0.3 trmax=0.7 ifolow=on ststep=0.010001 ihrep=1 nprt=on
 (nothing)
 !---- sweep 143: run=10 opttol=0.000123456 nstep=1 dxmax=0.3 trmin=0.05 stpt=on ihrep=5 hssend=on
@@ -2418,8 +2429,8 @@
 !---- sweep 145: run=31 method=6 dxmax=0.3 trmax=0.7 ifolow=on
 (nothing)
 !---- sweep 146: opttol=0.000123456 nstep=1 dxmax=0.3 trmax=0.7 trmin=0.05 ifolow=on stpt=on ststep=0.010001 hssend=on
- $STATPT OPTTOL=0.000123456 NSTEP=1 DXMAX=0.3 TRMAX=0.7 STPT=.TRUE. HSSEND=.t. 
-    $END
+ $STATPT OPTTOL=0.000123456 NSTEP=1 DXMAX=0.3 TRMAX=0.7 IFOLOW=2 STPT=.TRUE. 
+    HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 147: nstep=50 method=6 notrupd=on ststep=0.010001 nprt=on hssend=on
@@ -2439,8 +2450,8 @@
  $STATPT OPTTOL=0.0001 NSTEP=20 Method=invalid STPT=.TRUE. HESS=CALC $END
 [message] Invalid method in GetMethodText
 !---- sweep 151: opttol=1e-05 nstep=1 dxmax=1e-07 trmax=0.7 ifolow=on stpt=on ihrep=1 hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=1 DXMAX=1e-07 TRMAX=0.7 STPT=.TRUE. IHREP=1 
-    HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=1 DXMAX=1e-07 TRMAX=0.7 IFOLOW=2 STPT=.TRUE. 
+    IHREP=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 152: run=14 method=2 dxmax=0.3 trmin=0.050001 stpt=on ihrep=1 nprt=on
@@ -2477,10 +2488,10 @@
 !---- sweep 164: opttol=0.000123456 trmin=0.05 hess=3 ihrep=5 nprt=on hssend=on
  $STATPT OPTTOL=0.000123456 NSTEP=20 HESS=CALC IHREP=5 NPRT=1 HSSEND=.t. $END
 !---- sweep 165: opttol=1e-05 ifolow=on hess=1 hssend=on
- $STATPT OPTTOL=1e-05 NSTEP=20 HESS=GUESS HSSEND=.t. $END
+ $STATPT OPTTOL=1e-05 NSTEP=20 IFOLOW=2 HESS=GUESS HSSEND=.t. $END
 !---- sweep 166: nstep=1 method=6 ifolow=on stpt=on hess=2 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=1 Method=invalid STPT=.TRUE. HESS=READ NPRT=1 
-    HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=1 Method=invalid IFOLOW=2 STPT=.TRUE. HESS=READ 
+    NPRT=1 HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] Invalid method in GetMethodText
 [message] You must manually add a $HESS group to the input file!
@@ -2499,13 +2510,13 @@
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 172: trmin=0.05 ifolow=on ststep=0.01 hess=3 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=20 HESS=CALC NPRT=1 HSSEND=.t. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 IFOLOW=2 HESS=CALC NPRT=1 HSSEND=.t. $END
 !---- sweep 173: opttol=1e-05 method=2 ifolow=on ststep=0.010001 nprt=on
- $STATPT OPTTOL=1e-05 NSTEP=20 Method=RFO NPRT=1 $END
+ $STATPT OPTTOL=1e-05 NSTEP=20 Method=RFO IFOLOW=2 NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 174: nstep=50 method=3 notrupd=on trmax=0.7 ifolow=on ihrep=5 nprt=on hssend=on
- $STATPT OPTTOL=0.0001 NSTEP=50 TRUPD=.FALSE. TRMAX=0.7 IHREP=5 NPRT=1 
+ $STATPT OPTTOL=0.0001 NSTEP=50 TRUPD=.FALSE. TRMAX=0.7 IFOLOW=2 IHREP=5 NPRT=1 
     HSSEND=.t. $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
@@ -2533,13 +2544,14 @@
 !---- sweep 183: run=12 dxmax=0.3 trmax=0.7 ststep=0.01 hess=2 ihrep=5 nprt=on
 (nothing)
 !---- sweep 184: method=1 notrupd=on ifolow=on stpt=on ihrep=1 nprt=on
- $STATPT OPTTOL=0.0001 NSTEP=20 Method=NR STPT=.TRUE. IHREP=1 NPRT=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 Method=NR IFOLOW=2 STPT=.TRUE. IHREP=1 NPRT=1 
+    $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 185: run=8 nstep=50 method=1 trmax=0.7 ifolow=on ihrep=5 hssend=on
 (nothing)
 !---- sweep 186: notrupd=on ifolow=on nprt=on
- $STATPT OPTTOL=0.0001 NSTEP=20 TRUPD=.FALSE. NPRT=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 TRUPD=.FALSE. IFOLOW=2 NPRT=1 $END
 ! A $HESS group must be manually added to this file!
 [message] You must manually add a $HESS group to the input file!
 !---- sweep 187: run=7 opttol=0.001 method=6 dxmax=1e-07 trmin=0.050001 ifolow=on stpt=on hess=1 ihrep=5 nprt=on
@@ -2563,7 +2575,8 @@
 !---- sweep 195: run=2 nstep=1 method=3 trmin=0.05 ifolow=on stpt=on ststep=0.01 ihrep=1 nprt=on
 (nothing)
 !---- sweep 196: opttol=1e-05 nstep=1 method=2 trmin=0.05 ifolow=on stpt=on hess=3 ihrep=1
- $STATPT OPTTOL=1e-05 NSTEP=1 Method=RFO STPT=.TRUE. HESS=CALC IHREP=1 $END
+ $STATPT OPTTOL=1e-05 NSTEP=1 Method=RFO IFOLOW=2 STPT=.TRUE. HESS=CALC IHREP=1 
+    $END
 !---- sweep 197: run=30 opttol=0.001 nstep=50 notrupd=on trmax=0.7 trmin=0.050001 stpt=on ststep=0.01 nprt=on
 (nothing)
 !---- sweep 198: dxmax=1e-07 hess=2 ihrep=1 nprt=on

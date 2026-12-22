@@ -373,6 +373,14 @@ if(MMP_BUILD_TESTS)
         COMMAND core_inputdata_copy_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # What the GAMESS input option setters store.
+    add_executable(core_deck_defects_test tests/core/core_deck_defects_test.cpp)
+    target_link_libraries(core_deck_defects_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_deck_defects_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/deck-defects COMMAND core_deck_defects_test)
+
     if(MMP_BUILD_APP)
         # Structure::ReadXML of the builder's structure library: BuilderCML.cpp
         # on its own (wxString, no display), against the core library.
