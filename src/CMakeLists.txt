@@ -15,6 +15,7 @@ add_library(macmolplt_core STATIC
     core/model/Geometries.cpp
     core/model/GoldenDump.cpp
     core/model/Gradient.cpp
+    core/model/HessianModes.cpp
     core/model/Internals.cpp
     core/model/MMPPrefs.cpp
     core/model/Scene.cpp
@@ -97,6 +98,7 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/model/HessianModes.cpp
             core/model/GoldenDump.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp

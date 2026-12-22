@@ -78,6 +78,13 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/reader-input-defects
         COMMAND core_reader_input_defects_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+    # Normal modes reconstructed from a Hessian, on spring models.
+    add_executable(core_hessian_modes_test tests/core/core_hessian_modes_test.cpp)
+    target_link_libraries(core_hessian_modes_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_hessian_modes_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/hessian-modes COMMAND core_hessian_modes_test)
     # metalquicha and terco files, and the trajectory xyz both write.
     add_executable(core_program_readers_test tests/core/core_program_readers_test.cpp)
     target_link_libraries(core_program_readers_test PRIVATE macmolplt_core)
