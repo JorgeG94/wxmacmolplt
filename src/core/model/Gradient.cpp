@@ -95,6 +95,11 @@ bool GradientData::ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms,
 
 	return result;
 }
+void GradientData::SetVectors(std::vector<CPoint3D> vectors) {
+	CartesianGradient = std::move(vectors);
+	RMSKnown = MaximumKnown = false;
+	DeriveSummaryFromVectors();
+}
 void GradientData::DeriveSummaryFromVectors(void) {
 	if (CartesianGradient.empty()) return;
 	const long CartAllocation = static_cast<long>(CartesianGradient.size());

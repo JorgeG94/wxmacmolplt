@@ -1,0 +1,59 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 3
+basis: none
+
+frame 0:
+energy: 0
+time: 0 irc_point: 0
+atoms: 3
+  8 0 9.15499968e-11 0.100771993
+  1 0 0.772508979 -0.467801988
+  1 0 -0.772508979 -0.467801988
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 1:
+energy: 0
+time: 1 irc_point: 0
+atoms: 2
+  8 0 0 0
+  1 0 0 0.969699979
+bonds: 1
+  1 0 1
+orbital_sets: 0
+
+frame 2:
+energy: 0
+time: 2 irc_point: 0
+atoms: 5
+  6 0 0 0
+  1 0.627579749 0.627579749 0.627579749
+  1 0.627579749 -0.627579749 -0.627579749
+  1 -0.627579749 0.627579749 -0.627579749
+  1 -0.627579749 -0.627579749 0.627579749
+bonds: 4
+  1 0 1
+  2 0 1
+  3 0 1
+  4 0 1
+orbital_sets: 0
+
+current_frame: 3
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=ENERGY MULT=1 $END
+  |  $SYSTEM TIMLIM=600 $END
+  |  $BASIS GBASIS=MINI $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $DATA 
+  | Title goes here
+  | C1
+  | C     6.0     0.00000     0.00000     0.00000
+  | H     1.0     0.62758     0.62758     0.62758
+  | H     1.0     0.62758    -0.62758    -0.62758
+  | H     1.0    -0.62758     0.62758    -0.62758
+  | H     1.0    -0.62758    -0.62758     0.62758
+  |  $END

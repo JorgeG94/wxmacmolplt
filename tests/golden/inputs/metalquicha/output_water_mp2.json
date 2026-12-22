@@ -1,0 +1,15 @@
+{
+  "water_mp2": {
+    "fingerprint": "58a2194dca168086",
+    "total_energy": -7.49971732776590443E+1,
+    "scf_energy": -7.49620057122792502E+1,
+    "correlation_energy": -3.51675653797952764E-2,
+    "correlation_parts": {
+      "mp2_same_spin": -1.94976024994138121E-3,
+      "mp2_opposite_spin": -3.32178051298538946E-2
+    },
+    "homo": -3.88893896280271656E-1,
+    "lumo": 5.98355176464280158E-1,
+    "homo_lumo_gap_ev": 2.68644158394455026E+1
+  }
+}

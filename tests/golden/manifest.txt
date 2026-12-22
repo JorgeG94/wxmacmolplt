@@ -62,3 +62,15 @@ tests/golden/inputs/gamess/exam46.log   # EOM-CCSD excited states (ROHF)
 tests/golden/inputs/gamess/exam47.log   # IP-EOM ionization potentials
 tests/golden/inputs/gamess/exam48.log   # DFTB3 protein gradient (138 atoms)
 tests/golden/inputs/gamess/exam49.log   # molecular dynamics
+
+# metalquicha 26ab1e4 (built from source, gfortran 15.3), HF or MP2 / STO-3G:
+# input decks, the outputs mqc wrote from them and their companions.
+tests/golden/inputs/metalquicha/gly10.json                          # deck: inline geometry, 9 of its bonds listed
+tests/golden/inputs/metalquicha/multi.json                          # deck: three molecules in xyz files
+tests/golden/inputs/metalquicha/output_multi.json                   # three energies, one frame per molecule
+tests/golden/inputs/metalquicha/output_oh_grad.json                 # doublet gradient
+tests/golden/inputs/metalquicha/output_water_hess.json              # Hessian: modes computed, 9 frequencies listed
+tests/golden/inputs/metalquicha/output_water_mp2.json               # MP2 and SCF energies
+tests/golden/inputs/metalquicha/output_water_opt.json               # optimization: geometry from the record
+tests/golden/inputs/metalquicha/output_water_opt_optimization.json  # optimization record with its trajectory
+tests/golden/inputs/metalquicha/output_water_opt_trajectory.xyz     # "E =" comment lines

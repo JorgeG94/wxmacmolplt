@@ -3288,6 +3288,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		}
 		BeginOperation();
 		FileReader reader(MainData, Prefs, ProgressInd);
+		reader.SetSourcePath(std::string(fileName.mb_str(wxConvUTF8)));
 		// EFP fragments the file doesn't define come from the builder's library.
 		reader.SetFragmentLookup([](const std::string & name, std::string & libraryName,
 									std::string & definition) {

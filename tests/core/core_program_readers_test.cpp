@@ -2,12 +2,17 @@
  * Reads the files of metalquicha and terco, and the trajectory xyz files both
  * write. The inputs are small files this test writes to a temporary directory.
  *
- * Usage: core_program_readers_test <MacMolPlt.Prefs.xml>
+ * Real output of the programs is in tests/golden/inputs, which the tests also
+ * copy and damage.
+ *
+ * Usage: core_program_readers_test <MacMolPlt.Prefs.xml> <tests/golden/inputs>
  */
 
 #include "Globals.h"
 #include "FileReader.h"
 #include "Frame.h"
+#include "Gradient.h"
+#include "InputData.h"
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "Progress.h"
@@ -16,6 +21,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
 #ifdef _WIN32
@@ -32,6 +38,7 @@ namespace {
 
 int failures = 0;
 fs::path scratch;
+fs::path inputs; ///< tests/golden/inputs
 
 #define CHECK(condition)                                                                           \
 	do {                                                                                           \
@@ -51,6 +58,21 @@ std::string Write(const std::string & name, const std::string & content) {
 	return path.string();
 }
 
+std::string Input(const std::string & name) {
+	std::ifstream in(inputs / name, std::ios::binary);
+	const std::string content((std::istreambuf_iterator<char>(in)),
+							  std::istreambuf_iterator<char>());
+	CHECK(!content.empty());
+	return content;
+}
+
+std::string Replaced(std::string text, const std::string & what, const std::string & with) {
+	const std::size_t at = text.find(what);
+	CHECK(at != std::string::npos);
+	if (at != std::string::npos) text.replace(at, what.size(), with);
+	return text;
+}
+
 /// One file read into fresh molecule data.
 struct Loaded {
 	MoleculeData data{NULL};
@@ -65,6 +87,14 @@ struct Loaded {
 		while (index-- > 0 && frame->GetNextFrame()) frame = frame->GetNextFrame();
 		return *frame;
 	}
+	/// Refused, with a message that holds text.
+	bool Refused(const std::string & text) const {
+		const bool refused = result == 0 && Message().find(text) != std::string::npos;
+		if (!refused) std::printf("      got result %ld, \"%s\"\n", result, Message().c_str());
+		return refused;
+	}
+	long Charge() { return data.GetInputData()->Control->GetCharge(); }
+	long Multiplicity() { return data.GetInputData()->Control->GetMultiplicity(); }
 };
 
 void TestTrajectoryEnergies() {
@@ -82,22 +112,273 @@ void TestTrajectoryEnergies() {
 	for (long i = 0; i < 6; i++) CHECK(Near(xyz.At(i).GetEnergy(), expected[i], 1e-9));
 }
 
+const std::string kWaterXyz = "3\nwater\nO 0 0 0.1\nH 0 0.77 -0.47\nH 0 -0.77 -0.47\n";
+
+std::string Deck(const std::string & molecules, const std::string & driver = "Energy") {
+	return "{\"schema\": {}, \"molecules\": [" + molecules +
+		   "], \"model\": {\"method\": \"hf\"}, "
+		   "\"driver\": \"" +
+		   driver + "\"}";
+}
+
+long BondsOfOrder(Frame & frame, BondOrder order) {
+	long count = 0;
+	for (long i = 0; i < frame.GetNumBonds(); i++)
+		if (frame.GetBondOrder(i) == order) count++;
+	return count;
+}
+
+void TestMqcDeck() {
+	Write("deck/water.xyz", kWaterXyz);
+	// Only one of the two bonds of water is listed, and one bond that bonding
+	// by distance does not find.
+	Loaded deck(Write(
+		"deck/deck.json",
+		Deck("{\"xyz\": \"water.xyz\", \"molecular_charge\": -1, \"molecular_multiplicity\": 2, "
+			 "\"connectivity\": [[1, 0, 2], [1, 2, 3]]},"
+			 "{\"symbols\": [\"H\", \"H\"], \"geometry\": [0, 0, 0, 0, 0, 0.74]}")));
+	CHECK(deck.result > 0);
+	CHECK(deck.data.GetNumFrames() == 2);
+	CHECK(deck.At(0).GetNumAtoms() == 3);
+	CHECK(deck.At(0).GetNumBonds() == 3);
+	CHECK(BondsOfOrder(deck.At(0), kSingleBond) == 1);
+	CHECK(BondsOfOrder(deck.At(0), kDoubleBond) == 1);
+	CHECK(BondsOfOrder(deck.At(0), kTripleBond) == 1);
+	CHECK(deck.At(1).GetNumAtoms() == 2);
+	CHECK(deck.Charge() == -1);
+	CHECK(deck.Multiplicity() == 2);
+
+	Loaded missing(Write("deck/missing.json", Deck("{\"xyz\": \"nowhere.xyz\"}")));
+	CHECK(missing.Refused((scratch / "deck").string() + "/nowhere.xyz"));
+	Loaded count(Write("deck/count.json",
+					   Deck("{\"symbols\": [\"H\", \"H\"], \"geometry\": [0, 0, 0, 0, 0]}")));
+	CHECK(count.Refused("5 entries where 6"));
+	Loaded bond(
+		Write("deck/bond.json", Deck("{\"xyz\": \"water.xyz\", \"connectivity\": [[0, 3, 1]]}")));
+	CHECK(bond.Refused("[0, 3, 1]"));
+	Loaded element(
+		Write("deck/element.json", Deck("{\"symbols\": [\"Qq\"], \"geometry\": [0, 0, 0]}")));
+	CHECK(element.Refused("Qq"));
+	Loaded type(
+		Write("deck/type.json", Deck("{\"xyz\": \"water.xyz\", \"molecular_charge\": \"one\"}")));
+	CHECK(type.Refused("molecular_charge"));
+
+	// A deck read from memory cannot find its xyz file.
+	const std::string text = Deck("{\"xyz\": \"water.xyz\"}");
+	std::FILE * file = std::fopen(Write("deck/buffer.json", text).c_str(), "rb");
+	CHECK(file != NULL);
+	if (file) {
+		BufferFile buffer(file, false);
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		CHECK(reader.Read(&buffer, kMqcInputType) == 0);
+		CHECK(reader.Aborted());
+		CHECK(std::string(reader.AbortMessage()).find("unknown") != std::string::npos);
+		std::fclose(file);
+	}
+}
+
+/// Copy a golden input into dir, so that a test can damage its neighbours.
+void Copy(const std::string & name, const std::string & dir) {
+	Write(dir + "/" + name, Input("metalquicha/" + name));
+}
+
+/// The water Hessian run with one change in its output.
+std::string Hessian(const std::string & dir, const std::string & what, const std::string & with) {
+	Copy("water.xyz", dir);
+	Copy("water_hess.json", dir);
+	return Write(dir + "/output_water_hess.json",
+				 Replaced(Input("metalquicha/output_water_hess.json"), what, with));
+}
+
+void TestMqcVibrations() {
+	Loaded water((inputs / "metalquicha/output_water_hess.json").string());
+	CHECK(water.result > 0);
+	CHECK(Near(water.At(0).GetEnergy(), -74.96200571227925, 1e-10));
+	CHECK(Near(water.At(0).GetEnergy(RHFEnergy), -74.96200571227925, 1e-10));
+	CHECK(Near(water.At(0).GetMaxGradient(), 0.067617, 1e-5));
+	const VibRec * vibs = water.At(0).GetFrequencies();
+	CHECK(vibs != NULL);
+	if (vibs) {
+		CHECK(vibs->Frequencies == (std::vector<std::string>{"1998.91", "4448.41", "4776.67"}));
+		CHECK(vibs->NormMode.size() == 9);
+		const double ir[3] = {12.629320299812308, 33.8611436471531, 16.5803385868668};
+		const double mass[3] = {1.0836070636304254, 1.0446490821747274, 1.0848002474320393};
+		for (std::size_t i = 0; i < 3; i++) {
+			CHECK(Near(vibs->Intensities[i], ir[i] / 42.2561, 1e-5));
+			CHECK(Near(vibs->ReducedMass[i], mass[i], 1e-5));
+		}
+	}
+
+	// A list of the vibrations only, without the six rigid motions.
+	const std::string all = Input("metalquicha/output_water_hess.json");
+	const std::size_t from = all.find("\"vibrational_analysis\"");
+	CHECK(from != std::string::npos);
+	const std::size_t to = all.find('}', from);
+	Loaded three(
+		Hessian("three", all.substr(from, to - from + 1),
+				"\"vibrational_analysis\": {\"frequencies_cm1\": [1998.9, 4448.4, 4776.7]}"));
+	CHECK(three.result > 0 && three.At(0).GetNumberNormalModes() == 3);
+
+	// Frequencies that cannot be paired with computed modes are left out.
+	const char * const wrong[] = {"[1998.9, 4448.4]", "[1998.9, 4448.4, 4776.7, 5000]",
+								  "[1500, 4448.4, 4776.7]", "[1998.9, 4448.4, \"NaN\"]"};
+	for (const char * list : wrong) {
+		Loaded refused(
+			Hessian("wrong", all.substr(from, to - from + 1),
+					std::string("\"vibrational_analysis\": {\"frequencies_cm1\": ") + list + "}"));
+		CHECK(refused.result > 0);
+		CHECK(refused.At(0).GetNumberNormalModes() == 0);
+	}
+	// One of the six smallest is not near zero: nothing may be thrown away.
+	Loaded soft(Hessian("soft", "4.23128184694796863E-2", "-3.15E+1"));
+	CHECK(soft.result > 0 && soft.At(0).GetNumberNormalModes() == 0);
+
+	Loaded short_(Hessian("short", "\"n_modes\": 9", "\"n_modes\": 8"));
+	CHECK(short_.Refused("n_modes is 8"));
+}
+
+/// H2 along z with a negative spring: one imaginary vibration.
+void TestImaginaryFrequency() {
+	const double spring = -0.1; // hartree/bohr^2
+	const double wavenumber = std::sqrt(-spring / (gPreferences->GetAtomMass(0) / 2.0)) * 5140.4871;
+	std::string hessian;
+	for (int row = 0; row < 6; row++) {
+		hessian += row ? ", [" : "[";
+		for (int column = 0; column < 6; column++) {
+			double value = 0.0;
+			if (row % 3 == 2 && column % 3 == 2) value = row == column ? spring : -spring;
+			hessian += (column ? ", " : "") + std::to_string(value);
+		}
+		hessian += "]";
+	}
+	Write("imaginary/h2.json",
+		  Deck("{\"symbols\": [\"H\", \"H\"], \"geometry\": [0, 0, 0, 0, 0, 1.2]}"));
+	Loaded h2(Write("imaginary/output_h2.json",
+					"{\"h2\": {\"total_energy\": -1.0, \"hessian\": [" + hessian +
+						"], \"vibrational_analysis\": {\"frequencies_cm1\": [" +
+						std::to_string(-wavenumber) + "]}}}"));
+	CHECK(h2.result > 0);
+	const VibRec * vibs = h2.At(0).GetFrequencies();
+	CHECK(vibs != NULL);
+	if (vibs) {
+		CHECK(vibs->Frequencies.size() == 1);
+		char expected[32];
+		std::snprintf(expected, sizeof(expected), "%.2fi", wavenumber);
+		CHECK(vibs->Frequencies.front() == expected);
+		CHECK(Near(std::fabs(vibs->NormMode[0].z), std::sqrt(0.5), 1e-5));
+		CHECK(Near(vibs->NormMode[0].z, -vibs->NormMode[1].z, 1e-5));
+	}
+}
+
+void TestMqcOutput() {
+	// The atoms are in the deck.
+	Loaded alone(
+		Write("alone/output_water_hess.json", Input("metalquicha/output_water_hess.json")));
+	CHECK(alone.Refused((scratch / "alone").string() + "/water_hess.json"));
+
+	// An optimization belongs to the optimised geometry, never the deck's.
+	Loaded optimised((inputs / "metalquicha/output_water_opt.json").string());
+	CHECK(optimised.result > 0);
+	CPoint3D oxygen;
+	CHECK(optimised.At(0).GetAtomPosition(0, oxygen));
+	CHECK(Near(oxygen.z, 0.145592, 1e-5));
+	Copy("water.xyz", "noopt");
+	Copy("water_opt.json", "noopt");
+	const std::string output =
+		Write("noopt/output_water_opt.json", Input("metalquicha/output_water_opt.json"));
+	Loaded without(output);
+	CHECK(without.Refused("output_water_opt_optimization.json"));
+	const std::string record = Input("metalquicha/output_water_opt_optimization.json");
+	Write("noopt/output_water_opt_optimization.json",
+		  Replaced(record, "\"final_energy\": -0.749", "\"final_energy\": -0.739"));
+	Loaded stale(output);
+	CHECK(stale.Refused("different runs"));
+	Write("noopt/output_water_opt_optimization.json",
+		  "{\"optimization\": {\"final_geometry\": {\"symbols\": [\"H\"], \"coordinates\": [0, 0, "
+		  "0]}}}");
+	Loaded other(output);
+	CHECK(other.Refused("do not match"));
+
+	// Seven steps, the last of which is the final geometry.
+	Loaded steps((inputs / "metalquicha/output_water_opt_optimization.json").string());
+	CHECK(steps.result > 0);
+	CHECK(steps.data.GetNumFrames() == 7);
+	CHECK(Near(steps.At(0).GetEnergy(), -74.962005712279, 1e-9));
+	CHECK(Near(steps.At(6).GetEnergy(), -74.9659012172957, 1e-9));
+	Loaded bare(Write("bare.json",
+					  "{\"optimization\": {\"final_energy\": -1.0, \"final_geometry\": "
+					  "{\"atomic_numbers\": [1], \"coordinates\": [0, 0, 0]}}}"));
+	CHECK(bare.result > 0 && bare.data.GetNumFrames() == 1);
+
+	Copy("water.xyz", "multi");
+	Copy("oh.xyz", "multi");
+	Copy("ch4.xyz", "multi");
+	Copy("multi.json", "multi");
+	Loaded fewer(
+		Write("multi/output_multi.json", "{\"multi\": {\"molecule_1\": {\"total_energy\": -1}}}"));
+	CHECK(fewer.Refused("3 molecules"));
+	Loaded three((inputs / "metalquicha/output_multi.json").string());
+	CHECK(three.result > 0 && three.data.GetNumFrames() == 3);
+	CHECK(Near(three.At(2).GetEnergy(), -39.72681011229848, 1e-9));
+
+	Loaded mp2((inputs / "metalquicha/output_water_mp2.json").string());
+	CHECK(mp2.result > 0);
+	CHECK(Near(mp2.At(0).GetEnergy(), -74.99717327765904, 1e-10));
+	CHECK(Near(mp2.At(0).GetEnergy(PT2Energy), -74.99717327765904, 1e-10));
+	CHECK(Near(mp2.At(0).GetEnergy(RHFEnergy), -74.96200571227925, 1e-10));
+
+	// The writer of both programs puts NaN in a string.
+	Write("nan/h.json", Deck("{\"symbols\": [\"H\"], \"geometry\": [0, 0, 0]}"));
+	Loaded nan(Write("nan/output_h.json",
+					 "{\"h\": {\"total_energy\": \"NaN\", \"gradient\": [[0, \"Infinity\", 0]]}}"));
+	CHECK(nan.result > 0);
+	CHECK(nan.At(0).GetEnergy() == 0.0);
+	CHECK(nan.At(0).GetMaxGradient() < 0.0f);
+	Loaded rows(Write("nan/output_h.json", "{\"h\": {\"gradient\": [[0, 0, 0], [0, 0, 0]]}}"));
+	CHECK(rows.Refused("2 entries where 1"));
+	Loaded hessian(Write("nan/output_h.json", "{\"h\": {\"hessian\": [[0, 0], [0, 0], [0, 0]]}}"));
+	CHECK(hessian.Refused("2 entries where 3"));
+}
+
+void TestUnrecognised() {
+	const std::string deck = Input("metalquicha/water_hess.json");
+	const std::string texts[] = {
+		"{\"name\": \"sto-3g\", \"elements\": {\"1\": {\"electron_shells\": []}}}",
+		"{\"molecules\": [1, 2]}",
+		"{}",
+		deck.substr(0, deck.size() / 2),
+		"{ this is not JSON",
+	};
+	for (const std::string & text : texts) {
+		Loaded unknown(Write("unknown.json", text));
+		CHECK(unknown.Refused("Unable to determine the file type"));
+	}
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
-	if (argc != 2) {
-		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+	if (argc != 3) {
+		std::fprintf(stderr, "usage: %s <preferences> <golden inputs>\n", argv[0]);
 		return 2;
 	}
 	if (!InitCorePreferences(argv[1])) {
 		std::fprintf(stderr, "core_program_readers_test: unable to load preferences\n");
 		return 2;
 	}
+	inputs = argv[2];
 	scratch = fs::temp_directory_path() /
 			  ("mmp_program_readers_" + std::to_string(static_cast<unsigned long>(MMP_GETPID())));
 	fs::create_directories(scratch);
 
 	TestTrajectoryEnergies();
+	TestMqcDeck();
+	TestMqcVibrations();
+	TestImaginaryFrequency();
+	TestMqcOutput();
+	TestUnrecognised();
 
 	std::error_code ec;
 	fs::remove_all(scratch, ec);

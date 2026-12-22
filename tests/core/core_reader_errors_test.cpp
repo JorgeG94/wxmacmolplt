@@ -66,8 +66,8 @@ struct KnownFailure {
 const std::vector<KnownFailure> kKnownFailures = {};
 
 const int kCutPercents[] = {3, 10, 33, 50, 77};
-const char * const kSyntheticExtensions[] = {
-	".log", ".irc", ".xyz", ".pdb", ".mol", ".inp", ".cml", ".molden", ".txt", ".arc", ".mop"};
+const char * const kSyntheticExtensions[] = {".log", ".irc",    ".xyz", ".pdb", ".mol", ".inp",
+											 ".cml", ".molden", ".txt", ".arc", ".mop", ".json"};
 
 struct Case {
 	std::string label;

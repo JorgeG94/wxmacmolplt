@@ -1,0 +1,32 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 1
+basis: none
+
+frame 0:
+energy: -74.3626375456156
+energy_value: type 2 value -74.3626375456156
+time: 0 irc_point: 0
+atoms: 2
+  8 0 0 0
+  1 0 0 0.969699979
+bonds: 1
+  1 0 1
+gradient: rms 0.0323826261 max 0.0560883507
+  -3.40417777e-17 6.78109828e-17 0.0560883507
+  3.40417777e-17 -6.78109828e-17 -0.0560883507
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=ROHF RUNTYP=ENERGY MULT=2 $END
+  |  $SYSTEM TIMLIM=600 $END
+  |  $BASIS GBASIS=MINI $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $DATA 
+  | Title goes here
+  | C1
+  | O     8.0     0.00000     0.00000     0.00000
+  | H     1.0     0.00000     0.00000     0.96970
+  |  $END

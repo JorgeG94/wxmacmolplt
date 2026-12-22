@@ -92,7 +92,8 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_program_readers_test PRIVATE /WX)
     endif()
     add_test(NAME core/program-readers
-        COMMAND core_program_readers_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+        COMMAND core_program_readers_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs)
     # Compile-only: each header listed is the first include of its own file.
     add_executable(core_headers_test tests/core/headers/main.cpp
         tests/core/headers/first_xml.cpp tests/core/headers/first_gradient.cpp
