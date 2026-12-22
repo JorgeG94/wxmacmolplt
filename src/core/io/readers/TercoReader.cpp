@@ -114,8 +114,13 @@ void AddResults(const Json & root, const WinPrefs & prefs, FrameRecord & frame) 
 	take("mp2 total energy", PT2Energy);
 	take("ri-ccsd total energy", CCSDEnergy);
 	take("ri-ccsd triples total energy", CCSDPTPEnergy);
+	// A gradient or an optimization of a TDDFT run is that of the target root, so its
+	// energy is the frame's. A plain TDDFT run is at the ground state, whose excitations
+	// are listed with it.
 	if (const Json * excited = Member(root, "tddft"))
-		if (const auto target = Number(Member(*excited, "target root total energy"))) best = target;
+		if (Member(root, "gradient") || Member(root, "optimization"))
+			if (const auto target = Number(Member(*excited, "target root total energy")))
+				best = target;
 	if (best) frame.energy = best;
 
 	AddGradient(root, frame);

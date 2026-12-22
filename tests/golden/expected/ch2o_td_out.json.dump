@@ -4,7 +4,7 @@ num_frames: 1
 basis: none
 
 frame 0:
-energy: -112.195591289268
+energy: -112.353924772033
 energy_value: type 1 value -112.353924772033
 time: 0 irc_point: 0
 atoms: 4

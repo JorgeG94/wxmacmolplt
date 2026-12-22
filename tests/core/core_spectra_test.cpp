@@ -448,6 +448,26 @@ void TestExcitedStates() {
 	CHECK(next == 4);
 }
 
+/// The frame's energy of a TDDFT run is that of the state the run followed.
+void TestTercoEnergies() {
+	auto energy = [](Loaded & file) { return file.data.GetCurrentFramePtr()->GetEnergy(); };
+	// No gradient: the ground state, not the target root of the file.
+	Loaded plain(inputs / "terco/ch2o_td_out.json");
+	CHECK(Near(energy(plain), -112.3539247720, 1e-9));
+	// The gradient of root 2.
+	Loaded gradient(inputs / "terco/ch2o_tdgrad_out.json");
+	CHECK(gradient.result > 0);
+	CHECK(Near(energy(gradient), -112.0035746558, 1e-9));
+	CHECK(gradient.Spectra().states.size() == 4);
+	// An optimization of root 1: the last frame ends the trajectory.
+	Loaded optimization(inputs / "terco/ch2o_tdopt_out.json");
+	CHECK(optimization.result > 0);
+	CHECK(optimization.data.GetNumFrames() == 10);
+	optimization.data.SetCurrentFrame(optimization.data.GetNumFrames());
+	CHECK(Near(energy(optimization), -112.2141265867, 1e-9));
+	CHECK(optimization.Spectra().states.size() == 3);
+}
+
 /// A copy of a metalquicha output with its deck and geometry, the output edited.
 fs::path Damaged(const std::string & name, const std::string & xyz, const std::string & output) {
 	const fs::path source = inputs / "metalquicha";
@@ -553,6 +573,7 @@ int main(int argc, char ** argv) {
 	TestNmr();
 	TestShieldingsAndCouplings();
 	TestExcitedStates();
+	TestTercoEnergies();
 	TestDamagedNmr();
 	TestDamagedStates();
 	TestReadThenCML();

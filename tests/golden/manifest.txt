@@ -93,3 +93,4 @@ tests/golden/inputs/terco/hcn_neb_out.json       # NEB: one frame per image
 tests/golden/inputs/terco/hcn_ts_out.json        # imaginary frequency
 tests/golden/inputs/terco/water_traj.xyz         # "E =" comment lines
 tests/golden/inputs/terco/ch2o_td_out.json       # 4 TDA singlets
+tests/golden/inputs/terco/ch2o_tdopt_out.json    # optimization of TDDFT root 1: frames from ch2o_s2_traj.xyz
