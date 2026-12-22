@@ -1,0 +1,1770 @@
+!---- default: base
+ $SCF DIRSCF=.TRUE. $END
+!---- default: scf=1
+ $SCF DIRSCF=.TRUE. $END
+!---- default: scf=2
+ $SCF DIRSCF=.TRUE. $END
+!---- default: scf=3
+ $SCF DIRSCF=.TRUE. $END
+!---- default: scf=4
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- default: scf=5
+(nothing)
+!---- default: scf=6
+(nothing)
+!---- default: direct=on
+ $SCF DIRSCF=.TRUE. $END
+!---- default: fockdiff=on
+ $SCF DIRSCF=.TRUE. $END
+!---- default: nofockdiff=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. $END
+!---- default: nconv=1
+ $SCF DIRSCF=.TRUE. NCONV=1 $END
+!---- default: nconv=7
+ $SCF DIRSCF=.TRUE. NCONV=7 $END
+!---- default: diis=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. $END
+!---- default: soscf=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. $END
+!---- default: extrap=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. $END
+!---- default: damp=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. $END
+!---- default: shift=on
+ $SCF DIRSCF=.TRUE. SHIFT=.T. $END
+!---- default: rstrct=on
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. $END
+!---- default: dem=on
+ $SCF DIRSCF=.TRUE. DEM=.T. $END
+!---- default: npreo=2
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10 $END
+!---- default: npreo=4
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21,32 $END
+!---- default: npreo=5
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21,32 $END
+!---- default: uhfno=on
+ $SCF DIRSCF=.TRUE. UHFNOS=.TRUE. $END
+!---- default: nco=3
+ $SCF DIRSCF=.TRUE. $END
+!---- default: nco=123
+ $SCF DIRSCF=.TRUE. $END
+!---- default: npair=-1
+ $SCF DIRSCF=.TRUE. $END
+!---- default: npair=2
+ $SCF DIRSCF=.TRUE. $END
+!---- default: nseto=1
+ $SCF DIRSCF=.TRUE. $END
+!---- default: nseto=3
+ $SCF DIRSCF=.TRUE. $END
+!---- default: nseto=40
+ $SCF DIRSCF=.TRUE. $END
+!---- default: shortno=on
+ $SCF DIRSCF=.TRUE. $END
+!---- default: all settings, round 0
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- default: all settings, round 1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. 
+    $END
+!---- default: all settings, round 2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. 
+    $END
+!---- default: all settings, round 3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=123 
+    NPAIR=2 NSETO=1 NO=4 $END
+!---- default: all settings, round 4
+(nothing)
+!---- default: all settings, round 5
+(nothing)
+!---- GVB: base
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- GVB: direct=on
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- GVB: fockdiff=on
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- GVB: nofockdiff=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCO=0 $END
+!---- GVB: nconv=1
+ $SCF DIRSCF=.TRUE. NCONV=1 NCO=0 $END
+!---- GVB: nconv=7
+ $SCF DIRSCF=.TRUE. NCONV=7 NCO=0 $END
+!---- GVB: diis=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. NCO=0 $END
+!---- GVB: soscf=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. NCO=0 $END
+!---- GVB: extrap=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. NCO=0 $END
+!---- GVB: damp=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. NCO=0 $END
+!---- GVB: shift=on
+ $SCF DIRSCF=.TRUE. SHIFT=.T. NCO=0 $END
+!---- GVB: rstrct=on
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. NCO=0 $END
+!---- GVB: dem=on
+ $SCF DIRSCF=.TRUE. DEM=.T. NCO=0 $END
+!---- GVB: npreo=2
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10 NCO=0 $END
+!---- GVB: npreo=4
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- GVB: npreo=5
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- GVB: uhfno=on
+ $SCF DIRSCF=.TRUE. UHFNOS=.TRUE. NCO=0 $END
+!---- GVB: nco=3
+ $SCF DIRSCF=.TRUE. NCO=3 $END
+!---- GVB: nco=123
+ $SCF DIRSCF=.TRUE. NCO=123 $END
+!---- GVB: npair=-1
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- GVB: npair=2
+ $SCF DIRSCF=.TRUE. NCO=0 NPAIR=2 $END
+!---- GVB: nseto=1
+ $SCF DIRSCF=.TRUE. NCO=0 NSETO=1 NO=5 $END
+!---- GVB: nseto=3
+ $SCF DIRSCF=.TRUE. NCO=0 NSETO=3 NO=2,0,5 $END
+!---- GVB: nseto=40
+ $SCF DIRSCF=.TRUE. NCO=0 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- GVB: shortno=on
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- GVB: all settings, round 0
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=3 
+    NSETO=1 NO=4 $END
+!---- GVB: all settings, round 1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. 
+    NCO=123 NPAIR=2 NSETO=3 NO=4,0,0 $END
+!---- GVB: all settings, round 2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. 
+    NCO=3 NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- direct: base
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: scf=1
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: scf=2
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: scf=3
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: scf=4
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!---- direct: scf=5
+(nothing)
+!---- direct: scf=6
+(nothing)
+!---- direct: direct=on
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: fockdiff=on
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: nofockdiff=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. $END
+!---- direct: nconv=1
+ $SCF DIRSCF=.TRUE. NCONV=1 $END
+!---- direct: nconv=7
+ $SCF DIRSCF=.TRUE. NCONV=7 $END
+!---- direct: diis=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. $END
+!---- direct: soscf=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. $END
+!---- direct: extrap=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. $END
+!---- direct: damp=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. $END
+!---- direct: shift=on
+ $SCF DIRSCF=.TRUE. SHIFT=.T. $END
+!---- direct: rstrct=on
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. $END
+!---- direct: dem=on
+ $SCF DIRSCF=.TRUE. DEM=.T. $END
+!---- direct: npreo=2
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10 $END
+!---- direct: npreo=4
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21,32 $END
+!---- direct: npreo=5
+ $SCF DIRSCF=.TRUE. NPREO(1)=-1,10,21,32 $END
+!---- direct: uhfno=on
+ $SCF DIRSCF=.TRUE. UHFNOS=.TRUE. $END
+!---- direct: nco=3
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: nco=123
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: npair=-1
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: npair=2
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: nseto=1
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: nseto=3
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: nseto=40
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: shortno=on
+ $SCF DIRSCF=.TRUE. $END
+!---- direct: all settings, round 0
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- direct: all settings, round 1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. 
+    $END
+!---- direct: all settings, round 2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. 
+    $END
+!---- direct: all settings, round 3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=123 
+    NPAIR=2 NSETO=1 NO=4 $END
+!---- direct: all settings, round 4
+(nothing)
+!---- direct: all settings, round 5
+(nothing)
+!---- sweep 0: direct=on nofockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on shift=on dem=on nco=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 1: scf=4 fockdiff=on diis=on soscf=on extrap=on dem=on npreo=2 uhfno=on nco=123 nseto=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DEM=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. NCO=123 NSETO=3 NO=2,0,5 $END
+!---- sweep 2: scf=2 direct=on nofockdiff=on nconv=1 soscf=on damp=on dem=on uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 3: scf=1 fockdiff=on nofockdiff=on soscf=on damp=on rstrct=on nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 4: scf=4 direct=on nofockdiff=on nconv=1 soscf=on extrap=on damp=on rstrct=on nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    RSTRCT=.T. NCO=0 NSETO=1 NO=5 $END
+!---- sweep 5: direct=on diis=on extrap=on damp=on shift=on dem=on uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 6: fockdiff=on nofockdiff=on soscf=on extrap=on damp=on npreo=4 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 7: direct=on fockdiff=on diis=on soscf=on rstrct=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. RSTRCT=.T. $END
+!---- sweep 8: scf=2 fockdiff=on diis=on damp=on shift=on rstrct=on nco=3 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 9: fockdiff=on diis=on extrap=on damp=on shift=on dem=on uhfno=on nco=3 npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 10: direct=on fockdiff=on soscf=on shift=on rstrct=on nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 11: scf=3 direct=on nofockdiff=on diis=on soscf=on extrap=on uhfno=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 12: fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on damp=on rstrct=on dem=on npreo=5 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. 
+    RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 13: direct=on fockdiff=on nconv=7 extrap=on shift=on uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 14: scf=2 fockdiff=on rstrct=on npreo=4
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 15: direct=on fockdiff=on soscf=on damp=on rstrct=on npreo=4 uhfno=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 16: fockdiff=on nofockdiff=on nconv=1 soscf=on extrap=on rstrct=on dem=on npreo=5 uhfno=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 17: fockdiff=on diis=on soscf=on extrap=on damp=on uhfno=on npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 18: nofockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on npreo=4
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 19: direct=on nconv=1 nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 $END
+!---- sweep 20: scf=2 fockdiff=on nofockdiff=on nconv=7 diis=on soscf=on damp=on rstrct=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 21: scf=5 direct=on nconv=7 soscf=on damp=on shift=on rstrct=on dem=on uhfno=on nco=3 npair=2 nseto=1 shortno=on
+(nothing)
+!---- sweep 22: scf=6 fockdiff=on nconv=7 damp=on rstrct=on dem=on nco=123
+(nothing)
+!---- sweep 23: fockdiff=on nconv=7 extrap=on damp=on shift=on rstrct=on npreo=4 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 24: scf=1 fockdiff=on nofockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on dem=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. $END
+!---- sweep 25: direct=on fockdiff=on nofockdiff=on diis=on dem=on uhfno=on nco=123 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 26: scf=3 soscf=on extrap=on damp=on rstrct=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 27: scf=3 direct=on nconv=1 npreo=5 nco=123 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 NPREO(1)=-1,10,21,32 $END
+!---- sweep 28: scf=3 direct=on nofockdiff=on diis=on soscf=on extrap=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. $END
+!---- sweep 29: fockdiff=on nconv=1 diis=on soscf=on extrap=on damp=on shift=on rstrct=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 30: scf=4 direct=on fockdiff=on soscf=on shift=on dem=on nco=3 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. SOSCF=.T. SHIFT=.T. DEM=.T. NCO=3 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 31: fockdiff=on soscf=on shift=on uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. SOSCF=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 32: direct=on nofockdiff=on nconv=1 soscf=on shift=on uhfno=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 33: scf=6 fockdiff=on nofockdiff=on diis=on soscf=on extrap=on rstrct=on dem=on nco=3 nseto=3
+(nothing)
+!---- sweep 34: direct=on fockdiff=on rstrct=on dem=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. DEM=.T. $END
+!---- sweep 35: nofockdiff=on extrap=on shift=on rstrct=on dem=on npreo=4 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 36: scf=6 direct=on nofockdiff=on nconv=1 extrap=on damp=on shift=on dem=on npreo=4 uhfno=on nco=3 shortno=on
+(nothing)
+!---- sweep 37: nofockdiff=on nconv=1 diis=on soscf=on damp=on rstrct=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 38: diis=on extrap=on shift=on rstrct=on npreo=2 uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 39: direct=on fockdiff=on nofockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on uhfno=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 40: direct=on fockdiff=on soscf=on rstrct=on dem=on nco=3 npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 41: scf=4 direct=on nconv=7 diis=on soscf=on extrap=on damp=on npreo=5 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    NPREO(1)=-1,10,21,32 NCO=0 NSETO=3 NO=2,0,5 $END
+!---- sweep 42: direct=on fockdiff=on nofockdiff=on diis=on damp=on dem=on npreo=2 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 43: scf=1 diis=on shift=on rstrct=on dem=on npreo=5 nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    $END
+!---- sweep 44: scf=2 direct=on fockdiff=on diis=on soscf=on damp=on dem=on uhfno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 45: fockdiff=on nconv=7 dem=on npreo=4 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 46: direct=on fockdiff=on soscf=on damp=on shift=on dem=on npreo=5 nco=3
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    $END
+!---- sweep 47: scf=6 nofockdiff=on diis=on soscf=on extrap=on dem=on uhfno=on
+(nothing)
+!---- sweep 48: scf=6 fockdiff=on nconv=1 damp=on rstrct=on shortno=on
+(nothing)
+!---- sweep 49: scf=4 direct=on nofockdiff=on nconv=1 diis=on extrap=on shift=on uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. SHIFT=.T. 
+    UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 50: scf=2 diis=on extrap=on shift=on dem=on npreo=4 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 51: scf=6 direct=on fockdiff=on nconv=1 damp=on npreo=2 uhfno=on nco=3 shortno=on
+(nothing)
+!---- sweep 52: scf=3 fockdiff=on nconv=7 diis=on rstrct=on dem=on uhfno=on nco=3 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 53: scf=3 fockdiff=on nofockdiff=on diis=on soscf=on damp=on rstrct=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 54: scf=6 direct=on nconv=7 diis=on extrap=on shift=on rstrct=on uhfno=on
+(nothing)
+!---- sweep 55: direct=on fockdiff=on soscf=on rstrct=on npreo=5 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 56: scf=5 direct=on fockdiff=on nconv=1 extrap=on dem=on npair=-1
+(nothing)
+!---- sweep 57: nconv=1 soscf=on damp=on shift=on rstrct=on dem=on npreo=5 uhfno=on nco=3 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 58: scf=3 direct=on fockdiff=on nconv=7 diis=on shift=on rstrct=on dem=on npreo=4 uhfno=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 59: nofockdiff=on nconv=7 soscf=on damp=on rstrct=on dem=on npreo=2 nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 60: damp=on shift=on rstrct=on uhfno=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 61: scf=2 nofockdiff=on nconv=7 soscf=on extrap=on shift=on rstrct=on uhfno=on nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 62: scf=2 direct=on extrap=on shift=on dem=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 63: direct=on fockdiff=on nofockdiff=on nconv=1 diis=on npreo=2 uhfno=on npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. 
+    $END
+!---- sweep 64: scf=3 direct=on fockdiff=on extrap=on damp=on shift=on uhfno=on npair=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 65: scf=5 fockdiff=on nofockdiff=on soscf=on extrap=on damp=on shift=on rstrct=on nco=3 npair=-1
+(nothing)
+!---- sweep 66: direct=on fockdiff=on nconv=7 diis=on soscf=on extrap=on rstrct=on npreo=2 uhfno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 67: scf=2 fockdiff=on soscf=on npreo=4 nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 68: fockdiff=on diis=on soscf=on shift=on uhfno=on nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 69: scf=3 fockdiff=on nconv=7 diis=on soscf=on extrap=on npreo=4 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 70: fockdiff=on extrap=on damp=on shift=on dem=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 71: scf=6 fockdiff=on nofockdiff=on nconv=7 soscf=on extrap=on damp=on shift=on rstrct=on uhfno=on npair=2 shortno=on
+(nothing)
+!---- sweep 72: direct=on nconv=1 soscf=on damp=on dem=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. DEM=.T. $END
+!---- sweep 73: fockdiff=on nofockdiff=on nconv=7 soscf=on dem=on npreo=2 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 74: fockdiff=on nofockdiff=on nconv=7 diis=on damp=on uhfno=on nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 75: scf=5 direct=on fockdiff=on nconv=7 soscf=on extrap=on shift=on rstrct=on dem=on npreo=2 uhfno=on nseto=3 shortno=on
+(nothing)
+!---- sweep 76: scf=2 direct=on nconv=1 extrap=on shift=on npreo=4 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. SHIFT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 77: scf=3 fockdiff=on nofockdiff=on diis=on soscf=on damp=on rstrct=on dem=on npreo=4 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. 
+    DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 78: scf=6 direct=on fockdiff=on nofockdiff=on extrap=on damp=on rstrct=on dem=on npreo=2 nco=123 npair=2 nseto=1 shortno=on
+(nothing)
+!---- sweep 79: scf=5 fockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on nseto=3
+(nothing)
+!---- sweep 80: direct=on fockdiff=on nofockdiff=on diis=on damp=on dem=on npreo=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 81: scf=3 direct=on fockdiff=on nofockdiff=on nconv=7 extrap=on shift=on npreo=5 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 82: scf=1 direct=on fockdiff=on nofockdiff=on soscf=on damp=on npreo=5 uhfno=on nco=123 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 83: scf=3 extrap=on damp=on shift=on uhfno=on nco=3 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 84: scf=5 direct=on nconv=7 rstrct=on npair=-1 shortno=on
+(nothing)
+!---- sweep 85: diis=on soscf=on extrap=on damp=on rstrct=on npreo=5 nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 86: scf=6 diis=on extrap=on shift=on npreo=2 npair=2 shortno=on
+(nothing)
+!---- sweep 87: scf=4 fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on shift=on nco=3 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. SHIFT=.T. NCO=3 
+    NSETO=1 NO=5 $END
+!---- sweep 88: fockdiff=on nofockdiff=on nconv=1 extrap=on rstrct=on dem=on uhfno=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 89: scf=5 nconv=7 diis=on soscf=on extrap=on damp=on npreo=2 nco=3 shortno=on
+(nothing)
+!---- sweep 90: scf=4 direct=on nofockdiff=on nconv=1 diis=on extrap=on shift=on rstrct=on dem=on npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. NCO=0 $END
+!---- sweep 91: scf=2 shift=on npreo=5 nco=123 nseto=1
+ $SCF DIRSCF=.TRUE. SHIFT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 92: direct=on nofockdiff=on soscf=on extrap=on damp=on dem=on uhfno=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 93: direct=on nofockdiff=on diis=on damp=on rstrct=on nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 94: direct=on diis=on damp=on dem=on npreo=4 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 95: extrap=on shift=on rstrct=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 96: scf=5 direct=on nconv=7 diis=on soscf=on uhfno=on nco=123 npair=-1 nseto=3
+(nothing)
+!---- sweep 97: scf=1 direct=on nofockdiff=on damp=on dem=on nco=123 npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DAMP=.T. DEM=.T. $END
+!---- sweep 98: scf=1 fockdiff=on soscf=on rstrct=on npreo=2
+ $SCF DIRSCF=.TRUE. SOSCF=.T. RSTRCT=.T. NPREO(1)=-1,10 $END
+!---- sweep 99: direct=on nconv=7 diis=on damp=on rstrct=on dem=on npreo=4 nco=3 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 100: direct=on fockdiff=on nofockdiff=on nconv=1 diis=on extrap=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. $END
+!---- sweep 101: direct=on extrap=on damp=on rstrct=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 102: direct=on nofockdiff=on nconv=7 damp=on rstrct=on npreo=4 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 103: fockdiff=on nofockdiff=on nconv=7 extrap=on damp=on dem=on npreo=4 uhfno=on nco=123 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 104: scf=3 direct=on fockdiff=on nconv=1 diis=on soscf=on nco=3 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. $END
+!---- sweep 105: scf=1 direct=on fockdiff=on nofockdiff=on diis=on soscf=on shift=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 106: direct=on nconv=7 soscf=on extrap=on damp=on shift=on dem=on npreo=5 uhfno=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 107: scf=3 fockdiff=on damp=on shift=on dem=on npreo=5 uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DAMP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 108: direct=on nofockdiff=on nconv=7 diis=on damp=on shift=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. DAMP=.T. SHIFT=.T. $END
+!---- sweep 109: direct=on nofockdiff=on soscf=on damp=on shift=on rstrct=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 110: nconv=7 extrap=on damp=on shift=on rstrct=on dem=on nco=123 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    $END
+!---- sweep 111: nofockdiff=on nconv=1 diis=on soscf=on shift=on rstrct=on uhfno=on npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 112: fockdiff=on extrap=on shift=on rstrct=on nco=123 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 113: fockdiff=on nconv=7 diis=on shift=on npreo=2 nco=123
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SHIFT=.T. NPREO(1)=-1,10 $END
+!---- sweep 114: scf=3 direct=on fockdiff=on shift=on npreo=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. SHIFT=.T. NPREO(1)=-1,10 $END
+!---- sweep 115: scf=1 direct=on fockdiff=on nofockdiff=on soscf=on shift=on rstrct=on uhfno=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 116: direct=on diis=on soscf=on shift=on dem=on npreo=4 nco=3 npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    $END
+!---- sweep 117: scf=2 fockdiff=on diis=on damp=on dem=on nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. DEM=.T. $END
+!---- sweep 118: scf=2 fockdiff=on nofockdiff=on soscf=on extrap=on rstrct=on npreo=5 nco=123 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 119: scf=3 direct=on nofockdiff=on nconv=7 diis=on extrap=on rstrct=on npreo=4 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 120: scf=2 fockdiff=on nconv=1 diis=on soscf=on damp=on uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 121: scf=6 direct=on nofockdiff=on diis=on uhfno=on nco=3 nseto=1
+(nothing)
+!---- sweep 122: scf=5 direct=on fockdiff=on nofockdiff=on nconv=7 damp=on dem=on npreo=5 nco=3
+(nothing)
+!---- sweep 123: direct=on nconv=1 diis=on damp=on shift=on rstrct=on dem=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 124: fockdiff=on nconv=1 diis=on soscf=on damp=on npreo=5 uhfno=on nco=3 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 125: nofockdiff=on diis=on soscf=on shift=on dem=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 126: direct=on nofockdiff=on diis=on soscf=on shift=on dem=on npreo=4 npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 127: direct=on nofockdiff=on soscf=on extrap=on shift=on rstrct=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 128: direct=on soscf=on damp=on rstrct=on dem=on npreo=4 uhfno=on nco=3 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 129: direct=on nofockdiff=on nconv=1 soscf=on extrap=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. $END
+!---- sweep 130: nofockdiff=on diis=on soscf=on npreo=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. NPREO(1)=-1,10 $END
+!---- sweep 131: direct=on nofockdiff=on extrap=on dem=on npreo=4 uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 132: direct=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on damp=on shift=on rstrct=on nco=123 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 133: direct=on soscf=on extrap=on damp=on rstrct=on npreo=4 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 134: fockdiff=on nconv=1 diis=on shift=on rstrct=on npreo=2 npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10 $END
+!---- sweep 135: scf=6 fockdiff=on nofockdiff=on nconv=1 diis=on extrap=on damp=on rstrct=on dem=on npreo=2 uhfno=on nco=123 npair=2 nseto=40 shortno=on
+(nothing)
+!---- sweep 136: direct=on fockdiff=on nofockdiff=on extrap=on damp=on shift=on rstrct=on dem=on uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 137: direct=on diis=on soscf=on extrap=on damp=on rstrct=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 138: fockdiff=on diis=on damp=on shift=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. SHIFT=.T. $END
+!---- sweep 139: direct=on fockdiff=on nconv=1 damp=on shift=on rstrct=on npreo=2 uhfno=on nco=3 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DAMP=.T. SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 140: scf=4 direct=on fockdiff=on soscf=on dem=on uhfno=on nco=3 npair=2
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DEM=.T. UHFNOS=.TRUE. NCO=3 NPAIR=2 $END
+!---- sweep 141: direct=on fockdiff=on nconv=7 diis=on extrap=on rstrct=on npreo=4 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 142: scf=2 direct=on fockdiff=on nofockdiff=on diis=on damp=on rstrct=on nco=123 npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 143: direct=on fockdiff=on nofockdiff=on nconv=7 diis=on uhfno=on nco=3 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. UHFNOS=.TRUE. $END
+!---- sweep 144: direct=on fockdiff=on nconv=1 soscf=on dem=on uhfno=on nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 145: fockdiff=on nofockdiff=on diis=on soscf=on damp=on npreo=2 uhfno=on nco=3 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DAMP=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 146: nofockdiff=on nconv=1 diis=on soscf=on damp=on shift=on rstrct=on npreo=5 uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 147: scf=6 direct=on fockdiff=on nofockdiff=on nconv=1 extrap=on damp=on shift=on rstrct=on uhfno=on nco=3 nseto=40
+(nothing)
+!---- sweep 148: scf=1 fockdiff=on nofockdiff=on damp=on shift=on rstrct=on dem=on uhfno=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 149: direct=on fockdiff=on nofockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on rstrct=on dem=on npreo=4 uhfno=on nco=123 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 150: scf=6 fockdiff=on nofockdiff=on damp=on rstrct=on npreo=2 uhfno=on npair=-1 nseto=3
+(nothing)
+!---- sweep 151: scf=6 direct=on nofockdiff=on soscf=on damp=on uhfno=on nco=3 npair=2 nseto=1 shortno=on
+(nothing)
+!---- sweep 152: soscf=on extrap=on damp=on shift=on uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 153: direct=on fockdiff=on nofockdiff=on nconv=1 shift=on dem=on nco=3 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SHIFT=.T. DEM=.T. $END
+!---- sweep 154: scf=3 direct=on nofockdiff=on diis=on soscf=on shift=on dem=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 155: diis=on damp=on uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 156: scf=6 direct=on nconv=1 diis=on soscf=on damp=on shift=on rstrct=on uhfno=on
+(nothing)
+!---- sweep 157: scf=1 nconv=7 diis=on extrap=on damp=on shift=on dem=on npreo=4 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 158: scf=2 direct=on fockdiff=on nofockdiff=on nconv=7 diis=on damp=on dem=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. DAMP=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 159: direct=on nofockdiff=on nconv=1 diis=on soscf=on damp=on dem=on npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. DEM=.T. 
+    $END
+!---- sweep 160: scf=6 nofockdiff=on nconv=1 damp=on rstrct=on npair=-1 nseto=1
+(nothing)
+!---- sweep 161: direct=on fockdiff=on nofockdiff=on nconv=1 damp=on npreo=2 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DAMP=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. 
+    $END
+!---- sweep 162: direct=on nofockdiff=on nconv=1 diis=on shift=on dem=on npreo=5 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 163: scf=3 direct=on nofockdiff=on nconv=7 extrap=on damp=on shift=on uhfno=on nco=123 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 164: scf=1 nofockdiff=on nconv=1 diis=on damp=on shift=on rstrct=on npreo=5 uhfno=on nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 165: nconv=7 dem=on npreo=4 uhfno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 166: scf=2 direct=on nofockdiff=on extrap=on shift=on dem=on npreo=5 uhfno=on nco=3 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 167: scf=2 fockdiff=on nconv=1 diis=on soscf=on extrap=on damp=on shift=on npreo=5 uhfno=on nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 168: scf=5 direct=on diis=on extrap=on damp=on dem=on uhfno=on nco=3 npair=-1 nseto=1
+(nothing)
+!---- sweep 169: scf=2 nconv=1 shift=on dem=on npreo=5
+ $SCF DIRSCF=.TRUE. NCONV=1 SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 170: nofockdiff=on nconv=7 diis=on shift=on rstrct=on dem=on npreo=2 uhfno=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 171: scf=6 fockdiff=on nofockdiff=on diis=on soscf=on extrap=on shift=on dem=on npreo=4 npair=2 shortno=on
+(nothing)
+!---- sweep 172: scf=4 direct=on nofockdiff=on nconv=7 soscf=on extrap=on damp=on shift=on rstrct=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 173: direct=on fockdiff=on nofockdiff=on nconv=1 soscf=on damp=on shift=on dem=on npreo=5 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 174: fockdiff=on nconv=7 diis=on extrap=on damp=on rstrct=on dem=on nco=123 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 175: nofockdiff=on nconv=1 extrap=on damp=on shift=on rstrct=on dem=on uhfno=on nco=3 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 176: scf=2 direct=on fockdiff=on nofockdiff=on nconv=1 diis=on shift=on rstrct=on dem=on uhfno=on npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 177: direct=on fockdiff=on diis=on damp=on dem=on npreo=5 uhfno=on nseto=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 178: direct=on fockdiff=on nofockdiff=on diis=on extrap=on damp=on shift=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. $END
+!---- sweep 179: direct=on nofockdiff=on nconv=7 shift=on dem=on npreo=5 nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 180: scf=3 nofockdiff=on extrap=on damp=on shift=on uhfno=on npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 181: direct=on nofockdiff=on nconv=7 rstrct=on dem=on npreo=5 uhfno=on nco=123 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 182: scf=1 fockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on rstrct=on npreo=5 npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 183: scf=1 fockdiff=on nconv=1 soscf=on damp=on shift=on rstrct=on dem=on nco=3 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 184: nconv=7 diis=on shift=on rstrct=on uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 185: fockdiff=on nofockdiff=on extrap=on damp=on shift=on rstrct=on npreo=2 uhfno=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 186: direct=on nconv=7 soscf=on shift=on dem=on uhfno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 187: diis=on soscf=on extrap=on shift=on dem=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 188: direct=on fockdiff=on nofockdiff=on soscf=on extrap=on rstrct=on dem=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 189: direct=on nofockdiff=on diis=on extrap=on rstrct=on npreo=5 nco=123 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 190: scf=1 nconv=1 diis=on soscf=on extrap=on damp=on rstrct=on dem=on npreo=2 uhfno=on nco=3 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 191: scf=1 nofockdiff=on nconv=1 extrap=on shift=on rstrct=on npreo=5 npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 192: fockdiff=on nofockdiff=on extrap=on shift=on dem=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 193: scf=6 direct=on nofockdiff=on dem=on nseto=3 shortno=on
+(nothing)
+!---- sweep 194: direct=on fockdiff=on nconv=7 soscf=on damp=on rstrct=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 195: scf=5 direct=on fockdiff=on nofockdiff=on diis=on extrap=on damp=on shift=on dem=on npreo=2 uhfno=on npair=-1
+(nothing)
+!---- sweep 196: nofockdiff=on nconv=7 soscf=on extrap=on dem=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. EXTRAP=.T. DEM=.T. $END
+!---- sweep 197: scf=3 shift=on rstrct=on dem=on nseto=1
+ $SCF DIRSCF=.TRUE. SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 198: scf=2 direct=on fockdiff=on nconv=7 extrap=on rstrct=on npreo=5 nco=3 npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 199: fockdiff=on nofockdiff=on diis=on soscf=on extrap=on shift=on dem=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 200: scf=6 fockdiff=on nofockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on dem=on npreo=4 npair=-1
+(nothing)
+!---- sweep 201: scf=5 direct=on fockdiff=on nofockdiff=on soscf=on extrap=on damp=on shift=on nseto=3 shortno=on
+(nothing)
+!---- sweep 202: scf=6 direct=on fockdiff=on nofockdiff=on soscf=on rstrct=on dem=on nco=123 shortno=on
+(nothing)
+!---- sweep 203: direct=on nconv=1 soscf=on damp=on dem=on npreo=2 npair=2
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 204: scf=6 direct=on nconv=1 soscf=on extrap=on nco=123 nseto=40 shortno=on
+(nothing)
+!---- sweep 205: scf=1 nconv=1 soscf=on damp=on shift=on rstrct=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 206: scf=5 nofockdiff=on nconv=1 soscf=on damp=on shift=on rstrct=on dem=on npreo=4 uhfno=on nco=3 npair=2 nseto=1
+(nothing)
+!---- sweep 207: scf=2 direct=on diis=on soscf=on damp=on shift=on npreo=4 uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 208: scf=5 direct=on fockdiff=on nofockdiff=on soscf=on extrap=on damp=on shift=on rstrct=on dem=on npreo=4 nseto=40
+(nothing)
+!---- sweep 209: scf=5 direct=on fockdiff=on nofockdiff=on nconv=7 diis=on extrap=on npreo=5 uhfno=on nco=3 nseto=3 shortno=on
+(nothing)
+!---- sweep 210: scf=2 direct=on fockdiff=on diis=on damp=on shift=on rstrct=on uhfno=on nco=3 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 211: scf=5 direct=on nofockdiff=on extrap=on damp=on dem=on npair=-1
+(nothing)
+!---- sweep 212: direct=on fockdiff=on nofockdiff=on nconv=1 soscf=on damp=on shift=on rstrct=on uhfno=on nco=123 npair=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 213: scf=1 fockdiff=on nofockdiff=on soscf=on rstrct=on dem=on uhfno=on nco=123 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 214: scf=5 direct=on soscf=on npreo=5
+(nothing)
+!---- sweep 215: direct=on fockdiff=on nconv=7 diis=on extrap=on rstrct=on dem=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 216: direct=on nofockdiff=on nconv=1 extrap=on damp=on shift=on rstrct=on dem=on uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 217: scf=6 direct=on fockdiff=on nconv=1 diis=on rstrct=on dem=on uhfno=on nco=3 npair=-1 nseto=40 shortno=on
+(nothing)
+!---- sweep 218: scf=5 nconv=7 diis=on soscf=on extrap=on damp=on shift=on rstrct=on dem=on uhfno=on nco=3 nseto=40 shortno=on
+(nothing)
+!---- sweep 219: direct=on nofockdiff=on nconv=7 diis=on extrap=on shift=on dem=on npreo=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 220: direct=on fockdiff=on nconv=1 soscf=on extrap=on shift=on dem=on nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 221: scf=3 nconv=1 diis=on damp=on shift=on rstrct=on dem=on npreo=2 uhfno=on nco=3 npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 222: damp=on dem=on nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. DEM=.T. $END
+!---- sweep 223: direct=on fockdiff=on soscf=on extrap=on damp=on rstrct=on dem=on npreo=4 uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 224: scf=3 fockdiff=on nofockdiff=on nconv=7 damp=on shift=on rstrct=on dem=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 225: scf=1 fockdiff=on nofockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on uhfno=on nco=3 npair=2 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 226: damp=on shift=on rstrct=on dem=on npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 227: scf=2 direct=on fockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on dem=on npreo=2 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 228: fockdiff=on nofockdiff=on soscf=on extrap=on rstrct=on dem=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 229: soscf=on extrap=on damp=on rstrct=on dem=on npreo=2 uhfno=on nseto=1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 230: fockdiff=on nofockdiff=on diis=on soscf=on rstrct=on dem=on nco=3 npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 231: direct=on nofockdiff=on nconv=7 extrap=on damp=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. $END
+!---- sweep 232: nconv=1 shift=on rstrct=on dem=on npair=-1 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 233: nofockdiff=on nconv=7 damp=on shift=on npreo=2 uhfno=on nco=3 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DAMP=.T. SHIFT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 234: scf=3 direct=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on dem=on uhfno=on nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 235: scf=5 fockdiff=on nofockdiff=on shift=on npreo=2 uhfno=on npair=2 nseto=40
+(nothing)
+!---- sweep 236: scf=6 direct=on diis=on soscf=on extrap=on damp=on rstrct=on nseto=40 shortno=on
+(nothing)
+!---- sweep 237: direct=on fockdiff=on diis=on soscf=on damp=on shift=on dem=on npreo=5 uhfno=on nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 238: extrap=on damp=on npreo=2 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. NPREO(1)=-1,10 $END
+!---- sweep 239: direct=on nofockdiff=on nconv=1 soscf=on rstrct=on dem=on nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 240: direct=on fockdiff=on nconv=1 extrap=on rstrct=on npreo=5 uhfno=on nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 241: scf=5 direct=on fockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on npreo=5 uhfno=on npair=-1 nseto=40 shortno=on
+(nothing)
+!---- sweep 242: scf=2 diis=on soscf=on shift=on rstrct=on npreo=5 uhfno=on nco=3 npair=2
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 243: scf=3 direct=on nconv=1 diis=on soscf=on extrap=on damp=on rstrct=on uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 244: scf=1 fockdiff=on soscf=on extrap=on shift=on rstrct=on npreo=4 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 245: fockdiff=on nofockdiff=on nconv=1 soscf=on npreo=5 uhfno=on nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 246: scf=3 direct=on fockdiff=on nofockdiff=on dem=on npreo=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 247: scf=1 direct=on diis=on soscf=on rstrct=on npreo=5 uhfno=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 248: direct=on soscf=on extrap=on damp=on shift=on rstrct=on dem=on npreo=2 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 249: direct=on fockdiff=on nofockdiff=on soscf=on shift=on rstrct=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 250: scf=3 fockdiff=on diis=on damp=on rstrct=on dem=on npreo=4 nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    $END
+!---- sweep 251: direct=on nofockdiff=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. $END
+!---- sweep 252: extrap=on damp=on rstrct=on dem=on npreo=5 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 253: scf=1 direct=on nconv=7 extrap=on shift=on rstrct=on npreo=5 uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 254: direct=on fockdiff=on nconv=7 diis=on soscf=on damp=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. $END
+!---- sweep 255: scf=3 direct=on fockdiff=on diis=on soscf=on shift=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. $END
+!---- sweep 256: nconv=1 extrap=on damp=on rstrct=on dem=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 257: fockdiff=on nofockdiff=on extrap=on rstrct=on dem=on npreo=5 uhfno=on nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 258: fockdiff=on nofockdiff=on diis=on soscf=on damp=on shift=on npreo=2 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 259: scf=1 direct=on fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on shift=on rstrct=on nco=123 npair=-1 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 260: scf=3 nconv=7 extrap=on damp=on rstrct=on dem=on npreo=4 nco=3 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 261: direct=on fockdiff=on nofockdiff=on nconv=7 extrap=on shift=on uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. SHIFT=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 262: scf=2 fockdiff=on nofockdiff=on nconv=1 diis=on damp=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. DAMP=.T. $END
+!---- sweep 263: scf=2 direct=on fockdiff=on nconv=1 diis=on soscf=on extrap=on rstrct=on npreo=5 uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 264: scf=1 fockdiff=on damp=on rstrct=on uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DAMP=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 265: nconv=1 diis=on extrap=on damp=on shift=on uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 266: scf=3 nofockdiff=on diis=on shift=on dem=on npreo=5 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 267: direct=on nofockdiff=on nconv=7 damp=on shift=on rstrct=on dem=on npreo=5 nco=123 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 268: direct=on fockdiff=on diis=on soscf=on damp=on shift=on rstrct=on dem=on npreo=4 uhfno=on nco=3 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 269: scf=2 fockdiff=on nconv=7 diis=on soscf=on extrap=on shift=on nco=123 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. $END
+!---- sweep 270: scf=3 fockdiff=on nconv=7 extrap=on dem=on
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DEM=.T. $END
+!---- sweep 271: scf=4 direct=on nofockdiff=on nconv=1 diis=on soscf=on damp=on dem=on npreo=2 uhfno=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=0 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 272: scf=2 fockdiff=on nofockdiff=on nconv=7 diis=on extrap=on damp=on uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. DAMP=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 273: direct=on fockdiff=on diis=on soscf=on damp=on rstrct=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 274: direct=on nofockdiff=on extrap=on shift=on dem=on npreo=5 nco=123 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 275: direct=on nofockdiff=on soscf=on dem=on npreo=2 uhfno=on nco=123 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DEM=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 276: nconv=1 extrap=on shift=on dem=on nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 277: scf=4 fockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on rstrct=on nco=123 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    NCO=123 NSETO=1 NO=5 $END
+!---- sweep 278: scf=5 direct=on fockdiff=on nconv=7 soscf=on extrap=on damp=on shift=on uhfno=on
+(nothing)
+!---- sweep 279: fockdiff=on nofockdiff=on nconv=1 soscf=on damp=on rstrct=on dem=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    $END
+!---- sweep 280: direct=on fockdiff=on nofockdiff=on soscf=on extrap=on shift=on npreo=2 nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. SHIFT=.T. NPREO(1)=-1,10 
+    $END
+!---- sweep 281: scf=2 direct=on fockdiff=on diis=on soscf=on shift=on rstrct=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 282: direct=on nconv=7 soscf=on shift=on dem=on npreo=5 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    $END
+!---- sweep 283: scf=6 direct=on diis=on extrap=on shift=on rstrct=on npreo=2 uhfno=on npair=2 nseto=1 shortno=on
+(nothing)
+!---- sweep 284: scf=3 nofockdiff=on soscf=on shift=on rstrct=on dem=on npreo=4 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 285: scf=1 nconv=1 dem=on npreo=2 uhfno=on nco=123 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 286: scf=2 direct=on rstrct=on nco=123 npair=2
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. $END
+!---- sweep 287: scf=2 fockdiff=on nofockdiff=on nconv=1 diis=on extrap=on damp=on rstrct=on dem=on npreo=4 uhfno=on npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. DAMP=.T. 
+    RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 288: direct=on fockdiff=on nofockdiff=on nconv=7 diis=on shift=on dem=on npreo=4 uhfno=on nco=123 npair=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 289: fockdiff=on nofockdiff=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. $END
+!---- sweep 290: scf=4 direct=on nofockdiff=on nconv=1 soscf=on damp=on rstrct=on dem=on npreo=2 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 NCO=0 NSETO=1 NO=5 $END
+!---- sweep 291: scf=6 soscf=on extrap=on damp=on shift=on rstrct=on dem=on npreo=5 uhfno=on nco=3 nseto=1 shortno=on
+(nothing)
+!---- sweep 292: scf=5 direct=on fockdiff=on nconv=1 diis=on extrap=on shift=on rstrct=on dem=on npair=-1 shortno=on
+(nothing)
+!---- sweep 293: scf=5 fockdiff=on extrap=on damp=on shift=on rstrct=on dem=on npair=-1 nseto=1
+(nothing)
+!---- sweep 294: scf=3 fockdiff=on nofockdiff=on nconv=1 soscf=on extrap=on dem=on uhfno=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 295: scf=6 fockdiff=on soscf=on damp=on dem=on npreo=5 nco=123 npair=2 nseto=1 shortno=on
+(nothing)
+!---- sweep 296: scf=3 direct=on soscf=on extrap=on damp=on shift=on dem=on uhfno=on nco=3 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 297: direct=on fockdiff=on nofockdiff=on extrap=on damp=on shift=on dem=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 298: scf=5 nconv=1 diis=on extrap=on shift=on rstrct=on dem=on npreo=2 uhfno=on nco=3 npair=2 nseto=3
+(nothing)
+!---- sweep 299: scf=4 direct=on fockdiff=on nconv=7 diis=on shift=on rstrct=on dem=on nco=3 npair=-1 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. NCO=3 
+    NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 300: scf=3 diis=on soscf=on shift=on rstrct=on npreo=4 uhfno=on npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 301: scf=2 nofockdiff=on nconv=1 soscf=on extrap=on damp=on rstrct=on dem=on npreo=5 uhfno=on nco=3 npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 302: direct=on fockdiff=on nofockdiff=on diis=on soscf=on dem=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DEM=.T. $END
+!---- sweep 303: direct=on nofockdiff=on nconv=1 damp=on shift=on rstrct=on npreo=2 uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 304: scf=2 direct=on fockdiff=on nconv=7 damp=on shift=on rstrct=on dem=on uhfno=on nco=123 nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=7 DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 305: fockdiff=on nconv=1 damp=on rstrct=on dem=on npreo=2 uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 DAMP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 306: scf=4 direct=on soscf=on shift=on rstrct=on dem=on uhfno=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. NCO=0 
+    NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 307: scf=4 fockdiff=on nofockdiff=on diis=on soscf=on shift=on dem=on npreo=2 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 308: scf=3 nofockdiff=on nconv=7 diis=on extrap=on damp=on shift=on rstrct=on dem=on npreo=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 309: fockdiff=on nconv=1 soscf=on extrap=on rstrct=on dem=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 310: scf=1 nconv=7 diis=on soscf=on shift=on rstrct=on npreo=5 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 311: direct=on damp=on shift=on dem=on npreo=4 nco=123
+ $SCF DIRSCF=.TRUE. DAMP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 312: fockdiff=on soscf=on damp=on npreo=5 uhfno=on nseto=40
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 313: direct=on nconv=7 soscf=on extrap=on damp=on shift=on rstrct=on dem=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. $END
+!---- sweep 314: scf=6 fockdiff=on diis=on extrap=on damp=on shift=on dem=on shortno=on
+(nothing)
+!---- sweep 315: nconv=1 soscf=on damp=on npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. $END
+!---- sweep 316: nofockdiff=on soscf=on extrap=on damp=on shift=on rstrct=on uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 317: direct=on soscf=on damp=on shift=on rstrct=on uhfno=on nco=123 npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 318: fockdiff=on nofockdiff=on soscf=on extrap=on damp=on rstrct=on npreo=4 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 319: fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on shift=on rstrct=on dem=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 320: scf=5 fockdiff=on nofockdiff=on diis=on extrap=on damp=on rstrct=on dem=on npreo=2 uhfno=on nco=3 npair=-1 nseto=40
+(nothing)
+!---- sweep 321: nofockdiff=on nconv=7 diis=on soscf=on shift=on dem=on npreo=2 nco=3 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 322: nconv=1 soscf=on extrap=on damp=on shift=on dem=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 323: scf=4 direct=on nofockdiff=on diis=on damp=on shift=on rstrct=on npreo=4 uhfno=on nco=3 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=3 NSETO=3 NO=2,0,5 $END
+!---- sweep 324: direct=on fockdiff=on nofockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on dem=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. $END
+!---- sweep 325: diis=on soscf=on extrap=on damp=on rstrct=on dem=on nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    $END
+!---- sweep 326: scf=4 nconv=7 diis=on soscf=on extrap=on damp=on shift=on rstrct=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 327: direct=on fockdiff=on nconv=7 shift=on dem=on npreo=4 nco=3 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 328: diis=on soscf=on damp=on rstrct=on npreo=2
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. NPREO(1)=-1,10 $END
+!---- sweep 329: direct=on fockdiff=on diis=on soscf=on extrap=on damp=on dem=on uhfno=on nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 330: direct=on nofockdiff=on diis=on damp=on npreo=5 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 331: scf=2 fockdiff=on nconv=1 soscf=on extrap=on damp=on uhfno=on nco=123 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 332: nofockdiff=on extrap=on damp=on rstrct=on dem=on nco=123 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 333: nofockdiff=on shift=on dem=on uhfno=on nco=3 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 334: scf=5 fockdiff=on nconv=1 diis=on extrap=on damp=on npreo=2 nco=123 npair=2 shortno=on
+(nothing)
+!---- sweep 335: scf=3 fockdiff=on nconv=1 extrap=on shift=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. SHIFT=.T. $END
+!---- sweep 336: diis=on soscf=on shift=on rstrct=on dem=on npreo=4 nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 337: direct=on nofockdiff=on nconv=7 extrap=on damp=on npreo=4 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 338: direct=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on damp=on rstrct=on dem=on npreo=4 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 339: nconv=1 soscf=on extrap=on shift=on dem=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 340: scf=1 nofockdiff=on nconv=1 damp=on shift=on rstrct=on uhfno=on nco=3 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 341: scf=2 diis=on damp=on shift=on rstrct=on dem=on npreo=2 nco=3 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 342: scf=4 fockdiff=on nofockdiff=on nconv=1 extrap=on damp=on rstrct=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. DAMP=.T. RSTRCT=.T. NCO=0 
+    $END
+!---- sweep 343: direct=on nconv=7 diis=on damp=on dem=on npreo=5 nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 344: fockdiff=on nconv=1 extrap=on shift=on rstrct=on dem=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 345: scf=5 direct=on diis=on damp=on rstrct=on dem=on uhfno=on nco=123 shortno=on
+(nothing)
+!---- sweep 346: diis=on soscf=on damp=on shift=on dem=on npreo=5 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 347: scf=1 direct=on nofockdiff=on soscf=on extrap=on damp=on rstrct=on npreo=2 nco=123 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 348: scf=6 direct=on nofockdiff=on diis=on extrap=on damp=on shift=on rstrct=on npair=-1
+(nothing)
+!---- sweep 349: scf=5 fockdiff=on nconv=7 soscf=on extrap=on rstrct=on dem=on npreo=5 uhfno=on nco=3 shortno=on
+(nothing)
+!---- sweep 350: scf=5 fockdiff=on nofockdiff=on diis=on soscf=on extrap=on damp=on shift=on rstrct=on dem=on uhfno=on nseto=1
+(nothing)
+!---- sweep 351: scf=3 direct=on diis=on soscf=on extrap=on dem=on uhfno=on nco=3 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 352: scf=4 nofockdiff=on nconv=7 diis=on damp=on shift=on uhfno=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. DAMP=.T. SHIFT=.T. 
+    UHFNOS=.TRUE. NCO=0 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 353: soscf=on shift=on rstrct=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 354: scf=1 fockdiff=on nconv=7 diis=on damp=on npreo=4 nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. DAMP=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 355: fockdiff=on nconv=1 diis=on soscf=on shift=on npreo=4 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. SHIFT=.T. NPREO(1)=-1,10,21,32 
+    $END
+!---- sweep 356: diis=on soscf=on damp=on rstrct=on uhfno=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 357: soscf=on damp=on dem=on npreo=4 npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 358: scf=4 fockdiff=on nofockdiff=on diis=on soscf=on shift=on rstrct=on uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. NCO=0 NPAIR=2 $END
+!---- sweep 359: direct=on nofockdiff=on soscf=on extrap=on damp=on shift=on rstrct=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. $END
+!---- sweep 360: fockdiff=on diis=on damp=on shift=on rstrct=on dem=on npreo=2 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 361: scf=2 fockdiff=on nofockdiff=on soscf=on shift=on rstrct=on npreo=4 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 362: fockdiff=on nofockdiff=on soscf=on damp=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. $END
+!---- sweep 363: scf=4 direct=on soscf=on shift=on uhfno=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. SHIFT=.T. UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 364: scf=3 nconv=1 extrap=on rstrct=on dem=on npreo=2 npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 365: nofockdiff=on diis=on extrap=on damp=on shift=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 366: fockdiff=on nofockdiff=on extrap=on shift=on rstrct=on dem=on uhfno=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 367: fockdiff=on nofockdiff=on diis=on damp=on shift=on rstrct=on dem=on uhfno=on nco=3 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 368: fockdiff=on nofockdiff=on damp=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 369: fockdiff=on nofockdiff=on diis=on extrap=on rstrct=on dem=on npreo=4 uhfno=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 370: direct=on fockdiff=on nofockdiff=on shift=on rstrct=on dem=on uhfno=on nco=3 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SHIFT=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 371: nconv=1 soscf=on extrap=on dem=on uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 372: direct=on fockdiff=on nofockdiff=on nconv=7 diis=on shift=on npreo=4 uhfno=on nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 373: scf=2 direct=on fockdiff=on nconv=7 diis=on soscf=on damp=on shift=on nco=123 nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. $END
+!---- sweep 374: scf=5 direct=on fockdiff=on nofockdiff=on nconv=7 soscf=on damp=on shift=on dem=on npreo=5 nseto=40 shortno=on
+(nothing)
+!---- sweep 375: scf=4 nofockdiff=on soscf=on rstrct=on dem=on npreo=4 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=3 $END
+!---- sweep 376: diis=on extrap=on rstrct=on dem=on npreo=4 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 377: scf=6 direct=on nofockdiff=on diis=on extrap=on damp=on nseto=40
+(nothing)
+!---- sweep 378: diis=on extrap=on damp=on shift=on uhfno=on nco=3 npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 379: scf=6 fockdiff=on nconv=1 soscf=on extrap=on rstrct=on dem=on npreo=2 uhfno=on nco=123 nseto=1 shortno=on
+(nothing)
+!---- sweep 380: scf=3 fockdiff=on nofockdiff=on soscf=on damp=on shift=on rstrct=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 381: scf=5 fockdiff=on nconv=1 rstrct=on uhfno=on nseto=40 shortno=on
+(nothing)
+!---- sweep 382: scf=3 direct=on fockdiff=on nofockdiff=on soscf=on rstrct=on dem=on uhfno=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 383: fockdiff=on soscf=on extrap=on damp=on shift=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 384: scf=3 nofockdiff=on nconv=7 soscf=on damp=on shift=on rstrct=on dem=on npreo=5 uhfno=on nco=123 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 385: direct=on nconv=7 diis=on soscf=on dem=on npreo=4 uhfno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 386: diis=on extrap=on damp=on shift=on npreo=2 uhfno=on nco=3 npair=2 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 387: direct=on nofockdiff=on soscf=on damp=on rstrct=on nco=123 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 388: scf=1 direct=on nconv=7 soscf=on extrap=on shift=on rstrct=on dem=on uhfno=on nco=3 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 389: scf=6 direct=on fockdiff=on nofockdiff=on soscf=on rstrct=on npreo=4 nco=123 nseto=40 shortno=on
+(nothing)
+!---- sweep 390: direct=on diis=on extrap=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. UHFNOS=.TRUE. $END
+!---- sweep 391: direct=on fockdiff=on nconv=1 diis=on extrap=on dem=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. EXTRAP=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 392: scf=2 nconv=7 diis=on extrap=on shift=on rstrct=on dem=on uhfno=on nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 393: extrap=on rstrct=on dem=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 394: direct=on diis=on soscf=on extrap=on damp=on rstrct=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 395: scf=6 direct=on fockdiff=on nofockdiff=on diis=on soscf=on shift=on dem=on uhfno=on nco=123 npair=2 shortno=on
+(nothing)
+!---- sweep 396: scf=4 direct=on fockdiff=on nconv=1 damp=on shift=on npreo=4
+ $SCF DIRSCF=.TRUE. NCONV=1 DAMP=.T. SHIFT=.T. NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 397: direct=on fockdiff=on nofockdiff=on diis=on soscf=on rstrct=on uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. RSTRCT=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 398: scf=1 fockdiff=on nofockdiff=on nconv=1 diis=on extrap=on damp=on shift=on rstrct=on dem=on uhfno=on nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 399: nofockdiff=on damp=on shift=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DAMP=.T. SHIFT=.T. $END
+!---- sweep 400: fockdiff=on soscf=on rstrct=on npreo=2 uhfno=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. SOSCF=.T. RSTRCT=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 401: scf=3 fockdiff=on diis=on soscf=on shift=on rstrct=on dem=on nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 402: scf=1 direct=on nofockdiff=on nconv=7 diis=on soscf=on damp=on dem=on npreo=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 403: scf=3 direct=on nconv=7 extrap=on npreo=2 nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. NPREO(1)=-1,10 $END
+!---- sweep 404: scf=4 direct=on fockdiff=on diis=on soscf=on extrap=on damp=on shift=on rstrct=on dem=on npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. NCO=0 NPAIR=2 NSETO=3 NO=2,0,5 $END
+!---- sweep 405: fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on damp=on shift=on dem=on npreo=5 uhfno=on npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    DAMP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 406: scf=2 direct=on nofockdiff=on soscf=on extrap=on shift=on rstrct=on dem=on nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. $END
+!---- sweep 407: direct=on diis=on extrap=on shift=on rstrct=on dem=on npreo=5 uhfno=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 408: fockdiff=on nconv=1 extrap=on shift=on npreo=2 nco=123 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. SHIFT=.T. NPREO(1)=-1,10 $END
+!---- sweep 409: scf=5 nconv=1 diis=on soscf=on extrap=on damp=on dem=on npreo=4 nco=123
+(nothing)
+!---- sweep 410: scf=6 direct=on fockdiff=on nconv=1 soscf=on extrap=on damp=on uhfno=on nco=123
+(nothing)
+!---- sweep 411: direct=on nofockdiff=on nconv=7 diis=on extrap=on shift=on dem=on npreo=5 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 412: scf=4 direct=on nconv=7 diis=on extrap=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. NCO=0 $END
+!---- sweep 413: scf=5 direct=on fockdiff=on nconv=1 diis=on damp=on rstrct=on dem=on npreo=5 npair=-1 nseto=40 shortno=on
+(nothing)
+!---- sweep 414: scf=3 nofockdiff=on nconv=7 diis=on shift=on npreo=5 uhfno=on nco=123 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 415: direct=on nconv=7 diis=on soscf=on damp=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. $END
+!---- sweep 416: scf=6 fockdiff=on nconv=7 diis=on extrap=on dem=on uhfno=on nco=3 npair=2 nseto=1
+(nothing)
+!---- sweep 417: scf=5 fockdiff=on extrap=on damp=on shift=on rstrct=on dem=on npreo=2 npair=2 nseto=1
+(nothing)
+!---- sweep 418: scf=6 nconv=7 damp=on shift=on uhfno=on nco=3 npair=-1 nseto=40 shortno=on
+(nothing)
+!---- sweep 419: direct=on fockdiff=on diis=on extrap=on damp=on shift=on rstrct=on dem=on npreo=4 uhfno=on nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 420: direct=on diis=on extrap=on damp=on uhfno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. UHFNOS=.TRUE. $END
+!---- sweep 421: scf=3 direct=on fockdiff=on nofockdiff=on nconv=1 soscf=on extrap=on damp=on shift=on rstrct=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. RSTRCT=.T. $END
+!---- sweep 422: fockdiff=on nofockdiff=on nconv=7 diis=on soscf=on damp=on shift=on rstrct=on dem=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. $END
+!---- sweep 423: direct=on nconv=7 extrap=on damp=on shift=on dem=on
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 424: direct=on nofockdiff=on diis=on soscf=on extrap=on damp=on rstrct=on uhfno=on nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. $END
+!---- sweep 425: direct=on fockdiff=on nconv=7 soscf=on extrap=on shift=on dem=on uhfno=on nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 426: scf=4 nofockdiff=on nconv=1 diis=on extrap=on shift=on rstrct=on dem=on uhfno=on nco=3 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. NCO=3 $END
+!---- sweep 427: scf=4 nofockdiff=on nconv=7 diis=on damp=on dem=on npreo=2 uhfno=on nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 428: scf=2 fockdiff=on soscf=on extrap=on damp=on rstrct=on dem=on npreo=5 uhfno=on nco=3 nseto=3
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 429: scf=6 direct=on fockdiff=on nofockdiff=on extrap=on rstrct=on npreo=2 uhfno=on
+(nothing)
+!---- sweep 430: fockdiff=on nofockdiff=on diis=on shift=on rstrct=on dem=on nco=3 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. $END
+!---- sweep 431: scf=6 direct=on fockdiff=on diis=on damp=on rstrct=on dem=on shortno=on
+(nothing)
+!---- sweep 432: scf=4 fockdiff=on nofockdiff=on nconv=7 diis=on extrap=on shift=on npreo=4 uhfno=on nco=123 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=123 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 433: fockdiff=on diis=on extrap=on damp=on shift=on rstrct=on dem=on npreo=2 uhfno=on nco=3 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 434: scf=4 direct=on fockdiff=on nconv=1 diis=on shift=on rstrct=on uhfno=on nco=3 npair=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. NCO=3 
+    NPAIR=2 NSETO=3 NO=4,0,0 $END
+!---- sweep 435: scf=5 direct=on nconv=7 soscf=on damp=on rstrct=on npair=2 shortno=on
+(nothing)
+!---- sweep 436: scf=5 direct=on soscf=on damp=on shift=on uhfno=on nco=123 nseto=40 shortno=on
+(nothing)
+!---- sweep 437: scf=3 fockdiff=on nofockdiff=on nconv=1 extrap=on rstrct=on npreo=2 nco=123 npair=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. RSTRCT=.T. NPREO(1)=-1,10 
+    $END
+!---- sweep 438: fockdiff=on nconv=7 soscf=on damp=on shift=on npreo=2 uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. DAMP=.T. SHIFT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. $END
+!---- sweep 439: diis=on extrap=on damp=on shift=on rstrct=on dem=on npreo=2 npair=2
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 440: direct=on fockdiff=on nofockdiff=on extrap=on shift=on rstrct=on uhfno=on nco=123 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 441: scf=3 direct=on fockdiff=on nofockdiff=on diis=on extrap=on damp=on dem=on npreo=5 nco=123 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 442: scf=3 direct=on nconv=1 diis=on damp=on dem=on npreo=5 nco=3 npair=2 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. DAMP=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 443: direct=on fockdiff=on nofockdiff=on shift=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SHIFT=.T. $END
+!---- sweep 444: scf=3 fockdiff=on nofockdiff=on extrap=on shift=on rstrct=on npreo=4 nco=3 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 445: direct=on fockdiff=on nconv=1 diis=on soscf=on extrap=on rstrct=on dem=on npreo=4 uhfno=on nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 446: extrap=on rstrct=on dem=on npreo=4 npair=2 nseto=1
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 447: scf=1 fockdiff=on nofockdiff=on nconv=1 diis=on extrap=on uhfno=on nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. UHFNOS=.TRUE. $END
+!---- sweep 448: scf=6 fockdiff=on extrap=on rstrct=on npreo=4 uhfno=on shortno=on
+(nothing)
+!---- sweep 449: nofockdiff=on soscf=on dem=on uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 450: scf=6 nofockdiff=on diis=on soscf=on damp=on rstrct=on npreo=2 npair=-1 shortno=on
+(nothing)
+!---- sweep 451: scf=3 direct=on nofockdiff=on soscf=on extrap=on damp=on rstrct=on uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 452: nofockdiff=on nconv=7 soscf=on damp=on rstrct=on dem=on uhfno=on nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 453: scf=6 direct=on nconv=7 extrap=on damp=on uhfno=on nco=3
+(nothing)
+!---- sweep 454: scf=4 fockdiff=on nconv=7 diis=on soscf=on damp=on rstrct=on dem=on npreo=5
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 455: direct=on diis=on extrap=on damp=on shift=on dem=on npreo=4 uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 456: scf=2 direct=on fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on damp=on shift=on rstrct=on npreo=2 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 457: scf=1 fockdiff=on diis=on extrap=on shift=on dem=on npreo=4 uhfno=on nseto=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 458: scf=4 direct=on nofockdiff=on nconv=7 diis=on soscf=on damp=on shift=on dem=on uhfno=on nco=123 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    DEM=.T. UHFNOS=.TRUE. NCO=123 NPAIR=2 NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 459: scf=3 fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on uhfno=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. UHFNOS=.TRUE. $END
+!---- sweep 460: nofockdiff=on nconv=1 soscf=on extrap=on shift=on rstrct=on nco=3 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. $END
+!---- sweep 461: direct=on diis=on soscf=on extrap=on dem=on npreo=4 uhfno=on nco=123 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. $END
+!---- sweep 462: scf=5 direct=on fockdiff=on nofockdiff=on nconv=7 damp=on shift=on dem=on uhfno=on
+(nothing)
+!---- sweep 463: fockdiff=on nofockdiff=on diis=on shift=on rstrct=on dem=on npreo=2 uhfno=on npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 464: direct=on fockdiff=on nconv=1 soscf=on extrap=on damp=on dem=on npreo=2 uhfno=on nco=123 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 465: scf=4 diis=on soscf=on damp=on rstrct=on uhfno=on nco=3 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. UHFNOS=.TRUE. NCO=3 
+    NSETO=3 NO=2,0,5 $END
+!---- sweep 466: direct=on fockdiff=on nconv=7 extrap=on damp=on shift=on rstrct=on dem=on npreo=5
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 $END
+!---- sweep 467: scf=3 direct=on fockdiff=on nofockdiff=on damp=on shift=on rstrct=on dem=on uhfno=on nco=123 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 468: scf=6 fockdiff=on diis=on soscf=on extrap=on npreo=2
+(nothing)
+!---- sweep 469: nofockdiff=on diis=on shift=on dem=on uhfno=on nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 470: direct=on nofockdiff=on nconv=7 diis=on soscf=on extrap=on dem=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DEM=.T. 
+    $END
+!---- sweep 471: direct=on fockdiff=on nofockdiff=on soscf=on damp=on shift=on rstrct=on dem=on uhfno=on nco=123 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 472: direct=on nofockdiff=on nconv=7 soscf=on damp=on rstrct=on dem=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    $END
+!---- sweep 473: scf=1 nofockdiff=on diis=on shift=on uhfno=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SHIFT=.T. UHFNOS=.TRUE. $END
+!---- sweep 474: scf=5 nofockdiff=on nconv=7 diis=on soscf=on rstrct=on nco=123 nseto=40
+(nothing)
+!---- sweep 475: scf=4 extrap=on damp=on dem=on nco=3 nseto=1
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. DEM=.T. NCO=3 NSETO=1 NO=5 $END
+!---- sweep 476: direct=on fockdiff=on nconv=1 soscf=on extrap=on damp=on shift=on rstrct=on dem=on nco=123 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. $END
+!---- sweep 477: scf=3 fockdiff=on nofockdiff=on nconv=1 soscf=on extrap=on damp=on shift=on dem=on npreo=2 nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. DEM=.T. NPREO(1)=-1,10 $END
+!---- sweep 478: scf=6 direct=on nofockdiff=on extrap=on shift=on dem=on npreo=5 nseto=40
+(nothing)
+!---- sweep 479: scf=6 direct=on fockdiff=on nofockdiff=on nconv=7 extrap=on shift=on rstrct=on npreo=2 npair=-1
+(nothing)
+!---- sweep 480: soscf=on rstrct=on dem=on npreo=2 uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. 
+    $END
+!---- sweep 481: direct=on fockdiff=on nofockdiff=on soscf=on extrap=on damp=on shift=on rstrct=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. $END
+!---- sweep 482: scf=3 direct=on nconv=7 soscf=on damp=on rstrct=on nco=123 npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. DAMP=.T. RSTRCT=.T. $END
+!---- sweep 483: fockdiff=on nconv=1 diis=on damp=on shift=on rstrct=on dem=on uhfno=on nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 484: diis=on extrap=on damp=on shift=on dem=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. $END
+!---- sweep 485: nofockdiff=on nconv=7 diis=on extrap=on shift=on rstrct=on dem=on npreo=2 uhfno=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. EXTRAP=.T. SHIFT=.T. 
+    RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 486: direct=on fockdiff=on nofockdiff=on diis=on extrap=on damp=on uhfno=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. DAMP=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 487: fockdiff=on nofockdiff=on nconv=7 soscf=on extrap=on damp=on uhfno=on nco=123 npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 488: scf=1 direct=on damp=on rstrct=on dem=on uhfno=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. DAMP=.T. RSTRCT=.T. DEM=.T. UHFNOS=.TRUE. $END
+!---- sweep 489: nofockdiff=on extrap=on damp=on rstrct=on dem=on npreo=2 nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 $END
+!---- sweep 490: scf=5 nconv=7 damp=on rstrct=on dem=on npair=2 nseto=1 shortno=on
+(nothing)
+!---- sweep 491: scf=1 direct=on soscf=on extrap=on damp=on rstrct=on dem=on npreo=5 uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 492: scf=3 direct=on nofockdiff=on nconv=1 diis=on soscf=on shift=on rstrct=on npreo=4 uhfno=on nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 493: direct=on fockdiff=on nofockdiff=on diis=on extrap=on damp=on nco=3 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. EXTRAP=.T. DAMP=.T. $END
+!---- sweep 494: direct=on fockdiff=on nofockdiff=on nconv=7 extrap=on damp=on shift=on rstrct=on npreo=4 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. $END
+!---- sweep 495: direct=on fockdiff=on nofockdiff=on extrap=on shift=on rstrct=on uhfno=on nco=3 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. 
+    $END
+!---- sweep 496: fockdiff=on shift=on rstrct=on npreo=2 uhfno=on nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. $END
+!---- sweep 497: fockdiff=on nofockdiff=on diis=on soscf=on shift=on rstrct=on uhfno=on nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. SHIFT=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 498: direct=on fockdiff=on damp=on rstrct=on npreo=4
+ $SCF DIRSCF=.TRUE. DAMP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 $END
+!---- sweep 499: nconv=7 diis=on extrap=on damp=on rstrct=on dem=on uhfno=on npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. $END
+!---- sweep 0: fockdiff=on nconv=7 diis=on soscf=on extrap=on damp=on shift=on rstrct=on npreo=5 npair=-1
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 1: fockdiff=on nconv=1 extrap=on damp=on shift=on uhfno=on nco=3 npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. NCO=3 
+    NPAIR=2 NSETO=3 NO=2,0,5 $END
+!---- sweep 2: direct=on nofockdiff=on nconv=1 soscf=on extrap=on shift=on dem=on nco=3 nseto=1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. SHIFT=.T. 
+    DEM=.T. NCO=3 NSETO=1 NO=5 $END
+!---- sweep 3: direct=on nconv=1 soscf=on extrap=on rstrct=on npreo=4 nco=123
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 NCO=123 $END
+!---- sweep 4: nofockdiff=on diis=on soscf=on damp=on shift=on dem=on npreo=4 uhfno=on npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 NPAIR=2 $END
+!---- sweep 5: nconv=7 extrap=on dem=on uhfno=on nco=3 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DEM=.T. UHFNOS=.TRUE. NCO=3 $END
+!---- sweep 6: fockdiff=on nconv=1 diis=on shift=on rstrct=on uhfno=on nco=123 npair=2
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SHIFT=.T. RSTRCT=.T. UHFNOS=.TRUE. NCO=123 
+    NPAIR=2 $END
+!---- sweep 7: fockdiff=on nofockdiff=on nconv=1 extrap=on shift=on rstrct=on uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. SHIFT=.T. RSTRCT=.T. 
+    UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 8: direct=on extrap=on damp=on shift=on dem=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. NCO=3 $END
+!---- sweep 9: direct=on fockdiff=on soscf=on extrap=on damp=on npreo=5 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. NPREO(1)=-1,10,21,32 NCO=0 
+    NPAIR=2 $END
+!---- sweep 10: direct=on fockdiff=on nconv=1 soscf=on extrap=on damp=on shift=on rstrct=on npreo=2 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 11: nofockdiff=on nconv=1 damp=on rstrct=on dem=on npreo=5 uhfno=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 12: direct=on fockdiff=on damp=on rstrct=on dem=on npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. RSTRCT=.T. DEM=.T. NCO=0 NPAIR=2 NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 13: direct=on fockdiff=on nconv=7 soscf=on extrap=on damp=on shift=on uhfno=on npair=-1 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    UHFNOS=.TRUE. NCO=0 NSETO=1 NO=5 $END
+!---- sweep 14: direct=on nconv=7 soscf=on rstrct=on npreo=4 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 NCO=0 
+    NPAIR=2 $END
+!---- sweep 15: damp=on rstrct=on shortno=on
+ $SCF DIRSCF=.TRUE. DAMP=.T. RSTRCT=.T. NCO=0 $END
+!---- sweep 16: direct=on diis=on extrap=on shift=on dem=on npreo=2 nco=123 nseto=1
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10 
+    NCO=123 NSETO=1 NO=5 $END
+!---- sweep 17: fockdiff=on nofockdiff=on nconv=1 soscf=on extrap=on rstrct=on dem=on npreo=5 uhfno=on npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 18: nofockdiff=on soscf=on extrap=on damp=on shift=on nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    NCO=123 NSETO=3 NO=4,0,0 $END
+!---- sweep 19: direct=on diis=on extrap=on damp=on shift=on dem=on npreo=5 nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 NCO=3 $END
+!---- sweep 20: nconv=1 extrap=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. NCO=0 $END
+!---- sweep 21: nofockdiff=on nconv=7 soscf=on extrap=on damp=on shift=on rstrct=on npreo=5 nco=123 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 NCO=123 NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 22: diis=on soscf=on shift=on dem=on uhfno=on nco=3 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. NCO=3 
+    NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 23: direct=on fockdiff=on nofockdiff=on nconv=7 diis=on soscf=on damp=on rstrct=on nco=123 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. 
+    RSTRCT=.T. NCO=123 NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 24: nofockdiff=on shift=on dem=on nco=3 npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SHIFT=.T. DEM=.T. NCO=3 NSETO=3 NO=4,0,0 $END
+!---- sweep 25: fockdiff=on nofockdiff=on nconv=7 extrap=on damp=on rstrct=on dem=on uhfno=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. RSTRCT=.T. 
+    DEM=.T. UHFNOS=.TRUE. NCO=3 NPAIR=2 $END
+!---- sweep 26: direct=on fockdiff=on soscf=on extrap=on rstrct=on dem=on npreo=4 nco=123
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 NCO=123 $END
+!---- sweep 27: nofockdiff=on diis=on soscf=on extrap=on damp=on shift=on rstrct=on nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. RSTRCT=.T. NCO=0 NSETO=1 NO=4 $END
+!---- sweep 28: direct=on nofockdiff=on soscf=on extrap=on dem=on npreo=5 npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 29: soscf=on damp=on rstrct=on npreo=5 uhfno=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. NCO=0 NPAIR=2 $END
+!---- sweep 30: direct=on fockdiff=on shift=on rstrct=on npreo=2 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10 NCO=0 NPAIR=2 $END
+!---- sweep 31: direct=on fockdiff=on nofockdiff=on nconv=1 diis=on soscf=on damp=on shift=on nco=123 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    NCO=123 NSETO=3 NO=2,0,5 $END
+!---- sweep 32: nofockdiff=on soscf=on damp=on dem=on npreo=5 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 33: nconv=1 extrap=on dem=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. DEM=.T. UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 34: fockdiff=on nofockdiff=on diis=on damp=on npreo=4 nco=123 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. DAMP=.T. NPREO(1)=-1,10,21,32 
+    NCO=123 NSETO=3 NO=4,0,0 $END
+!---- sweep 35: fockdiff=on nofockdiff=on diis=on soscf=on extrap=on rstrct=on dem=on nco=3 nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    DEM=.T. NCO=3 NSETO=3 NO=2,0,5 $END
+!---- sweep 36: fockdiff=on nofockdiff=on dem=on npreo=5 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DEM=.T. NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 37: direct=on diis=on shift=on dem=on npreo=2 uhfno=on nco=3
+ $SCF DIRSCF=.TRUE. DIIS=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10 UHFNOS=.TRUE. 
+    NCO=3 $END
+!---- sweep 38: direct=on nofockdiff=on nconv=1 soscf=on extrap=on rstrct=on dem=on npreo=2 nco=3 npair=2 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. EXTRAP=.T. RSTRCT=.T. 
+    DEM=.T. NPREO(1)=-1,10 NCO=3 NPAIR=2 NSETO=3 NO=4,0,0 $END
+!---- sweep 39: nofockdiff=on extrap=on damp=on shift=on rstrct=on npreo=5 nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 NCO=3 $END
+!---- sweep 40: direct=on rstrct=on npreo=4 nco=3 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. RSTRCT=.T. NPREO(1)=-1,10,21,32 NCO=3 $END
+!---- sweep 41: direct=on fockdiff=on extrap=on damp=on shift=on dem=on npreo=4 uhfno=on npair=2 nseto=1
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. NCO=0 NPAIR=2 NSETO=1 NO=5 $END
+!---- sweep 42: fockdiff=on diis=on soscf=on damp=on shift=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. UHFNOS=.TRUE. NCO=0 
+    $END
+!---- sweep 43: direct=on nconv=1 diis=on soscf=on extrap=on damp=on shift=on npreo=5 uhfno=on nco=123 npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=123 NSETO=3 NO=2,0,5 $END
+!---- sweep 44: nofockdiff=on extrap=on rstrct=on dem=on npreo=4 nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. EXTRAP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 NCO=123 $END
+!---- sweep 45: nofockdiff=on nconv=1 extrap=on shift=on rstrct=on npair=2
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. SHIFT=.T. RSTRCT=.T. NCO=0 
+    NPAIR=2 $END
+!---- sweep 46: fockdiff=on nofockdiff=on nconv=1 diis=on extrap=on dem=on npreo=5 uhfno=on nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. EXTRAP=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 NSETO=3 NO=4,0,0 $END
+!---- sweep 47: fockdiff=on diis=on extrap=on nco=3 nseto=40
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. NCO=3 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 48: soscf=on extrap=on rstrct=on npreo=4 nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. NPREO(1)=-1,10,21,32 
+    NCO=123 $END
+!---- sweep 49: fockdiff=on nconv=1 diis=on extrap=on damp=on rstrct=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. NCO=123 $END
+!---- sweep 50: fockdiff=on nofockdiff=on nconv=7 damp=on rstrct=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DAMP=.T. RSTRCT=.T. NCO=0 NPAIR=2 $END
+!---- sweep 51: fockdiff=on soscf=on damp=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. DAMP=.T. NCO=0 NPAIR=2 NSETO=1 NO=4 $END
+!---- sweep 52: fockdiff=on nofockdiff=on nconv=1 soscf=on damp=on npreo=5 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 53: diis=on extrap=on shift=on dem=on npreo=4 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. DIIS=.T. EXTRAP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 54: direct=on fockdiff=on nofockdiff=on diis=on shift=on uhfno=on nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SHIFT=.T. UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 55: direct=on fockdiff=on nconv=7 soscf=on extrap=on npreo=5 uhfno=on npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. NCO=0 NSETO=1 NO=4 $END
+!---- sweep 56: direct=on nofockdiff=on diis=on soscf=on damp=on shift=on dem=on uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 57: fockdiff=on nofockdiff=on nconv=7 diis=on damp=on shift=on dem=on uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. NCO=3 $END
+!---- sweep 58: soscf=on extrap=on dem=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DEM=.T. NCO=0 $END
+!---- sweep 59: nofockdiff=on diis=on soscf=on extrap=on damp=on rstrct=on uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 60: nconv=1 dem=on uhfno=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DEM=.T. UHFNOS=.TRUE. NCO=0 NPAIR=2 NSETO=1 NO=4 
+    $END
+!---- sweep 61: direct=on fockdiff=on nofockdiff=on nconv=1 soscf=on damp=on shift=on rstrct=on npreo=4 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 62: direct=on fockdiff=on nofockdiff=on nconv=1 soscf=on damp=on npreo=5 uhfno=on npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 SOSCF=.T. DAMP=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 NPAIR=2 $END
+!---- sweep 63: fockdiff=on nofockdiff=on nconv=7 soscf=on damp=on shift=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 SOSCF=.T. DAMP=.T. SHIFT=.T. NCO=0 
+    $END
+!---- sweep 64: direct=on fockdiff=on nofockdiff=on soscf=on dem=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DEM=.T. NCO=3 NPAIR=2 $END
+!---- sweep 65: direct=on nofockdiff=on nconv=1 extrap=on rstrct=on npreo=4 uhfno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 EXTRAP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 66: fockdiff=on nconv=1 soscf=on damp=on shift=on nco=3 npair=-1 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. DAMP=.T. SHIFT=.T. NCO=3 NSETO=1 NO=4 $END
+!---- sweep 67: direct=on damp=on shift=on dem=on npreo=4 nco=3 npair=-1 nseto=40
+ $SCF DIRSCF=.TRUE. DAMP=.T. SHIFT=.T. DEM=.T. NPREO(1)=-1,10,21,32 NCO=3 
+    NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 68: nconv=1 diis=on soscf=on rstrct=on npreo=2 uhfno=on nco=123 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 DIIS=.T. SOSCF=.T. RSTRCT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 69: direct=on nconv=7 diis=on soscf=on extrap=on damp=on npreo=5 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 70: direct=on nofockdiff=on nconv=7 diis=on soscf=on shift=on dem=on npreo=4 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SOSCF=.T. SHIFT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 71: fockdiff=on soscf=on npreo=4 nco=123 npair=-1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. NPREO(1)=-1,10,21,32 NCO=123 $END
+!---- sweep 72: nofockdiff=on soscf=on extrap=on rstrct=on nco=3 npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. EXTRAP=.T. RSTRCT=.T. NCO=3 $END
+!---- sweep 73: direct=on fockdiff=on nconv=7 soscf=on extrap=on damp=on shift=on nco=3 npair=2 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. NCO=3 
+    NPAIR=2 NSETO=3 NO=2,0,5 $END
+!---- sweep 74: fockdiff=on diis=on rstrct=on dem=on npreo=2 nco=3 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 NCO=3 NSETO=40 
+    NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 75: nconv=7 soscf=on extrap=on damp=on rstrct=on dem=on npreo=4 uhfno=on nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. EXTRAP=.T. DAMP=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=3 $END
+!---- sweep 76: fockdiff=on nconv=7 soscf=on shift=on dem=on uhfno=on nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. SHIFT=.T. DEM=.T. UHFNOS=.TRUE. NCO=0 
+    NSETO=1 NO=5 $END
+!---- sweep 77: nofockdiff=on nconv=7 damp=on shift=on rstrct=on npreo=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10 NCO=0 $END
+!---- sweep 78: direct=on nconv=7 soscf=on shift=on rstrct=on dem=on npreo=2 npair=2
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10 NCO=0 NPAIR=2 $END
+!---- sweep 79: nofockdiff=on soscf=on damp=on shift=on rstrct=on npreo=4 nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 NCO=3 NPAIR=2 $END
+!---- sweep 80: direct=on fockdiff=on nofockdiff=on nconv=7 extrap=on damp=on shift=on rstrct=on uhfno=on nseto=3
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 EXTRAP=.T. DAMP=.T. SHIFT=.T. 
+    RSTRCT=.T. UHFNOS=.TRUE. NCO=0 NSETO=3 NO=2,0,5 $END
+!---- sweep 81: direct=on nconv=7 damp=on shift=on rstrct=on npreo=2 uhfno=on npair=-1 nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=7 DAMP=.T. SHIFT=.T. RSTRCT=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. NCO=0 NSETO=3 NO=2,0,5 $END
+!---- sweep 82: direct=on nofockdiff=on nconv=1 diis=on soscf=on extrap=on rstrct=on dem=on npreo=4 uhfno=on nco=123
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=1 DIIS=.T. SOSCF=.T. EXTRAP=.T. 
+    RSTRCT=.T. DEM=.T. NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=123 $END
+!---- sweep 83: direct=on fockdiff=on nconv=7 diis=on soscf=on damp=on shift=on rstrct=on dem=on npreo=4 nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. SHIFT=.T. RSTRCT=.T. 
+    DEM=.T. NPREO(1)=-1,10,21,32 NCO=123 $END
+!---- sweep 84: direct=on fockdiff=on nconv=7 diis=on dem=on nco=123 npair=2 nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. DEM=.T. NCO=123 NPAIR=2 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 85: direct=on nconv=7 extrap=on damp=on uhfno=on nco=3 npair=2 nseto=40 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 EXTRAP=.T. DAMP=.T. UHFNOS=.TRUE. NCO=3 NPAIR=2 
+    NSETO=40 NO=4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 
+    $END
+!---- sweep 86: direct=on nconv=1 soscf=on shift=on uhfno=on npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=1 SOSCF=.T. SHIFT=.T. UHFNOS=.TRUE. NCO=0 NSETO=3 NO=
+    4,0,0 $END
+!---- sweep 87: direct=on nconv=7 soscf=on rstrct=on dem=on npreo=2 uhfno=on nseto=40
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. RSTRCT=.T. DEM=.T. NPREO(1)=-1,10 
+    UHFNOS=.TRUE. NCO=0 NSETO=40 NO=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5 
+    $END
+!---- sweep 88: soscf=on extrap=on damp=on npreo=5 uhfno=on npair=2 nseto=1 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. NPREO(1)=-1,10,21,32 
+    UHFNOS=.TRUE. NCO=0 NPAIR=2 NSETO=1 NO=4 $END
+!---- sweep 89: direct=on nconv=7 rstrct=on npair=-1 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 RSTRCT=.T. NCO=0 $END
+!---- sweep 90: soscf=on extrap=on damp=on shift=on dem=on uhfno=on npair=-1
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. SHIFT=.T. DEM=.T. 
+    UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 91: direct=on fockdiff=on extrap=on shift=on dem=on nco=123 shortno=on
+ $SCF DIRSCF=.TRUE. EXTRAP=.T. SHIFT=.T. DEM=.T. NCO=123 $END
+!---- sweep 92: fockdiff=on nofockdiff=on diis=on soscf=on extrap=on damp=on shift=on npreo=5 shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. DIIS=.T. SOSCF=.T. EXTRAP=.T. DAMP=.T. 
+    SHIFT=.T. NPREO(1)=-1,10,21,32 NCO=0 $END
+!---- sweep 93: fockdiff=on soscf=on extrap=on damp=on dem=on nco=3 npair=2 shortno=on
+ $SCF DIRSCF=.TRUE. SOSCF=.T. EXTRAP=.T. DAMP=.T. DEM=.T. NCO=3 NPAIR=2 $END
+!---- sweep 94: fockdiff=on nofockdiff=on nconv=7 diis=on shift=on rstrct=on dem=on npreo=4 uhfno=on shortno=on
+ $SCF DIRSCF=.TRUE. FDIFF=.FALSE. NCONV=7 DIIS=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    NPREO(1)=-1,10,21,32 UHFNOS=.TRUE. NCO=0 $END
+!---- sweep 95: fockdiff=on diis=on soscf=on extrap=on shift=on rstrct=on dem=on uhfno=on npair=-1 nseto=3 shortno=on
+ $SCF DIRSCF=.TRUE. DIIS=.T. SOSCF=.T. EXTRAP=.T. SHIFT=.T. RSTRCT=.T. DEM=.T. 
+    UHFNOS=.TRUE. NCO=0 NSETO=3 NO=4,0,0 $END
+!---- sweep 96: nconv=1 extrap=on nseto=3
+ $SCF DIRSCF=.TRUE. NCONV=1 EXTRAP=.T. NCO=0 NSETO=3 NO=2,0,5 $END
+!---- sweep 97: fockdiff=on nconv=7 soscf=on shift=on dem=on nco=3 npair=2 nseto=1
+ $SCF DIRSCF=.TRUE. NCONV=7 SOSCF=.T. SHIFT=.T. DEM=.T. NCO=3 NPAIR=2 NSETO=1 
+    NO=5 $END
+!---- sweep 98: fockdiff=on nconv=7 diis=on soscf=on damp=on rstrct=on npreo=5 nco=3 shortno=on
+ $SCF DIRSCF=.TRUE. NCONV=7 DIIS=.T. SOSCF=.T. DAMP=.T. RSTRCT=.T. 
+    NPREO(1)=-1,10,21,32 NCO=3 $END
+!---- sweep 99: fockdiff=on damp=on dem=on npair=2
+ $SCF DIRSCF=.TRUE. DAMP=.T. DEM=.T. NCO=0 NPAIR=2 $END

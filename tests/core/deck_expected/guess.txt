@@ -1,0 +1,746 @@
+!---- guess: base
+(nothing)
+!---- guess: guess=1
+ $GUESS GUESS=HUCKEL $END
+!---- guess: guess=2
+ $GUESS GUESS=HCORE $END
+!---- guess: guess=3
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- guess: guess=4
+ $GUESS GUESS=MOSAVED $END
+!---- guess: guess=5
+ $GUESS GUESS=SKIP $END
+!---- guess: norb=7
+(nothing)
+!---- guess: norb=120
+(nothing)
+!---- guess: vecsource=1
+(nothing)
+!---- guess: vecsource=2
+(nothing)
+!---- guess: vecsource=3
+(nothing)
+!---- guess: vecsource=40
+(nothing)
+!---- guess: prtmo=on
+ $GUESS PRTMO=.TRUE. $END
+!---- guess: norder=on
+(nothing)
+!---- guess: mix=on
+(nothing)
+!---- guess: scf=1
+(nothing)
+!---- guess: scf=2
+(nothing)
+!---- guess: scf=3
+(nothing)
+!---- guess: scf=4
+(nothing)
+!---- guess: scf=5
+(nothing)
+!---- guess: scf=6
+(nothing)
+!---- guess: mult=1
+(nothing)
+!---- guess: mult=2
+(nothing)
+!---- guess: mult=3
+(nothing)
+!---- guess: all settings, round 0
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- guess: all settings, round 1
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- guess: all settings, round 2
+ $GUESS GUESS=MOREAD NORB=7 PRTMO=.TRUE. $END
+!---- guess: all settings, round 3
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- guess: all settings, round 4
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- guess: all settings, round 5
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- UHF with mixing: base
+(nothing)
+!---- UHF with mixing: guess=1
+ $GUESS GUESS=HUCKEL MIX=.TRUE. $END
+!---- UHF with mixing: guess=2
+ $GUESS GUESS=HCORE MIX=.TRUE. $END
+!---- UHF with mixing: guess=3
+ $GUESS GUESS=MOREAD NORB=0 MIX=.TRUE. $END
+!---- UHF with mixing: guess=4
+ $GUESS GUESS=MOSAVED MIX=.TRUE. $END
+!---- UHF with mixing: guess=5
+ $GUESS GUESS=SKIP MIX=.TRUE. $END
+!---- UHF with mixing: norb=7
+(nothing)
+!---- UHF with mixing: norb=120
+(nothing)
+!---- UHF with mixing: vecsource=1
+(nothing)
+!---- UHF with mixing: vecsource=2
+(nothing)
+!---- UHF with mixing: vecsource=3
+(nothing)
+!---- UHF with mixing: vecsource=40
+(nothing)
+!---- UHF with mixing: prtmo=on
+ $GUESS PRTMO=.TRUE. MIX=.TRUE. $END
+!---- UHF with mixing: norder=on
+(nothing)
+!---- UHF with mixing: mix=on
+(nothing)
+!---- UHF with mixing: scf=1
+(nothing)
+!---- UHF with mixing: scf=2
+(nothing)
+!---- UHF with mixing: scf=3
+(nothing)
+!---- UHF with mixing: scf=4
+(nothing)
+!---- UHF with mixing: scf=5
+(nothing)
+!---- UHF with mixing: scf=6
+(nothing)
+!---- UHF with mixing: mult=1
+ $GUESS MIX=.TRUE. $END
+!---- UHF with mixing: mult=2
+ $GUESS $END
+!---- UHF with mixing: mult=3
+ $GUESS $END
+!---- UHF with mixing: all settings, round 0
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- UHF with mixing: all settings, round 1
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- UHF with mixing: all settings, round 2
+ $GUESS GUESS=MOREAD NORB=7 PRTMO=.TRUE. $END
+!---- UHF with mixing: all settings, round 3
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- UHF with mixing: all settings, round 4
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- UHF with mixing: all settings, round 5
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 0: norb=7 prtmo=on norder=on mix=on scf=3 mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 1: guess=5 norb=120 prtmo=on scf=5
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 2: vecsource=2 norder=on mult=3
+(nothing)
+!---- sweep 3: guess=3 norb=7 mix=on scf=1 mult=1
+ $GUESS GUESS=MOREAD NORB=7 $END
+!---- sweep 4: guess=5 vecsource=1 norder=on mix=on mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 5: guess=1 vecsource=1 norder=on mult=1
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 6: norb=120 prtmo=on scf=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 7: guess=2 norb=120 norder=on scf=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 8: guess=3 scf=5
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 9: guess=5 norb=120 prtmo=on norder=on scf=4 mult=2
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 10: guess=2 vecsource=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 11: guess=2 prtmo=on mult=3
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 12: norb=7 vecsource=1 prtmo=on mix=on mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 13: norb=7 vecsource=3 scf=3 mult=2
+(nothing)
+!---- sweep 14: vecsource=1 prtmo=on norder=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 15: guess=1 norb=120 vecsource=3 mix=on mult=1
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 16: guess=1 prtmo=on norder=on
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 17: guess=2 scf=2 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 18: guess=2 vecsource=1 mix=on
+ $GUESS GUESS=HCORE $END
+!---- sweep 19: guess=2 norb=120 vecsource=40 scf=1 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 20: guess=1 norder=on mult=2
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 21: norb=7 vecsource=1 prtmo=on mix=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 22: guess=5 norb=7 vecsource=2 prtmo=on mix=on scf=1
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 23: vecsource=3 mix=on scf=3
+(nothing)
+!---- sweep 24: vecsource=3 norder=on mix=on scf=3 mult=2
+(nothing)
+!---- sweep 25: norb=7 prtmo=on norder=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 26: prtmo=on mix=on scf=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 27: vecsource=40 prtmo=on norder=on mix=on scf=4
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 28: guess=5 vecsource=1 prtmo=on norder=on mix=on
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 29: norb=120 prtmo=on norder=on scf=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 30: norb=120 prtmo=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 31: norb=120 norder=on scf=1
+(nothing)
+!---- sweep 32: scf=2
+(nothing)
+!---- sweep 33: guess=3 mult=3
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 34: guess=5 norder=on scf=6
+ $GUESS GUESS=SKIP $END
+!---- sweep 35: guess=4 vecsource=2 prtmo=on mix=on mult=1
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 36: vecsource=40 prtmo=on norder=on scf=3 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 37: vecsource=2 prtmo=on norder=on mix=on mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 38: guess=2 norder=on mult=1
+ $GUESS GUESS=HCORE $END
+!---- sweep 39: guess=4 norb=120 vecsource=40 mult=1
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 40: norb=7 vecsource=3 prtmo=on mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 41: norb=7 vecsource=40 prtmo=on mix=on scf=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 42: guess=2 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 43: vecsource=3
+(nothing)
+!---- sweep 44: norder=on mult=3
+(nothing)
+!---- sweep 45: guess=1 vecsource=40 prtmo=on norder=on mix=on scf=5
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 46: guess=2 vecsource=40 norder=on mix=on
+ $GUESS GUESS=HCORE $END
+!---- sweep 47: vecsource=3 prtmo=on scf=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 48: guess=5 vecsource=2 prtmo=on norder=on mix=on mult=1
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 49: guess=5 norb=120 vecsource=40 prtmo=on norder=on scf=1
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 50: guess=4 norder=on scf=3 mult=3
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 51: vecsource=2
+(nothing)
+!---- sweep 52: guess=2 vecsource=2 mix=on scf=5 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 53: guess=4 vecsource=3 prtmo=on norder=on mult=2
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 54: guess=1 vecsource=1 prtmo=on mix=on scf=1 mult=3
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 55: norb=7 vecsource=40 prtmo=on mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 56: guess=4 prtmo=on norder=on mix=on mult=3
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 57: mix=on mult=1
+(nothing)
+!---- sweep 58: guess=3 norb=120 vecsource=1 prtmo=on norder=on
+ $GUESS GUESS=MOREAD NORB=120 PRTMO=.TRUE. $END
+!---- sweep 59: vecsource=3 prtmo=on norder=on scf=6
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 60: norb=120 vecsource=3 scf=3 mult=3
+(nothing)
+!---- sweep 61: vecsource=3
+(nothing)
+!---- sweep 62: vecsource=1 norder=on scf=2
+(nothing)
+!---- sweep 63: guess=4 norb=120 prtmo=on mix=on scf=2 mult=2
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 64: scf=4 mult=1
+(nothing)
+!---- sweep 65: norb=120 norder=on scf=1 mult=2
+(nothing)
+!---- sweep 66: guess=5 norb=120 vecsource=3 prtmo=on norder=on scf=3 mult=1
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 67: norder=on mix=on scf=5
+(nothing)
+!---- sweep 68: vecsource=1 mix=on mult=3
+(nothing)
+!---- sweep 69: vecsource=3 prtmo=on norder=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 70: guess=2 norder=on mult=3
+ $GUESS GUESS=HCORE $END
+!---- sweep 71: prtmo=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 72: norb=120 prtmo=on norder=on scf=6
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 73: norb=120 mix=on mult=1
+(nothing)
+!---- sweep 74: norb=120 vecsource=2 norder=on mix=on mult=1
+(nothing)
+!---- sweep 75: guess=3 norb=120 norder=on mix=on
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 76: guess=3 vecsource=40 mix=on scf=2
+ $GUESS GUESS=MOREAD NORB=0 MIX=.TRUE. $END
+!---- sweep 77: scf=5 mult=3
+(nothing)
+!---- sweep 78: norder=on mix=on
+(nothing)
+!---- sweep 79: norb=120 mix=on mult=3
+(nothing)
+!---- sweep 80: guess=2 norb=7 vecsource=3 scf=6
+ $GUESS GUESS=HCORE $END
+!---- sweep 81: guess=3 norb=7 prtmo=on norder=on mult=2
+ $GUESS GUESS=MOREAD NORB=7 PRTMO=.TRUE. $END
+!---- sweep 82: guess=2 norb=120 prtmo=on norder=on mix=on scf=1
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 83: norb=7 mix=on scf=5 mult=2
+(nothing)
+!---- sweep 84: guess=5 vecsource=3 norder=on mult=2
+ $GUESS GUESS=SKIP $END
+!---- sweep 85: guess=4
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 86: norb=120 prtmo=on mix=on scf=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 87: guess=2 norb=7 vecsource=3 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 88: guess=4 norb=120 prtmo=on norder=on mix=on mult=2
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 89: guess=2 prtmo=on scf=2 mult=1
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 90: norb=120 vecsource=3 scf=1
+(nothing)
+!---- sweep 91: vecsource=3 prtmo=on scf=5 mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 92: guess=4 norb=120 vecsource=40 prtmo=on scf=6 mult=3
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 93: guess=5 norb=7 vecsource=3 scf=6
+ $GUESS GUESS=SKIP $END
+!---- sweep 94: vecsource=1 mix=on scf=2 mult=2
+ $GUESS $END
+!---- sweep 95: norb=120 norder=on mult=1
+(nothing)
+!---- sweep 96: guess=2 prtmo=on mix=on scf=1
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 97: prtmo=on mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 98: guess=2 norb=7 vecsource=40 norder=on
+ $GUESS GUESS=HCORE $END
+!---- sweep 99: guess=3 norb=120 vecsource=1 mix=on scf=2
+ $GUESS GUESS=MOREAD NORB=120 MIX=.TRUE. $END
+!---- sweep 100: guess=4 prtmo=on mix=on
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 101: norder=on scf=6
+(nothing)
+!---- sweep 102: mix=on scf=2
+(nothing)
+!---- sweep 103: norb=120 prtmo=on mix=on scf=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 104: vecsource=2 norder=on mix=on mult=2
+(nothing)
+!---- sweep 105: guess=4 vecsource=3 scf=6
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 106: norb=7 prtmo=on norder=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 107: norb=7 prtmo=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 108: guess=1 vecsource=2 norder=on
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 109: guess=5 vecsource=2
+ $GUESS GUESS=SKIP $END
+!---- sweep 110: norb=120 vecsource=40 prtmo=on mix=on scf=5 mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 111: norb=120 prtmo=on mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 112: guess=1 norder=on
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 113: norb=120 prtmo=on mix=on mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 114: guess=5 norb=7 vecsource=2 scf=6 mult=1
+ $GUESS GUESS=SKIP $END
+!---- sweep 115: guess=5 vecsource=3 scf=6
+ $GUESS GUESS=SKIP $END
+!---- sweep 116: vecsource=2 prtmo=on norder=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 117: guess=3 vecsource=2 norder=on mix=on
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 118: vecsource=1 prtmo=on mix=on scf=1 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 119: guess=3 vecsource=1 norder=on mix=on mult=3
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 120: guess=1 vecsource=40 norder=on
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 121: vecsource=3 prtmo=on norder=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 122: guess=4 norb=120 prtmo=on mix=on scf=3
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 123: norb=7 mult=1
+(nothing)
+!---- sweep 124: guess=5 norder=on
+ $GUESS GUESS=SKIP $END
+!---- sweep 125: guess=4 vecsource=2 mix=on mult=2
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 126: guess=2 norb=120 vecsource=2 norder=on mult=1
+ $GUESS GUESS=HCORE $END
+!---- sweep 127: prtmo=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 128: scf=3
+(nothing)
+!---- sweep 129: guess=3 vecsource=2 prtmo=on norder=on mix=on scf=6 mult=3
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 130: guess=3 vecsource=3 norder=on mix=on scf=4
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 131: guess=2 norb=120 mix=on scf=4 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 132: guess=5 norb=7 prtmo=on mix=on
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 133: norb=7 vecsource=2 norder=on scf=4
+(nothing)
+!---- sweep 134: guess=5 norb=7 vecsource=40 norder=on scf=5 mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 135:
+(nothing)
+!---- sweep 136: guess=3 norb=7 vecsource=1 mix=on
+ $GUESS GUESS=MOREAD NORB=7 $END
+!---- sweep 137: vecsource=2 mix=on scf=2
+(nothing)
+!---- sweep 138: guess=4 norb=7 prtmo=on norder=on mult=2
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 139: vecsource=2 norder=on mix=on
+(nothing)
+!---- sweep 140: prtmo=on mix=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 141: norb=7 vecsource=3 mult=3
+(nothing)
+!---- sweep 142: guess=2 norb=7 vecsource=3 prtmo=on
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 143: vecsource=2 prtmo=on mix=on scf=5
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 144: guess=4 norb=7 vecsource=1 mult=2
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 145: guess=2 norb=7 mix=on mult=1
+ $GUESS GUESS=HCORE $END
+!---- sweep 146: guess=2 norb=120 vecsource=1 norder=on mix=on
+ $GUESS GUESS=HCORE $END
+!---- sweep 147: guess=5 norb=7 vecsource=3 prtmo=on norder=on
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 148: guess=3 norb=7 mix=on scf=3
+ $GUESS GUESS=MOREAD NORB=7 $END
+!---- sweep 149: guess=3 norb=120 vecsource=40 prtmo=on scf=6
+ $GUESS GUESS=MOREAD NORB=120 PRTMO=.TRUE. $END
+!---- sweep 150: guess=1 norb=120 scf=2
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 151: guess=1 norder=on
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 152: vecsource=1 norder=on mix=on
+(nothing)
+!---- sweep 153: vecsource=40 mix=on scf=5
+(nothing)
+!---- sweep 154: norb=7 mix=on scf=3
+(nothing)
+!---- sweep 155: guess=3 norb=120 vecsource=1 norder=on scf=4 mult=3
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 156: guess=3 norb=120 scf=5 mult=1
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 157: guess=1 prtmo=on scf=5
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 158: prtmo=on norder=on mix=on mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 159: norb=120 vecsource=1 scf=6
+(nothing)
+!---- sweep 160: guess=5 norb=7 vecsource=2 norder=on mix=on scf=2 mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 161: guess=1 prtmo=on mix=on mult=1
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 162: norb=120 norder=on scf=2
+(nothing)
+!---- sweep 163: guess=1 prtmo=on mult=1
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 164: guess=4 norder=on mix=on scf=4
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 165: guess=4 mix=on scf=4
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 166: norb=120 prtmo=on scf=4 mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 167: guess=2 norb=120 norder=on
+ $GUESS GUESS=HCORE $END
+!---- sweep 168: norb=120 norder=on scf=5 mult=1
+(nothing)
+!---- sweep 169: guess=1 vecsource=2 norder=on mix=on mult=1
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 170: guess=1 norb=120 vecsource=1 prtmo=on scf=5 mult=2
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 171: guess=1 norb=120 norder=on mult=2
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 172: norb=7 norder=on
+(nothing)
+!---- sweep 173: guess=1 norb=7 vecsource=3 norder=on mix=on mult=3
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 174: guess=2 vecsource=3 norder=on mix=on scf=5 mult=1
+ $GUESS GUESS=HCORE $END
+!---- sweep 175: guess=1 prtmo=on norder=on mix=on scf=3 mult=1
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 176: prtmo=on norder=on scf=2 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 177: guess=2 vecsource=2 prtmo=on norder=on mix=on scf=5
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 178: guess=3 prtmo=on norder=on mix=on mult=2
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 179: guess=1 scf=2
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 180: norb=120 vecsource=2 prtmo=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 181: guess=1 prtmo=on norder=on
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 182: norb=7 vecsource=3 prtmo=on norder=on mix=on scf=6
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 183: norb=7 prtmo=on scf=6
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 184: vecsource=40 norder=on mix=on scf=6 mult=1
+(nothing)
+!---- sweep 185: vecsource=2 norder=on
+(nothing)
+!---- sweep 186: guess=5 norb=7 vecsource=2 prtmo=on scf=3
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 187: mix=on scf=1 mult=3
+(nothing)
+!---- sweep 188: prtmo=on norder=on scf=6 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 189: guess=3 norb=7 norder=on
+ $GUESS GUESS=MOREAD NORB=7 $END
+!---- sweep 190: vecsource=3 mult=1
+(nothing)
+!---- sweep 191: norb=7 mult=1
+(nothing)
+!---- sweep 192: guess=1 norb=7 vecsource=40 norder=on scf=6
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 193: guess=3 prtmo=on norder=on
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 194: norb=120 prtmo=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 195: guess=4 prtmo=on mix=on scf=4
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 196: guess=1 norb=7 vecsource=1 prtmo=on norder=on mult=3
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 197: norder=on scf=4
+(nothing)
+!---- sweep 198: vecsource=40 prtmo=on norder=on mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 199: vecsource=1 prtmo=on mix=on mult=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 200: guess=3 norb=120 vecsource=3 scf=6 mult=1
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 201: guess=2 norb=7 vecsource=40 scf=1
+ $GUESS GUESS=HCORE $END
+!---- sweep 202: guess=4 prtmo=on norder=on mix=on mult=1
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 203: guess=4 norb=120 prtmo=on mix=on scf=2 mult=1
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. MIX=.TRUE. $END
+!---- sweep 204: prtmo=on scf=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 205: mult=2
+(nothing)
+!---- sweep 206: vecsource=3 norder=on scf=4
+(nothing)
+!---- sweep 207: norb=7 prtmo=on scf=3 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 208: guess=3 prtmo=on mix=on scf=2 mult=3
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 209: norb=120 prtmo=on mix=on mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 210: vecsource=3 norder=on
+(nothing)
+!---- sweep 211: vecsource=3 mix=on
+(nothing)
+!---- sweep 212: norb=120 norder=on mult=3
+(nothing)
+!---- sweep 213: guess=2 norb=7 vecsource=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 214: mix=on mult=2
+(nothing)
+!---- sweep 215: guess=1 norder=on mult=2
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 216: guess=2 norb=7 norder=on mix=on scf=2
+ $GUESS GUESS=HCORE MIX=.TRUE. $END
+!---- sweep 217: mix=on scf=4 mult=2
+(nothing)
+!---- sweep 218: guess=1 vecsource=1 prtmo=on mix=on
+ $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
+!---- sweep 219: vecsource=2 mix=on
+(nothing)
+!---- sweep 220: guess=3 norb=120 vecsource=2 norder=on scf=4
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 221: vecsource=2 scf=5
+(nothing)
+!---- sweep 222: guess=3 mult=1
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 223: vecsource=40 prtmo=on scf=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 224: guess=3 norb=120 vecsource=2 norder=on mix=on scf=1 mult=1
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 225: norb=7 vecsource=40 prtmo=on norder=on mix=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 226: scf=5
+(nothing)
+!---- sweep 227: norb=120 prtmo=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 228: norb=7 vecsource=2 norder=on
+(nothing)
+!---- sweep 229: guess=3 prtmo=on mix=on mult=2
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 230: guess=1 norder=on scf=4
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 231: guess=3 norb=120 vecsource=40 mix=on
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 232: guess=4 norb=7 vecsource=40 mix=on scf=5
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 233: norb=120 vecsource=2 prtmo=on norder=on scf=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 234: guess=5 norb=120 vecsource=2 norder=on mix=on scf=5
+ $GUESS GUESS=SKIP $END
+!---- sweep 235: scf=5
+(nothing)
+!---- sweep 236: guess=3 norb=120 vecsource=1 prtmo=on norder=on mix=on mult=1
+ $GUESS GUESS=MOREAD NORB=120 PRTMO=.TRUE. $END
+!---- sweep 237: guess=3 prtmo=on scf=3 mult=1
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 238: mix=on
+(nothing)
+!---- sweep 239: guess=4 vecsource=1 prtmo=on norder=on mix=on mult=3
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 240: guess=3 norb=120 prtmo=on norder=on scf=3
+ $GUESS GUESS=MOREAD NORB=120 PRTMO=.TRUE. $END
+!---- sweep 241: guess=5 scf=1 mult=2
+ $GUESS GUESS=SKIP $END
+!---- sweep 242: norb=120 vecsource=40 prtmo=on mix=on scf=4
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 243: norb=120 prtmo=on norder=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 244: guess=5 norb=120 mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 245: guess=5 norb=7 prtmo=on mix=on
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 246: guess=5 vecsource=2 prtmo=on norder=on
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 247: guess=4 norb=7 prtmo=on
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 248: guess=3 prtmo=on norder=on mix=on scf=1 mult=3
+ $GUESS GUESS=MOREAD NORB=0 PRTMO=.TRUE. $END
+!---- sweep 249: vecsource=2 norder=on
+(nothing)
+!---- sweep 250: norb=120 vecsource=3 prtmo=on norder=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 251: guess=5 prtmo=on mix=on scf=2
+ $GUESS GUESS=SKIP PRTMO=.TRUE. MIX=.TRUE. $END
+!---- sweep 252: vecsource=3 mult=2
+(nothing)
+!---- sweep 253: norb=120 vecsource=1 scf=2
+(nothing)
+!---- sweep 254: guess=4 norb=7 norder=on scf=2 mult=1
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 255: prtmo=on scf=4
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 256: guess=2 norder=on mix=on scf=2
+ $GUESS GUESS=HCORE MIX=.TRUE. $END
+!---- sweep 257: mix=on
+(nothing)
+!---- sweep 258: guess=4 norder=on mix=on scf=1 mult=3
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 259: guess=1 norb=120 norder=on mult=1
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 260: guess=5 prtmo=on scf=3 mult=1
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 261: norb=120 mix=on scf=3
+(nothing)
+!---- sweep 262: norb=120 prtmo=on norder=on scf=5 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 263: guess=5 vecsource=2 norder=on mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 264: vecsource=2 mix=on
+(nothing)
+!---- sweep 265: guess=5 vecsource=40 prtmo=on norder=on scf=4 mult=2
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 266: vecsource=1 prtmo=on scf=3
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 267: guess=1 vecsource=40 norder=on scf=3 mult=3
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 268: norb=120 vecsource=40 prtmo=on mix=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 269: guess=2 vecsource=2 mix=on mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 270: guess=2 vecsource=3 norder=on mix=on scf=3
+ $GUESS GUESS=HCORE $END
+!---- sweep 271: guess=4 mix=on mult=3
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 272: vecsource=2 prtmo=on mix=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 273: mult=3
+(nothing)
+!---- sweep 274: guess=5 vecsource=3 norder=on mix=on scf=3 mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 275: guess=5 norder=on mult=3
+ $GUESS GUESS=SKIP $END
+!---- sweep 276: guess=4 vecsource=1 mult=2
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 277: vecsource=1 prtmo=on scf=4 mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 278: guess=1 norb=7 mix=on mult=2
+ $GUESS GUESS=HUCKEL $END
+!---- sweep 279: vecsource=1 norder=on mix=on scf=1
+(nothing)
+!---- sweep 280: guess=2 norder=on mix=on scf=1 mult=2
+ $GUESS GUESS=HCORE $END
+!---- sweep 281: guess=4 norb=120 mix=on mult=2
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 282: guess=4 prtmo=on mix=on
+ $GUESS GUESS=MOSAVED PRTMO=.TRUE. $END
+!---- sweep 283: vecsource=40 prtmo=on mix=on mult=2
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 284: norb=7 vecsource=3 mix=on mult=3
+(nothing)
+!---- sweep 285: guess=2 prtmo=on norder=on mult=2
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 286: norb=120 norder=on mix=on mult=2
+(nothing)
+!---- sweep 287: guess=4 norder=on mix=on mult=1
+ $GUESS GUESS=MOSAVED $END
+!---- sweep 288: norb=7 scf=2
+(nothing)
+!---- sweep 289: guess=5 vecsource=40 prtmo=on norder=on mix=on scf=1
+ $GUESS GUESS=SKIP PRTMO=.TRUE. $END
+!---- sweep 290: guess=2 norb=7 prtmo=on mix=on scf=5
+ $GUESS GUESS=HCORE PRTMO=.TRUE. $END
+!---- sweep 291: guess=2 norb=7
+ $GUESS GUESS=HCORE $END
+!---- sweep 292: norb=120 vecsource=1 mult=2
+(nothing)
+!---- sweep 293: norb=120 vecsource=1
+(nothing)
+!---- sweep 294: guess=3 norder=on mult=3
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- sweep 295: norb=120 mix=on
+(nothing)
+!---- sweep 296: norb=120 vecsource=1 prtmo=on norder=on
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 297: norb=120 prtmo=on norder=on mix=on scf=4 mult=1
+ $GUESS PRTMO=.TRUE. $END
+!---- sweep 298: guess=3 norb=120 vecsource=3 scf=6 mult=2
+ $GUESS GUESS=MOREAD NORB=120 $END
+!---- sweep 299: norb=7 prtmo=on
+ $GUESS PRTMO=.TRUE. $END
+!---- MOREAD from orbitals, vecsource 0
+ $GUESS GUESS=MOREAD NORB=5 $END
+!---- MOREAD from orbitals, vecsource 1
+ $GUESS GUESS=MOREAD NORB=0 $END
+!---- MOREAD from orbitals, vecsource 2
+ $GUESS GUESS=MOREAD NORB=5 $END
+!---- MOREAD from orbitals, vecsource 4
+ $GUESS GUESS=MOREAD NORB=5 $END
+!---- no MOREAD
+(nothing)
+!---- $VEC of 2 orbitals, vecsource 1
+You must provide a $VEC group here!
+!---- $VEC of 2 orbitals, vecsource 2
+ $VEC
+ 1  1 9.94216025E-01 2.58469991E-02 0.00000000E+00 0.00000000E+00-4.16400004E-03
+ 1  2-5.58400014E-03-5.58400014E-03
+ 2  1-2.33766004E-01 8.44448984E-01 0.00000000E+00 0.00000000E+00-1.22837998E-01
+ 2  2 1.55595005E-01 1.55595005E-01
+ $END
+!---- $VEC of 2 orbitals, vecsource 40
+ $VEC
+ 1  1 9.94216025E-01 2.58469991E-02 0.00000000E+00 0.00000000E+00-4.16400004E-03
+ 1  2-5.58400014E-03-5.58400014E-03
+ 2  1-2.33766004E-01 8.44448984E-01 0.00000000E+00 0.00000000E+00-1.22837998E-01
+ 2  2 1.55595005E-01 1.55595005E-01
+ $END

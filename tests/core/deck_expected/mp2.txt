@@ -1,0 +1,1246 @@
+!---- MP level not set
+(nothing)
+!---- mp2: base
+(nothing)
+!---- mp2: scf=1
+(nothing)
+!---- mp2: scf=2
+(nothing)
+!---- mp2: scf=3
+(nothing)
+!---- mp2: scf=4
+(nothing)
+!---- mp2: scf=5
+(nothing)
+!---- mp2: scf=6
+(nothing)
+!---- mp2: run=1
+(nothing)
+!---- mp2: run=2
+(nothing)
+!---- mp2: run=3
+(nothing)
+!---- mp2: run=4
+(nothing)
+!---- mp2: run=5
+(nothing)
+!---- mp2: run=6
+(nothing)
+!---- mp2: run=7
+(nothing)
+!---- mp2: run=8
+(nothing)
+!---- mp2: run=9
+(nothing)
+!---- mp2: run=10
+(nothing)
+!---- mp2: run=11
+(nothing)
+!---- mp2: run=12
+(nothing)
+!---- mp2: run=13
+(nothing)
+!---- mp2: run=14
+(nothing)
+!---- mp2: run=15
+(nothing)
+!---- mp2: run=16
+(nothing)
+!---- mp2: run=17
+(nothing)
+!---- mp2: run=18
+(nothing)
+!---- mp2: run=19
+(nothing)
+!---- mp2: run=20
+(nothing)
+!---- mp2: run=21
+(nothing)
+!---- mp2: run=22
+(nothing)
+!---- mp2: run=23
+(nothing)
+!---- mp2: run=24
+(nothing)
+!---- mp2: run=25
+(nothing)
+!---- mp2: run=26
+(nothing)
+!---- mp2: run=27
+(nothing)
+!---- mp2: run=28
+(nothing)
+!---- mp2: run=29
+(nothing)
+!---- mp2: run=30
+(nothing)
+!---- mp2: run=31
+(nothing)
+!---- mp2: run=32
+(nothing)
+!---- mp2: run=33
+(nothing)
+!---- mp2: run=34
+(nothing)
+!---- mp2: nacore=0
+ $MP2 NACORE=0 $END
+!---- mp2: nacore=3
+ $MP2 NACORE=3 $END
+!---- mp2: nword=1
+ $MP2 NWORD=1 $END
+!---- mp2: nword=5e+06
+ $MP2 NWORD=5000000 $END
+!---- mp2: cutoff=1e-09
+ $MP2 CUTOFF=1.00e-09 $END
+!---- mp2: cutoff=1.5e-20
+ $MP2 CUTOFF=1.50e-20 $END
+!---- mp2: cutoff=2
+ $MP2 CUTOFF=2.00e+00 $END
+!---- mp2: method=2
+ $MP2 METHOD=2 $END
+!---- mp2: method=3
+ $MP2 METHOD=3 $END
+!---- mp2: aoints=1
+ $MP2 AOINTS=DUP $END
+!---- mp2: aoints=2
+ $MP2 AOINTS=DIST $END
+!---- mp2: lmomp2=on
+ $MP2 LMOMP2=.TRUE. $END
+!---- mp2: mp2prp=on
+(nothing)
+!---- mp2: ci=1
+(nothing)
+!---- mp2: ci=2
+(nothing)
+!---- mp2: ci=3
+(nothing)
+!---- mp2: ci=4
+(nothing)
+!---- mp2: ci=5
+(nothing)
+!---- mp2: ci=6
+(nothing)
+!---- mp2: cc=1
+(nothing)
+!---- mp2: cc=2
+(nothing)
+!---- mp2: cc=3
+(nothing)
+!---- mp2: cc=4
+(nothing)
+!---- mp2: cc=5
+(nothing)
+!---- mp2: cc=6
+(nothing)
+!---- mp2: cc=7
+(nothing)
+!---- mp2: cc=8
+(nothing)
+!---- mp2: cc=9
+(nothing)
+!---- mp2: cc=10
+(nothing)
+!---- mp2: cc=11
+(nothing)
+!---- mp2: cc=12
+(nothing)
+!---- mp2: cc=13
+(nothing)
+!---- mp2: cc=14
+(nothing)
+!---- mp2: cc=15
+(nothing)
+!---- mp2: cc=16
+(nothing)
+!---- mp2: all settings, round 0
+(nothing)
+!---- mp2: all settings, round 1
+(nothing)
+!---- mp2: all settings, round 2
+(nothing)
+!---- mp2: all settings, round 3
+(nothing)
+!---- mp2: all settings, round 4
+(nothing)
+!---- mp2: all settings, round 5
+(nothing)
+!---- mp2: all settings, round 6
+(nothing)
+!---- mp2: all settings, round 7
+(nothing)
+!---- mp2: all settings, round 8
+(nothing)
+!---- mp2: all settings, round 9
+(nothing)
+!---- mp2: all settings, round 10
+(nothing)
+!---- mp2: all settings, round 11
+(nothing)
+!---- mp2: all settings, round 12
+(nothing)
+!---- mp2: all settings, round 13
+(nothing)
+!---- mp2: all settings, round 14
+(nothing)
+!---- mp2: all settings, round 15
+(nothing)
+!---- mp2: all settings, round 16
+(nothing)
+!---- mp2: all settings, round 17
+(nothing)
+!---- mp2: all settings, round 18
+(nothing)
+!---- mp2: all settings, round 19
+(nothing)
+!---- mp2: all settings, round 20
+(nothing)
+!---- mp2: all settings, round 21
+(nothing)
+!---- mp2: all settings, round 22
+(nothing)
+!---- mp2: all settings, round 23
+(nothing)
+!---- mp2: all settings, round 24
+(nothing)
+!---- mp2: all settings, round 25
+(nothing)
+!---- mp2: all settings, round 26
+(nothing)
+!---- mp2: all settings, round 27
+(nothing)
+!---- mp2: all settings, round 28
+(nothing)
+!---- mp2: all settings, round 29
+(nothing)
+!---- mp2: all settings, round 30
+(nothing)
+!---- mp2: all settings, round 31
+(nothing)
+!---- mp2: all settings, round 32
+(nothing)
+!---- mp2: all settings, round 33
+(nothing)
+!---- UHF with MP2PRP: base
+(nothing)
+!---- UHF with MP2PRP: scf=1
+(nothing)
+!---- UHF with MP2PRP: scf=2
+(nothing)
+!---- UHF with MP2PRP: scf=3
+(nothing)
+!---- UHF with MP2PRP: scf=4
+(nothing)
+!---- UHF with MP2PRP: scf=5
+(nothing)
+!---- UHF with MP2PRP: scf=6
+(nothing)
+!---- UHF with MP2PRP: run=1
+(nothing)
+!---- UHF with MP2PRP: run=2
+(nothing)
+!---- UHF with MP2PRP: run=3
+(nothing)
+!---- UHF with MP2PRP: run=4
+(nothing)
+!---- UHF with MP2PRP: run=5
+(nothing)
+!---- UHF with MP2PRP: run=6
+(nothing)
+!---- UHF with MP2PRP: run=7
+(nothing)
+!---- UHF with MP2PRP: run=8
+(nothing)
+!---- UHF with MP2PRP: run=9
+(nothing)
+!---- UHF with MP2PRP: run=10
+(nothing)
+!---- UHF with MP2PRP: run=11
+(nothing)
+!---- UHF with MP2PRP: run=12
+(nothing)
+!---- UHF with MP2PRP: run=13
+(nothing)
+!---- UHF with MP2PRP: run=14
+(nothing)
+!---- UHF with MP2PRP: run=15
+(nothing)
+!---- UHF with MP2PRP: run=16
+(nothing)
+!---- UHF with MP2PRP: run=17
+(nothing)
+!---- UHF with MP2PRP: run=18
+(nothing)
+!---- UHF with MP2PRP: run=19
+(nothing)
+!---- UHF with MP2PRP: run=20
+(nothing)
+!---- UHF with MP2PRP: run=21
+(nothing)
+!---- UHF with MP2PRP: run=22
+(nothing)
+!---- UHF with MP2PRP: run=23
+(nothing)
+!---- UHF with MP2PRP: run=24
+(nothing)
+!---- UHF with MP2PRP: run=25
+(nothing)
+!---- UHF with MP2PRP: run=26
+(nothing)
+!---- UHF with MP2PRP: run=27
+(nothing)
+!---- UHF with MP2PRP: run=28
+(nothing)
+!---- UHF with MP2PRP: run=29
+(nothing)
+!---- UHF with MP2PRP: run=30
+(nothing)
+!---- UHF with MP2PRP: run=31
+(nothing)
+!---- UHF with MP2PRP: run=32
+(nothing)
+!---- UHF with MP2PRP: run=33
+(nothing)
+!---- UHF with MP2PRP: run=34
+(nothing)
+!---- UHF with MP2PRP: nacore=0
+ $MP2 NACORE=0 NBCORE=0 MP2PRP=.TRUE. $END
+!---- UHF with MP2PRP: nacore=3
+ $MP2 NACORE=3 NBCORE=3 MP2PRP=.TRUE. $END
+!---- UHF with MP2PRP: nword=1
+ $MP2 MP2PRP=.TRUE. NWORD=1 $END
+!---- UHF with MP2PRP: nword=5e+06
+ $MP2 MP2PRP=.TRUE. NWORD=5000000 $END
+!---- UHF with MP2PRP: cutoff=1e-09
+ $MP2 MP2PRP=.TRUE. CUTOFF=1.00e-09 $END
+!---- UHF with MP2PRP: cutoff=1.5e-20
+ $MP2 MP2PRP=.TRUE. CUTOFF=1.50e-20 $END
+!---- UHF with MP2PRP: cutoff=2
+ $MP2 MP2PRP=.TRUE. CUTOFF=2.00e+00 $END
+!---- UHF with MP2PRP: method=2
+ $MP2 MP2PRP=.TRUE. METHOD=2 $END
+!---- UHF with MP2PRP: method=3
+ $MP2 MP2PRP=.TRUE. METHOD=3 $END
+!---- UHF with MP2PRP: aoints=1
+ $MP2 MP2PRP=.TRUE. AOINTS=DUP $END
+!---- UHF with MP2PRP: aoints=2
+ $MP2 MP2PRP=.TRUE. AOINTS=DIST $END
+!---- UHF with MP2PRP: lmomp2=on
+ $MP2 MP2PRP=.TRUE. LMOMP2=.TRUE. $END
+!---- UHF with MP2PRP: mp2prp=on
+(nothing)
+!---- UHF with MP2PRP: ci=1
+(nothing)
+!---- UHF with MP2PRP: ci=2
+(nothing)
+!---- UHF with MP2PRP: ci=3
+(nothing)
+!---- UHF with MP2PRP: ci=4
+(nothing)
+!---- UHF with MP2PRP: ci=5
+(nothing)
+!---- UHF with MP2PRP: ci=6
+(nothing)
+!---- UHF with MP2PRP: cc=1
+(nothing)
+!---- UHF with MP2PRP: cc=2
+(nothing)
+!---- UHF with MP2PRP: cc=3
+(nothing)
+!---- UHF with MP2PRP: cc=4
+(nothing)
+!---- UHF with MP2PRP: cc=5
+(nothing)
+!---- UHF with MP2PRP: cc=6
+(nothing)
+!---- UHF with MP2PRP: cc=7
+(nothing)
+!---- UHF with MP2PRP: cc=8
+(nothing)
+!---- UHF with MP2PRP: cc=9
+(nothing)
+!---- UHF with MP2PRP: cc=10
+(nothing)
+!---- UHF with MP2PRP: cc=11
+(nothing)
+!---- UHF with MP2PRP: cc=12
+(nothing)
+!---- UHF with MP2PRP: cc=13
+(nothing)
+!---- UHF with MP2PRP: cc=14
+(nothing)
+!---- UHF with MP2PRP: cc=15
+(nothing)
+!---- UHF with MP2PRP: cc=16
+(nothing)
+!---- UHF with MP2PRP: all settings, round 0
+(nothing)
+!---- UHF with MP2PRP: all settings, round 1
+(nothing)
+!---- UHF with MP2PRP: all settings, round 2
+(nothing)
+!---- UHF with MP2PRP: all settings, round 3
+(nothing)
+!---- UHF with MP2PRP: all settings, round 4
+(nothing)
+!---- UHF with MP2PRP: all settings, round 5
+(nothing)
+!---- UHF with MP2PRP: all settings, round 6
+(nothing)
+!---- UHF with MP2PRP: all settings, round 7
+(nothing)
+!---- UHF with MP2PRP: all settings, round 8
+(nothing)
+!---- UHF with MP2PRP: all settings, round 9
+(nothing)
+!---- UHF with MP2PRP: all settings, round 10
+(nothing)
+!---- UHF with MP2PRP: all settings, round 11
+(nothing)
+!---- UHF with MP2PRP: all settings, round 12
+(nothing)
+!---- UHF with MP2PRP: all settings, round 13
+(nothing)
+!---- UHF with MP2PRP: all settings, round 14
+(nothing)
+!---- UHF with MP2PRP: all settings, round 15
+(nothing)
+!---- UHF with MP2PRP: all settings, round 16
+(nothing)
+!---- UHF with MP2PRP: all settings, round 17
+(nothing)
+!---- UHF with MP2PRP: all settings, round 18
+(nothing)
+!---- UHF with MP2PRP: all settings, round 19
+(nothing)
+!---- UHF with MP2PRP: all settings, round 20
+(nothing)
+!---- UHF with MP2PRP: all settings, round 21
+(nothing)
+!---- UHF with MP2PRP: all settings, round 22
+(nothing)
+!---- UHF with MP2PRP: all settings, round 23
+(nothing)
+!---- UHF with MP2PRP: all settings, round 24
+(nothing)
+!---- UHF with MP2PRP: all settings, round 25
+(nothing)
+!---- UHF with MP2PRP: all settings, round 26
+(nothing)
+!---- UHF with MP2PRP: all settings, round 27
+(nothing)
+!---- UHF with MP2PRP: all settings, round 28
+(nothing)
+!---- UHF with MP2PRP: all settings, round 29
+(nothing)
+!---- UHF with MP2PRP: all settings, round 30
+(nothing)
+!---- UHF with MP2PRP: all settings, round 31
+(nothing)
+!---- UHF with MP2PRP: all settings, round 32
+(nothing)
+!---- UHF with MP2PRP: all settings, round 33
+(nothing)
+!---- sweep 0: run=29 nword=5e+06 cutoff=1e-09 method=3 aoints=1 lmomp2=on mp2prp=on ci=6
+(nothing)
+!---- sweep 1: scf=6 nword=1 lmomp2=on ci=3
+(nothing)
+!---- sweep 2: run=20 nacore=3 nword=1 lmomp2=on mp2prp=on ci=4 cc=6
+(nothing)
+!---- sweep 3: run=31 nword=5e+06 cutoff=1e-09 aoints=2 lmomp2=on ci=3
+(nothing)
+!---- sweep 4: scf=5 nword=1 method=3 lmomp2=on cc=7
+ $MP2 LMOMP2=.TRUE. NWORD=1 METHOD=3 $END
+!---- sweep 5: run=19 nacore=3 method=2 lmomp2=on ci=6
+(nothing)
+!---- sweep 6: cutoff=1.5e-20 aoints=2 lmomp2=on ci=4 cc=1
+(nothing)
+!---- sweep 7: run=24 nacore=3 nword=1 method=3
+ $MP2 NACORE=3 NWORD=1 METHOD=3 $END
+!---- sweep 8: scf=4 nword=1 lmomp2=on ci=5 cc=5
+(nothing)
+!---- sweep 9: scf=1 nacore=0 cutoff=1e-09 aoints=1 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. CUTOFF=1.00e-09 AOINTS=DUP $END
+!---- sweep 10: scf=3 run=6 cutoff=2 method=3 aoints=2 cc=5
+ $MP2 CUTOFF=2.00e+00 METHOD=3 AOINTS=DIST $END
+!---- sweep 11: scf=2 run=13 cutoff=1.5e-20 aoints=2 lmomp2=on cc=6
+(nothing)
+!---- sweep 12: scf=4 cutoff=1.5e-20 cc=4
+(nothing)
+!---- sweep 13: scf=2 run=10 nword=1 aoints=1 ci=3 cc=12
+(nothing)
+!---- sweep 14: scf=6 cutoff=1e-09 method=2 aoints=2 cc=16
+(nothing)
+!---- sweep 15: nacore=3 cutoff=2 method=2 aoints=2 mp2prp=on cc=6
+(nothing)
+!---- sweep 16: scf=5 run=23 nacore=3 nword=5e+06 method=3 aoints=1 cc=3
+ $MP2 NACORE=3 NWORD=5000000 METHOD=3 AOINTS=DUP $END
+!---- sweep 17: nacore=3 nword=1 lmomp2=on ci=5 cc=13
+(nothing)
+!---- sweep 18: scf=3 run=15 nword=1 method=3 aoints=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=1 METHOD=3 AOINTS=DIST $END
+!---- sweep 19: nacore=3 cutoff=1e-09 method=2 ci=2 cc=14
+(nothing)
+!---- sweep 20: scf=1 run=7 nacore=3 cutoff=1.5e-20 aoints=1 lmomp2=on mp2prp=on ci=1
+(nothing)
+!---- sweep 21: nacore=3 cutoff=1e-09 method=2 lmomp2=on cc=12
+(nothing)
+!---- sweep 22: run=5 method=3 lmomp2=on cc=12
+(nothing)
+!---- sweep 23: run=9 ci=2
+(nothing)
+!---- sweep 24: scf=2 lmomp2=on mp2prp=on
+ $MP2 MP2PRP=.TRUE. LMOMP2=.TRUE. $END
+!---- sweep 25: run=18 nword=5e+06 method=2 lmomp2=on mp2prp=on cc=16
+(nothing)
+!---- sweep 26: run=19 cutoff=1.5e-20 method=2 aoints=1 mp2prp=on ci=4
+(nothing)
+!---- sweep 27: run=32 nacore=0 nword=5e+06 cutoff=1.5e-20 aoints=1 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.50e-20 AOINTS=DUP $END
+!---- sweep 28: scf=6 nword=5e+06 cutoff=1e-09 method=3 aoints=2
+(nothing)
+!---- sweep 29: scf=4 nacore=0 nword=1 cutoff=1.5e-20 mp2prp=on cc=3
+(nothing)
+!---- sweep 30: scf=6 run=21 nword=1 cutoff=2 aoints=1
+(nothing)
+!---- sweep 31: nacore=0 method=2
+ $MP2 NACORE=0 METHOD=2 $END
+!---- sweep 32: cutoff=1e-09 lmomp2=on mp2prp=on cc=12
+(nothing)
+!---- sweep 33: scf=1 run=34 nacore=3 nword=1 method=2 lmomp2=on ci=6 cc=9
+(nothing)
+!---- sweep 34: cutoff=1.5e-20 method=3 mp2prp=on cc=7
+(nothing)
+!---- sweep 35: run=8 nacore=0 nword=1 cutoff=2 aoints=2 lmomp2=on mp2prp=on ci=4 cc=13
+(nothing)
+!---- sweep 36: scf=6 nacore=0 cutoff=1e-09 mp2prp=on cc=13
+(nothing)
+!---- sweep 37: scf=6 nword=5e+06 ci=1
+(nothing)
+!---- sweep 38: scf=6 nword=1 cutoff=1.5e-20 method=2 aoints=2 mp2prp=on ci=2 cc=14
+(nothing)
+!---- sweep 39: nacore=0 nword=1 method=2 aoints=2 mp2prp=on ci=1 cc=2
+(nothing)
+!---- sweep 40: run=25 nacore=3 nword=1 lmomp2=on mp2prp=on
+ $MP2 NACORE=3 LMOMP2=.TRUE. NWORD=1 $END
+!---- sweep 41: scf=6 run=8 nacore=3 cutoff=2 cc=14
+(nothing)
+!---- sweep 42: run=16 nacore=3 nword=5e+06 cutoff=2 method=2 aoints=1
+ $MP2 NACORE=3 NWORD=5000000 CUTOFF=2.00e+00 METHOD=2 AOINTS=DUP $END
+!---- sweep 43: run=13 nacore=3 nword=1 method=3 mp2prp=on ci=1
+(nothing)
+!---- sweep 44: nacore=0 nword=5e+06 aoints=1
+ $MP2 NACORE=0 NWORD=5000000 AOINTS=DUP $END
+!---- sweep 45: nword=1 method=3 lmomp2=on ci=3 cc=4
+(nothing)
+!---- sweep 46: run=8 nword=1 cutoff=1.5e-20 method=2
+ $MP2 NWORD=1 CUTOFF=1.50e-20 METHOD=2 $END
+!---- sweep 47: run=14 nacore=0 cutoff=1e-09 lmomp2=on ci=1 cc=15
+(nothing)
+!---- sweep 48: scf=4 run=22 nacore=0 nword=5e+06 cutoff=1.5e-20 aoints=1 lmomp2=on
+(nothing)
+!---- sweep 49: run=6 nacore=0 nword=1 lmomp2=on cc=15
+(nothing)
+!---- sweep 50: run=21 cutoff=1.5e-20 method=2 aoints=1 cc=15
+(nothing)
+!---- sweep 51: nword=1 aoints=1 cc=9
+(nothing)
+!---- sweep 52: run=24 method=3 lmomp2=on mp2prp=on cc=2
+(nothing)
+!---- sweep 53: nacore=3 aoints=2 mp2prp=on cc=2
+(nothing)
+!---- sweep 54: scf=6 nacore=0 nword=5e+06 method=2 aoints=2 lmomp2=on cc=13
+(nothing)
+!---- sweep 55: scf=1 nword=1 method=3 mp2prp=on ci=2
+(nothing)
+!---- sweep 56: aoints=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. AOINTS=DUP $END
+!---- sweep 57: run=29 nacore=0 aoints=2 cc=11
+(nothing)
+!---- sweep 58: run=34 nacore=3 nword=1 cutoff=1.5e-20 mp2prp=on cc=16
+(nothing)
+!---- sweep 59: scf=5 nacore=3 nword=1 aoints=2 lmomp2=on mp2prp=on cc=7
+ $MP2 NACORE=3 MP2PRP=.TRUE. LMOMP2=.TRUE. NWORD=1 AOINTS=DIST $END
+!---- sweep 60: scf=2 run=34 nacore=0 method=2 ci=2 cc=7
+(nothing)
+!---- sweep 61: scf=5 run=32 nword=1 method=2 mp2prp=on ci=5
+(nothing)
+!---- sweep 62: lmomp2=on ci=5
+(nothing)
+!---- sweep 63: scf=1 run=19 nword=5e+06 cutoff=1e-09 method=2 cc=10
+(nothing)
+!---- sweep 64: scf=6 run=32 nword=5e+06 cutoff=1.5e-20 method=2 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 65: scf=3 nword=5e+06 cutoff=1e-09 aoints=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.00e-09 AOINTS=DIST $END
+!---- sweep 66: scf=1 cutoff=1.5e-20 method=3 mp2prp=on ci=5 cc=7
+(nothing)
+!---- sweep 67: scf=6 run=20 nacore=3 method=3 aoints=1 lmomp2=on mp2prp=on ci=5
+(nothing)
+!---- sweep 68: nacore=3 aoints=1 ci=6 cc=6
+(nothing)
+!---- sweep 69: scf=5 nacore=3 method=2 mp2prp=on ci=1
+(nothing)
+!---- sweep 70: run=21 nword=5e+06 cutoff=1e-09 ci=4
+(nothing)
+!---- sweep 71: nacore=0 nword=1 cutoff=1e-09 method=3 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=1 CUTOFF=1.00e-09 METHOD=3 $END
+!---- sweep 72: scf=2 run=2 nacore=0 method=2 aoints=2 mp2prp=on
+ $MP2 NACORE=0 NBCORE=0 METHOD=2 AOINTS=DIST $END
+!---- sweep 73: scf=1 nacore=3 ci=5
+(nothing)
+!---- sweep 74: scf=6 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 75: scf=4 nacore=0 cutoff=1e-09 method=2 ci=6
+(nothing)
+!---- sweep 76: scf=3 run=15 nword=5e+06 cutoff=2 aoints=1 cc=6
+ $MP2 NWORD=5000000 CUTOFF=2.00e+00 AOINTS=DUP $END
+!---- sweep 77: nacore=0 cutoff=2 method=3 aoints=2 cc=5
+(nothing)
+!---- sweep 78: run=28 aoints=2 mp2prp=on cc=7
+(nothing)
+!---- sweep 79: nword=1 method=3
+ $MP2 NWORD=1 METHOD=3 $END
+!---- sweep 80: run=2 nacore=3 nword=5e+06 method=3 aoints=1 lmomp2=on ci=6
+(nothing)
+!---- sweep 81: scf=1 cutoff=2 method=3 ci=2
+(nothing)
+!---- sweep 82: nword=5e+06 method=3 lmomp2=on ci=6 cc=10
+(nothing)
+!---- sweep 83: scf=3 run=16 method=3 aoints=1 lmomp2=on ci=3
+(nothing)
+!---- sweep 84: nacore=3 aoints=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=3 MP2PRP=.TRUE. LMOMP2=.TRUE. AOINTS=DIST $END
+!---- sweep 85: scf=5 run=1 nword=5e+06 method=3 aoints=2
+ $MP2 NWORD=5000000 METHOD=3 AOINTS=DIST $END
+!---- sweep 86: scf=3 run=29 nword=1 cutoff=1e-09 method=2 aoints=2 mp2prp=on cc=15
+ $MP2 NWORD=1 CUTOFF=1.00e-09 METHOD=2 AOINTS=DIST $END
+!---- sweep 87: scf=3 nacore=0 nword=1 method=3 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=1 METHOD=3 $END
+!---- sweep 88: nacore=0 nword=5e+06 cutoff=2 method=3 mp2prp=on ci=6
+(nothing)
+!---- sweep 89: scf=6 nacore=0 nword=1 aoints=1
+(nothing)
+!---- sweep 90: run=19 nacore=0 aoints=1 cc=5
+(nothing)
+!---- sweep 91: run=18 cutoff=1.5e-20 aoints=1 lmomp2=on mp2prp=on ci=4
+(nothing)
+!---- sweep 92: scf=5 nword=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=1 $END
+!---- sweep 93: scf=5 lmomp2=on ci=5
+(nothing)
+!---- sweep 94: scf=6 run=30 nacore=3 nword=5e+06 cutoff=2 method=3 aoints=1 mp2prp=on cc=5
+(nothing)
+!---- sweep 95: scf=3 run=24 nword=5e+06 cutoff=1.5e-20 mp2prp=on ci=4 cc=1
+(nothing)
+!---- sweep 96: scf=2 run=11 nword=1 method=3 ci=3 cc=2
+(nothing)
+!---- sweep 97: run=18 nword=5e+06 method=3 aoints=1 lmomp2=on ci=5
+(nothing)
+!---- sweep 98: scf=5 run=13 cc=4
+(nothing)
+!---- sweep 99: scf=1 run=19 cutoff=1.5e-20 ci=2
+(nothing)
+!---- sweep 100: run=11 nacore=3 cutoff=2 method=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=3 LMOMP2=.TRUE. CUTOFF=2.00e+00 METHOD=2 $END
+!---- sweep 101: scf=2 nword=5e+06 method=3 aoints=2
+ $MP2 NWORD=5000000 METHOD=3 AOINTS=DIST $END
+!---- sweep 102: run=13 nword=1 method=2 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 103: nacore=0 nword=1 cutoff=1e-09 method=2 aoints=1
+ $MP2 NACORE=0 NWORD=1 CUTOFF=1.00e-09 METHOD=2 AOINTS=DUP $END
+!---- sweep 104: nacore=3 nword=5e+06 method=3 aoints=1 mp2prp=on ci=1 cc=1
+(nothing)
+!---- sweep 105: cutoff=1.5e-20 method=3 aoints=1 cc=13
+(nothing)
+!---- sweep 106: run=4 nacore=0 nword=5e+06 cutoff=1.5e-20 aoints=2 lmomp2=on cc=14
+(nothing)
+!---- sweep 107: scf=3 run=9 nacore=0 nword=1 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=1 $END
+!---- sweep 108: run=1 nacore=0 cutoff=1.5e-20 method=3 aoints=2 lmomp2=on cc=16
+(nothing)
+!---- sweep 109: run=2 nacore=3 lmomp2=on ci=3
+(nothing)
+!---- sweep 110: nacore=0 mp2prp=on cc=6
+(nothing)
+!---- sweep 111: scf=5 method=3 mp2prp=on ci=5
+(nothing)
+!---- sweep 112: run=27 method=2 aoints=1 mp2prp=on ci=2 cc=9
+(nothing)
+!---- sweep 113: run=6 nword=5e+06 cutoff=2 method=3 aoints=2
+ $MP2 NWORD=5000000 CUTOFF=2.00e+00 METHOD=3 AOINTS=DIST $END
+!---- sweep 114: scf=5 run=16 nacore=3 method=2 mp2prp=on
+ $MP2 NACORE=3 METHOD=2 $END
+!---- sweep 115: nacore=0 nword=1 cutoff=1e-09 aoints=1 mp2prp=on ci=1
+(nothing)
+!---- sweep 116: nacore=3 cutoff=2 method=2 aoints=2 mp2prp=on ci=1 cc=16
+(nothing)
+!---- sweep 117: scf=6 run=21 cutoff=1e-09 aoints=2 mp2prp=on cc=14
+(nothing)
+!---- sweep 118: nacore=0 cutoff=1.5e-20 aoints=1 ci=4
+(nothing)
+!---- sweep 119: nacore=0 nword=5e+06 lmomp2=on mp2prp=on ci=4
+(nothing)
+!---- sweep 120: scf=1 method=3 aoints=2 ci=4
+(nothing)
+!---- sweep 121: scf=6 nword=5e+06 cutoff=2 method=3 aoints=2 ci=2
+(nothing)
+!---- sweep 122: nword=5e+06 aoints=2 mp2prp=on ci=1 cc=12
+(nothing)
+!---- sweep 123: run=24 nword=1 cutoff=1e-09 aoints=1 lmomp2=on mp2prp=on ci=1 cc=10
+(nothing)
+!---- sweep 124: nacore=0 nword=1 cutoff=1.5e-20 method=3 mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. NWORD=1 CUTOFF=1.50e-20 METHOD=3 $END
+!---- sweep 125: scf=5 nacore=0 method=3 ci=3 cc=11
+(nothing)
+!---- sweep 126: scf=3 nacore=3 nword=5e+06 method=2 aoints=1 mp2prp=on cc=4
+ $MP2 NACORE=3 MP2PRP=.TRUE. NWORD=5000000 METHOD=2 AOINTS=DUP $END
+!---- sweep 127: scf=3 run=23 nacore=0 nword=5e+06 aoints=2 lmomp2=on mp2prp=on ci=3 cc=16
+(nothing)
+!---- sweep 128: nword=5e+06 cutoff=1e-09 aoints=2 lmomp2=on mp2prp=on cc=10
+(nothing)
+!---- sweep 129: scf=2 run=27 nacore=3 nword=1 method=3 mp2prp=on ci=4 cc=12
+(nothing)
+!---- sweep 130: run=24 nacore=0 mp2prp=on
+ $MP2 NACORE=0 $END
+!---- sweep 131: scf=6 run=34 nacore=3 cutoff=1.5e-20 lmomp2=on cc=13
+(nothing)
+!---- sweep 132: scf=1 method=2 aoints=1 lmomp2=on mp2prp=on ci=2 cc=12
+(nothing)
+!---- sweep 133: nacore=0 cutoff=1e-09 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. CUTOFF=1.00e-09 $END
+!---- sweep 134: scf=4 nacore=0 nword=5e+06 cutoff=2 method=3 mp2prp=on cc=10
+(nothing)
+!---- sweep 135: nword=1 cutoff=1.5e-20 method=3 aoints=2 ci=3
+(nothing)
+!---- sweep 136: method=3 aoints=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. METHOD=3 AOINTS=DUP $END
+!---- sweep 137: scf=6 run=21 nword=5e+06 cutoff=1e-09 method=2 aoints=1 ci=6
+(nothing)
+!---- sweep 138: cutoff=1e-09 ci=1
+(nothing)
+!---- sweep 139: scf=5 aoints=1 lmomp2=on mp2prp=on ci=2
+(nothing)
+!---- sweep 140: scf=4 nacore=3 cutoff=1.5e-20 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 141: nacore=3 cutoff=2 aoints=2 ci=4
+(nothing)
+!---- sweep 142: run=8 nword=1 cutoff=1e-09 aoints=2 lmomp2=on mp2prp=on ci=3 cc=5
+(nothing)
+!---- sweep 143: nacore=0 lmomp2=on ci=4
+(nothing)
+!---- sweep 144: nacore=3 nword=5e+06 cutoff=1.5e-20 lmomp2=on cc=13
+(nothing)
+!---- sweep 145: scf=4 nacore=3 cutoff=2 method=3 aoints=2 lmomp2=on
+(nothing)
+!---- sweep 146: scf=6 run=5 nacore=0 nword=1 cutoff=2 mp2prp=on cc=5
+(nothing)
+!---- sweep 147: nacore=0 nword=5e+06 cutoff=1e-09 aoints=2 lmomp2=on mp2prp=on cc=15
+(nothing)
+!---- sweep 148: run=13 nacore=3 nword=1 lmomp2=on cc=10
+(nothing)
+!---- sweep 149: mp2prp=on
+(nothing)
+!---- sweep 150: scf=3 nacore=3 cutoff=1e-09 lmomp2=on ci=6
+(nothing)
+!---- sweep 151: run=21 nacore=3 nword=1 aoints=2 mp2prp=on ci=2 cc=15
+(nothing)
+!---- sweep 152: run=18 nword=5e+06 method=3 lmomp2=on cc=15
+(nothing)
+!---- sweep 153: run=18 lmomp2=on cc=7
+(nothing)
+!---- sweep 154: nword=5e+06 aoints=1 ci=3 cc=16
+(nothing)
+!---- sweep 155: scf=5 run=4
+(nothing)
+!---- sweep 156: run=19 nword=1 cutoff=1e-09 mp2prp=on
+ $MP2 NWORD=1 CUTOFF=1.00e-09 $END
+!---- sweep 157: scf=2 run=11 nacore=0 method=3 aoints=2 lmomp2=on
+ $MP2 NACORE=0 NBCORE=0 LMOMP2=.TRUE. METHOD=3 AOINTS=DIST $END
+!---- sweep 158: nword=5e+06 cutoff=1e-09 method=2 aoints=2 mp2prp=on ci=4
+(nothing)
+!---- sweep 159: scf=4 method=3 mp2prp=on
+(nothing)
+!---- sweep 160: scf=4 run=24 nacore=3 cutoff=1e-09 aoints=2 cc=6
+(nothing)
+!---- sweep 161: nword=1 method=3
+ $MP2 NWORD=1 METHOD=3 $END
+!---- sweep 162: run=24 cutoff=1.5e-20 method=3 mp2prp=on cc=10
+(nothing)
+!---- sweep 163: scf=4 run=8 nword=1 cutoff=2 method=2 aoints=2 mp2prp=on ci=6 cc=3
+(nothing)
+!---- sweep 164: scf=5 run=5 nword=1 cc=9
+ $MP2 NWORD=1 $END
+!---- sweep 165: nacore=3 cutoff=2 cc=5
+(nothing)
+!---- sweep 166: scf=2 nacore=0 aoints=1 ci=6
+(nothing)
+!---- sweep 167: scf=6 nacore=3 nword=5e+06 lmomp2=on ci=4
+(nothing)
+!---- sweep 168: scf=2 run=8 nacore=3 method=2 mp2prp=on ci=5 cc=16
+(nothing)
+!---- sweep 169: nacore=3 nword=1 aoints=2 lmomp2=on mp2prp=on ci=4
+(nothing)
+!---- sweep 170: scf=1 nacore=0 nword=5e+06 cutoff=1.5e-20 aoints=1 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.50e-20 
+    AOINTS=DUP $END
+!---- sweep 171: method=2 lmomp2=on mp2prp=on ci=1 cc=1
+(nothing)
+!---- sweep 172: scf=3 run=3 nword=5e+06 cutoff=2 lmomp2=on cc=13
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=2.00e+00 $END
+!---- sweep 173: scf=4 aoints=1 ci=6
+(nothing)
+!---- sweep 174: scf=5 run=29 nacore=3 nword=5e+06 method=2 aoints=2 lmomp2=on ci=2 cc=2
+(nothing)
+!---- sweep 175: run=31 nword=1 ci=1 cc=15
+(nothing)
+!---- sweep 176: run=12 nacore=3 nword=5e+06 method=2 aoints=2 ci=2
+(nothing)
+!---- sweep 177: scf=2 run=32 nacore=0 method=2 aoints=2
+ $MP2 NACORE=0 NBCORE=0 METHOD=2 AOINTS=DIST $END
+!---- sweep 178: run=22 nacore=3 nword=1 method=2 lmomp2=on cc=14
+(nothing)
+!---- sweep 179: run=20 nacore=0 nword=5e+06 lmomp2=on mp2prp=on cc=3
+(nothing)
+!---- sweep 180: cutoff=2 lmomp2=on mp2prp=on ci=1 cc=11
+(nothing)
+!---- sweep 181: scf=6 nword=5e+06 method=2 cc=16
+(nothing)
+!---- sweep 182: scf=1 run=2 nacore=0 method=2 aoints=2 ci=1
+(nothing)
+!---- sweep 183: scf=4 run=4 method=2 cc=5
+(nothing)
+!---- sweep 184: run=24 nacore=0 aoints=2 mp2prp=on ci=1
+(nothing)
+!---- sweep 185: run=9 nword=5e+06 cutoff=1e-09 mp2prp=on
+ $MP2 NWORD=5000000 CUTOFF=1.00e-09 $END
+!---- sweep 186: scf=4 nacore=3 aoints=1 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 187: cutoff=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. CUTOFF=2.00e+00 $END
+!---- sweep 188: scf=3 run=1 nacore=0 nword=5e+06 cutoff=1e-09 method=3 mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. NWORD=5000000 CUTOFF=1.00e-09 METHOD=3 $END
+!---- sweep 189: scf=4 run=26 cutoff=2 lmomp2=on mp2prp=on cc=8
+(nothing)
+!---- sweep 190: nword=5e+06 cutoff=2 lmomp2=on ci=4 cc=15
+(nothing)
+!---- sweep 191: run=3 nacore=3 nword=5e+06 method=3 lmomp2=on cc=3
+(nothing)
+!---- sweep 192: nacore=3 method=2 mp2prp=on cc=12
+(nothing)
+!---- sweep 193: scf=5 run=32 nword=5e+06 cutoff=1.5e-20 lmomp2=on mp2prp=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.50e-20 $END
+!---- sweep 194: scf=3 nacore=0 cutoff=1.5e-20 aoints=1 mp2prp=on ci=3
+(nothing)
+!---- sweep 195: scf=2 run=34 nacore=0 cutoff=1.5e-20 lmomp2=on ci=2
+(nothing)
+!---- sweep 196: run=4 nword=5e+06 cutoff=1.5e-20 aoints=1 mp2prp=on ci=5 cc=15
+(nothing)
+!---- sweep 197: run=5 aoints=1 mp2prp=on
+ $MP2 AOINTS=DUP $END
+!---- sweep 198: scf=6 run=13 nword=1 method=3
+(nothing)
+!---- sweep 199: nacore=3 nword=1 method=2 lmomp2=on mp2prp=on ci=3 cc=16
+(nothing)
+!---- sweep 200: scf=2 cutoff=1.5e-20 lmomp2=on mp2prp=on cc=5
+ $MP2 MP2PRP=.TRUE. LMOMP2=.TRUE. CUTOFF=1.50e-20 $END
+!---- sweep 201: cutoff=1.5e-20 lmomp2=on mp2prp=on
+ $MP2 MP2PRP=.TRUE. LMOMP2=.TRUE. CUTOFF=1.50e-20 $END
+!---- sweep 202: scf=4 run=14 nacore=3 nword=1 lmomp2=on ci=2
+(nothing)
+!---- sweep 203: run=21 nword=1 cutoff=2 method=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=1 CUTOFF=2.00e+00 METHOD=2 $END
+!---- sweep 204: scf=3 run=1 nacore=0 nword=5e+06 cutoff=1e-09 method=3 ci=6
+(nothing)
+!---- sweep 205: scf=2 run=32 cutoff=2 aoints=2
+ $MP2 CUTOFF=2.00e+00 AOINTS=DIST $END
+!---- sweep 206: scf=2 run=25 nword=5e+06 method=3 lmomp2=on mp2prp=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 METHOD=3 $END
+!---- sweep 207: scf=1 nacore=3 nword=5e+06 aoints=2 lmomp2=on cc=14
+(nothing)
+!---- sweep 208: run=28 cutoff=2 method=2 lmomp2=on mp2prp=on
+ $MP2 LMOMP2=.TRUE. CUTOFF=2.00e+00 METHOD=2 $END
+!---- sweep 209: run=34 nacore=0 cutoff=1e-09 aoints=1
+ $MP2 NACORE=0 CUTOFF=1.00e-09 AOINTS=DUP $END
+!---- sweep 210: scf=2 nacore=3 cutoff=1e-09 method=3 aoints=2 lmomp2=on mp2prp=on cc=4
+ $MP2 NACORE=3 NBCORE=3 MP2PRP=.TRUE. LMOMP2=.TRUE. CUTOFF=1.00e-09 METHOD=3 
+    AOINTS=DIST $END
+!---- sweep 211: scf=5 nacore=0 cutoff=1.5e-20 method=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. LMOMP2=.TRUE. CUTOFF=1.50e-20 METHOD=2 $END
+!---- sweep 212: method=3 aoints=1
+ $MP2 METHOD=3 AOINTS=DUP $END
+!---- sweep 213: scf=5 nacore=3 nword=1 ci=1
+(nothing)
+!---- sweep 214: nacore=3 method=3 lmomp2=on
+ $MP2 NACORE=3 LMOMP2=.TRUE. METHOD=3 $END
+!---- sweep 215: scf=1 cutoff=2 method=2 aoints=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. CUTOFF=2.00e+00 METHOD=2 AOINTS=DIST $END
+!---- sweep 216: run=30 nword=1 cutoff=1.5e-20 method=2 aoints=2 lmomp2=on mp2prp=on ci=4 cc=11
+(nothing)
+!---- sweep 217: nword=5e+06 cutoff=1.5e-20 aoints=1 mp2prp=on
+ $MP2 MP2PRP=.TRUE. NWORD=5000000 CUTOFF=1.50e-20 AOINTS=DUP $END
+!---- sweep 218: nacore=3 nword=5e+06 cutoff=1.5e-20 aoints=1 mp2prp=on ci=3 cc=5
+(nothing)
+!---- sweep 219: nacore=0 method=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. LMOMP2=.TRUE. METHOD=2 $END
+!---- sweep 220: run=28 nacore=0 cutoff=1e-09 lmomp2=on mp2prp=on ci=4 cc=6
+(nothing)
+!---- sweep 221: run=32 nacore=0 nword=1 cutoff=1e-09 aoints=1 lmomp2=on ci=3 cc=4
+(nothing)
+!---- sweep 222: scf=1 run=19 nacore=3 nword=5e+06 cutoff=2 method=2 lmomp2=on mp2prp=on ci=4
+(nothing)
+!---- sweep 223: nacore=3 nword=5e+06 cutoff=1e-09 method=2 aoints=2 mp2prp=on
+ $MP2 NACORE=3 MP2PRP=.TRUE. NWORD=5000000 CUTOFF=1.00e-09 METHOD=2 AOINTS=DIST 
+    $END
+!---- sweep 224: nword=5e+06 lmomp2=on mp2prp=on ci=4 cc=4
+(nothing)
+!---- sweep 225: run=9 mp2prp=on
+(nothing)
+!---- sweep 226: scf=4 nword=1 aoints=1 lmomp2=on
+(nothing)
+!---- sweep 227: run=27 nacore=3 cutoff=1.5e-20 aoints=2 lmomp2=on ci=3
+(nothing)
+!---- sweep 228: nacore=0 nword=1 cutoff=2 aoints=1 lmomp2=on mp2prp=on cc=2
+(nothing)
+!---- sweep 229: scf=2 run=26 nacore=0 nword=5e+06 lmomp2=on
+ $MP2 NACORE=0 NBCORE=0 LMOMP2=.TRUE. NWORD=5000000 $END
+!---- sweep 230: run=20 nword=1 cutoff=2 method=3 ci=5 cc=4
+(nothing)
+!---- sweep 231: run=10 nacore=0 cutoff=1e-09 lmomp2=on ci=5 cc=8
+(nothing)
+!---- sweep 232: scf=6 nword=5e+06 cutoff=1.5e-20 method=3 aoints=1 lmomp2=on ci=3
+(nothing)
+!---- sweep 233: run=34 nword=1 lmomp2=on mp2prp=on ci=5
+(nothing)
+!---- sweep 234: run=12 nacore=3 nword=5e+06 cutoff=1e-09 method=2
+ $MP2 NACORE=3 NWORD=5000000 CUTOFF=1.00e-09 METHOD=2 $END
+!---- sweep 235: nacore=3 nword=1 method=3 aoints=2 mp2prp=on ci=3
+(nothing)
+!---- sweep 236: scf=5 nacore=3 lmomp2=on ci=2
+(nothing)
+!---- sweep 237: run=18 method=3 aoints=1 mp2prp=on ci=4
+(nothing)
+!---- sweep 238: scf=5 cutoff=1e-09 method=3 aoints=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. CUTOFF=1.00e-09 METHOD=3 AOINTS=DUP $END
+!---- sweep 239: nacore=0 nword=1 cutoff=1.5e-20 method=2 lmomp2=on mp2prp=on ci=3
+(nothing)
+!---- sweep 240: scf=3 run=5 nword=5e+06 aoints=2 lmomp2=on mp2prp=on ci=3 cc=9
+(nothing)
+!---- sweep 241: nacore=3 nword=5e+06 cutoff=1.5e-20 method=3 mp2prp=on ci=1
+(nothing)
+!---- sweep 242: scf=3 nacore=0 cutoff=1.5e-20 method=3 cc=16
+ $MP2 NACORE=0 CUTOFF=1.50e-20 METHOD=3 $END
+!---- sweep 243: scf=3 run=34 nacore=0 cutoff=2 aoints=2 mp2prp=on cc=7
+ $MP2 NACORE=0 CUTOFF=2.00e+00 AOINTS=DIST $END
+!---- sweep 244: scf=5 run=24 nacore=3 nword=5e+06 cutoff=1.5e-20 method=3 aoints=2 mp2prp=on ci=3 cc=1
+(nothing)
+!---- sweep 245: scf=4 run=6 nacore=3 method=3 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 246: nacore=3 cutoff=1e-09 aoints=2 lmomp2=on ci=5 cc=12
+(nothing)
+!---- sweep 247: run=22 nacore=3 cutoff=2 lmomp2=on ci=5
+(nothing)
+!---- sweep 248: nword=5e+06 cutoff=1.5e-20 method=3 aoints=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.50e-20 METHOD=3 AOINTS=DUP $END
+!---- sweep 249: nword=1 cutoff=1.5e-20 method=3 aoints=2 cc=11
+(nothing)
+!---- sweep 250: run=14 method=2 aoints=2 lmomp2=on mp2prp=on
+ $MP2 LMOMP2=.TRUE. METHOD=2 AOINTS=DIST $END
+!---- sweep 251: nacore=0 cutoff=1e-09 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. LMOMP2=.TRUE. CUTOFF=1.00e-09 $END
+!---- sweep 252: scf=3 run=12 nword=5e+06 method=3 aoints=1 ci=2
+(nothing)
+!---- sweep 253: scf=5 cutoff=1e-09 aoints=1
+ $MP2 CUTOFF=1.00e-09 AOINTS=DUP $END
+!---- sweep 254: run=32 cutoff=2 ci=4
+(nothing)
+!---- sweep 255: scf=1 run=1 nword=5e+06 cutoff=2 lmomp2=on mp2prp=on ci=1
+(nothing)
+!---- sweep 256: scf=1 run=32 nacore=3 method=3 cc=5
+(nothing)
+!---- sweep 257: nword=5e+06 cutoff=1e-09 aoints=2 lmomp2=on mp2prp=on cc=2
+(nothing)
+!---- sweep 258: scf=2 run=23 nacore=0 method=2 aoints=2 lmomp2=on mp2prp=on ci=6 cc=14
+(nothing)
+!---- sweep 259: scf=1 nword=1 aoints=1 mp2prp=on
+ $MP2 MP2PRP=.TRUE. NWORD=1 AOINTS=DUP $END
+!---- sweep 260: run=8 nword=1 method=3 aoints=1 lmomp2=on mp2prp=on cc=9
+(nothing)
+!---- sweep 261: nacore=3 aoints=2 lmomp2=on mp2prp=on ci=6
+(nothing)
+!---- sweep 262: run=13 nacore=0 aoints=1 mp2prp=on
+(nothing)
+!---- sweep 263: nacore=0 nword=5e+06 aoints=1 lmomp2=on mp2prp=on ci=3
+(nothing)
+!---- sweep 264: nacore=0 aoints=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 MP2PRP=.TRUE. LMOMP2=.TRUE. AOINTS=DIST $END
+!---- sweep 265: scf=2 nacore=0 cutoff=1e-09 method=2 aoints=1 cc=8
+ $MP2 NACORE=0 NBCORE=0 CUTOFF=1.00e-09 METHOD=2 AOINTS=DUP $END
+!---- sweep 266: run=17 nacore=0 aoints=1 lmomp2=on mp2prp=on ci=1
+(nothing)
+!---- sweep 267: scf=5 run=28 cutoff=1.5e-20 method=2 aoints=2 cc=11
+ $MP2 CUTOFF=1.50e-20 METHOD=2 AOINTS=DIST $END
+!---- sweep 268: scf=4 run=20 nword=5e+06 cutoff=1e-09 lmomp2=on mp2prp=on ci=4
+(nothing)
+!---- sweep 269: run=5 nacore=3 nword=1 method=2 aoints=2 ci=3
+(nothing)
+!---- sweep 270: cutoff=1e-09
+ $MP2 CUTOFF=1.00e-09 $END
+!---- sweep 271: scf=5 run=7 nacore=0 lmomp2=on mp2prp=on cc=5
+ $MP2 NACORE=0 LMOMP2=.TRUE. $END
+!---- sweep 272: nword=1 method=2 lmomp2=on mp2prp=on ci=2 cc=3
+(nothing)
+!---- sweep 273: scf=3 run=17 nword=5e+06 method=2 lmomp2=on mp2prp=on ci=5 cc=7
+(nothing)
+!---- sweep 274: scf=1 run=26 cutoff=2 method=3 mp2prp=on cc=13
+(nothing)
+!---- sweep 275: scf=4 cutoff=1.5e-20 aoints=2 lmomp2=on cc=12
+(nothing)
+!---- sweep 276: run=16 nacore=0 nword=1 cutoff=1e-09 aoints=2 cc=15
+(nothing)
+!---- sweep 277: cutoff=1.5e-20 aoints=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. CUTOFF=1.50e-20 AOINTS=DUP $END
+!---- sweep 278: method=3 aoints=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. METHOD=3 AOINTS=DIST $END
+!---- sweep 279: scf=5 run=33 nacore=0 nword=1 cutoff=1.5e-20 method=3 aoints=1 mp2prp=on ci=6
+(nothing)
+!---- sweep 280: scf=2 run=4 nword=5e+06 cutoff=2 method=2 lmomp2=on ci=1 cc=2
+(nothing)
+!---- sweep 281: nacore=3 cutoff=2 method=3 aoints=1 mp2prp=on ci=2
+(nothing)
+!---- sweep 282: scf=4 run=18 nacore=3 nword=1 cutoff=1e-09 aoints=2 lmomp2=on
+(nothing)
+!---- sweep 283: nacore=0 nword=5e+06 cutoff=1e-09 method=2 lmomp2=on ci=6 cc=3
+(nothing)
+!---- sweep 284: run=30 nacore=0 nword=5e+06 cutoff=2 lmomp2=on cc=14
+(nothing)
+!---- sweep 285: run=10 nacore=0 cutoff=2 method=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. CUTOFF=2.00e+00 METHOD=2 $END
+!---- sweep 286: scf=6 run=19 nacore=3 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 287: scf=2 run=7 nacore=0 nword=5e+06 cutoff=1e-09 aoints=2 lmomp2=on mp2prp=on ci=4 cc=9
+(nothing)
+!---- sweep 288: scf=2 run=10 nacore=0 nword=5e+06 cutoff=1.5e-20 method=2 ci=6 cc=13
+(nothing)
+!---- sweep 289: scf=4 nacore=3 cutoff=1.5e-20 method=3 aoints=2 mp2prp=on ci=3
+(nothing)
+!---- sweep 290: run=9 cutoff=1.5e-20 lmomp2=on mp2prp=on ci=4
+(nothing)
+!---- sweep 291: run=5 cutoff=2 method=2 aoints=2 mp2prp=on cc=7
+(nothing)
+!---- sweep 292: scf=2 run=19 aoints=2 ci=1
+(nothing)
+!---- sweep 293: scf=5 nacore=3 nword=5e+06 mp2prp=on cc=15
+ $MP2 NACORE=3 MP2PRP=.TRUE. NWORD=5000000 $END
+!---- sweep 294: scf=6 nacore=3 aoints=1 ci=1
+(nothing)
+!---- sweep 295: nacore=0 nword=5e+06 cutoff=1.5e-20 mp2prp=on cc=7
+(nothing)
+!---- sweep 296: scf=5 nword=1 method=2 aoints=2
+ $MP2 NWORD=1 METHOD=2 AOINTS=DIST $END
+!---- sweep 297: run=13 nacore=0 nword=5e+06 cutoff=1e-09 method=3 aoints=1 lmomp2=on ci=1
+(nothing)
+!---- sweep 298: scf=1 nacore=3 nword=5e+06 cutoff=1e-09 method=2 aoints=2 mp2prp=on cc=16
+(nothing)
+!---- sweep 299: nacore=0 method=2 lmomp2=on ci=1
+(nothing)
+!---- sweep 300: scf=4 nacore=3 nword=5e+06 cutoff=1e-09 method=3 mp2prp=on ci=6 cc=16
+(nothing)
+!---- sweep 301: scf=3 method=3 aoints=1 cc=9
+ $MP2 METHOD=3 AOINTS=DUP $END
+!---- sweep 302: scf=2 nword=1 cutoff=1.5e-20 cc=6
+ $MP2 NWORD=1 CUTOFF=1.50e-20 $END
+!---- sweep 303: scf=3 cutoff=1.5e-20 method=3 aoints=1 lmomp2=on ci=4 cc=13
+(nothing)
+!---- sweep 304: run=9 nacore=0 method=2 mp2prp=on cc=1
+(nothing)
+!---- sweep 305: nacore=0 cutoff=1.5e-20 aoints=2
+ $MP2 NACORE=0 CUTOFF=1.50e-20 AOINTS=DIST $END
+!---- sweep 306: method=2 aoints=2 lmomp2=on ci=3
+(nothing)
+!---- sweep 307: scf=5 nacore=0 aoints=2 mp2prp=on ci=5 cc=14
+(nothing)
+!---- sweep 308: nacore=3 nword=5e+06 aoints=2 lmomp2=on
+ $MP2 NACORE=3 LMOMP2=.TRUE. NWORD=5000000 AOINTS=DIST $END
+!---- sweep 309: run=29 nacore=0 cutoff=2 aoints=2 mp2prp=on cc=3
+(nothing)
+!---- sweep 310: nacore=3 cutoff=2 aoints=2 lmomp2=on ci=1 cc=15
+(nothing)
+!---- sweep 311: nword=1 cutoff=2 method=3 aoints=2 lmomp2=on ci=1 cc=3
+(nothing)
+!---- sweep 312: scf=1 run=3 nacore=0 cutoff=1e-09 aoints=1 ci=3 cc=15
+(nothing)
+!---- sweep 313: nacore=0 cutoff=2 method=3 lmomp2=on cc=15
+(nothing)
+!---- sweep 314: scf=2 run=25 cutoff=2 method=2 ci=2
+(nothing)
+!---- sweep 315: scf=5 nacore=0 lmomp2=on mp2prp=on ci=6 cc=16
+(nothing)
+!---- sweep 316: run=27 ci=5
+(nothing)
+!---- sweep 317: nword=5e+06 cutoff=1.5e-20 aoints=1 lmomp2=on ci=2
+(nothing)
+!---- sweep 318: scf=4 nacore=3 cutoff=1.5e-20 ci=3
+(nothing)
+!---- sweep 319: scf=3 run=7 nacore=0 nword=5e+06 cutoff=1e-09 aoints=1 mp2prp=on ci=6 cc=2
+(nothing)
+!---- sweep 320: run=23 nacore=0 nword=5e+06 method=2
+ $MP2 NACORE=0 NWORD=5000000 METHOD=2 $END
+!---- sweep 321: scf=5 run=8 nword=5e+06 cutoff=2 mp2prp=on
+(nothing)
+!---- sweep 322: scf=1 nword=1 cutoff=2
+ $MP2 NWORD=1 CUTOFF=2.00e+00 $END
+!---- sweep 323: nacore=0 nword=1 cutoff=2 ci=4
+(nothing)
+!---- sweep 324: scf=2 run=25 nacore=3 cutoff=1.5e-20 lmomp2=on cc=3
+ $MP2 NACORE=3 NBCORE=3 LMOMP2=.TRUE. CUTOFF=1.50e-20 $END
+!---- sweep 325: run=4 nword=1 cutoff=1e-09 ci=2 cc=1
+(nothing)
+!---- sweep 326: run=17 nacore=3 nword=1 method=2 lmomp2=on mp2prp=on ci=5
+(nothing)
+!---- sweep 327: nword=5e+06 method=3 aoints=1 mp2prp=on ci=6 cc=13
+(nothing)
+!---- sweep 328: run=28 nacore=3 nword=5e+06 cutoff=1.5e-20 lmomp2=on cc=9
+(nothing)
+!---- sweep 329: scf=5 run=5 nacore=0 method=2 aoints=1 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. METHOD=2 AOINTS=DUP $END
+!---- sweep 330: cutoff=1.5e-20 method=2 aoints=2 lmomp2=on mp2prp=on ci=3
+(nothing)
+!---- sweep 331: run=15 method=3 aoints=1 ci=4
+(nothing)
+!---- sweep 332: run=29 nword=5e+06 aoints=1 mp2prp=on cc=12
+(nothing)
+!---- sweep 333: nacore=0 nword=1 aoints=2 ci=6 cc=15
+(nothing)
+!---- sweep 334: nacore=0 cutoff=2 method=3
+ $MP2 NACORE=0 CUTOFF=2.00e+00 METHOD=3 $END
+!---- sweep 335: run=20 nword=1 cutoff=2 method=2 ci=1
+(nothing)
+!---- sweep 336: scf=4 nacore=0 nword=1 cutoff=1e-09 lmomp2=on
+(nothing)
+!---- sweep 337: scf=6 run=15 cutoff=1e-09 method=2 lmomp2=on ci=5 cc=13
+(nothing)
+!---- sweep 338: scf=1 run=12 nacore=3 nword=1 cutoff=1.5e-20 method=3 aoints=2 mp2prp=on ci=4
+(nothing)
+!---- sweep 339: nacore=3 nword=5e+06 method=2 aoints=2 ci=5 cc=1
+(nothing)
+!---- sweep 340: run=15 cutoff=1.5e-20 method=3 aoints=1 lmomp2=on cc=14
+(nothing)
+!---- sweep 341: scf=3 run=33 nacore=0 nword=1 cutoff=1.5e-20 method=3 ci=6
+(nothing)
+!---- sweep 342: scf=5 run=14 nacore=0 nword=5e+06 cutoff=1e-09 method=3 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.00e-09 METHOD=3 $END
+!---- sweep 343: run=21 nacore=0 nword=1 method=3 aoints=1 lmomp2=on mp2prp=on ci=2
+(nothing)
+!---- sweep 344: run=2 cutoff=1e-09 method=2 aoints=1 ci=5 cc=5
+(nothing)
+!---- sweep 345: run=29 nacore=0 nword=1 cutoff=1e-09 aoints=2 cc=11
+(nothing)
+!---- sweep 346: scf=2 nword=1 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=1 $END
+!---- sweep 347: scf=2 run=1 nacore=0 nword=1 method=2 lmomp2=on mp2prp=on ci=3
+(nothing)
+!---- sweep 348: run=11 nacore=3 nword=5e+06 cutoff=1.5e-20 method=3 aoints=1 mp2prp=on ci=6
+(nothing)
+!---- sweep 349: run=22 method=2 aoints=1 mp2prp=on ci=2
+(nothing)
+!---- sweep 350: scf=1 run=27 nacore=0 nword=1 mp2prp=on
+ $MP2 NACORE=0 NWORD=1 $END
+!---- sweep 351: nword=1 cc=7
+(nothing)
+!---- sweep 352: scf=3 nacore=3 nword=5e+06 method=3 mp2prp=on ci=6
+(nothing)
+!---- sweep 353: cutoff=2 aoints=1 mp2prp=on ci=3
+(nothing)
+!---- sweep 354: run=33 nacore=0 nword=1 cutoff=1e-09 method=2 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=1 CUTOFF=1.00e-09 METHOD=2 $END
+!---- sweep 355: run=4 nacore=0 nword=5e+06 method=2 aoints=1
+ $MP2 NACORE=0 NWORD=5000000 METHOD=2 AOINTS=DUP $END
+!---- sweep 356: scf=1 run=29 nword=5e+06 cutoff=1e-09 method=2 aoints=2 lmomp2=on mp2prp=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=1.00e-09 METHOD=2 AOINTS=DIST $END
+!---- sweep 357: run=6 nacore=0 nword=1 cutoff=1.5e-20 method=3 aoints=1 lmomp2=on mp2prp=on cc=16
+(nothing)
+!---- sweep 358: scf=5 nacore=3 nword=1 method=2 lmomp2=on mp2prp=on ci=2
+(nothing)
+!---- sweep 359: scf=1 nacore=0 cutoff=2 method=3 cc=10
+(nothing)
+!---- sweep 360: run=19 nacore=0 cutoff=1.5e-20 aoints=2 lmomp2=on ci=2
+(nothing)
+!---- sweep 361: scf=4 method=2 lmomp2=on
+(nothing)
+!---- sweep 362: scf=1 run=13 cutoff=1.5e-20 method=3 aoints=2 lmomp2=on mp2prp=on ci=5 cc=3
+(nothing)
+!---- sweep 363: scf=1 run=32 nacore=3
+ $MP2 NACORE=3 $END
+!---- sweep 364: scf=4 nword=5e+06 aoints=1 mp2prp=on ci=4
+(nothing)
+!---- sweep 365: scf=4 run=13 method=3 aoints=2 lmomp2=on ci=2 cc=16
+(nothing)
+!---- sweep 366: scf=2 run=32 nacore=0 aoints=1 mp2prp=on ci=5 cc=4
+(nothing)
+!---- sweep 367: nword=1 cutoff=2 method=3 aoints=1 lmomp2=on mp2prp=on
+ $MP2 MP2PRP=.TRUE. LMOMP2=.TRUE. NWORD=1 CUTOFF=2.00e+00 METHOD=3 AOINTS=DUP 
+    $END
+!---- sweep 368: nacore=0 cutoff=2 method=2 aoints=2 lmomp2=on mp2prp=on ci=4 cc=11
+(nothing)
+!---- sweep 369: cutoff=1e-09 method=2 aoints=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. CUTOFF=1.00e-09 METHOD=2 AOINTS=DIST $END
+!---- sweep 370: aoints=2 lmomp2=on mp2prp=on ci=3
+(nothing)
+!---- sweep 371: nacore=0 nword=5e+06 cutoff=1e-09 method=3 aoints=1 lmomp2=on cc=13
+(nothing)
+!---- sweep 372: scf=4 run=31 nword=5e+06 cutoff=1.5e-20 method=2 aoints=2 lmomp2=on
+(nothing)
+!---- sweep 373: scf=4 nword=5e+06 cutoff=1.5e-20 lmomp2=on mp2prp=on
+(nothing)
+!---- sweep 374: scf=3 run=21 nword=5e+06 lmomp2=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 $END
+!---- sweep 375: nword=5e+06 cutoff=2 method=2 lmomp2=on mp2prp=on ci=4 cc=13
+(nothing)
+!---- sweep 376: nacore=0 aoints=2 lmomp2=on ci=1 cc=13
+(nothing)
+!---- sweep 377: nword=5e+06 cutoff=2 lmomp2=on mp2prp=on
+ $MP2 MP2PRP=.TRUE. LMOMP2=.TRUE. NWORD=5000000 CUTOFF=2.00e+00 $END
+!---- sweep 378: run=3 nword=5e+06 cutoff=2 lmomp2=on mp2prp=on
+ $MP2 LMOMP2=.TRUE. NWORD=5000000 CUTOFF=2.00e+00 $END
+!---- sweep 379: nword=5e+06
+ $MP2 NWORD=5000000 $END
+!---- sweep 380: scf=3 method=2 aoints=2 lmomp2=on
+ $MP2 LMOMP2=.TRUE. METHOD=2 AOINTS=DIST $END
+!---- sweep 381: scf=3 run=33 nacore=0 aoints=2 lmomp2=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. AOINTS=DIST $END
+!---- sweep 382: scf=3 run=25 cutoff=1e-09 method=3 aoints=1 mp2prp=on ci=2 cc=9
+(nothing)
+!---- sweep 383: scf=2 nacore=0 nword=1 cutoff=1.5e-20 method=3 aoints=1 cc=7
+ $MP2 NACORE=0 NBCORE=0 NWORD=1 CUTOFF=1.50e-20 METHOD=3 AOINTS=DUP $END
+!---- sweep 384: run=11 cutoff=1e-09 aoints=1 mp2prp=on ci=5
+(nothing)
+!---- sweep 385: cutoff=1.5e-20 lmomp2=on mp2prp=on cc=12
+(nothing)
+!---- sweep 386: scf=6 nacore=3 nword=5e+06 lmomp2=on mp2prp=on ci=3 cc=6
+(nothing)
+!---- sweep 387: run=14 lmomp2=on mp2prp=on cc=2
+(nothing)
+!---- sweep 388: scf=4 nword=1 cutoff=1.5e-20 aoints=2 lmomp2=on ci=1 cc=13
+(nothing)
+!---- sweep 389: scf=3 run=4 nword=5e+06 cutoff=1.5e-20
+ $MP2 NWORD=5000000 CUTOFF=1.50e-20 $END
+!---- sweep 390: run=33 nacore=0 aoints=2 ci=3 cc=3
+(nothing)
+!---- sweep 391: nacore=3 cutoff=1.5e-20 method=2 lmomp2=on
+ $MP2 NACORE=3 LMOMP2=.TRUE. CUTOFF=1.50e-20 METHOD=2 $END
+!---- sweep 392: scf=3 run=28 aoints=1 ci=3 cc=5
+(nothing)
+!---- sweep 393: run=3 cutoff=1e-09 lmomp2=on ci=3 cc=4
+(nothing)
+!---- sweep 394: nacore=0 nword=5e+06 cutoff=1.5e-20 method=3 aoints=1 mp2prp=on ci=2 cc=7
+(nothing)
+!---- sweep 395: scf=1 run=12 method=3 aoints=1 mp2prp=on ci=6 cc=12
+(nothing)
+!---- sweep 396: scf=2 method=2 aoints=2 ci=3 cc=7
+(nothing)
+!---- sweep 397: run=22 nacore=0 nword=1 cutoff=1e-09 lmomp2=on mp2prp=on
+ $MP2 NACORE=0 LMOMP2=.TRUE. NWORD=1 CUTOFF=1.00e-09 $END
+!---- sweep 398: scf=3 run=1 nacore=3 nword=5e+06 cutoff=1e-09 aoints=2 ci=2 cc=10
+(nothing)
+!---- sweep 399: nacore=3 nword=1 method=3 ci=1 cc=3
+(nothing)

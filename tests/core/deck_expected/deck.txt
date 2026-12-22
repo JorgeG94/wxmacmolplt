@@ -1,0 +1,2151 @@
+!---- deck: base
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: scf=1
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: scf=2
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: scf=4
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: scf=5
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: run=1
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: run=3
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: run=4
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: run=6
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- deck: run=13
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 $END
+ $SYSTEM TIMLIM=600 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: mp2=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: dft=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: basis=5
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: basis=11
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: basis=56
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: guess=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- deck: scfopts=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: system=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: statpt=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- deck: all settings, round 0
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- deck: all settings, round 1
+ $CONTRL SCFTYP=UHF RUNTYP=HESSIAN MPLEVL=2 ISPHER=1 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- deck: all settings, round 2
+ $CONTRL SCFTYP=GVB RUNTYP=OPTIMIZE PP=SBKJC $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+ $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- deck: all settings, round 3
+ $CONTRL SCFTYP=MCSCF RUNTYP=SADPOINT $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+! A $HESS group must be manually added to this file!
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+[message] You must manually add a $HESS group to the input file!
+!---- deck: all settings, round 4
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA ISPHER=1 $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 0: run=4 dft=on basis=5 guess=on scfopts=on system=on statpt=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 1: scf=5 dft=on system=on hessian=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 2: run=3 mp2=on dft=on system=on statpt=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 3: run=1 dft=on basis=5 scfopts=on system=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 4: scf=1 dft=on guess=on system=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 5: run=3 mp2=on guess=on system=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 6: basis=11 scfopts=on system=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 7: run=6 mp2=on dft=on guess=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 8: scf=5 dft=on system=on hessian=on fmo=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 9: scf=4 mp2=on basis=5 scfopts=on system=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 10: scf=1 run=1 basis=56 guess=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 11: scf=5 run=3 basis=11 scfopts=on system=on fmo=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=HESSIAN ISPHER=1 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=CCD $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 12: scf=2 basis=11 fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 13: scf=5 run=3 dft=on scfopts=on hessian=on fmo=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=HESSIAN $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 14: scf=5 basis=5 guess=on scfopts=on fmo=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 15: mp2=on basis=56 guess=on scfopts=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 16: scf=1 run=6 mp2=on dft=on guess=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 17: mp2=on dft=on system=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 18: scf=1 run=13 dft=on guess=on scfopts=on system=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 19: mp2=on basis=5 guess=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 20: scf=4 run=1 mp2=on basis=11 scfopts=on system=on statpt=on hessian=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 21: mp2=on basis=5 guess=on system=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 22: run=6 guess=on system=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 23: run=4 hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 24: scf=2 system=on statpt=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 25: run=13 dft=on guess=on system=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 26: run=1 basis=11 guess=on scfopts=on statpt=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 27: run=6 mp2=on dft=on basis=11 scfopts=on system=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 ISPHER=1 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 28: scf=5 dft=on basis=5 guess=on scfopts=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 29: scf=2 mp2=on dft=on basis=11 statpt=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY MPLEVL=2 ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 30: scf=5 run=4 dft=on basis=56 scfopts=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=OPTIMIZE PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 31: mp2=on guess=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 32: basis=5 system=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 33: scf=1 run=3 mp2=on dft=on guess=on system=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 34: basis=11 guess=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 35: run=6 mp2=on dft=on basis=56 scfopts=on system=on statpt=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 PP=SBKJC $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=SBKJC $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+! A $HESS group must be manually added to this file!
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 36: scf=2 mp2=on basis=5 statpt=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 37: scf=2 dft=on hessian=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 38: scf=2 dft=on basis=11 guess=on scfopts=on statpt=on hessian=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY DFTTYP=XALPHA ISPHER=1 $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 39: mp2=on dft=on guess=on scfopts=on statpt=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 40: run=3 mp2=on dft=on system=on statpt=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 41: scf=5 run=13 mp2=on basis=56 fmo=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=G3MP2 PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 42: run=13 mp2=on dft=on basis=56 guess=on scfopts=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA PP=SBKJC $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 43: run=3 mp2=on dft=on guess=on statpt=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 44: mp2=on dft=on scfopts=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 45: dft=on guess=on system=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 46: run=13 dft=on basis=11 guess=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA ISPHER=1 $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 47: run=6 mp2=on basis=5 system=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 48: scf=2 run=13 mp2=on dft=on basis=11 scfopts=on system=on
+ $CONTRL SCFTYP=UHF RUNTYP=G3MP2 DFTTYP=XALPHA ISPHER=1 $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 49: run=3 mp2=on dft=on system=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 50: run=4 basis=11 guess=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 51: dft=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 52: run=4 guess=on system=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 53: mp2=on scfopts=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 54: scf=2 mp2=on dft=on guess=on scfopts=on system=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 55: scf=1 dft=on guess=on statpt=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 56: scfopts=on system=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 57: run=4 mp2=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 58: run=6 mp2=on dft=on basis=11 statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+! A $HESS group must be manually added to this file!
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 59: scf=1 mp2=on dft=on scfopts=on system=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 60: scf=2 run=4 mp2=on guess=on hessian=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=OPTIMIZE MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 61: scf=4 run=13 dft=on guess=on statpt=on hessian=on
+ $CONTRL SCFTYP=GVB RUNTYP=G3MP2 $END
+ $SYSTEM TIMLIM=600 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+ $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 62: system=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 63: scf=1 run=13 dft=on basis=5 guess=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 64: scf=2 run=6 dft=on basis=11 guess=on system=on statpt=on
+ $CONTRL SCFTYP=UHF RUNTYP=SADPOINT DFTTYP=XALPHA ISPHER=1 $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+! A $HESS group must be manually added to this file!
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 65: scf=4 dft=on basis=5 scfopts=on system=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 66: scf=4 basis=11 guess=on statpt=on hessian=on fmo=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 67: scf=2 run=1 mp2=on guess=on scfopts=on system=on statpt=on hessian=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 68: mp2=on scfopts=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 69: scf=4 mp2=on guess=on statpt=on hessian=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 70: run=13 dft=on basis=5 hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 71: mp2=on dft=on basis=5 guess=on system=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 72: scf=5 run=4 mp2=on guess=on scfopts=on statpt=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=OPTIMIZE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 73: scf=1 mp2=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 74: scf=5 system=on statpt=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 75: scf=2 mp2=on basis=5 guess=on hessian=on
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 76: scf=1 run=4 dft=on basis=56 scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE DFTTYP=XALPHA PP=SBKJC $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 77: mp2=on basis=56 guess=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 78: run=6 scfopts=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+! A $HESS group must be manually added to this file!
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 79: dft=on guess=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 80: run=1 mp2=on dft=on guess=on scfopts=on system=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 81: scf=1 basis=56 guess=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 82: dft=on guess=on system=on hessian=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 83: scf=4 run=4 guess=on scfopts=on system=on hessian=on
+ $CONTRL SCFTYP=GVB RUNTYP=OPTIMIZE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 84: mp2=on scfopts=on system=on statpt=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 85: scf=4 run=4 dft=on guess=on scfopts=on
+ $CONTRL SCFTYP=GVB RUNTYP=OPTIMIZE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 86: scf=1 run=3 dft=on basis=5 guess=on scfopts=on statpt=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=N31 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 87: scf=1 mp2=on dft=on guess=on system=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 88: mp2=on dft=on basis=56 guess=on statpt=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY MPLEVL=2 PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 89: scf=5 mp2=on dft=on scfopts=on
+ $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $MP2 NACORE=1 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 90: run=6 mp2=on scfopts=on fmo=on
+ $CONTRL SCFTYP=RHF RUNTYP=SADPOINT MPLEVL=2 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+! A $HESS group must be manually added to this file!
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 91: run=13 basis=11 scfopts=on system=on statpt=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 ISPHER=1 $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+ $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 92: scf=4 dft=on system=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 93: scf=4 system=on hessian=on
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 94: scf=2 run=3 mp2=on dft=on basis=56 guess=on scfopts=on statpt=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=HESSIAN MPLEVL=2 PP=SBKJC $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=SBKJC $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $MP2 NACORE=1 NBCORE=1 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 95: scf=4 run=6 dft=on basis=11 statpt=on hessian=on fmo=on
+ $CONTRL SCFTYP=GVB RUNTYP=SADPOINT ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $BASIS GBASIS=CCD $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 HSSEND=.t. $END
+! A $HESS group must be manually added to this file!
+ $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+[message] You must manually add a $HESS group to the input file!
+!---- sweep 96: scf=2 run=13 dft=on guess=on hessian=on fmo=on
+ $CONTRL SCFTYP=UHF RUNTYP=G3MP2 DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 97: run=3 dft=on guess=on scfopts=on system=on hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=HESSIAN DFTTYP=XALPHA $END
+ $DFT METHOD=GRIDFREE $END
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+ $BASIS GBASIS=MINI $END
+ $GUESS GUESS=MOREAD NORB=0 $END
+ $SCF DIRSCF=.TRUE. $END
+ $FORCE METHOD=SEMINUM VIBSIZ=0.010000 VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+You must provide a $VEC group here!
+!---- sweep 98: scf=4 run=13 fmo=on
+ $CONTRL SCFTYP=GVB RUNTYP=G3MP2 $END
+ $SYSTEM TIMLIM=600 $END
+ $SCF DIRSCF=.TRUE. NCO=0 $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 2, 2
+ $END
+ $DATA 
+Title goes here
+C1
+O   8
+H   1
+ $END
+ $FMOXYZ 
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- sweep 99: scf=1 run=13 basis=11 hessian=on
+ $CONTRL SCFTYP=RHF RUNTYP=G3MP2 ISPHER=1 $END
+ $SYSTEM TIMLIM=600 $END
+ $SCF DIRSCF=.TRUE. $END
+ $STATPT OPTTOL=0.0001 NSTEP=20 $END
+ $FORCE METHOD=ANALYTIC VIBANL=.TRUE. $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END
+!---- no optional groups
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
+ $BASIS GBASIS=MINI $END
+ $DATA 
+Title goes here
+C1
+O     8.0     0.00000     0.00000     0.11700
+H     1.0     0.00000     0.75700    -0.46900
+H     1.0     0.00000    -0.75700    -0.46900
+ $END

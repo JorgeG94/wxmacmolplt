@@ -1,0 +1,776 @@
+!---- system: base
+ $SYSTEM TIMLIM=600 $END
+!---- system: timlim=0
+ $SYSTEM TIMLIM=600 $END
+!---- system: timlim=1
+ $SYSTEM TIMLIM=1 $END
+!---- system: timlim=100000
+ $SYSTEM TIMLIM=100000 $END
+!---- system: timeunit=1
+ $SYSTEM TIMLIM=600 $END
+!---- system: timeunit=2
+ $SYSTEM TIMLIM=7 $END
+!---- system: timeunit=3
+ $SYSTEM TIMLIM=420 $END
+!---- system: timeunit=4
+ $SYSTEM TIMLIM=10080 $END
+!---- system: timeunit=5
+ $SYSTEM TIMLIM=70560 $END
+!---- system: timeunit=6
+ $SYSTEM TIMLIM=3669120 $END
+!---- system: timeunit=7
+ $SYSTEM TIMLIM=3669120000 $END
+!---- system: memory=0.5
+ $SYSTEM TIMLIM=600 MEMORY=0 $END
+!---- system: memory=1
+ $SYSTEM TIMLIM=600 MEMORY=1 $END
+!---- system: memory=5e+06
+ $SYSTEM TIMLIM=600 MEMORY=5000000 $END
+!---- system: memunit=1
+ $SYSTEM TIMLIM=600 MEMORY=3 $END
+!---- system: memunit=2
+ $SYSTEM TIMLIM=600 $END
+!---- system: memunit=3
+ $SYSTEM TIMLIM=600 MEMORY=3000000 $END
+!---- system: memunit=4
+ $SYSTEM TIMLIM=600 MEMORY=393216 $END
+!---- system: memunit=5
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 $END
+!---- system: memunit=6
+ $SYSTEM TIMLIM=600 MEMORY=402653184 $END
+!---- system: memddi=0.5
+ $SYSTEM TIMLIM=600 MEMDDI=0 $END
+!---- system: memddi=100
+ $SYSTEM TIMLIM=600 MEMDDI=100 $END
+!---- system: memddi=12345
+ $SYSTEM TIMLIM=600 MEMDDI=12345 $END
+!---- system: memddiunit=1
+ $SYSTEM TIMLIM=600 MEMDDI=2000 $END
+!---- system: memddiunit=2
+ $SYSTEM TIMLIM=600 MEMDDI=2000 $END
+!---- system: memddiunit=3
+ $SYSTEM TIMLIM=600 MEMDDI=2000 $END
+!---- system: memddiunit=4
+ $SYSTEM TIMLIM=600 MEMDDI=250 $END
+!---- system: memddiunit=5
+ $SYSTEM TIMLIM=600 MEMDDI=2000000 $END
+!---- system: memddiunit=6
+ $SYSTEM TIMLIM=600 MEMDDI=250000 $END
+!---- system: parallel=on
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. $END
+!---- system: kdiag=1
+ $SYSTEM TIMLIM=600 KDIAG=1 $END
+!---- system: kdiag=2
+ $SYSTEM TIMLIM=600 KDIAG=2 $END
+!---- system: kdiag=3
+ $SYSTEM TIMLIM=600 KDIAG=3 $END
+!---- system: core=on
+ $SYSTEM TIMLIM=600 COREFL=.TRUE. $END
+!---- system: balance=on
+ $SYSTEM TIMLIM=600 BALTYP=NXTVAL $END
+!---- system: xdr=on
+ $SYSTEM TIMLIM=600 XDR=.TRUE. $END
+!---- system: all settings, round 0
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=2000 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- system: all settings, round 1
+ $SYSTEM TIMLIM=7 MEMDDI=2000 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- system: all settings, round 2
+ $SYSTEM TIMLIM=420 MEMORY=3000000 MEMDDI=2000 PARALL=.TRUE. KDIAG=3 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- system: all settings, round 3
+ $SYSTEM TIMLIM=10080 MEMORY=393216 MEMDDI=250 PARALL=.TRUE. KDIAG=1 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- system: all settings, round 4
+ $SYSTEM TIMLIM=70560 MEMORY=3000000000 MEMDDI=2000000 PARALL=.TRUE. KDIAG=2 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- system: all settings, round 5
+ $SYSTEM TIMLIM=3669120 MEMORY=402653184 MEMDDI=250000 PARALL=.TRUE. KDIAG=3 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- system: all settings, round 6
+ $SYSTEM TIMLIM=3669120000 MEMORY=3 MEMDDI=2000 PARALL=.TRUE. KDIAG=1 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 0: timeunit=2 memunit=2 memddi=0.5 memddiunit=4 parallel=on kdiag=3 core=on balance=on
+ $SYSTEM TIMLIM=7 MEMDDI=250 PARALL=.TRUE. KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 1: timlim=100000 memunit=5 kdiag=1 balance=on
+ $SYSTEM TIMLIM=100000 MEMORY=3000000000 KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 2: timeunit=6 memory=0.5 memunit=3 kdiag=1 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=3000000 KDIAG=1 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 3: timeunit=5 memunit=2 memddi=0.5 parallel=on kdiag=1 balance=on
+ $SYSTEM TIMLIM=70560 MEMDDI=0 PARALL=.TRUE. KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 4: timlim=1 memunit=1 memddiunit=4 kdiag=3 xdr=on
+ $SYSTEM TIMLIM=1 MEMORY=3 MEMDDI=250 KDIAG=3 XDR=.TRUE. $END
+!---- sweep 5: timeunit=7 memory=1 memddiunit=1 kdiag=2 balance=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=1 MEMDDI=2000 KDIAG=2 BALTYP=NXTVAL $END
+!---- sweep 6: memddi=100 parallel=on kdiag=1 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 PARALL=.TRUE. KDIAG=1 BALTYP=NXTVAL XDR=.TRUE. 
+    $END
+!---- sweep 7: timeunit=7 memory=1 memunit=5 memddiunit=2
+ $SYSTEM TIMLIM=3669120000 MEMORY=3000000000 MEMDDI=2000 $END
+!---- sweep 8: timlim=0 memunit=1 kdiag=3 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3 KDIAG=3 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 9: timlim=0 memory=0.5 memddi=0.5 parallel=on kdiag=1
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=0 PARALL=.TRUE. KDIAG=1 $END
+!---- sweep 10: timlim=100000 timeunit=6 memddi=12345 memddiunit=2 parallel=on xdr=on
+ $SYSTEM TIMLIM=3669120 MEMDDI=2000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 11: timlim=1 timeunit=7 memddi=100 parallel=on kdiag=3 xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMDDI=100 PARALL=.TRUE. KDIAG=3 XDR=.TRUE. $END
+!---- sweep 12: timlim=0 memddi=100 xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 XDR=.TRUE. $END
+!---- sweep 13: timlim=1 timeunit=7 memunit=1 parallel=on balance=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=3 PARALL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 14: timlim=100000 memddi=0.5 memddiunit=5 parallel=on xdr=on
+ $SYSTEM TIMLIM=100000 MEMDDI=2000000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 15: memory=1 memddi=12345 memddiunit=1 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. 
+    $END
+!---- sweep 16: timlim=1 timeunit=4 memory=0.5 memunit=2 memddiunit=4 parallel=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=250 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 17: memory=1 memunit=3 kdiag=1 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 KDIAG=1 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 18: timlim=100000 timeunit=5 memunit=5 memddiunit=4 parallel=on kdiag=1
+ $SYSTEM TIMLIM=70560 MEMORY=3000000000 MEMDDI=250 PARALL=.TRUE. KDIAG=1 $END
+!---- sweep 19: memory=1 memddi=0.5 memddiunit=3 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=2000 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 20: timlim=0 timeunit=2 memory=0.5 memddi=100 parallel=on kdiag=1 core=on balance=on
+ $SYSTEM TIMLIM=7 MEMORY=0 MEMDDI=100 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 21: memory=1 memddi=0.5 memddiunit=1 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=2000 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 22: timeunit=3 memddiunit=2 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=420 MEMDDI=2000 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 23: timeunit=2 balance=on
+ $SYSTEM TIMLIM=7 BALTYP=NXTVAL $END
+!---- sweep 24: timlim=1 kdiag=3 core=on
+ $SYSTEM TIMLIM=1 KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 25: timeunit=3 memunit=6 memddiunit=3 kdiag=2 core=on xdr=on
+ $SYSTEM TIMLIM=420 MEMORY=402653184 MEMDDI=2000 KDIAG=2 COREFL=.TRUE. 
+    XDR=.TRUE. $END
+!---- sweep 26: timeunit=1 memddi=100 memddiunit=1 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 27: timeunit=2 memory=5e+06 memunit=6 memddi=100 parallel=on kdiag=3
+ $SYSTEM TIMLIM=7 MEMORY=402653184 MEMDDI=100 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 28: timlim=100000 memunit=4 memddi=0.5 memddiunit=2 parallel=on
+ $SYSTEM TIMLIM=100000 MEMORY=393216 MEMDDI=2000 PARALL=.TRUE. $END
+!---- sweep 29: timlim=0 memory=1 memunit=5 memddi=100 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=100 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 30: timlim=100000 timeunit=7 memunit=3 memddi=12345 parallel=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=3000000 MEMDDI=12345 PARALL=.TRUE. $END
+!---- sweep 31: memory=1 memddiunit=5
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=2000000 $END
+!---- sweep 32: memddi=0.5 kdiag=3 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=0 KDIAG=3 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 33: timlim=0 timeunit=1 memory=1 memunit=5 memddiunit=3 kdiag=2 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=2000 KDIAG=2 BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 34: memddi=100 memddiunit=6 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=250000 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 35: timeunit=1 memory=1 memunit=5 memddi=12345 parallel=on kdiag=2 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=12345 PARALL=.TRUE. KDIAG=2 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 36: timlim=100000 memory=0.5 memddi=0.5 core=on xdr=on
+ $SYSTEM TIMLIM=100000 MEMORY=0 MEMDDI=0 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 37: timlim=100000 memunit=4 balance=on
+ $SYSTEM TIMLIM=100000 MEMORY=393216 BALTYP=NXTVAL $END
+!---- sweep 38: timlim=100000 memunit=5 memddi=100 memddiunit=5 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=100000 MEMORY=3000000000 MEMDDI=2000000 PARALL=.TRUE. 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 39: memory=1 memunit=1 memddiunit=3 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 40: timeunit=7 memory=0.5 memunit=5 kdiag=3 core=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=3000000000 KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 41: timlim=100000 timeunit=6 memory=1 memddi=12345 xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=1 MEMDDI=12345 XDR=.TRUE. $END
+!---- sweep 42: timeunit=5 memory=1 memunit=4 memddi=12345 memddiunit=1 parallel=on
+ $SYSTEM TIMLIM=70560 MEMORY=393216 MEMDDI=2000 PARALL=.TRUE. $END
+!---- sweep 43: timeunit=3 memory=1 memunit=5 memddiunit=6 core=on balance=on
+ $SYSTEM TIMLIM=420 MEMORY=3000000000 MEMDDI=250000 COREFL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 44: memory=5e+06 memunit=6 parallel=on
+ $SYSTEM TIMLIM=600 MEMORY=402653184 PARALL=.TRUE. $END
+!---- sweep 45: memunit=3 memddiunit=6 kdiag=2 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 MEMDDI=250000 KDIAG=2 BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 46: timeunit=4 memunit=5 memddi=100 memddiunit=5
+ $SYSTEM TIMLIM=10080 MEMORY=3000000000 MEMDDI=2000000 $END
+!---- sweep 47: timeunit=4 memory=0.5 memddi=0.5 kdiag=3 balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=0 MEMDDI=0 KDIAG=3 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 48: timlim=0 timeunit=3 memory=5e+06 memunit=6 memddi=100 parallel=on kdiag=1
+ $SYSTEM TIMLIM=420 MEMORY=402653184 MEMDDI=100 PARALL=.TRUE. KDIAG=1 $END
+!---- sweep 49: timeunit=3 memory=1 memunit=5 kdiag=1 xdr=on
+ $SYSTEM TIMLIM=420 MEMORY=3000000000 KDIAG=1 XDR=.TRUE. $END
+!---- sweep 50: timeunit=3 memddi=100 memddiunit=3 parallel=on xdr=on
+ $SYSTEM TIMLIM=420 MEMDDI=2000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 51: memunit=5 parallel=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 52: timeunit=3 memddiunit=2 kdiag=3 core=on xdr=on
+ $SYSTEM TIMLIM=420 MEMDDI=2000 KDIAG=3 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 53: memory=1 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=1 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 54: timlim=100000 memory=1 memunit=6 memddiunit=1 parallel=on kdiag=3 xdr=on
+ $SYSTEM TIMLIM=100000 MEMORY=402653184 MEMDDI=2000 PARALL=.TRUE. KDIAG=3 
+    XDR=.TRUE. $END
+!---- sweep 55: timlim=0 memunit=1 memddiunit=2 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=2000 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 56: parallel=on kdiag=3
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 57: timeunit=1 memory=5e+06 parallel=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 58: timeunit=6 memory=0.5 memunit=1 memddi=100 core=on xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=3 MEMDDI=100 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 59: timlim=1 memory=5e+06 memunit=3 parallel=on kdiag=2 core=on xdr=on
+ $SYSTEM TIMLIM=1 MEMORY=3000000 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. XDR=.TRUE. 
+    $END
+!---- sweep 60: timlim=1 timeunit=7 memory=0.5 memddiunit=3 balance=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=0 MEMDDI=2000 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 61: timlim=1 timeunit=5 memunit=3 memddiunit=3 core=on balance=on
+ $SYSTEM TIMLIM=70560 MEMORY=3000000 MEMDDI=2000 COREFL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 62: kdiag=2 balance=on
+ $SYSTEM TIMLIM=600 KDIAG=2 BALTYP=NXTVAL $END
+!---- sweep 63: timlim=0 timeunit=7 memunit=4 memddi=0.5 memddiunit=1 xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=393216 MEMDDI=2000 XDR=.TRUE. $END
+!---- sweep 64: timlim=100000 timeunit=1 memunit=2 memddi=100 memddiunit=1 kdiag=2 core=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 65: timlim=100000 memunit=2 memddi=0.5 parallel=on kdiag=2
+ $SYSTEM TIMLIM=100000 MEMDDI=0 PARALL=.TRUE. KDIAG=2 $END
+!---- sweep 66: timlim=0 memddi=100 memddiunit=4 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=250 COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 67: timlim=100000 timeunit=2 memory=1 memddiunit=6 parallel=on kdiag=1 core=on balance=on
+ $SYSTEM TIMLIM=7 MEMORY=1 MEMDDI=250000 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 68: memory=5e+06 parallel=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 PARALL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 69: timlim=1 memory=5e+06 memddiunit=5 core=on balance=on
+ $SYSTEM TIMLIM=1 MEMORY=5000000 MEMDDI=2000000 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 70: timeunit=7 memunit=6 memddi=0.5 balance=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=402653184 MEMDDI=0 BALTYP=NXTVAL $END
+!---- sweep 71: memory=5e+06 memunit=1 memddi=0.5 memddiunit=6 kdiag=3
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=250000 KDIAG=3 $END
+!---- sweep 72: timlim=1 timeunit=6 memory=1 memddiunit=5 parallel=on core=on
+ $SYSTEM TIMLIM=3669120 MEMORY=1 MEMDDI=2000000 PARALL=.TRUE. COREFL=.TRUE. $END
+!---- sweep 73: timlim=0 memory=0.5 balance=on
+ $SYSTEM TIMLIM=600 MEMORY=0 BALTYP=NXTVAL $END
+!---- sweep 74: timlim=100000 kdiag=2 core=on
+ $SYSTEM TIMLIM=100000 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 75: timlim=0 memory=1 memddi=0.5 memddiunit=1 balance=on
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=2000 BALTYP=NXTVAL $END
+!---- sweep 76: timlim=100000 timeunit=2 memunit=2 memddi=12345 parallel=on xdr=on
+ $SYSTEM TIMLIM=7 MEMDDI=12345 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 77: memory=0.5 memddi=12345 memddiunit=4 parallel=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=250 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 78: timeunit=1 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 79: memunit=1 memddiunit=6
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=250000 $END
+!---- sweep 80: timeunit=7 memory=0.5 memunit=4 memddiunit=4 parallel=on kdiag=2 balance=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=393216 MEMDDI=250 PARALL=.TRUE. KDIAG=2 
+    BALTYP=NXTVAL $END
+!---- sweep 81: timlim=0 memddi=12345 memddiunit=4 balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=250 BALTYP=NXTVAL $END
+!---- sweep 82: memunit=4 memddiunit=4 kdiag=1 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=250 KDIAG=1 BALTYP=NXTVAL XDR=.TRUE. 
+    $END
+!---- sweep 83: timlim=100000 timeunit=1 memddiunit=6 parallel=on kdiag=1 balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=250000 PARALL=.TRUE. KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 84: memory=5e+06 parallel=on kdiag=1 core=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. $END
+!---- sweep 85: timlim=1 timeunit=4 memunit=2 memddiunit=4 parallel=on
+ $SYSTEM TIMLIM=10080 MEMDDI=250 PARALL=.TRUE. $END
+!---- sweep 86: timlim=100000 timeunit=1 memunit=5 memddi=0.5 memddiunit=1 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. 
+    XDR=.TRUE. $END
+!---- sweep 87: timlim=100000 memory=5e+06 memunit=1 memddiunit=2 kdiag=2
+ $SYSTEM TIMLIM=100000 MEMORY=3 MEMDDI=2000 KDIAG=2 $END
+!---- sweep 88: memory=1 memunit=4 memddi=12345 memddiunit=2 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=2000 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 89: timlim=100000 memory=1 memunit=3 parallel=on
+ $SYSTEM TIMLIM=100000 MEMORY=3000000 PARALL=.TRUE. $END
+!---- sweep 90: timeunit=2 memory=0.5 parallel=on xdr=on
+ $SYSTEM TIMLIM=7 MEMORY=0 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 91: timeunit=1 memddi=100 parallel=on kdiag=2 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 92: timlim=1 memunit=1 kdiag=3
+ $SYSTEM TIMLIM=1 MEMORY=3 KDIAG=3 $END
+!---- sweep 93: timlim=1 kdiag=3 balance=on
+ $SYSTEM TIMLIM=1 KDIAG=3 BALTYP=NXTVAL $END
+!---- sweep 94: timlim=100000 timeunit=6 memory=5e+06 memunit=4 memddi=12345 memddiunit=6 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=393216 MEMDDI=250000 PARALL=.TRUE. COREFL=.TRUE. 
+    XDR=.TRUE. $END
+!---- sweep 95: timlim=100000 timeunit=5 memunit=2 memddi=100 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMDDI=100 COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 96: timlim=1 timeunit=5 memunit=1 memddiunit=6 balance=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMORY=3 MEMDDI=250000 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 97: timeunit=6 memunit=4 memddiunit=2 parallel=on kdiag=1 balance=on
+ $SYSTEM TIMLIM=3669120 MEMORY=393216 MEMDDI=2000 PARALL=.TRUE. KDIAG=1 
+    BALTYP=NXTVAL $END
+!---- sweep 98: timlim=1 timeunit=5 xdr=on
+ $SYSTEM TIMLIM=70560 XDR=.TRUE. $END
+!---- sweep 99: timlim=0 timeunit=5 memddi=100 balance=on
+ $SYSTEM TIMLIM=70560 MEMDDI=100 BALTYP=NXTVAL $END
+!---- sweep 100: timeunit=7 memory=1 memddi=12345 memddiunit=3 kdiag=3 core=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=1 MEMDDI=2000 KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 101: timlim=1 memunit=2 memddiunit=2 parallel=on
+ $SYSTEM TIMLIM=1 MEMDDI=2000 PARALL=.TRUE. $END
+!---- sweep 102: timeunit=3 memunit=5 memddiunit=5 kdiag=2 core=on
+ $SYSTEM TIMLIM=420 MEMORY=3000000000 MEMDDI=2000000 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 103: memory=5e+06 memunit=1 memddi=0.5 memddiunit=1 parallel=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=2000 PARALL=.TRUE. $END
+!---- sweep 104: memory=0.5 memunit=4 memddiunit=6 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=250000 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 105: memddi=100 memddiunit=6 parallel=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=250000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 106: timeunit=4 memory=1 memunit=2 memddi=100 parallel=on kdiag=3 xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=100 PARALL=.TRUE. KDIAG=3 XDR=.TRUE. $END
+!---- sweep 107: timlim=100000 timeunit=7 memory=5e+06 memunit=3 kdiag=3 core=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=3000000 KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 108: timeunit=5 memory=5e+06 memddi=100 memddiunit=2 parallel=on kdiag=2 xdr=on
+ $SYSTEM TIMLIM=70560 MEMORY=5000000 MEMDDI=2000 PARALL=.TRUE. KDIAG=2 
+    XDR=.TRUE. $END
+!---- sweep 109: timeunit=6 memory=1 kdiag=2 balance=on
+ $SYSTEM TIMLIM=3669120 MEMORY=1 KDIAG=2 BALTYP=NXTVAL $END
+!---- sweep 110: memory=5e+06 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 111: timlim=1 memddiunit=4 core=on balance=on
+ $SYSTEM TIMLIM=1 MEMDDI=250 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 112: timeunit=4 memddiunit=1 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 113: timeunit=6 memunit=4 memddi=12345 memddiunit=6 parallel=on
+ $SYSTEM TIMLIM=3669120 MEMORY=393216 MEMDDI=250000 PARALL=.TRUE. $END
+!---- sweep 114: timlim=1 timeunit=5 memory=1 memddiunit=5 core=on
+ $SYSTEM TIMLIM=70560 MEMORY=1 MEMDDI=2000000 COREFL=.TRUE. $END
+!---- sweep 115: memory=0.5 memunit=1 memddi=0.5 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=0 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 116: memory=5e+06 memddi=12345 memddiunit=1 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 117: timlim=100000 timeunit=1 memddi=0.5 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=0 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 118: memory=1 memddi=100 parallel=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=100 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 119: memory=0.5 memunit=4 kdiag=1 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 KDIAG=1 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 120: timlim=0 memddiunit=4 parallel=on balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=250 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 121: timlim=100000 memunit=4 memddi=12345 memddiunit=6 parallel=on balance=on
+ $SYSTEM TIMLIM=100000 MEMORY=393216 MEMDDI=250000 PARALL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 122: memunit=4 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 123: timeunit=1 memunit=1 memddi=0.5 parallel=on kdiag=2 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=0 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 124: memory=1 memunit=5 memddi=100 memddiunit=4 core=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=250 COREFL=.TRUE. $END
+!---- sweep 125: timlim=1 memory=0.5 memddiunit=2 balance=on xdr=on
+ $SYSTEM TIMLIM=1 MEMORY=0 MEMDDI=2000 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 126: timlim=100000 memory=0.5 memunit=2 memddiunit=3 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=100000 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 127: timlim=100000 timeunit=3 memory=0.5 memunit=2 parallel=on kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=420 PARALL=.TRUE. KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 128: memunit=2 memddi=0.5 parallel=on kdiag=1 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=0 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 129: timlim=1 timeunit=4 memory=0.5 memunit=5 memddiunit=6 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=3000000000 MEMDDI=250000 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 130: timeunit=2 memory=5e+06 core=on
+ $SYSTEM TIMLIM=7 MEMORY=5000000 COREFL=.TRUE. $END
+!---- sweep 131: timlim=100000 timeunit=6 memory=5e+06 memddi=100 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=5000000 MEMDDI=100 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 132: timlim=0 memddiunit=3 parallel=on kdiag=2 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 133: memory=0.5 memddi=0.5 kdiag=3
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=0 KDIAG=3 $END
+!---- sweep 134: timlim=0 memory=0.5 memunit=2 memddi=12345 memddiunit=4 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=250 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 135: memunit=3 memddi=100 memddiunit=4 parallel=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 MEMDDI=250 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 136: memddiunit=6 parallel=on kdiag=3
+ $SYSTEM TIMLIM=600 MEMDDI=250000 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 137: timlim=100000 timeunit=3 memunit=6 memddi=0.5 memddiunit=5 parallel=on balance=on
+ $SYSTEM TIMLIM=420 MEMORY=402653184 MEMDDI=2000000 PARALL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 138: memddi=0.5 balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=0 BALTYP=NXTVAL $END
+!---- sweep 139: timlim=1 parallel=on kdiag=2 core=on balance=on
+ $SYSTEM TIMLIM=1 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 140: timlim=0 memory=5e+06 memddi=100 kdiag=1 core=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=100 KDIAG=1 COREFL=.TRUE. $END
+!---- sweep 141: memory=0.5 memddi=12345 parallel=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=12345 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 142: timeunit=2 memunit=5 memddi=0.5 parallel=on kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=7 MEMORY=3000000000 MEMDDI=0 PARALL=.TRUE. KDIAG=3 
+    COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 143: memory=5e+06 kdiag=2 balance=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 KDIAG=2 BALTYP=NXTVAL $END
+!---- sweep 144: memory=1 memunit=4 memddi=100 kdiag=1 xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=100 KDIAG=1 XDR=.TRUE. $END
+!---- sweep 145: timlim=0 memory=5e+06 memddi=12345 memddiunit=4 parallel=on kdiag=2
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=250 PARALL=.TRUE. KDIAG=2 $END
+!---- sweep 146: timlim=100000 timeunit=4 memory=1 memunit=5 memddi=12345 core=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=3000000000 MEMDDI=12345 COREFL=.TRUE. XDR=.TRUE. 
+    $END
+!---- sweep 147: memory=1 memunit=4 memddi=0.5 parallel=on kdiag=1 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=0 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    XDR=.TRUE. $END
+!---- sweep 148: timeunit=1 memory=1 memunit=1 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 149: core=on
+ $SYSTEM TIMLIM=600 COREFL=.TRUE. $END
+!---- sweep 150: timlim=100000 memory=1 memddi=0.5 kdiag=1 balance=on
+ $SYSTEM TIMLIM=100000 MEMORY=1 MEMDDI=0 KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 151: timeunit=7 memory=0.5 memunit=1 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=3 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 152: timeunit=2 memunit=2 memddiunit=6 kdiag=1 xdr=on
+ $SYSTEM TIMLIM=7 MEMDDI=250000 KDIAG=1 XDR=.TRUE. $END
+!---- sweep 153: timeunit=4 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=10080 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 154: memunit=2 parallel=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 155: timlim=1 timeunit=3
+ $SYSTEM TIMLIM=420 $END
+!---- sweep 156: timeunit=1 memunit=5 memddi=0.5 core=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=0 COREFL=.TRUE. $END
+!---- sweep 157: timlim=1 timeunit=4 memory=0.5 memddiunit=4 parallel=on kdiag=2
+ $SYSTEM TIMLIM=10080 MEMORY=0 MEMDDI=250 PARALL=.TRUE. KDIAG=2 $END
+!---- sweep 158: memunit=6 memddi=0.5 memddiunit=5 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=402653184 MEMDDI=2000000 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 159: timlim=0 memddiunit=2 core=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000 COREFL=.TRUE. $END
+!---- sweep 160: timlim=0 timeunit=5 memory=5e+06 memddi=0.5 parallel=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMORY=5000000 MEMDDI=0 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 161: memunit=5 memddiunit=4
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=250 $END
+!---- sweep 162: timeunit=5 memddi=100 memddiunit=6 core=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMDDI=250000 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 163: timlim=0 timeunit=4 memunit=3 memddi=12345 memddiunit=1 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=3000000 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 164: timlim=1 timeunit=7 memunit=5 xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=3000000000 XDR=.TRUE. $END
+!---- sweep 165: memory=5e+06 memddi=12345 xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=12345 XDR=.TRUE. $END
+!---- sweep 166: timlim=1 memory=1 parallel=on balance=on
+ $SYSTEM TIMLIM=1 MEMORY=1 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 167: timlim=100000 memory=1 memunit=2 kdiag=3 balance=on
+ $SYSTEM TIMLIM=100000 KDIAG=3 BALTYP=NXTVAL $END
+!---- sweep 168: timlim=1 timeunit=5 memory=0.5 memddiunit=5 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMORY=0 MEMDDI=2000000 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 169: memory=5e+06 memunit=5 parallel=on kdiag=2 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 170: timlim=0 memory=5e+06 memunit=2 memddi=100 parallel=on kdiag=2 core=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 171: memddiunit=5 kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000000 KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 172: timlim=100000 timeunit=6 memunit=4 memddi=12345 kdiag=1 xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=393216 MEMDDI=12345 KDIAG=1 XDR=.TRUE. $END
+!---- sweep 173: timlim=0 parallel=on balance=on
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 174: timlim=1 timeunit=4 memory=5e+06 memunit=4 memddiunit=3 parallel=on kdiag=3 balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=393216 MEMDDI=2000 PARALL=.TRUE. KDIAG=3 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 175: timeunit=5 memunit=3 balance=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMORY=3000000 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 176: timeunit=4 memory=5e+06 memunit=2 memddiunit=1 parallel=on balance=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 177: timlim=1 timeunit=3 memory=1 memddiunit=1 parallel=on
+ $SYSTEM TIMLIM=420 MEMORY=1 MEMDDI=2000 PARALL=.TRUE. $END
+!---- sweep 178: timeunit=2 memory=0.5 memunit=1 memddiunit=3 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=7 MEMORY=3 MEMDDI=2000 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 179: timeunit=7 memory=0.5 memunit=4 kdiag=2 core=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=393216 KDIAG=2 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 180: memddi=12345 kdiag=1 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=12345 KDIAG=1 COREFL=.TRUE. BALTYP=NXTVAL XDR=.TRUE. 
+    $END
+!---- sweep 181: timlim=100000 memunit=4 memddiunit=1 xdr=on
+ $SYSTEM TIMLIM=100000 MEMORY=393216 MEMDDI=2000 XDR=.TRUE. $END
+!---- sweep 182: timlim=0 timeunit=7 memory=1 memddiunit=5 parallel=on balance=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=1 MEMDDI=2000000 PARALL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 183: timlim=0 timeunit=1 memddiunit=1 xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000 XDR=.TRUE. $END
+!---- sweep 184: timeunit=1 memory=1 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=1 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 185: timeunit=4 memunit=2 memddi=0.5 core=on
+ $SYSTEM TIMLIM=10080 MEMDDI=0 COREFL=.TRUE. $END
+!---- sweep 186: timlim=0 memory=1 parallel=on kdiag=3 core=on
+ $SYSTEM TIMLIM=600 MEMORY=1 PARALL=.TRUE. KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 187: memddi=12345 kdiag=1
+ $SYSTEM TIMLIM=600 MEMDDI=12345 KDIAG=1 $END
+!---- sweep 188: timlim=100000 timeunit=2 memory=0.5 memunit=6 memddi=0.5 memddiunit=2 core=on
+ $SYSTEM TIMLIM=7 MEMORY=402653184 MEMDDI=2000 COREFL=.TRUE. $END
+!---- sweep 189: timlim=0 timeunit=7 memddi=12345 kdiag=3 core=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMDDI=12345 KDIAG=3 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 190: memunit=2 memddi=12345 kdiag=2 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=12345 KDIAG=2 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 191: timeunit=4 memory=0.5 memunit=6 memddiunit=2 kdiag=1 xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=402653184 MEMDDI=2000 KDIAG=1 XDR=.TRUE. $END
+!---- sweep 192: memory=0.5 memddiunit=3 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=2000 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 193: timlim=1 timeunit=7 memunit=4 memddi=100 kdiag=1 core=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=393216 MEMDDI=100 KDIAG=1 COREFL=.TRUE. $END
+!---- sweep 194: timlim=100000 memory=5e+06 memddi=100 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=100000 MEMORY=5000000 MEMDDI=100 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 195: timlim=1 timeunit=5 memory=1 memddi=100 kdiag=1 balance=on
+ $SYSTEM TIMLIM=70560 MEMORY=1 MEMDDI=100 KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 196: timeunit=2 memunit=2 memddi=100 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=7 MEMDDI=100 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 197: timeunit=5 parallel=on core=on
+ $SYSTEM TIMLIM=70560 PARALL=.TRUE. COREFL=.TRUE. $END
+!---- sweep 198: timlim=100000 timeunit=6 memunit=1 memddiunit=2
+ $SYSTEM TIMLIM=3669120 MEMORY=3 MEMDDI=2000 $END
+!---- sweep 199: memory=5e+06 memunit=5 memddiunit=1 kdiag=2 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=2000 KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 200: timlim=1 memddi=100 kdiag=3 core=on xdr=on
+ $SYSTEM TIMLIM=1 MEMDDI=100 KDIAG=3 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 201: memddi=100 kdiag=3 core=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 202: timlim=0 timeunit=5 memory=0.5 memunit=5 kdiag=1 balance=on
+ $SYSTEM TIMLIM=70560 MEMORY=3000000000 KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 203: timeunit=3 memunit=1 memddi=12345 memddiunit=1 kdiag=2
+ $SYSTEM TIMLIM=420 MEMORY=3 MEMDDI=2000 KDIAG=2 $END
+!---- sweep 204: timlim=100000 timeunit=4 memory=0.5 memunit=2 memddi=0.5 memddiunit=2 balance=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000 BALTYP=NXTVAL $END
+!---- sweep 205: timlim=1 timeunit=5 memddi=12345 parallel=on
+ $SYSTEM TIMLIM=70560 MEMDDI=12345 PARALL=.TRUE. $END
+!---- sweep 206: timlim=1 timeunit=5 memunit=6 memddiunit=2 kdiag=1 core=on
+ $SYSTEM TIMLIM=70560 MEMORY=402653184 MEMDDI=2000 KDIAG=1 COREFL=.TRUE. $END
+!---- sweep 207: timlim=0 memory=5e+06 memunit=2 parallel=on kdiag=2 xdr=on
+ $SYSTEM TIMLIM=600 PARALL=.TRUE. KDIAG=2 XDR=.TRUE. $END
+!---- sweep 208: timeunit=2 memddi=12345 memddiunit=3 kdiag=2 core=on
+ $SYSTEM TIMLIM=7 MEMDDI=2000 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 209: timeunit=4 memory=1 memddi=0.5 parallel=on
+ $SYSTEM TIMLIM=10080 MEMORY=1 MEMDDI=0 PARALL=.TRUE. $END
+!---- sweep 210: timlim=1 memory=5e+06 memddi=0.5 memddiunit=2 parallel=on kdiag=1 core=on xdr=on
+ $SYSTEM TIMLIM=1 MEMORY=5000000 MEMDDI=2000 PARALL=.TRUE. KDIAG=1 
+    COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 211: timlim=1 memory=1 memddi=100 memddiunit=5 kdiag=2 core=on
+ $SYSTEM TIMLIM=1 MEMORY=1 MEMDDI=2000000 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 212: memddiunit=4 parallel=on
+ $SYSTEM TIMLIM=600 MEMDDI=250 PARALL=.TRUE. $END
+!---- sweep 213: timlim=1 memory=1 memunit=1 balance=on
+ $SYSTEM TIMLIM=1 MEMORY=3 BALTYP=NXTVAL $END
+!---- sweep 214: memory=5e+06 memddiunit=6 kdiag=1
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=250000 KDIAG=1 $END
+!---- sweep 215: timlim=0 memddi=12345 memddiunit=5 parallel=on kdiag=1
+ $SYSTEM TIMLIM=600 MEMDDI=2000000 PARALL=.TRUE. KDIAG=1 $END
+!---- sweep 216: timeunit=2 memunit=1 memddi=100 memddiunit=5 parallel=on kdiag=1 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=7 MEMORY=3 MEMDDI=2000000 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 217: memunit=6 memddi=100 parallel=on core=on
+ $SYSTEM TIMLIM=600 MEMORY=402653184 MEMDDI=100 PARALL=.TRUE. COREFL=.TRUE. $END
+!---- sweep 218: memory=1 memunit=2 memddi=100 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 219: memory=0.5 memddiunit=5 kdiag=1 core=on
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=2000000 KDIAG=1 COREFL=.TRUE. $END
+!---- sweep 220: timeunit=4 memory=0.5 memddi=0.5 kdiag=1 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=0 MEMDDI=0 KDIAG=1 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 221: timeunit=1 memory=0.5 memunit=5 memddi=0.5 parallel=on kdiag=3 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=0 PARALL=.TRUE. KDIAG=3 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 222: timlim=0 timeunit=6 memory=5e+06 memunit=6 memddi=12345 memddiunit=5 kdiag=2 core=on balance=on
+ $SYSTEM TIMLIM=3669120 MEMORY=402653184 MEMDDI=2000000 KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 223: memory=0.5 memunit=2 memddi=0.5 memddiunit=5 parallel=on core=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000000 PARALL=.TRUE. COREFL=.TRUE. $END
+!---- sweep 224: memunit=4 kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 225: timeunit=1 core=on
+ $SYSTEM TIMLIM=600 COREFL=.TRUE. $END
+!---- sweep 226: timlim=0 memunit=3 parallel=on kdiag=3
+ $SYSTEM TIMLIM=600 MEMORY=3000000 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 227: timeunit=7 memory=0.5 memddi=100 parallel=on kdiag=3 balance=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=0 MEMDDI=100 PARALL=.TRUE. KDIAG=3 
+    BALTYP=NXTVAL $END
+!---- sweep 228: memory=1 memunit=3 memddi=12345 parallel=on kdiag=2 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 MEMDDI=12345 PARALL=.TRUE. KDIAG=2 
+    COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 229: timlim=1 timeunit=4 memory=5e+06 memunit=2 kdiag=3
+ $SYSTEM TIMLIM=10080 KDIAG=3 $END
+!---- sweep 230: timeunit=4 memunit=5 memddi=12345 memddiunit=6 balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=3000000000 MEMDDI=250000 BALTYP=NXTVAL XDR=.TRUE. 
+    $END
+!---- sweep 231: timeunit=2 memory=5e+06 memddi=0.5 kdiag=3 balance=on xdr=on
+ $SYSTEM TIMLIM=7 MEMORY=5000000 MEMDDI=0 KDIAG=3 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 232: timlim=100000 memunit=2 memddi=100 memddiunit=2 parallel=on kdiag=3 balance=on
+ $SYSTEM TIMLIM=100000 MEMDDI=2000 PARALL=.TRUE. KDIAG=3 BALTYP=NXTVAL $END
+!---- sweep 233: timeunit=3 memunit=3 kdiag=3 core=on balance=on
+ $SYSTEM TIMLIM=420 MEMORY=3000000 KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 234: timeunit=5 memory=1 memunit=4 memddi=0.5 memddiunit=5
+ $SYSTEM TIMLIM=70560 MEMORY=393216 MEMDDI=2000000 $END
+!---- sweep 235: memory=0.5 memunit=5 memddiunit=4 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000000 MEMDDI=250 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 236: timlim=1 memory=1 kdiag=1 balance=on
+ $SYSTEM TIMLIM=1 MEMORY=1 KDIAG=1 BALTYP=NXTVAL $END
+!---- sweep 237: timeunit=4 memddiunit=2 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 238: timlim=1 memddi=0.5 memddiunit=2 parallel=on kdiag=2
+ $SYSTEM TIMLIM=1 MEMDDI=2000 PARALL=.TRUE. KDIAG=2 $END
+!---- sweep 239: memory=0.5 memunit=3 memddi=100 memddiunit=3 kdiag=2 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 MEMDDI=2000 KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 240: timlim=100000 timeunit=3 memunit=2 parallel=on kdiag=2 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=420 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 241: memory=5e+06 memunit=4 memddi=100 memddiunit=6 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=250000 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 242: timlim=100000 memory=0.5 memddi=100 memddiunit=6 xdr=on
+ $SYSTEM TIMLIM=100000 MEMORY=0 MEMDDI=250000 XDR=.TRUE. $END
+!---- sweep 243: timlim=100000 timeunit=6 memory=0.5 memddi=12345 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=3669120 MEMORY=0 MEMDDI=12345 PARALL=.TRUE. COREFL=.TRUE. 
+    XDR=.TRUE. $END
+!---- sweep 244: timlim=1 timeunit=7 memory=0.5 memunit=4 memddi=100 memddiunit=4 parallel=on core=on balance=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=393216 MEMDDI=250 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 245: timlim=0 timeunit=2 memory=1 memddiunit=6 kdiag=3 core=on
+ $SYSTEM TIMLIM=7 MEMORY=1 MEMDDI=250000 KDIAG=3 COREFL=.TRUE. $END
+!---- sweep 246: memory=1 memddi=0.5 parallel=on kdiag=3 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=1 MEMDDI=0 PARALL=.TRUE. KDIAG=3 BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 247: timeunit=7 memory=0.5 memddi=12345 kdiag=3 balance=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=0 MEMDDI=12345 KDIAG=3 BALTYP=NXTVAL $END
+!---- sweep 248: memunit=6 memddi=100 memddiunit=6 parallel=on kdiag=3
+ $SYSTEM TIMLIM=600 MEMORY=402653184 MEMDDI=250000 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 249: memunit=1 memddi=100 memddiunit=4 parallel=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=250 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 250: timeunit=2 memddiunit=1 parallel=on kdiag=1 core=on
+ $SYSTEM TIMLIM=7 MEMDDI=2000 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. $END
+!---- sweep 251: memory=0.5 memddi=0.5 kdiag=2 core=on
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=0 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 252: timlim=100000 timeunit=4 memunit=2 memddiunit=4 parallel=on balance=on
+ $SYSTEM TIMLIM=10080 MEMDDI=250 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 253: timlim=1 memddi=0.5 parallel=on
+ $SYSTEM TIMLIM=1 MEMDDI=0 PARALL=.TRUE. $END
+!---- sweep 254: timeunit=1 memddi=12345 balance=on
+ $SYSTEM TIMLIM=600 MEMDDI=12345 BALTYP=NXTVAL $END
+!---- sweep 255: timlim=0 timeunit=5 memunit=6 memddi=12345 kdiag=2 core=on balance=on
+ $SYSTEM TIMLIM=70560 MEMORY=402653184 MEMDDI=12345 KDIAG=2 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 256: timlim=0 timeunit=1 memory=5e+06 memddiunit=2 xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=2000 XDR=.TRUE. $END
+!---- sweep 257: memunit=6 memddi=0.5 parallel=on kdiag=1 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=402653184 MEMDDI=0 PARALL=.TRUE. KDIAG=1 
+    COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 258: timlim=1 timeunit=4 memory=1 memddiunit=3 parallel=on kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=1 MEMDDI=2000 PARALL=.TRUE. KDIAG=3 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 259: timlim=0 memunit=3 parallel=on core=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 PARALL=.TRUE. COREFL=.TRUE. $END
+!---- sweep 260: timeunit=4 memunit=1 memddiunit=6 parallel=on kdiag=3 core=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMORY=3 MEMDDI=250000 PARALL=.TRUE. KDIAG=3 
+    COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 261: memory=0.5 parallel=on kdiag=3 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=0 PARALL=.TRUE. KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL 
+    $END
+!---- sweep 262: timeunit=2 memory=1 parallel=on core=on
+ $SYSTEM TIMLIM=7 MEMORY=1 PARALL=.TRUE. COREFL=.TRUE. $END
+!---- sweep 263: memory=0.5 memunit=4 parallel=on kdiag=1 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 264: memory=1 parallel=on kdiag=2 core=on
+ $SYSTEM TIMLIM=600 MEMORY=1 PARALL=.TRUE. KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 265: timlim=1 memory=1 memddi=0.5 memddiunit=3 parallel=on xdr=on
+ $SYSTEM TIMLIM=1 MEMORY=1 MEMDDI=2000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 266: timeunit=3 memory=5e+06 parallel=on kdiag=1 core=on balance=on
+ $SYSTEM TIMLIM=420 MEMORY=5000000 PARALL=.TRUE. KDIAG=1 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 267: timlim=1 timeunit=4 memddi=100 memddiunit=5 parallel=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000000 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 268: timlim=0 timeunit=1 memunit=6 memddi=0.5 kdiag=3 core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=402653184 MEMDDI=0 KDIAG=3 COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 269: timeunit=6 memory=5e+06 memunit=5 memddiunit=3 parallel=on balance=on
+ $SYSTEM TIMLIM=3669120 MEMORY=3000000000 MEMDDI=2000 PARALL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 270: memddi=0.5
+ $SYSTEM TIMLIM=600 MEMDDI=0 $END
+!---- sweep 271: timlim=1 timeunit=2 memory=5e+06 kdiag=2 core=on xdr=on
+ $SYSTEM TIMLIM=7 MEMORY=5000000 KDIAG=2 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 272: memunit=3 memddiunit=5 kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3000000 MEMDDI=2000000 KDIAG=3 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 273: timlim=100000 timeunit=4 memunit=2 memddiunit=3 kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000 KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 274: timlim=0 timeunit=5 memddi=12345 memddiunit=6 core=on xdr=on
+ $SYSTEM TIMLIM=70560 MEMDDI=250000 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 275: timlim=0 memddi=100 parallel=on kdiag=2 xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 PARALL=.TRUE. KDIAG=2 XDR=.TRUE. $END
+!---- sweep 276: timeunit=1 memory=5e+06 memunit=1 memddi=0.5 parallel=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=3 MEMDDI=0 PARALL=.TRUE. XDR=.TRUE. $END
+!---- sweep 277: memddi=100 parallel=on kdiag=3
+ $SYSTEM TIMLIM=600 MEMDDI=100 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 278: memddiunit=6 parallel=on kdiag=3
+ $SYSTEM TIMLIM=600 MEMDDI=250000 PARALL=.TRUE. KDIAG=3 $END
+!---- sweep 279: timlim=1 timeunit=6 memory=1 memunit=1 memddi=100 memddiunit=4 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=3669120 MEMORY=3 MEMDDI=250 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 280: timlim=1 timeunit=1 memunit=4 memddi=12345 memddiunit=5 kdiag=2 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMORY=393216 MEMDDI=2000000 KDIAG=2 BALTYP=NXTVAL 
+    XDR=.TRUE. $END
+!---- sweep 281: memory=5e+06 memddi=12345 memddiunit=4 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=250 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 282: timlim=0 timeunit=6 memory=0.5 memunit=1 memddi=0.5 parallel=on kdiag=2
+ $SYSTEM TIMLIM=3669120 MEMORY=3 MEMDDI=0 PARALL=.TRUE. KDIAG=2 $END
+!---- sweep 283: memory=0.5 memunit=2 memddi=0.5 memddiunit=1 kdiag=2 balance=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000 KDIAG=2 BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 284: timeunit=5 memory=5e+06 memunit=4 memddi=12345 kdiag=2 xdr=on
+ $SYSTEM TIMLIM=70560 MEMORY=393216 MEMDDI=12345 KDIAG=2 XDR=.TRUE. $END
+!---- sweep 285: timeunit=5 memory=5e+06 memddi=12345 memddiunit=5 kdiag=2 core=on
+ $SYSTEM TIMLIM=70560 MEMORY=5000000 MEMDDI=2000000 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 286: timlim=100000 timeunit=3 memory=0.5 kdiag=2 core=on
+ $SYSTEM TIMLIM=420 MEMORY=0 KDIAG=2 COREFL=.TRUE. $END
+!---- sweep 287: timlim=1 timeunit=4 memory=5e+06 memunit=2 memddi=0.5 parallel=on kdiag=3 core=on balance=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=0 PARALL=.TRUE. KDIAG=3 COREFL=.TRUE. 
+    BALTYP=NXTVAL XDR=.TRUE. $END
+!---- sweep 288: timlim=1 timeunit=7 memory=1 memunit=4 memddi=100 memddiunit=3 balance=on xdr=on
+ $SYSTEM TIMLIM=3669120000 MEMORY=393216 MEMDDI=2000 BALTYP=NXTVAL XDR=.TRUE. 
+    $END
+!---- sweep 289: timlim=0 memory=0.5 memddi=100 memddiunit=4 parallel=on core=on balance=on
+ $SYSTEM TIMLIM=600 MEMORY=0 MEMDDI=250 PARALL=.TRUE. COREFL=.TRUE. 
+    BALTYP=NXTVAL $END
+!---- sweep 290: timeunit=2 memddi=100 kdiag=3 core=on balance=on
+ $SYSTEM TIMLIM=7 MEMDDI=100 KDIAG=3 COREFL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 291: timeunit=4 memddi=12345 memddiunit=3 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=10080 MEMDDI=2000 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 292: timlim=1 timeunit=5 parallel=on balance=on
+ $SYSTEM TIMLIM=70560 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 293: timlim=1 memory=5e+06 memunit=2 core=on xdr=on
+ $SYSTEM TIMLIM=1 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 294: timlim=100000 memory=5e+06 parallel=on balance=on
+ $SYSTEM TIMLIM=100000 MEMORY=5000000 PARALL=.TRUE. BALTYP=NXTVAL $END
+!---- sweep 295: memory=5e+06 memunit=2 memddi=100 core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=100 COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 296: timlim=1 memunit=3 memddiunit=5 parallel=on
+ $SYSTEM TIMLIM=1 MEMORY=3000000 MEMDDI=2000000 PARALL=.TRUE. $END
+!---- sweep 297: timeunit=1 memory=1 memunit=6 memddi=0.5 memddiunit=4 parallel=on kdiag=2 balance=on
+ $SYSTEM TIMLIM=600 MEMORY=402653184 MEMDDI=250 PARALL=.TRUE. KDIAG=2 
+    BALTYP=NXTVAL $END
+!---- sweep 298: timlim=0 memory=0.5 memunit=2 memddi=0.5 memddiunit=5 parallel=on core=on xdr=on
+ $SYSTEM TIMLIM=600 MEMDDI=2000000 PARALL=.TRUE. COREFL=.TRUE. XDR=.TRUE. $END
+!---- sweep 299: memory=5e+06 memddiunit=1 kdiag=3 balance=on
+ $SYSTEM TIMLIM=600 MEMORY=5000000 MEMDDI=2000 KDIAG=3 BALTYP=NXTVAL $END

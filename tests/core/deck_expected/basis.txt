@@ -1,0 +1,2036 @@
+!---- basis: base
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: basis=-1
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: basis=0
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: basis=1
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: basis=2
+ $BASIS GBASIS=MIDI $END
+returns 0
+!---- basis: basis=3
+ $BASIS GBASIS=STO $END
+returns 0
+!---- basis: basis=4
+ $BASIS GBASIS=N21 $END
+returns 0
+!---- basis: basis=5
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- basis: basis=6
+ $BASIS GBASIS=N311 $END
+returns 0
+!---- basis: basis=7
+ $BASIS GBASIS=DZV $END
+returns 0
+!---- basis: basis=8
+ $BASIS GBASIS=DH $END
+returns 0
+!---- basis: basis=9
+ $BASIS GBASIS=TZV $END
+returns 0
+!---- basis: basis=10
+ $BASIS GBASIS=MC $END
+returns 0
+!---- basis: basis=11
+ $BASIS GBASIS=CCD $END
+returns 0
+!---- basis: basis=12
+ $BASIS GBASIS=CCT $END
+returns 0
+!---- basis: basis=13
+ $BASIS GBASIS=CCQ $END
+returns 0
+!---- basis: basis=14
+ $BASIS GBASIS=CC5 $END
+returns 0
+!---- basis: basis=15
+ $BASIS GBASIS=CC6 $END
+returns 0
+!---- basis: basis=16
+ $BASIS GBASIS=ACCD $END
+returns 0
+!---- basis: basis=17
+ $BASIS GBASIS=ACCT $END
+returns 0
+!---- basis: basis=18
+ $BASIS GBASIS=ACCQ $END
+returns 0
+!---- basis: basis=19
+ $BASIS GBASIS=ACC5 $END
+returns 0
+!---- basis: basis=20
+ $BASIS GBASIS=ACC6 $END
+returns 0
+!---- basis: basis=21
+ $BASIS GBASIS=CCDC $END
+returns 0
+!---- basis: basis=22
+ $BASIS GBASIS=CCTC $END
+returns 0
+!---- basis: basis=23
+ $BASIS GBASIS=CCQC $END
+returns 0
+!---- basis: basis=24
+ $BASIS GBASIS=CC5C $END
+returns 0
+!---- basis: basis=25
+ $BASIS GBASIS=CC6C $END
+returns 0
+!---- basis: basis=26
+ $BASIS GBASIS=ACCDC $END
+returns 0
+!---- basis: basis=27
+ $BASIS GBASIS=ACCTC $END
+returns 0
+!---- basis: basis=28
+ $BASIS GBASIS=ACCQC $END
+returns 0
+!---- basis: basis=29
+ $BASIS GBASIS=ACC5C $END
+returns 0
+!---- basis: basis=30
+ $BASIS GBASIS=ACC6C $END
+returns 0
+!---- basis: basis=31
+ $BASIS GBASIS=PC0 $END
+returns 0
+!---- basis: basis=32
+ $BASIS GBASIS=PC1 $END
+returns 0
+!---- basis: basis=33
+ $BASIS GBASIS=PC2 $END
+returns 0
+!---- basis: basis=34
+ $BASIS GBASIS=PC3 $END
+returns 0
+!---- basis: basis=35
+ $BASIS GBASIS=PC4 $END
+returns 0
+!---- basis: basis=36
+ $BASIS GBASIS=APC0 $END
+returns 0
+!---- basis: basis=37
+ $BASIS GBASIS=APC1 $END
+returns 0
+!---- basis: basis=38
+ $BASIS GBASIS=APC2 $END
+returns 0
+!---- basis: basis=39
+ $BASIS GBASIS=APC3 $END
+returns 0
+!---- basis: basis=40
+ $BASIS GBASIS=APC4 $END
+returns 0
+!---- basis: basis=41
+ $BASIS GBASIS=SPK-DZP $END
+returns 0
+!---- basis: basis=42
+ $BASIS GBASIS=SPK-TZP $END
+returns 0
+!---- basis: basis=43
+ $BASIS GBASIS=SPK-QZP $END
+returns 0
+!---- basis: basis=44
+ $BASIS GBASIS=SPK-ADZP $END
+returns 0
+!---- basis: basis=45
+ $BASIS GBASIS=SPK-ATZP $END
+returns 0
+!---- basis: basis=46
+ $BASIS GBASIS=SPK-AQZP $END
+returns 0
+!---- basis: basis=47
+ $BASIS GBASIS=SPKRDZP $END
+returns 0
+!---- basis: basis=48
+ $BASIS GBASIS=SPKRTZP $END
+returns 0
+!---- basis: basis=49
+ $BASIS GBASIS=SPKRQZP $END
+returns 0
+!---- basis: basis=50
+ $BASIS GBASIS=SPKRADZP $END
+returns 0
+!---- basis: basis=51
+ $BASIS GBASIS=SPKRATZP $END
+returns 0
+!---- basis: basis=52
+ $BASIS GBASIS=SPKRAQZP $END
+returns 0
+!---- basis: basis=53
+ $BASIS GBASIS=KTZV $END
+returns 0
+!---- basis: basis=54
+ $BASIS GBASIS=KTZVP $END
+returns 0
+!---- basis: basis=55
+ $BASIS GBASIS=KTZVPP $END
+returns 0
+!---- basis: basis=56
+ $BASIS GBASIS=SBKJC $END
+returns 0
+!---- basis: basis=57
+ $BASIS GBASIS=HW $END
+returns 0
+!---- basis: basis=58
+ $BASIS GBASIS=MCP-DZP $END
+returns 0
+!---- basis: basis=59
+ $BASIS GBASIS=MCP-TZP $END
+returns 0
+!---- basis: basis=60
+ $BASIS GBASIS=MCP-QZP $END
+returns 0
+!---- basis: basis=61
+ $BASIS GBASIS=MCP-ATZP $END
+returns 0
+!---- basis: basis=62
+ $BASIS GBASIS=MCP-AQZP $END
+returns 0
+!---- basis: basis=63
+ $BASIS GBASIS=MCPCDZP $END
+returns 0
+!---- basis: basis=64
+ $BASIS GBASIS=MCPCTZP $END
+returns 0
+!---- basis: basis=65
+ $BASIS GBASIS=MCPCQZP $END
+returns 0
+!---- basis: basis=66
+ $BASIS GBASIS=MCPACDZP $END
+returns 0
+!---- basis: basis=67
+ $BASIS GBASIS=MCPACTZP $END
+returns 0
+!---- basis: basis=68
+ $BASIS GBASIS=MCPACQZP $END
+returns 0
+!---- basis: basis=69
+ $BASIS GBASIS=IMCP-SR1 $END
+returns 0
+!---- basis: basis=70
+ $BASIS GBASIS=IMCP-SR2 $END
+returns 0
+!---- basis: basis=71
+ $BASIS GBASIS=IMCP-NR1 $END
+returns 0
+!---- basis: basis=72
+ $BASIS GBASIS=IMCP-NR2 $END
+returns 0
+!---- basis: basis=73
+ $BASIS GBASIS=ZFK3-DK3 $END
+returns 0
+!---- basis: basis=74
+ $BASIS GBASIS=ZFK4-DK3 $END
+returns 0
+!---- basis: basis=75
+ $BASIS GBASIS=ZFK5-DK3 $END
+returns 0
+!---- basis: basis=76
+ $BASIS GBASIS=ZFK3LDK3 $END
+returns 0
+!---- basis: basis=77
+ $BASIS GBASIS=ZFK4LDK3 $END
+returns 0
+!---- basis: basis=78
+ $BASIS GBASIS=ZFK5LDK3 $END
+returns 0
+!---- basis: basis=79
+ $BASIS GBASIS=MNDO $END
+returns 0
+!---- basis: basis=80
+ $BASIS GBASIS=AM1 $END
+returns 0
+!---- basis: basis=81
+ $BASIS GBASIS=PM3 $END
+returns 0
+!---- basis: basis=82
+ $BASIS GBASIS=RM1 $END
+returns 0
+!---- basis: basis=83
+ $BASIS GBASIS=BC $END
+returns 0
+!---- basis: basis=84
+ $BASIS GBASIS=invalid $END
+[message] Unknown basis set encountered in GAMESSBasisSetToText
+returns 0
+!---- basis: ngauss=2
+ $BASIS GBASIS=MINI NGAUSS=2 $END
+returns 0
+!---- basis: ngauss=3
+ $BASIS GBASIS=MINI NGAUSS=3 $END
+returns 0
+!---- basis: ngauss=4
+ $BASIS GBASIS=MINI NGAUSS=4 $END
+returns 0
+!---- basis: ngauss=5
+ $BASIS GBASIS=MINI NGAUSS=5 $END
+returns 0
+!---- basis: ngauss=6
+ $BASIS GBASIS=MINI NGAUSS=6 $END
+returns 0
+!---- basis: dfunc=1
+ $BASIS GBASIS=MINI NDFUNC=1 $END
+returns 0
+!---- basis: dfunc=3
+ $BASIS GBASIS=MINI NDFUNC=3 $END
+returns 0
+!---- basis: ffunc=1
+ $BASIS GBASIS=MINI NFFUNC=1 $END
+returns 0
+!---- basis: ffunc=3
+ $BASIS GBASIS=MINI NFFUNC=3 $END
+returns 0
+!---- basis: pfunc=-1
+ $BASIS GBASIS=MINI NPFUNC=-1 $END
+returns 0
+!---- basis: pfunc=1
+ $BASIS GBASIS=MINI NPFUNC=1 $END
+returns 0
+!---- basis: pfunc=3
+ $BASIS GBASIS=MINI NPFUNC=3 $END
+returns 0
+!---- basis: polar=1
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: polar=2
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: polar=3
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: polar=4
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: polar=5
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: polar=6
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: diffsp=on
+ $BASIS GBASIS=MINI DIFFSP=.TRUE. $END
+returns 0
+!---- basis: diffs=on
+ $BASIS GBASIS=MINI DIFFS=.TRUE. $END
+returns 0
+!---- basis: ecp=1
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: ecp=2
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: ecp=3
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: ecp=4
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- basis: all settings, round 0
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 1
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 2
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 3
+ $BASIS GBASIS=MIDI NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 4
+ $BASIS GBASIS=STO NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 5
+ $BASIS GBASIS=N21 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 6
+ $BASIS GBASIS=N31 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 7
+ $BASIS GBASIS=N311 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 8
+ $BASIS GBASIS=DZV NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 9
+ $BASIS GBASIS=DH NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 10
+ $BASIS GBASIS=TZV NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 11
+ $BASIS GBASIS=MC NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 12
+ $BASIS GBASIS=CCD NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 13
+ $BASIS GBASIS=CCT NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 14
+ $BASIS GBASIS=CCQ NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 15
+ $BASIS GBASIS=CC5 NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 16
+ $BASIS GBASIS=CC6 NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 17
+ $BASIS GBASIS=ACCD NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 18
+ $BASIS GBASIS=ACCT NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 19
+ $BASIS GBASIS=ACCQ NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 20
+ $BASIS GBASIS=ACC5 NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 21
+ $BASIS GBASIS=ACC6 NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 22
+ $BASIS GBASIS=CCDC NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 23
+ $BASIS GBASIS=CCTC NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 24
+ $BASIS GBASIS=CCQC NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 25
+ $BASIS GBASIS=CC5C NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 26
+ $BASIS GBASIS=CC6C NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 27
+ $BASIS GBASIS=ACCDC NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 28
+ $BASIS GBASIS=ACCTC NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 29
+ $BASIS GBASIS=ACCQC NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 30
+ $BASIS GBASIS=ACC5C NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 31
+ $BASIS GBASIS=ACC6C NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 32
+ $BASIS GBASIS=PC0 NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 33
+ $BASIS GBASIS=PC1 NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 34
+ $BASIS GBASIS=PC2 NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 35
+ $BASIS GBASIS=PC3 NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 36
+ $BASIS GBASIS=PC4 NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 37
+ $BASIS GBASIS=APC0 NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 38
+ $BASIS GBASIS=APC1 NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 39
+ $BASIS GBASIS=APC2 NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 40
+ $BASIS GBASIS=APC3 NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 41
+ $BASIS GBASIS=APC4 NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 42
+ $BASIS GBASIS=SPK-DZP NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 43
+ $BASIS GBASIS=SPK-TZP NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 44
+ $BASIS GBASIS=SPK-QZP NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 45
+ $BASIS GBASIS=SPK-ADZP NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 46
+ $BASIS GBASIS=SPK-ATZP NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 47
+ $BASIS GBASIS=SPK-AQZP NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 48
+ $BASIS GBASIS=SPKRDZP NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 49
+ $BASIS GBASIS=SPKRTZP NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 50
+ $BASIS GBASIS=SPKRQZP NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 51
+ $BASIS GBASIS=SPKRADZP NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 52
+ $BASIS GBASIS=SPKRATZP NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 53
+ $BASIS GBASIS=SPKRAQZP NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 54
+ $BASIS GBASIS=KTZV NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 55
+ $BASIS GBASIS=KTZVP NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 56
+ $BASIS GBASIS=KTZVPP NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 57
+ $BASIS GBASIS=SBKJC NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 58
+ $BASIS GBASIS=HW NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 59
+ $BASIS GBASIS=MCP-DZP NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 60
+ $BASIS GBASIS=MCP-TZP NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 61
+ $BASIS GBASIS=MCP-QZP NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 62
+ $BASIS GBASIS=MCP-ATZP NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 63
+ $BASIS GBASIS=MCP-AQZP NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 64
+ $BASIS GBASIS=MCPCDZP NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 65
+ $BASIS GBASIS=MCPCTZP NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 66
+ $BASIS GBASIS=MCPCQZP NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 67
+ $BASIS GBASIS=MCPACDZP NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 68
+ $BASIS GBASIS=MCPACTZP NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 69
+ $BASIS GBASIS=MCPACQZP NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 70
+ $BASIS GBASIS=IMCP-SR1 NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 71
+ $BASIS GBASIS=IMCP-SR2 NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 72
+ $BASIS GBASIS=IMCP-NR1 NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 73
+ $BASIS GBASIS=IMCP-NR2 NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 74
+ $BASIS GBASIS=ZFK3-DK3 NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 75
+ $BASIS GBASIS=ZFK4-DK3 NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 76
+ $BASIS GBASIS=ZFK5-DK3 NGAUSS=3 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 77
+ $BASIS GBASIS=ZFK3LDK3 NGAUSS=4 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 78
+ $BASIS GBASIS=ZFK4LDK3 NGAUSS=5 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 79
+ $BASIS GBASIS=ZFK5LDK3 NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 80
+ $BASIS GBASIS=MNDO NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 81
+ $BASIS GBASIS=AM1 NGAUSS=3 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 82
+ $BASIS GBASIS=PM3 NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 83
+ $BASIS GBASIS=RM1 NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 84
+ $BASIS GBASIS=BC NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- basis: all settings, round 85
+ $BASIS GBASIS=invalid NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+[message] Unknown basis set encountered in GAMESSBasisSetToText
+returns 0
+!---- N31: base
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: ngauss=2
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: ngauss=3
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: ngauss=4
+ $BASIS GBASIS=N31 NGAUSS=4 $END
+returns 0
+!---- N31: ngauss=5
+ $BASIS GBASIS=N31 NGAUSS=5 $END
+returns 0
+!---- N31: ngauss=6
+ $BASIS GBASIS=N31 NGAUSS=6 $END
+returns 0
+!---- N31: dfunc=1
+ $BASIS GBASIS=N31 NDFUNC=1 $END
+returns 0
+!---- N31: dfunc=3
+ $BASIS GBASIS=N31 NDFUNC=3 $END
+returns 0
+!---- N31: ffunc=1
+ $BASIS GBASIS=N31 NFFUNC=1 $END
+returns 0
+!---- N31: ffunc=3
+ $BASIS GBASIS=N31 NFFUNC=3 $END
+returns 0
+!---- N31: pfunc=-1
+ $BASIS GBASIS=N31 NPFUNC=-1 $END
+returns 0
+!---- N31: pfunc=1
+ $BASIS GBASIS=N31 NPFUNC=1 $END
+returns 0
+!---- N31: pfunc=3
+ $BASIS GBASIS=N31 NPFUNC=3 $END
+returns 0
+!---- N31: polar=1
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: polar=2
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: polar=3
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: polar=4
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: polar=5
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: polar=6
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: diffsp=on
+ $BASIS GBASIS=N31 DIFFSP=.TRUE. $END
+returns 0
+!---- N31: diffs=on
+ $BASIS GBASIS=N31 DIFFS=.TRUE. $END
+returns 0
+!---- N31: ecp=1
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: ecp=2
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: ecp=3
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: ecp=4
+ $BASIS GBASIS=N31 $END
+returns 0
+!---- N31: all settings, round 0
+ $BASIS GBASIS=N31 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=COMMON DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- N31: all settings, round 1
+ $BASIS GBASIS=N31 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- N31: all settings, round 2
+ $BASIS GBASIS=N31 NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=POPN311 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- N31: all settings, round 3
+ $BASIS GBASIS=N31 NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- N31: all settings, round 4
+ $BASIS GBASIS=N31 NGAUSS=6 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- N31: all settings, round 5
+ $BASIS GBASIS=N31 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 0: ngauss=4 ffunc=3 pfunc=-1 polar=4 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 1: basis=20 dfunc=3 polar=5
+ $BASIS GBASIS=ACC6 NDFUNC=3 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 2: basis=24 dfunc=1 polar=6 diffsp=on diffs=on
+ $BASIS GBASIS=CC5C NDFUNC=1 POLAR=HONDO7 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 3: dfunc=3 ffunc=1 pfunc=-1 polar=2 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=-1 POLAR=POPN31 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 4: basis=46 ngauss=4 ffunc=3 pfunc=-1 diffsp=on ecp=1
+ $BASIS GBASIS=SPK-AQZP NGAUSS=4 NFFUNC=3 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 5: dfunc=1 pfunc=-1 diffsp=on
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 6: basis=49 dfunc=1 ffunc=3 diffsp=on ecp=4
+ $BASIS GBASIS=SPKRQZP NDFUNC=1 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 7: ngauss=4 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=4 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 8: basis=8 ngauss=3 ffunc=3 pfunc=-1 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=DH NGAUSS=3 NFFUNC=3 NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 9: ngauss=3 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 10: ngauss=3 polar=3 diffs=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 11: basis=11 dfunc=1 pfunc=-1 diffsp=on diffs=on
+ $BASIS GBASIS=CCD NDFUNC=1 NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 12: dfunc=1 ffunc=3 diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=MINI NDFUNC=1 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 13: ffunc=1 pfunc=1 polar=3 ecp=2
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=1 POLAR=POPN311 $END
+returns 0
+!---- sweep 14: ngauss=4 dfunc=1 polar=2 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 15: ngauss=3 diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 16: basis=50 dfunc=1 polar=5 ecp=1
+ $BASIS GBASIS=SPKRADZP NDFUNC=1 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 17: basis=58 ngauss=3 polar=1 diffsp=on diffs=on
+ $BASIS GBASIS=MCP-DZP NGAUSS=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 18: dfunc=3 polar=2 diffs=on ecp=1
+ $BASIS GBASIS=MINI NDFUNC=3 POLAR=POPN31 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 19: basis=42 dfunc=1 pfunc=1 polar=5 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=SPK-TZP NDFUNC=1 NPFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 20: ngauss=3 dfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 21: basis=68 ngauss=6 polar=1 diffs=on ecp=1
+ $BASIS GBASIS=MCPACQZP NGAUSS=6 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 22: basis=43 ngauss=6 ffunc=1 polar=4 diffsp=on diffs=on
+ $BASIS GBASIS=SPK-QZP NGAUSS=6 NFFUNC=1 POLAR=DUNNING DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 23: pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 24: dfunc=3 ffunc=3 pfunc=-1 polar=5 diffsp=on ecp=4
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=HUZINAGA DIFFSP=.TRUE. 
+    $END
+returns 0
+!---- sweep 25: ngauss=5 dfunc=3 ffunc=3 pfunc=-1 ecp=2
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=3 NFFUNC=3 NPFUNC=-1 $END
+returns 0
+!---- sweep 26: ngauss=5 dfunc=1 pfunc=1 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 NPFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 27: basis=-1 pfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 28: basis=48 dfunc=1
+ $BASIS GBASIS=SPKRTZP NDFUNC=1 $END
+returns 0
+!---- sweep 29: ngauss=5 ffunc=3
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 $END
+returns 0
+!---- sweep 30: ngauss=4 dfunc=3 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 31: ngauss=5 ffunc=3 pfunc=-1 diffsp=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 32: dfunc=3 ffunc=1 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 33: ngauss=5 dfunc=1 ffunc=3 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 NFFUNC=3 NPFUNC=1 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 34: dfunc=3 polar=4 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NDFUNC=3 POLAR=DUNNING DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 35: pfunc=-1 diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=MINI NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 36: ffunc=1 polar=5 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NFFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 37: basis=69 ngauss=5 ffunc=1
+ $BASIS GBASIS=IMCP-SR1 NGAUSS=5 NFFUNC=1 $END
+returns 0
+!---- sweep 38: ngauss=4 pfunc=1
+ $BASIS GBASIS=MINI NGAUSS=4 NPFUNC=1 $END
+returns 0
+!---- sweep 39: polar=1 ecp=2
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- sweep 40: basis=52 dfunc=3 ffunc=1 pfunc=3 polar=2 diffsp=on ecp=3
+ $BASIS GBASIS=SPKRAQZP NDFUNC=3 NFFUNC=1 NPFUNC=3 POLAR=POPN31 DIFFSP=.TRUE. 
+    $END
+returns 0
+!---- sweep 41: ngauss=2 ffunc=3 pfunc=1
+ $BASIS GBASIS=MINI NGAUSS=2 NFFUNC=3 NPFUNC=1 $END
+returns 0
+!---- sweep 42: basis=71 ngauss=6 pfunc=1 diffsp=on ecp=2
+ $BASIS GBASIS=IMCP-NR1 NGAUSS=6 NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 43: basis=77 ngauss=3 dfunc=3 pfunc=-1 polar=5 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=ZFK4LDK3 NGAUSS=3 NDFUNC=3 NPFUNC=-1 POLAR=HUZINAGA 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 44: basis=8 dfunc=1 pfunc=-1 ecp=2
+ $BASIS GBASIS=DH NDFUNC=1 NPFUNC=-1 $END
+returns 0
+!---- sweep 45: ngauss=6 dfunc=3 polar=4
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=3 POLAR=DUNNING $END
+returns 0
+!---- sweep 46: dfunc=1 pfunc=3 diffs=on ecp=3
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 47: basis=49 ngauss=5 ffunc=1 pfunc=1 polar=2 ecp=1
+ $BASIS GBASIS=SPKRQZP NGAUSS=5 NFFUNC=1 NPFUNC=1 POLAR=POPN31 $END
+returns 0
+!---- sweep 48: basis=43 dfunc=1 ffunc=3 polar=3 diffsp=on diffs=on
+ $BASIS GBASIS=SPK-QZP NDFUNC=1 NFFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 49: basis=65 ngauss=5 dfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MCPCQZP NGAUSS=5 NDFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 50: ngauss=3 dfunc=3 ffunc=3 polar=6
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=3 NFFUNC=3 POLAR=HONDO7 $END
+returns 0
+!---- sweep 51: dfunc=3 pfunc=-1 polar=2 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=-1 POLAR=POPN31 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 52: basis=57 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=HW DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 53: ngauss=3 pfunc=-1 polar=1
+ $BASIS GBASIS=MINI NGAUSS=3 NPFUNC=-1 POLAR=COMMON $END
+returns 0
+!---- sweep 54: basis=49 ngauss=4 pfunc=-1
+ $BASIS GBASIS=SPKRQZP NGAUSS=4 NPFUNC=-1 $END
+returns 0
+!---- sweep 55: ffunc=1 polar=6 diffs=on
+ $BASIS GBASIS=MINI NFFUNC=1 POLAR=HONDO7 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 56: basis=11 ngauss=2 ffunc=3 polar=5 diffsp=on diffs=on
+ $BASIS GBASIS=CCD NGAUSS=2 NFFUNC=3 POLAR=HUZINAGA DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 57: polar=4 diffsp=on ecp=4
+ $BASIS GBASIS=MINI DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 58: dfunc=3 pfunc=-1 polar=5 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=-1 POLAR=HUZINAGA DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 59: basis=20 ngauss=2 ffunc=1 pfunc=-1
+ $BASIS GBASIS=ACC6 NGAUSS=2 NFFUNC=1 NPFUNC=-1 $END
+returns 0
+!---- sweep 60: basis=30 ngauss=2 dfunc=1 diffsp=on
+ $BASIS GBASIS=ACC6C NGAUSS=2 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 61: basis=71 dfunc=1 polar=5 diffsp=on diffs=on
+ $BASIS GBASIS=IMCP-NR1 NDFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 62: dfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 63: basis=57 pfunc=-1 diffsp=on
+ $BASIS GBASIS=HW NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 64: ngauss=4 ffunc=1 pfunc=3 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=1 NPFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 65: basis=52 pfunc=1 diffsp=on ecp=2
+ $BASIS GBASIS=SPKRAQZP NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 66: basis=12 dfunc=1 ffunc=3 polar=1 diffsp=on diffs=on
+ $BASIS GBASIS=CCT NDFUNC=1 NFFUNC=3 POLAR=COMMON DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 67: ngauss=4 dfunc=1 polar=1 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 POLAR=COMMON DIFFS=.TRUE. $END
+returns 0
+!---- sweep 68: ngauss=5 dfunc=3
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=3 $END
+returns 0
+!---- sweep 69: ngauss=6 dfunc=3 diffs=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 70: ffunc=3 diffs=on
+ $BASIS GBASIS=MINI NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 71: basis=34 ngauss=3 dfunc=1 ffunc=1 diffs=on
+ $BASIS GBASIS=PC3 NGAUSS=3 NDFUNC=1 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 72: basis=30 ngauss=6 ffunc=3 pfunc=3 diffs=on ecp=3
+ $BASIS GBASIS=ACC6C NGAUSS=6 NFFUNC=3 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 73: basis=84 dfunc=1 ffunc=3 pfunc=1 polar=1 ecp=1
+ $BASIS GBASIS=invalid NDFUNC=1 NFFUNC=3 NPFUNC=1 POLAR=COMMON $END
+[message] Unknown basis set encountered in GAMESSBasisSetToText
+returns 0
+!---- sweep 74: ffunc=3 pfunc=1 polar=5 diffsp=on ecp=3
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 75: ngauss=5 pfunc=1 polar=5
+ $BASIS GBASIS=MINI NGAUSS=5 NPFUNC=1 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 76: polar=2 diffs=on
+ $BASIS GBASIS=MINI DIFFS=.TRUE. $END
+returns 0
+!---- sweep 77: basis=69 ngauss=6 ffunc=3 pfunc=-1 polar=1
+ $BASIS GBASIS=IMCP-SR1 NGAUSS=6 NFFUNC=3 NPFUNC=-1 POLAR=COMMON $END
+returns 0
+!---- sweep 78: ngauss=3 dfunc=3 ffunc=3 polar=2 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=3 NFFUNC=3 POLAR=POPN31 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 79: basis=38 ngauss=3 pfunc=3 diffs=on ecp=4
+ $BASIS GBASIS=APC2 NGAUSS=3 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 80: ngauss=6 dfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 81: ngauss=2 dfunc=3 polar=5 diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 POLAR=HUZINAGA DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 82: basis=48 ngauss=3 pfunc=3 polar=3 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=SPKRTZP NGAUSS=3 NPFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 83: ffunc=3 diffs=on
+ $BASIS GBASIS=MINI NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 84: ngauss=2 dfunc=3 ffunc=1 polar=6 ecp=1
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 NFFUNC=1 POLAR=HONDO7 $END
+returns 0
+!---- sweep 85: dfunc=1 ffunc=1 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NDFUNC=1 NFFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 86: basis=25 polar=4
+ $BASIS GBASIS=CC6C $END
+returns 0
+!---- sweep 87: basis=35 ngauss=3 dfunc=1 ffunc=3 polar=3
+ $BASIS GBASIS=PC4 NGAUSS=3 NDFUNC=1 NFFUNC=3 POLAR=POPN311 $END
+returns 0
+!---- sweep 88: basis=56 ngauss=4 dfunc=1 polar=5 diffsp=on ecp=4
+ $BASIS GBASIS=SBKJC NGAUSS=4 NDFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 89: dfunc=1 pfunc=-1
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=-1 $END
+returns 0
+!---- sweep 90: dfunc=1 pfunc=3
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=3 $END
+returns 0
+!---- sweep 91: dfunc=3 ffunc=3 diffsp=on ecp=3
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 92: ngauss=5 dfunc=1 diffsp=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 93: basis=71 dfunc=3 ffunc=1 polar=1
+ $BASIS GBASIS=IMCP-NR1 NDFUNC=3 NFFUNC=1 POLAR=COMMON $END
+returns 0
+!---- sweep 94: basis=52 ffunc=1 polar=6 diffsp=on diffs=on
+ $BASIS GBASIS=SPKRAQZP NFFUNC=1 POLAR=HONDO7 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 95: dfunc=1 pfunc=-1
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=-1 $END
+returns 0
+!---- sweep 96: basis=40 dfunc=3 pfunc=3 ecp=1
+ $BASIS GBASIS=APC4 NDFUNC=3 NPFUNC=3 $END
+returns 0
+!---- sweep 97: ngauss=6 ecp=2
+ $BASIS GBASIS=MINI NGAUSS=6 $END
+returns 0
+!---- sweep 98: basis=76 ngauss=4 ffunc=3 pfunc=1 polar=5 diffs=on
+ $BASIS GBASIS=ZFK3LDK3 NGAUSS=4 NFFUNC=3 NPFUNC=1 POLAR=HUZINAGA DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 99: basis=25 pfunc=3 polar=4
+ $BASIS GBASIS=CC6C NPFUNC=3 POLAR=DUNNING $END
+returns 0
+!---- sweep 100: basis=30 polar=4 diffs=on
+ $BASIS GBASIS=ACC6C DIFFS=.TRUE. $END
+returns 0
+!---- sweep 101: basis=81 dfunc=3 ffunc=3 pfunc=3 polar=6
+ $BASIS GBASIS=PM3 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=HONDO7 $END
+returns 0
+!---- sweep 102: basis=78 ngauss=6 dfunc=1 pfunc=3 ecp=4
+ $BASIS GBASIS=ZFK5LDK3 NGAUSS=6 NDFUNC=1 NPFUNC=3 $END
+returns 0
+!---- sweep 103: ffunc=3 pfunc=-1 polar=1 ecp=3
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=-1 POLAR=COMMON $END
+returns 0
+!---- sweep 104: basis=41 dfunc=3 pfunc=-1 polar=6
+ $BASIS GBASIS=SPK-DZP NDFUNC=3 NPFUNC=-1 POLAR=HONDO7 $END
+returns 0
+!---- sweep 105: ngauss=6 dfunc=1 pfunc=1 polar=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=1 NPFUNC=1 POLAR=COMMON DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 106: basis=57 dfunc=1 ffunc=1 polar=3 diffsp=on ecp=4
+ $BASIS GBASIS=HW NDFUNC=1 NFFUNC=1 POLAR=POPN311 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 107: ngauss=4 diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=4 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 108: basis=12 ngauss=3 pfunc=-1 polar=6 diffs=on
+ $BASIS GBASIS=CCT NGAUSS=3 NPFUNC=-1 POLAR=HONDO7 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 109: basis=57 ngauss=6 pfunc=-1
+ $BASIS GBASIS=HW NGAUSS=6 NPFUNC=-1 $END
+returns 0
+!---- sweep 110: ngauss=5 dfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 111: ngauss=5 ffunc=3 diffsp=on ecp=3
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 112: basis=41 ngauss=6 dfunc=3 pfunc=1 diffs=on
+ $BASIS GBASIS=SPK-DZP NGAUSS=6 NDFUNC=3 NPFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 113: dfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 114: pfunc=3 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NPFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 115: basis=30 ngauss=2 dfunc=3 ffunc=3 pfunc=3 polar=3 diffs=on
+ $BASIS GBASIS=ACC6C NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=POPN311 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 116: basis=13 ngauss=4 dfunc=3 pfunc=1 polar=2
+ $BASIS GBASIS=CCQ NGAUSS=4 NDFUNC=3 NPFUNC=1 POLAR=POPN31 $END
+returns 0
+!---- sweep 117: basis=34 ngauss=2 dfunc=1 ffunc=3 pfunc=1 diffsp=on ecp=2
+ $BASIS GBASIS=PC3 NGAUSS=2 NDFUNC=1 NFFUNC=3 NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 118: ffunc=1 pfunc=-1 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 119: ngauss=6 dfunc=1 ffunc=3 polar=5 diffs=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=1 NFFUNC=3 POLAR=HUZINAGA DIFFS=.TRUE. $END
+returns 0
+!---- sweep 120: ecp=4
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- sweep 121: basis=67 ngauss=6 pfunc=1
+ $BASIS GBASIS=MCPACTZP NGAUSS=6 NPFUNC=1 $END
+returns 0
+!---- sweep 122: basis=0 ffunc=1 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 123: basis=2 ngauss=5 pfunc=1 diffs=on
+ $BASIS GBASIS=MIDI NGAUSS=5 NPFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 124: basis=2 ngauss=6 diffs=on
+ $BASIS GBASIS=MIDI NGAUSS=6 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 125: basis=5 dfunc=1 pfunc=1 polar=3
+ $BASIS GBASIS=N31 NDFUNC=1 NPFUNC=1 POLAR=POPN311 $END
+returns 0
+!---- sweep 126: ngauss=4 dfunc=1 ffunc=1 pfunc=-1 polar=5
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 127: ffunc=3 pfunc=-1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 128: basis=61 ngauss=4 dfunc=1 diffs=on ecp=2
+ $BASIS GBASIS=MCP-ATZP NGAUSS=4 NDFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 129: basis=27 pfunc=3 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=ACCTC NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 130: basis=69 dfunc=3 ffunc=3 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=IMCP-SR1 NDFUNC=3 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 131: basis=-1 ngauss=6 polar=3 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=6 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 132: ngauss=6 dfunc=1 pfunc=1 polar=2 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=1 NPFUNC=1 POLAR=POPN31 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 133: ngauss=3 ffunc=3 pfunc=1
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=3 NPFUNC=1 $END
+returns 0
+!---- sweep 134: basis=64 dfunc=1 diffsp=on
+ $BASIS GBASIS=MCPCTZP NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 135: ffunc=1 polar=2 diffsp=on
+ $BASIS GBASIS=MINI NFFUNC=1 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 136: dfunc=3 polar=3 diffsp=on
+ $BASIS GBASIS=MINI NDFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 137: basis=31 pfunc=-1 polar=3 diffs=on ecp=2
+ $BASIS GBASIS=PC0 NPFUNC=-1 POLAR=POPN311 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 138: basis=15 dfunc=3 pfunc=-1 polar=6 diffsp=on diffs=on
+ $BASIS GBASIS=CC6 NDFUNC=3 NPFUNC=-1 POLAR=HONDO7 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 139: ffunc=1 pfunc=-1 polar=2 ecp=1
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=-1 POLAR=POPN31 $END
+returns 0
+!---- sweep 140: dfunc=1 diffs=on ecp=1
+ $BASIS GBASIS=MINI NDFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 141: basis=6 dfunc=1 pfunc=3 polar=1
+ $BASIS GBASIS=N311 NDFUNC=1 NPFUNC=3 POLAR=COMMON $END
+returns 0
+!---- sweep 142: basis=30 dfunc=3 ffunc=1 pfunc=3 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=ACC6C NDFUNC=3 NFFUNC=1 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 143: basis=84 ngauss=2 pfunc=-1 diffsp=on ecp=2
+ $BASIS GBASIS=invalid NGAUSS=2 NPFUNC=-1 DIFFSP=.TRUE. $END
+[message] Unknown basis set encountered in GAMESSBasisSetToText
+returns 0
+!---- sweep 144: ngauss=3 pfunc=1 diffsp=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=3 NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 145: dfunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 146: dfunc=3 ffunc=1 pfunc=-1 diffsp=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 147: dfunc=3 ffunc=3 diffsp=on ecp=4
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 148: dfunc=3 ffunc=1 pfunc=3 polar=4 ecp=2
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=3 POLAR=DUNNING $END
+returns 0
+!---- sweep 149: pfunc=-1 diffs=on
+ $BASIS GBASIS=MINI NPFUNC=-1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 150: basis=59 ngauss=4 dfunc=3 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MCP-TZP NGAUSS=4 NDFUNC=3 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 151: basis=71 ngauss=2 dfunc=3 ffunc=1 pfunc=3 diffs=on ecp=1
+ $BASIS GBASIS=IMCP-NR1 NGAUSS=2 NDFUNC=3 NFFUNC=1 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 152: basis=62 ngauss=5 pfunc=-1 diffs=on
+ $BASIS GBASIS=MCP-AQZP NGAUSS=5 NPFUNC=-1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 153: basis=39 ffunc=3 diffs=on ecp=3
+ $BASIS GBASIS=APC3 NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 154: basis=21 dfunc=3 ffunc=3 polar=3 diffsp=on ecp=3
+ $BASIS GBASIS=CCDC NDFUNC=3 NFFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 155: ngauss=4 dfunc=1 ffunc=1 pfunc=-1 polar=2 ecp=4
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=POPN31 $END
+returns 0
+!---- sweep 156: basis=66 ngauss=2 dfunc=1 ffunc=3 diffs=on ecp=3
+ $BASIS GBASIS=MCPACDZP NGAUSS=2 NDFUNC=1 NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 157: ngauss=4 dfunc=1 ffunc=3 polar=4 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 NFFUNC=3 POLAR=DUNNING DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 158: basis=67 dfunc=3 polar=6 diffsp=on diffs=on
+ $BASIS GBASIS=MCPACTZP NDFUNC=3 POLAR=HONDO7 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 159: basis=34 ngauss=2 diffs=on
+ $BASIS GBASIS=PC3 NGAUSS=2 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 160: ngauss=5 dfunc=3 ffunc=3 polar=2 ecp=2
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=3 NFFUNC=3 POLAR=POPN31 $END
+returns 0
+!---- sweep 161: dfunc=1 ffunc=1 ecp=1
+ $BASIS GBASIS=MINI NDFUNC=1 NFFUNC=1 $END
+returns 0
+!---- sweep 162: basis=63 ngauss=6 dfunc=3 ffunc=3 pfunc=3 diffs=on
+ $BASIS GBASIS=MCPCDZP NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 163: basis=81 ffunc=3 diffs=on
+ $BASIS GBASIS=PM3 NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 164: basis=41 ngauss=5 dfunc=3 ffunc=3 diffsp=on ecp=2
+ $BASIS GBASIS=SPK-DZP NGAUSS=5 NDFUNC=3 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 165: ffunc=1 pfunc=1 polar=4 diffsp=on
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=1 POLAR=DUNNING DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 166: basis=43 diffs=on ecp=3
+ $BASIS GBASIS=SPK-QZP DIFFS=.TRUE. $END
+returns 0
+!---- sweep 167: basis=10 pfunc=3 polar=1 diffs=on ecp=3
+ $BASIS GBASIS=MC NPFUNC=3 POLAR=COMMON DIFFS=.TRUE. $END
+returns 0
+!---- sweep 168: basis=55 ngauss=4 pfunc=3
+ $BASIS GBASIS=KTZVPP NGAUSS=4 NPFUNC=3 $END
+returns 0
+!---- sweep 169: ngauss=3 diffsp=on ecp=3
+ $BASIS GBASIS=MINI NGAUSS=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 170: polar=1 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 171: ngauss=3 ffunc=3 polar=5 ecp=4
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=3 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 172: basis=72 polar=4 diffs=on
+ $BASIS GBASIS=IMCP-NR2 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 173: basis=2 ffunc=3 diffsp=on ecp=3
+ $BASIS GBASIS=MIDI NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 174: basis=42 dfunc=3 ffunc=1 pfunc=3 polar=3 diffsp=on
+ $BASIS GBASIS=SPK-TZP NDFUNC=3 NFFUNC=1 NPFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. 
+    $END
+returns 0
+!---- sweep 175: basis=25 polar=5 diffs=on
+ $BASIS GBASIS=CC6C DIFFS=.TRUE. $END
+returns 0
+!---- sweep 176: dfunc=3 ffunc=3 pfunc=1 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=3 NPFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 177: ngauss=4 dfunc=3 pfunc=3 diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=3 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 178: basis=49 pfunc=3 polar=1 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=SPKRQZP NPFUNC=3 POLAR=COMMON DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 179: ffunc=1 polar=1 ecp=3
+ $BASIS GBASIS=MINI NFFUNC=1 POLAR=COMMON $END
+returns 0
+!---- sweep 180: basis=62 ngauss=4 ffunc=3 pfunc=-1 polar=6 diffs=on
+ $BASIS GBASIS=MCP-AQZP NGAUSS=4 NFFUNC=3 NPFUNC=-1 POLAR=HONDO7 DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 181: basis=1 ngauss=5 dfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 182: basis=42
+ $BASIS GBASIS=SPK-TZP $END
+returns 0
+!---- sweep 183: basis=31 ffunc=1 polar=2 diffs=on
+ $BASIS GBASIS=PC0 NFFUNC=1 POLAR=POPN31 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 184: ngauss=6 ffunc=3 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=6 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 185: dfunc=3 pfunc=3 polar=2 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=3 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 186: ngauss=6 ffunc=3 polar=1 ecp=3
+ $BASIS GBASIS=MINI NGAUSS=6 NFFUNC=3 POLAR=COMMON $END
+returns 0
+!---- sweep 187: ngauss=4 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=4 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 188: ngauss=6 polar=2 ecp=3
+ $BASIS GBASIS=MINI NGAUSS=6 $END
+returns 0
+!---- sweep 189: dfunc=1 ffunc=3 pfunc=1 polar=4
+ $BASIS GBASIS=MINI NDFUNC=1 NFFUNC=3 NPFUNC=1 POLAR=DUNNING $END
+returns 0
+!---- sweep 190: diffs=on
+ $BASIS GBASIS=MINI DIFFS=.TRUE. $END
+returns 0
+!---- sweep 191: basis=71 ngauss=2 polar=6 ecp=2
+ $BASIS GBASIS=IMCP-NR1 NGAUSS=2 $END
+returns 0
+!---- sweep 192: basis=43 ngauss=6 pfunc=-1 polar=2 diffsp=on
+ $BASIS GBASIS=SPK-QZP NGAUSS=6 NPFUNC=-1 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 193: pfunc=3 polar=4 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NPFUNC=3 POLAR=DUNNING DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 194: basis=49 ngauss=2 ffunc=3 ecp=2
+ $BASIS GBASIS=SPKRQZP NGAUSS=2 NFFUNC=3 $END
+returns 0
+!---- sweep 195: dfunc=1 polar=4 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NDFUNC=1 POLAR=DUNNING DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 196: basis=35 dfunc=3 diffsp=on
+ $BASIS GBASIS=PC4 NDFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 197: ngauss=4 ffunc=3
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=3 $END
+returns 0
+!---- sweep 198: ngauss=2 pfunc=1 polar=6 ecp=4
+ $BASIS GBASIS=MINI NGAUSS=2 NPFUNC=1 POLAR=HONDO7 $END
+returns 0
+!---- sweep 199: ngauss=4 dfunc=3 ffunc=3 polar=3 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=3 NFFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 200: ngauss=3 dfunc=3 ffunc=1 pfunc=1 polar=1 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=3 NFFUNC=1 NPFUNC=1 POLAR=COMMON 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 201: polar=5 ecp=2
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- sweep 202: ngauss=6 diffs=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=6 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 203: ngauss=4 polar=5 ecp=2
+ $BASIS GBASIS=MINI NGAUSS=4 $END
+returns 0
+!---- sweep 204: ngauss=2 ffunc=3 pfunc=1 ecp=3
+ $BASIS GBASIS=MINI NGAUSS=2 NFFUNC=3 NPFUNC=1 $END
+returns 0
+!---- sweep 205: ngauss=4 ffunc=3 pfunc=1 polar=4 ecp=1
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=3 NPFUNC=1 POLAR=DUNNING $END
+returns 0
+!---- sweep 206: dfunc=3 ffunc=1 pfunc=3 diffs=on ecp=3
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 207: dfunc=3 ffunc=3 pfunc=3 polar=4 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=3 NPFUNC=3 POLAR=DUNNING DIFFS=.TRUE. $END
+returns 0
+!---- sweep 208: basis=59 ngauss=5 dfunc=3 pfunc=-1 polar=5 diffsp=on
+ $BASIS GBASIS=MCP-TZP NGAUSS=5 NDFUNC=3 NPFUNC=-1 POLAR=HUZINAGA DIFFSP=.TRUE. 
+    $END
+returns 0
+!---- sweep 209: polar=5 diffs=on ecp=4
+ $BASIS GBASIS=MINI DIFFS=.TRUE. $END
+returns 0
+!---- sweep 210: basis=65 ngauss=4 dfunc=1 ffunc=1 polar=4 diffsp=on
+ $BASIS GBASIS=MCPCQZP NGAUSS=4 NDFUNC=1 NFFUNC=1 POLAR=DUNNING DIFFSP=.TRUE. 
+    $END
+returns 0
+!---- sweep 211: basis=28 ffunc=1 pfunc=-1
+ $BASIS GBASIS=ACCQC NFFUNC=1 NPFUNC=-1 $END
+returns 0
+!---- sweep 212: ngauss=2 pfunc=3 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=2 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 213: basis=66 dfunc=1 ffunc=3 pfunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=MCPACDZP NDFUNC=1 NFFUNC=3 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 214: basis=31 dfunc=1 ecp=3
+ $BASIS GBASIS=PC0 NDFUNC=1 $END
+returns 0
+!---- sweep 215: basis=11 dfunc=3 ffunc=3 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=CCD NDFUNC=3 NFFUNC=3 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 216: ngauss=2 ffunc=3 pfunc=3 polar=5 ecp=3
+ $BASIS GBASIS=MINI NGAUSS=2 NFFUNC=3 NPFUNC=3 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 217: basis=36 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=APC0 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 218: ngauss=3 ffunc=3 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 219: basis=39 ngauss=3 polar=2 diffsp=on ecp=3
+ $BASIS GBASIS=APC3 NGAUSS=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 220: pfunc=3 diffs=on ecp=3
+ $BASIS GBASIS=MINI NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 221: basis=15 ngauss=2 dfunc=3 polar=4 diffs=on
+ $BASIS GBASIS=CC6 NGAUSS=2 NDFUNC=3 POLAR=DUNNING DIFFS=.TRUE. $END
+returns 0
+!---- sweep 222: ffunc=3 pfunc=-1 polar=6 diffsp=on
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=-1 POLAR=HONDO7 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 223: basis=15 ngauss=6 pfunc=-1 diffsp=on diffs=on
+ $BASIS GBASIS=CC6 NGAUSS=6 NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 224: dfunc=1 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 225: basis=38 ngauss=3 polar=2 diffs=on ecp=3
+ $BASIS GBASIS=APC2 NGAUSS=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 226: dfunc=1 pfunc=1 polar=1
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=1 POLAR=COMMON $END
+returns 0
+!---- sweep 227: basis=64 ffunc=3 polar=2
+ $BASIS GBASIS=MCPCTZP NFFUNC=3 POLAR=POPN31 $END
+returns 0
+!---- sweep 228: basis=67 ngauss=6 dfunc=3
+ $BASIS GBASIS=MCPACTZP NGAUSS=6 NDFUNC=3 $END
+returns 0
+!---- sweep 229: basis=6 ffunc=1 diffs=on ecp=3
+ $BASIS GBASIS=N311 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 230: basis=41 ngauss=3 dfunc=3 ffunc=3 diffsp=on
+ $BASIS GBASIS=SPK-DZP NGAUSS=3 NDFUNC=3 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 231: basis=58 ngauss=6 pfunc=3 diffs=on ecp=3
+ $BASIS GBASIS=MCP-DZP NGAUSS=6 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 232: ngauss=4 polar=2 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=4 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 233: basis=82 dfunc=3 ffunc=1 polar=5 diffsp=on diffs=on
+ $BASIS GBASIS=RM1 NDFUNC=3 NFFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 234: basis=10 dfunc=3 polar=3 ecp=2
+ $BASIS GBASIS=MC NDFUNC=3 POLAR=POPN311 $END
+returns 0
+!---- sweep 235: dfunc=1 polar=4 diffs=on ecp=1
+ $BASIS GBASIS=MINI NDFUNC=1 POLAR=DUNNING DIFFS=.TRUE. $END
+returns 0
+!---- sweep 236: basis=32 dfunc=3 ffunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=PC1 NDFUNC=3 NFFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 237: ngauss=4 ffunc=1 polar=2 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=1 POLAR=POPN31 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 238: basis=59 ngauss=6 ffunc=3 pfunc=3 polar=5 diffs=on
+ $BASIS GBASIS=MCP-TZP NGAUSS=6 NFFUNC=3 NPFUNC=3 POLAR=HUZINAGA DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 239: ngauss=3 ffunc=3 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 240: basis=44 dfunc=1 pfunc=-1 polar=5 diffsp=on ecp=1
+ $BASIS GBASIS=SPK-ADZP NDFUNC=1 NPFUNC=-1 POLAR=HUZINAGA DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 241: pfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 242: basis=48 ngauss=3 ffunc=1 polar=2
+ $BASIS GBASIS=SPKRTZP NGAUSS=3 NFFUNC=1 POLAR=POPN31 $END
+returns 0
+!---- sweep 243: pfunc=3 polar=5 diffs=on
+ $BASIS GBASIS=MINI NPFUNC=3 POLAR=HUZINAGA DIFFS=.TRUE. $END
+returns 0
+!---- sweep 244: basis=57 ngauss=6 dfunc=1 ffunc=3 pfunc=1 ecp=4
+ $BASIS GBASIS=HW NGAUSS=6 NDFUNC=1 NFFUNC=3 NPFUNC=1 $END
+returns 0
+!---- sweep 245: dfunc=3 ffunc=3 polar=5
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=3 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 246: ngauss=4 pfunc=3 polar=2 ecp=2
+ $BASIS GBASIS=MINI NGAUSS=4 NPFUNC=3 POLAR=POPN31 $END
+returns 0
+!---- sweep 247: basis=66 ngauss=2 dfunc=1 diffsp=on ecp=4
+ $BASIS GBASIS=MCPACDZP NGAUSS=2 NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 248: dfunc=1 pfunc=-1 polar=6 diffsp=on ecp=2
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=-1 POLAR=HONDO7 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 249: ffunc=1 pfunc=3 polar=1 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=3 POLAR=COMMON DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 250: ffunc=3 polar=2 diffsp=on
+ $BASIS GBASIS=MINI NFFUNC=3 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 251: basis=10 dfunc=3 diffs=on ecp=3
+ $BASIS GBASIS=MC NDFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 252: ngauss=2 ffunc=3 polar=1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=2 NFFUNC=3 POLAR=COMMON DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 253: basis=21 dfunc=3 ffunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=CCDC NDFUNC=3 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 254: ngauss=6 ffunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=6 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 255: basis=47 ngauss=5 polar=2 diffsp=on ecp=1
+ $BASIS GBASIS=SPKRDZP NGAUSS=5 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 256: ngauss=5 diffsp=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=5 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 257: ngauss=2 dfunc=3 ffunc=3 pfunc=-1 polar=1 diffs=on ecp=3
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=COMMON 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 258: ngauss=3 ffunc=1 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=1 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 259: diffsp=on diffs=on
+ $BASIS GBASIS=MINI DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 260: ffunc=1 polar=2 diffsp=on
+ $BASIS GBASIS=MINI NFFUNC=1 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 261: ffunc=1 diffs=on
+ $BASIS GBASIS=MINI NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 262: ngauss=5 ffunc=3 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 263: dfunc=3 ffunc=1 pfunc=3 polar=1
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=3 POLAR=COMMON $END
+returns 0
+!---- sweep 264: ngauss=3 ffunc=1 pfunc=1 polar=5 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=1 NPFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 265: basis=58 ngauss=3 polar=6 diffsp=on ecp=1
+ $BASIS GBASIS=MCP-DZP NGAUSS=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 266: ngauss=5 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=5 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 267: ngauss=2 ffunc=1 pfunc=3 polar=5 ecp=3
+ $BASIS GBASIS=MINI NGAUSS=2 NFFUNC=1 NPFUNC=3 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 268: dfunc=1 pfunc=-1 polar=2
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=-1 POLAR=POPN31 $END
+returns 0
+!---- sweep 269: basis=2 ngauss=2 ffunc=1 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MIDI NGAUSS=2 NFFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 270: basis=6 dfunc=3 ffunc=1 pfunc=1 polar=4 diffs=on ecp=4
+ $BASIS GBASIS=N311 NDFUNC=3 NFFUNC=1 NPFUNC=1 POLAR=DUNNING DIFFS=.TRUE. $END
+returns 0
+!---- sweep 271: ngauss=2 dfunc=3 ffunc=1 pfunc=3 polar=6 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 NFFUNC=1 NPFUNC=3 POLAR=HONDO7 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 272: ngauss=2 dfunc=1 ffunc=3 diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=1 NFFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 273: basis=72 ngauss=4 dfunc=3 pfunc=3
+ $BASIS GBASIS=IMCP-NR2 NGAUSS=4 NDFUNC=3 NPFUNC=3 $END
+returns 0
+!---- sweep 274: ngauss=5 polar=3 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=5 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 275: ngauss=6 ecp=1
+ $BASIS GBASIS=MINI NGAUSS=6 $END
+returns 0
+!---- sweep 276: dfunc=3 polar=3 ecp=3
+ $BASIS GBASIS=MINI NDFUNC=3 POLAR=POPN311 $END
+returns 0
+!---- sweep 277: basis=4 polar=3 diffsp=on ecp=2
+ $BASIS GBASIS=N21 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 278: ngauss=2 dfunc=1 pfunc=3 ecp=1
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=1 NPFUNC=3 $END
+returns 0
+!---- sweep 279: basis=65 ngauss=6 ffunc=1 pfunc=1 polar=1 diffs=on ecp=2
+ $BASIS GBASIS=MCPCQZP NGAUSS=6 NFFUNC=1 NPFUNC=1 POLAR=COMMON DIFFS=.TRUE. $END
+returns 0
+!---- sweep 280: basis=24 ngauss=5 dfunc=3 diffsp=on
+ $BASIS GBASIS=CC5C NGAUSS=5 NDFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 281: dfunc=3 pfunc=1 polar=3 diffsp=on
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=1 POLAR=POPN311 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 282: ngauss=6 dfunc=3 pfunc=1 polar=3 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=3 NPFUNC=1 POLAR=POPN311 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 283: ngauss=3 ffunc=1 pfunc=3 polar=6 ecp=2
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=1 NPFUNC=3 POLAR=HONDO7 $END
+returns 0
+!---- sweep 284: basis=48 ngauss=5 dfunc=1 ffunc=1 polar=3 ecp=4
+ $BASIS GBASIS=SPKRTZP NGAUSS=5 NDFUNC=1 NFFUNC=1 POLAR=POPN311 $END
+returns 0
+!---- sweep 285: ngauss=6 polar=6 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=6 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 286: ngauss=2 dfunc=3 ffunc=3 pfunc=-1 polar=5
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 287: pfunc=-1 polar=5 diffs=on ecp=2
+ $BASIS GBASIS=MINI NPFUNC=-1 POLAR=HUZINAGA DIFFS=.TRUE. $END
+returns 0
+!---- sweep 288: ngauss=3 dfunc=1 pfunc=1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=1 NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 289: dfunc=3 pfunc=1 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 290: dfunc=3 ffunc=1 polar=6 diffsp=on ecp=1
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 POLAR=HONDO7 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 291: ffunc=3 pfunc=1 polar=5 diffsp=on
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 292: ffunc=1 pfunc=3 polar=5 diffsp=on ecp=3
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=3 POLAR=HUZINAGA DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 293: basis=53 ngauss=3 ffunc=1 pfunc=3 diffsp=on
+ $BASIS GBASIS=KTZV NGAUSS=3 NFFUNC=1 NPFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 294: basis=10 ngauss=6 dfunc=3 ffunc=1 pfunc=3 diffs=on ecp=2
+ $BASIS GBASIS=MC NGAUSS=6 NDFUNC=3 NFFUNC=1 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 295: basis=34 ngauss=2 pfunc=1 polar=1 diffs=on
+ $BASIS GBASIS=PC3 NGAUSS=2 NPFUNC=1 POLAR=COMMON DIFFS=.TRUE. $END
+returns 0
+!---- sweep 296: basis=39 dfunc=1 ffunc=3 ecp=4
+ $BASIS GBASIS=APC3 NDFUNC=1 NFFUNC=3 $END
+returns 0
+!---- sweep 297: basis=67 ngauss=6 dfunc=1 pfunc=3 diffsp=on ecp=1
+ $BASIS GBASIS=MCPACTZP NGAUSS=6 NDFUNC=1 NPFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 298: ngauss=5 dfunc=1 ffunc=3 pfunc=-1 polar=4 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 299: ngauss=2 dfunc=1 ffunc=1 pfunc=-1 polar=4 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 300: basis=36 dfunc=1 ffunc=1 ecp=4
+ $BASIS GBASIS=APC0 NDFUNC=1 NFFUNC=1 $END
+returns 0
+!---- sweep 301: ngauss=6 ffunc=3 pfunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=6 NFFUNC=3 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 302: basis=34 ngauss=5 ffunc=3 diffsp=on ecp=1
+ $BASIS GBASIS=PC3 NGAUSS=5 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 303: pfunc=3 polar=5 diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=MINI NPFUNC=3 POLAR=HUZINAGA DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 304: diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=MINI DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 305: basis=72 pfunc=-1 diffsp=on
+ $BASIS GBASIS=IMCP-NR2 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 306: ngauss=6 dfunc=3 ffunc=3 pfunc=3
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=3 NFFUNC=3 NPFUNC=3 $END
+returns 0
+!---- sweep 307: basis=69 dfunc=3 polar=5 diffsp=on
+ $BASIS GBASIS=IMCP-SR1 NDFUNC=3 POLAR=HUZINAGA DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 308: basis=47 ngauss=5 ffunc=3 polar=4 diffsp=on
+ $BASIS GBASIS=SPKRDZP NGAUSS=5 NFFUNC=3 POLAR=DUNNING DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 309: basis=46 dfunc=1 diffsp=on ecp=1
+ $BASIS GBASIS=SPK-AQZP NDFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 310: polar=2 ecp=1
+ $BASIS GBASIS=MINI $END
+returns 0
+!---- sweep 311: pfunc=-1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 312: basis=28 ngauss=2 pfunc=1 polar=4 diffsp=on ecp=1
+ $BASIS GBASIS=ACCQC NGAUSS=2 NPFUNC=1 POLAR=DUNNING DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 313: basis=6 ngauss=6 pfunc=1
+ $BASIS GBASIS=N311 NGAUSS=6 NPFUNC=1 $END
+returns 0
+!---- sweep 314: basis=33 pfunc=3 polar=1 diffs=on ecp=2
+ $BASIS GBASIS=PC2 NPFUNC=3 POLAR=COMMON DIFFS=.TRUE. $END
+returns 0
+!---- sweep 315: basis=31 dfunc=3 ffunc=3 pfunc=-1 polar=5 ecp=3
+ $BASIS GBASIS=PC0 NDFUNC=3 NFFUNC=3 NPFUNC=-1 POLAR=HUZINAGA $END
+returns 0
+!---- sweep 316: basis=66 ngauss=4 dfunc=1 ffunc=3 pfunc=3 polar=1 ecp=3
+ $BASIS GBASIS=MCPACDZP NGAUSS=4 NDFUNC=1 NFFUNC=3 NPFUNC=3 POLAR=COMMON $END
+returns 0
+!---- sweep 317: dfunc=1 pfunc=1 ecp=2
+ $BASIS GBASIS=MINI NDFUNC=1 NPFUNC=1 $END
+returns 0
+!---- sweep 318: ngauss=5 ffunc=3 pfunc=1 polar=6 diffsp=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 NPFUNC=1 POLAR=HONDO7 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 319: dfunc=3 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=MINI NDFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 320: basis=52 ffunc=1 pfunc=1 ecp=3
+ $BASIS GBASIS=SPKRAQZP NFFUNC=1 NPFUNC=1 $END
+returns 0
+!---- sweep 321: ngauss=4 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=4 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 322: ngauss=4 dfunc=1 ffunc=3 pfunc=3 ecp=1
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 NFFUNC=3 NPFUNC=3 $END
+returns 0
+!---- sweep 323: ffunc=3 pfunc=1 polar=3 ecp=4
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=1 POLAR=POPN311 $END
+returns 0
+!---- sweep 324: ngauss=3 ffunc=1 pfunc=3 polar=3
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=1 NPFUNC=3 POLAR=POPN311 $END
+returns 0
+!---- sweep 325: basis=12 dfunc=1 ffunc=1 diffs=on ecp=2
+ $BASIS GBASIS=CCT NDFUNC=1 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 326: basis=29 ngauss=2 ffunc=1 pfunc=3 diffs=on ecp=1
+ $BASIS GBASIS=ACC5C NGAUSS=2 NFFUNC=1 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 327: basis=74 pfunc=-1 polar=4 diffsp=on ecp=4
+ $BASIS GBASIS=ZFK4-DK3 NPFUNC=-1 POLAR=DUNNING DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 328: basis=11 ffunc=3 pfunc=-1 polar=4 ecp=3
+ $BASIS GBASIS=CCD NFFUNC=3 NPFUNC=-1 POLAR=DUNNING $END
+returns 0
+!---- sweep 329: basis=58 ngauss=6 ffunc=1 pfunc=-1 diffs=on
+ $BASIS GBASIS=MCP-DZP NGAUSS=6 NFFUNC=1 NPFUNC=-1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 330: pfunc=-1
+ $BASIS GBASIS=MINI NPFUNC=-1 $END
+returns 0
+!---- sweep 331: dfunc=1 ffunc=1 pfunc=3
+ $BASIS GBASIS=MINI NDFUNC=1 NFFUNC=1 NPFUNC=3 $END
+returns 0
+!---- sweep 332: basis=38 ngauss=6 ffunc=1 diffs=on
+ $BASIS GBASIS=APC2 NGAUSS=6 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 333: basis=25 dfunc=1 ffunc=1 pfunc=1 polar=3 diffsp=on diffs=on
+ $BASIS GBASIS=CC6C NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=POPN311 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 334: basis=44 dfunc=1 pfunc=3 polar=6 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=SPK-ADZP NDFUNC=1 NPFUNC=3 POLAR=HONDO7 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 335: basis=66 ffunc=3 pfunc=3 diffs=on
+ $BASIS GBASIS=MCPACDZP NFFUNC=3 NPFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 336: basis=3 ngauss=5 polar=5 diffs=on ecp=4
+ $BASIS GBASIS=STO NGAUSS=5 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 337: dfunc=3 pfunc=-1 polar=3 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=-1 POLAR=POPN311 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 338: basis=64 pfunc=-1
+ $BASIS GBASIS=MCPCTZP NPFUNC=-1 $END
+returns 0
+!---- sweep 339: basis=80 dfunc=1 ffunc=1
+ $BASIS GBASIS=AM1 NDFUNC=1 NFFUNC=1 $END
+returns 0
+!---- sweep 340: ffunc=3 pfunc=-1 polar=3
+ $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=-1 POLAR=POPN311 $END
+returns 0
+!---- sweep 341: basis=77 ngauss=2 dfunc=1 ffunc=1 pfunc=1 polar=4 diffsp=on ecp=1
+ $BASIS GBASIS=ZFK4LDK3 NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=1 POLAR=DUNNING 
+    DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 342: basis=8 dfunc=3 ffunc=3 polar=4 diffsp=on diffs=on
+ $BASIS GBASIS=DH NDFUNC=3 NFFUNC=3 POLAR=DUNNING DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 343: basis=25 dfunc=1 ffunc=3 diffsp=on ecp=1
+ $BASIS GBASIS=CC6C NDFUNC=1 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 344: basis=32 ngauss=2 ffunc=1 pfunc=1 diffsp=on diffs=on ecp=2
+ $BASIS GBASIS=PC1 NGAUSS=2 NFFUNC=1 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 345: basis=13 ngauss=2 ffunc=3 pfunc=1
+ $BASIS GBASIS=CCQ NGAUSS=2 NFFUNC=3 NPFUNC=1 $END
+returns 0
+!---- sweep 346: ngauss=2 dfunc=3 ffunc=3 pfunc=-1 diffsp=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 347: basis=77 dfunc=3 ffunc=1 pfunc=-1 polar=3 ecp=1
+ $BASIS GBASIS=ZFK4LDK3 NDFUNC=3 NFFUNC=1 NPFUNC=-1 POLAR=POPN311 $END
+returns 0
+!---- sweep 348: dfunc=3 pfunc=1 polar=3 diffs=on ecp=3
+ $BASIS GBASIS=MINI NDFUNC=3 NPFUNC=1 POLAR=POPN311 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 349: ngauss=5 dfunc=1 polar=6 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 POLAR=HONDO7 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 350: ffunc=1 pfunc=-1 diffs=on ecp=1
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=-1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 351: basis=67 ngauss=2 dfunc=3 pfunc=3 polar=3 diffsp=on diffs=on ecp=1
+ $BASIS GBASIS=MCPACTZP NGAUSS=2 NDFUNC=3 NPFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 352: basis=0 ngauss=6 dfunc=1 ffunc=3 pfunc=1 polar=3
+ $BASIS GBASIS=MINI NGAUSS=6 NDFUNC=1 NFFUNC=3 NPFUNC=1 POLAR=POPN311 $END
+returns 0
+!---- sweep 353: basis=12 ngauss=5 dfunc=3 pfunc=-1 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=CCT NGAUSS=5 NDFUNC=3 NPFUNC=-1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 354: ngauss=3 dfunc=1 polar=1 ecp=1
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=1 POLAR=COMMON $END
+returns 0
+!---- sweep 355: dfunc=3 ffunc=1 pfunc=-1 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 NPFUNC=-1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 356: ngauss=4 dfunc=1 ffunc=3 polar=4 diffs=on ecp=2
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 NFFUNC=3 POLAR=DUNNING DIFFS=.TRUE. $END
+returns 0
+!---- sweep 357: basis=73 polar=6 ecp=1
+ $BASIS GBASIS=ZFK3-DK3 $END
+returns 0
+!---- sweep 358: ngauss=5 ffunc=3 pfunc=1
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 NPFUNC=1 $END
+returns 0
+!---- sweep 359: basis=38 dfunc=1 ffunc=3 polar=6
+ $BASIS GBASIS=APC2 NDFUNC=1 NFFUNC=3 POLAR=HONDO7 $END
+returns 0
+!---- sweep 360: basis=39 ffunc=1 diffs=on ecp=2
+ $BASIS GBASIS=APC3 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 361: basis=2 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MIDI NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 362: ngauss=3 ffunc=1 pfunc=1
+ $BASIS GBASIS=MINI NGAUSS=3 NFFUNC=1 NPFUNC=1 $END
+returns 0
+!---- sweep 363: ngauss=5 dfunc=1 ffunc=3 pfunc=-1 polar=4 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=5 NDFUNC=1 NFFUNC=3 NPFUNC=-1 POLAR=DUNNING 
+    DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 364: basis=67 dfunc=1 pfunc=-1 polar=2 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=MCPACTZP NDFUNC=1 NPFUNC=-1 POLAR=POPN31 DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 365: ngauss=4 ffunc=3 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 366: basis=39 dfunc=1 pfunc=-1 diffsp=on ecp=2
+ $BASIS GBASIS=APC3 NDFUNC=1 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 367: basis=62 ngauss=2 dfunc=3 polar=5 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=MCP-AQZP NGAUSS=2 NDFUNC=3 POLAR=HUZINAGA DIFFSP=.TRUE. 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 368: pfunc=1 polar=3
+ $BASIS GBASIS=MINI NPFUNC=1 POLAR=POPN311 $END
+returns 0
+!---- sweep 369: basis=69 ngauss=3 pfunc=1 polar=2
+ $BASIS GBASIS=IMCP-SR1 NGAUSS=3 NPFUNC=1 POLAR=POPN31 $END
+returns 0
+!---- sweep 370: dfunc=3 ffunc=1 diffs=on ecp=4
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 371: basis=9 ngauss=3 ffunc=3 pfunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=TZV NGAUSS=3 NFFUNC=3 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 372: ngauss=5 pfunc=-1 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=5 NPFUNC=-1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 373: basis=5 dfunc=1 pfunc=1
+ $BASIS GBASIS=N31 NDFUNC=1 NPFUNC=1 $END
+returns 0
+!---- sweep 374: polar=5 diffsp=on diffs=on
+ $BASIS GBASIS=MINI DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 375: basis=39 dfunc=1 pfunc=3 ecp=4
+ $BASIS GBASIS=APC3 NDFUNC=1 NPFUNC=3 $END
+returns 0
+!---- sweep 376: ngauss=3 dfunc=1 ffunc=3 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NGAUSS=3 NDFUNC=1 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 377: ngauss=4 dfunc=1 diffs=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 378: ngauss=5 ffunc=3 polar=4 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 POLAR=DUNNING DIFFS=.TRUE. $END
+returns 0
+!---- sweep 379: ngauss=4 ffunc=3 polar=2 diffsp=on ecp=3
+ $BASIS GBASIS=MINI NGAUSS=4 NFFUNC=3 POLAR=POPN31 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 380: basis=3 pfunc=3 polar=3 diffsp=on diffs=on ecp=4
+ $BASIS GBASIS=STO NPFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 381: ngauss=2 dfunc=1 ffunc=1 pfunc=3 polar=1 diffs=on
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=1 NFFUNC=1 NPFUNC=3 POLAR=COMMON 
+    DIFFS=.TRUE. $END
+returns 0
+!---- sweep 382: basis=77 ffunc=1 pfunc=-1 diffs=on
+ $BASIS GBASIS=ZFK4LDK3 NFFUNC=1 NPFUNC=-1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 383: basis=79 ngauss=4 ffunc=3 diffsp=on diffs=on ecp=3
+ $BASIS GBASIS=MNDO NGAUSS=4 NFFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 384: dfunc=3 ffunc=1 diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 385: basis=41 dfunc=1 diffs=on ecp=2
+ $BASIS GBASIS=SPK-DZP NDFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 386: basis=24 ngauss=5 ffunc=1
+ $BASIS GBASIS=CC5C NGAUSS=5 NFFUNC=1 $END
+returns 0
+!---- sweep 387: dfunc=1 diffs=on ecp=2
+ $BASIS GBASIS=MINI NDFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 388: ngauss=4 dfunc=3 pfunc=1 diffsp=on ecp=4
+ $BASIS GBASIS=MINI NGAUSS=4 NDFUNC=3 NPFUNC=1 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 389: ngauss=2 diffsp=on ecp=1
+ $BASIS GBASIS=MINI NGAUSS=2 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 390: basis=77 ngauss=4 dfunc=3 ffunc=3 polar=5 diffs=on ecp=4
+ $BASIS GBASIS=ZFK4LDK3 NGAUSS=4 NDFUNC=3 NFFUNC=3 POLAR=HUZINAGA DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 391: basis=22 dfunc=1 ffunc=1 pfunc=3 diffsp=on
+ $BASIS GBASIS=CCTC NDFUNC=1 NFFUNC=1 NPFUNC=3 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 392: ffunc=1 pfunc=1 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NFFUNC=1 NPFUNC=1 DIFFSP=.TRUE. DIFFS=.TRUE. $END
+returns 0
+!---- sweep 393: dfunc=1 polar=1 ecp=1
+ $BASIS GBASIS=MINI NDFUNC=1 POLAR=COMMON $END
+returns 0
+!---- sweep 394: basis=71
+ $BASIS GBASIS=IMCP-NR1 $END
+returns 0
+!---- sweep 395: basis=63 ngauss=4 dfunc=3 diffs=on
+ $BASIS GBASIS=MCPCDZP NGAUSS=4 NDFUNC=3 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 396: basis=56 ngauss=4 dfunc=3 pfunc=1 diffs=on
+ $BASIS GBASIS=SBKJC NGAUSS=4 NDFUNC=3 NPFUNC=1 DIFFS=.TRUE. $END
+returns 0
+!---- sweep 397: ngauss=5 ffunc=3 polar=3 diffsp=on
+ $BASIS GBASIS=MINI NGAUSS=5 NFFUNC=3 POLAR=POPN311 DIFFSP=.TRUE. $END
+returns 0
+!---- sweep 398: dfunc=3 ffunc=1 polar=3 diffsp=on diffs=on
+ $BASIS GBASIS=MINI NDFUNC=3 NFFUNC=1 POLAR=POPN311 DIFFSP=.TRUE. DIFFS=.TRUE. 
+    $END
+returns 0
+!---- sweep 399: basis=69 dfunc=3 ffunc=1 pfunc=1
+ $BASIS GBASIS=IMCP-SR1 NDFUNC=3 NFFUNC=1 NPFUNC=1 $END
+returns 0
+!---- general basis, none chosen
+(nothing)
+returns 1
+!---- general basis, N31 chosen
+ $BASIS GBASIS=N31 $END
+returns 0

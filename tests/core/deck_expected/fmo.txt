@@ -1,0 +1,480 @@
+!---- inactive
+(nothing)
+!---- active: base
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- active: nfrag=0
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0  $END
+!---- active: nfrag=1
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- active: nfrag=2
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2  $END
+!---- active: nfrag=4
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- active: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- active: ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1
+ $END
+!---- active: ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- active: ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- active: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- active: ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+     2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+     1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+ $END
+!---- active: all settings, round 0
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 0
+ $END
+!---- active: all settings, round 1
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, -3, 6, 0
+ $END
+!---- active: all settings, round 2
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 0,
+         3, 4, 0,
+         1, 2, 0
+ $END
+!---- active: all settings, round 3
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 0,
+         2, -7, 22, 24, -28, 43, 44, 46, -49, 64, -66, 68, -70, 85, -88, 90, 0,
+         1, 8, -11, 13, 14, 23, 29, -33, 35, 45, 50, -55, 67, 71, -77, 89, 0,
+         12, 15, -21, 34, 36, -42, 56, -63, 79, -84, 0,
+         78, 0
+ $END
+!---- active: all settings, round 4
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 0
+ $END
+!---- sweep 0: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 1: nfrag=1 byfragment=on ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         3, 4, 0
+ $END
+!---- sweep 2: nfrag=0 byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 0
+ $END
+!---- sweep 3: nfrag=4 ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 4: ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+     2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+     1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+ $END
+!---- sweep 5:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 6: nfrag=1 ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1
+ $END
+!---- sweep 7: ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 8: nfrag=1 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 9: ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 10: nfrag=0 byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 0
+ $END
+!---- sweep 11: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 12: nfrag=4 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 13: nfrag=1 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 14: nfrag=0 ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 15: ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 16: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 17: nfrag=0
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0  $END
+!---- sweep 18: nfrag=2 ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 19: nfrag=4
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 20: nfrag=2 ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 21: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 22:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 23: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 24: nfrag=1 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 25: nfrag=1 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 26: nfrag=4 byfragment=on ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 0,
+         1, -3, 6, 0,
+         4, 5, 7, -10, 0,
+         0,
+         0
+ $END
+!---- sweep 27: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 28:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 29: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 30: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 31: ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+     2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+     1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+ $END
+!---- sweep 32: byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37,
+     39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 0
+ $END
+!---- sweep 33: nfrag=2 ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 34: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 35: nfrag=2 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2  $END
+!---- sweep 36: ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 37: nfrag=4
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 38: nfrag=0 byfragment=on ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 0
+ $END
+!---- sweep 39:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 40: nfrag=0 byfragment=on ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0 INDAT(1)= 0
+ $END
+!---- sweep 41: ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+     2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+     1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+ $END
+!---- sweep 42: byfragment=on ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 0
+ $END
+!---- sweep 43: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 44: nfrag=1
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 45: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 46:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 47: byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37,
+     39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 0
+ $END
+!---- sweep 48: nfrag=1 ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 49: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 50: ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 51: nfrag=4 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 52: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 53: nfrag=0 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0  $END
+!---- sweep 54: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 55: ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 1, 1, 2, 2, 1, 2, 2, 2, 2
+ $END
+!---- sweep 56: byfragment=on ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         3, 4, 0
+ $END
+!---- sweep 57: nfrag=4 ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 58: byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37,
+     39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 0
+ $END
+!---- sweep 59: nfrag=2 byfragment=on ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 0,
+         3, 4, 0,
+         1, 2, 0
+ $END
+!---- sweep 60: byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37,
+     39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 0
+ $END
+!---- sweep 61:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 62: nfrag=2
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2  $END
+!---- sweep 63: nfrag=4 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 64: ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+     2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+     1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+ $END
+!---- sweep 65: byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37,
+     39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 0
+ $END
+!---- sweep 66: nfrag=0 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0  $END
+!---- sweep 67: nfrag=2 ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2 INDAT(1)= 1
+ $END
+!---- sweep 68: nfrag=4 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 69:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 70: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 71: nfrag=4 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4  $END
+!---- sweep 72: ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 73: nfrag=1 byfragment=on ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 0
+ $END
+!---- sweep 74: nfrag=4 ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
+     2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+     1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+ $END
+!---- sweep 75: byfragment=on ids=runs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, -3, 6, 0
+ $END
+!---- sweep 76: nfrag=1 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 77: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 78: byfragment=on ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         2, -7, 22, 24, -28, 43, 44, 46, -49, 64, -66, 68, -70, 85, -88, 90, 0
+ $END
+!---- sweep 79: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 80: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 81: nfrag=2
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=2  $END
+!---- sweep 82: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 83: nfrag=1
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 84: nfrag=4 ids=pairs
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 2, 2, 1, 1
+ $END
+!---- sweep 85:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 86:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 87: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 88: nfrag=1
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 89:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 90: byfragment=on ids=alternating
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37,
+     39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 0
+ $END
+!---- sweep 91:
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 92: nfrag=1 ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 93: byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 94: nfrag=1 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1  $END
+!---- sweep 95: nfrag=4 ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=4 INDAT(1)= 1
+ $END
+!---- sweep 96: ids=many
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 2, 3, 3, 3, 3, 3,
+     3, 3, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 1, 1,
+     2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 1, 1,
+     1, 2, 2, 2, 2, 2, 2, 2, 4, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 2, 1
+ $END
+!---- sweep 97: nfrag=0 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0  $END
+!---- sweep 98: nfrag=0 byfragment=on
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=0  $END
+!---- sweep 99: byfragment=on ids=one
+!!!! Warning: FMO input is incomplete - you must complete by hand.
+ $FMO NFRAG=1 INDAT(1)= 0,
+         1, 0
+ $END

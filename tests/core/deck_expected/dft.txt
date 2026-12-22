@@ -1,0 +1,608 @@
+!---- default: base
+(nothing)
+!---- default: scf=1
+(nothing)
+!---- default: scf=2
+(nothing)
+!---- default: scf=3
+(nothing)
+!---- default: scf=4
+(nothing)
+!---- default: scf=5
+(nothing)
+!---- default: scf=6
+(nothing)
+!---- default: dft=on
+(nothing)
+!---- default: gridfree=on
+(nothing)
+!---- default: mp2=on
+(nothing)
+!---- default: ci=1
+(nothing)
+!---- default: ci=2
+(nothing)
+!---- default: ci=3
+(nothing)
+!---- default: ci=4
+(nothing)
+!---- default: ci=5
+(nothing)
+!---- default: ci=6
+(nothing)
+!---- default: cc=1
+(nothing)
+!---- default: cc=2
+(nothing)
+!---- default: cc=3
+(nothing)
+!---- default: cc=4
+(nothing)
+!---- default: cc=5
+(nothing)
+!---- default: cc=6
+(nothing)
+!---- default: cc=7
+(nothing)
+!---- default: cc=8
+(nothing)
+!---- default: cc=9
+(nothing)
+!---- default: cc=10
+(nothing)
+!---- default: cc=11
+(nothing)
+!---- default: cc=12
+(nothing)
+!---- default: cc=13
+(nothing)
+!---- default: cc=14
+(nothing)
+!---- default: cc=15
+(nothing)
+!---- default: cc=16
+(nothing)
+!---- default: functional=2
+(nothing)
+!---- default: functional=13
+(nothing)
+!---- default: aux=on
+(nothing)
+!---- default: three=on
+(nothing)
+!---- default: all settings, round 0
+(nothing)
+!---- default: all settings, round 1
+ $DFT METHOD=GRIDFREE $END
+!---- default: all settings, round 2
+(nothing)
+!---- default: all settings, round 3
+(nothing)
+!---- default: all settings, round 4
+(nothing)
+!---- default: all settings, round 5
+(nothing)
+!---- default: all settings, round 6
+(nothing)
+!---- default: all settings, round 7
+ $DFT METHOD=GRIDFREE $END
+!---- default: all settings, round 8
+(nothing)
+!---- default: all settings, round 9
+(nothing)
+!---- default: all settings, round 10
+(nothing)
+!---- default: all settings, round 11
+(nothing)
+!---- default: all settings, round 12
+(nothing)
+!---- default: all settings, round 13
+ $DFT METHOD=GRIDFREE $END
+!---- default: all settings, round 14
+(nothing)
+!---- default: all settings, round 15
+(nothing)
+!---- gridfree DFT: base
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: scf=1
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: scf=2
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: scf=3
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: scf=4
+(nothing)
+!---- gridfree DFT: scf=5
+(nothing)
+!---- gridfree DFT: scf=6
+(nothing)
+!---- gridfree DFT: dft=on
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: gridfree=on
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: mp2=on
+(nothing)
+!---- gridfree DFT: ci=1
+(nothing)
+!---- gridfree DFT: ci=2
+(nothing)
+!---- gridfree DFT: ci=3
+(nothing)
+!---- gridfree DFT: ci=4
+(nothing)
+!---- gridfree DFT: ci=5
+(nothing)
+!---- gridfree DFT: ci=6
+(nothing)
+!---- gridfree DFT: cc=1
+(nothing)
+!---- gridfree DFT: cc=2
+(nothing)
+!---- gridfree DFT: cc=3
+(nothing)
+!---- gridfree DFT: cc=4
+(nothing)
+!---- gridfree DFT: cc=5
+(nothing)
+!---- gridfree DFT: cc=6
+(nothing)
+!---- gridfree DFT: cc=7
+(nothing)
+!---- gridfree DFT: cc=8
+(nothing)
+!---- gridfree DFT: cc=9
+(nothing)
+!---- gridfree DFT: cc=10
+(nothing)
+!---- gridfree DFT: cc=11
+(nothing)
+!---- gridfree DFT: cc=12
+(nothing)
+!---- gridfree DFT: cc=13
+(nothing)
+!---- gridfree DFT: cc=14
+(nothing)
+!---- gridfree DFT: cc=15
+(nothing)
+!---- gridfree DFT: cc=16
+(nothing)
+!---- gridfree DFT: functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: functional=13
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: three=on
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: all settings, round 0
+(nothing)
+!---- gridfree DFT: all settings, round 1
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: all settings, round 2
+(nothing)
+!---- gridfree DFT: all settings, round 3
+(nothing)
+!---- gridfree DFT: all settings, round 4
+(nothing)
+!---- gridfree DFT: all settings, round 5
+(nothing)
+!---- gridfree DFT: all settings, round 6
+(nothing)
+!---- gridfree DFT: all settings, round 7
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: all settings, round 8
+(nothing)
+!---- gridfree DFT: all settings, round 9
+(nothing)
+!---- gridfree DFT: all settings, round 10
+(nothing)
+!---- gridfree DFT: all settings, round 11
+(nothing)
+!---- gridfree DFT: all settings, round 12
+(nothing)
+!---- gridfree DFT: all settings, round 13
+ $DFT METHOD=GRIDFREE $END
+!---- gridfree DFT: all settings, round 14
+(nothing)
+!---- gridfree DFT: all settings, round 15
+(nothing)
+!---- sweep 0: dft=on mp2=on ci=4 cc=16 functional=2 aux=on three=on
+(nothing)
+!---- sweep 1: scf=6 gridfree=on cc=9
+(nothing)
+!---- sweep 2: scf=4 gridfree=on cc=10 functional=13 aux=on
+(nothing)
+!---- sweep 3: gridfree=on mp2=on ci=4 cc=6 aux=on
+(nothing)
+!---- sweep 4: scf=2 dft=on mp2=on ci=1 functional=2 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 5: gridfree=on ci=4 functional=2
+(nothing)
+!---- sweep 6: scf=1 gridfree=on mp2=on functional=2 three=on
+(nothing)
+!---- sweep 7: dft=on aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 8: scf=4 dft=on mp2=on ci=1 functional=13 aux=on three=on
+(nothing)
+!---- sweep 9: dft=on aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 10: dft=on cc=11 aux=on three=on
+(nothing)
+!---- sweep 11: scf=1 gridfree=on ci=1 functional=2 aux=on
+(nothing)
+!---- sweep 12: gridfree=on mp2=on functional=2 aux=on three=on
+(nothing)
+!---- sweep 13: mp2=on ci=2 cc=11 three=on
+(nothing)
+!---- sweep 14: dft=on gridfree=on cc=6 functional=13
+(nothing)
+!---- sweep 15: dft=on aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 16: scf=2 gridfree=on cc=3 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 17: scf=6 dft=on cc=5 functional=2 aux=on
+(nothing)
+!---- sweep 18: gridfree=on cc=10 aux=on three=on
+(nothing)
+!---- sweep 19: scf=2 gridfree=on ci=2 cc=1 functional=2 aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 20: dft=on gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 21: scf=2 dft=on cc=11 aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 22: scf=3 dft=on mp2=on cc=12 functional=13 aux=on
+(nothing)
+!---- sweep 23: ci=2 functional=13 aux=on
+(nothing)
+!---- sweep 24: gridfree=on mp2=on ci=1 cc=15 functional=13 three=on
+(nothing)
+!---- sweep 25: dft=on gridfree=on mp2=on ci=1 three=on
+(nothing)
+!---- sweep 26: dft=on gridfree=on ci=2 aux=on
+(nothing)
+!---- sweep 27: scf=3 ci=2 functional=13
+(nothing)
+!---- sweep 28: scf=2 gridfree=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 29: dft=on mp2=on
+(nothing)
+!---- sweep 30: dft=on gridfree=on functional=13 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 31: dft=on mp2=on ci=4 functional=13 three=on
+(nothing)
+!---- sweep 32: gridfree=on mp2=on ci=5 functional=2 aux=on
+(nothing)
+!---- sweep 33: dft=on gridfree=on mp2=on ci=5 functional=2 aux=on
+(nothing)
+!---- sweep 34: gridfree=on cc=6 functional=13 aux=on three=on
+(nothing)
+!---- sweep 35: ci=4 functional=2 aux=on three=on
+(nothing)
+!---- sweep 36: mp2=on cc=3 functional=13 aux=on
+(nothing)
+!---- sweep 37: scf=3 dft=on mp2=on
+(nothing)
+!---- sweep 38: dft=on ci=5
+(nothing)
+!---- sweep 39: cc=9 three=on
+(nothing)
+!---- sweep 40: scf=2 gridfree=on mp2=on ci=6 cc=4 functional=2 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 41: dft=on mp2=on ci=5
+(nothing)
+!---- sweep 42: scf=5 dft=on ci=2 functional=2 three=on
+(nothing)
+!---- sweep 43: scf=5 dft=on gridfree=on ci=4 cc=9 functional=13 aux=on three=on
+(nothing)
+!---- sweep 44: scf=6 gridfree=on ci=4 three=on
+(nothing)
+!---- sweep 45: dft=on gridfree=on cc=10
+(nothing)
+!---- sweep 46: gridfree=on ci=6 aux=on three=on
+(nothing)
+!---- sweep 47: scf=5 dft=on mp2=on ci=2 cc=14 three=on
+(nothing)
+!---- sweep 48: scf=1 gridfree=on mp2=on cc=3 functional=2 aux=on
+(nothing)
+!---- sweep 49: scf=5 dft=on gridfree=on functional=2 aux=on
+(nothing)
+!---- sweep 50: dft=on gridfree=on mp2=on cc=2
+(nothing)
+!---- sweep 51: gridfree=on ci=4 cc=16 functional=13 aux=on three=on
+(nothing)
+!---- sweep 52: scf=3 functional=2 aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 53: dft=on ci=4 cc=11
+(nothing)
+!---- sweep 54: scf=3 dft=on ci=1
+(nothing)
+!---- sweep 55: mp2=on cc=6 aux=on
+(nothing)
+!---- sweep 56: scf=3 dft=on mp2=on cc=5 functional=13 aux=on
+(nothing)
+!---- sweep 57: cc=12 functional=2 three=on
+(nothing)
+!---- sweep 58: gridfree=on ci=1 cc=15 functional=13 aux=on three=on
+(nothing)
+!---- sweep 59: scf=6 dft=on mp2=on ci=4
+(nothing)
+!---- sweep 60: scf=4 dft=on gridfree=on functional=2
+(nothing)
+!---- sweep 61: scf=3 gridfree=on cc=7 functional=2 aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 62: gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 63: scf=3 ci=1 functional=13
+(nothing)
+!---- sweep 64: dft=on mp2=on ci=3 functional=13
+(nothing)
+!---- sweep 65: scf=2 ci=2 functional=13 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 66: scf=6 gridfree=on mp2=on cc=7 functional=13 aux=on
+(nothing)
+!---- sweep 67: dft=on gridfree=on cc=11 aux=on
+(nothing)
+!---- sweep 68: dft=on gridfree=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 69: dft=on gridfree=on aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 70: mp2=on aux=on
+(nothing)
+!---- sweep 71: scf=6 dft=on gridfree=on mp2=on aux=on
+(nothing)
+!---- sweep 72: scf=6 dft=on mp2=on ci=3 aux=on three=on
+(nothing)
+!---- sweep 73: scf=4 gridfree=on mp2=on ci=2 cc=15 three=on
+(nothing)
+!---- sweep 74: mp2=on ci=5 cc=7 functional=13 three=on
+(nothing)
+!---- sweep 75: dft=on ci=5 cc=13
+(nothing)
+!---- sweep 76: cc=16 aux=on
+(nothing)
+!---- sweep 77: scf=1 dft=on mp2=on ci=1 cc=7
+(nothing)
+!---- sweep 78: dft=on gridfree=on mp2=on cc=4 functional=13 aux=on
+(nothing)
+!---- sweep 79: scf=2 dft=on ci=3 aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 80: dft=on gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 81: dft=on gridfree=on cc=11 functional=2 aux=on three=on
+(nothing)
+!---- sweep 82: scf=4 dft=on ci=6 cc=11 functional=13 aux=on three=on
+(nothing)
+!---- sweep 83: mp2=on aux=on
+(nothing)
+!---- sweep 84: dft=on gridfree=on mp2=on cc=2 three=on
+(nothing)
+!---- sweep 85: gridfree=on mp2=on functional=2 three=on
+(nothing)
+!---- sweep 86: scf=1 cc=14
+(nothing)
+!---- sweep 87: scf=3 dft=on gridfree=on mp2=on cc=3
+(nothing)
+!---- sweep 88: scf=2 dft=on gridfree=on cc=13 functional=13 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 89: gridfree=on ci=4
+(nothing)
+!---- sweep 90: gridfree=on ci=6
+(nothing)
+!---- sweep 91: gridfree=on mp2=on functional=13 three=on
+(nothing)
+!---- sweep 92: dft=on gridfree=on functional=13 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 93: scf=3 gridfree=on mp2=on cc=15
+(nothing)
+!---- sweep 94: scf=6 mp2=on cc=4 functional=13 aux=on
+(nothing)
+!---- sweep 95: gridfree=on ci=4
+(nothing)
+!---- sweep 96: scf=6 gridfree=on ci=3 three=on
+(nothing)
+!---- sweep 97: dft=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 98: scf=4 dft=on mp2=on ci=5 cc=9 aux=on
+(nothing)
+!---- sweep 99: scf=1 ci=3 cc=8
+(nothing)
+!---- sweep 100: scf=2 cc=10 aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 101: scf=1 gridfree=on mp2=on ci=3 cc=2
+(nothing)
+!---- sweep 102: scf=6 dft=on gridfree=on ci=3 three=on
+(nothing)
+!---- sweep 103: mp2=on ci=4 cc=7 three=on
+(nothing)
+!---- sweep 104: scf=3 gridfree=on ci=4 cc=8
+(nothing)
+!---- sweep 105: dft=on gridfree=on ci=5 cc=11 functional=2 aux=on
+(nothing)
+!---- sweep 106: scf=3 gridfree=on mp2=on cc=13 functional=2 three=on
+(nothing)
+!---- sweep 107: dft=on aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 108: scf=6 dft=on ci=4 cc=16 aux=on
+(nothing)
+!---- sweep 109: scf=5 dft=on ci=1
+(nothing)
+!---- sweep 110: dft=on gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 111: dft=on mp2=on functional=2 three=on
+(nothing)
+!---- sweep 112: scf=5 dft=on gridfree=on ci=5 aux=on
+(nothing)
+!---- sweep 113: gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 114: ci=3 functional=2 three=on
+(nothing)
+!---- sweep 115: scf=4 dft=on gridfree=on mp2=on ci=6 cc=3 aux=on
+(nothing)
+!---- sweep 116: scf=3 dft=on gridfree=on ci=2 cc=8
+(nothing)
+!---- sweep 117: scf=6 dft=on gridfree=on mp2=on ci=5 functional=2 three=on
+(nothing)
+!---- sweep 118: mp2=on ci=4 functional=13 three=on
+(nothing)
+!---- sweep 119: dft=on gridfree=on mp2=on cc=13 aux=on three=on
+(nothing)
+!---- sweep 120: three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 121: scf=1 dft=on ci=2
+(nothing)
+!---- sweep 122: scf=2 mp2=on ci=2 functional=13 aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 123: scf=6 dft=on ci=2 aux=on
+(nothing)
+!---- sweep 124: scf=2 dft=on aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 125: scf=5 gridfree=on ci=5 cc=7
+(nothing)
+!---- sweep 126: dft=on gridfree=on mp2=on ci=1 cc=11
+(nothing)
+!---- sweep 127: mp2=on ci=4 functional=13 aux=on
+(nothing)
+!---- sweep 128: scf=3 dft=on gridfree=on aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 129: scf=1 ci=3 functional=13 aux=on three=on
+(nothing)
+!---- sweep 130: scf=5 gridfree=on mp2=on functional=13 aux=on three=on
+(nothing)
+!---- sweep 131: scf=3 dft=on cc=3 functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 132: dft=on gridfree=on ci=2 cc=12 functional=13 aux=on
+(nothing)
+!---- sweep 133: dft=on mp2=on ci=2
+(nothing)
+!---- sweep 134: scf=2 gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 135: mp2=on cc=6 functional=2
+(nothing)
+!---- sweep 136: gridfree=on cc=5 functional=2
+(nothing)
+!---- sweep 137: scf=1 ci=1 cc=13 aux=on three=on
+(nothing)
+!---- sweep 138: scf=3 gridfree=on ci=4 cc=14 functional=13 aux=on
+(nothing)
+!---- sweep 139: mp2=on ci=4 cc=4 three=on
+(nothing)
+!---- sweep 140: gridfree=on aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 141: scf=4 gridfree=on ci=6 cc=1
+(nothing)
+!---- sweep 142: scf=6 gridfree=on mp2=on ci=6 functional=2 aux=on three=on
+(nothing)
+!---- sweep 143: scf=6 dft=on ci=4 functional=13 three=on
+(nothing)
+!---- sweep 144: dft=on ci=5 functional=13 three=on
+(nothing)
+!---- sweep 145: gridfree=on functional=2 aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 146: gridfree=on mp2=on ci=4 functional=2
+(nothing)
+!---- sweep 147: gridfree=on mp2=on functional=13 three=on
+(nothing)
+!---- sweep 148: gridfree=on mp2=on ci=6 cc=10 three=on
+(nothing)
+!---- sweep 149: ci=4 aux=on
+(nothing)
+!---- sweep 150: scf=5 dft=on gridfree=on ci=2 functional=2 aux=on
+(nothing)
+!---- sweep 151: scf=1 dft=on gridfree=on mp2=on ci=6 aux=on three=on
+(nothing)
+!---- sweep 152: scf=2 dft=on ci=1 aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 153: scf=1 mp2=on aux=on three=on
+(nothing)
+!---- sweep 154: scf=3 gridfree=on mp2=on cc=5 functional=2 three=on
+(nothing)
+!---- sweep 155: dft=on gridfree=on mp2=on ci=1 cc=4 three=on
+(nothing)
+!---- sweep 156: scf=6 dft=on gridfree=on mp2=on aux=on three=on
+(nothing)
+!---- sweep 157: dft=on gridfree=on mp2=on cc=10 functional=13 aux=on three=on
+(nothing)
+!---- sweep 158: scf=5 gridfree=on cc=4 functional=13 aux=on
+(nothing)
+!---- sweep 159: scf=2 dft=on aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 160: dft=on gridfree=on mp2=on cc=4 three=on
+(nothing)
+!---- sweep 161: gridfree=on mp2=on three=on
+(nothing)
+!---- sweep 162: scf=3 dft=on gridfree=on mp2=on ci=6 aux=on
+(nothing)
+!---- sweep 163: scf=1 mp2=on aux=on
+(nothing)
+!---- sweep 164: scf=1 dft=on gridfree=on mp2=on functional=13 three=on
+(nothing)
+!---- sweep 165: mp2=on ci=5 cc=6 functional=13
+(nothing)
+!---- sweep 166: scf=3 aux=on three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 167: scf=6 ci=6 cc=9 aux=on three=on
+(nothing)
+!---- sweep 168: scf=5 dft=on ci=6
+(nothing)
+!---- sweep 169: dft=on functional=2 three=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 170: cc=7 functional=2 aux=on three=on
+(nothing)
+!---- sweep 171: dft=on mp2=on cc=13 three=on
+(nothing)
+!---- sweep 172: scf=6 cc=12 aux=on
+(nothing)
+!---- sweep 173: scf=2 mp2=on functional=13 three=on
+(nothing)
+!---- sweep 174: scf=4 gridfree=on mp2=on ci=3 cc=3 functional=2
+(nothing)
+!---- sweep 175: scf=3 cc=7 aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 176: gridfree=on mp2=on ci=5 aux=on
+(nothing)
+!---- sweep 177: dft=on gridfree=on ci=6 functional=13 aux=on three=on
+(nothing)
+!---- sweep 178: scf=5 ci=6 cc=5 functional=2 aux=on three=on
+(nothing)
+!---- sweep 179: mp2=on cc=5 three=on
+(nothing)
+!---- sweep 180: scf=4 dft=on mp2=on ci=1 cc=14 aux=on
+(nothing)
+!---- sweep 181: scf=1 dft=on gridfree=on functional=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 182: scf=2
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 183: scf=5 mp2=on cc=16 aux=on
+(nothing)
+!---- sweep 184: dft=on mp2=on functional=2 aux=on three=on
+(nothing)
+!---- sweep 185: gridfree=on ci=6 cc=10 functional=2 three=on
+(nothing)
+!---- sweep 186: dft=on mp2=on cc=3 three=on
+(nothing)
+!---- sweep 187: dft=on aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 188: dft=on cc=14 three=on
+(nothing)
+!---- sweep 189: gridfree=on mp2=on ci=5 cc=6
+(nothing)
+!---- sweep 190: aux=on
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 191: scf=5 dft=on cc=8 three=on
+(nothing)
+!---- sweep 192: scf=5 dft=on ci=4 cc=2 functional=13
+(nothing)
+!---- sweep 193: ci=6 cc=10 functional=2 aux=on
+(nothing)
+!---- sweep 194: scf=1 dft=on mp2=on three=on
+(nothing)
+!---- sweep 195: gridfree=on cc=8 functional=13 aux=on
+(nothing)
+!---- sweep 196: scf=1 gridfree=on functional=13
+ $DFT METHOD=GRIDFREE $END
+!---- sweep 197: dft=on mp2=on
+(nothing)
+!---- sweep 198: dft=on ci=2 cc=6 three=on
+(nothing)
+!---- sweep 199: dft=on gridfree=on mp2=on cc=13 functional=13 aux=on three=on
+(nothing)

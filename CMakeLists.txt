@@ -342,6 +342,17 @@ if(MMP_BUILD_TESTS)
         COMMAND core_writer_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # Every option of every GAMESS deck group writer, byte for byte.
+    # Update with: core_deck_options_test <prefs> <source dir> --update
+    add_executable(core_deck_options_test tests/core/core_deck_options_test.cpp)
+    target_link_libraries(core_deck_options_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_deck_options_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/deck-options
+        COMMAND core_deck_options_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+
     # Export writers (GAMESS $DATA, energies, frequencies, XYZ, MDL, VRML, POV) byte for byte.
     add_executable(core_export_writers_test tests/core/core_export_writers_test.cpp)
     target_link_libraries(core_export_writers_test PRIVATE macmolplt_core)
