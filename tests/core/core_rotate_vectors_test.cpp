@@ -7,11 +7,12 @@
  * Two kinds of input are used:
  *   - GAMESS logs that carry orbitals and d shells (S, P, L and D shells;
  *     none of the 49 examples has f or higher shells), read by the core reader;
+ *     exam13 was run with ISPHER=1; GAMESS still writes Cartesian vectors then;
  *   - a synthetic two-atom basis with S, L, P, D, F, G, H and I shells and
- *     random alpha and beta MO vectors, so that every shell type is rotated.
- * RotateVectors works on the Cartesian vector layout only
- * (GetNumBasisFuncs(false)); the spherical harmonic layout is not rotated and
- * is therefore not covered.
+ *     random alpha and beta MO vectors, so that every shell type is rotated;
+ *   - the same with the spherical harmonic shell types (2l+1 functions per
+ *     shell) mixed with Cartesian ones. No reader produces such shells.
+ * The spherical i shell is checked separately, see CheckSphericalI.
  *
  * Tolerance: the vectors, coefficients and amplitudes are float (epsilon
  * 1.2e-7). Rotating a d to i shell sums up to a few dozen products of three matrix
@@ -204,29 +205,27 @@ static void CheckLog(const std::string & src, const char * file) {
 	}
 }
 
-/// Two atoms, one shell of every coded type on each, random alpha and beta vectors.
-static void CheckSynthetic() {
+/// Two atoms, one shell of each of the given types on each, random alpha and beta vectors.
+static void CheckSynthetic(const std::string & label, const std::vector<short> & types) {
 	std::vector<mpAtom> atoms(2);
 	atoms[0].Position.x = 0.0f; atoms[0].Position.y = 0.0f; atoms[0].Position.z = 0.0f;
 	atoms[1].Position.x = 1.1f; atoms[1].Position.y = -0.4f; atoms[1].Position.z = 0.7f;
 
-	static const short types[] = {SShell, LShell, PShell, DShell, FShell, GShell, HShell, IShell};
-	static const long funcs[] = {1, 4, 3, 6, 10, 15, 21, 28};
-	BasisSet basis(2, 16);
+	BasisSet basis(2, static_cast<long>(2 * types.size()));
 	Random rng(12345);
 	for (long atom = 0; atom < 2; atom++) {
 		basis.BasisMap[2 * atom] = static_cast<long>(basis.Shells.size());
-		for (size_t t = 0; t < 8; t++) {
+		for (size_t t = 0; t < types.size(); t++) {
 			BasisShell shell;
 			shell.ShellType = types[t];
 			shell.NumPrims = 2;
-			const size_t width = (types[t] == LShell) ? 4 : 2;
+			const size_t width = (types[t] == LShell || types[t] == SHLShell) ? 4 : 2;
 			shell.Exponent = {0.35f + 0.1f * static_cast<float>(t), 1.4f + 0.2f * static_cast<float>(atom)};
 			shell.NormCoef.assign(width, 0.0f);
 			for (float & c : shell.NormCoef) c = 0.5f + 0.4f * std::fabs(rng.Next());
 			shell.InputCoef = shell.NormCoef;
 			basis.Shells.push_back(shell);
-			basis.NumFuncs += funcs[t];
+			basis.NumFuncs += shell.GetNumFuncs(false);
 			basis.NumShells++;
 		}
 		basis.BasisMap[2 * atom + 1] = static_cast<long>(basis.Shells.size()) - 1;
@@ -235,7 +234,72 @@ static void CheckSynthetic() {
 	OrbitalRec orbs(5, 4, numFuncs);
 	for (float & v : orbs.Vectors) v = rng.Next();
 	for (float & v : orbs.VectorsB) v = rng.Next();
-	CheckRotation("synthetic S/L/P/D/F/G/H/I basis", atoms, basis, orbs);
+	CheckRotation(label, atoms, basis, orbs);
+}
+
+/**
+ * The spherical i shell. CalculateMOAmplitude evaluates its function 1 with one
+ * power of z too many (x*z*z*(x4-10x2y2+5y4), degree 7), so its amplitudes are
+ * not those of an l = 6 shell and cannot be preserved by any rotation. The
+ * amplitude here is built from the amplitudes of the single functions with that
+ * z divided out again. When the kernel is fixed this division must be removed.
+ * One i shell on an atom at the origin, so the z is that of the point.
+ */
+static void CheckSphericalI() {
+	std::vector<mpAtom> atoms(1);
+	atoms[0].Position.x = 0.0f;
+	atoms[0].Position.y = 0.0f;
+	atoms[0].Position.z = 0.0f;
+	BasisSet basis(1, 1);
+	BasisShell shell;
+	shell.ShellType = SHIShell;
+	shell.NumPrims = 1;
+	shell.Exponent = {0.5f};
+	shell.NormCoef = {1.0f};
+	shell.InputCoef = shell.NormCoef;
+	basis.Shells.push_back(shell);
+	basis.BasisMap[0] = 0;
+	basis.BasisMap[1] = 0;
+	basis.NumShells = 1;
+	basis.NumFuncs = 13;
+
+	Matrix4D rotation;
+	MakeRotation(rotation);
+	Random rng(99);
+	OrbitalRec orbs(4, 0, 13);
+	for (float & v : orbs.Vectors) v = rng.Next();
+	const std::vector<float> original = orbs.Vectors;
+	orbs.RotateVectors(rotation, &basis, 1);
+
+	auto amplitude = [&](const float * coefficients, const CPoint3D & p) {
+		float sum = 0.0f;
+		for (int f = 0; f < 13; f++) {
+			std::vector<float> unit(13, 0.0f);
+			unit[static_cast<size_t>(f)] = 1.0f;
+			float value =
+				CalculateMOAmplitude(p.x, p.y, p.z, atoms.data(), &basis, unit.data(), 1, false);
+			if (f == 1) value /= p.z;
+			sum += coefficients[f] * value;
+		}
+		return sum;
+	};
+	float scale = 0.0f, worst = 0.0f;
+	long count = 0;
+	for (const CPoint3D & p : SamplePoints(atoms)) {
+		const CPoint3D q = Rotated(rotation, p);
+		if (std::fabs(p.z) < 0.2f || std::fabs(q.z) < 0.2f) continue; //too close to divide by z
+		for (size_t orb = 0; orb < 4; orb++) {
+			const float before = amplitude(&original[13 * orb], p);
+			scale = std::max(scale, std::fabs(before));
+			worst = std::max(worst, std::fabs(amplitude(&orbs.Vectors[13 * orb], q) - before));
+			count++;
+		}
+	}
+	const float tolerance = 1.0e-4f * scale + 1.0e-6f;
+	Check(count >= 8 && scale > 0.0f && worst <= tolerance,
+		  "spherical i shell: amplitudes unchanged (largest difference " + std::to_string(worst) +
+			  ", tolerance " + std::to_string(tolerance) + ", " + std::to_string(count) +
+			  " amplitudes)");
 }
 
 int main(int argc, char ** argv) {
@@ -248,6 +312,17 @@ int main(int argc, char ** argv) {
 	CheckLog(src, "exam18.log");	// SBKJC ECP: S, P, L and D shells
 	CheckLog(src, "exam15.log");
 	CheckLog(src, "exam43.log");
-	CheckSynthetic();
+	CheckLog(src, "exam13.log"); // ISPHER=1, Cartesian vectors
+	CheckSynthetic("synthetic S/L/P/D/F/G/H/I basis",
+				   {SShell, LShell, PShell, DShell, FShell, GShell, HShell, IShell});
+	// One type at a time, so a failure names it; the d shell after it moves if the count is wrong.
+	CheckSynthetic("spherical S/L/P shells", {SHSShell, SHLShell, SHPShell, DShell});
+	CheckSynthetic("spherical d shell", {SHDShell, DShell});
+	CheckSynthetic("spherical f shell", {SHFShell, DShell});
+	CheckSynthetic("spherical g shell", {SHGShell, DShell});
+	CheckSynthetic("spherical h shell", {SHHShell, DShell});
+	CheckSynthetic("spherical and Cartesian shells together",
+				   {SHSShell, SHDShell, FShell, SHFShell, SHGShell, PShell, SHHShell, DShell});
+	CheckSphericalI();
 	return gFailures ? 1 : 0;
 }

@@ -25,7 +25,8 @@
 #include "OrbitalsInternal.h"
 #include <algorithm>
 #include <cmath>
-
+#include <array>
+#include <map>
 
 //	Orbital class functions
 //		Constructors and destructor
@@ -461,6 +462,17 @@ public:
 			coefficients[target] = static_cast<float>(sum / layout.functions[target].weight);
 		}
 	}
+	/// The same for the monomial coefficients of a polynomial of degree l (no function weights).
+	std::vector<double> RotatePolynomial(int l, const std::vector<double> & polynomial) const {
+		const std::vector<double> & matrix = matrices[l - 2];
+		const size_t n = polynomial.size();
+		std::vector<double> result(n, 0.0);
+		for (size_t m = 0; m < n; m++)
+			for (size_t target = 0; target < n; target++)
+				result[target] += polynomial[m] * matrix[m * n + target];
+		return result;
+	}
+
 private:
 	std::vector<double> matrices[5];
 
@@ -500,6 +512,174 @@ private:
 	}
 };
 
+/// A polynomial in x, y, z: the coefficient of each monomial, keyed by its powers.
+/// Used to write down the spherical harmonic functions as they appear in the kernels.
+struct Polynomial {
+	std::map<std::array<int, 3>, double> terms;
+
+	Polynomial() = default;
+	Polynomial(double constant) { terms[{0, 0, 0}] = constant; }
+	static Polynomial Monomial(int px, int py, int pz) {
+		Polynomial result;
+		result.terms[{px, py, pz}] = 1.0;
+		return result;
+	}
+	friend Polynomial operator+(Polynomial a, const Polynomial & b) {
+		for (const auto & t : b.terms) a.terms[t.first] += t.second;
+		return a;
+	}
+	friend Polynomial operator-(const Polynomial & a, const Polynomial & b) {
+		return a + Polynomial(-1.0) * b;
+	}
+	friend Polynomial operator*(const Polynomial & a, const Polynomial & b) {
+		Polynomial result;
+		for (const auto & s : a.terms)
+			for (const auto & t : b.terms)
+				result.terms[{s.first[0] + t.first[0], s.first[1] + t.first[1],
+							  s.first[2] + t.first[2]}] += s.second * t.second;
+		return result;
+	}
+};
+
+/**
+ * The 2l+1 functions of the spherical harmonic d to i shells, in the order and
+ * with the relative normalization of CalculateMOAmplitude: a coefficient c
+ * stands for the term c times the polynomial. (Factors common to a whole shell
+ * do not matter to a rotation.)
+ *
+ * Function 1 of the i shell is written with the degree 6 it must have; the
+ * kernels multiply it by one z too many.
+ */
+std::vector<Polynomial> SphericalFunctions(int l) {
+	const Polynomial x = Polynomial::Monomial(1, 0, 0), y = Polynomial::Monomial(0, 1, 0),
+					 z = Polynomial::Monomial(0, 0, 1);
+	const Polynomial x2 = x * x, y2 = y * y, z2 = z * z, r2 = x2 + y2 + z2;
+	const Polynomial x3 = x * x2, x4 = x2 * x2, x5 = x2 * x3, x6 = x3 * x3;
+	const Polynomial y3 = y * y2, y4 = y2 * y2, y5 = y2 * y3, y6 = y3 * y3;
+	const Polynomial z3 = z * z2, z4 = z2 * z2, z5 = z2 * z3, z6 = z3 * z3;
+	const double s2 = std::sqrt(2.0), s3 = std::sqrt(3.0), s5 = std::sqrt(5.0), s7 = std::sqrt(7.0),
+				 s8 = std::sqrt(8.0), s11 = std::sqrt(11.0);
+	switch (l) {
+		case 2:
+			return {s3 * x * y, s3 * y * z, 0.5 * (3 * z2 - r2), s3 * x * z, s3 * 0.5 * (x2 - y2)};
+		case 3:
+			return {(s5 / s8) * (x3 - 3 * x * y2), (s5 * s3 * 0.5) * (x2 - y2) * z,
+					(s3 / s8) * x * (5 * z2 - r2), 0.5 * z * (5 * z2 - 3 * r2),
+					(s3 / s8) * y * (5 * z2 - r2), (s5 * s3) * x * y * z,
+					(s5 / s8) * y * (3 * x2 - y2)};
+		case 4:
+			return {(s5 * s7 / 8.0) * (x4 + y4 - 6 * x2 * y2),
+					(s5 * s7 / s8) * (x2 - 3 * y2) * x * z,
+					(s5 / 4) * (x2 - y2) * (7 * z2 - r2),
+					(s5 / s8) * x * z * (7 * z2 - 3 * r2),
+					(1 / 8.0) * (35 * z4 - 30 * z2 * r2 + 3 * r2 * r2),
+					(s5 / s8) * y * z * (7 * z2 - 3 * r2),
+					(s5 / 2) * x * y * (7 * z2 - r2),
+					(s5 * s7 / s8) * y * z * (3 * x2 - y2),
+					(s5 * s7 / 2) * x * y * (x2 - y2)};
+		case 5:
+			return {(3 * s7 / (4 * s2)) * (x5 + 5 * x * y4 - 10 * x3 * y2),
+					(s5 * s7 * 3 / 4) * (x4 - 6 * x2 * y2 + y4) * z,
+					(s5 * s7 / (4 * s2)) * (x3 - 3 * x * y2) * (9 * z2 - r2),
+					(s7 * s5 * s3 / 2) * (x2 - y2) * (3 * z3 - z * r2),
+					(s5 * s3 / 4) * x * (21 * z4 - 14 * z2 * r2 + r2 * r2),
+					0.25 * (63 * z5 - 70 * z3 * r2 + 15 * z * r2 * r2),
+					(s5 * s3 / 4) * y * (21 * z4 - 14 * z2 * r2 + r2 * r2),
+					(s7 * s5 * s3) * x * y * z * (3 * z2 - r2),
+					(s5 * s7 / (4 * s2)) * (3 * x2 * y - y3) * (9 * z2 - r2),
+					(s5 * s7 * 3 / 4) * (x2 * y - y3) * x * z,
+					(3 * s7 / (4 * s2)) * (5 * x4 * y - 10 * x2 * y3 + y5)};
+		case 6:
+			return {(s11 * s7 * s3 / (4 * s2)) * (x6 - 15 * x4 * y2 + 15 * x2 * y4 - y6),
+					(s7 * 3 * s11 / s8) * x * z * (x4 - 10 * x2 * y2 + 5 * y4),
+					(s7 * 3 / 4) * (x4 - 6 * x2 * y2 + y4) * (11 * z2 - r2),
+					(s7 * s5 * s3 / s8) * z * (11 * z2 - 3 * r2) * (x3 - 3 * x * y2),
+					(s7 * s5 * s3 / std::sqrt(32.0)) * (x2 - y2) *
+						(33 * z4 - 18 * z2 * r2 + r2 * r2),
+					(s7 * s3 / 2) * x * z * (33 * z4 - 30 * z2 * r2 + 5 * r2 * r2),
+					0.25 * (231 * z6 - 315 * z4 * r2 + 105 * z2 * r2 * r2 - 5 * r2 * r2 * r2),
+					(s7 * s3 / 2) * y * z * (33 * z4 - 30 * z2 * r2 + 5 * r2 * r2),
+					(s7 * s5 * s3 / s8) * x * y * (33 * z4 - 18 * z2 * r2 + r2 * r2),
+					(s7 * s5 * s3 / s8) * z * (11 * z2 - 3 * r2) * (3 * x2 * y - y3),
+					(s7 * 3) * x * y * (x2 - y2) * (11 * z2 - r2),
+					(s7 * 3 * s11 / s8) * (y4 + 5 * x4 - 10 * x2 * y2) * y * z,
+					(s11 * s7 * s3 / s8) * x * y * (3 * x4 - 10 * x2 * y2 + 3 * y4)};
+	}
+	return {};
+}
+
+/// The spherical functions of one l as monomial coefficients, and the way back.
+struct SphericalShellBasis {
+	size_t numFunctions;
+	size_t numMonomials;
+	/// numMonomials x numFunctions: column m is function m in the monomials of the Cartesian layout.
+	std::vector<double> toMonomials;
+	/// numFunctions x numMonomials: the least squares inverse of toMonomials, exact for
+	/// polynomials in the span of the functions.
+	std::vector<double> fromMonomials;
+};
+
+SphericalShellBasis MakeSphericalShellBasis(const CartesianShellLayout & layout) {
+	const std::vector<Polynomial> functions = SphericalFunctions(layout.angularMomentum);
+	SphericalShellBasis basis;
+	const size_t m = basis.numFunctions = functions.size();
+	const size_t n = basis.numMonomials = layout.functions.size();
+	basis.toMonomials.assign(n * m, 0.0);
+	for (size_t f = 0; f < m; f++)
+		for (const auto & t : functions[f].terms)
+			basis
+				.toMonomials[static_cast<size_t>(layout.IndexOf(t.first[0], t.first[1])) * m + f] +=
+				t.second;
+
+	//Solve (A^T A) X = A^T by Gauss-Jordan elimination. The functions are independent, so
+	//A^T A is positive definite and needs no pivoting.
+	std::vector<double> normal(m * m, 0.0);
+	std::vector<double> & inverse = basis.fromMonomials;
+	inverse.assign(m * n, 0.0);
+	for (size_t i = 0; i < m; i++) {
+		for (size_t j = 0; j < m; j++)
+			for (size_t k = 0; k < n; k++)
+				normal[i * m + j] += basis.toMonomials[k * m + i] * basis.toMonomials[k * m + j];
+		for (size_t k = 0; k < n; k++) inverse[i * n + k] = basis.toMonomials[k * m + i];
+	}
+	for (size_t col = 0; col < m; col++) {
+		const double pivot = normal[col * m + col];
+		for (size_t j = 0; j < m; j++) normal[col * m + j] /= pivot;
+		for (size_t k = 0; k < n; k++) inverse[col * n + k] /= pivot;
+		for (size_t row = 0; row < m; row++) {
+			if (row == col) continue;
+			const double factor = normal[row * m + col];
+			for (size_t j = 0; j < m; j++) normal[row * m + j] -= factor * normal[col * m + j];
+			for (size_t k = 0; k < n; k++) inverse[row * n + k] -= factor * inverse[col * n + k];
+		}
+	}
+	return basis;
+}
+
+/// Rotates the coefficients (in place) of one spherical harmonic shell of angular
+/// momentum l (2 to 6): expand in monomials, rotate those, project back. A rotation
+/// keeps solid harmonics of degree l among themselves, so nothing is lost.
+void RotateSphericalShell(const CartesianShellRotation & shells, int l, float * coefficients) {
+	static const std::vector<SphericalShellBasis> bases = [] {
+		std::vector<SphericalShellBasis> result;
+		for (const CartesianShellLayout & layout : CartesianLayouts())
+			result.push_back(MakeSphericalShellBasis(layout));
+		return result;
+	}();
+	const SphericalShellBasis & basis = bases[static_cast<size_t>(l - 2)];
+	const size_t m = basis.numFunctions, n = basis.numMonomials;
+	std::vector<double> polynomial(n, 0.0);
+	for (size_t k = 0; k < n; k++)
+		for (size_t f = 0; f < m; f++)
+			polynomial[k] += basis.toMonomials[k * m + f] * coefficients[f];
+	const std::vector<double> rotated = shells.RotatePolynomial(l, polynomial);
+	for (size_t f = 0; f < m; f++) {
+		double sum = 0.0;
+		for (size_t k = 0; k < n; k++) sum += basis.fromMonomials[f * n + k] * rotated[k];
+		coefficients[f] = static_cast<float>(sum);
+	}
+}
+
 /// Rotates the p functions (three coefficients) as a vector.
 void RotatePFunctions(const Matrix4D rotation, float * coefficients) {
 	CPoint3D PVec, resultVec;
@@ -522,14 +702,17 @@ void RotateOrbital(const Matrix4D rotation, const CartesianShellRotation & shell
 		for (long ishell=shellRange.first; ishell<=shellRange.last; ishell++) {
 			switch (basis.Shells[ishell].ShellType) {
 				case SShell:	//No rotation needed!
+				case SHSShell:
 					ivec++;
 				break;
 				case LShell:	//The s part is unchanged, then the p part
+				case SHLShell:
 					ivec++;
 					RotatePFunctions(rotation, &MOVector[ivec]);
 					ivec += 3;
 				break;
 				case PShell:
+				case SHPShell:
 					RotatePFunctions(rotation, &MOVector[ivec]);
 					ivec += 3;
 				break;
@@ -553,6 +736,26 @@ void RotateOrbital(const Matrix4D rotation, const CartesianShellRotation & shell
 					shells.Rotate(6, &MOVector[ivec]);
 					ivec += 28;
 				break;
+				case SHDShell:
+					RotateSphericalShell(shells, 2, &MOVector[ivec]);
+					ivec += 5;
+					break;
+				case SHFShell:
+					RotateSphericalShell(shells, 3, &MOVector[ivec]);
+					ivec += 7;
+					break;
+				case SHGShell:
+					RotateSphericalShell(shells, 4, &MOVector[ivec]);
+					ivec += 9;
+					break;
+				case SHHShell:
+					RotateSphericalShell(shells, 5, &MOVector[ivec]);
+					ivec += 11;
+					break;
+				case SHIShell:
+					RotateSphericalShell(shells, 6, &MOVector[ivec]);
+					ivec += 13;
+					break;
 			}
 		}
 	}

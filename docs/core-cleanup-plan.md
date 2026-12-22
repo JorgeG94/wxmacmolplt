@@ -5,8 +5,8 @@ Status (2026-12-22): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
 `src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
 1-4 and 6 done, step 5 open (see its notes); stage 6 done apart from
-`enum class` and `-Wswitch`; stage 8 done apart from the spherical layout in
-`RotateVectors`; stages 7 and 9 started (see their notes). Every
+`enum class` and `-Wswitch`; stage 8 done apart from the spherical i shell
+function noted there; stages 7 and 9 started (see their notes). Every
 first-party target builds with `-Wall -Wextra -Werror` on GCC and Clang
 (`MMP_WARNINGS_AS_ERRORS`, see AGENTS.md); fixing what that found is in
 the history from e329285 to 45e9ef0.
@@ -629,8 +629,11 @@ time as the named stages without sharing a file.
   selected orbital set, and the orbital and density buffers are vectors
   (`core/worker-threads-*`, `core/density-grids`, `core/surface-update`).
   `Matrix2D::SVD` is a correct SVD for any shape (`core/svd`; the sort
-  dropped V and corrupted tall matrices). Open: the spherical layout in
-  `RotateVectors`.
+  dropped V and corrupted tall matrices). `RotateVectors` also rotates
+  shells stored with a spherical harmonic shell type (no reader makes them:
+  GAMESS vectors are Cartesian even with ISPHER=1, and MolDen spherical
+  orbitals are skipped). Open: function 1 of the spherical i shell has one
+  power of z too many in `CalculateMOAmplitude` and the 3D grid kernel.
 
 ### 9. Globals, headers and layering (small to medium; last)
 
