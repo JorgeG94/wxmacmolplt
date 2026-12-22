@@ -4,6 +4,7 @@
  * The core doesn't depend on a UI: messages go to a sink, stderr by default.
  * The application installs a sink that forwards them to the wx log, which
  * shows them in a dialog.
+ * Diagnostics for developers, never shown to the user, go to Log.h instead.
  */
 
 #ifndef MMP_MESSAGES_H

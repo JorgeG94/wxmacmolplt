@@ -19,7 +19,6 @@
 #include "BFiles.h"
 #include "myFiles.h"
 #include "FileReader.h"
-#include <iostream>
 
 //#include "mat2quat.h"
 #include "InputData.h"
@@ -29,7 +28,6 @@
 #include <stdio.h>
 #include <cctype>
 #include <fstream>
-#include <iostream>
 //using namespace std;
 #include <new>
 
@@ -605,7 +603,6 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						// look for fragment definition
 						found_it = Buffer->FindGroup(token);
 						if (!found_it) {
-							std::cout << "didn't find group " << token << std::endl;
 							LogMessage("Unable to locate correct EFP2 fragment definition group named %s", token);
 							throw DataError();
 						}

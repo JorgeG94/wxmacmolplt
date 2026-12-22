@@ -25,6 +25,7 @@
 #include "SurfaceTypes.h"
 #include "myFiles.h"
 #include "StringFormat.h"
+#include "Log.h"
 #include <string.h>
 #include <new>
 #include <algorithm>
@@ -171,7 +172,6 @@ const Matrix4D& MoleculeData::GetRotationMatrix() const {
 	return TotalRotation;
 }
 
-#include <iostream>
 //routine calculates the cartesian center of the molecule and offsets the 
 //coordinate system of the window to match the moleculer center.
 void MoleculeData::CenterModelWindow(void) {
@@ -375,17 +375,13 @@ void MoleculeData::FlipRotation(short theItem) {
 	Camera::TrackballRotate(p, q, sphereCenter, sphereRadius,
 							TotalRotation, rotationMatrix);
 	float *m = (float *) rotationMatrix;
-	std::cout << "m[#](# in 0,16): " << std::endl
-		<< m[0] << ", " << m[1] << ", " << m[2] << ", " << m[3] << ", " <<
-										   std::endl
-		<< m[4] << ", " << m[5] << ", " << m[6] << ", " << m[7] << ", " <<
-										   std::endl
-		<< m[8] << ", " << m[9] << ", " << m[10] << ", " << m[11] << ", " <<
-										   std::endl
-		<< m[12] << ", " << m[13] << ", " << m[14] << ", " << m[15] << std::endl;
+	MMP_LOG_DEBUG("FlipRotation matrix: [%g %g %g %g] [%g %g %g %g] "
+				  "[%g %g %g %g] [%g %g %g %g]",
+				  m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12],
+				  m[13], m[14], m[15]);
 
-/* Concatenate the new rotation with the current rotation */
-//Mulitply twice since the rotate generated is 90 degrees and we want 180
+	/* Concatenate the new rotation with the current rotation */
+	//Mulitply twice since the rotate generated is 90 degrees and we want 180
 	MultiplyMatrix (rotationMatrix, TotalRotation, tempcopyMatrix);
 	CopyMatrix (tempcopyMatrix, TotalRotation);
 	MultiplyMatrix (rotationMatrix, TotalRotation, tempcopyMatrix);

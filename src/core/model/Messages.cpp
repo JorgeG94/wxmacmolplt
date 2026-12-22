@@ -1,5 +1,7 @@
 #include "Messages.h"
 
+#include "Log.h"
+
 #include <cstdarg>
 #include <cstdio>
 #include <string>
@@ -15,6 +17,13 @@ void SetMessageSink(MessageSink sink) {
 	gMessageSink = sink ? sink : StderrSink;
 }
 
+// Every user message is also logged, at Info even for warnings: the default
+// threshold would otherwise print those twice on stderr.
+static void Send(MessageLevel level, const char * message) {
+	MMP_LOG_INFO("to user%s: %s", level == kMessageWarning ? ", warning" : "", message);
+	gMessageSink(level, message);
+}
+
 static void Emit(MessageLevel level, const char * format, va_list args) {
 	va_list copy;
 	va_copy(copy, args);
@@ -23,7 +32,7 @@ static void Emit(MessageLevel level, const char * format, va_list args) {
 	if (len < 0) return;
 	std::vector<char> buffer(len + 1);
 	vsnprintf(buffer.data(), buffer.size(), format, args);
-	gMessageSink(level, buffer.data());
+	Send(level, buffer.data());
 }
 
 void LogMessage(const char * format, ...) {
@@ -40,9 +49,7 @@ void LogWarning(const char * format, ...) {
 	va_end(args);
 }
 
-void MessageAlert(const char * message) {
-	gMessageSink(kMessageInfo, message ? message : "");
-}
+void MessageAlert(const char * message) { Send(kMessageInfo, message ? message : ""); }
 
 static bool NoUIYesNo(const char *) { return false; }
 static std::string NoUIChooseFile(const char *) { return std::string(); }

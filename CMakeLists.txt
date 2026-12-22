@@ -300,6 +300,26 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/string-format COMMAND core_string_format_test)
 
+    add_executable(core_log_test tests/core/core_log_test.cpp)
+    target_link_libraries(core_log_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_log_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/log COMMAND core_log_test)
+    # The log reads its environment once, so each setting is a run of its own.
+    add_test(NAME core/log-env-file
+        COMMAND core_log_test env-file ${CMAKE_BINARY_DIR}/core_log_env_file.txt)
+    set_tests_properties(core/log-env-file PROPERTIES ENVIRONMENT
+        "MMP_LOG=DEBUG;MMP_LOG_FILE=${CMAKE_BINARY_DIR}/core_log_env_file.txt")
+    add_test(NAME core/log-env-bad-level
+        COMMAND core_log_test env-bad-level ${CMAKE_BINARY_DIR}/core_log_env_level.txt)
+    set_tests_properties(core/log-env-bad-level PROPERTIES ENVIRONMENT
+        "MMP_LOG=loud;MMP_LOG_FILE=${CMAKE_BINARY_DIR}/core_log_env_level.txt")
+    add_test(NAME core/log-env-bad-file
+        COMMAND core_log_test env-bad-file ${CMAKE_BINARY_DIR}/core_log_env_stderr.txt)
+    set_tests_properties(core/log-env-bad-file PROPERTIES ENVIRONMENT
+        "MMP_LOG=;MMP_LOG_FILE=${CMAKE_BINARY_DIR}/no-such-directory/log.txt")
+
     add_executable(core_bufferfile_test tests/core/core_bufferfile_test.cpp)
     target_link_libraries(core_bufferfile_test PRIVATE macmolplt_core)
     if(MSVC)
