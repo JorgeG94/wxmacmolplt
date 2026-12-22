@@ -10,6 +10,9 @@
 #include "GlobalExceptions.h"
 #include "myFiles.h"
 #include "AppPrefs.h"
+#include "Log.h"
+#include <cerrno>
+#include <cstring>
 
 extern BuilderInterface * BuilderTool;
 
@@ -426,9 +429,7 @@ wxPanel *BuilderDlg::GetPeriodicPanel(void) {
 
 	elements = new element_t[nelements];
 	if (elements == NULL) {
-		fprintf(stderr, "[%s:%d] Couldn't make room for buttons.\n",
-			__FILE__, __LINE__);
-		perror("");
+		MMP_LOG_ERROR("Couldn't make room for buttons: %s", strerror(errno));
 		exit(1);
 	}
 

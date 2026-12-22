@@ -2,13 +2,12 @@
 
 #include "GLBondDrawing.h"
 #include "Globals.h"
+#include "Log.h"
 #include "Math3D.h"
 #include "MyTypes.h"
 #include "Scene.h"
 #include "Prefs.h"
 #include "mmp_gl.h"
-
-#include <iostream>
 
 #ifdef __WXMSW__
 #define GL_RESCALE_NORMAL 0x803A
@@ -192,7 +191,10 @@ void GLPreviewRenderer::Draw(const PreviewFrame & frame) {
 
 	GLenum err = glGetError();
 	if (err != GL_NO_ERROR) {
-		std::cout << "gluErrorString(err): " << gluErrorString(err) << std::endl;
+		const GLubyte * text = gluErrorString(err);
+		MMP_LOG_ERROR("OpenGL error 0x%x after drawing the builder preview: %s",
+					  static_cast<unsigned int>(err),
+					  text ? reinterpret_cast<const char *>(text) : "(unknown)");
 	}
 
 }

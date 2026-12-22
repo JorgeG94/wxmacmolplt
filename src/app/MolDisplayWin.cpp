@@ -62,6 +62,7 @@
 #include <stdio.h>
 #endif
 #include <chrono>
+#include "Log.h"
 #include <algorithm>
 
 extern WinPrefs * gPreferences;
@@ -3254,7 +3255,8 @@ void MolDisplayWin::AbortOpen(const char * msg) {
 	{
 		Close(true);
 	}
-	
+
+	MMP_LOG_INFO("Open aborted: %s", msg ? msg : "(no message)");
 	if (msg != NULL) MessageAlert(msg);
 } /* AbortOpen */
 
@@ -3262,9 +3264,13 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	//This is modeled on OpenTextFile in the Mac version
 	long                test=0;
 	TextFileType type = kUnknown;
-	
+
+	const std::string path(fileName.mb_str(wxConvUTF8));
+	const auto start = std::chrono::steady_clock::now();
+	bool aborted = false;
 	FILE * myfile = fopen(fileName.mb_str(wxConvUTF8), "rb");
 	if (myfile == NULL) {
+		MMP_LOG_INFO("Unable to open %s", path.c_str());
 		if (append)
 			AbortOpen("Unable to open the requested file.");
 		else
@@ -3304,6 +3310,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 				}
 			}
 		}
+		MMP_LOG_INFO("Reading %s (file type %d)", path.c_str(), static_cast<int>(type));
 		BeginOperation();
 		FileReader reader(MainData, Prefs, ProgressInd);
 		reader.SetSourcePath(std::string(fileName.mb_str(wxConvUTF8)));
@@ -3327,7 +3334,10 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 			AbortOpen(NULL);
 		}
 		// A reader that gave up leaves closing or resetting the window to us.
-		if (reader.Aborted()) AbortOpen(reader.AbortMessage());
+		if (reader.Aborted()) {
+			aborted = true;
+			AbortOpen(reader.AbortMessage());
+		}
 	}
 	catch (const std::bad_alloc &) {//Out of memory error
 		if (!append)
@@ -3358,6 +3368,18 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	if (Buffer) delete Buffer;      //Done reading so free up the buffer
 	fclose(myfile);					//Text files are not used after opening so close it immediately
 	FinishOperation();				//Close the progress dialog, if opened
+
+	// MainData is only this file's when the read succeeded.
+	if (test > 0 && !aborted) {
+		const Frame * frame = MainData->GetCurrentFramePtr();
+		MMP_LOG_INFO(
+			"Read %s: %ld frames, %ld atoms in the current one, %.0f ms", path.c_str(),
+			MainData->GetNumFrames(), frame ? frame->GetNumAtoms() : 0L,
+			std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+				.count());
+	} else {
+		MMP_LOG_INFO("Reading %s failed", path.c_str());
+	}
 
 	if (test && !append) {//Note test is left 0 if any exception occurs(which causes Window to be deleted)
 		if ((type != CMLFile) || (test < 10)) ResetModel(true);

@@ -1,11 +1,11 @@
 #include <iomanip>
-#include <iostream>
 #include <map>
 #include <vector>
 #include <sstream>
 
 #include "Geometries.h"
 #include "Globals.h"
+#include "Log.h"
 #include "Math3D.h"
 #include <algorithm>
 
@@ -631,21 +631,27 @@ void IssueTriangleOcta(float *verts,
 		outs << std::fixed << v0.x << "," << v0.y << "," << v0.z;
 		it0 = vidx_map.find(outs.str());
 		if (it0 == vidx_map.end()) {
-			std::cout << "Bad: outs.str(): " << outs.str() << std::endl;
+			MMP_LOG_ERROR("Sphere tessellation: vertex (%s) is missing from the "
+						  "vertex index, so a face will be wrong",
+						  outs.str().c_str());
 		}
 		outs.str("");
 
 		outs << std::fixed << v1.x << "," << v1.y << "," << v1.z;
 		it1 = vidx_map.find(outs.str());
 		if (it1 == vidx_map.end()) {
-			std::cout << "Bad: outs.str(): " << outs.str() << std::endl;
+			MMP_LOG_ERROR("Sphere tessellation: vertex (%s) is missing from the "
+						  "vertex index, so a face will be wrong",
+						  outs.str().c_str());
 		}
 		outs.str("");
 
 		outs << std::fixed << v2.x << "," << v2.y << "," << v2.z;
 		it2 = vidx_map.find(outs.str());
 		if (it2 == vidx_map.end()) {
-			std::cout << "Bad: outs.str(): " << outs.str() << std::endl;
+			MMP_LOG_ERROR("Sphere tessellation: vertex (%s) is missing from the "
+						  "vertex index, so a face will be wrong",
+						  outs.str().c_str());
 		}
 		outs.str("");
 
