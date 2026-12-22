@@ -496,16 +496,19 @@ void GuessGroup::InitData(void) {
 	GuessType = 0;
 	Options = 0;
 }
+short GuessGroup::EffectiveVecSource(std::size_t numOrbitalSets) const {
+	if (VecSource == 1 || numOrbitalSets == 0) return 1;
+	if (VecSource >= 2 && static_cast<std::size_t>(VecSource) <= numOrbitalSets + 1)
+		return VecSource;
+	return 2;
+}
 /// NORB for GUESS=MOREAD: the group's setting, or when that is zero a guess from
 /// the orbital set the vectors come from.
 static long MOReadOrbitalCount(const GuessGroup & guess, const Frame & frame) {
 	long nOrbs = guess.GetNumOrbs();
 	if (nOrbs) return nOrbs;
 	const std::vector<OrbitalRec *> * Orbs = frame.GetOrbitalSetVector();
-	if (Orbs->empty()) return 0;
-	//sources 2 to size + 1 name the orbital sets
-	short tempVec = guess.GetVecSource();
-	if ((tempVec <= 0) || (tempVec > static_cast<long>(Orbs->size()) + 1)) tempVec = 2;
+	const short tempVec = guess.EffectiveVecSource(Orbs->size());
 	if (tempVec <= 1) return 0;
 	const OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
 	nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
@@ -548,22 +551,19 @@ void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
 	if (GetGuess() == 3) {
 		Frame * lFrame = lData->GetCurrentFramePtr();
 		BasisSet * lBasis = lData->GetBasisSet();
-		short tempVec = GetVecSource();
 		const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
 		// Without a basis set the number of basis functions is unknown, so no $VEC
 		// group can be written: leave the same reminder as for a missing orbital set.
-		if (lBasis && (tempVec != 1)&&(Orbs->size() > 0)) {
+		const short tempVec = EffectiveVecSource(Orbs->size());
+		if (lBasis && tempVec > 1) {
 			long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
-			if ((tempVec<=0)||(tempVec > (static_cast<long>(Orbs->size()) + 1))) tempVec = 2;
-			if (tempVec > 1) {
-				OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
-				long nOrbs = GetNumOrbs();
-				if (nOrbs <= 0) {	//Setup the default value for the orbital count
-					nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
-					if (nOrbs <= 0) nOrbs = OrbSet->getNumAlphaOrbitals();
-				}
-				OrbSet->WriteVecGroup(File, NumBasisFuncs, nOrbs);
+			OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
+			long nOrbs = GetNumOrbs();
+			if (nOrbs <= 0) { //Setup the default value for the orbital count
+				nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
+				if (nOrbs <= 0) nOrbs = OrbSet->getNumAlphaOrbitals();
 			}
+			OrbSet->WriteVecGroup(File, NumBasisFuncs, nOrbs);
 		} else {
 			File->WriteLine("You must provide a $VEC group here!", true);
 		}

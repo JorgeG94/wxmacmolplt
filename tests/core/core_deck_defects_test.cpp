@@ -8,6 +8,8 @@
 #include "Globals.h"
 #include "InputData.h"
 #include "MyTypes.h"
+#include "XML.hpp"
+#include "CML.h"
 
 #include <cstdio>
 #include <string>
@@ -97,12 +99,37 @@ void CheckFragmentAtoms() {
 	}
 }
 
+/// The vector source of $GUESS=MOREAD for a frame with a given number of
+/// orbital sets. A negative source can only come from a file.
+void CheckEffectiveVecSource() {
+	struct Case {
+		int stored;
+		std::size_t sets;
+		short expected;
+	};
+	const Case cases[] = {
+		{0, 3, 2},     {-3, 3, 2}, {1, 3, 1},  {2, 3, 2}, {4, 3, 4}, {5, 3, 2},
+		{32767, 3, 2}, {0, 0, 1},  {-3, 0, 1}, {1, 0, 1}, {2, 0, 1}, {32767, 0, 1},
+	};
+	for (const Case & c : cases) {
+		GuessGroup guess;
+		XMLElement xml("GuessGroup");
+		xml.addChildElement(CML_convert(MMP_IOGGVecSource), std::to_string(c.stored).c_str());
+		guess.ReadXML(&xml);
+		const std::string which =
+			"source " + std::to_string(c.stored) + ", " + std::to_string(c.sets) + " sets";
+		Check(guess.GetVecSource() == c.stored, which + ": stored as read");
+		Check(guess.EffectiveVecSource(c.sets) == c.expected, which);
+	}
+}
+
 } // namespace
 
 int main() {
 	CheckModeFollow();
 	CheckEnumRanges();
 	CheckFragmentAtoms();
+	CheckEffectiveVecSource();
 	std::printf("%d failures\n", gFailures);
 	return gFailures == 0 ? 0 : 1;
 }

@@ -23,6 +23,7 @@
 #ifndef __MyTypes__
 #include "MyTypes.h"
 #endif
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -576,6 +577,11 @@ class GuessGroup {
 		inline short SetGuess(short NewGuess) {if ((NewGuess<0)||(NewGuess>=NumberGuessTypes)) return -1; GuessType = NewGuess; return GetGuess();};
 		inline short GetVecSource(void) const {return VecSource;};
 		inline void SetVecSource(short NewVal) {if (NewVal>0) VecSource = NewVal;};
+		/// The vector source a deck is written with, for a frame holding
+		/// numOrbitalSets orbital sets. 1 is "by hand later"; 2 to
+		/// numOrbitalSets + 1 name orbital set (result - 2). Any other stored
+		/// value stands for the first set (2), and without sets the result is 1.
+		short EffectiveVecSource(std::size_t numOrbitalSets) const;
 		inline long GetNumOrbs(void) const {return NumOrbs;};
 		inline long SetNumOrbs(long NewNum) {if (NewNum >= 0) NumOrbs = NewNum; return NumOrbs;};
 		inline bool GetPrintMO(void) const {return (Options & 1);};
