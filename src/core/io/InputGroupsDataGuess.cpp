@@ -11,6 +11,7 @@
 
 #include "Globals.h"
 #include "InputData.h"
+#include "InputDataKeywords.h"
 #include "MoleculeData.h"
 #include "StringFormat.h"
 #include "Frame.h"
@@ -495,48 +496,50 @@ void GuessGroup::InitData(void) {
 	GuessType = 0;
 	Options = 0;
 }
+/// NORB for GUESS=MOREAD: the group's setting, or when that is zero a guess from
+/// the orbital set the vectors come from.
+static long MOReadOrbitalCount(const GuessGroup & guess, const Frame & frame) {
+	long nOrbs = guess.GetNumOrbs();
+	if (nOrbs) return nOrbs;
+	const std::vector<OrbitalRec *> * Orbs = frame.GetOrbitalSetVector();
+	if (Orbs->empty()) return 0;
+	short tempVec = guess.GetVecSource();
+	if ((tempVec <= 0) || (tempVec > static_cast<long>(Orbs->size()) + 2)) tempVec = 2;
+	if (tempVec <= 1) return 0;
+	const OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
+	nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
+	if (nOrbs <= 0) nOrbs = OrbSet->getNumAlphaOrbitals();
+	return nOrbs;
+}
 void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * MainData) {
-	long	test=false;
+	using namespace mmp::deck;
+	struct Context {
+		const GuessGroup & guess;
+		const Frame & frame;
+		bool mix; ///< MIX applies to UHF singlets only
+	};
+	static const Keyword<Context> keywords[] = {
+		{"GUESS",
+		 [](const Context & c) {
+			 return c.guess.GetGuess() ? Text(c.guess.GetGuessText()) : std::nullopt;
+		 }},
+		{"NORB",
+		 [](const Context & c) {
+			 const bool moread = c.guess.GetGuess() == MOREADGuessType;
+			 return moread ? Int(MOReadOrbitalCount(c.guess, c.frame)) : std::nullopt;
+		 }},
+		{"PRTMO", [](const Context & c) { return Flag(c.guess.GetPrintMO()); }},
+		{"MIX", [](const Context & c) { return Flag(c.mix); }},
+	};
+	const bool uhf = IData->Control->GetSCFType() == GAMESS_UHF;
+	const short multiplicity = IData->Control->GetMultiplicity();
+	//first determine wether or not the Guess group needs to be punched
+	//(a UHF run with mixing and a multiplicity above 1 writes an empty group)
+	if (!(GetGuess() || GetPrintMO() || (GetMix() && multiplicity && uhf))) return;
 
-	Frame * lFrame = MainData->GetCurrentFramePtr();
-		//first determine wether or not the Guess group needs to be punched
-	if (GetGuess()) test = true;
-	if (GetPrintMO()) test = true;
-	if (GetMix()&&IData->Control->GetMultiplicity()&&
-		(IData->Control->GetSCFType()==2)) test = true;
-
-	if (!test) return;
-
-		//Punch the group label
+	const bool mix = GetMix() && (multiplicity == 1 || multiplicity == 0) && uhf;
 	File->WriteLine(" $GUESS ", false);
-		//Guess Type
-	if (GetGuess()) {
-		File->WriteLine(mmp::Format("GUESS=%s ", GetGuessText()), false);
-	}
-		//NumOrbs
-	if (GetGuess()==3) {
-		long nOrbs = GetNumOrbs();
-		if (!nOrbs) {	//Make a guess if the guess comes from local orbs
-			short tempVec = GetVecSource();
-			const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
-			if (Orbs->size() > 0) {
-				if ((tempVec<=0)||(tempVec>static_cast<long>(Orbs->size()) + 2)) tempVec = 2;
-				if (tempVec > 1) {
-					OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
-					nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
-					if (nOrbs <= 0) nOrbs = OrbSet->getNumAlphaOrbitals();
-				}
-			}
-		}
-		File->WriteLine(mmp::Format("NORB=%ld ", nOrbs), false);
-	}	//PrintMO
-	if (GetPrintMO()) {
-		File->WriteLine("PRTMO=.TRUE. ", false);
-	}	//Mix
-	if (GetMix()&&((IData->Control->GetMultiplicity()==1)||
-			(IData->Control->GetMultiplicity()==0))&&(IData->Control->GetSCFType()==2)) {
-		File->WriteLine("MIX=.TRUE. ", false);
-	}
+	WriteKeywords(File, keywords, Context{*this, *MainData->GetCurrentFramePtr(), mix});
 	File->WriteLine("$END", true);
 }
 void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
