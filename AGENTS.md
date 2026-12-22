@@ -112,6 +112,9 @@ and UBSan, and the Python package on both. For another branch, start it by hand:
    commit messages; stage status goes in `docs/renderer-plan.md`.
 8. **Git:** never push to `main`, force-push, or rewrite pushed history
    without the owner's go-ahead. Work on a branch.
+9. **Diagnostics go through `MMP_LOG_*`** (`src/core/model/Log.h`), not
+   `cout`, `cerr` or `fprintf(stderr)`; what the user must see goes through
+   `Messages.h`. Command-line output of the app is neither.
 
 ### Commit messages
 
