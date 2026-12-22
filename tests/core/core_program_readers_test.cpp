@@ -81,6 +81,18 @@ struct Loaded {
 	long result = 0;
 
 	explicit Loaded(const std::string & path) { result = reader.ReadFile(path); }
+	/// Read as the type a person chose, as the app does after its dialog.
+	Loaded(const std::string & path, TextFileType type) {
+		std::FILE * file = std::fopen(path.c_str(), "rb");
+		CHECK(file != NULL);
+		if (!file) return;
+		{
+			BufferFile buffer(file, false);
+			reader.SetSourcePath(path);
+			result = reader.Read(&buffer, type);
+		}
+		std::fclose(file);
+	}
 	std::string Message() const { return reader.AbortMessage() ? reader.AbortMessage() : ""; }
 	Frame & At(long index) {
 		Frame * frame = data.GetFirstFrame();
@@ -480,6 +492,78 @@ void TestTercoDamaged() {
 	CHECK(truncated.Refused("not valid JSON"));
 }
 
+TextFileType Detected(const std::string & path) {
+	std::FILE * file = std::fopen(path.c_str(), "rb");
+	CHECK(file != NULL);
+	if (!file) return kUnknown;
+	TextFileType type = kUnknown;
+	{
+		BufferFile buffer(file, false);
+		type = buffer.GetFileType(path.c_str());
+		CHECK(buffer.GetFilePos() == 0);
+	}
+	std::fclose(file);
+	return type;
+}
+
+/// terco's --json path can have any name, and an output may be renamed.
+void TestOtherNames() {
+	Copy("water.xyz", "names");
+	Copy("water_hess.json", "names");
+	Write("names/h2.xyz", "2\n\nH 0 0 0\nH 0 0 0.74\n");
+	const std::string mqc = Input("metalquicha/output_water_hess.json");
+	const std::string terco =
+		"\n  {\"program\": \"terco\", \"geometry\": \"h2.xyz\", \"total energy\": -1.0}";
+	for (const char * name : {"run.out", "run.txt", "run", "r"}) {
+		const std::string output = Write(std::string("names/mqc_") + name, mqc);
+		CHECK(Detected(output) == kMqcOutputType);
+		Loaded water(output);
+		CHECK(water.result > 0 && water.At(0).GetNumberNormalModes() == 3);
+		const std::string result = Write(std::string("names/terco_") + name, terco);
+		CHECK(Detected(result) == kTercoOutputType);
+		Loaded h2(result);
+		CHECK(h2.result > 0 && h2.At(0).GetNumAtoms() == 2);
+	}
+	const std::string basis = "{\"name\": \"sto-3g\", \"elements\": {}}";
+	for (const char * name : {"basis.out", "basis.txt", "basis"})
+		CHECK(Detected(Write(std::string("names/") + name, basis)) == kUnknown);
+	// Another program's JSON keeps the type its name gave it before.
+	CHECK(Detected(Write("names/basis.xyz", basis)) == kXYZType);
+}
+
+/// The types the app's dialog offers for a file that was not recognised.
+void TestChosenType() {
+	Copy("water.xyz", "chosen");
+	Copy("water_hess.json", "chosen");
+	Write("chosen/h2.xyz", "2\n\nH 0 0 0\nH 0 0 0.74\n");
+	struct Choice {
+		const char * name;
+		TextFileType type;
+		std::string content;
+		long atoms;
+	};
+	const Choice choices[] = {
+		{"deck.dat", kMqcInputType, Input("metalquicha/water_hess.json"), 3},
+		{"output.dat", kMqcOutputType, Input("metalquicha/output_water_hess.json"), 3},
+		{"record.dat", kMqcOptimizationType,
+		 Input("metalquicha/output_water_opt_optimization.json"), 3},
+		{"input.dat", kTercoInputType, "[molecule]\ngeometry = \"h2.xyz\"\n", 2},
+		{"result.dat", kTercoOutputType,
+		 "{\"program\": \"terco\", \"geometry\": \"h2.xyz\", \"total energy\": -1.0}", 2},
+	};
+	for (const Choice & choice : choices) {
+		Loaded chosen(Write(std::string("chosen/") + choice.name, choice.content), choice.type);
+		CHECK(chosen.result > 0);
+		CHECK(!chosen.reader.Aborted());
+		CHECK(chosen.result > 0 && chosen.At(0).GetNumAtoms() == choice.atoms);
+		if (choice.type == kTercoInputType || choice.type == kTercoOutputType) continue;
+		Loaded cut(Write("chosen/cut.dat", choice.content.substr(0, choice.content.size() / 2)),
+				   choice.type);
+		CHECK(cut.reader.Aborted());
+		CHECK(cut.Refused("not valid JSON"));
+	}
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -506,6 +590,8 @@ int main(int argc, char ** argv) {
 	TestTercoResults();
 	TestTercoOptimization();
 	TestTercoDamaged();
+	TestOtherNames();
+	TestChosenType();
 
 	std::error_code ec;
 	fs::remove_all(scratch, ec);
