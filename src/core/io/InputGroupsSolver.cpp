@@ -462,40 +462,38 @@ void HessianGroup::InitData(void) {
 	BitOptions = 17;	//bit 1 + bit 5
 }
 void HessianGroup::WriteToFile(BufferFile *File, InputData *IData) {
-	bool	method=false;
-		//Only output a force group if it's relevant to the overall run options
+	using namespace mmp::deck;
+	struct Context {
+		const HessianGroup & hess;
+		bool analytic; ///< asked for and possible; otherwise seminumeric
+	};
+	static const Keyword<Context> keywords[] = {
+		{"METHOD", [](const Context & c) { return Text(c.analytic ? "ANALYTIC" : "SEMINUM"); }},
+		{"NVIB",
+		 [](const Context & c) { return Flag(!c.analytic && c.hess.GetDoubleDiff(), "2"); }},
+		{"VIBSIZ",
+		 [](const Context & c) {
+			 //float vs 0.01: true for the default 0.01f, so VIBSIZ is always written (kept; the deck is pinned)
+			 const bool set = !c.analytic && static_cast<double>(c.hess.DisplacementSize) != 0.01;
+			 return set ? Value(mmp::Format("%f", c.hess.DisplacementSize)) : std::nullopt;
+		 }},
+		{"PURIFY", [](const Context & c) { return Flag(c.hess.GetPurify()); }},
+		{"PRTIFC", [](const Context & c) { return Flag(c.hess.GetPrintFC()); }},
+		//vib analysis is written either way
+		{"VIBANL",
+		 [](const Context & c) { return Text(c.hess.GetVibAnalysis() ? ".TRUE." : ".FALSE."); }},
+		{"SCLFAC",
+		 [](const Context & c) {
+			 const bool set = c.hess.GetVibAnalysis() && c.hess.FrequencyScaleFactor != 1.0;
+			 return set ? Value(mmp::Format("%f", c.hess.FrequencyScaleFactor)) : std::nullopt;
+		 }},
+	};
+	//Only output a force group if it's relevant to the overall run options
 	if (! IsHessianGroupNeeded(IData)) return;
 
-	bool AnalyticPoss = IsAnalyticHessianPossible(IData);
-
-	method = GetAnalyticMethod() && AnalyticPoss;
-		//Punch the group label
+	const bool analytic = GetAnalyticMethod() && IsAnalyticHessianPossible(IData);
 	File->WriteLine(" $FORCE ", false);
-		//Method
-	if (method) File->WriteLine("METHOD=ANALYTIC ", false);
-	else File->WriteLine("METHOD=SEMINUM ", false);
-	if (!method) {
-			//NVIB
-		if (GetDoubleDiff()) {
-			File->WriteLine("NVIB=2 ", false);
-		}	//Vib Size
-		if (static_cast<double>(DisplacementSize) != 0.01) {	//float vs 0.01: true for the default 0.01f, so VIBSIZ is always written (kept; the deck is pinned)
-			File->WriteLine(mmp::Format("VIBSIZ=%f ", DisplacementSize), false);
-		}
-	}	//Purify
-	if (GetPurify()) {
-		File->WriteLine("PURIFY=.TRUE. ", false);
-	}	//Print internal FC's
-	if (GetPrintFC()) {
-		File->WriteLine("PRTIFC=.TRUE. ", false);
-	}	//vib analysis
-	if (GetVibAnalysis()) {
-		File->WriteLine("VIBANL=.TRUE. ", false);
-		if (FrequencyScaleFactor != 1.0) {
-			File->WriteLine(mmp::Format("SCLFAC=%f ", FrequencyScaleFactor), false);
-		}
-	} else File->WriteLine("VIBANL=.FALSE. ", false);
-
+	WriteKeywords(File, keywords, Context{*this, analytic});
 	File->WriteLine("$END", true);
 }
 void HessianGroup::WriteXML(XMLElement * parent) const {
