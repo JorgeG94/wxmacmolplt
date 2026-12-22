@@ -493,7 +493,6 @@ bool MpApp::OnInit() {
 	BuilderTool = new BuilderInterface;
 
     // Parse command line 
-	wxString cmdFilename; 
 	wxCmdLineParser cmdParser(g_cmdLineDesc, argc, argv); 
 	cmdParser.SetLogo(wxT("MacMolPlt usage includes opening one or more files for display or specifying\n")
 					  wxT("a single file for batch conversion to a POV file. The remaining options are\n")
@@ -559,7 +558,7 @@ bool MpApp::OnInit() {
 		//Open file apple events for them. That duplicates this code so deactivate it for OS X.
 #ifndef __WXMAC__
 		for (size_t i = 0; i < cmdParser.GetParamCount(); ++i) {
-			cmdFilename = cmdParser.GetParam(i); 
+			wxString cmdFilename = cmdParser.GetParam(i);
 			// Under Windows when invoking via a document 
 			// in Explorer, we are passed the short form. 
 			// So normalize and make the long form. 
@@ -934,7 +933,6 @@ bool MpAppNoGUI::OnInit() {
 	bool returnval=false;
 
     // Parse command line 
-	wxString cmdFilename; 
 	wxCmdLineParser cmdParser(g_cmdLineDesc, argc, argv);
 	cmdParser.SetLogo(wxT("MacMolPlt usage includes opening one or more files for display or specifying\n")
 					  wxT("a single file for batch conversion to a POV file. The remaining options are\n")

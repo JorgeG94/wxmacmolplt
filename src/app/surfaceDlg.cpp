@@ -1558,8 +1558,6 @@ void Orbital2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 }
 
 void Orbital2DSurfPane::refreshControls() {
-	wxString tmpStr;
-
 	mNumGridPntSld->SetValue((int) NumGridPoints);
 	mSphHarmonicsChk->SetValue(SphericalHarmonics); 
 

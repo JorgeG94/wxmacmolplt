@@ -251,8 +251,6 @@ void AtomPrefsPane::saveToTempPrefs() {
 	long size;
 	double mass;
 
-	wxString tmp;
-
 	for (int i = 0; i < kMaxAtomTypes; i++) {
 		mTargetPrefs->SetAtomLabel(i, ToStd(mEleNames[i]->GetValue()));
 		(mEleSizes[i]->GetValue()).ToLong(&size);
