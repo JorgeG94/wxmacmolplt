@@ -228,7 +228,8 @@ void AddEnergies(const Json & body, const Molecule & molecule, const std::string
 
 /**
  * The entries of a section's per-atom list, after checking that they are the
- * atoms of the geometry in order: numbered from 1, with its elements.
+ * atoms of the geometry in order: numbered from 1, with its elements. metalquicha
+ * leaves "element" blank when its writer has no element table.
  */
 const Json & AtomEntries(const Json & section, const Geometry & geometry, const char * name) {
 	const std::string what = name;
@@ -237,8 +238,11 @@ const Json & AtomEntries(const Json & section, const Geometry & geometry, const 
 	RequireSize(*atoms, geometry.Atoms(), what + ".atoms");
 	for (std::size_t i = 0; i < geometry.Atoms(); i++) {
 		const Json & entry = (*atoms)[i];
+		const Json * element = Member(entry, "element");
+		const bool blank = !element || (element->is_string() &&
+										Text(element).find_first_not_of(' ') == std::string::npos);
 		if (Number(Member(entry, "atom")) != static_cast<double>(i + 1) ||
-			ElementNumber(Text(Member(entry, "element"))) != geometry.elements[i])
+			(!blank && ElementNumber(Text(element)) != geometry.elements[i]))
 			throw Error(Format("Entry %zu of %s.atoms is not atom %zu of the molecule.", i + 1,
 							   what.c_str(), i + 1));
 	}

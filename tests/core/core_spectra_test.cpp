@@ -501,6 +501,19 @@ void TestDamagedNmr() {
 			"Entry 3 of spin_spin_coupling.atoms is not atom 3");
 	refused(couplings, "\"j_hz\": [", "\"j_hz\": [[],", "j_hz (for 9 atoms) has 10 entries");
 
+	// metalquicha writes a blank element without its element table; the atom
+	// numbers are still checked.
+	std::string unnamed = good;
+	for (const std::string & section : {shieldings, couplings}) {
+		unnamed = Replaced(unnamed, section, "\"element\": \"C\"", "\"element\": \"\"");
+		unnamed = Replaced(unnamed, section, "\"element\": \"O\"", "\"was\": \"O\"");
+	}
+	Loaded blank(edited(unnamed));
+	CHECK(blank.result > 0);
+	CHECK(blank.Spectra().shieldings.size() == 9 && blank.Spectra().couplings.size() == 81);
+	Loaded misnumbered(edited(Replaced(unnamed, shieldings, "\"atom\": 1", "\"atom\": 2")));
+	CHECK(misnumbered.Refused("Entry 1 of nmr_shielding.atoms is not atom 1"));
+
 	// A value that is not a number drops its section and nothing else.
 	Loaded noShielding(
 		edited(Replaced(good, shieldings, "\"isotropic\": ", "\"isotropic\": \"NaN\", \"was\": ")));
