@@ -1556,8 +1556,7 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 	long NumAtoms = lFrame->GetNumAtoms();
 	
-	CPoint3D * offset = new CPoint3D[NumAtoms];
-	if (!offset) throw MemoryError();
+	std::vector<CPoint3D> offset(static_cast<size_t>(NumAtoms));
 	NumPts++;
 	for (long i=0; i<NumAtoms; i++) {
 		offset[i].x = (lEndFrame->Atoms[i].Position.x-lFrame->Atoms[i].Position.x)/NumPts;
@@ -1581,7 +1580,6 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 		}
 		NewFrame2 = NewFrame;
 	}
-	delete [] offset;
 } /*CreateLLM*/
 
 //CreateInternalLLM creates a linear least motion path based on the internal
@@ -1605,10 +1603,9 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	}
 	MOPacInternals * lInternals = IntCoords->GetMOPacStyle();
 	if (!lInternals) return;
-	float * OffsetValues = new float[3*NumAtoms];
-	float * StartValues = new float[3*NumAtoms];
-	if (!OffsetValues || !StartValues) throw MemoryError();
-	Progress * lProg = Progress::Create();
+	std::vector<float> OffsetValues(static_cast<size_t>(3*NumAtoms), 0.0f);
+	std::vector<float> StartValues(static_cast<size_t>(3*NumAtoms), 0.0f);
+	std::unique_ptr<Progress> lProg(Progress::Create());
 		//Make sure the internals are up to date for the first frame
 	lInternals->CartesiansToInternals(this);
 		long i, part;
@@ -1667,17 +1664,12 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 		lInternals->InternalsToCartesians(this, Prefs, 0);
 
 		if (Prefs->GetAutoBond())
-			NewFrame->SetBonds(Prefs, false, lProg);
+			NewFrame->SetBonds(Prefs, false, lProg.get());
 		NewFrame2 = NewFrame;
 	}
 	cFrame = lFrame;	//reset the current frame pointer
 	CurrentFrame = SavedFrameNum;
-	delete [] OffsetValues;
-	delete [] StartValues;
-	if (lProg) {
-		LinearLeastSquaresFit(lProg);
-		delete lProg;
-	}
+	if (lProg) LinearLeastSquaresFit(lProg.get());
 }
 
 void MoleculeData::AdvanceFrame(void) {
