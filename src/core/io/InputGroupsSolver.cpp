@@ -11,6 +11,7 @@
 
 #include "Globals.h"
 #include "InputData.h"
+#include "InputDataKeywords.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "myFiles.h"
@@ -316,45 +317,47 @@ bool MP2Group::SetLMOMP2(bool State) {
 	return LMOMP2;
 }
 void MP2Group::WriteToFile(BufferFile *File, InputData *IData) {
-	long	test=false;
-		//first determine wether or not the MP2 group needs to be punched
-	if (IData->Control->GetMPLevel() != 2) return;	//Don't punch if MP2 isn't active
-	if ((NumCoreElectrons>=0)||Memory||Method||AOInts) test = true;
-	if (GetLMOMP2()) test = true;
-	if (CutOff > 0.0) test = true;
-	
-	if (!test) return;
-
-		//Punch the group label
-	File->WriteLine(" $MP2 ", false);
+	using namespace mmp::deck;
+	struct Context {
+		const MP2Group & mp2;
+		const ControlGroup & control;
+	};
+	static const Keyword<Context> keywords[] = {
 		//core electrons
-	if (NumCoreElectrons >= 0) {
-		File->WriteLine(mmp::Format("NACORE=%ld ", NumCoreElectrons), false);
-		if (IData->Control->GetSCFType() == GAMESS_UHF) {
-			File->WriteLine(mmp::Format("NBCORE=%ld ", NumCoreElectrons), false);
-		}
-	}
-	//MP2Prop
-	if ((IData->Control->GetRunType() <= Energy) && GetMP2Prop()) {
-		File->WriteLine("MP2PRP=.TRUE. ", false);
-	}
-		//LMOMP2
-	if (GetLMOMP2()) {
-		File->WriteLine("LMOMP2=.TRUE. ", false);
-	}	//Memory
-	if (Memory) {
-		File->WriteLine(mmp::Format("NWORD=%ld ",Memory), false);
-	}	//CutOff
-	if (CutOff > 0.0) {
-		File->WriteLine(mmp::Format("CUTOFF=%.2e ", CutOff), false);
-	}	//Method
-	if (Method) {
-		File->WriteLine(mmp::Format("METHOD=%d ", Method), false);
-	}	//AO storage
-	if (AOInts) {
-		File->WriteLine(mmp::Format("AOINTS=%s ", GetAOIntMethodText()), false);
-	}
+		{"NACORE",
+		 [](const Context & c) {
+			 return c.mp2.NumCoreElectrons >= 0 ? Int(c.mp2.NumCoreElectrons) : std::nullopt;
+		 }},
+		{"NBCORE",
+		 [](const Context & c) {
+			 const bool beta = c.mp2.NumCoreElectrons >= 0 && c.control.GetSCFType() == GAMESS_UHF;
+			 return beta ? Int(c.mp2.NumCoreElectrons) : std::nullopt;
+		 }},
+		{"MP2PRP",
+		 [](const Context & c) {
+			 return Flag(c.control.GetRunType() <= Energy && c.mp2.GetMP2Prop());
+		 }},
+		{"LMOMP2", [](const Context & c) { return Flag(c.mp2.GetLMOMP2()); }},
+		{"NWORD", [](const Context & c) { return NonZero(c.mp2.Memory); }},
+		{"CUTOFF",
+		 [](const Context & c) {
+			 return c.mp2.CutOff > 0.0 ? Value(mmp::Format("%.2e", c.mp2.CutOff)) : std::nullopt;
+		 }},
+		{"METHOD", [](const Context & c) { return NonZero(c.mp2.Method); }},
+		//AO storage
+		{"AOINTS",
+		 [](const Context & c) {
+			 return c.mp2.AOInts ? Text(c.mp2.GetAOIntMethodText()) : std::nullopt;
+		 }},
+	};
+	//first determine wether or not the MP2 group needs to be punched
+	if (IData->Control->GetMPLevel() != 2) return;	//Don't punch if MP2 isn't active
+	const bool anySet =
+		(NumCoreElectrons >= 0) || Memory || Method || AOInts || GetLMOMP2() || (CutOff > 0.0);
+	if (!anySet) return;
 
+	File->WriteLine(" $MP2 ", false);
+	WriteKeywords(File, keywords, Context{*this, *IData->Control});
 	File->WriteLine("$END", true);
 }
 void MP2Group::WriteXML(XMLElement * parent) const {
