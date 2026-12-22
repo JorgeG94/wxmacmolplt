@@ -529,24 +529,23 @@ std::ostream& operator<<(std::ostream& stream, const CPoint3D& p) {
 
 /* ------------------------------------------------------------------------- */
 
-void GenerateOctahedron(int nlevels,
-						float **verts,
-						int& nverts,
-						int **faces,
-						int& nfaces,
-						float **normals) {
+OctahedronMesh GenerateOctahedron(int nlevels) {
 
 	vidx_map_t vidx_map;
 	int nfaces_so_far = 0;
 
-	nverts = (2 << (2 * nlevels + 1)) + 2;
-	nfaces = 2 << (2 * nlevels + 2);
+	const int nverts = (2 << (2 * nlevels + 1)) + 2;
+	const int nfaces = 2 << (2 * nlevels + 2);
 
-	CPoint3D *face_normals = new CPoint3D[nfaces];
+	std::vector<CPoint3D> face_normals(static_cast<size_t>(nfaces));
 
-	*verts = new float[nverts * 3];
-	*faces = new int[nfaces * 3];
-	*normals = new float[nverts * 3];
+	OctahedronMesh mesh;
+	mesh.verts.assign(static_cast<size_t>(nverts) * 3, 0.0f);
+	mesh.faces.assign(static_cast<size_t>(nfaces) * 3, 0);
+	mesh.normals.assign(static_cast<size_t>(nverts) * 3, 0.0f);
+	float * const verts = mesh.verts.data();
+	int * const faces = mesh.faces.data();
+	float * const normals = mesh.normals.data();
 
 	CPoint3D octaverts[6] = {
 		CPoint3D(0.0f, 1.0f, 0.0f),
@@ -558,29 +557,29 @@ void GenerateOctahedron(int nlevels,
 	};
 
 	// The geometry will definitely contain the initial vertices.
-	IssueVertexOcta(*verts, vidx_map, octaverts[0]);
-	IssueVertexOcta(*verts, vidx_map, octaverts[1]);
-	IssueVertexOcta(*verts, vidx_map, octaverts[2]);
-	IssueVertexOcta(*verts, vidx_map, octaverts[3]);
-	IssueVertexOcta(*verts, vidx_map, octaverts[4]);
-	IssueVertexOcta(*verts, vidx_map, octaverts[5]);
+	IssueVertexOcta(verts, vidx_map, octaverts[0]);
+	IssueVertexOcta(verts, vidx_map, octaverts[1]);
+	IssueVertexOcta(verts, vidx_map, octaverts[2]);
+	IssueVertexOcta(verts, vidx_map, octaverts[3]);
+	IssueVertexOcta(verts, vidx_map, octaverts[4]);
+	IssueVertexOcta(verts, vidx_map, octaverts[5]);
 
 	// Now issue the eight faces for subdividing.
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[0], octaverts[1], octaverts[2]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[1], octaverts[3], octaverts[2]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[0], octaverts[2], octaverts[4]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[2], octaverts[3], octaverts[4]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[0], octaverts[4], octaverts[5]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[4], octaverts[3], octaverts[5]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[0], octaverts[5], octaverts[1]);
-	IssueTriangleOcta(*verts, vidx_map, *faces, nlevels, nfaces_so_far,
+	IssueTriangleOcta(verts, vidx_map, faces, nlevels, nfaces_so_far,
 					  octaverts[5], octaverts[3], octaverts[1]);
 
 	CPoint3D vec0;
@@ -591,15 +590,15 @@ void GenerateOctahedron(int nlevels,
 
 	int fi;
 	for (fi = 0; fi < nfaces; ++fi) {
-		vert0 = CPoint3D((*verts)[(*faces)[fi * 3 + 0] * 3 + 0],
-						 (*verts)[(*faces)[fi * 3 + 0] * 3 + 1],
-						 (*verts)[(*faces)[fi * 3 + 0] * 3 + 2]);
-		vert1 = CPoint3D((*verts)[(*faces)[fi * 3 + 1] * 3 + 0],
-						 (*verts)[(*faces)[fi * 3 + 1] * 3 + 1],
-						 (*verts)[(*faces)[fi * 3 + 1] * 3 + 2]);
-		vert2 = CPoint3D((*verts)[(*faces)[fi * 3 + 2] * 3 + 0],
-						 (*verts)[(*faces)[fi * 3 + 2] * 3 + 1],
-						 (*verts)[(*faces)[fi * 3 + 2] * 3 + 2]);
+		vert0 = CPoint3D(verts[faces[fi * 3 + 0] * 3 + 0],
+						 verts[faces[fi * 3 + 0] * 3 + 1],
+						 verts[faces[fi * 3 + 0] * 3 + 2]);
+		vert1 = CPoint3D(verts[faces[fi * 3 + 1] * 3 + 0],
+						 verts[faces[fi * 3 + 1] * 3 + 1],
+						 verts[faces[fi * 3 + 1] * 3 + 2]);
+		vert2 = CPoint3D(verts[faces[fi * 3 + 2] * 3 + 0],
+						 verts[faces[fi * 3 + 2] * 3 + 1],
+						 verts[faces[fi * 3 + 2] * 3 + 2]);
 
 		vec0 = vert0 - vert1;
 		vec1 = vert2 - vert1;
@@ -609,31 +608,22 @@ void GenerateOctahedron(int nlevels,
 	}
 
 	int vi;
-	CPoint3D *tmp_normals = new CPoint3D[nverts];
-
-	for (vi = 0; vi < nverts; ++vi) {
-		tmp_normals[vi] = CPoint3D(0.0f, 0.0f, 0.0f);
-	}
+	std::vector<CPoint3D> tmp_normals(static_cast<size_t>(nverts), CPoint3D(0.0f, 0.0f, 0.0f));
 
 	for (fi = 0; fi < nfaces; ++fi) {
 		for (vi = 0; vi <= 2; ++vi) {
-			tmp_normals[(*faces)[fi * 3 + vi]] += face_normals[fi];
+			tmp_normals[faces[fi * 3 + vi]] += face_normals[fi];
 		}
 	}
 
-	delete[] face_normals;
-	face_normals = NULL;
-
 	for (vi = 0; vi < nverts; ++vi) {
 		Normalize3D(&tmp_normals[vi]);
-		(*normals)[vi * 3 + 0] = tmp_normals[vi].x;
-		(*normals)[vi * 3 + 1] = tmp_normals[vi].y;
-		(*normals)[vi * 3 + 2] = tmp_normals[vi].z;
+		normals[vi * 3 + 0] = tmp_normals[vi].x;
+		normals[vi * 3 + 1] = tmp_normals[vi].y;
+		normals[vi * 3 + 2] = tmp_normals[vi].z;
 	}
 
-	delete[] tmp_normals;
-	tmp_normals = NULL;
-
+	return mesh;
 }
 
 /* ------------------------------------------------------------------------- */

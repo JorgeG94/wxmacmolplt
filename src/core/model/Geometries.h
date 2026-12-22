@@ -15,6 +15,7 @@ Created for other header files 4-98	BMB
 
 #include <ostream>
 #include <type_traits>
+#include <vector>
 
 class Matrix2D {
 		friend std::ostream& operator<<(std::ostream& stream, const Matrix2D& m);
@@ -116,11 +117,17 @@ static_assert(std::is_trivially_copyable_v<CPoint3D>,
 typedef float Matrix3D[3][3]; 
 typedef float Matrix4D[4][4];
 
-void GenerateOctahedron(int nlevels,
-						float **verts,
-						int& nverts,
-						int **faces,
-						int& nfaces,
-						float **normals);
+/// A triangle mesh of a unit sphere, as flat arrays ready for glDrawElements.
+struct OctahedronMesh {
+	std::vector<float> verts;		///< x, y, z of each vertex
+	std::vector<int> faces;			///< three vertex indices per triangle
+	std::vector<float> normals;		///< x, y, z per vertex, same layout as verts
+
+	int NumVertices(void) const {return static_cast<int>(verts.size() / 3);}
+	int NumFaces(void) const {return static_cast<int>(faces.size() / 3);}
+};
+
+/// Subdivide an octahedron nlevels times (0 gives the 6 vertex, 8 face octahedron).
+OctahedronMesh GenerateOctahedron(int nlevels);
 
 #endif
