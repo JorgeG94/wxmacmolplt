@@ -534,11 +534,11 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 	};
 	const bool uhf = IData->Control->GetSCFType() == GAMESS_UHF;
 	const short multiplicity = IData->Control->GetMultiplicity();
-	//first determine wether or not the Guess group needs to be punched
-	//(a UHF run with mixing and a multiplicity above 1 writes an empty group)
-	if (!(GetGuess() || GetPrintMO() || (GetMix() && multiplicity && uhf))) return;
-
 	const bool mix = GetMix() && (multiplicity == 1 || multiplicity == 0) && uhf;
+	//first determine wether or not the Guess group needs to be punched
+	//(mixing alone asks for it only when the multiplicity is set to 1)
+	if (!(GetGuess() || GetPrintMO() || (mix && multiplicity))) return;
+
 	File->WriteLine(" $GUESS ", false);
 	WriteKeywords(File, keywords, Context{*this, *MainData->GetCurrentFramePtr(), mix});
 	File->WriteLine("$END", true);

@@ -103,9 +103,9 @@
 !---- UHF with mixing: mult=1
  $GUESS MIX=.TRUE. $END
 !---- UHF with mixing: mult=2
- $GUESS $END
+(nothing)
 !---- UHF with mixing: mult=3
- $GUESS $END
+(nothing)
 !---- UHF with mixing: all settings, round 0
  $GUESS GUESS=HUCKEL PRTMO=.TRUE. $END
 !---- UHF with mixing: all settings, round 1
@@ -307,7 +307,7 @@
 !---- sweep 93: guess=5 norb=7 vecsource=3 scf=6
  $GUESS GUESS=SKIP $END
 !---- sweep 94: vecsource=1 mix=on scf=2 mult=2
- $GUESS $END
+(nothing)
 !---- sweep 95: norb=120 norder=on mult=1
 (nothing)
 !---- sweep 96: guess=2 prtmo=on mix=on scf=1
