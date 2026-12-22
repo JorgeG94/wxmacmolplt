@@ -33,6 +33,7 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <vector>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -49,7 +50,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					NumCoreOrbs, NumOpenOrbs, NumGVBPairs,
 					ReadMP2Orbitals=1;
 	FileOffset	EnergyPos, NextFinalPos, SavedPos, StartPos;
-	float			*Occupancy = NULL;
+	std::vector<float>	Occupancy;	//GVB orbital occupancies, empty until read
 	bool			KeyWordFound, SIMOMM=false;
 	char			LineText[kMaxLineLength], token[kMaxLineLength];
 	BufferFile *	DatBuffer=NULL;
@@ -452,9 +453,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							//Set this after reading in NO so no need to clear the NO array
 							MainData->InputOptions->SCF->SetGVBNumOpenShells(NumOpenOrbs);
 						}
-							Occupancy = new float[MainData->GetNumBasisFunctions()];
-							if (!Occupancy) throw MemoryError();
-							for (test=0; test<MainData->GetNumBasisFunctions(); ++test) Occupancy[test] = 0.0f;
+							Occupancy.assign(
+								static_cast<size_t>(MainData->GetNumBasisFunctions()), 0.0f);
 							for (test=0; test<NumCoreOrbs; ++test) Occupancy[test] = 2.0f;
 							if (NumOpenOrbs > 0) {	//Parse the occupancies of the open shells
 								if (Buffer->LocateKeyWord("F VECTOR (OCCUPANCIES)", 23)) {
@@ -658,7 +658,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
 							if (Buffer->LocateKeyWord("PAIR INFORMATION", 16, NextFinalPos)) {
 								ReadGVBOccupancy(Buffer, NumGVBPairs, MainData->GetNumBasisFunctions(),
-									Occupancy);
+									DataOrNull(Occupancy));
 							}
 						}
 //						if (MainData->InputOptions->Control->GetCIType() == CI_CIS) {
@@ -700,7 +700,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
 								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
 									//Add the Occupancy vector for GVB wavefunctions
-									OrbSet->SetOccupancy(Occupancy, MainData->GetNumBasisFunctions());
+									OrbSet->SetOccupancy(DataOrNull(Occupancy),
+										MainData->GetNumBasisFunctions());
 								}
 							} else Buffer->SetFilePos(SavedPos);
 						}
@@ -1072,7 +1073,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
 							if (Buffer->LocateKeyWord("PAIR INFORMATION", 16, NextFinalPos)) {
 								ReadGVBOccupancy(Buffer, NumGVBPairs, MainData->GetNumBasisFunctions(),
-									Occupancy);
+									DataOrNull(Occupancy));
 							}
 						}
 						bool testForOrbs = false;
@@ -1127,7 +1128,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
 								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
 									//Add the Occupancy vector for GVB wavefunctions
-									OrbSet->SetOccupancy(Occupancy, MainData->GetNumBasisFunctions());
+									OrbSet->SetOccupancy(DataOrNull(Occupancy),
+										MainData->GetNumBasisFunctions());
 								}
 							} else Buffer->SetFilePos(SavedPos);
 						}
@@ -1373,7 +1375,6 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		}
 	}
 	if (DatBuffer) DatBuffer->CloseFile();
-	if (Occupancy) delete [] Occupancy;
 	MainData->cFrame = MainData->Frames;
 	MainData->CurrentFrame = 1;
 	if (MainData->InputOptions->Control->GetMPLevel()==2) {

@@ -33,6 +33,7 @@
 //using namespace std;
 #include <new>
 #include <algorithm>
+#include <vector>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -46,14 +47,11 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 		Buffer->SkipnLines(1);
 		return 0;
 	}
-	long *	zcore = new long[cFrame->GetNumAtoms()];
-	if (!zcore) throw MemoryError();
-	for (atom=0; atom<cFrame->GetNumAtoms(); ++atom) zcore[atom]=0;
+	std::vector<long> zcore(static_cast<size_t>(cFrame->GetNumAtoms()), 0);
 	
 	FileOffset StartPos = Buffer->GetFilePos();
 	//This works for both ECPs and MCPs
 	if (!Buffer->LocateKeyWord("CP RUN REMOVES", 14, -1)) {
-		delete [] zcore;
 		return 0;
 	}
 	FileOffset EndPos = Buffer->GetFilePos();
@@ -109,7 +107,6 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 			}
 		}
 	}
-	delete [] zcore;
 	if (ProtonsRemoved != ElectronsRemoved) {
 		Basis->NuclearChargesAreValid(false);
 //		MessageAlert("Parse Error while reading ECP Potential Data. Use with caution!");
