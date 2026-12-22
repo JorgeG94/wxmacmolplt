@@ -574,13 +574,16 @@ time as the named stages without sharing a file.
   (`InputDataKeywords.h`), `$SCF` and `$GUESS` partly; `$DATA`, `$EFRAG`,
   `$FMOXYZ`, `$FMO`/INDAT and `$DFT` stay hand-written (coordinates,
   arrays, one keyword). The code is not shorter; each keyword's condition and
-  format now sit together. Writer defects found and pinned as they are
-  (fixing them changes decks, so it needs the owner): `$GUESS` and NPREO
-  read out of bounds for some setter values, `SCFTYP=NONE` decks get
-  `CITYP=NONE`, `SetModeFollow` always stores 1, a UHF run with only mixing
-  set writes an empty `$GUESS $END`, some setters accept one past their last
-  value, and `EFrag::ParseText` runs to the end of the text unless a line has
-  five columns and zero charge. Open: the reader side (the GAMESS input
+  format now sit together. The writer defects this found are fixed, each
+  with a test (`core/deck-defects`, `core/deck-options`): `$GUESS` and NPREO
+  read out of bounds, `SetModeFollow` always stored 1 (IFOLOW was never
+  written), a UHF run with only mixing wrote an empty `$GUESS $END`, eight
+  setters accepted out-of-range values, VIBSIZ was written at its default
+  (a float compared with a double), and `EFrag::ParseText` ran past STOP.
+  `SCFTYP=NONE` decks still get `CITYP=NONE` when no CI type is set (in the
+  code since 2006; not changed without the GAMESS documentation). The input
+  builder (`src/app/inputbuilder.cpp`) still has the out-of-bounds `$GUESS`
+  index. Open: the reader side (the GAMESS input
   reader lives in `io/readers/`), the CML `WriteXML`/`ReadXML` (their own
   names and storage), and the `char *` text setters.
 
