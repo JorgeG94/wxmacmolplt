@@ -23,6 +23,7 @@
 #include <limits>
 
 #include <string>
+#include <vector>
 #include <sstream>
 #include <string.h>
 #include <iomanip>
@@ -665,20 +666,16 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 		if (zcoord == NULL)
 			zcoord = arrayXML->getAttributeValue(CML_convert(Z3Attr));
 		if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
-			long len = strlen(xcoord);
-			char * xcstr = new char[len+1];
-			len = strlen(ycoord);
-			char * ycstr = new char[len+1];
-			len = strlen(zcoord);
-			char * zcstr = new char[len+1];
-			len = strlen(etype);
-			char * etstr = new char[len+1];
-			char * idstr=NULL;
+			// Each token is at most as long as its whole attribute string; the +1 holds the NUL.
+			std::vector<char> xcstr(strlen(xcoord) + 1);
+			std::vector<char> ycstr(strlen(ycoord) + 1);
+			std::vector<char> zcstr(strlen(zcoord) + 1);
+			std::vector<char> etstr(strlen(etype) + 1);
+			std::vector<char> idstr(1);
 			if (idresult == NULL)
 				idresult = arrayXML->getAttributeValue("atomID");
 			if (idresult != NULL) {
-				len = strlen(idresult);
-				idstr = new char[len+1];
+				idstr.assign(strlen(idresult) + 1, '\0');
 			}
 			
 			int nchar=0;
@@ -688,28 +685,28 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 			int atomType=0;
 			CPoint3D atomPos;
 			while (!done) {
-				int n1 = sscanf(&(xcoord[xpos]), "%s%n", xcstr, &nchar);
+				int n1 = sscanf(&(xcoord[xpos]), "%s%n", xcstr.data(), &nchar);
 				xpos += nchar;
-				int n2 = sscanf(&(ycoord[ypos]), "%s%n", ycstr, &nchar);
+				int n2 = sscanf(&(ycoord[ypos]), "%s%n", ycstr.data(), &nchar);
 				ypos += nchar;
-				int n3 = sscanf(&(zcoord[zpos]), "%s%n", zcstr, &nchar);
+				int n3 = sscanf(&(zcoord[zpos]), "%s%n", zcstr.data(), &nchar);
 				zpos += nchar;
-				int n4 = sscanf(&(etype[etpos]), "%s%n", etstr, &nchar);
+				int n4 = sscanf(&(etype[etpos]), "%s%n", etstr.data(), &nchar);
 				etpos += nchar;
 				int n5=0;
 				if (idresult != NULL) {
-					n5 = sscanf(&(idresult[idpos]), "%s%n", idstr, &nchar);
+					n5 = sscanf(&(idresult[idpos]), "%s%n", idstr.data(), &nchar);
 					idpos += nchar;
 				}
 				if ((n1!=1)||(n2!=1)||(n3!=1)||(n4!=1)) break;
-				atomType = ::SetAtomType((const unsigned char *)etstr);
+				atomType = ::SetAtomType((const unsigned char *)etstr.data());
 				if (atomType > 0) {
-					sscanf(xcstr, "%f", &(atomPos.x));
-					sscanf(ycstr, "%f", &(atomPos.y));
-					sscanf(zcstr, "%f", &(atomPos.z));
+					sscanf(xcstr.data(), "%f", &(atomPos.x));
+					sscanf(ycstr.data(), "%f", &(atomPos.y));
+					sscanf(zcstr.data(), "%f", &(atomPos.z));
 					AddAtom(atomType, atomPos);
 					if (n5 == 1) {
-						idList[idstr] = GetNumAtoms() - 1;
+						idList[idstr.data()] = GetNumAtoms() - 1;
 					} else {
 						//This can't be matched in the future, but we have to add something to keep the numbering right
 						std::ostringstream t;
@@ -718,12 +715,6 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 					}
 				}
 			}
-			
-			if (xcstr) delete [] xcstr;
-			if (ycstr) delete [] ycstr;
-			if (zcstr) delete [] zcstr;
-			if (etstr) delete [] etstr;
-			if (idstr) delete [] idstr;
 		}
 	}
 }
@@ -934,36 +925,30 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 			ordrref = arrayXML->getAttributeValue(CML_convert(orderAttr));
 		long ar1pos=0, ar2pos=0, ordpos=0;
 		int nchar;
-		long totalLen = strlen(atmref1);
-		char * atm1 = new char[totalLen+1];
-		totalLen = strlen(atmref1);
-		char * atm2 = new char[totalLen+1];
-		char *ordr=NULL;
-		if (ordrref != NULL) {
-			totalLen = strlen(ordrref);
-			ordr = new char[totalLen+1];
-		}
+		std::vector<char> atm1(strlen(atmref1) + 1);
+		std::vector<char> atm2(strlen(atmref2) + 1);	// sized from its own string, not atmref1's
+		std::vector<char> ordr(ordrref != NULL ? strlen(ordrref) + 1 : 1);
 		bool done = false;
 		while (!done) {
-			int n1 = sscanf(&(atmref1[ar1pos]), "%s%n", atm1, &nchar);
+			int n1 = sscanf(&(atmref1[ar1pos]), "%s%n", atm1.data(), &nchar);
 			ar1pos += nchar;
-			int n2 = sscanf(&(atmref2[ar2pos]), "%s%n", atm2, &nchar);
+			int n2 = sscanf(&(atmref2[ar2pos]), "%s%n", atm2.data(), &nchar);
 			ar2pos += nchar;
 			if ((n1!=1)||(n2!=1)) break;
 			long id1=-1, id2=-1;
-			std::map<std::string, long>::const_iterator it = idList.find(atm1);
+			std::map<std::string, long>::const_iterator it = idList.find(atm1.data());
 			if (it != idList.end()) {
 				id1 = it->second;
 			}
-			it = idList.find(atm2);
+			it = idList.find(atm2.data());
 			if (it != idList.end()) {
 				id2 = it->second;
 			}
 			BondOrder b = kSingleBond;
 			if (ordrref) {
-				sscanf(&(ordrref[ordpos]), "%s%n", ordr, &nchar);
+				sscanf(&(ordrref[ordpos]), "%s%n", ordr.data(), &nchar);
 				ordpos += nchar;
-				if (! CML_convert(ordr, b)) {
+				if (! CML_convert(ordr.data(), b)) {
 					if (b == kUnknownBond) continue;
 				}
 			}
@@ -971,9 +956,6 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 				AddBond(id1, id2, b);
 			}
 		}
-		if (atm1) delete [] atm1;
-		if (atm2) delete [] atm2;
-		if (ordr) delete [] ordr;
 	}
 }
 
@@ -988,16 +970,16 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 			BondOrder b = kSingleBond;
 			CML_convert(order, b);
 			if (b != kUnknownBond) {
-				char * atm1 = new char [len+1];
-				char * atm2 = new char [len+1];
-				sscanf(et, "%s %s", atm1, atm2);
-				if ((strlen(atm1) > 0)&&(strlen(atm2) > 0)) {
+				std::vector<char> atm1(len+1);	// zeroed, so a failed sscanf leaves empty strings
+				std::vector<char> atm2(len+1);
+				sscanf(et, "%s %s", atm1.data(), atm2.data());
+				if ((strlen(atm1.data()) > 0)&&(strlen(atm2.data()) > 0)) {
 					long id1=-1, id2=-1;
-					std::map<std::string, long>::const_iterator it = idList.find(atm1);
+					std::map<std::string, long>::const_iterator it = idList.find(atm1.data());
 					if (it != idList.end()) {
 						id1 = it->second;
 					}
-					it = idList.find(atm2);
+					it = idList.find(atm2.data());
 					if (it != idList.end()) {
 						id2 = it->second;
 					}
@@ -1005,8 +987,6 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 						AddBond(id1, id2, b); 
 					}
 				}
-				delete [] atm1;
-				delete [] atm2;
 			}
 		}
 	} else { // CML1 style bond info

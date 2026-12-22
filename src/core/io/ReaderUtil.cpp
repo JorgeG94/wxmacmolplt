@@ -637,18 +637,16 @@ bool FileToString(const std::string& file_name,
 		return false;
 	}
 
-	int size;
-
 	// Get file size.
-	size = (int) f.tellg();
+	const std::streamoff size = f.tellg();
+	if (size < 0) return false;
 	f.seekg(0, std::ios::beg);
 
-	// Allocate buffer, read contents in.
-	char *cstr = new char[size];
-	f.read(cstr, size);
+	// Read straight into the string; keep only what was actually read.
+	contents.assign(static_cast<size_t>(size), '\0');
+	f.read(&contents[0], size);
+	contents.resize(static_cast<size_t>(f.gcount()));
 	f.close();
-	contents = std::string(cstr, size);
-	delete[] cstr;
 
 	return true;
 
