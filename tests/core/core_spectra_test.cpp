@@ -1,6 +1,7 @@
 /*
  * The excited states and NMR data of a frame: what changes of the atom list do
- * to them, and that CML keeps them.
+ * to them, that CML keeps them, and what Spectrum.h makes of them, with numbers
+ * worked out by hand.
  *
  * Usage: core_spectra_test <MacMolPlt.Prefs.xml>
  */
@@ -11,7 +12,9 @@
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "Spectrum.h"
 
+#include <cmath>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -185,6 +188,129 @@ void TestCML() {
 	CHECK(WriteCML(plain).find("Spectra") == std::string::npos);
 }
 
+bool Near(double a, double b, double tolerance) { return std::fabs(a - b) <= tolerance; }
+
+void TestUnits() {
+	CHECK(Near(mmp::ElectronVoltsToNanometres(1.0), 1239.841984, 1e-9));
+	CHECK(Near(mmp::ElectronVoltsToNanometres(4.0), 309.960496, 1e-9));
+	CHECK(Near(mmp::NanometresToElectronVolts(309.960496), 4.0, 1e-9));
+	CHECK(mmp::ElectronVoltsToNanometres(0.0) == 0.0);
+	CHECK(mmp::ElectronVoltsToNanometres(-2.0) == 0.0);
+	CHECK(mmp::NanometresToElectronVolts(0.0) == 0.0);
+}
+
+void TestAbsorptivity() {
+	// FWHM 0.4 eV = 3226.2175748 cm^-1; sigma = FWHM / (2 sqrt(ln 2))
+	// = 3226.2175748 / 1.6651092223 = 1937.541 cm^-1, so f = 1 peaks at
+	// 1.3062974e8 / 1937.541 = 67420.4 L/(mol cm).
+	CHECK(Near(mmp::PeakAbsorptivity(1.0, 0.4), 67420.4, 0.1));
+	const std::vector<mmp::ElectronicState> one = {{1, 5.0, 0.25, "singlet"}};
+	const double peak = 0.25 * 67420.4;
+	CHECK(Near(mmp::MolarAbsorptivity(one, 5.0, 0.4), peak, 0.1));
+	// Half the maximum half a width away.
+	CHECK(Near(mmp::MolarAbsorptivity(one, 5.2, 0.4), 0.5 * peak, 0.1));
+	CHECK(Near(mmp::MolarAbsorptivity(one, 4.8, 0.4), 0.5 * peak, 0.1));
+
+	// The integral over the wavenumber is f / 4.319e-9.
+	double integral = 0.0;
+	const double step = 0.001;
+	for (int i = -3000; i <= 3000; i++)
+		integral +=
+			mmp::MolarAbsorptivity(one, 5.0 + i * step, 0.4) * step * mmp::kWavenumbersPerEv;
+	CHECK(Near(integral / (0.25 / 4.319e-9), 1.0, 1e-4));
+
+	// Two states add up; dark, non-positive and negative ones count nothing.
+	std::vector<mmp::ElectronicState> many = one;
+	many.push_back({2, 5.0, 0.25, "singlet"});
+	many.push_back({3, 5.0, 0.0, "triplet"});
+	many.push_back({4, 0.0, 1.0, ""});
+	many.push_back({5, -1.0, 1.0, ""});
+	many.push_back({6, 5.0, -1.0, ""});
+	CHECK(Near(mmp::MolarAbsorptivity(many, 5.0, 0.4), 2.0 * peak, 0.2));
+	CHECK(mmp::MolarAbsorptivity({}, 5.0, 0.4) == 0.0);
+	CHECK(mmp::MolarAbsorptivity(one, 5.0, 0.0) == 0.0);
+	CHECK(mmp::MolarAbsorptivity(one, 5.0, -0.4) == 0.0);
+	CHECK(mmp::PeakAbsorptivity(0.0, 0.4) == 0.0);
+}
+
+/// The highest point of a curve.
+mmp::PlotPoint Top(const std::vector<mmp::PlotPoint> & curve) {
+	mmp::PlotPoint top = {0.0, -1.0};
+	for (const mmp::PlotPoint & point : curve)
+		if (point.y > top.y) top = point;
+	return top;
+}
+
+bool Ascending(const std::vector<mmp::PlotPoint> & curve) {
+	for (std::size_t i = 1; i < curve.size(); i++)
+		if (curve[i].x < curve[i - 1].x) return false;
+	return true;
+}
+
+void TestAbsorptionCurve() {
+	const std::vector<mmp::ElectronicState> states = {{1, 4.0, 0.0, "triplet"},
+													  {2, 8.0, 0.1, "singlet"}};
+	const mmp::PlotRange range = mmp::AbsorptionRange(states, 0.4);
+	CHECK(Near(range.from, 2.8, 1e-12) && Near(range.to, 9.2, 1e-12));
+	// A wide band does not take the range to zero energy.
+	CHECK(Near(mmp::AbsorptionRange(states, 3.0).from, 2.0, 1e-12));
+
+	const auto ev = mmp::AbsorptionCurve(states, 0.4, mmp::EnergyAxis::ElectronVolts, 50);
+	CHECK(Ascending(ev));
+	CHECK(Near(ev.front().x, 2.8, 1e-12) && Near(ev.back().x, 9.2, 1e-9));
+	// The maximum is a point of the curve however coarse the sampling.
+	CHECK(Near(Top(ev).x, 8.0, 1e-12));
+	CHECK(Near(Top(ev).y, mmp::PeakAbsorptivity(0.1, 0.4), 1e-6));
+
+	const auto nm = mmp::AbsorptionCurve(states, 0.4, mmp::EnergyAxis::Nanometres, 50);
+	CHECK(Ascending(nm));
+	CHECK(Near(nm.front().x, 1239.841984 / 9.2, 1e-9));
+	CHECK(Near(nm.back().x, 1239.841984 / 2.8, 1e-9));
+	CHECK(Near(Top(nm).x, 154.980248, 1e-9));
+	CHECK(Near(Top(nm).y, Top(ev).y, 1e-6)); // not rescaled
+
+	CHECK(mmp::AbsorptionCurve({}, 0.4, mmp::EnergyAxis::Nanometres, 50).empty());
+	CHECK(mmp::AbsorptionCurve(states, 0.0, mmp::EnergyAxis::ElectronVolts, 50).empty());
+	CHECK(
+		mmp::AbsorptionCurve({{1, 0.0, 1.0, ""}}, 0.4, mmp::EnergyAxis::ElectronVolts, 50).empty());
+}
+
+void TestNmr() {
+	// Two methyl-like hydrogens, one apart, a carbon, and a chain whose ends are
+	// further apart than the tolerance.
+	const std::vector<mmp::NmrShielding> shieldings = {
+		{31.0, 0}, {100.0, 0}, {30.0, 0}, {31.008, 0}, {20.0, 0}, {20.008, 0}, {20.016, 0}};
+	const std::vector<int> elements = {1, 6, 1, 1, 1, 1, 1};
+	const auto lines = mmp::NmrLines(shieldings, elements, 1);
+	CHECK(lines.size() == 4);
+	if (lines.size() == 4) {
+		CHECK(Near(lines[0].shielding, 20.004, 1e-9));
+		CHECK((lines[0].atoms == std::vector<long>{4, 5}));
+		CHECK((lines[1].atoms == std::vector<long>{6}));
+		CHECK((lines[2].atoms == std::vector<long>{2}));
+		CHECK(Near(lines[3].shielding, 31.004, 1e-9));
+		CHECK((lines[3].atoms == std::vector<long>{0, 3}));
+	}
+	CHECK(mmp::NmrLines(shieldings, elements, 6).size() == 1);
+	CHECK(mmp::NmrLines(shieldings, elements, 8).empty());
+	CHECK(mmp::NmrLines(shieldings, {1, 1}, 1).empty());
+
+	// Less shielded than the reference is a positive shift.
+	CHECK(Near(mmp::ChemicalShift(205.33, 189.66), 15.67, 1e-9));
+
+	const auto curve = mmp::LorentzianCurve({{10.0, 3.0}}, 2.0, {0.0, 30.0}, 4);
+	CHECK(Ascending(curve));
+	CHECK(curve.size() == 5); // 0, 10 (equally spaced), 10 (the stick), 20, 30
+	CHECK(Near(Top(curve).x, 10.0, 1e-12) && Near(Top(curve).y, 3.0, 1e-12));
+	// 1 / (1 + 10^2) of the height, ten half widths away.
+	CHECK(Near(curve.front().y, 3.0 / 101.0, 1e-12));
+	const auto pair = mmp::LorentzianCurve({{10.0, 1.0}, {12.0, 1.0}}, 2.0, {11.0, 13.0}, 3);
+	CHECK(Near(pair.front().y, 1.0, 1e-12)); // two halves
+	CHECK(mmp::LorentzianCurve({{10.0, 1.0}}, 0.0, {0.0, 30.0}, 4).empty());
+	CHECK(mmp::LorentzianCurve({{10.0, 1.0}}, 1.0, {30.0, 30.0}, 4).empty());
+	CHECK(mmp::LorentzianCurve({{10.0, 1.0}}, 1.0, {0.0, 30.0}, 1).empty());
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -195,6 +321,10 @@ int main(int argc, char ** argv) {
 	TestSizes();
 	TestAtomChanges();
 	TestCML();
+	TestUnits();
+	TestAbsorptivity();
+	TestAbsorptionCurve();
+	TestNmr();
 	if (failures) std::printf("%d failed\n", failures);
 	return failures ? 1 : 0;
 }

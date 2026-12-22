@@ -21,6 +21,7 @@ add_library(macmolplt_core STATIC
     core/model/Scene.cpp
     core/model/ScenePicker.cpp
     core/model/SceneSurfaceGeometry.cpp
+    core/model/Spectrum.cpp
     core/model/Math3D.cpp
     core/model/Messages.cpp
     core/model/MoleculeData.cpp
@@ -107,6 +108,7 @@ if(MMP_WERROR_CHANGED_FILES)
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
             core/model/HessianModes.cpp
+            core/model/Spectrum.cpp
             core/io/readers/JsonValues.cpp
             core/io/readers/MqcReader.cpp
             core/io/readers/ProgramData.cpp
