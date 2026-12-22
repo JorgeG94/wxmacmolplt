@@ -257,7 +257,7 @@ Setting ScfTypes() {
 	});
 }
 Setting RunTypes() {
-	// NumGAMESSRunTypes itself is accepted by the setter and prints as "unknown".
+	// NumGAMESSRunTypes is one past the last run type; the setter rejects it.
 	return Each<int>("run", Range(Energy, NumGAMESSRunTypes), [](State & s, int v) {
 		s.input->Control->SetRunType(static_cast<TypeOfRun>(v));
 	});
@@ -404,7 +404,7 @@ void WriteBasisGroup(BufferFile * file, State & s) {
 std::string BasisCases(const std::string & source) {
 	Matrix m(WriteBasisGroup);
 	const Settings settings = {
-		// -1 and NumGAMESSBasisSetsItem are accepted by the setter.
+		// -1 is accepted by the setter; NumGAMESSBasisSetsItem is one past the end.
 		BasisSets(Range(-1, NumGAMESSBasisSetsItem)),
 		Each<int>("ngauss", Range(2, 6),
 				  [](State & s, int v) { s.input->Basis->SetNumGauss(static_cast<short>(v)); }),
@@ -701,7 +701,7 @@ std::string StatPtCases() {
 		real("opttol", {0.001, 1.0e-5, 0.000123456}, &StatPtGroup::SetOptConvergance),
 		Each<int>("nstep", {1, 50},
 				  [](State & s, int v) { s.input->StatPt->SetMaxSteps(static_cast<short>(v)); }),
-		// NumberStatPtOptMethods itself is accepted by the setter and prints as "invalid".
+		// NumberStatPtOptMethods is one past the last method; the setter rejects it.
 		Each<int>("method", Range(1, NumberStatPtOptMethods),
 				  [](State & s, int v) { s.input->StatPt->SetMethod(static_cast<short>(v)); }),
 		real("dxmax", {0.3, 1.0e-7}, &StatPtGroup::SetInitRadius),

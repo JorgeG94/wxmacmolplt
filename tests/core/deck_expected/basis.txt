@@ -257,8 +257,7 @@ returns 0
  $BASIS GBASIS=BC $END
 returns 0
 !---- basis: basis=84
- $BASIS GBASIS=invalid $END
-[message] Unknown basis set encountered in GAMESSBasisSetToText
+ $BASIS GBASIS=MINI $END
 returns 0
 !---- basis: ngauss=2
  $BASIS GBASIS=MINI NGAUSS=2 $END
@@ -673,9 +672,8 @@ returns 0
     DIFFSP=.TRUE. DIFFS=.TRUE. $END
 returns 0
 !---- basis: all settings, round 85
- $BASIS GBASIS=invalid NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
+ $BASIS GBASIS=MINI NGAUSS=2 NDFUNC=3 NFFUNC=3 NPFUNC=1 POLAR=POPN31 
     DIFFSP=.TRUE. DIFFS=.TRUE. $END
-[message] Unknown basis set encountered in GAMESSBasisSetToText
 returns 0
 !---- N31: base
  $BASIS GBASIS=N31 $END
@@ -1008,8 +1006,7 @@ returns 0
  $BASIS GBASIS=ACC6C NGAUSS=6 NFFUNC=3 NPFUNC=3 DIFFS=.TRUE. $END
 returns 0
 !---- sweep 73: basis=84 dfunc=1 ffunc=3 pfunc=1 polar=1 ecp=1
- $BASIS GBASIS=invalid NDFUNC=1 NFFUNC=3 NPFUNC=1 POLAR=COMMON $END
-[message] Unknown basis set encountered in GAMESSBasisSetToText
+ $BASIS GBASIS=MINI NDFUNC=1 NFFUNC=3 NPFUNC=1 POLAR=COMMON $END
 returns 0
 !---- sweep 74: ffunc=3 pfunc=1 polar=5 diffsp=on ecp=3
  $BASIS GBASIS=MINI NFFUNC=3 NPFUNC=1 POLAR=HUZINAGA DIFFSP=.TRUE. $END
@@ -1227,8 +1224,7 @@ returns 0
  $BASIS GBASIS=ACC6C NDFUNC=3 NFFUNC=1 NPFUNC=3 DIFFSP=.TRUE. DIFFS=.TRUE. $END
 returns 0
 !---- sweep 143: basis=84 ngauss=2 pfunc=-1 diffsp=on ecp=2
- $BASIS GBASIS=invalid NGAUSS=2 NPFUNC=-1 DIFFSP=.TRUE. $END
-[message] Unknown basis set encountered in GAMESSBasisSetToText
+ $BASIS GBASIS=MINI NGAUSS=2 NPFUNC=-1 DIFFSP=.TRUE. $END
 returns 0
 !---- sweep 144: ngauss=3 pfunc=1 diffsp=on ecp=1
  $BASIS GBASIS=MINI NGAUSS=3 NPFUNC=1 DIFFSP=.TRUE. $END

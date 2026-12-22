@@ -77,7 +77,7 @@ const char * ControlGroup::GAMESSSCFTypeToText(GAMESS_SCFType t) {
 }
 GAMESS_SCFType ControlGroup::SetSCFType(const char *SCFText) {
 	GAMESS_SCFType temp = GAMESS_Invalid_SCFType;
-	for (int i=1; i<=NumGAMESSSCFTypes; i++) {
+	for (int i=1; i<NumGAMESSSCFTypes; i++) {
 		if (!strcasecmp(SCFText, GAMESSSCFTypeToText((GAMESS_SCFType) i))) {
 			temp = (GAMESS_SCFType) i;
 			break;
@@ -106,7 +106,8 @@ short ControlGroup::GetMPLevel(void) const {	//return the appropriate MP value b
 	return result;
 }
 CIRunType ControlGroup::SetCIType(CIRunType NewVal) {
-	MPLevelCIType = (MPLevelCIType&0x0F) + (NewVal<<4);
+	if ((NewVal >= CI_None)&&(NewVal < NumCITypes))
+		MPLevelCIType = (MPLevelCIType&0x0F) + (NewVal<<4);
 	return (CIRunType)(MPLevelCIType & 0xF0);
 }
 CIRunType ControlGroup::GetCIType(void) const {
@@ -115,7 +116,7 @@ CIRunType ControlGroup::GetCIType(void) const {
 	return (CIRunType) result;
 };
 TypeOfRun ControlGroup::SetRunType(const TypeOfRun & NewRunType) {
-	if ((NewRunType<=0)||(NewRunType>NumGAMESSRunTypes)) return InvalidRunType;
+	if ((NewRunType<=0)||(NewRunType>=NumGAMESSRunTypes)) return InvalidRunType;
 	
 	RunType = NewRunType;
 	return RunType;
@@ -255,7 +256,7 @@ const char * ControlGroup::GetGAMESSCCType(const CCRunType & r) {
 	}
 }
 CCRunType ControlGroup::SetCCType(CCRunType n) {
-	CCType = n;
+	if ((n >= CC_None)&&(n < NumCCTypes)) CCType = n;
 	return CCType;
 }
 CCRunType ControlGroup::SetCCType(const char * n) {

@@ -651,7 +651,7 @@ short BasisGroup::SetBasis(const char *BasisText) {
 	return Basis;
 }
 short BasisGroup::SetBasis(short NewBasis) {
-	if ((NewBasis<-1)||(NewBasis>NumGAMESSBasisSetsItem)) return -1;
+	if ((NewBasis<-1)||(NewBasis>=NumGAMESSBasisSetsItem)) return -1;
 	
 	Basis = NewBasis;
 	return Basis;
@@ -810,7 +810,7 @@ const char * BasisGroup::GetECPPotentialText(void) const {
 	return GAMESSECPToText((GAMESS_BS_ECPotential) GetECPPotential());
 }
 short BasisGroup::SetECPPotential(short NewType) {
-	if ((NewType<GAMESS_BS_ECP_None)||(NewType>NumGAMESSBSECPItems)) return -1;
+	if ((NewType<GAMESS_BS_ECP_None)||(NewType>=NumGAMESSBSECPItems)) return -1;
 	ECPPotential = NewType;
 	return ECPPotential;
 }

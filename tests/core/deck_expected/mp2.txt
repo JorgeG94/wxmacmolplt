@@ -930,7 +930,7 @@
 !---- sweep 242: scf=3 nacore=0 cutoff=1.5e-20 method=3 cc=16
  $MP2 NACORE=0 CUTOFF=1.50e-20 METHOD=3 $END
 !---- sweep 243: scf=3 run=34 nacore=0 cutoff=2 aoints=2 mp2prp=on cc=7
- $MP2 NACORE=0 CUTOFF=2.00e+00 AOINTS=DIST $END
+ $MP2 NACORE=0 MP2PRP=.TRUE. CUTOFF=2.00e+00 AOINTS=DIST $END
 !---- sweep 244: scf=5 run=24 nacore=3 nword=5e+06 cutoff=1.5e-20 method=3 aoints=2 mp2prp=on ci=3 cc=1
 (nothing)
 !---- sweep 245: scf=4 run=6 nacore=3 method=3 lmomp2=on mp2prp=on

@@ -41,7 +41,7 @@ void DataGroup::InitData(void) {
 	SetUseSym(true);
 }
 short DataGroup::SetPointGroup(GAMESSPointGroup NewPGroup) {
-	if ((NewPGroup<invalidPGroup)||(NewPGroup>NumberGAMESSPointGroups)) return -1;
+	if ((NewPGroup<invalidPGroup)||(NewPGroup>=NumberGAMESSPointGroups)) return -1;
 
 	PointGroup = NewPGroup;
 	return PointGroup;

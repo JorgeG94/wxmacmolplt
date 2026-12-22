@@ -941,7 +941,7 @@ class StatPtGroup {
 		inline void SetModeFollow(long NewVal) {if (NewVal>0) ModeFollow = NewVal;};
 		static const char * GetMethodText(OptMethod d);
 		inline short GetMethod(void) const {return method;};
-		inline void SetMethod(short NewVal) {if ((NewVal>0)&&(NewVal<=NumberStatPtOptMethods)) method = NewVal;};
+		inline void SetMethod(short NewVal) {if ((NewVal>0)&&(NewVal<NumberStatPtOptMethods)) method = NewVal;};
 		bool SetMethod(const char * text);
 		inline short GetMaxSteps(void) const {return MaxSteps;};
 		inline void SetMaxSteps(short NewVal) {if (NewVal>0) MaxSteps = NewVal;};

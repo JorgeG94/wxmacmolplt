@@ -79,7 +79,7 @@
 !---- 10 electrons: run=33
  $CONTRL SCFTYP=RHF RUNTYP=QMEFPEA $END
 !---- 10 electrons: run=34
- $CONTRL SCFTYP=RHF RUNTYP=unknown $END
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END
 !---- 10 electrons: exetyp=1
  $CONTRL SCFTYP=RHF RUNTYP=ENERGY EXETYP=CHECK $END
 !---- 10 electrons: exetyp=2
@@ -378,7 +378,7 @@
     LOCAL=BOYS PP=READ ISPHER=1 COORD=CART UNITS=BOHR NZVAR=3 NOSYM=1 
     FRIEND=GAMESSUK MOLPLT=.TRUE. PLTORB=.TRUE. $END
 !---- 10 electrons: all settings, round 33
- $CONTRL SCFTYP=GVB RUNTYP=unknown CITYP=CIS MAXIT=60 ICHARG=-2 MULT=1 
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY CITYP=CIS MAXIT=60 ICHARG=-2 MULT=1 
     LOCAL=RUEDNBRG PP=SBKJC ISPHER=1 COORD=ZMT UNITS=BOHR NZVAR=30 NOSYM=1 
     FRIEND=GAUSSIAN MOLPLT=.TRUE. PLTORB=.TRUE. $END
 !---- 9 electrons: base
@@ -462,7 +462,7 @@
 !---- 9 electrons: run=33
  $CONTRL SCFTYP=ROHF RUNTYP=QMEFPEA MULT=2 $END
 !---- 9 electrons: run=34
- $CONTRL SCFTYP=ROHF RUNTYP=unknown MULT=2 $END
+ $CONTRL SCFTYP=ROHF RUNTYP=ENERGY MULT=2 $END
 !---- 9 electrons: exetyp=1
  $CONTRL SCFTYP=ROHF RUNTYP=ENERGY EXETYP=CHECK MULT=2 $END
 !---- 9 electrons: exetyp=2
@@ -761,7 +761,7 @@
     LOCAL=BOYS PP=READ ISPHER=1 COORD=CART UNITS=BOHR NZVAR=3 NOSYM=1 
     FRIEND=GAMESSUK MOLPLT=.TRUE. PLTORB=.TRUE. $END
 !---- 9 electrons: all settings, round 33
- $CONTRL SCFTYP=GVB RUNTYP=unknown CITYP=CIS MAXIT=60 ICHARG=-2 MULT=1 
+ $CONTRL SCFTYP=GVB RUNTYP=ENERGY CITYP=CIS MAXIT=60 ICHARG=-2 MULT=1 
     LOCAL=RUEDNBRG PP=SBKJC ISPHER=1 COORD=ZMT UNITS=BOHR NZVAR=30 NOSYM=1 
     FRIEND=GAUSSIAN MOLPLT=.TRUE. PLTORB=.TRUE. $END
 !---- sweep 0: run=29 exetext=empty mp2=on ci=4 cc=5 dft=on gridfree=on functional=13 charge=-2 local=1 aimpac=on spherical=on basis=11 ecp=2 coord=2
@@ -789,7 +789,7 @@
  $CONTRL SCFTYP=GVB RUNTYP=OPTFMO MAXIT=60 ICHARG=1 PP=SBKJC COORD=HINT 
     UNITS=BOHR FRIEND=GAMESSUK MOLPLT=.TRUE. PLTORB=.TRUE. $END
 !---- sweep 8: run=34 exetext=RUN mp2=on cc=16 functional=13 charge=1 friend=3 pltorb=on spherical=on normp=on
- $CONTRL SCFTYP=RHF RUNTYP=unknown CCTYP=EA-EOM3A ICHARG=1 ISPHER=1 
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY CCTYP=EA-EOM3A ICHARG=1 ISPHER=1 
     FRIEND=GAMESSUK PLTORB=.TRUE. $END
 !---- sweep 9: run=4 exetext=empty maxit=1 charge=-2 friend=5 pltorb=on rpac=on normf=on normp=on ecp=4 bohr=on
  $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE MAXIT=1 ICHARG=-2 PP=MCP UNITS=BOHR 
@@ -814,7 +814,7 @@
  $CONTRL SCFTYP=NONE RUNTYP=ENERGY EXETYP=RUN CITYP=NONE MULT=3 ISPHER=1 
     UNITS=BOHR NOSYM=1 MOLPLT=.TRUE. PLTORB=.TRUE. AIMPAC=.TRUE. $END
 !---- sweep 16: scf=2 run=34 exetyp=1 exetext=OTHER mp2=on maxit=1 charge=-2 mult=2 local=4 pltorb=on aimpac=on normp=on basis=72 bohr=on
- $CONTRL SCFTYP=UHF RUNTYP=unknown EXETYP=OTHER MPLEVL=2 MAXIT=1 ICHARG=-2 
+ $CONTRL SCFTYP=UHF RUNTYP=ENERGY EXETYP=OTHER MPLEVL=2 MAXIT=1 ICHARG=-2 
     MULT=2 LOCAL=SVD PP=MCP UNITS=BOHR PLTORB=.TRUE. AIMPAC=.TRUE. $END
 !---- sweep 17: ci=3 dft=on functional=9 charge=1 mult=3 local=2 molplt=on pltorb=on aimpac=on coord=4 bohr=on nosym=on
  $CONTRL SCFTYP=RHF RUNTYP=ENERGY CITYP=ORMAS ICHARG=1 MULT=3 LOCAL=RUEDNBRG 
@@ -830,10 +830,10 @@
     LOCAL=RUEDNBRG PP=READ ISPHER=1 COORD=ZMT NOSYM=1 MOLPLT=.TRUE. 
     PLTORB=.TRUE. RPAC=.TRUE. $END
 !---- sweep 21: run=34 mp2=on ci=2 electrons=9 local=4 rpac=on spherical=on ecp=4 nosym=on
- $CONTRL SCFTYP=ROHF RUNTYP=unknown CITYP=ALDET MULT=2 LOCAL=SVD PP=MCP 
-    ISPHER=1 NOSYM=1 RPAC=.TRUE. $END
+ $CONTRL SCFTYP=ROHF RUNTYP=ENERGY CITYP=ALDET MULT=2 LOCAL=SVD PP=MCP ISPHER=1 
+    NOSYM=1 RPAC=.TRUE. $END
 !---- sweep 22: run=34 exetyp=2 exetext=OTHER mp2=on gridfree=on maxit=60 charge=1 electrons=11 local=1 pltorb=on aimpac=on rpac=on normf=on normp=on basis=72 ecp=3 nzvar=3
- $CONTRL SCFTYP=ROHF RUNTYP=unknown EXETYP=OTHER MPLEVL=2 MAXIT=60 ICHARG=1 
+ $CONTRL SCFTYP=ROHF RUNTYP=ENERGY EXETYP=OTHER MPLEVL=2 MAXIT=60 ICHARG=1 
     MULT=2 LOCAL=BOYS PP=HW NZVAR=3 PLTORB=.TRUE. AIMPAC=.TRUE. RPAC=.TRUE. $END
 !---- sweep 23: exetyp=2 exetext=OTHER mp2=on ci=4 dft=on functional=13 mult=2 electrons=9 normp=on ecp=1 bohr=on nzvar=3
  $CONTRL SCFTYP=ROHF RUNTYP=ENERGY EXETYP=OTHER CITYP=CIS MULT=2 PP=READ 
@@ -1369,7 +1369,7 @@
  $CONTRL SCFTYP=GVB RUNTYP=NACME CITYP=ORMAS MAXIT=60 MULT=2 LOCAL=RUEDNBRG 
     COORD=CART NZVAR=3 FRIEND=HONDO MOLPLT=.TRUE. PLTORB=.TRUE. $END
 !---- sweep 192: scf=1 run=34 mp2=on ci=1 dft=on gridfree=on mult=1 molplt=on pltorb=on aimpac=on normf=on normp=on ecp=2 coord=5 bohr=on
- $CONTRL SCFTYP=RHF RUNTYP=unknown CITYP=GUGA MULT=1 PP=SBKJC COORD=ZMTMPC 
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY CITYP=GUGA MULT=1 PP=SBKJC COORD=ZMTMPC 
     UNITS=BOHR MOLPLT=.TRUE. PLTORB=.TRUE. AIMPAC=.TRUE. $END
 !---- sweep 193: scf=5 exetyp=1 functional=1 maxit=60 mult=3 electrons=9 friend=2 normf=on coord=5 nzvar=30
  $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY MAXIT=60 MULT=3 COORD=ZMTMPC NZVAR=30 
@@ -1501,7 +1501,7 @@
  $CONTRL SCFTYP=RHF RUNTYP=ENERGY EXETYP=RUN CITYP=ALDET MAXIT=60 PP=MCP 
     NOSYM=1 MOLPLT=.TRUE. AIMPAC=.TRUE. $END
 !---- sweep 234: scf=6 run=34 exetext=RUN ci=5 dft=on gridfree=on molplt=on basis=58 coord=2 bohr=on nzvar=3
- $CONTRL SCFTYP=NONE RUNTYP=unknown EXETYP=RUN CITYP=FSOCI PP=MCP COORD=HINT 
+ $CONTRL SCFTYP=NONE RUNTYP=ENERGY EXETYP=RUN CITYP=FSOCI PP=MCP COORD=HINT 
     UNITS=BOHR NZVAR=3 MOLPLT=.TRUE. $END
 !---- sweep 235: exetyp=1 exetext=RUN mp2=on ci=2 cc=9 dft=on functional=1 charge=1 electrons=9 local=3 pltorb=on aimpac=on rpac=on spherical=on normf=on basis=57 ecp=4 coord=1 nzvar=30 nosym=on
  $CONTRL SCFTYP=ROHF RUNTYP=ENERGY EXETYP=RUN CITYP=ALDET ICHARG=1 MULT=2 
@@ -1764,8 +1764,8 @@
  $CONTRL SCFTYP=ROHF RUNTYP=MD ICHARG=-2 MULT=1 LOCAL=SVD NZVAR=3 
     FRIEND=GAMESSUK MOLPLT=.TRUE. $END
 !---- sweep 317: run=34 exetext=RUN mp2=on ci=4 cc=2 dft=on gridfree=on functional=1 maxit=1 local=2 friend=4 pltorb=on aimpac=on normp=on basis=3 coord=5 nzvar=30 nosym=on
- $CONTRL SCFTYP=RHF RUNTYP=unknown CITYP=CIS MAXIT=1 LOCAL=RUEDNBRG 
-    COORD=ZMTMPC NZVAR=30 NOSYM=1 FRIEND=GAUSSIAN PLTORB=.TRUE. $END
+ $CONTRL SCFTYP=RHF RUNTYP=ENERGY CITYP=CIS MAXIT=1 LOCAL=RUEDNBRG COORD=ZMTMPC 
+    NZVAR=30 NOSYM=1 FRIEND=GAUSSIAN PLTORB=.TRUE. $END
 !---- sweep 318: scf=5 mp2=on cc=7 local=2 aimpac=on normf=on coord=1 nzvar=30
  $CONTRL SCFTYP=MCSCF RUNTYP=ENERGY MPLEVL=2 LOCAL=RUEDNBRG COORD=UNIQUE 
     NZVAR=30 AIMPAC=.TRUE. $END
@@ -1858,7 +1858,7 @@
  $CONTRL SCFTYP=ROHF RUNTYP=TRUDGE CCTYP=IP-EOM2 ICHARG=1 MULT=2 PP=HW NOSYM=1 
     AIMPAC=.TRUE. RPAC=.TRUE. $END
 !---- sweep 348: scf=3 run=34 exetyp=2 exetext=RUN mp2=on ci=2 dft=on gridfree=on functional=13 maxit=1 charge=1 mult=1 electrons=9 friend=3 aimpac=on normp=on coord=5 bohr=on nzvar=30 nosym=on
- $CONTRL SCFTYP=ROHF RUNTYP=unknown CITYP=ALDET MAXIT=1 ICHARG=1 MULT=1 
+ $CONTRL SCFTYP=ROHF RUNTYP=ENERGY CITYP=ALDET MAXIT=1 ICHARG=1 MULT=1 
     COORD=ZMTMPC UNITS=BOHR NZVAR=30 NOSYM=1 FRIEND=GAMESSUK $END
 !---- sweep 349: scf=2 exetext=OTHER ci=6 dft=on local=3 friend=3 pltorb=on aimpac=on normf=on normp=on ecp=1
  $CONTRL SCFTYP=UHF RUNTYP=ENERGY DFTTYP=SLATER LOCAL=POP PP=READ 
@@ -2080,7 +2080,7 @@
     CITYP=ALDET MAXIT=60 MULT=2 LOCAL=BOYS PP=MCP ISPHER=1 NZVAR=3 NOSYM=1 
     MOLPLT=.TRUE. $END
 !---- sweep 420: scf=3 run=34 exetext=long mp2=on dft=on functional=13 charge=1 electrons=11 friend=5 molplt=on aimpac=on ecp=3 bohr=on nzvar=3
- $CONTRL SCFTYP=ROHF RUNTYP=unknown MPLEVL=2 ICHARG=1 MULT=2 PP=HW UNITS=BOHR 
+ $CONTRL SCFTYP=ROHF RUNTYP=ENERGY MPLEVL=2 ICHARG=1 MULT=2 PP=HW UNITS=BOHR 
     NZVAR=3 FRIEND=ALL MOLPLT=.TRUE. $END
 !---- sweep 421: run=26 exetyp=2 mp2=on ci=1 cc=6 dft=on charge=1 electrons=9 friend=1 molplt=on pltorb=on aimpac=on spherical=on basis=79 coord=4 bohr=on nzvar=3 nosym=on
  $CONTRL SCFTYP=ROHF RUNTYP=MAKEFP CITYP=GUGA ICHARG=1 MULT=2 ISPHER=1 
