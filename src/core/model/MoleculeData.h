@@ -17,6 +17,8 @@
 #endif
 
 #include <memory>
+#include <optional>
+#include <string>
 
 class AtomTypeList;
 class WindowData;
@@ -38,7 +40,7 @@ class MoleculeData {
 	private:
 		std::vector<Annotation *> Annotations;	///< Set of annotations
 		long constrain_anno_id;
-		CPoint3D	*RotCoords;				///< The currently displayed, rotated coordinates in 2D mode
+		std::vector<CPoint3D>	RotCoords;	///< The currently displayed, rotated coordinates in 2D mode; MaxAtoms entries
 		Frame *		cFrame;					///< pointer to the currently drawn frame
 		Frame *		Frames;					///< pointer to the first frame
 		std::unique_ptr<Internals>	IntCoords;	///< The set of internal coordinate definitions, null if none
@@ -55,7 +57,7 @@ class MoleculeData {
 		std::vector<std::string> FragmentNames;	///< Effective Fragment name for each fragment (FRAGNAME)
 		std::vector<long> FMOFragmentIds;	///< Vector containing the FMO fragment mapping for each atom
 
-		char *		Description;			///< Simple one line label
+		std::optional<std::string>	Description;	///< Simple one line label, none until one is set
 		long		CurrentFrame;			///< Number of the current frame
 		long		NumFrames;				///< Current number of Frames
 		long		MaxAtoms;				///< The maximum number of atoms in any frame
@@ -318,7 +320,7 @@ class MoleculeData {
 		const CPoint3D & GetMolCentroid(void) const {return MolCentroid;}
 		float GetMaxSize(void) const {return MaxSize;}
 		/// The one line label of the molecule, null when it has none.
-		const char * GetDescription(void) const {return Description;}
+		const char * GetDescription(void) const {return Description ? Description->c_str() : NULL;}
 		/// True when GAMESS input options exist. GetInputData creates them when they do not.
 		bool HasInputData(void) const {return InputOptions != nullptr;}
 		/// The GAMESS input options, or NULL when there are none (HasInputData). Unlike the non-const GetInputData this never creates them.

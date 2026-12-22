@@ -58,8 +58,8 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 	XMLDocument * xDoc = new XMLDocument(CML_convert(CMLElement), true, "CML uri");
 	XMLElement * xmlRoot = xDoc->getDocumentRoot();
 	xmlRoot->addAttribute("xmlns", "http://www.xml-cml.org/schema/cml2/core");
-	if (Description != NULL)
-		xmlRoot->addAttribute(CML_convert(titleAttr), Description);
+	if (GetDescription() != NULL)
+		xmlRoot->addAttribute(CML_convert(titleAttr), GetDescription());
 	if (AllData) {	//write out non-CML base items
 		//Need: IntCoords, Basis, CurrentFrame, WindowSize, MaxSize, RotationMatrix,
 		//		InputOptions, DrawMode/DrawLabels flags, Additional window related info.
