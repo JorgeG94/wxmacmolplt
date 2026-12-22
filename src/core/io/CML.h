@@ -67,7 +67,7 @@ enum CML_Attribute {
 };
 
 enum MMP_NameSpace { // MacMolPlt specific XML tags
-	invalidMMPName=0,
+	invalidMMPName = 0,
 	MMP_RotationMatrix,
 	MMP_Energy,
 	MMP_KineticEnergy,
@@ -77,7 +77,12 @@ enum MMP_NameSpace { // MacMolPlt specific XML tags
 	MMP_RMSGradient,
 	MMP_MaxGradient,
 	MMP_CartesianGradient,
-	
+	MMP_RHFEnergy,
+	MMP_UHFEnergy,
+	MMP_DFTEnergy,
+	MMP_CCSDEnergy,
+	MMP_CCSDTEnergy,
+
 	NumberMMPNames
 };
 

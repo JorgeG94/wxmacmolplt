@@ -453,6 +453,21 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 				case KineticEnergy:
 					tp = MMP_KineticEnergy;
 					break;
+				case RHFEnergy:
+					tp = MMP_RHFEnergy;
+					break;
+				case UHFEnergy:
+					tp = MMP_UHFEnergy;
+					break;
+				case DFTEnergy:
+					tp = MMP_DFTEnergy;
+					break;
+				case CCSDEnergy:
+					tp = MMP_CCSDEnergy;
+					break;
+				case CCSDPTPEnergy:
+					tp = MMP_CCSDTEnergy;
+					break;
 				default:
 					tp = MMP_Energy;
 			}
