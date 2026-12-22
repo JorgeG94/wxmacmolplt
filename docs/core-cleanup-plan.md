@@ -1,11 +1,15 @@
 # Core cleanup plan
 
-Status (2026-12-21): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
+Status (2026-12-22): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
 `src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
 1-4 and 6 done, step 5 open (see its notes); stage 6 done apart from
-`enum class` and `-Wswitch`; stages 7, 8 and 9 started (see their notes).
+`enum class` and `-Wswitch`; stage 8 done apart from the spherical layout in
+`RotateVectors`; stages 7 and 9 started (see their notes). Every
+first-party target builds with `-Wall -Wextra -Werror` on GCC and Clang
+(`MMP_WARNINGS_AS_ERRORS`, see AGENTS.md); fixing what that found is in
+the history from e329285 to 45e9ef0.
 Goal: make the old part of `src/core/` safe, readable and testable without
 changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
@@ -591,9 +595,15 @@ time as the named stages without sharing a file.
   coefficients of the shells after it; reverse phase did nothing for 3D
   orbitals; grids depended on the thread count; the progress counters raced
   (ThreadSanitizer is now clean); a basis map entry of -1 read out of
-  bounds. `CalculateMOAmplitude2` (unused and wrong) is gone. Open:
-  `CalculateMOGrid`'s raw thread objects, the other unchecked `BasisMap`
-  loops, and the spherical layout in `RotateVectors`.
+  bounds. `CalculateMOAmplitude2` (unused and wrong) is gone. Then: the grid
+  workers run in a `WorkerThreadGroup` that joins on every path (it fixed a
+  stack-use-after-return at 64 threads), `BasisSet::AtomShells` replaces the
+  hand-indexed `BasisMap` loops, the 2D and 1D density surfaces read the
+  selected orbital set, and the orbital and density buffers are vectors
+  (`core/worker-threads-*`, `core/density-grids`, `core/surface-update`).
+  `Matrix2D::SVD` is a correct SVD for any shape (`core/svd`; the sort
+  dropped V and corrupted tall matrices). Open: the spherical layout in
+  `RotateVectors`.
 
 ### 9. Globals, headers and layering (small to medium; last)
 
@@ -612,14 +622,18 @@ time as the named stages without sharing a file.
   type; do it per class with the app's use listed. A file that read
   `gPreferences` indirectly through a helper (`LocateKeyWord`) is found only
   by the build.
-- Possible follow-on (owner's call): move the app's writers (`FileExport.cpp`:
-  XYZ, MDL mol, VRML, POV, energies, frequencies, GAMESS export) into
-  `src/core/io/writers/` so they are testable in the core-only build and
-  available to Python (`mmp::Molecule::Write*`, an API addition).
 - Done (2026-12-21): `CPoint3D` has defaulted copies (no
   `-Wdeprecated-copy`), no `typedef class X X;` in `src/`, no
   `using namespace std;`, `override` on the app's `wxApp` overrides (the
-  clang app build works). Open: the globals, the friends, include-what-you-use.
+  clang app build works). Then: no core class names an app class as a
+  friend (the app uses accessors); `BufferFile` takes its line-ending default
+  from the app (`SetNativeEOLDefault`) instead of reading `gPreferences`;
+  the app's writers (GAMESS data, energies, frequencies, XYZ, MDL Mol, VRML,
+  POV-Ray) are `mmp::Write*` in `src/core/io/writers/`, checked against
+  references made from the old code (`core/export-writers`). Open:
+  `gPreferences`/`gPrefDefaults` are still defined in `MMPPrefs.cpp` and
+  used by `api/MacMolPlt.cpp`; exposing the writers to Python (owner's
+  call: frame index, string or path); include-what-you-use.
 
 ### 10. Reformat everything with clang-format (small; after all the above)
 
