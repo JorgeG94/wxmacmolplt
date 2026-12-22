@@ -496,12 +496,9 @@ std::string GuessCases(const std::string & source) {
 		s.input = options.get();
 		return s;
 	});
-	// Sources 2 to sets + 1 name an orbital set. sets + 2 passes the writer's range
-	// check and reads one past the end of the list, so it is not written here.
+	// Sources 2 to sets + 1 name an orbital set; anything above falls back to 2.
 	const int sets = static_cast<int>(loaded.GetCurrentFramePtr()->GetOrbitalSetVector()->size());
-	std::vector<int> sources = Range(0, sets + 1);
-	sources.push_back(sets + 3);
-	for (int source2 : sources) {
+	for (int source2 : Range(0, sets + 3)) {
 		orbitals.One("MOREAD from orbitals, vecsource " + std::to_string(source2),
 					 [source2](State & s) {
 						 s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType));
@@ -517,7 +514,7 @@ std::string GuessCases(const std::string & source) {
 				   return s;
 			   });
 	vec.One("no MOREAD", Nothing);
-	for (int source2 : {1, 2, 40}) {
+	for (int source2 : {1, 2, sets + 2, 40}) {
 		vec.One("$VEC of 2 orbitals, vecsource " + std::to_string(source2), [source2](State & s) {
 			s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType));
 			s.input->Guess->SetVecSource(static_cast<short>(source2));

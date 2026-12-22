@@ -503,8 +503,9 @@ static long MOReadOrbitalCount(const GuessGroup & guess, const Frame & frame) {
 	if (nOrbs) return nOrbs;
 	const std::vector<OrbitalRec *> * Orbs = frame.GetOrbitalSetVector();
 	if (Orbs->empty()) return 0;
+	//sources 2 to size + 1 name the orbital sets
 	short tempVec = guess.GetVecSource();
-	if ((tempVec <= 0) || (tempVec > static_cast<long>(Orbs->size()) + 2)) tempVec = 2;
+	if ((tempVec <= 0) || (tempVec > static_cast<long>(Orbs->size()) + 1)) tempVec = 2;
 	if (tempVec <= 1) return 0;
 	const OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
 	nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
@@ -553,7 +554,7 @@ void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
 		// group can be written: leave the same reminder as for a missing orbital set.
 		if (lBasis && (tempVec != 1)&&(Orbs->size() > 0)) {
 			long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
-			if ((tempVec<=0)||(tempVec > (static_cast<long>(Orbs->size()) + 2))) tempVec = 2;
+			if ((tempVec<=0)||(tempVec > (static_cast<long>(Orbs->size()) + 1))) tempVec = 2;
 			if (tempVec > 1) {
 				OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
 				long nOrbs = GetNumOrbs();
