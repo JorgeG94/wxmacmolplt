@@ -10,6 +10,7 @@
 	MP2 data). Split out of Frame.cpp.
 */
 
+#include <vector>
 #include "Globals.h"
 #include "GlobalExceptions.h"
 #include "MyTypes.h"
@@ -39,14 +40,13 @@ void Frame::ParseGAMESSGuessVectors(BufferFile * Buffer, long NumFuncs, TypeOfWa
 	//What is the UHF behavior? There are a couple of problems. First UHF needs to be handled
 	//also ROHF printout seems broke since it prints alpha and beta orbitals separately
 	//finally the MCSCF guess appears to have all zero occupation #'s.
-	float * Occupancies=NULL;
+	std::vector<float> Occupancies;	//zero-filled; empty when the file lists none
 	char	Line[kMaxLineLength+1];
 	long NumOrbs = NumFuncs;
 	//occupancies are printed out when using HCORE or Huekel guess types
 	if (Buffer->LocateKeyWord("ASSIGNED OCCUPANCIES", 20)) {
 		Buffer->SkipnLines(2);
-		Occupancies = new float[NumFuncs];
-		for (int i=0; i<NumFuncs; i++) Occupancies[i] = 0.0;
+		Occupancies.assign(static_cast<size_t>(NumFuncs), 0.0f);
 		int iorb = 0;
 		while (iorb < NumOrbs) {
 			long imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
@@ -78,11 +78,9 @@ void Frame::ParseGAMESSGuessVectors(BufferFile * Buffer, long NumFuncs, TypeOfWa
 								/*long NumBetaOrbs*/ 0, NumOrbs, 0,
 								t, lProgress);
 		if (orbs) {
-			if (Occupancies) orbs->SetOccupancy(Occupancies, NumFuncs);
+			//SetOccupancy copies the values
+			if (!Occupancies.empty()) orbs->SetOccupancy(Occupancies.data(), NumFuncs);
 			orbs->setOrbitalType(GuessOrbital);
-		} else if (Occupancies) {
-			delete [] Occupancies;
-			Occupancies = NULL;
 		}
 	}
 }
