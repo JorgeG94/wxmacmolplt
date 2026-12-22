@@ -196,13 +196,6 @@ std::vector<FrameRecord> ParseOptimization(const Json & root, const std::string 
 	return frames;
 }
 
-std::optional<std::vector<double>> List(const Json & object, const char * key, std::size_t size) {
-	const Json * list = Member(object, key);
-	if (!list) return std::nullopt;
-	RequireSize(*list, size, key);
-	return Numbers(*list);
-}
-
 void AddEnergies(const Json & body, const Molecule & molecule, const std::string & method,
 				 FrameRecord & frame) {
 	frame.energy = Number(Member(body, "total_energy"));
@@ -236,46 +229,9 @@ void AddEnergies(const Json & body, const Molecule & molecule, const std::string
 /// What the output says about one molecule, at the geometry already in frame.
 void AddResults(const Json & body, const Molecule & molecule, const std::string & method,
 				const WinPrefs & prefs, FrameRecord & frame) {
-	const std::size_t atoms = frame.geometry.Atoms();
 	AddEnergies(body, molecule, method, frame);
-	if (const Json * rows = Member(body, "gradient")) {
-		const auto gradient =
-			Matrix(*rows, atoms, 3, "The gradient (for " + std::to_string(atoms) + " atoms)");
-		if (gradient)
-			frame.gradient = *gradient;
-		else
-			LogMessage("The gradient holds values that are not numbers and was skipped.");
-	}
-	std::optional<std::vector<double>> hessian;
-	if (const Json * rows = Member(body, "hessian"))
-		hessian = Matrix(*rows, 3 * atoms, 3 * atoms,
-						 "The Hessian (for " + std::to_string(atoms) + " atoms)");
-
-	const Json * analysis = Member(body, "vibrational_analysis");
-	const Json * listed = analysis ? Member(*analysis, "frequencies_cm1") : nullptr;
-	if (!listed) return;
-	if (!listed->is_array()) throw Error("frequencies_cm1 is not a list.");
-	const std::size_t modes = listed->size();
-	if (const std::optional<double> stated = Number(Member(*analysis, "n_modes")))
-		if (*stated != static_cast<double>(modes))
-			throw Error(
-				Format("n_modes is %.0f but frequencies_cm1 has %zu entries.", *stated, modes));
-	FileFrequencies file;
-	const auto wavenumbers = Numbers(*listed);
-	file.reducedMasses =
-		List(*analysis, "reduced_masses_amu", modes).value_or(std::vector<double>());
-	file.irKmPerMol =
-		List(*analysis, "ir_intensities_km_mol", modes).value_or(std::vector<double>());
-	file.ramanActivities =
-		List(*analysis, "raman_activities_A4_amu", modes).value_or(std::vector<double>());
-	file.depolarizations =
-		List(*analysis, "raman_depolarization_ratios", modes).value_or(std::vector<double>());
-	if (!wavenumbers || !hessian) {
-		LogMessage("Normal modes skipped: they need numeric frequencies and a Hessian.");
-		return;
-	}
-	file.wavenumbers = *wavenumbers;
-	frame.vibrations = MatchVibrations(frame.geometry, *hessian, file, prefs);
+	AddGradient(body, frame);
+	AddVibrations(Member(body, "hessian"), Member(body, "vibrational_analysis"), prefs, frame);
 }
 
 /// The deck's basename, which is the output's one key, and the output's molecules.
@@ -350,7 +306,14 @@ Document ReadOutput(const Json & root, const std::string & sourcePath, const Win
 
 TextFileType ClassifyJson(const std::string & text) {
 	const Json root = Json::parse(text, nullptr, false);
+	if (root.is_discarded()) {
+		// A damaged terco result is still one, so that the error can be shown.
+		const bool terco = text.find("\"program\"") != std::string::npos &&
+						   text.find("\"terco\"") != std::string::npos;
+		return terco ? kTercoOutputType : kUnknown;
+	}
 	if (!root.is_object()) return kUnknown;
+	if (Text(Member(root, "program")) == "terco") return kTercoOutputType;
 	const Json * molecules = Member(root, "molecules");
 	if (molecules && molecules->is_array() && !molecules->empty() &&
 		(Member(root, "model") || Member(root, "driver")))

@@ -256,8 +256,9 @@ TextFileType BufferFile::GetFileType(const char * fileName) {
 	FileOffset EntryPos = GetFilePos(), FileSize=ByteCount;
 	TextFileType	Type=kUnknown;
 
-	// JSON is recognised by its whole content. Only a .json file that is an
-	// object is taken from the tests below: none of those formats starts with {.
+	// JSON and TOML are recognised by their whole content. Of .json files only
+	// objects are taken from the tests below, none of whose formats starts
+	// with {.
 	const size_t nameLength = fileName ? strlen(fileName) : 0;
 	if (nameLength > 5 && FindKeyWord(&(fileName[nameLength - 5]), ".JSON", 5) > -1) {
 		std::string content(static_cast<size_t>(FileSize), '\0');
@@ -267,6 +268,13 @@ TextFileType BufferFile::GetFileType(const char * fileName) {
 		const size_t start = content.find_first_not_of(" \t\r\n");
 		if (start != std::string::npos && content[start] == '{')
 			return mmp::program::ClassifyJson(content);
+	}
+	if (nameLength > 5 && FindKeyWord(&(fileName[nameLength - 5]), ".TOML", 5) > -1) {
+		std::string content(static_cast<size_t>(FileSize), '\0');
+		SetFilePos(0);
+		Read(content.data(), static_cast<long>(FileSize));
+		SetFilePos(EntryPos);
+		return mmp::program::ClassifyToml(content);
 	}
 
 	//Test for a non-ascii file (could be binary or unicode)

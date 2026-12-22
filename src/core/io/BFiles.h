@@ -41,7 +41,10 @@ typedef enum TextFileType {
 	//metalquicha (mqc); append new types here, the app's file type list is in this order
 	kMqcInputType,
 	kMqcOutputType,
-	kMqcOptimizationType
+	kMqcOptimizationType,
+	//terco
+	kTercoInputType,
+	kTercoOutputType
 } TextFileType;
 
 /** case insensitive search for the keyword in the char string.

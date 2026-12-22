@@ -75,6 +75,8 @@ bool FileReader::CanRead(TextFileType type) {
 		case kMqcInputType:
 		case kMqcOutputType:
 		case kMqcOptimizationType:
+		case kTercoInputType:
+		case kTercoOutputType:
 			return true;
 		default:
 			return false;
@@ -99,6 +101,8 @@ long FileReader::Read(BufferFile * Buffer, TextFileType type, bool append, long 
 		case kMqcInputType:
 		case kMqcOutputType:
 		case kMqcOptimizationType:
+		case kTercoInputType:
+		case kTercoOutputType:
 			return append ? 0 : OpenProgramFile(Buffer, type);
 		default:				return 0;
 	}

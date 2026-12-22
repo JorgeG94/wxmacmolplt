@@ -30,7 +30,9 @@ long FileReader::OpenProgramFile(BufferFile * Buffer, TextFileType type) {
 	Buffer->SetFilePos(0);
 	Buffer->Read(text.data(), static_cast<long>(text.size()));
 	try {
-		AddDocument(mmp::program::ReadMqc(text, type, sourcePath, *Prefs));
+		const bool terco = type == kTercoInputType || type == kTercoOutputType;
+		AddDocument(terco ? mmp::program::ReadTerco(text, type, sourcePath, *Prefs)
+						  : mmp::program::ReadMqc(text, type, sourcePath, *Prefs));
 	} catch (const std::bad_alloc &) {
 		throw;
 	} catch (const std::exception & e) {

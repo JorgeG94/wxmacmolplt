@@ -85,6 +85,16 @@ inline Json ParseJson(const std::string & text, const std::string & name) {
 	}
 }
 
+/// Takes body's "gradient" (one row per atom of the frame), if it has one.
+void AddGradient(const Json & body, FrameRecord & frame);
+
+/**
+ * Normal modes from a Hessian (3N rows) and a frequency analysis with
+ * "frequencies_cm1" and its companion lists; either may be NULL.
+ */
+void AddVibrations(const Json * hessianRows, const Json * analysis, const WinPrefs & prefs,
+				   FrameRecord & frame);
+
 } // namespace mmp::program
 
 #endif

@@ -1,0 +1,13 @@
+[molecule]
+geometry = "oh.xyz"
+charge = 0
+unpaired = 1
+
+[basis]
+main = "sto-3g"
+
+[driver]
+gradient = true
+
+[output]
+json = "oh_grad_out.json"

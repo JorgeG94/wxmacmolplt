@@ -114,6 +114,13 @@ std::string Lowercase(std::string text);
 Document ReadMqc(const std::string & text, TextFileType type, const std::string & sourcePath,
 				 const WinPrefs & prefs);
 
+/**
+ * Parses a terco TOML input or --json result.
+ * @param sourcePath where text came from, to find companion files; may be empty.
+ */
+Document ReadTerco(const std::string & text, TextFileType type, const std::string & sourcePath,
+				   const WinPrefs & prefs);
+
 } // namespace mmp::program
 
 #endif

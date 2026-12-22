@@ -357,6 +357,129 @@ void TestUnrecognised() {
 	}
 }
 
+std::string Terco(const std::string & name) { return (inputs / "terco" / name).string(); }
+
+/// A small terco result for H2 with its xyz beside it; rest is more members.
+std::string Result(const std::string & geometry, const std::string & rest) {
+	Write("result/h2.xyz", "2\n\nH 0 0 0\nH 0 0 0.74\n");
+	return Write("result/h2.json", "{\"program\": \"terco\", \"status\": \"ok\", \"geometry\": \"" +
+									   geometry + "\", \"charge\": 0, \"unpaired electrons\": 0, " +
+									   rest + "}");
+}
+
+void TestTercoInput() {
+	Loaded water(Terco("water_hess.toml"));
+	CHECK(water.result > 0);
+	CHECK(water.At(0).GetNumAtoms() == 3);
+	CHECK(water.Multiplicity() == 1);
+	Loaded oh(Terco("oh_grad.toml"));
+	CHECK(oh.result > 0 && oh.Multiplicity() == 2);
+
+	Write("toml/h.xyz", "1\n\nH 0 0 0\n");
+	Loaded radical(Write("toml/h.toml", "[molecule]\ngeometry = \"h.xyz\"\n"));
+	CHECK(radical.result > 0 && radical.Multiplicity() == 2);
+	Loaded cation(Write("toml/ion.toml", "[molecule]\ngeometry = \"h.xyz\"\ncharge = 1\n"));
+	CHECK(cation.result > 0 && cation.Charge() == 1 && cation.Multiplicity() == 1);
+	Loaded missing(Write("toml/gone.toml", "[molecule]\ngeometry = \"gone.xyz\"\n"));
+	CHECK(missing.Refused((scratch / "toml").string() + "/gone.xyz"));
+	Loaded broken(Write("toml/broken.toml", "[molecule]\ngeometry = \"h.xyz\ncharge = 1\n"));
+	CHECK(broken.Refused("not valid TOML"));
+	Loaded wrong(Write("toml/type.toml", "[molecule]\ngeometry = \"h.xyz\"\ncharge = \"one\"\n"));
+	CHECK(wrong.Refused("charge"));
+	Write("toml/short.xyz", "3\n\nH 0 0 0\n");
+	Loaded truncated(Write("toml/short.toml", "[molecule]\ngeometry = \"short.xyz\"\n"));
+	CHECK(truncated.Refused("after 1 of 3"));
+	Loaded other(Write("toml/other.toml", "[package]\nname = \"something\"\n"));
+	CHECK(other.Refused("Unable to determine the file type"));
+}
+
+void TestTercoResults() {
+	Loaded hess(Terco("water_hess_out.json"));
+	CHECK(hess.result > 0);
+	// water_traj.xyz lies beside it, but this run did not optimize.
+	CHECK(hess.data.GetNumFrames() == 1);
+	CHECK(Near(hess.At(0).GetEnergy(), -74.96302313846738, 1e-9));
+	CHECK(Near(hess.At(0).GetMaxGradient(), 0.061428, 1e-5));
+	const VibRec * vibs = hess.At(0).GetFrequencies();
+	CHECK(vibs && vibs->Frequencies == (std::vector<std::string>{"2043.23", "4488.47", "4790.74"}));
+
+	Loaded cc(Terco("water_ccsdt_out.json"));
+	CHECK(cc.result > 0);
+	CHECK(Near(cc.At(0).GetEnergy(), -75.01245080760056, 1e-9));
+	CHECK(Near(cc.At(0).GetEnergy(RHFEnergy), -74.96302313846738, 1e-9));
+	CHECK(Near(cc.At(0).GetEnergy(CCSDEnergy), -75.0123833163262, 1e-9));
+	CHECK(Near(cc.At(0).GetEnergy(CCSDPTPEnergy), -75.01245080760056, 1e-9));
+
+	// The gradient is in the standard frame of the group, and so is the
+	// geometry shown with it, not the rotated one of the xyz file.
+	Loaded symmetric(Terco("water_c2v_out.json"));
+	CPoint3D atom;
+	CHECK(symmetric.result > 0 && symmetric.At(0).GetAtomPosition(0, atom));
+	CHECK(Near(atom.x, 0.0, 1e-5) && Near(atom.y, 0.0, 1e-5) && Near(atom.z, 0.1173, 1e-5));
+
+	Loaded ts(Terco("hcn_ts_out.json"));
+	const VibRec * saddle = ts.result > 0 ? ts.At(0).GetFrequencies() : nullptr;
+	CHECK(saddle && saddle->Frequencies.size() == 3 && saddle->Frequencies.front() == "1248.97i");
+
+	Loaded band(Terco("hcn_neb_out.json"));
+	CHECK(band.result > 0 && band.data.GetNumFrames() == 9);
+	CHECK(Near(band.At(0).GetEnergy(), -91.67520896767977, 1e-8));
+	CHECK(Near(band.At(3).GetEnergy(), -91.5648511544011, 1e-8));
+	for (long i = 0; i < 9; i++) CHECK((band.At(i).GetMaxGradient() > 0.0f) == (i == 3));
+
+	Loaded refused(Terco("water_refused_out.json"));
+	CHECK(refused.Refused("--uhf 0 is impossible with 9 electrons"));
+}
+
+void TestTercoOptimization() {
+	Loaded optimised(Terco("water_opt_out.json"));
+	CHECK(optimised.result > 0 && optimised.data.GetNumFrames() == 7);
+	CHECK(Near(optimised.At(0).GetEnergy(), -74.96302313846738, 1e-9));
+	CHECK(Near(optimised.At(6).GetEnergy(), -74.9659011922524, 1e-9));
+	CHECK(optimised.At(6).GetNumberNormalModes() == 3);
+	CHECK(optimised.At(0).GetNumberNormalModes() == 0);
+
+	// Without its trajectory, or beside another run's: the optimised geometry.
+	Write("opt/water.xyz", Input("terco/water.xyz"));
+	const std::string output = Write("opt/water_opt_out.json", Input("terco/water_opt_out.json"));
+	const std::string trajectories[] = {
+		"",
+		"3\n\nO 0 0 0\nH 0 1 0\nH 0 -1 0\n",
+		Replaced(Input("terco/water_traj.xyz"), "3\nstep 1 ",
+				 "3\nstep 0\nO 0 0 0\nH 0 1 0\nH 0 -1 0\n3\nstep 1 "),
+		"not a trajectory\n",
+	};
+	for (const std::string & trajectory : trajectories) {
+		if (!trajectory.empty()) Write("opt/water_traj.xyz", trajectory);
+		Loaded alone(output);
+		CPoint3D oxygen;
+		CHECK(alone.result > 0 && alone.data.GetNumFrames() == 1);
+		CHECK(alone.result > 0 && alone.At(0).GetAtomPosition(0, oxygen) &&
+			  Near(oxygen.z, 0.150173, 1e-5));
+	}
+}
+
+void TestTercoDamaged() {
+	Loaded plain(Result("h2.xyz", "\"total energy\": -1.0"));
+	CHECK(plain.result > 0 && Near(plain.At(0).GetEnergy(), -1.0, 1e-12));
+	// The path as terco was given it need not exist here; its name is enough.
+	Loaded moved(Result("/no/such/place/h2.xyz", "\"total energy\": -1.0"));
+	CHECK(moved.result > 0);
+	Loaded missing(Result("gone.xyz", "\"total energy\": -1.0"));
+	CHECK(missing.Refused((scratch / "result").string() + "/gone.xyz"));
+	Loaded rows(Result("h2.xyz", "\"gradient\": [[0, 0, 0]]"));
+	CHECK(rows.Refused("1 entries where 2"));
+	Loaded final(Result("h2.xyz", "\"optimization\": {\"final_geometry_angstrom\": [[0, 0, 0]]}"));
+	CHECK(final.Refused("1 entries where 2"));
+	Loaded nan(Result(
+		"h2.xyz", "\"total energy\": \"NaN\", \"gradient\": [[0, 0, \"Infinity\"], [0, 0, 0]]"));
+	CHECK(nan.result > 0);
+	CHECK(nan.At(0).GetEnergy() == 0.0 && nan.At(0).GetMaxGradient() < 0.0f);
+	const std::string whole = Input("terco/water_hess_out.json");
+	Loaded truncated(Write("result/cut.json", whole.substr(0, whole.size() / 2)));
+	CHECK(truncated.Refused("not valid JSON"));
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -379,6 +502,10 @@ int main(int argc, char ** argv) {
 	TestImaginaryFrequency();
 	TestMqcOutput();
 	TestUnrecognised();
+	TestTercoInput();
+	TestTercoResults();
+	TestTercoOptimization();
+	TestTercoDamaged();
 
 	std::error_code ec;
 	fs::remove_all(scratch, ec);

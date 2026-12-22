@@ -69,11 +69,13 @@ add_library(macmolplt_core STATIC
     core/io/readers/MoldenReader.cpp
     core/io/readers/MolekelReader.cpp
     core/io/readers/MolPltReader.cpp
+    core/io/readers/JsonValues.cpp
     core/io/readers/MqcReader.cpp
     core/io/readers/MopacReader.cpp
     core/io/readers/PDBReader.cpp
     core/io/readers/ProgramData.cpp
     core/io/readers/ProgramReader.cpp
+    core/io/readers/TercoReader.cpp
     core/io/readers/XYZReader.cpp
     core/io/ReaderUtil.cpp
     core/io/XML.cpp
@@ -85,11 +87,12 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io
     ${CMAKE_CURRENT_SOURCE_DIR}/core/text)
-# stb_truetype is used by core/text/TrueTypeFont.cpp only, nlohmann/json by the
-# metalquicha reader.
+# stb_truetype is used by core/text/TrueTypeFont.cpp only, nlohmann/json and toml++ by
+# the metalquicha and terco readers.
 target_include_directories(macmolplt_core SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/stb
-    ${PROJECT_SOURCE_DIR}/third_party)
+    ${PROJECT_SOURCE_DIR}/third_party
+    ${PROJECT_SOURCE_DIR}/third_party/tomlplusplus)
 find_package(Threads REQUIRED)
 target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
@@ -104,9 +107,11 @@ if(MMP_WERROR_CHANGED_FILES)
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
             core/model/HessianModes.cpp
+            core/io/readers/JsonValues.cpp
             core/io/readers/MqcReader.cpp
             core/io/readers/ProgramData.cpp
             core/io/readers/ProgramReader.cpp
+            core/io/readers/TercoReader.cpp
             core/model/GoldenDump.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp

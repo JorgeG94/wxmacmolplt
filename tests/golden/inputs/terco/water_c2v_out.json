@@ -1,0 +1,361 @@
+{
+  "program": "terco",
+  "schema_version": 1,
+  "version": "0.1.0",
+  "status": "ok",
+  "input": {
+    "molecule": {
+      "geometry": "water_rotated.xyz"
+    },
+    "basis": {
+      "main": "sto-3g",
+      "auxiliary": "cc-pvdz-rifit",
+      "jk_auxiliary": "def2-universal-jkfit",
+      "cartesian": false
+    },
+    "scf": {
+      "functional": "hf",
+      "max_iterations": 100,
+      "energy_tol": 0.1E-9,
+      "commutator_tol": 0.10000000000000001E-4,
+      "screening": 0.99999999999999998E-12,
+      "incremental": true,
+      "density_fitted": false,
+      "symmetry": "c2v",
+      "convergence": {
+        "diis_size": 10,
+        "adiis": false,
+        "soscf": false,
+        "mom": false,
+        "gdm": false
+      }
+    },
+    "dft": {
+      "grid": 3,
+      "nlc_grid": 1,
+      "gradient_grid_response": true
+    },
+    "correlation": {
+      "method": "none",
+      "frozen_core": -1
+    },
+    "tddft": {
+      "enabled": false,
+      "density_screen": true,
+      "grid_response": true,
+      "strict_root": false
+    },
+    "driver": {
+      "gradient": true,
+      "polarizability": false,
+      "hessian": false,
+      "optimize": false
+    },
+    "hessian": {
+      "step": 0.50000000000000001E-2
+    },
+    "thermo": {
+      "temperature": 0.29814999999999998E+3,
+      "pressure": 0.1E+1,
+      "symmetry_number": 1,
+      "masses": "isotope"
+    },
+    "opt": {
+      "coordinates": "cartesian",
+      "max_steps": 100,
+      "gradient_tol": 0.44999999999999999E-3,
+      "scf_guess": "density",
+      "algorithm": "lbfgs",
+      "target": "minimum",
+      "saddle_method": "prfo",
+      "connect": false,
+      "initial_hessian": "terco",
+      "line_search": "auto",
+      "neb": {
+        "climb": false,
+        "endpoints": "perpendicular"
+      }
+    },
+    "output": {
+      "json": "water_c2v_out.json",
+      "silent": false,
+      "log_level": "info"
+    }
+  },
+  "geometry": "water_rotated.xyz",
+  "method": "RHF",
+  "basis": "basis_sets/sto-3g.json",
+  "guess": "sad",
+  "charge": 0,
+  "unpaired electrons": 0,
+  "number of basis functions": 7,
+  "spherical": false,
+  "iterations": 8,
+  "converged": true,
+  "nuclear repulsion energy": 0.91895337675726569E+1,
+  "one-electron energy": -0.1223614179179737E+3,
+  "two-electron energy": 0.38208861012243069E+2,
+  "exchange-correlation energy": 0.0E+0,
+  "scf energy": -0.74963023138157965E+2,
+  "total energy": -0.74963023138157965E+2,
+  "homo energy": -0.39123676979252109E+0,
+  "lumo energy": 0.60517188282186307E+0,
+  "orbital energies": [
+    -0.20241863044014618E+2,
+    -0.12681619023832731E+1,
+    -0.61756454416520035E+0,
+    -0.45302168664452569E+0,
+    -0.39123676979252109E+0,
+    0.60517188282186307E+0,
+    0.74159753554719476E+0
+  ],
+  "orbital occupations": [
+    0.2E+1,
+    0.2E+1,
+    0.2E+1,
+    0.2E+1,
+    0.2E+1,
+    0.0E+0,
+    0.0E+0
+  ],
+  "scf convergence": {
+    "converged": true,
+    "iterations": 8,
+    "restarted from file": false,
+    "final energy change": -0.88107299234252423E-12,
+    "final commutator norm": 0.23590477634781895E-9,
+    "history": {
+      "energy": [
+        -0.7468280443708683E+2,
+        -0.74924395743965462E+2,
+        -0.74962599949159483E+2,
+        -0.74963001171157728E+2,
+        -0.7496302313273857E+2,
+        -0.74963023137809969E+2,
+        -0.74963023138157084E+2,
+        -0.74963023138157965E+2
+      ],
+      "energy change": [
+        -0.7468280443708683E+2,
+        -0.24159130687863239E+0,
+        -0.38204205194020346E-1,
+        -0.40122199824565996E-3,
+        -0.21961580841889372E-4,
+        -0.50713993005047087E-8,
+        -0.34711433727352414E-9,
+        -0.88107299234252423E-12
+      ],
+      "density rms change": [
+        0.27509837425461464E+0,
+        0.6999669762480884E-1,
+        0.55510779532684509E-2,
+        0.19653961069932813E-2,
+        0.31805961183895983E-4,
+        0.10938402654231674E-4,
+        0.53971044608113727E-6,
+        0.67997024234915364E-10
+      ],
+      "commutator norm": [
+        0.30015207539415609E+1,
+        0.45910079507014812E+0,
+        0.53180224650287267E-1,
+        0.10908968162068312E-1,
+        0.12373354592822122E-3,
+        0.29666944484925504E-4,
+        0.17044659935659113E-5,
+        0.23590477634781895E-9
+      ],
+      "accelerator": [
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis"
+      ],
+      "incremental fock": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "level shift": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "mom": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "events": {
+      "incremental fock builds": 4,
+      "gdm steps": 0,
+      "gdm rejected steps": 0,
+      "gdm off-aufbau virtuals": 0,
+      "gdm declined": false,
+      "level shift dropped": false,
+      "soscf switch iteration": 0,
+      "mom orbitals kept": 0,
+      "linearly dependent functions dropped": 0,
+      "symmetry declined": false
+    }
+  },
+  "diagnostics": {
+    "fock builds": 8,
+    "density fitted": false,
+    "symmetry skeleton fock build": false,
+    "symmetry atom orbits": 2,
+    "ecp attached": false,
+    "ecp core electrons": 0
+  },
+  "dipole moment": {
+    "vector": [
+      0.0E+0,
+      -0.11102230246251565E-15,
+      -0.67878726418211288E+0
+    ],
+    "magnitude": 0.67878726418211288E+0,
+    "units": "au"
+  },
+  "symmetry": {
+    "requested": "C2v",
+    "detected group": "C2v",
+    "group": "C2v",
+    "residual": 0.32375143010909824E-7,
+    "frame": "standard: the geometry, gradient and orbitals of this run are in it",
+    "frame rotation": [
+      [
+        0.92106099554076137E+0,
+        -0.39934179612639018E-8,
+        -0.3894183386712306E+0
+      ],
+      [
+        0.25087018935733907E+0,
+        0.76484217638892427E+0,
+        0.59336379507724057E+0
+      ],
+      [
+        0.29784356730551365E+0,
+        -0.64421770017336E+0,
+        0.70446629741817524E+0
+      ]
+    ],
+    "frame origin": [
+      0.5669178354980049E+0,
+      0.5669178382294859E-8,
+      -0.37794522114570184E+0
+    ],
+    "geometry": [
+      [
+        0.0E+0,
+        0.0E+0,
+        0.11729999900914019E+0
+      ],
+      [
+        0.0E+0,
+        0.75720000297334711E+0,
+        -0.4691999960365606E+0
+      ],
+      [
+        0.0E+0,
+        -0.75720000297334711E+0,
+        -0.4691999960365606E+0
+      ]
+    ],
+    "irreps": [
+      "A1",
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "irrep dimensions": [
+      4,
+      0,
+      1,
+      2
+    ],
+    "orbital irreps": [
+      "A1",
+      "A1",
+      "B2",
+      "A1",
+      "B1",
+      "A1",
+      "B2"
+    ],
+    "occupied orbitals per irrep": {
+      "A1": 3,
+      "A2": 0,
+      "B1": 1,
+      "B2": 1
+    }
+  },
+  "gradient status": "validated: single rank (rank 0 alone on a multi-rank run)",
+  "gradient of": "scf energy",
+  "gradient": [
+    [
+      0.0E+0,
+      0.0E+0,
+      -0.61427762229431249E-1
+    ],
+    [
+      0.0E+0,
+      -0.23641338145588817E-1,
+      0.30713881114811104E-1
+    ],
+    [
+      0.0E+0,
+      0.23641338145588817E-1,
+      0.30713881114811104E-1
+    ]
+  ],
+  "gradient rms": 0.27442628432206191E-1,
+  "gradient max": 0.61427762229431249E-1,
+  "build": {
+    "device": false,
+    "lmax": "2",
+    "df_lmax": "2",
+    "df_lmax_aux": "4",
+    "cart_order": "lexicographic",
+    "mpi": false,
+    "multicore": false,
+    "commit": "8b7bddc",
+    "compiler": "GNU",
+    "compiler_version": "15.3.0",
+    "build_type": "Release"
+  },
+  "timings": {
+    "total_wall": 0.18163624999999999E-1,
+    "scf": {
+      "wall": 0.39598350000000001E-2,
+      "setup": 0.22355420000000001E-2,
+      "n_iterations": 8,
+      "n_fock_builds": 8,
+      "fock_first": 0.26341500000000002E-3,
+      "fock_total": 0.1510738E-2,
+      "fock_mean_after_first": 0.17818899999999998E-3
+    },
+    "gradient": {
+      "total": 0.82461999999999998E-3
+    }
+  }
+}
