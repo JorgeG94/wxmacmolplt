@@ -566,8 +566,23 @@ time as the named stages without sharing a file.
   `std::unique_ptr` with real copy operations (`core/inputdata-copy` writes
   the deck of a copy and checks the original is unchanged); the groups copy
   by default and `DataGroup::Title` is a `std::string`. Fixed on the way:
-  `FMOGroup`'s copy dropped the INDAT order flag. Open: the table-driven
-  writer and reader, and the `char *` text setters.
+  `FMOGroup`'s copy dropped the INDAT order flag. Then (2026-12-22):
+  `core/deck-options` pins every option of every group writer (6193 cases,
+  references written by the unchanged writer; every writer line runs except
+  IFOLOW, which no setter reaches), and `$CONTRL`, `$SYSTEM`, `$BASIS`,
+  `$MP2`, `$FORCE` and `$STATPT` are written from keyword tables
+  (`InputDataKeywords.h`), `$SCF` and `$GUESS` partly; `$DATA`, `$EFRAG`,
+  `$FMOXYZ`, `$FMO`/INDAT and `$DFT` stay hand-written (coordinates,
+  arrays, one keyword). The code is not shorter; each keyword's condition and
+  format now sit together. Writer defects found and pinned as they are
+  (fixing them changes decks, so it needs the owner): `$GUESS` and NPREO
+  read out of bounds for some setter values, `SCFTYP=NONE` decks get
+  `CITYP=NONE`, `SetModeFollow` always stores 1, a UHF run with only mixing
+  set writes an empty `$GUESS $END`, some setters accept one past their last
+  value, and `EFrag::ParseText` runs to the end of the text unless a line has
+  five columns and zero charge. Open: the reader side (the GAMESS input
+  reader lives in `io/readers/`), the CML `WriteXML`/`ReadXML` (their own
+  names and storage), and the `char *` text setters.
 
 ### 8. `orbitals.cpp` and `quantum/` (medium to large)
 
