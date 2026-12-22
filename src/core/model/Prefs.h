@@ -213,27 +213,35 @@ class WinPrefs {
 		void ReadUserPrefs_old(void);
 		/// Reads the user's preferences file; false if missing or unreadable.
 		bool ReadUserPrefs(const std::string & path);
-		void resetAllDefaults(void);
-		void ReadAtomDefaults(void);
-		void ReadBondDefaults(void);
-		void ReadDisplayDefaults(void);
-		void ReadEnergyDefaults(void);
-		void ReadFontDefaults(void);
-		void ReadFileDefaults(void);
-		void ReadScalingDefaults(void);
-		void ReadStereoDefaults(void);
-		void ReadSurfaceDefaults(void);
-		void ReadQD3DDefaults(void);
-		void CopyAtomPrefs(WinPrefs * Orig);
-		void CopyBondPrefs(WinPrefs * Orig);
-		void CopyDisplayPrefs(WinPrefs * Orig);
-		void CopyEnergyPrefs(WinPrefs * Orig);
-		void CopyFontPrefs(WinPrefs * Orig);
-		void CopyFilePrefs(WinPrefs * Orig);
-		void CopyScalingPrefs(WinPrefs * Orig);
-		void CopySurfacePrefs(WinPrefs * Orig);
-		inline void CopyStereoPrefs(WinPrefs * Orig) {UseStereo(Orig->UseStereo()); SetStereoOffset(Orig->GetStereoOffset());};
-		void CopyQD3DPrefs(WinPrefs * Orig);
+		/**
+		 * The Read...Defaults functions restore one group of settings to the
+		 * factory values in defaults. The bond group keeps the gradient
+		 * display and inversion flags of current, the preferences in use.
+		 */
+		void resetAllDefaults(const WinPrefs & defaults, const WinPrefs & current);
+		void ReadAtomDefaults(const WinPrefs & defaults);
+		void ReadBondDefaults(const WinPrefs & defaults, const WinPrefs & current);
+		void ReadDisplayDefaults(const WinPrefs & defaults);
+		void ReadEnergyDefaults(const WinPrefs & defaults);
+		void ReadFontDefaults(const WinPrefs & defaults);
+		void ReadFileDefaults(const WinPrefs & defaults);
+		void ReadScalingDefaults(const WinPrefs & defaults);
+		void ReadStereoDefaults(const WinPrefs & defaults);
+		void ReadSurfaceDefaults(const WinPrefs & defaults);
+		void ReadQD3DDefaults(const WinPrefs & defaults);
+		void CopyAtomPrefs(const WinPrefs & Orig);
+		void CopyBondPrefs(const WinPrefs & Orig);
+		void CopyDisplayPrefs(const WinPrefs & Orig);
+		void CopyEnergyPrefs(const WinPrefs & Orig);
+		void CopyFontPrefs(const WinPrefs & Orig);
+		void CopyFilePrefs(const WinPrefs & Orig);
+		void CopyScalingPrefs(const WinPrefs & Orig);
+		void CopySurfacePrefs(const WinPrefs & Orig);
+		inline void CopyStereoPrefs(const WinPrefs & Orig) {
+			UseStereo(Orig.UseStereo());
+			SetStereoOffset(Orig.GetStereoOffset());
+		};
+		void CopyQD3DPrefs(const WinPrefs & Orig);
 		void ReadFilePrefs(short fileRef);
 		void WriteFilePrefs(short fileRef);
 		void WriteAllPrefs(short FileRef);

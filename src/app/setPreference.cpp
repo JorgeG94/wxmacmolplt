@@ -224,15 +224,33 @@ void setPreference::OnOK( wxCommandEvent& event ) {
 void setPreference::facDefaults( wxCommandEvent& /* event */ ) {
 
 	switch (currPanel) {
-		case 0: mPrefs->ReadAtomDefaults(); break;
-		case 1: mPrefs->ReadBondDefaults(); break;
-		case 2: mPrefs->ReadDisplayDefaults(); break;
-		case 3: mPrefs->ReadEnergyDefaults(); break;
-		case 4: mPrefs->ReadFileDefaults(); break;
-		case 5: mPrefs->ReadScalingDefaults(); break;
-		case 6: mPrefs->ReadStereoDefaults(); break;
-		case 7: mPrefs->ReadSurfaceDefaults(); break;
-		case 8: mPrefs->ReadQD3DDefaults(); break;
+		case 0:
+			mPrefs->ReadAtomDefaults(*gPrefDefaults);
+			break;
+		case 1:
+			mPrefs->ReadBondDefaults(*gPrefDefaults, *gPreferences);
+			break;
+		case 2:
+			mPrefs->ReadDisplayDefaults(*gPrefDefaults);
+			break;
+		case 3:
+			mPrefs->ReadEnergyDefaults(*gPrefDefaults);
+			break;
+		case 4:
+			mPrefs->ReadFileDefaults(*gPrefDefaults);
+			break;
+		case 5:
+			mPrefs->ReadScalingDefaults(*gPrefDefaults);
+			break;
+		case 6:
+			mPrefs->ReadStereoDefaults(*gPrefDefaults);
+			break;
+		case 7:
+			mPrefs->ReadSurfaceDefaults(*gPrefDefaults);
+			break;
+		case 8:
+			mPrefs->ReadQD3DDefaults(*gPrefDefaults);
+			break;
 	}
 
 	updatePanels(currPanel);
@@ -292,15 +310,33 @@ void setPreference::saveCurrPrefs(int panelID) {
 void setPreference::copyCurrPrefs(int panelID, WinPrefs* newPrefs) {
 
 	switch (panelID) {
-		case 0: mPrefs->CopyAtomPrefs(newPrefs); break;
-		case 1: mPrefs->CopyBondPrefs(newPrefs); break;
-		case 2: mPrefs->CopyDisplayPrefs(newPrefs); break;
-		case 3: mPrefs->CopyEnergyPrefs(newPrefs); break;
-		case 4: mPrefs->CopyFilePrefs(newPrefs); break;
-		case 5: mPrefs->CopyScalingPrefs(newPrefs); break;
-		case 6: mPrefs->CopyStereoPrefs(newPrefs); break;
-		case 7: mPrefs->CopySurfacePrefs(newPrefs); break;
-		case 8: mPrefs->CopyQD3DPrefs(newPrefs); break;
+		case 0:
+			mPrefs->CopyAtomPrefs(*newPrefs);
+			break;
+		case 1:
+			mPrefs->CopyBondPrefs(*newPrefs);
+			break;
+		case 2:
+			mPrefs->CopyDisplayPrefs(*newPrefs);
+			break;
+		case 3:
+			mPrefs->CopyEnergyPrefs(*newPrefs);
+			break;
+		case 4:
+			mPrefs->CopyFilePrefs(*newPrefs);
+			break;
+		case 5:
+			mPrefs->CopyScalingPrefs(*newPrefs);
+			break;
+		case 6:
+			mPrefs->CopyStereoPrefs(*newPrefs);
+			break;
+		case 7:
+			mPrefs->CopySurfacePrefs(*newPrefs);
+			break;
+		case 8:
+			mPrefs->CopyQD3DPrefs(*newPrefs);
+			break;
 	}
 
 }

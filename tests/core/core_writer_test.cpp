@@ -884,6 +884,39 @@ WinPrefs ChangedPrefs() {
 	return prefs;
 }
 
+/// The preference dialog restores one group at a time from the factory defaults.
+void RestoreDefaults() {
+	WinPrefs defaults = ChangedPrefs();
+	defaults.SetQD3DLineWidth(0.1f);
+	defaults.CylindersForLines(false);
+	WinPrefs current = *gPreferences;
+	current.DisplayGradient(!defaults.DisplayGradient());
+	current.InvertGradient(!defaults.InvertGradient());
+
+	WinPrefs prefs = *gPreferences;
+	prefs.ReadQD3DDefaults(defaults);
+	int x, y, z;
+	prefs.GetAutoRotationVector(x, y, z);
+	Check(x == 3 && y == -2 && z == 1, "the rotation speeds are restored");
+	Check(!prefs.CylindersForLines() && !defaults.CylindersForLines(),
+		  "cylinders for lines is restored and the source kept");
+	prefs.CylindersForLines(true);
+	Check(prefs.GetQD3DLineWidth() == 0.1f, "the line width is restored while cylinders are off");
+
+	prefs.ReadBondDefaults(defaults, current);
+	Check(prefs.GetBondColorLoc(1)->blue == defaults.GetBondColorLoc(1)->blue,
+		  "bond colors come from the defaults");
+	Check(prefs.DisplayGradient() == current.DisplayGradient() &&
+			  prefs.InvertGradient() == current.InvertGradient(),
+		  "the gradient flags come from the preferences in use");
+
+	prefs.resetAllDefaults(defaults, current);
+	Check(prefs.GetAtomSize(0) == defaults.GetAtomSize(0) && prefs.GetAtomLabel(0) == "Hx" &&
+			  prefs.GetDRCSkip() == defaults.GetDRCSkip() &&
+			  prefs.GetStereoOffset() == defaults.GetStereoOffset(),
+		  "reset all restores the groups");
+}
+
 }  // namespace
 
 int main(int argc, char ** argv) {
@@ -954,6 +987,7 @@ int main(int argc, char ** argv) {
 	PrefsCase("prefs-changed.xml", ChangedPrefs());
 
 	PrefsUnknownElements();
+	RestoreDefaults();
 	SetterRangeChecks();
 
 	std::printf("%d checks, %d failures\n", gChecked, gFailures);

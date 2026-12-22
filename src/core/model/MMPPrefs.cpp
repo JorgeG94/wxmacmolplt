@@ -41,154 +41,133 @@ FrequencyWindowOptions::FrequencyWindowOptions(void) {
 	ShowIR = true;
 }
 
-void WinPrefs::resetAllDefaults()
-{
-  ReadAtomDefaults();
-  ReadBondDefaults();
-  ReadDisplayDefaults();
-  ReadEnergyDefaults();
-  ReadSurfaceDefaults();
-  ReadFileDefaults();
-  ReadStereoDefaults();
-  ReadScalingDefaults();
-  ReadQD3DDefaults();
+void WinPrefs::resetAllDefaults(const WinPrefs & defaults, const WinPrefs & current) {
+	ReadAtomDefaults(defaults);
+	ReadBondDefaults(defaults, current);
+	ReadDisplayDefaults(defaults);
+	ReadEnergyDefaults(defaults);
+	ReadSurfaceDefaults(defaults);
+	ReadFileDefaults(defaults);
+	ReadStereoDefaults(defaults);
+	ReadScalingDefaults(defaults);
+	ReadQD3DDefaults(defaults);
 }
 
-//copy in the factory default values from the gPrefDefaults
-void WinPrefs::ReadAtomDefaults(void) {
-	CopyAtomPrefs(gPrefDefaults);
-}
-void WinPrefs::CopyAtomPrefs(WinPrefs * Orig) {
-	memcpy(AtomColors, Orig->AtomColors, kMaxAtomTypes*sizeof(RGBColor));
-	memcpy(AtomPatterns, Orig->AtomPatterns, kMaxAtomTypes*sizeof(short));
-	memcpy(AtomLabels, Orig->AtomLabels, kMaxAtomTypes*3*sizeof(char));
-	memcpy(AtomSizes, Orig->AtomSizes, kMaxAtomTypes*sizeof(long));
-	memcpy(AtomMasses, Orig->AtomMasses, kMaxAtomTypes*sizeof(float));
+//copy in the factory default values
+void WinPrefs::ReadAtomDefaults(const WinPrefs & defaults) { CopyAtomPrefs(defaults); }
+void WinPrefs::CopyAtomPrefs(const WinPrefs & Orig) {
+	memcpy(AtomColors, Orig.AtomColors, kMaxAtomTypes * sizeof(RGBColor));
+	memcpy(AtomPatterns, Orig.AtomPatterns, kMaxAtomTypes * sizeof(short));
+	memcpy(AtomLabels, Orig.AtomLabels, kMaxAtomTypes * 3 * sizeof(char));
+	memcpy(AtomSizes, Orig.AtomSizes, kMaxAtomTypes * sizeof(long));
+	memcpy(AtomMasses, Orig.AtomMasses, kMaxAtomTypes * sizeof(float));
 }
 
-void WinPrefs::ReadBondDefaults(void) {
+void WinPrefs::ReadBondDefaults(const WinPrefs & defaults, const WinPrefs & current) {
 	for (int i=0; i<kMaxBondTypes; i++) {
-		BondColors[i] = gPrefDefaults->BondColors[i];
-		BondPatterns[i] = gPrefDefaults->BondPatterns[i];
+		BondColors[i] = defaults.BondColors[i];
+		BondPatterns[i] = defaults.BondPatterns[i];
 	}
-	VectorColor = gPrefDefaults->VectorColor;
-	VectorPattern = gPrefDefaults->VectorPattern;
-	RotateMode = gPrefDefaults->RotateMode;
-	VectorScale = gPrefDefaults->VectorScale;
-	AnimateMode = gPrefDefaults->AnimateMode;
-	ShowGradient = gPreferences->DisplayGradient();
-	FlipGradient = gPreferences->InvertGradient();
-	GradientScale = gPrefDefaults->GetGradientScale();
-	GradientColor = gPrefDefaults->GradientColor;
+	VectorColor = defaults.VectorColor;
+	VectorPattern = defaults.VectorPattern;
+	RotateMode = defaults.RotateMode;
+	VectorScale = defaults.VectorScale;
+	AnimateMode = defaults.AnimateMode;
+	ShowGradient = current.DisplayGradient();
+	FlipGradient = current.InvertGradient();
+	GradientScale = defaults.GetGradientScale();
+	GradientColor = defaults.GradientColor;
 }
 
-void WinPrefs::CopyBondPrefs(WinPrefs * Orig) {
-	memcpy(BondColors, Orig->GetBondColorLoc(0), 4*sizeof(RGBColor));
-	memcpy(BondPatterns, Orig->GetBondPatternLoc(0), 4*sizeof(short));
-	memcpy(&VectorColor, Orig->GetVectorColorLoc(), sizeof(RGBColor));
-	memcpy(&VectorPattern, Orig->GetVectorPatternLoc(), sizeof(short));
-	RotateMode = Orig->GetRotateMode();
-	VectorScale = Orig->GetVectorScale();
-	AnimateMode = Orig->GetAnimateMode();
-	ShowGradient = Orig->DisplayGradient();
-	FlipGradient = Orig->InvertGradient();
-	GradientScale = Orig->GetGradientScale();
-	memcpy(&GradientColor, Orig->GetGradientColorLoc(), sizeof(RGBColor));
+void WinPrefs::CopyBondPrefs(const WinPrefs & Orig) {
+	memcpy(BondColors, Orig.BondColors, 4 * sizeof(RGBColor));
+	memcpy(BondPatterns, Orig.BondPatterns, 4 * sizeof(short));
+	VectorColor = Orig.VectorColor;
+	VectorPattern = Orig.VectorPattern;
+	RotateMode = Orig.GetRotateMode();
+	VectorScale = Orig.GetVectorScale();
+	AnimateMode = Orig.GetAnimateMode();
+	ShowGradient = Orig.DisplayGradient();
+	FlipGradient = Orig.InvertGradient();
+	GradientScale = Orig.GetGradientScale();
+	GradientColor = Orig.GradientColor;
 }
 
-void WinPrefs::CopyDisplayPrefs(WinPrefs * Orig) {
-	DrawWireFrame(Orig->DrawWireFrame());
-	ColorBondHalves(Orig->ColorBondHalves());
-	OutLineBonds(Orig->OutLineBonds());
-	ShowAtomicSymbolLabels(Orig->ShowAtomicSymbolLabels());
-	ShowAtomNumberLabels(Orig->ShowAtomNumberLabels());
-	SetAtomLabelSize(Orig->GetAtomLabelSize());
-	SetAnnotationLabelSize(Orig->GetAnnotationLabelSize());
+void WinPrefs::CopyDisplayPrefs(const WinPrefs & Orig) {
+	DrawWireFrame(Orig.DrawWireFrame());
+	ColorBondHalves(Orig.ColorBondHalves());
+	OutLineBonds(Orig.OutLineBonds());
+	ShowAtomicSymbolLabels(Orig.ShowAtomicSymbolLabels());
+	ShowAtomNumberLabels(Orig.ShowAtomNumberLabels());
+	SetAtomLabelSize(Orig.GetAtomLabelSize());
+	SetAnnotationLabelSize(Orig.GetAnnotationLabelSize());
 }
 
-void WinPrefs::ReadDisplayDefaults(void) {
-	CopyDisplayPrefs(gPrefDefaults);
+void WinPrefs::ReadDisplayDefaults(const WinPrefs & defaults) { CopyDisplayPrefs(defaults); }
+
+void WinPrefs::ReadEnergyDefaults(const WinPrefs & defaults) { CopyEnergyPrefs(defaults); }
+
+void WinPrefs::CopyEnergyPrefs(const WinPrefs & Orig) {
+	EnergyPlotOptions = Orig.EnergyPlotOptions;
+	PlotOptions = Orig.PlotOptions;
 }
 
-void WinPrefs::ReadEnergyDefaults(void) {
-	CopyEnergyPrefs(gPrefDefaults);
+void WinPrefs::ReadSurfaceDefaults(const WinPrefs & defaults) { CopySurfacePrefs(defaults); }
+
+void WinPrefs::CopySurfacePrefs(const WinPrefs & Orig) { SurfaceOpts = Orig.SurfaceOpts; }
+
+void WinPrefs::ReadFontDefaults(const WinPrefs & defaults) { CopyFontPrefs(defaults); }
+
+void WinPrefs::CopyFontPrefs(const WinPrefs & Orig) {
+	LabelFontID = Orig.GetLabelFontID();
+	LabelSize = Orig.GetLabelSize();
 }
 
-void WinPrefs::CopyEnergyPrefs(WinPrefs * Orig) {
-	EnergyOptions * temp = Orig->GetEnergyOptions();
-	EnergyPlotOptions = *temp;
-	GraphOptions * tempPOpts = Orig->GetGraphOptions();
-	PlotOptions = *tempPOpts;
+void WinPrefs::ReadFileDefaults(const WinPrefs & defaults) { CopyFilePrefs(defaults); }
+
+void WinPrefs::CopyFilePrefs(const WinPrefs & Orig) {
+	AutoBondScale = Orig.GetAutoBondScale();
+	AutoBondFlag = Orig.GetAutoBond();
+	HHBondFlag = Orig.GetHHBondFlag();
+	DetermineBondOrder(Orig.DetermineBondOrder());
+	AllowHydrogenBonds(Orig.AllowHydrogenBonds());
+	DRCnFileSkip = Orig.GetDRCSkip();
+	SetPrompt4Save(Orig.GetPrompt4Save());
+	SetShowAngles(Orig.GetShowAngles());
+	ChangeFileType(Orig.ChangeFileType());
 }
 
-void WinPrefs::ReadSurfaceDefaults(void) {
-	CopySurfacePrefs(gPrefDefaults);
+void WinPrefs::ReadStereoDefaults(const WinPrefs & defaults) {
+	StereoOffset = defaults.GetStereoOffset();
+	UseStereo(defaults.UseStereo());
 }
 
-void WinPrefs::CopySurfacePrefs(WinPrefs * Orig) {
-	SurfaceOptions * temp = Orig->GetSurfaceOptions();
-	SurfaceOpts = *temp;
+void WinPrefs::ReadScalingDefaults(const WinPrefs & defaults) { CopyScalingPrefs(defaults); }
+
+void WinPrefs::CopyScalingPrefs(const WinPrefs & Orig) {
+	AnimationSpeed = Orig.GetAnimationSpeed();
+	AtomScale = Orig.GetAtomScale();
+	AnimateTime = Orig.GetAnimateTime();
 }
 
-void WinPrefs::ReadFontDefaults(void) {
-	CopyFontPrefs(gPrefDefaults);
-}
+void WinPrefs::ReadQD3DDefaults(const WinPrefs & defaults) { CopyQD3DPrefs(defaults); }
 
-void WinPrefs::CopyFontPrefs(WinPrefs * Orig) {
-	LabelFontID = Orig->GetLabelFontID();
-	LabelSize = Orig->GetLabelSize();
-}
-
-void WinPrefs::ReadFileDefaults(void) {
-	CopyFilePrefs(gPrefDefaults);
-}
-
-void WinPrefs::CopyFilePrefs(WinPrefs * Orig) {
-	AutoBondScale = Orig->GetAutoBondScale();
-	AutoBondFlag = Orig->GetAutoBond();
-	HHBondFlag = Orig->GetHHBondFlag();
-	DetermineBondOrder(Orig->DetermineBondOrder());
-	AllowHydrogenBonds(Orig->AllowHydrogenBonds());
-	DRCnFileSkip = Orig->GetDRCSkip();
-	SetPrompt4Save(Orig->GetPrompt4Save());
-	SetShowAngles(Orig->GetShowAngles());
-	ChangeFileType(Orig->ChangeFileType());
-}
-
-void WinPrefs::ReadStereoDefaults(void) {
-	StereoOffset = gPrefDefaults->GetStereoOffset();
-	UseStereo(gPrefDefaults->UseStereo());
-}
-
-void WinPrefs::ReadScalingDefaults(void) {
-	CopyScalingPrefs(gPrefDefaults);
-}
-
-void WinPrefs::CopyScalingPrefs(WinPrefs * Orig) {
-	AnimationSpeed = Orig->GetAnimationSpeed();
-	AtomScale = Orig->GetAtomScale();
-	AnimateTime = Orig->GetAnimateTime();
-}
-
-void WinPrefs::ReadQD3DDefaults(void) {
-	CopyQD3DPrefs(gPrefDefaults);
-}
-
-void WinPrefs::CopyQD3DPrefs(WinPrefs * Orig) {
-	BondWidth = Orig->GetQD3DBondWidth();
-	QD3DAtomQuality = Orig->GetQD3DAtomQuality();
-	QD3DFillBrightness = Orig->GetQD3DFillBrightness();
-	QD3DPointBrightness = Orig->GetQD3DPointBrightness();
-	CylindersForLines(Orig->CylindersForLines());
-	Orig->CylindersForLines(true);
-	QD3DLineWidth = Orig->GetQD3DLineWidth();
-	Orig->CylindersForLines(CylindersForLines());
-	UseQD3DHardware(Orig->UseQD3DHardware());
-	GLFOV = Orig->GetGLFOV();
-	BackColor = Orig->BackColor;
-	shader_mode = Orig->GetShaderMode();
-	AllowAutoRotation = Orig->AutoRotationEnabled();
-	Orig->GetAutoRotationVector(autoSpeedX, autoSpeedY, autoSpeedZ);
+void WinPrefs::CopyQD3DPrefs(const WinPrefs & Orig) {
+	BondWidth = Orig.GetQD3DBondWidth();
+	QD3DAtomQuality = Orig.GetQD3DAtomQuality();
+	QD3DFillBrightness = Orig.GetQD3DFillBrightness();
+	QD3DPointBrightness = Orig.GetQD3DPointBrightness();
+	CylindersForLines(Orig.CylindersForLines());
+	//The stored width, also when cylinders are off (GetQD3DLineWidth gives 0 then)
+	QD3DLineWidth = Orig.QD3DLineWidth;
+	UseQD3DHardware(Orig.UseQD3DHardware());
+	GLFOV = Orig.GetGLFOV();
+	BackColor = Orig.BackColor;
+	shader_mode = Orig.GetShaderMode();
+	AllowAutoRotation = Orig.AutoRotationEnabled();
+	autoSpeedX = Orig.autoSpeedX;
+	autoSpeedY = Orig.autoSpeedY;
+	autoSpeedZ = Orig.autoSpeedZ;
 }
 
 std::string WinPrefs::GetAtomLabel(long AtomNum) const {
