@@ -349,10 +349,10 @@ void SystemGroup::WriteXML(XMLElement * parent) const {
 	if (GetXDR()) Ele->addChildElement(CML_convert(MMP_IOSGXDR), trueXML);
 }
 void SystemGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOSystemGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -427,7 +427,6 @@ void SystemGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 void SystemGroup::WriteToFile(BufferFile *File) {
@@ -861,10 +860,10 @@ void BasisGroup::WriteXML(XMLElement * parent) const {
 	if (CheckBasis()) Ele->addChildElement(CML_convert(MMP_IOBGDisableBS), trueXML);
 }
 void BasisGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOBasisGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -930,7 +929,6 @@ void BasisGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 long BasisGroup::WriteToFile(BufferFile *File, MoleculeData * lData) {

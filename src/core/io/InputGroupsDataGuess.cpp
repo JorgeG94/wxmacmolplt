@@ -393,10 +393,10 @@ void DataGroup::ReadXML(XMLElement * parent) {
 	//absent element means false (InitData starts NoSym at true).
 	SetUseSym(false);
 	SetUnits(false);
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IODataGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -444,7 +444,6 @@ void DataGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 	//Guess Group functions
@@ -591,10 +590,10 @@ void GuessGroup::WriteXML(XMLElement * parent) const {
 	}
 }
 void GuessGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOGuessGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -652,6 +651,5 @@ void GuessGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }

@@ -164,10 +164,10 @@ void SCFGroup::WriteXML(XMLElement * parent) const {
 
 }
 void SCFGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOSCFGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -251,7 +251,6 @@ void SCFGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 void SCFGroup::SetGVBNumOpenShells(const long &no) {
@@ -382,10 +381,10 @@ void MP2Group::WriteXML(XMLElement * parent) const {
 	if (GetMP2Prop()) Ele->addChildElement(CML_convert(MMP_IOMP2MP2PRP), trueXML);
 }
 void MP2Group::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOMP2GroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				switch (item) {
@@ -450,7 +449,6 @@ void MP2Group::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 void HessianGroup::InitData(void) {
@@ -513,10 +511,10 @@ void HessianGroup::WriteXML(XMLElement * parent) const {
 	if (GetVibAnalysis()) Ele->addChildElement(CML_convert(MMP_IOHGVibAnalysis), trueXML);
 }
 void HessianGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOHessGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -565,7 +563,6 @@ void HessianGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 bool HessianGroup::IsAnalyticHessianPossible(const InputData * IData) {
@@ -742,10 +739,10 @@ void StatPtGroup::WriteXML(XMLElement * parent) const {
 	if (GetHessEndFlag()) Ele->addChildElement(CML_convert(MMP_IOSPGHessEnd), trueXML);
 }
 void StatPtGroup::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOStatPtGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -853,7 +850,6 @@ void StatPtGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 

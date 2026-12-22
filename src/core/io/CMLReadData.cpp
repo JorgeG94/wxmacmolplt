@@ -33,10 +33,10 @@
 #endif
 
 void Internals::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			const char * name = child->getName();
 			if (!strcmp(name, CML_convert(MMP_MOPacStyleInternals))) {
 				if (!MOPacStyle) {
@@ -44,7 +44,6 @@ void Internals::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 MOPacInternals::MOPacInternals(XMLElement * parent) {
@@ -53,10 +52,10 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 		ConnectionAtoms.resize(size);
 		Values.resize(size);
 		Type.resize(size);
-		XMLElementList * children = parent->getChildren();
-		if (children) {
-			for (int i=0; i<children->length(); i++) {
-				XMLElement * child = children->item(i);
+		XMLElementList children = parent->getChildren();
+		{
+			for (int i=0; i<children.length(); i++) {
+				XMLElement * child = children.item(i);
 				const char * title = child->getAttributeValue(CML_convert(titleAttr));
 				MMP_InternalCoordNS attr;
 				if (CML_convert(title, attr)) {
@@ -97,7 +96,6 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 					}
 				}
 			}
-			delete children;
 		}
 	}
 }
@@ -117,10 +115,10 @@ BasisSet * BasisSet::ReadXML(XMLElement * parent) {
 					target->NumFuncs = nfuncs;
 					target->NumShells = nshells;
 					target->MapLength = mlength;
-					XMLElementList * children = BSXML->getChildren();
-					if (children) {
-						for (int i=0; i<children->length(); i++) {
-							XMLElement * child = children->item(i);
+					XMLElementList children = BSXML->getChildren();
+					{
+						for (int i=0; i<children.length(); i++) {
+							XMLElement * child = children.item(i);
 							if (!strcmp(child->getName(), CML_convert(MMP_BasisShell))) {
 								BasisShell temp;
 								target->Shells.push_back(temp);
@@ -166,7 +164,6 @@ BasisSet * BasisSet::ReadXML(XMLElement * parent) {
 								}
 							}
 						}
-						delete children;
 					}
 				}
 			}
@@ -187,10 +184,10 @@ void BasisShell::ReadXML(XMLElement * parent) {
 	if (parent->getAttributeValue(CML_convert(MMP_BSNumPrims), temp)) {
 		if (temp <= 0) throw DataError();
 		NumPrims = temp;
-		XMLElementList * children = parent->getChildren();
-		if (children) {
-			for (int i=0; i<children->length(); i++) {
-				XMLElement * child = children->item(i);
+		XMLElementList children = parent->getChildren();
+		{
+			for (int i=0; i<children.length(); i++) {
+				XMLElement * child = children.item(i);
 				if (!strcmp(child->getName(), CML_convert(ArrayElement))) {
 					const char * attrnm = child->getAttributeValue(CML_convert(titleAttr));
 					if (attrnm) {
@@ -243,15 +240,14 @@ void BasisShell::ReadXML(XMLElement * parent) {
 					}
 				}
 			}
-			delete children;
 		}
 	} else throw DataError();
 }
 void GradientData::ReadXML(XMLElement * grad) {
-	XMLElementList * children = grad->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = grad->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			CML_Element childtype;
 			if (CML_convert(child->getName(), childtype)) {
 				const char * title = child->getAttributeValue(CML_convert(titleAttr));
@@ -315,17 +311,16 @@ void GradientData::ReadXML(XMLElement * grad) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
-	XMLElementList * children = vibs->getChildren();
-	if (children) {
+	XMLElementList children = vibs->getChildren();
+	{
 		//Files written before the attribute became a valid XML name call it "Number Modes".
 		if (vibs->getAttributeValue(CML_convert(MMP_NormalModesCount), NumModes) ||
 				vibs->getAttributeValue("Number Modes", NumModes)) {
-			for (int i=0; i<children->length(); i++) {
-				XMLElement * child = children->item(i);
+			for (int i=0; i<children.length(); i++) {
+				XMLElement * child = children.item(i);
 				CML_Element childtype;
 				if (CML_convert(child->getName(), childtype)) {
 					const char * title = child->getAttributeValue(CML_convert(titleAttr));
@@ -521,7 +516,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 /// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
@@ -547,8 +541,8 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 	if (otyp) ConvertTypeOfOrbital(otyp, OrbitalType);
 	const char * bw = orbset->getAttributeValue(CML_convert(MMP_WavefunctionType));
 	if (bw) ConvertTypeOfWavefunction(bw, BaseWavefunction);
-	XMLElementList * children = orbset->getChildren();
-	if (children) {
+	XMLElementList children = orbset->getChildren();
+	{
 			//grab the attributes first which are required to dimension the arrays
 		orbset->getAttributeValue(CML_convert(MMP_NumAlphaOrbs), NumAlphaOrbs);
 		orbset->getAttributeValue(CML_convert(MMP_NumBetaOrbs), NumBetaOrbs);
@@ -556,8 +550,8 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 		orbset->getAttributeValue(CML_convert(MMP_NumOccBetaOrbs), NumOccupiedBetaOrbs);
 		orbset->getAttributeValue(CML_convert(MMP_NumBasisFunctions), NumBasisFunctions);
 		orbset->getAttributeValue(CML_convert(MMP_StartingOrbOffset), StartingOffset);
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			CML_Element childtype;
 			if (!strcasecmp(child->getName(), CML_convert(MMP_OrbitalLabel))) {
 				setLabel(child->getValue());
@@ -691,7 +685,6 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 				}
 			}
 		}
-		delete children;
 	}
 	if (!Vectors.empty()) result = true;	//Probably should do some thing more...
 	return result;

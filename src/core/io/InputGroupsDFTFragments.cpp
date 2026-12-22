@@ -325,10 +325,10 @@ void DFTGroup::ReadXML(XMLElement * parent) {
 	bool boolResult;
 	if (parent->getAttributeValue(CML_convert(MMP_IODFTGridMethod), boolResult))
 		SetMethodGrid(boolResult);
-	XMLElementList * children = parent->getChildren(); 
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren(); 
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IODFTGroupNS item;
 			if (child && CML_convert(child->getName(), item)) {
 				bool tb;
@@ -420,7 +420,6 @@ void DFTGroup::ReadXML(XMLElement * parent) {
 				}
 			}
 		}
-		delete children;
 	}
 }
 const char * EffectiveFragmentsGroup::ConvertCoordToText(int t) {
@@ -587,10 +586,10 @@ void FMOGroup::ReadXML(XMLElement * parent, MoleculeData * MainData) {
 	bool tb;
 	if (parent->getAttributeValue(CML_convert(MMP_IOFMOActiveFlag), tb)) FMOActive(tb);
 	if (parent->getAttributeValue(CML_convert(MMP_IOFMOOutputStyleFlag), tb)) UseFragmentINDAT(tb);
-	XMLElementList * children = parent->getChildren();
-	if (children) {
-		for (int i=0; i<children->length(); i++) {
-			XMLElement * child = children->item(i);
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i=0; i<children.length(); i++) {
+			XMLElement * child = children.item(i);
 			MMP_IOFMOGroupNS item;
 			CML_Element cmlitem;
 			if (child && CML_convert(child->getName(), item)) {
@@ -612,7 +611,6 @@ void FMOGroup::ReadXML(XMLElement * parent, MoleculeData * MainData) {
 				MainData->ReadFMOIdsFromXML(child);
 			}
 		}
-		delete children;
 	}
 }
 void MoleculeData::WriteFMOIdsToXML(XMLElement * parent) {

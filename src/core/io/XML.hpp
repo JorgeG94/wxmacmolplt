@@ -189,10 +189,11 @@ class XMLElement {
 		bool getAttributeValue(const char * name, float & newvalue) const;
 		bool getAttributeValue(const char * name, bool & result) const;
 		void getRectAttribute(WindowRect & v) const;
-		/// The caller owns the returned list (delete it); the elements stay owned by this element.
-		XMLElementList * getChildren(void);
+		/// A non-owning snapshot of the children; the elements stay owned by this element
+		/// and the list is valid until a child is added to or removed from it.
+		XMLElementList getChildren(void) const;
 		/// As getChildren, only the children with this name.
-		XMLElementList * getElementsByName(const char * name) const;
+		XMLElementList getElementsByName(const char * name) const;
 		bool isName(const char * name) const;
 		inline XMLElement * getNextChild(void) const {return nextChild;};
 		inline XMLElement * getFirstChild(void) const {return children.empty() ? NULL : children.front().get();};
@@ -230,6 +231,7 @@ class XMLElement {
 
 std::ostream & operator << (std::ostream & target, const XMLElement & toWrite);
 
+/// A cheap value type: copy it freely, nothing to delete.
 class XMLElementList {
 	private:
 		std::vector<XMLElement *>	elements;	///< not owned; the elements belong to their parent

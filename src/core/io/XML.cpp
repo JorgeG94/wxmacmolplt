@@ -1077,19 +1077,19 @@ void XMLElement::appendChild(std::unique_ptr<XMLElement> child) {
 #endif
 }
 
-XMLElementList * XMLElement::getChildren(void) {
+XMLElementList XMLElement::getChildren(void) const {
 	std::vector<XMLElement *> list;
 	list.reserve(children.size());
 	for (const auto & child : children) list.push_back(child.get());
-	return new XMLElementList(std::move(list));	// handed to the caller, who deletes it
+	return XMLElementList(std::move(list));
 }
 
-XMLElementList * XMLElement::getElementsByName(const char * myName) const {
+XMLElementList XMLElement::getElementsByName(const char * myName) const {
 	std::vector<XMLElement *> list;
 	for (const auto & child : children) {
 		if (child->isName(myName)) list.push_back(child.get());
 	}
-	return new XMLElementList(std::move(list));	// handed to the caller, who deletes it
+	return XMLElementList(std::move(list));
 }
 
 int XMLElement::getElementCount(const char * myName) const {

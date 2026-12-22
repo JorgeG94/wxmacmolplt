@@ -443,9 +443,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 	long	longVal;
 	float	floatVal;
 	bool	boolVal;
-	XMLElementList * children = root->getChildren();
-	for (int i=0; i<children->length(); i++) {
-		XMLElement * child = children->item(i);
+	XMLElementList children = root->getChildren();
+	for (int i=0; i<children.length(); i++) {
+		XMLElement * child = children.item(i);
 		MMPPref_Element elName = NumberMMPPrefElements;
 		MMPPref_convert(child->getName(), elName);
 		switch (elName) {
@@ -532,9 +532,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 					DisplayGradient(boolVal);
 				if (child->getAttributeValue(MMPPref_convert(MMPMolDisplay_InvertGradient), boolVal))
 					InvertGradient(boolVal);
-				XMLElementList * molChildren = child->getChildren();
-				for (int im=0; im<molChildren->length(); im++) {
-					XMLElement * molchild = molChildren->item(im);
+				XMLElementList molChildren = child->getChildren();
+				for (int im=0; im<molChildren.length(); im++) {
+					XMLElement * molchild = molChildren.item(im);
 					MMPMolDisplayElments elName2 = NumberMMPMolDisplayElements;
 					MMPPref_convert(molchild->getName(), elName2);
 					switch (elName2) {
@@ -585,7 +585,6 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 						}
 					}
 				}
-				delete molChildren;
 			}
 				break;
 			case MMPPref_FileOptions:
@@ -614,9 +613,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 				break;
 			case MMPPref_AtomPrefs:
 			{
-				XMLElementList * atmList = child->getElementsByName(MMPPref_convert(MMPPref_AtomElement));
-				for (int im=0; im<atmList->length(); im++) {
-					XMLElement * atmchild = atmList->item(im);
+				XMLElementList atmList = child->getElementsByName(MMPPref_convert(MMPPref_AtomElement));
+				for (int im=0; im<atmList.length(); im++) {
+					XMLElement * atmchild = atmList.item(im);
 					long atmNumber;
 					if (atmchild->getAttributeValue(MMPPref_convert(MMPAtomAtt_AtomicNumber), atmNumber)) {
 						atmNumber--;
@@ -634,9 +633,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 									AtomLabels[atmNumber][j] = val[j];
 								}
 							}
-							XMLElementList * colorList = atmchild->getElementsByName(MMPPref_convert(MMPPref_ColorXML));
-							if (colorList->length() > 0) {
-								XMLElement * clr = colorList->item(0);
+							XMLElementList colorList = atmchild->getElementsByName(MMPPref_convert(MMPPref_ColorXML));
+							if (colorList.length() > 0) {
+								XMLElement * clr = colorList.item(0);
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_ColorRed), floatVal))
 									AtomColors[atmNumber].red = ColorChannelFromXML(floatVal);
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_ColorGreen), floatVal))
@@ -646,11 +645,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 								if (clr->getAttributeValue(MMPPref_convert(MMPPref_Pattern), longVal))
 									AtomPatterns[atmNumber] = longVal;
 							}
-							delete colorList;
 						}
 					}
 				}
-				delete atmList;
 			}
 				break;
 			case MMPPref_CoordWinPrefs:
@@ -669,9 +666,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 					EnergyPlotOptions.SetEPlotPointSize(longVal);
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_NumDigits), longVal))
 					EnergyPlotOptions.SetNumDigits(longVal);
-				XMLElementList * eChildren = child->getChildren();
-				for (int im=0; im<eChildren->length(); im++) {
-					XMLElement * echild = eChildren->item(im);
+				XMLElementList eChildren = child->getChildren();
+				for (int im=0; im<eChildren.length(); im++) {
+					XMLElement * echild = eChildren.item(im);
 					MMPEnergyOptions elName2 = NumberMMPEnergyOptions;
 					MMPPref_convert(echild->getName(), elName2);
 					RGBColor * clr = NULL;
@@ -701,7 +698,6 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 					if (echild->getAttributeValue(MMPPref_convert(MMPPref_ColorBlue), floatVal))
 						clr->blue = ColorChannelFromXML(floatVal);
 				}
-				delete eChildren;
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_PlotTE), boolVal))
 					EnergyPlotOptions.SetPlotEnergy(boolVal);
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_PlotMP), boolVal))
@@ -751,9 +747,9 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 					SurfaceOpts.Set2DHashMarks(boolVal);
 				if (child->getAttributeValue(MMPPref_convert(MMPSurfWin_ShowZeroContour), boolVal))
 					SurfaceOpts.SetShowZeroContour(boolVal);
-				XMLElementList * molChildren = child->getChildren();
-				for (int im=0; im<molChildren->length(); im++) {
-					XMLElement * molchild = molChildren->item(im);
+				XMLElementList molChildren = child->getChildren();
+				for (int im=0; im<molChildren.length(); im++) {
+					XMLElement * molchild = molChildren.item(im);
 					MMPSurfaceWinElements elName2 = NumberMMPSurfWinElements;
 					MMPPref_convert(molchild->getName(), elName2);
 					RGBColor temp;
@@ -776,7 +772,6 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 						}
 					}
 				}
-				delete molChildren;
 			}
 				break;
 			case MMPPref_WindowDefaults:
@@ -788,7 +783,6 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 			}
 		}
 	}
-	delete children;
 	return 1;
 }
 

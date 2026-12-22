@@ -72,14 +72,14 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 							std::string label(title);	//SetDescription takes a mutable string
 							SetDescription(&label[0]);
 						}
-						XMLElementList * children = root->getChildren();
-						for (int i=0; i<children->length(); i++) {
-							XMLElement * child = children->item(i);
+						XMLElementList children = root->getChildren();
+						for (int i=0; i<children.length(); i++) {
+							XMLElement * child = children.item(i);
 							CML_Element elName;
 							CML_convert(child->getName(), elName);
 							if (ProgressInd) {
 								ProgressInd->ChangeText("Reading CML elements...");
-								if (!ProgressInd->UpdateProgress((100*i)/children->length())) { 
+								if (!ProgressInd->UpdateProgress((100*i)/children.length())) { 
 									delete xDoc;
 									throw UserCancel();
 								}
@@ -334,7 +334,6 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 									break;
 							}
 						}
-						delete children;
 						if (result <= 0) result = 1;
 					}
 					break;
@@ -377,10 +376,10 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 }
 
 void WindowData::ReadXML(XMLElement * parent) {
-	XMLElementList * children = parent->getChildren();
+	XMLElementList children = parent->getChildren();
 	bool temp;
-	for (int i=0; i < children->length(); i++) {
-		XMLElement * child = children->item(i);
+	for (int i=0; i < children.length(); i++) {
+		XMLElement * child = children.item(i);
 		MMP_WindowDataNS childName;
 		if (CML_convert(child->getName(), childName)) {
 			switch (childName) {
@@ -444,15 +443,14 @@ void WindowData::ReadXML(XMLElement * parent) {
 			}
 		}
 	}
-	delete children;
 }
 bool Frame::ReadCMLMolecule(XMLElement * mol) {
 	//parse the contents of a Molecule element, each molecule is a different frame
 	
 	std::map<std::string, long> idList; //map of ids to atom index
-	XMLElementList * children = mol->getChildren();
-	for (int i=0; i < children->length(); i++) {
-		XMLElement * child = children->item(i);
+	XMLElementList children = mol->getChildren();
+	for (int i=0; i < children.length(); i++) {
+		XMLElement * child = children.item(i);
 		CML_Element childname;
 		if (CML_convert(child->getName(), childname)) {
 			switch (childname) {
@@ -470,9 +468,9 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 					break;
 				case ListElement:
 				{
-					XMLElementList * listChildren = child->getChildren();
-					for (int j=0; j<listChildren->length(); j++) {
-						XMLElement * listChild = listChildren->item(j);
+					XMLElementList listChildren = child->getChildren();
+					for (int j=0; j<listChildren.length(); j++) {
+						XMLElement * listChild = listChildren.item(j);
 						MMP_MolListNameSpace listChildName;
 						if (CML_convert(listChild->getName(), listChildName)) {
 							switch (listChildName) {
@@ -565,7 +563,6 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 							}
 						}
 					}
-					delete listChildren;
 				}
 					break;
 				default:
@@ -576,7 +573,6 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 			}
 		}
 	}
-	delete children;
 	
 	return true;
 }
@@ -584,9 +580,9 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 	//The atom information can be in the form of Atom subelements or (gross) string attributes.
 	const char * etype = NULL, *xcoord = NULL, *ycoord = NULL, *zcoord=NULL, *idresult=NULL;
 	//Parse the subelements
-	XMLElementList * children = arrayXML->getChildren();
-	for (int i=0; i<children->length(); i++) {
-		XMLElement * child = children->item(i);
+	XMLElementList children = arrayXML->getChildren();
+	for (int i=0; i<children.length(); i++) {
+		XMLElement * child = children.item(i);
 		if (child != NULL) {
 			const char * nm = child->getName();
 			if (nm != NULL) {
@@ -657,7 +653,6 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 			}
 		}
 	}
-	delete children;
 	
 	//Look for ugly attribute based strings
 	if (etype == NULL)
@@ -735,9 +730,9 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 void Frame::ParseAtomAttributeArrayXML(XMLElement * arrayXML, const std::map<std::string, long> & idList) {
 	//The atom information can be in the form of Atom subelements or (gross) string attributes.
 	//Parse the subelements
-	XMLElementList * children = arrayXML->getChildren();
-	for (int i=0; i<children->length(); i++) {
-		XMLElement * child = children->item(i);
+	XMLElementList children = arrayXML->getChildren();
+	for (int i=0; i<children.length(); i++) {
+		XMLElement * child = children.item(i);
 		if (child != NULL) {
 			const char * nm = child->getName();
 			if (nm != NULL) {
@@ -778,7 +773,6 @@ void Frame::ParseAtomAttributeArrayXML(XMLElement * arrayXML, const std::map<std
 			}
 		}
 	}
-	delete children;
 }
 
 bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idList) {
@@ -809,10 +803,10 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 				// <float builtin="x3">1.1709</float>
 				// <float builtin="y3">2.0855</float>
 				// <float builtin="z3">0.0021</float>
-		XMLElementList * strList = atomXML->getElementsByName("string");
-		if (strList->length() > 0) {
-			for (int i=0; i< strList->length(); i++) {
-				XMLElement * strElem = strList->item(i);
+		XMLElementList strList = atomXML->getElementsByName("string");
+		if (strList.length() > 0) {
+			for (int i=0; i< strList.length(); i++) {
+				XMLElement * strElem = strList.item(i);
 				const char * typ = strElem->getAttributeValue("builtin");
 				if (typ != NULL) {
 					if (! strcmp(typ, "elementType")) {
@@ -821,9 +815,9 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 							atomType = ::SetAtomType((const unsigned char *)et);
 							if (atomType > 0) {
 								const char * xcoord=NULL, * ycoord=NULL, *zcoord=NULL;
-								XMLElementList * flList = atomXML->getElementsByName("float");
-								for (int j=0; j<flList->length(); j++) {
-									XMLElement * flElem = flList->item(j);
+								XMLElementList flList = atomXML->getElementsByName("float");
+								for (int j=0; j<flList.length(); j++) {
+									XMLElement * flElem = flList.item(j);
 									typ = flElem->getAttributeValue("builtin");
 									if (typ != NULL) {
 										CML_Attribute attrType;
@@ -847,7 +841,6 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 										}
 									}
 								}
-								delete flList;
 								//Did we find x, y and z coords?
 								if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
 									sscanf(xcoord, "%f", &(atomPos.x));
@@ -863,7 +856,6 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 				}
 			}
 		}
-		delete strList;
 	}
 	if (good) {	//grab the atom id, if present
 		const char * idresult = atomXML->getAttributeValue("id");
@@ -881,9 +873,9 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 	const char * ordrref=NULL, *atmref1=NULL, *atmref2=NULL;
 	int nrefs=0;
 	//Look for Bond subelements
-	XMLElementList * children = arrayXML->getChildren();
-	for (int i=0; i<children->length(); i++) {
-		XMLElement * child = children->item(i);
+	XMLElementList children = arrayXML->getChildren();
+	for (int i=0; i<children.length(); i++) {
+		XMLElement * child = children.item(i);
 		if (child != NULL) {
 			const char * nm = child->getName();
 			if (nm != NULL) {
@@ -932,7 +924,6 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 			}
 		}
 	}
-	delete children;
 	// Check for ugly attribute arrays
 	if (atmref1 == NULL)
 		atmref1 = arrayXML->getAttributeValue(CML_convert(atomRef1Attr));
@@ -1024,12 +1015,12 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 			//   <string builtin="atomRef">a2</string>
 			//   <string builtin="order">1</string>
 			// </bond>
-		XMLElementList * strList = bondXML->getElementsByName("string");
-		if (strList->length() > 0) {
+		XMLElementList strList = bondXML->getElementsByName("string");
+		if (strList.length() > 0) {
 			long id1, id2, nrefs=0;
 			BondOrder b=kSingleBond;
-			for (int i=0; i<strList->length(); i++) {
-				XMLElement * child = strList->item(i);
+			for (int i=0; i<strList.length(); i++) {
+				XMLElement * child = strList.item(i);
 				if (child != NULL) {
 					const char * attvalue = child->getAttributeValue(CML_convert(builtinAttr));
 					CML_Attribute att;
@@ -1081,7 +1072,6 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 				}
 			}
 		}
-		delete strList;
 	}
 	return true;
 }
