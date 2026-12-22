@@ -1786,6 +1786,7 @@ void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 	if ((index1 < 0)||(targetindex < 0)||(index1 >= cFrame->GetNumAtoms())||
 		(targetindex >= cFrame->GetNumAtoms())||(index1 == targetindex)) return;
 	//This should really remove basis set, orbitals, etc unless they are also updated
+	cFrame->DiscardSpectrumData(); //its per-atom lists are in the old order
 	//Move the atom
 	mpAtom temp;
 	if (targetindex > index1) {

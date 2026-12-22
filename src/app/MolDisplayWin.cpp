@@ -33,6 +33,7 @@
 #include "appendframesoptions.h"
 #include "exportoptionsdialog.h"
 #include "frequenciesdialog.h"
+#include "spectradialog.h"
 #include "inputbuilder.h"
 #include "surfaceswindow.h"
 #include "choosevecgroup.h"
@@ -149,6 +150,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	coordsWindow = NULL;
 	energyPlotWindow = NULL;
 	frequenciesWindow = NULL;
+	spectraWindow = NULL;
 	surfacesWindow = NULL;
 	inputBuilderWindow = NULL;
 	prefsDlg = NULL;
@@ -510,6 +512,7 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWindow->Append(MMP_COORDSWINDOW, wxT("&Coordinates"), _("View/edit cartesian or internal coordinates"));
 	menuWindow->Append(MMP_ENERGYPLOTWINDOW, wxT("&Energy Plot"), _("A plot of the energy for each geometry"));
 	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
+	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"), _T("Generate a GAMESS input file"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
 	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
@@ -1306,6 +1309,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (frequenciesWindow) {
 			frequenciesWindow->UpdateWindowTitle();
 		}
+		if (spectraWindow) {
+			spectraWindow->UpdateWindowTitle();
+		}
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
@@ -1364,6 +1370,9 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	}
 	if (frequenciesWindow) {
 		CloseFrequenciesWindow();
+	}
+	if (spectraWindow) {
+		CloseSpectraWindow();
 	}
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
@@ -2992,6 +3001,24 @@ void MolDisplayWin::RegenerateSymmetryDependent() {
 
 }
 
+void MolDisplayWin::menuWindowSpectra(wxCommandEvent & /*event*/) {
+	if (spectraWindow) {
+		spectraWindow->Raise();
+	} else {
+		spectraWindow = new SpectraDialog(this);
+		spectraWindow->Show();
+	}
+}
+void MolDisplayWin::OnSpectraWindowUpdate(wxUpdateUIEvent & event) {
+	event.Enable(!MainData->GetCurrentFramePtr()->GetSpectrumData().Empty());
+}
+void MolDisplayWin::CloseSpectraWindow(void) {
+	if (spectraWindow) {
+		spectraWindow->Destroy();
+		spectraWindow = NULL;
+	}
+}
+
 /**
  * This function should be called whenever anything to do with atoms is
  * changed.  It triggers symmetry dependent atoms to be regenerated, if
@@ -3010,6 +3037,8 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 	if (bondsWindow) bondsWindow->ResetList();
 	if (surfacesWindow) surfacesWindow->Reset();
 	if (updateDisplay) FrameChanged();
+	else if (spectraWindow)
+		spectraWindow->FrameChanged();
 
 	Dirtify();
 
@@ -3028,6 +3057,7 @@ void MolDisplayWin::FrameChanged(void) {
 	UpdateModelDisplay();
 	Dirtify();
 	AdjustMenus();
+	if (spectraWindow) spectraWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
 	if ((NewFrame>0)&&(NewFrame<=MainData->GetNumFrames())) {
@@ -3185,6 +3215,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	UpdateFrameText();
 
 	glCanvas->Draw();
+	if (spectraWindow) spectraWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
 	// when the scene is definitely not dirty.
@@ -3288,6 +3319,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		}
 		BeginOperation();
 		FileReader reader(MainData, Prefs, ProgressInd);
+		reader.SetSourcePath(std::string(fileName.mb_str(wxConvUTF8)));
 		// EFP fragments the file doesn't define come from the builder's library.
 		reader.SetFragmentLookup([](const std::string & name, std::string & libraryName,
 									std::string & definition) {
@@ -3743,7 +3775,12 @@ void MolDisplayWin::SelectionChanged(bool mode) {
 		coordsWindow->UpdateSelection(mode);
 	if (bondsWindow)
 		bondsWindow->UpdateSelection(mode);
+	UpdateSpectraSelection();
 	Dirtify();
+}
+
+void MolDisplayWin::UpdateSpectraSelection() {
+	if (spectraWindow) spectraWindow->SelectionChanged();
 }
 
 //The following is the amount of space to leave for the window sizing box used by
@@ -4166,6 +4203,8 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (MMP_COORDSWINDOW,			MolDisplayWin::menuWindowCoordinates)
 	EVT_MENU (MMP_ENERGYPLOTWINDOW,		MolDisplayWin::menuWindowEnergy_plot)
 	EVT_MENU (MMP_FREQUENCIESWINDOW,	MolDisplayWin::menuWindowFrequencies)
+	EVT_MENU(MMP_SPECTRAWINDOW, MolDisplayWin::menuWindowSpectra)
+	EVT_UPDATE_UI(MMP_SPECTRAWINDOW, MolDisplayWin::OnSpectraWindowUpdate)
 	EVT_MENU (MMP_INPUTBUILDERWINDOW,	MolDisplayWin::menuWindowInput_builder)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)

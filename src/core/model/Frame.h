@@ -14,6 +14,7 @@
 #define __Frame__
 
 #include "MyTypes.h"
+#include "SpectrumData.h"
 /* #include "MolDisplayWin.h" */
 
 class MoleculeData;
@@ -72,6 +73,8 @@ class Frame {
 		/// Owned surfaces in display order (the order they were appended in).
 		std::vector<std::unique_ptr<Surface>> Surfaces;
 		std::unique_ptr<GradientData> Gradient;	///< null when the frame has no gradient data
+		/// Excited states and NMR data of this geometry; empty when there are none.
+		mmp::SpectrumData Spectra;
 
 		Frame *		NextFrame;
 		Frame *		PreviousFrame;
@@ -83,7 +86,7 @@ class Frame {
 		/// Insert a copy of atom at index (appended when index is outside 0..GetNumAtoms()-1)
 		/// and return its address. Renumbers the bonds, the special atoms and the targeted
 		/// atom of the atoms above it, and discards what was computed for the old atoms
-		/// (normal modes, orbitals, surfaces).
+		/// (normal modes, orbitals, surfaces, excited states and NMR data).
 		mpAtom * InsertAtom(const mpAtom & atom, long index);
 
 	public:
@@ -114,6 +117,13 @@ class Frame {
 			return result;
 		}
 		long GetNumSurfaces(void) const;
+		/// Excited states and NMR data. Every change of the atom list (adding, deleting,
+		/// reordering an atom or changing its element) discards them.
+		const mmp::SpectrumData & GetSpectrumData(void) const { return Spectra; }
+		/// False, leaving the frame as it was, when the per-atom lists do not have the
+		/// sizes of this frame's atoms.
+		bool SetSpectrumData(mmp::SpectrumData data);
+		void DiscardSpectrumData(void) { Spectra = mmp::SpectrumData(); }
 		/// Direct access to an atom or bond by index. The index is not checked (as before).
 		/// The reference is invalidated by AddAtom/DeleteAtom (AddBond/DeleteBond for bonds).
 		mpAtom & GetAtom(long index) {return Atoms[index];}
@@ -131,9 +141,11 @@ class Frame {
 		const std::vector<CPoint3D> & GetSpecialAtomOffsets(void) const {return SpecialAtoms;}
 		/// Replace the atoms, bonds and special atom offsets with a copy taken earlier from
 		/// GetAtoms, GetBonds and GetSpecialAtomOffsets (the three must come from the same moment,
-		/// the offsets are empty or one per atom). Unlike DeleteAtom it does not touch selection or computed data.
-		void RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms, const std::vector<Bond> & bonds,
-			const std::vector<CPoint3D> & specialAtoms) {Atoms = atoms; Bonds = bonds; SpecialAtoms = specialAtoms;}
+		/// the offsets are empty or one per atom). Unlike DeleteAtom it does not touch selection or computed data,
+		/// except that the spectrum data is discarded when the elements differ.
+		void RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms,
+								  const std::vector<Bond> & bonds,
+								  const std::vector<CPoint3D> & specialAtoms);
 		double GetEnergy(TypeOfEnergy t) const;
 		inline double GetEnergy(void) const {return Energy;};
 		void SetEnergy(const double & val, TypeOfEnergy t);

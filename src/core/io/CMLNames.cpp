@@ -176,6 +176,16 @@ const char * CML_convert(MMP_NameSpace t)
 			return "Maximum Gradient";
 		case MMP_CartesianGradient:
 			return "Cartesian Gradient";
+		case MMP_RHFEnergy:
+			return "RHF Energy";
+		case MMP_UHFEnergy:
+			return "UHF Energy";
+		case MMP_DFTEnergy:
+			return "DFT Energy";
+		case MMP_CCSDEnergy:
+			return "CCSD Energy";
+		case MMP_CCSDTEnergy:
+			return "CCSD(T) Energy";
 		default:
             return "invalid";
     }
@@ -270,6 +280,8 @@ const char * CML_convert(MMP_MolListNameSpace t)
             return "Surface";
         case MMP_AtomAttrArrayElement:
             return "atomArray";
+		case MMP_Spectra:
+			return "Spectra";
 		default:
             return "invalid";
     }

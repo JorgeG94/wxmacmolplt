@@ -1,0 +1,435 @@
+{
+  "program": "terco",
+  "schema_version": 1,
+  "version": "0.1.0",
+  "status": "ok",
+  "input": {
+    "molecule": {
+      "geometry": "water.xyz"
+    },
+    "basis": {
+      "main": "sto-3g",
+      "auxiliary": "cc-pvdz-rifit",
+      "jk_auxiliary": "def2-universal-jkfit",
+      "cartesian": false
+    },
+    "scf": {
+      "functional": "hf",
+      "max_iterations": 100,
+      "energy_tol": 0.1E-9,
+      "commutator_tol": 0.10000000000000001E-4,
+      "screening": 0.99999999999999998E-12,
+      "incremental": true,
+      "density_fitted": false,
+      "symmetry": "off",
+      "convergence": {
+        "diis_size": 10,
+        "adiis": false,
+        "soscf": false,
+        "mom": false,
+        "gdm": false
+      }
+    },
+    "dft": {
+      "grid": 3,
+      "nlc_grid": 1,
+      "gradient_grid_response": true
+    },
+    "correlation": {
+      "method": "none",
+      "frozen_core": -1
+    },
+    "tddft": {
+      "enabled": false,
+      "density_screen": true,
+      "grid_response": true,
+      "strict_root": false
+    },
+    "driver": {
+      "gradient": true,
+      "polarizability": false,
+      "hessian": true,
+      "optimize": false
+    },
+    "hessian": {
+      "step": 0.50000000000000001E-2
+    },
+    "thermo": {
+      "temperature": 0.29814999999999998E+3,
+      "pressure": 0.1E+1,
+      "symmetry_number": 1,
+      "masses": "isotope"
+    },
+    "opt": {
+      "coordinates": "cartesian",
+      "max_steps": 100,
+      "gradient_tol": 0.44999999999999999E-3,
+      "scf_guess": "density",
+      "algorithm": "lbfgs",
+      "target": "minimum",
+      "saddle_method": "prfo",
+      "connect": false,
+      "initial_hessian": "terco",
+      "line_search": "auto",
+      "neb": {
+        "climb": false,
+        "endpoints": "perpendicular"
+      }
+    },
+    "output": {
+      "json": "water_hess_out.json",
+      "silent": false,
+      "log_level": "info"
+    }
+  },
+  "geometry": "water.xyz",
+  "method": "RHF",
+  "basis": "basis_sets/sto-3g.json",
+  "guess": "sad",
+  "charge": 0,
+  "unpaired electrons": 0,
+  "number of basis functions": 7,
+  "spherical": false,
+  "iterations": 8,
+  "converged": true,
+  "nuclear repulsion energy": 0.91895337626396856E+1,
+  "one-electron energy": -0.12236141790452407E+3,
+  "two-electron energy": 0.3820886100341702E+2,
+  "exchange-correlation energy": 0.0E+0,
+  "scf energy": -0.74963023138467378E+2,
+  "total energy": -0.74963023138467378E+2,
+  "homo energy": -0.39123677027219406E+0,
+  "lumo energy": 0.60517188338255079E+0,
+  "orbital energies": [
+    -0.2024186304505416E+2,
+    -0.12681619028672795E+1,
+    -0.61756454268803163E+0,
+    -0.45302168821967298E+0,
+    -0.39123677027219406E+0,
+    0.60517188338255079E+0,
+    0.74159753273370277E+0
+  ],
+  "orbital occupations": [
+    0.2E+1,
+    0.2E+1,
+    0.2E+1,
+    0.2E+1,
+    0.2E+1,
+    0.0E+0,
+    0.0E+0
+  ],
+  "scf convergence": {
+    "converged": true,
+    "iterations": 8,
+    "restarted from file": false,
+    "final energy change": -0.90949470177292824E-12,
+    "final commutator norm": 0.23589417839077172E-9,
+    "history": {
+      "energy": [
+        -0.74682804435787872E+2,
+        -0.74924395744045796E+2,
+        -0.74962599949463268E+2,
+        -0.74963001171467241E+2,
+        -0.74963023133047983E+2,
+        -0.74963023138119325E+2,
+        -0.74963023138466468E+2,
+        -0.74963023138467378E+2
+      ],
+      "energy change": [
+        -0.74682804435787872E+2,
+        -0.24159130825792374E+0,
+        -0.38204205417471826E-1,
+        -0.40122200397263441E-3,
+        -0.21961580742413389E-4,
+        -0.50713424570858479E-8,
+        -0.34714275898295455E-9,
+        -0.90949470177292824E-12
+      ],
+      "density rms change": [
+        0.27509837424697886E+0,
+        0.69996697983159772E-1,
+        0.55510779590954807E-2,
+        0.19653960885868079E-2,
+        0.31805946608971545E-4,
+        0.10938401136002784E-4,
+        0.53971043905110347E-6,
+        0.67997111170204564E-10
+      ],
+      "commutator norm": [
+        0.30015207519445308E+1,
+        0.45910079610718035E+0,
+        0.53180225112243566E-1,
+        0.1090896815788517E-1,
+        0.12373350396700656E-3,
+        0.29666940582025572E-4,
+        0.17044659198307435E-5,
+        0.23589417839077172E-9
+      ],
+      "accelerator": [
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis",
+        "cdiis"
+      ],
+      "incremental fock": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "level shift": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "mom": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "events": {
+      "incremental fock builds": 4,
+      "gdm steps": 0,
+      "gdm rejected steps": 0,
+      "gdm off-aufbau virtuals": 0,
+      "gdm declined": false,
+      "level shift dropped": false,
+      "soscf switch iteration": 0,
+      "mom orbitals kept": 0,
+      "linearly dependent functions dropped": 0,
+      "symmetry declined": false
+    }
+  },
+  "diagnostics": {
+    "fock builds": 8,
+    "density fitted": false,
+    "ecp attached": false,
+    "ecp core electrons": 0
+  },
+  "dipole moment": {
+    "vector": [
+      0.19916643806198218E-15,
+      -0.96589403142388619E-14,
+      -0.67878726558834601E+0
+    ],
+    "magnitude": 0.67878726558834601E+0,
+    "units": "au"
+  },
+  "gradient status": "validated: single rank (rank 0 alone on a multi-rank run)",
+  "gradient of": "scf energy",
+  "gradient": [
+    [
+      -0.39452728036666494E-16,
+      0.0E+0,
+      -0.6142775910807563E-1
+    ],
+    [
+      0.30653856773362087E-16,
+      -0.23641338698438263E-1,
+      0.30713879554136181E-1
+    ],
+    [
+      0.87988712633029027E-17,
+      0.23641338698438263E-1,
+      0.30713879554136181E-1
+    ]
+  ],
+  "gradient rms": 0.27442627373567504E-1,
+  "gradient max": 0.6142775910807563E-1,
+  "hessian": {
+    "step_bohr": 0.50000000000000001E-2,
+    "matrix": [
+      [
+        -0.55416688022295185E-1,
+        -0.19740341298769731E-12,
+        -0.4130904868658627E-12,
+        0.27708646174408498E-1,
+        -0.76447364658435692E-13,
+        0.2863364020645997E-12,
+        0.27708646174479622E-1,
+        0.14811193398356103E-12,
+        0.29420398422103382E-12
+      ],
+      [
+        -0.19740341298769731E-12,
+        0.98914624874990587E+0,
+        -0.59952043329758453E-12,
+        -0.22717746728310449E-12,
+        -0.49457327609588875E+0,
+        0.40454839118836405E+0,
+        0.20253627534577077E-12,
+        -0.49457327609596646E+0,
+        -0.40454839118866381E+0
+      ],
+      [
+        -0.4130904868658627E-12,
+        -0.59952043329758453E-12,
+        0.66216082111170138E+0,
+        -0.51605647124897673E-13,
+        0.27391693226023195E+0,
+        -0.33108114469542205E+0,
+        -0.29025552275434651E-12,
+        -0.27391693225963243E+0,
+        -0.33108114469462269E+0
+      ],
+      [
+        0.27708646174408498E-1,
+        -0.22717746728310449E-12,
+        -0.51605647124897673E-13,
+        -0.22113970698685058E-1,
+        0.14381241531617474E-12,
+        0.43240001483585449E-13,
+        -0.55949776383169402E-2,
+        0.72138489331204207E-13,
+        0.72642762794387679E-13
+      ],
+      [
+        -0.76447364658435692E-13,
+        -0.49457327609588875E+0,
+        0.27391693226023195E+0,
+        0.14381241531617474E-12,
+        0.52468398225582746E+0,
+        -0.33923257540717788E+0,
+        -0.11177397164274556E-12,
+        -0.3011055443944699E-1,
+        0.65315782416919266E-1
+      ],
+      [
+        0.2863364020645997E-12,
+        0.40454839118836405E+0,
+        -0.33108114469542205E+0,
+        0.43240001483585449E-13,
+        -0.33923257540717788E+0,
+        0.31394954637948419E+0,
+        0.92308345809374357E-13,
+        -0.65315782416730528E-1,
+        0.17132332475348899E-1
+      ],
+      [
+        0.27708646174479622E-1,
+        0.20253627534577077E-12,
+        -0.29025552275434651E-12,
+        -0.55949776383169402E-2,
+        -0.11177397164274556E-12,
+        0.92308345809374357E-13,
+        -0.22113970698883077E-1,
+        -0.24245488380726828E-12,
+        0.21731311603383307E-13
+      ],
+      [
+        0.14811193398356103E-12,
+        -0.49457327609596646E+0,
+        -0.27391693225963243E+0,
+        0.72138489331204207E-13,
+        -0.3011055443944699E-1,
+        -0.65315782416730528E-1,
+        -0.24245488380726828E-12,
+        0.52468398225569424E+0,
+        0.33923257540746654E+0
+      ],
+      [
+        0.29420398422103382E-12,
+        -0.40454839118866381E+0,
+        -0.33108114469462269E+0,
+        0.72642762794387679E-13,
+        0.65315782416919266E-1,
+        0.17132332475348899E-1,
+        0.21731311603383307E-13,
+        0.33923257540746654E+0,
+        0.31394954637908451E+0
+      ]
+    ]
+  },
+  "frequencies": {
+    "n_modes": 3,
+    "n_imaginary": 0,
+    "is_linear": false,
+    "frequencies_cm1": [
+      0.2043227695025219E+4,
+      0.44884670410331519E+4,
+      0.47907397978265781E+4
+    ],
+    "reduced_masses_amu": [
+      0.10814688808569888E+1,
+      0.1046294150769647E+1,
+      0.10818361866784747E+1
+    ],
+    "force_constants_hartree_bohr2": [
+      0.17085945069133882E+0,
+      0.79770318078534541E+0,
+      0.93963268747194895E+0
+    ]
+  },
+  "thermochemistry": {
+    "temperature_K": 0.29814999999999998E+3,
+    "pressure_atm": 0.1E+1,
+    "symmetry_number": 1,
+    "spin_multiplicity": 1,
+    "masses": "isotope",
+    "zero_point_energy_hartree": 0.2579440380776411E-1,
+    "thermal_corrections_hartree": {
+      "to_energy": 0.28627444633559828E-1,
+      "to_enthalpy": 0.29571629501204115E-1,
+      "to_gibbs": 0.75081329721202947E-2
+    },
+    "total_energies_hartree": {
+      "electronic": -0.74963023138467378E+2,
+      "electronic_plus_zpe": -0.74937228734659612E+2,
+      "electronic_plus_thermal_E": -0.74934395693833821E+2,
+      "electronic_plus_thermal_H": -0.74933451508966172E+2,
+      "electronic_plus_thermal_G": -0.74955515005495258E+2
+    },
+    "entropy_cal_mol_K": {
+      "translational": 0.34608273131771554E+2,
+      "rotational": 0.1182713538874723E+2,
+      "vibrational": 0.11271258284308743E-2,
+      "electronic": 0.0E+0,
+      "total": 0.46436535646347217E+2
+    },
+    "heat_capacity_cal_mol_K": {
+      "translational": 0.298080638796E+1,
+      "rotational": 0.298080638796E+1,
+      "vibrational": 0.10090899711370976E-1,
+      "electronic": 0.0E+0,
+      "total": 0.59717036756313711E+1
+    }
+  },
+  "build": {
+    "device": false,
+    "lmax": "2",
+    "df_lmax": "2",
+    "df_lmax_aux": "4",
+    "cart_order": "lexicographic",
+    "mpi": false,
+    "multicore": false,
+    "commit": "8b7bddc",
+    "compiler": "GNU",
+    "compiler_version": "15.3.0",
+    "build_type": "Release"
+  },
+  "timings": {
+    "total_wall": 0.9988176E-1,
+    "gradient": {
+      "total": 0.76168999999999998E-3
+    }
+  }
+}

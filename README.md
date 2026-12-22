@@ -56,7 +56,7 @@ libraries needed):
 ```python
 import macmolplt
 
-mol = macmolplt.read("samples/water.log")     # GAMESS, Molden, XYZ, PDB, CML, ...
+mol = macmolplt.read("samples/water.log")     # GAMESS, Molden, XYZ, PDB, CML, metalquicha, terco, ...
 frame = mol.frame(-1)
 frame.energy, frame.atomic_numbers, frame.coordinates    # Hartree, Angstrom
 orbs = frame.orbital_sets[0]

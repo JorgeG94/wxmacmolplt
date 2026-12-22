@@ -67,7 +67,7 @@ enum CML_Attribute {
 };
 
 enum MMP_NameSpace { // MacMolPlt specific XML tags
-	invalidMMPName=0,
+	invalidMMPName = 0,
 	MMP_RotationMatrix,
 	MMP_Energy,
 	MMP_KineticEnergy,
@@ -77,7 +77,12 @@ enum MMP_NameSpace { // MacMolPlt specific XML tags
 	MMP_RMSGradient,
 	MMP_MaxGradient,
 	MMP_CartesianGradient,
-	
+	MMP_RHFEnergy,
+	MMP_UHFEnergy,
+	MMP_DFTEnergy,
+	MMP_CCSDEnergy,
+	MMP_CCSDTEnergy,
+
 	NumberMMPNames
 };
 
@@ -122,7 +127,7 @@ enum MMP_MetadataNamespace {
 };
 
 enum MMP_MolListNameSpace {
-	invalid_MMPMolList=0,
+	invalid_MMPMolList = 0,
 	MMP_ScalarElement,
 	MMP_BondArrayElement,
 	MMP_Gradient,
@@ -130,7 +135,8 @@ enum MMP_MolListNameSpace {
 	MMP_OrbitalSet,
 	MMP_SurfaceDescription,
 	MMP_AtomAttrArrayElement,
-	
+	MMP_Spectra,
+
 	NumberMMPMolListItems
 };
 

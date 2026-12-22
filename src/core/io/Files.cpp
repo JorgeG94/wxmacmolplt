@@ -72,6 +72,11 @@ bool FileReader::CanRead(TextFileType type) {
 		case kGAMESSTRJType: case kGAMESSInputType: case kXYZType: case kPDBType:
 		case kMDLMolFile: case MolDenFile: case MolekelFile: case MOPACarcFile:
 		case MOPACmopFile:
+		case kMqcInputType:
+		case kMqcOutputType:
+		case kMqcOptimizationType:
+		case kTercoInputType:
+		case kTercoOutputType:
 			return true;
 		default:
 			return false;
@@ -93,11 +98,18 @@ long FileReader::Read(BufferFile * Buffer, TextFileType type, bool append, long 
 		case MolekelFile:		return OpenMKLFile(Buffer);
 		case MOPACarcFile:
 		case MOPACmopFile:		return OpenMOPACFile(Buffer, type);
+		case kMqcInputType:
+		case kMqcOutputType:
+		case kMqcOptimizationType:
+		case kTercoInputType:
+		case kTercoOutputType:
+			return append ? 0 : OpenProgramFile(Buffer, type);
 		default:				return 0;
 	}
 }
 
 long FileReader::ReadFile(const std::string & path) {
+	SetSourcePath(path);
 	FILE * file = fopen(path.c_str(), "rb");
 	if (!file) {
 		AbortOpen("Unable to open the requested file.");

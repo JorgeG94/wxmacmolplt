@@ -62,3 +62,35 @@ tests/golden/inputs/gamess/exam46.log   # EOM-CCSD excited states (ROHF)
 tests/golden/inputs/gamess/exam47.log   # IP-EOM ionization potentials
 tests/golden/inputs/gamess/exam48.log   # DFTB3 protein gradient (138 atoms)
 tests/golden/inputs/gamess/exam49.log   # molecular dynamics
+
+# metalquicha 26ab1e4 (built from source, gfortran 15.3), HF or MP2 / STO-3G
+# unless noted:
+# input decks, the outputs mqc wrote from them and their companions.
+tests/golden/inputs/metalquicha/gly10.json                          # deck: inline geometry, 9 of its bonds listed
+tests/golden/inputs/metalquicha/multi.json                          # deck: three molecules in xyz files
+tests/golden/inputs/metalquicha/output_multi.json                   # three energies, one frame per molecule
+tests/golden/inputs/metalquicha/output_oh_grad.json                 # doublet gradient
+tests/golden/inputs/metalquicha/output_water_hess.json              # Hessian: modes computed, 9 frequencies listed
+tests/golden/inputs/metalquicha/output_water_mp2.json               # MP2 and SCF energies
+tests/golden/inputs/metalquicha/output_water_opt.json               # optimization: geometry from the record
+tests/golden/inputs/metalquicha/output_water_opt_optimization.json  # optimization record with its trajectory
+tests/golden/inputs/metalquicha/output_water_opt_trajectory.xyz     # "E =" comment lines
+tests/golden/inputs/metalquicha/output_ethanol_nmr.json             # HF/6-31G shieldings and couplings
+tests/golden/inputs/metalquicha/output_tms_nmr.json                 # HF/6-31G shieldings, the NMR reference
+tests/golden/inputs/metalquicha/output_ch2o_tda.json                # 12 TDA states, singlets and triplets
+tests/golden/inputs/metalquicha/output_water_raman.json             # Hessian with Raman activities
+
+# terco 8b7bddc (CPU build, gfortran 15.3), HF/STO-3G: TOML inputs, the --json
+# results and the xyz files they name or terco wrote.
+tests/golden/inputs/terco/water_hess.toml        # input: geometry from water.xyz
+tests/golden/inputs/terco/oh_grad.toml           # input: doublet
+tests/golden/inputs/terco/water_hess_out.json    # gradient and Hessian: modes computed
+tests/golden/inputs/terco/oh_grad_out.json       # UHF gradient
+tests/golden/inputs/terco/water_ccsdt_out.json   # SCF, CCSD and CCSD(T) energies
+tests/golden/inputs/terco/water_opt_out.json     # optimization: frames from water_traj.xyz, Hessian at the end
+tests/golden/inputs/terco/water_c2v_out.json     # symmetry frame, not the frame of the xyz file
+tests/golden/inputs/terco/hcn_neb_out.json       # NEB: one frame per image
+tests/golden/inputs/terco/hcn_ts_out.json        # imaginary frequency
+tests/golden/inputs/terco/water_traj.xyz         # "E =" comment lines
+tests/golden/inputs/terco/ch2o_td_out.json       # 4 TDA singlets
+tests/golden/inputs/terco/ch2o_tdopt_out.json    # optimization of TDDFT root 1: frames from ch2o_s2_traj.xyz

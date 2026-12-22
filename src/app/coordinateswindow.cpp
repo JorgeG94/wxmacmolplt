@@ -200,6 +200,7 @@ void CoordinatesWindow::CreateControls()
 	menuWindow->Append(MMP_BONDSWINDOW, wxT("&Bonds"), _("View/edit the bonding within the molecule"));
 	menuWindow->Append(MMP_ENERGYPLOTWINDOW, wxT("&Energy Plot"), _("A plot of the energy for each geometry"));
 	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
+	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"), _T("Generate a GAMESS input file"));
 	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
 	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
@@ -833,6 +834,7 @@ void CoordinatesWindow::OnSelectCell( wxGridEvent& event ) {
 
 	Parent->ReleaseLists();
 	Parent->ResetView();
+	Parent->UpdateSpectraSelection();
 
 	event.Skip();
 }
@@ -859,6 +861,7 @@ void CoordinatesWindow::OnRangeSelect( wxGridRangeSelectEvent& event ) {
 
 	Parent->ReleaseLists();
 	Parent->ResetView();
+	Parent->UpdateSpectraSelection();
 
 	event.Skip();
 }

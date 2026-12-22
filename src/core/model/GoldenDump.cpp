@@ -120,6 +120,37 @@ void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
 	if (!o->VectorsB.empty()) PrintFloats(out, "  vectors_beta", o->VectorsB.data(), o->NumBetaOrbs * o->NumBasisFunctions);
 }
 
+/// Nothing for a frame without them, so the dumps of the other programs' files do not change.
+void DumpSpectra(FILE * out, const mmp::SpectrumData & spectra) {
+	if (!spectra.states.empty()) {
+		fprintf(out, "excited_states: %ld\n", (long)spectra.states.size());
+		for (const mmp::ElectronicState & state : spectra.states)
+			fprintf(out, "  %ld %s %.9g %.9g\n", state.number,
+					state.spin.empty() ? "-" : state.spin.c_str(), state.energyEv,
+					state.oscillatorStrength);
+	}
+	if (!spectra.shieldings.empty()) {
+		fprintf(out, "nmr_shieldings: %ld\n", (long)spectra.shieldings.size());
+		for (const mmp::NmrShielding & shielding : spectra.shieldings)
+			fprintf(out, "  %.9g %.9g\n", shielding.isotropic, shielding.anisotropy);
+	}
+	if (!spectra.isotopes.empty()) {
+		fprintf(out, "nmr_isotopes:");
+		for (const std::string & isotope : spectra.isotopes)
+			fprintf(out, " %s", isotope.empty() ? "-" : isotope.c_str());
+		fprintf(out, "\n");
+	}
+	if (!spectra.couplings.empty()) {
+		// couplings.size() is atoms squared (SpectrumData::FitsAtoms); one row per atom.
+		size_t atoms = 0;
+		while (atoms * atoms < spectra.couplings.size()) atoms++;
+		fprintf(out, "nmr_couplings: %ld\n", (long)atoms);
+		for (size_t i = 0; i < spectra.couplings.size(); i++)
+			fprintf(out, "%s%.9g%s", i % atoms ? " " : "  ", spectra.couplings[i],
+					i % atoms == atoms - 1 ? "\n" : "");
+	}
+}
+
 }  // namespace
 
 void GoldenDump::DumpGrid(FILE * out, const char * name, Surf3DBase * surf) {
@@ -280,6 +311,8 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 			for (size_t i = 0; i < v->NormMode.size(); i++)
 				fprintf(out, "    %.9g %.9g %.9g\n", v->NormMode[i].x, v->NormMode[i].y, v->NormMode[i].z);
 		}
+
+		DumpSpectra(out, frame->Spectra);
 
 		fprintf(out, "orbital_sets: %ld\n", (long) frame->Orbs.size());
 		for (size_t i = 0; i < frame->Orbs.size(); i++) DumpOrbitals(out, frame->Orbs[i], (long) i);

@@ -48,6 +48,8 @@ class GradientData {
 		 * Does nothing without vectors.
 		 */
 		void DeriveSummaryFromVectors(void);
+		/// Replace the vectors (hartree/bohr, one per atom) and derive RMS and maximum from them.
+		void SetVectors(std::vector<CPoint3D> vectors);
 		bool ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms, FileOffset SearchLength,
 			int Style);
 		/* Retrive the gradient vector for theAtom, returns true if successful

@@ -75,7 +75,14 @@ class wxMolGraph : public wxControl {
 
     int precision;
 
-    wxCoord clickedX;
+	bool xReversed;   ///< x grows to the left
+	bool xTickLabels; ///< round values labelled along the x axis
+
+	/// The pixel column of an x value, and the value at a column.
+	wxCoord xToPixel(double value) const;
+	double pixelToX(wxCoord column) const;
+
+	wxCoord clickedX;
     wxCoord clickedY;
 
     double xConversion;
@@ -241,8 +248,16 @@ class wxMolGraph : public wxControl {
      */
     void setSelection(int xSet, int index);
 
+	/// Leaves no point of the x-set selected.
+	void clearSelection(int xSet);
 
-    /**
+	/// Draws the x-axis with its values growing to the left. Off after reset().
+	void setXReversed(bool reversed) { xReversed = reversed; }
+
+	/// Labels round x values along the axis instead of only its two ends. Off after reset().
+	void setXTickLabels(bool labels) { xTickLabels = labels; }
+
+	/**
      * Sets the lower bound for the given y-axis, adjusts the scale, and then
      * redraws the wxMolGraph.  If the lower bound is greater than or equal to
      * the current upper bound, no scale will be drawn for the axis, and none

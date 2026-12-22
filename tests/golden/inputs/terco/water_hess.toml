@@ -1,0 +1,12 @@
+[molecule]
+geometry = "water.xyz"
+
+[basis]
+main = "sto-3g"
+
+[driver]
+gradient = true
+hessian = true
+
+[output]
+json = "water_hess_out.json"

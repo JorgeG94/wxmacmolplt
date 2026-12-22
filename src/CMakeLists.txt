@@ -15,11 +15,13 @@ add_library(macmolplt_core STATIC
     core/model/Geometries.cpp
     core/model/GoldenDump.cpp
     core/model/Gradient.cpp
+    core/model/HessianModes.cpp
     core/model/Internals.cpp
     core/model/MMPPrefs.cpp
     core/model/Scene.cpp
     core/model/ScenePicker.cpp
     core/model/SceneSurfaceGeometry.cpp
+    core/model/Spectrum.cpp
     core/model/Math3D.cpp
     core/model/Messages.cpp
     core/model/MoleculeData.cpp
@@ -68,8 +70,13 @@ add_library(macmolplt_core STATIC
     core/io/readers/MoldenReader.cpp
     core/io/readers/MolekelReader.cpp
     core/io/readers/MolPltReader.cpp
+    core/io/readers/JsonValues.cpp
+    core/io/readers/MqcReader.cpp
     core/io/readers/MopacReader.cpp
     core/io/readers/PDBReader.cpp
+    core/io/readers/ProgramData.cpp
+    core/io/readers/ProgramReader.cpp
+    core/io/readers/TercoReader.cpp
     core/io/readers/XYZReader.cpp
     core/io/ReaderUtil.cpp
     core/io/XML.cpp
@@ -81,9 +88,12 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io
     ${CMAKE_CURRENT_SOURCE_DIR}/core/text)
-# stb_truetype is used by core/text/TrueTypeFont.cpp only.
+# stb_truetype is used by core/text/TrueTypeFont.cpp only, nlohmann/json and toml++ by
+# the metalquicha and terco readers.
 target_include_directories(macmolplt_core SYSTEM PRIVATE
-    ${PROJECT_SOURCE_DIR}/third_party/stb)
+    ${PROJECT_SOURCE_DIR}/third_party/stb
+    ${PROJECT_SOURCE_DIR}/third_party
+    ${PROJECT_SOURCE_DIR}/third_party/tomlplusplus)
 find_package(Threads REQUIRED)
 target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
@@ -97,6 +107,13 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/model/HessianModes.cpp
+            core/model/Spectrum.cpp
+            core/io/readers/JsonValues.cpp
+            core/io/readers/MqcReader.cpp
+            core/io/readers/ProgramData.cpp
+            core/io/readers/ProgramReader.cpp
+            core/io/readers/TercoReader.cpp
             core/model/GoldenDump.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
@@ -178,6 +195,7 @@ set(MMP_SOURCES
     app/setPreference.cpp
     app/setbondlength.cpp
     app/setscreenplane.cpp
+    app/spectradialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
     app/symmetrypointgroupdlg.cpp

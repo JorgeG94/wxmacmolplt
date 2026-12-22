@@ -19,7 +19,10 @@
 #include "GlobalExceptions.h"
 #include "MyTypes.h"
 #include "Prefs.h"
+#include "readers/StructuredFormats.h"
 #include <algorithm>
+#include <string>
+#include <string_view>
 #include <string.h>
 
 /**
@@ -253,6 +256,38 @@ void BufferFile::SetFilePos(FileOffset NewPos) {
 TextFileType BufferFile::GetFileType(const char * fileName) {
 	FileOffset EntryPos = GetFilePos(), FileSize=ByteCount;
 	TextFileType	Type=kUnknown;
+
+	// JSON and TOML are recognised by their whole content, which is only read
+	// for a .json or .toml name and for a file that starts with {, so that large
+	// logs cost nothing extra. A .json object is never anything but what its
+	// content says (no format tested below starts with {). Under another name,
+	// an object of no program known here goes on to the tests below.
+	const size_t nameLength = fileName ? strlen(fileName) : 0;
+	const bool jsonName =
+		nameLength > 5 && FindKeyWord(&(fileName[nameLength - 5]), ".JSON", 5) > -1;
+	const bool tomlName =
+		nameLength > 5 && FindKeyWord(&(fileName[nameLength - 5]), ".TOML", 5) > -1;
+	const std::string_view head(Buffer, static_cast<size_t>(BufferSize));
+	const size_t firstInHead = head.find_first_not_of(" \t\r\n");
+	const bool startsObject = firstInHead != std::string_view::npos && head[firstInHead] == '{';
+	if (jsonName || (startsObject && !tomlName)) {
+		std::string content(static_cast<size_t>(FileSize), '\0');
+		SetFilePos(0);
+		Read(content.data(), static_cast<long>(FileSize));
+		SetFilePos(EntryPos);
+		const size_t start = content.find_first_not_of(" \t\r\n");
+		if (start != std::string::npos && content[start] == '{') {
+			const TextFileType type = mmp::program::ClassifyJson(content);
+			if (jsonName || type != kUnknown) return type;
+		}
+	}
+	if (tomlName) {
+		std::string content(static_cast<size_t>(FileSize), '\0');
+		SetFilePos(0);
+		Read(content.data(), static_cast<long>(FileSize));
+		SetFilePos(EntryPos);
+		return mmp::program::ClassifyToml(content);
+	}
 
 	//Test for a non-ascii file (could be binary or unicode)
 	//limit this searh due to some cases of unicode in the rungms script output

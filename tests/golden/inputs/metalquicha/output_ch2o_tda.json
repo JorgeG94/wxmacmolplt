@@ -1,0 +1,267 @@
+{
+  "ch2o_tda": {
+    "fingerprint": "ed614585add69603",
+    "total_energy": -1.12353924792783374E+2,
+    "excited_states": {
+      "n_states": 12,
+      "method": "tda",
+      "spin": "both",
+      "dipole_origin_bohr": [
+        0.0E+0,
+        0.0E+0,
+        1.18107882789120211E-3
+      ],
+      "states": [
+        {
+          "state": 1,
+          "spin": "triplet",
+          "excitation_energy_hartree": 1.17724362130307875E-1,
+          "excitation_energy_ev": 3.20344308849037018E+0,
+          "total_energy_hartree": -1.12236200430653071E+2,
+          "oscillator_strength": 0.0E+0,
+          "oscillator_strength_velocity": 0.0E+0,
+          "transition_dipole": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "transition_velocity": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "nto_leading_weight": 9.99933623508864944E-1
+        },
+        {
+          "state": 2,
+          "spin": "triplet",
+          "excitation_energy_hartree": 1.5321173627824905E-1,
+          "excitation_energy_ev": 4.1691037332858869E+0,
+          "total_energy_hartree": -1.12200713056505123E+2,
+          "oscillator_strength": 0.0E+0,
+          "oscillator_strength_velocity": 0.0E+0,
+          "transition_dipole": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "transition_velocity": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "nto_leading_weight": 9.95208086064521269E-1
+        },
+        {
+          "state": 3,
+          "spin": "singlet",
+          "excitation_energy_hartree": 1.58333483267916186E-1,
+          "excitation_energy_ev": 4.30847356887594568E+0,
+          "total_energy_hartree": -1.12195591309515464E+2,
+          "oscillator_strength": 5.39223972044239437E-32,
+          "oscillator_strength_velocity": 5.00790592354513899E-31,
+          "transition_dipole": [
+            1.71098586755877879E-16,
+            3.53687950219485527E-18,
+            -6.93942391944084548E-16
+          ],
+          "transition_velocity": [
+            2.3983709006867709E-17,
+            4.47495769932507634E-17,
+            -3.41116014537779956E-16
+          ],
+          "nto_leading_weight": 9.99998896052724628E-1
+        },
+        {
+          "state": 4,
+          "spin": "triplet",
+          "excitation_energy_hartree": 2.87352115953139697E-1,
+          "excitation_energy_ev": 7.81924941580281452E+0,
+          "total_energy_hartree": -1.12066572676830233E+2,
+          "oscillator_strength": 0.0E+0,
+          "oscillator_strength_velocity": 0.0E+0,
+          "transition_dipole": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "transition_velocity": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "nto_leading_weight": 9.98694334361128533E-1
+        },
+        {
+          "state": 5,
+          "spin": "singlet",
+          "excitation_energy_hartree": 3.50350112687504545E-1,
+          "excitation_energy_ev": 9.53351223766510714E+0,
+          "total_energy_hartree": -1.12003574680095866E+2,
+          "oscillator_strength": 1.1521503636734199E-2,
+          "oscillator_strength_velocity": 4.84277923369958035E-2,
+          "transition_dipole": [
+            -2.22100266363003979E-1,
+            2.65844761290668568E-16,
+            -8.9300281404235205E-16
+          ],
+          "transition_velocity": [
+            -1.59530635784197655E-1,
+            1.01269889317970237E-16,
+            -4.47475899750314331E-17
+          ],
+          "nto_leading_weight": 9.99986449108586251E-1
+        },
+        {
+          "state": 6,
+          "spin": "singlet",
+          "excitation_energy_hartree": 4.56786676743365205E-1,
+          "excitation_energy_ev": 1.24297986928849742E+1,
+          "total_energy_hartree": -1.11897138116040011E+2,
+          "oscillator_strength": 3.12138814325551406E-1,
+          "oscillator_strength_velocity": 3.03203069555888849E-3,
+          "transition_dipole": [
+            6.31059210533321531E-16,
+            -1.51825782859454346E-16,
+            -1.01242486681640953E+0
+          ],
+          "transition_velocity": [
+            2.04638950745462684E-16,
+            -4.48084441465415396E-16,
+            4.55794563132594643E-2
+          ],
+          "nto_leading_weight": 8.68303936281430877E-1
+        },
+        {
+          "state": 7,
+          "spin": "triplet",
+          "excitation_energy_hartree": 4.73283490424806441E-1,
+          "excitation_energy_ev": 1.28786998617987702E+1,
+          "total_energy_hartree": -1.11880641302358569E+2,
+          "oscillator_strength": 0.0E+0,
+          "oscillator_strength_velocity": 0.0E+0,
+          "transition_dipole": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "transition_velocity": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "nto_leading_weight": 9.98364064669545748E-1
+        },
+        {
+          "state": 8,
+          "spin": "singlet",
+          "excitation_energy_hartree": 5.00645298655363447E-1,
+          "excitation_energy_ev": 1.36232525939491111E+1,
+          "total_energy_hartree": -1.11853279494128017E+2,
+          "oscillator_strength": 1.47493851488269254E-29,
+          "oscillator_strength_velocity": 1.56659277966028811E-29,
+          "transition_dipole": [
+            6.52696297828341512E-15,
+            -3.69750525261054433E-16,
+            1.20547141476177977E-15
+          ],
+          "transition_velocity": [
+            3.41993849314021859E-15,
+            -1.69926795020199614E-16,
+            -1.99387156400277994E-16
+          ],
+          "nto_leading_weight": 9.98834213202430377E-1
+        },
+        {
+          "state": 9,
+          "spin": "triplet",
+          "excitation_energy_hartree": 5.4164572697487956E-1,
+          "excitation_energy_ev": 1.47389310852024078E+1,
+          "total_energy_hartree": -1.11812279065808497E+2,
+          "oscillator_strength": 0.0E+0,
+          "oscillator_strength_velocity": 0.0E+0,
+          "transition_dipole": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "transition_velocity": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "nto_leading_weight": 9.1750290407771673E-1
+        },
+        {
+          "state": 10,
+          "spin": "triplet",
+          "excitation_energy_hartree": 6.16382964552398049E-1,
+          "excitation_energy_ev": 1.67726349238824319E+1,
+          "total_energy_hartree": -1.11737541828230974E+2,
+          "oscillator_strength": 0.0E+0,
+          "oscillator_strength_velocity": 0.0E+0,
+          "transition_dipole": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "transition_velocity": [
+            0.0E+0,
+            0.0E+0,
+            0.0E+0
+          ],
+          "nto_leading_weight": 7.56984987225333139E-1
+        },
+        {
+          "state": 11,
+          "spin": "singlet",
+          "excitation_energy_hartree": 6.74399117025217598E-1,
+          "excitation_energy_ev": 1.83513348573264565E+1,
+          "total_energy_hartree": -1.11679525675758157E+2,
+          "oscillator_strength": 2.66042110834659618E-1,
+          "oscillator_strength_velocity": 1.5381837074120952E-1,
+          "transition_dipole": [
+            -3.89454117313341701E-16,
+            -7.69240825946974072E-1,
+            -6.07650632248480188E-15
+          ],
+          "transition_velocity": [
+            -3.75163562164361394E-16,
+            -3.94464776773787384E-1,
+            -7.12990968581848577E-16
+          ],
+          "nto_leading_weight": 9.86560971076862581E-1
+        },
+        {
+          "state": 12,
+          "spin": "singlet",
+          "excitation_energy_hartree": 7.11690733477324033E-1,
+          "excitation_energy_ev": 1.93660914363419643E+1,
+          "total_energy_hartree": -1.11642234059306048E+2,
+          "oscillator_strength": 3.77709058717891899E-2,
+          "oscillator_strength_velocity": 4.37069187951487984E-2,
+          "transition_dipole": [
+            -2.82149103275191049E-1,
+            9.69223256671424292E-16,
+            -4.04981213577083616E-16
+          ],
+          "transition_velocity": [
+            -2.160062814897519E-1,
+            6.65859442757755704E-16,
+            3.86606089767790607E-16
+          ],
+          "nto_leading_weight": 5.94074489876023404E-1
+        }
+      ]
+    },
+    "homo": -3.5357393648902008E-1,
+    "lumo": 2.86744271608992962E-1,
+    "homo_lumo_gap_ev": 1.74239460808939519E+1,
+    "dipole": {
+      "x": -2.40807756908904918E-16,
+      "y": 2.22044604925031308E-15,
+      "z": -5.96691438276060637E-1,
+      "magnitude_debye": 1.51663807647242388E+0
+    }
+  }
+}

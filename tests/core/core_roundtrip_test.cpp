@@ -594,6 +594,36 @@ void CheckSymmetryListParsing(const std::string & source) {
 		  "a short list leaves the remaining labels empty");
 }
 
+/// The typed energies no golden input has: each comes back as its own type and
+/// leaves the main energy alone.
+void CheckTypedEnergies(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("typed-energies", false, "water.log reads");
+		return;
+	}
+	const TypeOfEnergy types[] = {RHFEnergy, UHFEnergy,  DFTEnergy,
+								  PT2Energy, CCSDEnergy, CCSDPTPEnergy};
+	Frame & frame = *data.GetCurrentFramePtr();
+	frame.SetEnergy(-70.0);
+	double value = -71.0;
+	for (TypeOfEnergy type : types) frame.SetEnergy(value -= 1.0, type);
+
+	MoleculeData copy(NULL);
+	const bool read = ReadCML(WriteCML(data), copy, false);
+	Check("typed-energies", read, "the CML reads back");
+	if (!read) return;
+	copy.SetCurrentFrame(1);
+	const Frame & back = *copy.GetCurrentFramePtr();
+	Check("typed-energies", back.GetEnergy() == -70.0, "the main energy is unchanged");
+	value = -71.0;
+	for (TypeOfEnergy type : types) {
+		value -= 1.0;
+		Check("typed-energies", back.GetEnergy(type) == value,
+			  "energy of type " + std::to_string(static_cast<int>(type)));
+	}
+}
+
 /// Reads CML text edited by hand so that the normal modes do not fit. The
 /// reader must give up on the modes, not on the file, and must not divide by
 /// zero or read an unset count.
@@ -727,6 +757,7 @@ int main(int argc, char ** argv) {
 	CheckGradientSummaryValues(source);
 	CheckLegacySymmetryTitle(source);
 	CheckSymmetryListParsing(source);
+	CheckTypedEnergies(source);
 	CheckBadNormalModes(source);
 	CheckLegacyModesAttribute(source);
 	CheckTitleEscaping(source);

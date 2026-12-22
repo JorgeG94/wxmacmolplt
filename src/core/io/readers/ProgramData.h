@@ -1,0 +1,128 @@
+/*
+ * What the metalquicha and terco readers share. A file and its companions are
+ * parsed and checked completely into a Document before FileReader touches the
+ * molecule data, so a file that is refused leaves nothing behind. Parse
+ * functions report what is wrong by throwing Error.
+ */
+
+#ifndef PROGRAMDATA_H
+#define PROGRAMDATA_H
+
+#include "BFiles.h"
+#include "MyTypes.h"
+#include "SpectrumData.h"
+
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+class WinPrefs;
+
+namespace mmp::program {
+
+/// The message is shown to the user.
+struct Error : std::runtime_error {
+	using std::runtime_error::runtime_error;
+};
+
+struct Geometry {
+	std::vector<int> elements;       ///< atomic numbers
+	std::vector<double> coordinates; ///< 3 per atom, Angstrom
+
+	std::size_t Atoms() const { return elements.size(); }
+};
+
+/// A bond the file lists, atoms counted from 0.
+struct ListedBond {
+	long first;
+	long second;
+	BondOrder order;
+};
+
+/// Normal modes ready to be stored in a VibRec.
+struct Vibrations {
+	std::vector<std::string> frequencies; ///< cm^-1, imaginary ones end in "i"
+	std::vector<double> modes;            ///< mass-weighted, atom + mode * atoms, 3 each
+	std::vector<double> reducedMasses;    ///< amu; this and the rest may be empty
+	std::vector<double> irIntensities;    ///< Debye^2/amu-Angstrom^2, as GAMESS
+	std::vector<double> ramanActivities;  ///< Angstrom^4/amu
+	std::vector<double> depolarizations;
+};
+
+struct FrameRecord {
+	Geometry geometry;
+	std::vector<ListedBond> bonds;
+	std::optional<double> energy; ///< hartree
+	std::vector<std::pair<TypeOfEnergy, double>> typedEnergies;
+	std::vector<double> gradient; ///< empty or 3 per atom, hartree/bohr
+	std::optional<Vibrations> vibrations;
+	SpectrumData spectra; ///< per-atom lists for geometry's atoms
+};
+
+struct Document {
+	std::vector<FrameRecord> frames;
+	long charge = 0;
+	long multiplicity = 1;
+};
+
+/// The frequency data of a file; the optional lists are empty or as long as
+/// wavenumbers.
+struct FileFrequencies {
+	std::vector<double> wavenumbers; ///< cm^-1, imaginary ones negative
+	std::vector<double> reducedMasses;
+	std::vector<double> irKmPerMol;
+	std::vector<double> ramanActivities;
+	std::vector<double> depolarizations;
+};
+
+/**
+ * The file's frequencies with mode vectors computed from its Hessian. The
+ * list may hold the vibrations only (3N-6, 3N-5) or all 3N with the
+ * translations and rotations near zero. Empty, with a logged reason, when the
+ * two cannot be matched mode by mode.
+ *
+ * @param hessian 3N x 3N, hartree/bohr^2.
+ */
+std::optional<Vibrations> MatchVibrations(const Geometry & geometry,
+										  const std::vector<double> & hessian,
+										  const FileFrequencies & file, const WinPrefs & prefs);
+
+/// The atomic number of an element symbol (any case) or number; 0 if unknown.
+int ElementNumber(const std::string & symbol);
+
+struct XyzFrame {
+	Geometry geometry;
+	std::string comment;
+};
+/// All frames of an xyz file. @param name the file, for messages.
+std::vector<XyzFrame> ParseXyz(const std::string & text, const std::string & name);
+
+/// The directory part of a path including its separator, empty for a bare name.
+std::string DirectoryOf(const std::string & path);
+std::string FileNameOf(const std::string & path);
+bool IsAbsolutePath(const std::string & path);
+/// relative seen from directory (as returned by DirectoryOf); absolute paths pass through.
+std::string ResolvePath(const std::string & directory, const std::string & relative);
+/// False when the file cannot be read.
+bool ReadTextFile(const std::string & path, std::string & content);
+std::string Lowercase(std::string text);
+
+/**
+ * Parses a metalquicha input deck, output or optimization record.
+ * @param sourcePath where text came from, to find companion files; may be empty.
+ */
+Document ReadMqc(const std::string & text, TextFileType type, const std::string & sourcePath,
+				 const WinPrefs & prefs);
+
+/**
+ * Parses a terco TOML input or --json result.
+ * @param sourcePath where text came from, to find companion files; may be empty.
+ */
+Document ReadTerco(const std::string & text, TextFileType type, const std::string & sourcePath,
+				   const WinPrefs & prefs);
+
+} // namespace mmp::program
+
+#endif

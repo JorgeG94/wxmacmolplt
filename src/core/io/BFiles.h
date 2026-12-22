@@ -23,7 +23,7 @@ inline constexpr int kMaxLineLength = 256;			///<arbitrary Max line length (shou
 
 /// enum of file types supported/returned by BufferFile::GetFileType.
 typedef enum TextFileType {
-	kUnknown=0,
+	kUnknown = 0,
 	kMolType,
 	kGAMESSlogType,
 	kGAMESSIRCType,
@@ -37,7 +37,14 @@ typedef enum TextFileType {
 	MolDenFile,
 	MolekelFile,
 	MOPACarcFile,
-	MOPACmopFile
+	MOPACmopFile,
+	//metalquicha (mqc); append new types here, the app's file type list is in this order
+	kMqcInputType,
+	kMqcOutputType,
+	kMqcOptimizationType,
+	//terco
+	kTercoInputType,
+	kTercoOutputType
 } TextFileType;
 
 /** case insensitive search for the keyword in the char string.
