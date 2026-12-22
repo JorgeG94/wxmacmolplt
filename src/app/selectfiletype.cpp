@@ -18,10 +18,64 @@
 ////@end includes
 
 #include "selectfiletype.h"
+#include "BFiles.h"
 
 ////@begin XPM images
 ////@end XPM images
 
+namespace {
+
+/* The label of each file type, NULL past the last one. The choice's index is
+ * used as the TextFileType, so the list is built from the enum. There is no
+ * default case: a new type without a label does not compile (-Werror=switch).
+ */
+const char * FileTypeName(TextFileType type) {
+	switch (type) {
+		case kUnknown:
+			return wxTRANSLATE("Unknown");
+		case kMolType:
+			return wxTRANSLATE("MolPlt File");
+		case kGAMESSlogType:
+			return wxTRANSLATE("GAMESS log File");
+		case kGAMESSIRCType:
+			return wxTRANSLATE("GAMESS IRC File");
+		case kGAMESSDRCType:
+			return wxTRANSLATE("GAMESS DRC File");
+		case kGAMESSTRJType:
+			return wxTRANSLATE("GAMESS TRJ File");
+		case kGAMESSInputType:
+			return wxTRANSLATE("GAMESS Input File");
+		case kXYZType:
+			return wxTRANSLATE("XYZ File");
+		case kPDBType:
+			return wxTRANSLATE("PDB File");
+		case kMDLMolFile:
+			return wxTRANSLATE("MDL Mol File");
+		case CMLFile:
+			return wxTRANSLATE("CML File");
+		case MolDenFile:
+			return wxTRANSLATE("MolDen File");
+		case MolekelFile:
+			return wxTRANSLATE("Molekel File");
+		case MOPACarcFile:
+			return wxTRANSLATE("MOPAC arc File");
+		case MOPACmopFile:
+			return wxTRANSLATE("MPOAC mop File");
+		case kMqcInputType:
+			return wxTRANSLATE("metalquicha Input File");
+		case kMqcOutputType:
+			return wxTRANSLATE("metalquicha Output File");
+		case kMqcOptimizationType:
+			return wxTRANSLATE("metalquicha Optimization File");
+		case kTercoInputType:
+			return wxTRANSLATE("terco Input File");
+		case kTercoOutputType:
+			return wxTRANSLATE("terco Output File");
+	}
+	return NULL;
+}
+
+} // namespace
 
 /*!
  * SelectFileType type definition
@@ -131,21 +185,8 @@ void SelectFileType::CreateControls()
 	itemBoxSizer5->Add(itemStaticText6, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
 	wxArrayString mFileTypeStrings;
-	mFileTypeStrings.Add(_("Unknown"));
-	mFileTypeStrings.Add(_("MolPlt File"));
-	mFileTypeStrings.Add(_("GAMESS log File"));
-	mFileTypeStrings.Add(_("GAMESS IRC File"));
-	mFileTypeStrings.Add(_("GAMESS DRC File"));
-	mFileTypeStrings.Add(_("GAMESS TRJ File"));
-	mFileTypeStrings.Add(_("GAMESS Input File"));
-	mFileTypeStrings.Add(_("XYZ File"));
-	mFileTypeStrings.Add(_("PDB File"));
-	mFileTypeStrings.Add(_("MDL Mol File"));
-	mFileTypeStrings.Add(_("CML File"));
-	mFileTypeStrings.Add(_("MolDen File"));
-	mFileTypeStrings.Add(_("Molekel File"));
-	mFileTypeStrings.Add(_("MOPAC arc File"));
-	mFileTypeStrings.Add(_("MPOAC mop File"));
+	for (int i = 0; const char * name = FileTypeName(static_cast<TextFileType>(i)); i++)
+		mFileTypeStrings.Add(wxGetTranslation(name));
 	mFileType = new wxChoice( itemDialog1, ID_FILETYPECHOICE, wxDefaultPosition, wxDefaultSize, mFileTypeStrings, 0 );
 	itemBoxSizer5->Add(mFileType, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
