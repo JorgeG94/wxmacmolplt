@@ -919,34 +919,27 @@ void BasisGroup::ReadXML(XMLElement * parent) {
 	}
 }
 long BasisGroup::WriteToFile(BufferFile *File, MoleculeData * lData) {
-		//if a general basis set is present don't punch the $Basis group
+	using namespace mmp::deck;
+	static const Keyword<BasisGroup> keywords[] = {
+		{"GBASIS", [](const BasisGroup & b) { return Text(b.GetBasisText()); }},
+		{"NGAUSS", [](const BasisGroup & b) { return NonZero(b.NumGauss); }},
+		//polarization functions: heavy atom d and f, light atom p
+		{"NDFUNC", [](const BasisGroup & b) { return NonZero(b.GetNumDFuncs()); }},
+		{"NFFUNC", [](const BasisGroup & b) { return NonZero(b.GetNumFFuncs()); }},
+		{"NPFUNC", [](const BasisGroup & b) { return NonZero(b.NumPFuncs); }},
+		{"POLAR",
+		 [](const BasisGroup & b) {
+			 const bool used = b.Polar && (b.NumHeavyFuncs || b.NumPFuncs);
+			 return used ? Text(b.GetPolarText()) : std::nullopt;
+		 }},
+		{"DIFFSP", [](const BasisGroup & b) { return Flag(b.GetDiffuseSP()); }},
+		{"DIFFS", [](const BasisGroup & b) { return Flag(b.GetDiffuseS()); }},
+	};
+	//if a general basis set is present don't punch the $Basis group
 	if (lData->GetBasisSet() && (GetBasis() == 0)) return 1;
-		//Punch the group label
+
 	File->WriteLine(" $BASIS ", false);
-		//Basis Set
-	File->WriteLine(mmp::Format("GBASIS=%s ", GetBasisText()), false);
-		//Number of Gaussians
-	if (NumGauss) {
-		File->WriteLine(mmp::Format("NGAUSS=%d ", NumGauss), false);
-	}	//number of heavy atom polarization functions
-	if (GetNumDFuncs()) {
-		File->WriteLine(mmp::Format("NDFUNC=%d ", GetNumDFuncs()), false);
-	}	//number of heavy atom f type polarization functions
-	if (GetNumFFuncs()) {
-		File->WriteLine(mmp::Format("NFFUNC=%d ", GetNumFFuncs()), false);
-	}	//number of light atom polarization functions
-	if (NumPFuncs) {
-		File->WriteLine(mmp::Format("NPFUNC=%d ", NumPFuncs), false);
-	}	//type of Polarization functions
-	if ((Polar)&&((NumHeavyFuncs)||(NumPFuncs))) {
-		File->WriteLine(mmp::Format("POLAR=%s ", GetPolarText()), false);
-	}
-	if (GetDiffuseSP()) {
-		File->WriteLine("DIFFSP=.TRUE. ", false);
-	}
-	if (GetDiffuseS()) {
-		File->WriteLine("DIFFS=.TRUE. ", false);
-	}
+	WriteKeywords(File, keywords, *this);
 	File->WriteLine("$END", true);
 	return 0;
 }
