@@ -659,54 +659,73 @@ bool StatPtGroup::SetHessMethod(const char * text) {
 	return false;
 }
 void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
+	using namespace mmp::deck;
+	struct Context {
+		const StatPtGroup & opt;
+		short runType;
+		bool trustRadius; ///< RFO and QA step within a trust radius
+	};
+	static const Keyword<Context> keywords[] = {
+		//the convergance criteria and number of steps are written by default, just
+		//to remind the user of their values. Everything else is optional.
+		{"OPTTOL", [](const Context & c) { return Real(c.opt.GetOptConvergance()); }},
+		{"NSTEP", [](const Context & c) { return Int(c.opt.GetMaxSteps()); }},
+		{"Method",
+		 [](const Context & c) {
+			 const short method = c.opt.GetMethod();
+			 return method != StatPt_OptMethod_QA ? Text(GetMethodText((OptMethod)method))
+												  : std::nullopt;
+		 }},
+		//DXMAX if non-default and method is not NR
+		{"DXMAX",
+		 [](const Context & c) {
+			 const bool set =
+				 c.opt.GetInitRadius() != 0.0 && c.opt.GetMethod() != StatPt_OptMethod_NR;
+			 return set ? Real(c.opt.GetInitRadius()) : std::nullopt;
+		 }},
+		{"TRUPD",
+		 [](const Context & c) {
+			 return Flag(c.trustRadius && !c.opt.GetRadiusUpdate(), ".FALSE.");
+		 }},
+		{"TRMAX",
+		 [](const Context & c) {
+			 return c.trustRadius && c.opt.GetMaxRadius() != 0.0 ? Real(c.opt.GetMaxRadius())
+																 : std::nullopt;
+		 }},
+		{"TRMIN",
+		 [](const Context & c) {
+			 const bool set = c.trustRadius && fabs(c.opt.GetMinRadius() - 0.05) > 1e-5;
+			 return set ? Real(c.opt.GetMinRadius()) : std::nullopt;
+		 }},
+		{"IFOLOW",
+		 [](const Context & c) {
+			 const bool set = c.runType == SadPointRun && c.opt.GetModeFollow() != 1;
+			 return set ? Int(c.opt.GetModeFollow()) : std::nullopt;
+		 }},
+		{"STPT", [](const Context & c) { return Flag(c.opt.GetStatPoint()); }},
+		{"STSTEP",
+		 [](const Context & c) {
+			 const bool set = c.opt.GetStatPoint() && fabs(c.opt.GetStatJump() - 0.01) > 1e-5;
+			 return set ? Real(c.opt.GetStatJump()) : std::nullopt;
+		 }},
+		{"HESS",
+		 [](const Context & c) {
+			 const short hess = c.opt.GetHessMethod();
+			 return hess ? Text(GetHessUpdateMethodText((HessUpdateMethod)hess)) : std::nullopt;
+		 }},
+		{"IHREP", [](const Context & c) { return NonZero(c.opt.GetHessRecalcInterval()); }},
+		{"NPRT", [](const Context & c) { return Flag(c.opt.AlwaysPrintOrbs(), "1"); }},
+		{"HSSEND", [](const Context & c) { return Flag(c.opt.GetHessEndFlag(), ".t."); }},
+	};
 	short runType = IData->Control->GetRunType();
 		//first determine wether or not the statpt group needs to be punched
 	if ((runType != OptimizeRun)&&(runType != SadPointRun)&&
 		(runType != G3MP2)) return;	//only punch for optimize and sadpoint runs
 
-		//Punch the group label
+	const bool trustRadius =
+		GetMethod() == StatPt_OptMethod_RFO || GetMethod() == StatPt_OptMethod_QA;
 	File->WriteLine(" $STATPT ", false);
-		//write out the convergance criteria and number of steps by default, just
-		//to remind the user of their values. Everything else is optional.
-	File->WriteLine(mmp::Format("OPTTOL=%g ", GetOptConvergance()), false);
-	File->WriteLine(mmp::Format("NSTEP=%d ", GetMaxSteps()), false);
-		//Method
-	if (GetMethod() != 3) {
-		File->WriteLine(mmp::Format("Method=%s ", GetMethodText((OptMethod) GetMethod())), false);
-	}	//DXMAX if non-default and method is not NR
-	if ((GetInitRadius() != 0.0)&&(GetMethod() !=1)) {
-		File->WriteLine(mmp::Format("DXMAX=%g ", GetInitRadius()), false);
-	}
-	if ((GetMethod()==2)||(GetMethod()==3)) {
-		if (!GetRadiusUpdate()) File->WriteLine("TRUPD=.FALSE. ", false);
-		if (GetMaxRadius() != 0.0) {
-			File->WriteLine(mmp::Format("TRMAX=%g ", GetMaxRadius()), false);
-		}
-		if (fabs(GetMinRadius() - 0.05)>1e-5) {
-			File->WriteLine(mmp::Format("TRMIN=%g ", GetMinRadius()), false);
-		}
-	}
-	if ((runType == 6)&&(GetModeFollow() != 1)) {
-		File->WriteLine(mmp::Format("IFOLOW=%ld ", GetModeFollow()), false);
-	}
-	if (GetStatPoint()) {
-		File->WriteLine("STPT=.TRUE. ", false);
-		if (fabs(GetStatJump() - 0.01)>1e-5) {
-			File->WriteLine(mmp::Format("STSTEP=%g ", GetStatJump()), false);
-		}
-	}
-	if (GetHessMethod()) {
-		File->WriteLine(mmp::Format("HESS=%s ", GetHessUpdateMethodText((HessUpdateMethod) GetHessMethod())), false);
-	}
-	if (GetHessRecalcInterval()) {
-		File->WriteLine(mmp::Format("IHREP=%d ", GetHessRecalcInterval()), false);
-	}
-	if (AlwaysPrintOrbs()) {
-		File->WriteLine("NPRT=1 ", false);
-	}
-	if (GetHessEndFlag())
-		File->WriteLine("HSSEND=.t. ", false);
-
+	WriteKeywords(File, keywords, Context{*this, runType, trustRadius});
 	File->WriteLine("$END", true);
 	//When HESS=READ emit a warning so the user knows they must manually add the $HESS group
 	if ((GetHessMethod() == StatPt_HessUpdateMethod_Read)||
