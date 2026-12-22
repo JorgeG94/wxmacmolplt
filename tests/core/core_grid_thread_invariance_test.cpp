@@ -22,6 +22,7 @@
 #include "Prefs.h"
 #include "Progress.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -73,7 +74,7 @@ void AddGrid(std::vector<Record> & records, const char * name, const Surf3DBase 
 }
 
 int RunChild(const char * prefs, const char * input, const char * output) {
-	if (!InitCorePreferences(prefs)) {
+	if (!LoadTestPreferences(prefs)) {
 		std::fprintf(stderr, "cannot load preferences\n");
 		return 2;
 	}

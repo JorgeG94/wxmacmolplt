@@ -36,6 +36,7 @@
 #include "FileReader.h"
 #include "Internals.h"
 #include "InputData.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -933,7 +934,7 @@ int main(int argc, char ** argv) {
 			return 2;
 		}
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}

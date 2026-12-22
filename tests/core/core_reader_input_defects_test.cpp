@@ -23,6 +23,7 @@
 #include "BasisSet.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstring>
@@ -244,7 +245,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	Check(InitCorePreferences(argv[1]), "default preferences read");
+	Check(LoadTestPreferences(argv[1]), "default preferences read");
 	const std::string src(argv[2]);
 	CheckIRC(src);
 	CheckDRC();

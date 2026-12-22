@@ -15,6 +15,7 @@
 #include "BFiles.h"
 #include "FileReader.h"
 #include "InputData.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -143,7 +144,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}

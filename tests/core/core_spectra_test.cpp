@@ -17,6 +17,7 @@
 #include "Prefs.h"
 #include "Progress.h"
 #include "Spectrum.h"
+#include "TestPrefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -569,7 +570,7 @@ void TestReadThenCML() {
 } // namespace
 
 int main(int argc, char ** argv) {
-	if (argc != 3 || !InitCorePreferences(argv[1])) {
+	if (argc != 3 || !LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "usage: %s <preferences> <golden inputs>\n", argv[0]);
 		return 2;
 	}

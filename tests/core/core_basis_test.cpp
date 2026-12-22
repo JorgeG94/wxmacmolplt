@@ -14,6 +14,7 @@
 #include "Progress.h"
 #include "BFiles.h"
 #include "FileReader.h"
+#include "TestPrefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -129,7 +130,7 @@ int main(int argc, char ** argv) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	Check(InitCorePreferences(argv[1]), "default preferences read");
+	Check(LoadTestPreferences(argv[1]), "default preferences read");
 	const std::string src(argv[2]);
 	CheckLog(src, "exam18.log");	// SBKJC ECP: S, P, L (two columns) and D shells
 	CheckLog(src, "exam01.log");

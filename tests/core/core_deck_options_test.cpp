@@ -26,6 +26,7 @@
 #include "FileReader.h"
 #include "InputData.h"
 #include "Messages.h"
+#include "TestPrefs.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -965,7 +966,7 @@ int main(int argc, char ** argv) {
 			return 2;
 		}
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}

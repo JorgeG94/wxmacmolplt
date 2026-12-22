@@ -20,11 +20,9 @@
 #include "main.h"
 
 #include "setPreference.h"
+#include "AppPrefs.h"
 
 using namespace std;
-
-extern WinPrefs *	gPreferences;
-extern WinPrefs *	gPrefDefaults;
 
 IMPLEMENT_DYNAMIC_CLASS( setPreference, wxDialog )
 

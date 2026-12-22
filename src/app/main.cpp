@@ -11,6 +11,7 @@
 #include "mmp_gl.h"
 #include "main.h"
 #include "Prefs.h"
+#include "AppPrefs.h"
 #include "setPreference.h"
 #include "aboutwxmacmolplt.h"
 #include <wx/cmdline.h>
@@ -37,7 +38,8 @@
 #include "SurfaceTypes.h"
 
 //The global preferences settings
-extern WinPrefs *  gPreferences, * gPrefDefaults;	// MMPPrefs.cpp
+WinPrefs * gPreferences = NULL;
+WinPrefs * gPrefDefaults = NULL;
 extern WindowData	gWindowDefault;
 
 BuilderInterface * BuilderTool;

@@ -19,6 +19,7 @@
 #include "Scene.h"
 #include "MyTypes.h"
 #include "GlobalExceptions.h"
+#include "TestPrefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -541,7 +542,7 @@ int main(int argc, char ** argv) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	Check(InitCorePreferences(argv[1]), "default preferences read");
+	Check(LoadTestPreferences(argv[1]), "default preferences read");
 	CheckLineBackups();
 	CheckLastLineWithoutNewline();
 	CheckLineEndingsAcrossBufferBoundary();

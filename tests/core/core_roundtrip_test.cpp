@@ -26,6 +26,7 @@
 #include "BasisSet.h"
 #include "Gradient.h"
 #include "InputData.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cctype>
@@ -745,7 +746,7 @@ int main(int argc, char ** argv) {
 		return 2;
 	}
 	gStrict = argc > 3 && std::string(argv[3]) == "--strict";
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}

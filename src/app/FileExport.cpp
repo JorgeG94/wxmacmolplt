@@ -31,8 +31,6 @@
 #include <stdio.h>
 #include <algorithm>
 
-extern WinPrefs * gPreferences;
-
 void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const double & MultValue) {
     wxString filename = wxFileSelector(wxT("Choose a file containing the surface data."));
     //We are looking for $ VEC groups. Scan to see how many are there. If more than 1 the user will

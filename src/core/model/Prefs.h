@@ -614,16 +614,19 @@ public:
 */
 
 /**
- * Sets up the global preferences (gPreferences, gPrefDefaults) for using the
- * core without the app, which does this itself at startup. Reads the defaults
- * from defaultsFile (resources/MacMolPlt.Prefs.xml) if given; the readers use
- * them, so pass it to get the same results as the app. Returns false if the
- * file could not be read.
+ * The factory defaults and the preferences in use, for running the core
+ * without the app, which manages its own. The readers use them.
  */
-bool InitCorePreferences(const char * defaultsFile);
+struct PreferenceSet {
+	WinPrefs defaults;
+	WinPrefs current;
 
-/// The current preferences and the defaults (MMPPrefs.cpp).
-extern WinPrefs * gPreferences;
-extern WinPrefs * gPrefDefaults;
+	/**
+	 * Reads defaultsFile (resources/MacMolPlt.Prefs.xml), if given, into
+	 * defaults and makes current a copy of them. Pass the file to get the same
+	 * results as the app. Returns false if it could not be read.
+	 */
+	bool Load(const char * defaultsFile);
+};
 
 #endif

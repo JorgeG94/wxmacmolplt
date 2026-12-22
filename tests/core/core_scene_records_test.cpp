@@ -14,6 +14,7 @@
 #include "Progress.h"
 #include "Scene.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -269,7 +270,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input> <input with modes>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) return 2;
+	if (!LoadTestPreferences(argv[1])) return 2;
 	MoleculeData data(NULL);
 	Progress progress;
 	FileReader reader(&data, gPreferences, &progress);

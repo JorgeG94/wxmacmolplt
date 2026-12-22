@@ -9,8 +9,8 @@
 #include "main.h"
 #include "GlobalExceptions.h"
 #include "myFiles.h"
+#include "AppPrefs.h"
 
-extern WinPrefs *gPreferences;
 extern BuilderInterface * BuilderTool;
 
 #define kPeriodicCoordinationChoice 13800

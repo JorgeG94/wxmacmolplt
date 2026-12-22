@@ -9,6 +9,7 @@
 #include "Globals.h"
 #include "Frame.h"
 #include "Prefs.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <string>
@@ -94,7 +95,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) return 2;
+	if (!LoadTestPreferences(argv[1])) return 2;
 	TestEmptyFrame();
 	TestHydrogenBond();
 	TestSecondAcceptorReplacesLongerBond();

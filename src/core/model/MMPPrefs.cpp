@@ -27,9 +27,7 @@ static unsigned short ColorChannelFromXML(float value) {
 	return (unsigned short) std::lround(std::fmin(std::fmax(value, 0.0f), 1.0f) * 65535.0f);
 }
 
-
-// The current preferences, the defaults, and the default window layout.
-WinPrefs *  gPreferences = NULL, * gPrefDefaults = NULL;
+// The default window layout.
 WindowData	gWindowDefault;
 
 
@@ -357,12 +355,10 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 	return false;
 }
 
-bool InitCorePreferences(const char * defaultsFile) {
-	if (!gPrefDefaults) gPrefDefaults = new WinPrefs;
-	if (!gPreferences) gPreferences = new WinPrefs;
+bool PreferenceSet::Load(const char * defaultsFile) {
 	bool ok = true;
-	if (defaultsFile) ok = gPrefDefaults->ReadDefaultPrefs(std::string(defaultsFile));
-	*gPreferences = *gPrefDefaults;
+	if (defaultsFile) ok = defaults.ReadDefaultPrefs(std::string(defaultsFile));
+	current = defaults;
 	return ok;
 }
 

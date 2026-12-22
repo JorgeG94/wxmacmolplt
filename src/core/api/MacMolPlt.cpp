@@ -191,16 +191,18 @@ public:
 
 namespace mmp {
 
+/// The API's preferences: built-in values until Initialize reads a file.
+static PreferenceSet & Preferences() {
+	static PreferenceSet preferences;
+	return preferences;
+}
+
 void Initialize(const std::string & defaultPreferencesFile) {
-	if (!InitCorePreferences(defaultPreferencesFile.c_str()))
+	if (!Preferences().Load(defaultPreferencesFile.c_str()))
 		throw Error("unable to read the default preferences file " + defaultPreferencesFile);
 }
 
-/// Preferences for code that didn't call Initialize: built-in values only.
-static WinPrefs * Prefs() {
-	if (!gPreferences) InitCorePreferences(NULL);
-	return gPreferences;
-}
+static WinPrefs * Prefs() { return &Preferences().current; }
 
 Molecule::Molecule() : data(new MoleculeData(NULL)) {}
 Molecule::~Molecule() {}
