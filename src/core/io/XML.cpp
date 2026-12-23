@@ -5,8 +5,7 @@
 
 //	XML.cpp
 //
-//	Custom XML classes with a DOM-like interface. The implementation can use
-//	either custom parsing functions or act as a wrapper for Xercesc
+//	Custom XML classes with a DOM-like interface and their own parsing functions
 //
 
 #include <vector>
@@ -19,47 +18,22 @@
 #include <string.h>
 #include <stdlib.h>
 #include <cctype>
-#ifdef UseXERCESC
-#include <xercesc/util/PlatformUtils.hpp>
-#if (XERCES_VERSION_MAJOR > 1)
-#include <xercesc/dom/DOM.hpp>
-#else
-#include <xercesc/parsers/DOMParser.hpp>
-#endif
-#endif
 
 #ifndef _MSC_VER
 #include <strings.h>
 #endif
-
-using std::cerr;
-using std::endl;
 
 //using BambooLib::logger;
 
 bool XMLSetup(void) {
 	bool result = false;
 	//Nothing todo for custom parser
-#ifdef UseXERCESC
-	try {
-		XMLPlatformUtils::Initialize();
-	}
-	catch(const XMLException& toCatch) {
-		cerr << "Error during Xerces-c Initilization.\n"
-			<< " Exception message:"
-			<< XMLString::transcode(toCatch.getMessage()) << endl;
-		result = true;
-	}
-#endif
 
 	return result;
 }
 
 void XMLShutdown(void) {
 	//Nothing todo for custom parser
-#ifdef UseXERCESC
-	XMLPlatformUtils::Terminate();
-#endif
 }
 
 //simple memory initializer
@@ -69,12 +43,6 @@ void XMLDocument::clear(void) {
 	uri.clear();
 	bufferLength = 0;
 	useCustom = true;
-
-#ifdef UseXERCESC
-	doc = NULL;
-	parser = NULL;
-	lSrc = NULL;
-#endif
 }
 
 XMLDocument::XMLDocument(void) {
@@ -93,33 +61,6 @@ XMLDocument::XMLDocument(const char * rootName,  bool custom, const char * uriRe
 		uri = "http://sss.scl.ameslab.gov/";
 	}
 
-#ifdef UseXERCESC
-	if (!custom) {
-#if (XERCES_VERSION_MAJOR > 1)
-			XMLCh * be = XMLString::transcode(rootName);
-			XMLCh * xuri = XMLString::transcode(uri.c_str());
-			static const XMLCh gLS[] = { chLatin_L, chLatin_S, chNull };
-		DOMImplementation * di = DOMImplementationRegistry::getDOMImplementation(gLS);
-		doc = di->createDocument(xuri, be, NULL);
-
-#if (XERCES_VERSION_MINOR > 1)
-		XMLString::release(&be);
-		XMLString::release(&xuri);
-#else
-		delete be;
-		delete xuri;
-#endif
-		
-		root.reset(new XMLElement(doc->getDocumentElement(), doc));
-#else
-		DOM_DOMImplementation impl;
-		doc = impl.createDocument("http://sss.scl.ameslab.gov/", rootName, DOM_DocumentType());
-
-		DOM_Element t = doc.getDocumentElement();
-		root.reset(new XMLElement(t, doc));
-#endif
-	} else
-#endif
 	{
 		root = std::make_unique<XMLElement>(rootName);
 	}
@@ -133,17 +74,6 @@ XMLDocument::XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufLeng
 }
 
 XMLDocument::~XMLDocument(void) {
-#ifdef UseXERCESC
-	if (parser!=NULL) delete parser;
-#if (XERCES_VERSION_MAJOR > 1)
-	else if(doc != NULL)
-	{
-		delete doc;
-	}
-#endif
-	if (lSrc != NULL) delete lSrc;
-	
-#endif
 	//root, uri and Buffer free themselves
 }
 
@@ -151,54 +81,6 @@ bool XMLDocument::parse(void) {
 	bool errorsOccurred = false;
 	if (!Buffer) return false;	//nothing to parse
 
-#ifdef UseXERCESC
-	if (!useCustom) {
-		try {
-#if (XERCES_VERSION_MAJOR > 1)
-			parser = new XercesDOMParser;
-#else
-			parser = new DOMParser;
-#endif
-			lSrc = new MemBufInputSource((XMLByte *) Buffer.get(), bufferLength,
-				"ServerRequest", false);
-			parser->parse(*lSrc);
-			errorsOccurred = (parser->getErrorCount() > 0)?true:false;  
-		}
-		catch(const XMLException& e) {
-			cerr << "An error occured during parsing\n   Message: "
-				<< e.getMessage() << endl;
-			errorsOccurred = true;
-		}
-#if (XERCES_VERSION_MAJOR > 1)
-		catch (const DOMException& e)
-#else
-		catch (const DOM_DOMException& e)
-#endif
-		{
-			cerr << "A DOM error occured during parsing\n   DOMException code: "
-				<< e.code << endl;
-			errorsOccurred = true;
-		}
-		catch (...)
-		{
-			cerr << "An error occured during parsing\n " << endl;
-			errorsOccurred = true;
-		}
-
-		if(!errorsOccurred) {
-#if (XERCES_VERSION_MAJOR > 1)
-			doc = parser->getDocument();
-			DOMElement * xroot = doc->getDocumentElement();
-#else
-			doc = parser->getDocument();
-			DOM_Element xroot = doc.getDocumentElement();
-#endif
-			if (xroot != NULL) {
-				root.reset(new XMLElement(xroot, doc));
-			}
-		}
-	} else
-#endif
 	{	//simple XML parser
 		int p=0, i;
 		while (Buffer[p] != '<') {
@@ -248,17 +130,6 @@ XMLElement * XMLDocument::getDocumentRoot(void) const {
 std::ostream & operator << (std::ostream & target, const XMLDocument & toWrite) {
 	if (toWrite.getDocumentRoot() != NULL) {
 		target << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n";
-#ifdef UseXERCESC
-		if (!toWrite.Custom()) {
-#if (XERCES_VERSION_MAJOR > 1)
-			DOMDocument * d;
-#else
-			DOM_Document d;
-#endif
-			d = toWrite.getDOMDoc();
-			target << d;
-		} else
-#endif
 		{
 			target << *(toWrite.getDocumentRoot());
 		}
@@ -355,11 +226,6 @@ std::ostream & operator << (std::ostream & target, const XMLAttribute & toWrite)
 void XMLElement::Initialize(void) {
 	nextChild = NULL;
 	namespaceID = 0;
-	
-#ifdef UseXERCESC
-	xElement = NULL;
-	doc = NULL;
-#endif
 }
 
 XMLElement::XMLElement(void) {
@@ -489,136 +355,6 @@ XMLElement::XMLElement(const char * n, const char * v) {
 std::unique_ptr<XMLElement> XMLElement::ParseElement(const char * buffer, int & bytesConsumed, int recursionDepth) {
 	return std::unique_ptr<XMLElement>(new XMLElement(buffer, bytesConsumed, recursionDepth));
 }
-#ifdef UseXERCESC
-#if (XERCES_VERSION_MAJOR > 1)
-XMLElement::XMLElement(DOMElement * target, DOMDocument * d) {
-	Initialize();
-
-	xElement = target;
-	doc = d;
-	const XMLCh * xName = xElement->getTagName();
-	if (xName != NULL) {
-		char * sname = XMLString::transcode(xName);
-		name = sname;
-		XMLString::release(&sname);
-	}
-
-	DOMNamedNodeMap * attributes = xElement->getAttributes();
-	int attrCount = attributes->getLength();
-	for (int i = 0; i < attrCount; i++) {
-		DOMNode * attribute = attributes->item(i);
-	    const XMLCh * dsname = attribute->getNodeName();
-	    char * sname = XMLString::transcode(dsname);
-		const XMLCh * dsvalue =  attribute->getNodeValue();
-		char * svalue = XMLString::transcode(dsvalue);
-		addAttributeLocal(sname, svalue);
-		if (sname) delete [] sname;
-		if (svalue) delete [] svalue;
-	}
-
-	DOMNodeList * elist = xElement->getChildNodes();
-	for (int i=0; i<elist->getLength(); i++) {
-		DOMNode * node = elist->item(i);
-		switch (node->getNodeType()) {
-			case DOMNode::TEXT_NODE:
-				{
-					const XMLCh * xValue = node->getNodeValue();
-					if (xValue != NULL) {
-						char * svalue = XMLString::transcode(xValue);
-						value = std::string(svalue);
-						XMLString::release(&svalue);
-					}
-				}
-			break;
-			case DOMNode::ELEMENT_NODE :
-				linkChild(std::unique_ptr<XMLElement>(new XMLElement((DOMElement *) node, doc)));
-			break;
-		}
-	}
-}
-XMLElement::XMLElement(DOMDocument * d, const char * elementName, const char * elementValue) {
-	Initialize();
-	
-	doc = d;
-
-		XMLCh * c = XMLString::transcode(elementName);
-	xElement = doc->createElement(c);
-#if (XERCES_VERSION_MINOR > 1)
-	XMLString::release(&c);
-#else
-	delete c;
-#endif
-	
-	if (elementValue != NULL) {
-		c = XMLString::transcode(elementValue);
-		DOMText * ltext = doc->createTextNode(c);
-		xElement->appendChild(ltext);
-#if (XERCES_VERSION_MINOR > 1)
-		XMLString::release(&c);
-#else
-		delete c;
-#endif
-	}
-}
-#else
-XMLElement::XMLElement(DOM_Element & target, DOM_Document d) {
-	Initialize();
-
-	xElement = target;
-	doc = d;
-	DOMString xName = xElement.getTagName();
-	if (xName != NULL) {
-		char * sname = xName.transcode();
-		name = sname;
-		delete [] sname;	//memory from the DOM library's transcode
-	}
-
-	DOM_NamedNodeMap attributes = xElement.getAttributes();
-	int attrCount = attributes.getLength();
-	for (int i = 0; i < attrCount; i++) {
-		DOM_Node  attribute = attributes.item(i);
-	    DOMString dsname = attribute.getNodeName();
-	    char * sname = dsname.transcode();
-		DOMString dsvalue =  attribute.getNodeValue();
-		char * svalue = dsvalue.transcode();
-		addAttributeLocal(sname, svalue);
-		if (sname) delete [] sname;
-		if (svalue) delete [] svalue;
-	}
-	
-	DOM_NodeList elist = xElement.getChildNodes();
-	for (int i=0; i<elist.getLength(); i++) {
-		DOM_Node node = elist.item(i);
-		switch (node.getNodeType()) {
-			case DOM_Node::TEXT_NODE:
-				{
-					DOMString xValue = node.getNodeValue();
-					if (xValue != NULL) {
-						char * svalue = xValue.transcode();
-						value = std::string(svalue);
-						delete [] svalue;	//memory from the DOM library's transcode
-					}
-				}
-			break;
-			case DOM_Node::ELEMENT_NODE:
-				linkChild(std::unique_ptr<XMLElement>(new XMLElement((DOM_Element &) node, doc)));
-			break;
-		}
-	}
-}
-XMLElement::XMLElement(DOM_Document d, const char * elementName, const char * elementValue) {
-	Initialize();
-
-	doc = d;
-
-	xElement = doc.createElement(elementName);
-	if (elementValue != NULL) {
-		DOM_Text ltext = doc.createTextNode(elementValue);
-		xElement.appendChild(ltext);
-	}
-}
-#endif
-#endif
 
 void XMLElement::linkChild(std::unique_ptr<XMLElement> child) {
 	if (!children.empty()) children.back()->nextChild = child.get();
@@ -635,11 +371,6 @@ void XMLElement::addAttributeLocal(const char * n, const char * v) {
 XMLElement * XMLElement::addChildElement(const char * elementName,
 		const char * elementValue) {
 	std::unique_ptr<XMLElement> child;
-#ifdef UseXERCESC
-	if (doc != NULL) {
-		child.reset(new XMLElement(doc, elementName, elementValue));
-	} else
-#endif
 	{
 		child = std::make_unique<XMLElement>(elementName, elementValue);
 	}
@@ -656,13 +387,6 @@ XMLElement * XMLElement::addBoolChildElement(const char * myName, bool myValue) 
 XMLElement * XMLElement::addChildElementToFront(const char * elementName, const char * elementValue)
 {
 	std::unique_ptr<XMLElement> child;
-#ifdef UseXERCESC
-	if (doc != NULL) 
-	{
-		child.reset(new XMLElement(doc, elementName, elementValue));
-	} 
-	else
-#endif
 	{
 		child = std::make_unique<XMLElement>(elementName, elementValue);
 	}
@@ -1002,24 +726,6 @@ void XMLElement::getRectAttribute(WindowRect & v) const {
 	}
 }
 void XMLElement::addAttribute(const char * n, const char * v) {
-#ifdef UseXERCESC
-	if (xElement != NULL) {
-#if (XERCES_VERSION_MAJOR > 1)
-		XMLCh * xname = XMLString::transcode(n);
-		XMLCh * xvalue = XMLString::transcode(v);
-		xElement->setAttribute(xname, xvalue);
-#if (XERCES_VERSION_MINOR > 1)
-		XMLString::release(&xname);
-		XMLString::release(&xvalue);
-#else
-		delete xname;
-		delete xvalue;
-#endif
-#else
-		xElement.setAttribute(n, v);
-#endif
-	} else
-#endif
 	{
 		addAttributeLocal(n, v);
 	}
@@ -1027,54 +733,13 @@ void XMLElement::addAttribute(const char * n, const char * v) {
 void XMLElement::prependChild(std::unique_ptr<XMLElement> child) {
 	child->nextChild = children.empty() ? NULL : children.front().get();
 	children.insert(children.begin(), std::move(child));
-#ifdef UseXERCESC
-	XMLElement * c = children.front().get();
-	if (xElement != NULL) {	//prepend the element in the DOM tree
-		XMLElement * oldFirst = c->getNextChild();
-#if (XERCES_VERSION_MAJOR > 1)
-		DOMElement * d = c->getDOMElement();
-		if(oldFirst != NULL)
-		{
-			DOMElement * oldFirstDOM = oldFirst->getDOMElement();
-			xElement->insertBefore(d,oldFirstDOM);
-		}
-		else
-		{
-			xElement->appendChild(d);
-		}
-#else
-		const DOM_Element d = c->getDOMElement();
-		if(oldFirst != NULL)
-		{
-			DOM_Element  oldFirstDOM = oldFirst->getDOMElement();
-			xElement.insertBefore(d,oldFirstDOM);
-		}
-		else
-		{
-			xElement.appendChild(d);
-		}
-#endif
-	}
-#endif
 }
 
 	
 void XMLElement::appendChild(std::unique_ptr<XMLElement> child) {
 	XMLElement * c = child.get();
 	linkChild(std::move(child));
-#ifdef UseXERCESC
-	if (xElement != NULL) {	//append the element in the DOM tree
-#if (XERCES_VERSION_MAJOR > 1)
-		DOMElement * d = c->getDOMElement();
-		xElement->appendChild(d);
-#else
-		const DOM_Element d = c->getDOMElement();
-		xElement.appendChild(d);
-#endif
-	}
-#else
-	(void) c;
-#endif
+	(void)c;
 }
 
 XMLElementList XMLElement::getChildren(void) const {
@@ -1112,13 +777,7 @@ void XMLElement::StripNamespaceTags(void) {
 	for (const auto & child : children) child->StripNamespaceTags();
 }
 
-std::ostream & operator << (std::ostream & target, const XMLElement & toWrite) {
-#ifdef UseXERCESC
-	if (toWrite.getDOMElement() != NULL) {
-		target << toWrite.getDOMElement();
-		return target;
-	}
-#endif
+std::ostream & operator<<(std::ostream & target, const XMLElement & toWrite) {
 	target << "<" << toWrite.getName();
 	XMLAttribute * a = toWrite.getFirstAttribute();
 	while (a != NULL) {

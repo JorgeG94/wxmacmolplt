@@ -5,42 +5,17 @@
 
 // XML.hpp
 //
-//	Custom XML building and parsing classes that can be used either to wrapper
-//	other XML libraries or as a standalone parsing library
-//
-// Select type of XML parser (custom, Xerces v1 or 2)
-// define "USEXERCESC" to activate the use of Xerces internally
-// The code will automatically detect the use of Xerces v1.x or v2.x
+//	Custom XML building and parsing classes (a standalone parsing library)
 
 #ifndef __XML__
 #define __XML__
 
-//#define UseXERCESC 1
 #include <iostream>
 #include <memory>
 #include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
-
-#ifdef UseXERCESC
-#include <xercesc/util/XercesDefs.hpp>
-#if (XERCES_VERSION_MAJOR > 1)
-//xercesc namespace was introduced in 2.2
-#if ((XERCES_VERSION_MAJOR == 2) && (XERCES_VERSION_MINOR > 1))
-XERCES_CPP_NAMESPACE_USE
-#endif
-
-#include <xercesc/dom/DOMNode.hpp>
-#include <xercesc/dom/DOMElement.hpp>
-#include <xercesc/dom/DOMNodeList.hpp>
-#include <xercesc/parsers/XercesDOMParser.hpp>
-
-#else
-#include <xercesc/dom/DOM.hpp>
-#endif
-#include <xercesc/framework/MemBufInputSource.hpp>
-#endif
 
 inline constexpr char trueXML[] = "true";
 inline constexpr char falseXML[] = "false";
@@ -100,18 +75,9 @@ private:
 	std::string		uri;
 	long			bufferLength;
 	bool			useCustom;
-	
-	void clear(void);
-#ifdef UseXERCESC
-	MemBufInputSource *	lSrc;
-	friend std::ostream & operator << (std::ostream & target, const XMLDocument & toWrite);
 
-	friend std::ostream& operator<<(std::ostream& target, DOMNode * toWrite);
-	
-	DOMDocument * 			doc;
-	XercesDOMParser	*	parser;
-	DOMDocument * getDOMDoc() const { return doc;};
-#endif
+	void clear(void);
+
 public:
 	XMLDocument(void);
 	XMLDocument(const char * rootName, bool custom, const char * uri=NULL);
@@ -141,25 +107,14 @@ class XMLElement {
 		XMLElement *	nextChild;	///< The following sibling, kept in step with the parent's children; not owned
 		int				namespaceID;
 
-#ifdef UseXERCESC
-		friend XMLDocument::XMLDocument(const char * rootName,  bool custom, const char * uriReq);
-		friend std::ostream & operator << (std::ostream & target, const XMLElement & toWrite);
-
-		DOMElement * 	xElement;
-		DOMDocument *	doc;	//reference to create child elements
-
-		XMLElement(DOMElement * target, DOMDocument * d);
-		XMLElement(DOMDocument * d, const char * name, const char * value=NULL);
-		DOMElement * getDOMElement(void) const {return xElement;};
-#endif
 		void Initialize(void);
 		friend bool XMLDocument::parse(void);
 		XMLElement(const char * buffer, int & bytesConsumed, int recursionDepth);
 		/// Parse the element starting at buffer (a std::make_unique cannot reach the private constructor).
 		static std::unique_ptr<XMLElement> ParseElement(const char * buffer, int & bytesConsumed, int recursionDepth);
-		/// Take the child into the list without touching any DOM tree
+		/// Take the child into the list
 		void linkChild(std::unique_ptr<XMLElement> child);
-		/// Add the attribute to the list without touching any DOM tree
+		/// Add the attribute to the list
 		void addAttributeLocal(const char * name, const char * value);
 	public:
 		XMLElement(void);
