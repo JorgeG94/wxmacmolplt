@@ -46,15 +46,17 @@ void CheckEnumRanges() {
 	Check(control.SetSCFType("invalid") == GAMESS_Invalid_SCFType &&
 			  control.GetSCFType() == GAMESS_RHF,
 		  "SetSCFType rejects the text \"invalid\"");
-	control.SetCIType(CI_CIS);
-	control.SetCIType(NumCITypes);
+	control.SetCIType(CIRunType::CI_CIS);
+	control.SetCIType(CIRunType::NumCITypes);
 	control.SetCIType(static_cast<CIRunType>(-1));
-	Check(control.GetCIType() == CI_CIS, "SetCIType rejects values outside the CI types");
-	control.SetCIType(CI_None);
-	control.SetCCType(CC_CCD);
-	control.SetCCType(NumCCTypes);
+	Check(control.GetCIType() == CIRunType::CI_CIS,
+		  "SetCIType rejects values outside the CI types");
+	control.SetCIType(CIRunType::CI_None);
+	control.SetCCType(CCRunType::CC_CCD);
+	control.SetCCType(CCRunType::NumCCTypes);
 	control.SetCCType(static_cast<CCRunType>(-1));
-	Check(control.GetCCType() == CC_CCD, "SetCCType rejects values outside the CC types");
+	Check(control.GetCCType() == CCRunType::CC_CCD,
+		  "SetCCType rejects values outside the CC types");
 
 	BasisGroup basis;
 	basis.SetBasis(static_cast<short>(GAMESS_BS_BC));

@@ -1887,10 +1887,10 @@ void InputBuilderWindow::SetupControlItems() {
         
     short mp2 = TmpInputRec->Control->GetMPLevel();
     bool dft = TmpInputRec->Control->UseDFT();
-    short ci = TmpInputRec->Control->GetCIType();
-    CCRunType cc = TmpInputRec->Control->GetCCType();
-    int scft = TmpInputRec->Control->GetSCFType();
-    long NumElectrons = parent->GetData()->GetNumElectrons();
+	short ci = EnumValue(TmpInputRec->Control->GetCIType());
+	int cc = EnumValue(TmpInputRec->Control->GetCCType());
+	int scft = TmpInputRec->Control->GetSCFType();
+	long NumElectrons = parent->GetData()->GetNumElectrons();
     
     int itemValue = 0;
     
@@ -2501,10 +2501,10 @@ void InputBuilderWindow::SetupSummaryItems() {
 	wxString eclevel;
 	if (TmpInputRec->Control->GetMPLevel() == 2)
 		eclevel.Printf(wxT("MP2"));
-	else if (TmpInputRec->Control->GetCCType()) {
+	else if (TmpInputRec->Control->GetCCType() != CCRunType::CC_None) {
 		wxString t(TmpInputRec->Control->GetGAMESSCCType(TmpInputRec->Control->GetCCType()), wxConvUTF8);
 		eclevel = t;
-	} else if (TmpInputRec->Control->GetCIType()) {
+	} else if (TmpInputRec->Control->GetCIType() != CIRunType::CI_None) {
 		wxString t(TmpInputRec->Control->GetCIType(TmpInputRec->Control->GetCIType()), wxConvUTF8);
 		eclevel = t;
 	}

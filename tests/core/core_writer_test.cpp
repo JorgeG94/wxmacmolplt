@@ -392,12 +392,12 @@ std::string CorrelationDecks() {
 		input.MP2->SetLMOMP2(true);
 		input.MP2->SetMP2Prop(true);
 	}));
-	for (int ci = CI_GUGA; ci < NumCITypes; ci++) {
+	for (int ci = EnumValue(CIRunType::CI_GUGA); ci < EnumValue(CIRunType::NumCITypes); ci++) {
 		all += Section("CI type " + std::to_string(ci), WaterDeck([ci](MoleculeData &, InputData & input) {
 			input.Control->SetCIType(static_cast<CIRunType>(ci));
 		}));
 	}
-	for (int cc = CC_LCCD; cc < NumCCTypes; cc++) {
+	for (int cc = EnumValue(CCRunType::CC_LCCD); cc < EnumValue(CCRunType::NumCCTypes); cc++) {
 		all += Section(std::string("CC ") + ControlGroup::GetGAMESSCCType(static_cast<CCRunType>(cc)),
 			WaterDeck([cc](MoleculeData &, InputData & input) {
 				input.Control->SetCCType(static_cast<CCRunType>(cc));

@@ -42,7 +42,7 @@ void ControlGroup::InitControlPaneData(void) {
 	MPLevelCIType=MaxIt=Charge=Multiplicity=0;
 	Local=GAMESS_No_Localization;
 	RunType=InvalidRunType;
-	CCType = CC_None;
+	CCType = CCRunType::CC_None;
 }
 void ControlGroup::InitProgPaneData(void) {
 	Friend=Friend_None;
@@ -101,13 +101,13 @@ short ControlGroup::GetMPLevel(void) const {	//return the appropriate MP value b
 		(RunType!=GradientRun)&&(RunType!=HessianRun)&&(RunType!=OptimizeRun)&&
 		(RunType!=SadPointRun)&&(RunType!=IRCRun)&&(RunType!=GradExtrRun)&&(RunType!=DRCRun)) result=(MPLevelCIType & 0x0F);
 	if (MPLevelCIType & 0xF0) result = -1;	//deactivate MP2 when CI is requested
-	if (GetCCType() != CC_None) result = -1;
+	if (GetCCType() != CCRunType::CC_None) result = -1;
 	if (GetRunType() == G3MP2) result = -1;
 	return result;
 }
 CIRunType ControlGroup::SetCIType(CIRunType NewVal) {
-	if ((NewVal >= CI_None)&&(NewVal < NumCITypes))
-		MPLevelCIType = (MPLevelCIType&0x0F) + (NewVal<<4);
+	if ((NewVal >= CIRunType::CI_None) && (NewVal < CIRunType::NumCITypes))
+		MPLevelCIType = (MPLevelCIType & 0x0F) + (EnumValue(NewVal) << 4);
 	return (CIRunType)(MPLevelCIType & 0xF0);
 }
 CIRunType ControlGroup::GetCIType(void) const {
@@ -218,70 +218,70 @@ const char * ControlGroup::GetGAMESSRunText(const TypeOfRun & r) {
 }
 const char * ControlGroup::GetGAMESSCCType(const CCRunType & r) {
 	switch (r) {
-		case CC_None:
+		case CCRunType::CC_None:
 			return "NONE";
-		case CC_LCCD:
+		case CCRunType::CC_LCCD:
 			return "LCCD";
-		case CC_CCD:
+		case CCRunType::CC_CCD:
 			return "CCD";
-		case CC_CCSD:
+		case CCRunType::CC_CCSD:
 			return "CCSD";
-		case CC_CCSDT:
+		case CCRunType::CC_CCSDT:
 			return "CCSD(T)";
-		case CC_RCC:
+		case CCRunType::CC_RCC:
 			return "R-CC";
-		case CC_CRCC:
+		case CCRunType::CC_CRCC:
 			return "CR-CC";
-		case CC_CRCCL:
+		case CCRunType::CC_CRCCL:
 			return "CR-CCL";
-		case CC_CCSDTQ:
+		case CCRunType::CC_CCSDTQ:
 			return "CCSD(TQ)";
-		case CC_CRCCQ:
+		case CCRunType::CC_CRCCQ:
 			return "CR-CC(Q)";
-		case CC_EOMCCSD:
+		case CCRunType::CC_EOMCCSD:
 			return "EOM-CCSD";
-		case CC_CREOM:
+		case CCRunType::CC_CREOM:
 			return "CR-EOM";
-		case CC_CREOML:
+		case CCRunType::CC_CREOML:
 			return "CR-EOML";
-		case CC_IP_EOM2:
+		case CCRunType::CC_IP_EOM2:
 			return "IP-EOM2";
-		case CC_IP_EOM3A:
+		case CCRunType::CC_IP_EOM3A:
 			return "IP-EOM3A";
-		case CC_EA_EOM2:
+		case CCRunType::CC_EA_EOM2:
 			return "EA-EOM2";
-		case CC_EA_EOM3A:
+		case CCRunType::CC_EA_EOM3A:
 			return "EA-EOM3A";
 		default:
 			return "unknown";
 	}
 }
 CCRunType ControlGroup::SetCCType(CCRunType n) {
-	if ((n >= CC_None)&&(n < NumCCTypes)) CCType = n;
+	if ((n >= CCRunType::CC_None) && (n < CCRunType::NumCCTypes)) CCType = n;
 	return CCType;
 }
 CCRunType ControlGroup::SetCCType(std::string_view n) {
 	const std::string text(n); //LocateKeyWord needs the terminator
-	CCRunType NewType = CC_None;
-	
-	for (int i=1; i<NumCCTypes; i++) {
+	CCRunType NewType = CCRunType::CC_None;
+
+	for (int i = 1; i < EnumValue(CCRunType::NumCCTypes); i++) {
 		const char * test = GetGAMESSCCType((CCRunType)i);
 		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 8)) {
 			NewType = (CCRunType)i;
 			break;
 		}
 	}
-	
-	if (NewType<=0) return CC_None;
-	
+
+	if (NewType <= CCRunType::CC_None) return CCRunType::CC_None;
+
 	CCType = NewType;
 	return CCType;
 }
 CCRunType ControlGroup::GetCCType(void) const {
 	CCRunType result = CCType;
-	
-	if (GetSCFType() > 1) result = CC_None;
-	if (GetCIType() > 0) result = CC_None;
+
+	if (GetSCFType() > 1) result = CCRunType::CC_None;
+	if (GetCIType() > CIRunType::CI_None) result = CCRunType::CC_None;
 	return result;
 }
 short ControlGroup::GetExeType(void) {
@@ -306,36 +306,36 @@ short ControlGroup::SetExeType(short NewType) {
 }
 CIRunType ControlGroup::SetCIType(std::string_view CIText) {
 	const std::string text(CIText); //FindKeyWord needs the terminator
-	CIRunType newType = CI_None;
+	CIRunType newType = CIRunType::CI_None;
 	if (-1 < FindKeyWord(text.c_str(), "GUGA", 4))
-		newType = CI_GUGA;
+		newType = CIRunType::CI_GUGA;
 	else if (-1 < FindKeyWord(text.c_str(), "ALDET", 5))
-		newType = CI_ALDET;
+		newType = CIRunType::CI_ALDET;
 	else if (-1 < FindKeyWord(text.c_str(), "ORMAS", 5))
-		newType = CI_ORMAS;
+		newType = CIRunType::CI_ORMAS;
 	else if (-1 < FindKeyWord(text.c_str(), "CIS", 3))
-		newType = CI_CIS;
+		newType = CIRunType::CI_CIS;
 	else if (-1 < FindKeyWord(text.c_str(), "FSOCI", 5))
-		newType = CI_FSOCI;
+		newType = CIRunType::CI_FSOCI;
 	else if (-1 < FindKeyWord(text.c_str(), "GENCI", 5))
-		newType = CI_GENCI;
+		newType = CIRunType::CI_GENCI;
 	return SetCIType(newType);
 }
 const char * ControlGroup::GetCIType(const CIRunType & citype) const {
 	switch (citype) {
 		default:
 			return "NONE";
-		case CI_GUGA:
+		case CIRunType::CI_GUGA:
 			return "GUGA";
-		case CI_ALDET:
+		case CIRunType::CI_ALDET:
 			return "ALDET";
-		case CI_ORMAS:
+		case CIRunType::CI_ORMAS:
 			return "ORMAS";
-		case CI_CIS:
+		case CIRunType::CI_CIS:
 			return "CIS";
-		case CI_FSOCI:
+		case CIRunType::CI_FSOCI:
 			return "FSOCI";
-		case CI_GENCI:
+		case CIRunType::CI_GENCI:
 			return "GENCI";
 	}
 }
@@ -455,8 +455,8 @@ bool ControlGroup::UseDFT(void) const {
 	result = ((Options & (1<<4))?true:false);
 	if (GetSCFType() > 3) result = false;
 	if (GetMPLevel() > 0) result = false;
-	if (GetCIType() > 0) result = false;
-	if (GetCCType() != CC_None) result = false;
+	if (GetCIType() > CIRunType::CI_None) result = false;
+	if (GetCCType() != CCRunType::CC_None) result = false;
 	return result;
 }
 bool ControlGroup::SetNormP(bool State) {
@@ -629,7 +629,7 @@ void ControlGroup::WriteXML(XMLElement * parent) const {
 	Ele->addChildElement(CML_convert(MMP_IOCGRunType), GetGAMESSRunText(GetRunType()));
 	snprintf(line, kMaxLineLength, "%d", GetMPLevel());
 	Ele->addChildElement(CML_convert(MMP_IOCGMPLevel), line);
-	if (GetCCType() != CC_None)
+	if (GetCCType() != CCRunType::CC_None)
 		Ele->addChildElement(CML_convert(MMP_IOCGCCType), GetGAMESSCCType(GetCCType()));
 	if (MaxIt) {
 		snprintf(line, kMaxLineLength, "%d", MaxIt);
@@ -696,13 +696,15 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		{"CITYP",
 		 [](const Context & c) {
 			 //also with SCFTYP=NONE (and no CI type: CITYP=NONE)
-			 const bool ci = c.control.GetCIType() || c.control.GetSCFType() == GAMESS_NO_SCF;
+			 const bool ci = c.control.GetCIType() != CIRunType::CI_None ||
+							 c.control.GetSCFType() == GAMESS_NO_SCF;
 			 return ci ? Text(c.control.GetCIType(c.control.GetCIType())) : std::nullopt;
 		 }},
 		{"CCTYP",
 		 [](const Context & c) {
-			 return c.control.GetCCType() != CC_None ? Text(GetGAMESSCCType(c.control.CCType))
-													 : std::nullopt;
+			 return c.control.GetCCType() != CCRunType::CC_None
+						? Text(GetGAMESSCCType(c.control.CCType))
+						: std::nullopt;
 		 }},
 		{"DFTTYP",
 		 [](const Context & c) {

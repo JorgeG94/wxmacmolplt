@@ -86,8 +86,8 @@ enum GAMESS_SCFType {
 	NumGAMESSSCFTypes
 };
 
-enum CCRunType {
-	CC_None=0,
+enum class CCRunType : int {
+	CC_None = 0,
 	CC_LCCD,
 	CC_CCD,
 	CC_CCSD,
@@ -104,19 +104,19 @@ enum CCRunType {
 	CC_IP_EOM3A,
 	CC_EA_EOM2,
 	CC_EA_EOM3A,
-	
+
 	NumCCTypes
 };
 
-enum CIRunType {
-	CI_None=0,
+enum class CIRunType : int {
+	CI_None = 0,
 	CI_GUGA,
 	CI_ALDET,
 	CI_ORMAS,
 	CI_CIS,
 	CI_FSOCI,
 	CI_GENCI,
-	
+
 	NumCITypes
 };
 

@@ -270,14 +270,14 @@ Setting UseDft() {
 	return Flag("dft", [](State & s) { s.input->Control->UseDFT(true); });
 }
 Setting CITypes() {
-	return Each<int>("ci", Range(CI_GUGA, NumCITypes - 1), [](State & s, int v) {
-		s.input->Control->SetCIType(static_cast<CIRunType>(v));
-	});
+	return Each<int>(
+		"ci", Range(EnumValue(CIRunType::CI_GUGA), EnumValue(CIRunType::NumCITypes) - 1),
+		[](State & s, int v) { s.input->Control->SetCIType(static_cast<CIRunType>(v)); });
 }
 Setting CCTypes() {
-	return Each<int>("cc", Range(CC_LCCD, NumCCTypes - 1), [](State & s, int v) {
-		s.input->Control->SetCCType(static_cast<CCRunType>(v));
-	});
+	return Each<int>(
+		"cc", Range(EnumValue(CCRunType::CC_LCCD), EnumValue(CCRunType::NumCCTypes) - 1),
+		[](State & s, int v) { s.input->Control->SetCCType(static_cast<CCRunType>(v)); });
 }
 Setting BasisSets(const std::vector<int> & sets) {
 	return Each<int>("basis", sets,
