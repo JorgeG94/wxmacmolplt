@@ -351,11 +351,14 @@ std::optional<PrefsText> ReadPrefsFile(const std::string & pathname) {
 bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 	std::optional<PrefsText> contents = ReadPrefsFile(pathname);
 	if (contents) {
+		// An empty file holds no settings; it is not one that fails to parse.
+		bool parsed = contents->length == 0;
 		try{
 			XMLDocument xDoc(std::move(contents->text), contents->length);
 			if (xDoc.parse()) {
 				XMLElement * root = xDoc.getDocumentRoot();
 				ReadMMPPrefs(root);
+				parsed = true;
 			}
 		}
 		catch (...) {
@@ -363,7 +366,7 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 			MessageAlert("XML Exception while parsing the default prefs file. This is bad!");
 		}
 
-		return true;
+		return parsed;
 	}
 	std::ostringstream buf;
 	buf << "Unable to open default preferences file. MacMolPlt probably isn't installed properly!\n"

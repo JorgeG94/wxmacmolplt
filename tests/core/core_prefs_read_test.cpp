@@ -1,7 +1,7 @@
 /*
  * Reading a preferences file that cannot be read: a directory (whose size is
- * not a size) is refused, a missing or empty file behaves as before, and a
- * user file that is read and parsed is reported as read.
+ * not a size) is refused, a missing or empty file behaves as before, a file
+ * that does not parse is not reported as read, and one that parses is.
  * Core library only.
  *
  * Usage: core_prefs_read_test <default prefs file>
@@ -72,6 +72,19 @@ int main(int argc, char ** argv) {
 	Check(prefs.ReadDefaultPrefs(empty) && gAlerts.empty(), "an empty file reads as no settings");
 	Check(!prefs.ReadUserPrefs(empty), "an empty user file is not a preferences file");
 	std::remove(empty);
+
+	const char * corrupt = "prefs_read_test_corrupt.xml";
+	for (const char * text : {"not preferences\n", "<MacMolPltPrefs><unclosed>\n", " \n"}) {
+		std::ofstream(corrupt, std::ios::binary) << text;
+		gAlerts.clear();
+		Check(!prefs.ReadDefaultPrefs(corrupt),
+			  std::string("a default file that does not parse is not read: ") + text);
+		Check(!prefs.ReadUserPrefs(corrupt), "nor is such a user file");
+		PreferenceSet set;
+		Check(!set.Load(corrupt), "and a preference set does not load it");
+	}
+	std::remove(corrupt);
+	gAlerts.clear();
 
 	gAlerts.clear();
 	Check(prefs.ReadUserPrefs(argv[1]) && gAlerts.empty(),

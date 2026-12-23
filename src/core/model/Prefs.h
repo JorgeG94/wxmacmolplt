@@ -206,7 +206,8 @@ class WinPrefs {
 		void WriteUserPrefs(const std::string & path) const;
 		long WriteMMPPrefs(XMLElement * root) const;
 		long ReadMMPPrefs(XMLElement * root);
-		/// Reads the defaults from the given MacMolPlt.Prefs.xml.
+		/// Reads the defaults from the given MacMolPlt.Prefs.xml; false if it is
+		/// missing, unreadable or does not parse. An empty file reads as no settings.
 		bool ReadDefaultPrefs(const std::string & path);
 		void ReadUserPrefs_old(void);
 		/// Reads the user's preferences file; true if it was read and parsed, false
