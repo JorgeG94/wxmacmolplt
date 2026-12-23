@@ -51,6 +51,10 @@ long MolDisplayWin::WriteEditInputFile() {
 
 	if(!tempfile.IsEmpty()) {
 		long result = input->WriteInputFile(std::string(tempfile.mb_str(wxConvUTF8)), MainData, GetPrefs());
+		if (result <= 0) { // WriteInputFile has told the user
+			wxRemoveFile(tempfile);
+			return result;
+		}
 		InputFileEditor * leditor = new InputFileEditor(this);
 		if (leditor) {
 			leditor->LoadFile(tempfile);
