@@ -254,7 +254,8 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 
 	// See if fragment definition exists.
 	if (strcmp(el->getName(), "FragmentDefinition") == 0) {
-		frag_def = el->getValue();
+		// <FragmentDefinition/> has no text: the structure has no definition.
+		if (const char * text = el->getValue()) frag_def = text;
 		el = el->getNextChild();
 		if (!el) return false;
 	}

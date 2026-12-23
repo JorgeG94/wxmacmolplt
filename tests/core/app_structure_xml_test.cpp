@@ -87,6 +87,9 @@ static void CheckSynthetic() {
 			  good[0]->bonds[0].Atom1 == 0 && good[0]->bonds[0].Atom2 == 1,
 		  "a well formed structure reads");
 	Check(Reads(StructureXML("<FragmentDefinition>x</FragmentDefinition>\n")), "a structure with a fragment definition reads");
+	auto selfClosed = ReadAll(StructureXML("<FragmentDefinition/>\n"));
+	Check(selfClosed.size() == 1 && selfClosed[0]->GetNumAtoms() == 2 && selfClosed[0]->frag_def.empty(),
+		  "a structure with an empty fragment definition element reads");
 
 	Check(!Reads(StructureXML("", "3")), "more atoms declared than present is refused");
 	Check(!Reads(StructureXML("", "1")), "fewer atoms declared than present is refused");
