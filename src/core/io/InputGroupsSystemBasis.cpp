@@ -36,17 +36,17 @@ long SystemGroup::SetTimeLimit(long NewTime) {
 }
 const char * MemoryUnitToText(const MemoryUnit & mu) {
 	switch (mu) {
-		case wordsUnit:
+		case MemoryUnit::wordsUnit:
 			return "words";
-		case bytesUnit:
+		case MemoryUnit::bytesUnit:
 			return "bytes";
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			return "Mwords";
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			return "MB";
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			return "Gwords";
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			return "GB";
 		default:
 			LogMessage("Attempt to convert invalid memory unit");
@@ -55,7 +55,7 @@ const char * MemoryUnitToText(const MemoryUnit & mu) {
 }
 bool TextToMemoryUnit(const char * t, MemoryUnit & mu) {
 	if (!t || !*t) return false;
-	for (int i = (int) wordsUnit; i != (int) NumberMemoryUnits; ++i) {
+	for (int i = (int)MemoryUnit::wordsUnit; i != (int)MemoryUnit::NumberMemoryUnits; ++i) {
 		if (strcasecmp(t, MemoryUnitToText((MemoryUnit) i)) == 0) {
 			mu = (MemoryUnit) i;
 			return true;
@@ -65,19 +65,19 @@ bool TextToMemoryUnit(const char * t, MemoryUnit & mu) {
 }
 const char * TimeUnitToText(const TimeUnit & tu) {
 	switch (tu) {
-		case secondUnit:
+		case TimeUnit::secondUnit:
 			return "sec";
-		case minuteUnit:
+		case TimeUnit::minuteUnit:
 			return "min";
-		case hourUnit:
+		case TimeUnit::hourUnit:
 			return "hr";
-		case dayUnit:
+		case TimeUnit::dayUnit:
 			return "days";
-		case weekUnit:
+		case TimeUnit::weekUnit:
 			return "weeks";
-		case yearUnit:
+		case TimeUnit::yearUnit:
 			return "years";
-		case milleniaUnit:
+		case TimeUnit::milleniaUnit:
 			return "millenia";
 		default:
 			LogMessage("Attempt to convert invalid time unit");
@@ -86,7 +86,7 @@ const char * TimeUnitToText(const TimeUnit & tu) {
 }
 bool TextToTimeUnit(const char * t, TimeUnit & tu) {
 	if (!t || !*t) return false;
-	for (int i = (int) secondUnit; i != (int) NumberTimeUnits; ++i) {
+	for (int i = (int)TimeUnit::secondUnit; i != (int)TimeUnit::NumberTimeUnits; ++i) {
 		if (strcasecmp(t, TimeUnitToText((TimeUnit) i)) == 0) {
 			tu = (TimeUnit) i;
 			return true;
@@ -95,7 +95,8 @@ bool TextToTimeUnit(const char * t, TimeUnit & tu) {
 	return false;
 }
 TimeUnit SystemGroup::SetTimeUnits(TimeUnit NewUnits) {
-	if ((NewUnits >= secondUnit)&&(NewUnits<NumberTimeUnits)) TimeUnits = NewUnits;
+	if ((NewUnits >= TimeUnit::secondUnit) && (NewUnits < TimeUnit::NumberTimeUnits))
+		TimeUnits = NewUnits;
 	return TimeUnits;
 }
 float SystemGroup::GetConvertedTime(void) const {
@@ -105,24 +106,24 @@ float SystemGroup::GetConvertedTime(void) const {
 	else result = 525600.0f;
 
 	switch (TimeUnits) {
-		case milleniaUnit:
+		case TimeUnit::milleniaUnit:
 			factor = 1.0/1000.0;
 		[[fallthrough]];
-		case yearUnit:
+		case TimeUnit::yearUnit:
 			factor *= 1/52.0;
 		[[fallthrough]];
-		case weekUnit:
+		case TimeUnit::weekUnit:
 			factor *= 1/7.0;
 		[[fallthrough]];
-		case dayUnit:
+		case TimeUnit::dayUnit:
 			factor *= 1/24.0;
 		[[fallthrough]];
-		case hourUnit:
+		case TimeUnit::hourUnit:
 			factor *= 1/60.0;
 		[[fallthrough]];
-		case minuteUnit:
-		break;
-		case secondUnit:
+		case TimeUnit::minuteUnit:
+			break;
+		case TimeUnit::secondUnit:
 			factor = 60.0f;
 		break;
 		default:
@@ -135,25 +136,25 @@ long SystemGroup::SetConvertedTime(float NewTime) {
 	long	result=-1, factor = 1;
 
 	switch (TimeUnits) {
-		case milleniaUnit:
+		case TimeUnit::milleniaUnit:
 			factor = 1000;
 		[[fallthrough]];
-		case yearUnit:
+		case TimeUnit::yearUnit:
 			factor *= 52;
 		[[fallthrough]];
-		case weekUnit:
+		case TimeUnit::weekUnit:
 			factor *= 7;
 		[[fallthrough]];
-		case dayUnit:
+		case TimeUnit::dayUnit:
 			factor *= 24;
 		[[fallthrough]];
-		case hourUnit:
+		case TimeUnit::hourUnit:
 			factor *= 60;
 		[[fallthrough]];
-		case minuteUnit:
+		case TimeUnit::minuteUnit:
 			result = (long)(NewTime * factor);
 		break;
-		case secondUnit:
+		case TimeUnit::secondUnit:
 			result = (long)(NewTime/60.0);
 		break;
 		default:
@@ -167,7 +168,8 @@ double SystemGroup::SetMemory(double NewMemory) {
 	return Memory;
 }
 MemoryUnit SystemGroup::SetMemUnits(MemoryUnit NewUnits) {
-	if ((NewUnits>=wordsUnit)&&(NewUnits<NumberMemoryUnits)) MemUnits = NewUnits;
+	if ((NewUnits >= MemoryUnit::wordsUnit) && (NewUnits < MemoryUnit::NumberMemoryUnits))
+		MemUnits = NewUnits;
 	return MemUnits;
 }
 double SystemGroup::GetConvertedMem(void) const {
@@ -177,22 +179,22 @@ double SystemGroup::GetConvertedMem(void) const {
 	else result = 1000000;
 
 	switch (MemUnits) {
-		case wordsUnit:
+		case MemoryUnit::wordsUnit:
 			factor = 1.0;
 			break;
-		case bytesUnit:
+		case MemoryUnit::bytesUnit:
 			factor = 8.0;
 		break;
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor = 1.0/1000000.0;
 		break;
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor = 8.0/(1024*1024);
 		break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor = 1.0/1000000000.0;
 		break;
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor = 8.0/(1024*1024*1024);
 		break;
 		default:
@@ -205,22 +207,22 @@ double SystemGroup::SetConvertedMem(double NewMem) {
 	double	result=-1, factor = 1;
 
 	switch (MemUnits) {
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor *= 1024;
 		[[fallthrough]];
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor *= 1024*1024;
 		[[fallthrough]];
-		case bytesUnit:
+		case MemoryUnit::bytesUnit:
 			result = (long)(factor*NewMem/8.0);
 		break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor *= 1000;
 		[[fallthrough]];
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor *= 1000000;
 		[[fallthrough]];
-		case wordsUnit:
+		case MemoryUnit::wordsUnit:
 			result = (long)(factor*NewMem);
 		break;
 		default:
@@ -234,7 +236,8 @@ double SystemGroup::SetMemDDI(double NewMemory) {
 	return Memory;
 }
 MemoryUnit SystemGroup::SetMemDDIUnits(MemoryUnit NewUnits) {
-	if ((NewUnits>=megaWordsUnit)&&(NewUnits<NumberMemoryUnits)) MemDDIUnits = NewUnits;
+	if ((NewUnits >= MemoryUnit::megaWordsUnit) && (NewUnits < MemoryUnit::NumberMemoryUnits))
+		MemDDIUnits = NewUnits;
 	return MemDDIUnits;
 }
 double SystemGroup::GetConvertedMemDDI(void) const {
@@ -243,16 +246,16 @@ double SystemGroup::GetConvertedMemDDI(void) const {
 	result = MemDDI;	//memDDI is stored in MW
 	
 	switch (MemDDIUnits) {
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor = 1.0;
 			break;
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor = 8.0;
 			break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor = 1.0/1000.0;
 			break;
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor = 8.0/(1000.0);
 			break;
 		default:
@@ -265,16 +268,16 @@ double SystemGroup::SetConvertedMemDDI(double NewMem) {
 	double	result, factor = 1;
 	
 	switch (MemDDIUnits) {
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor = 1.0;
 			break;
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor = 1.0/8.0;
 			break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor = 1000.0;
 			break;
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor = 1000.0/8.0;
 			break;
 		default:
@@ -317,9 +320,9 @@ void SystemGroup::InitData(void) {
 	Memory = 0.0;
 	MemDDI = 0.0;
 	KDiag = 0;
-	TimeUnits = minuteUnit;
-	MemUnits = wordsUnit;
-	MemDDIUnits = megaWordsUnit;
+	TimeUnits = TimeUnit::minuteUnit;
+	MemUnits = MemoryUnit::wordsUnit;
+	MemDDIUnits = MemoryUnit::megaWordsUnit;
 	Flags = 0;
 }
 void SystemGroup::WriteXML(XMLElement * parent) const {

@@ -362,25 +362,30 @@ std::string SystemCases() {
 	const Settings settings = {
 		Each<int>("timlim", {0, 1, 100000},
 				  [](State & s, int v) { s.input->System->SetTimeLimit(v); }),
-		Each<int>("timeunit", Range(secondUnit, NumberTimeUnits - 1),
+		Each<int>("timeunit",
+				  Range(EnumValue(TimeUnit::secondUnit), EnumValue(TimeUnit::NumberTimeUnits) - 1),
 				  [](State & s, int v) {
 					  s.input->System->SetTimeUnits(static_cast<TimeUnit>(v));
 					  s.input->System->SetConvertedTime(7.0f);
 				  }),
 		Each<double>("memory", {0.5, 1.0, 5000000.0},
 					 [](State & s, double v) { s.input->System->SetMemory(v); }),
-		Each<int>("memunit", Range(wordsUnit, NumberMemoryUnits - 1),
-				  [](State & s, int v) {
-					  s.input->System->SetMemUnits(static_cast<MemoryUnit>(v));
-					  s.input->System->SetConvertedMem(3.0);
-				  }),
+		Each<int>(
+			"memunit",
+			Range(EnumValue(MemoryUnit::wordsUnit), EnumValue(MemoryUnit::NumberMemoryUnits) - 1),
+			[](State & s, int v) {
+				s.input->System->SetMemUnits(static_cast<MemoryUnit>(v));
+				s.input->System->SetConvertedMem(3.0);
+			}),
 		Each<double>("memddi", {0.5, 100.0, 12345.0},
 					 [](State & s, double v) { s.input->System->SetMemDDI(v); }),
-		Each<int>("memddiunit", Range(wordsUnit, NumberMemoryUnits - 1),
-				  [](State & s, int v) {
-					  s.input->System->SetMemDDIUnits(static_cast<MemoryUnit>(v));
-					  s.input->System->SetConvertedMemDDI(2000.0);
-				  }),
+		Each<int>(
+			"memddiunit",
+			Range(EnumValue(MemoryUnit::wordsUnit), EnumValue(MemoryUnit::NumberMemoryUnits) - 1),
+			[](State & s, int v) {
+				s.input->System->SetMemDDIUnits(static_cast<MemoryUnit>(v));
+				s.input->System->SetConvertedMemDDI(2000.0);
+			}),
 		Flag("parallel", [](State & s) { s.input->System->SetParallel(true); }),
 		Each<int>("kdiag", {1, 2, 3},
 				  [](State & s, int v) { s.input->System->SetDiag(static_cast<char>(v)); }),

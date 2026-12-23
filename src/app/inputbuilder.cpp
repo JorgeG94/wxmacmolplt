@@ -2052,24 +2052,25 @@ void InputBuilderWindow::SetupSystemItems() {
 	timeLimitText->SetValue(time);
 	
     // timeLimitUnitChoice
-	timeLimitUnitChoice->SetSelection(TmpInputRec->System->GetTimeUnits() - 1);
-	
-    // memoryText
+	timeLimitUnitChoice->SetSelection(EnumValue(TmpInputRec->System->GetTimeUnits()) - 1);
+
+	// memoryText
 	wxString mem;
 	mem.Printf(wxT("%.2f"), TmpInputRec->System->GetConvertedMem());
 	memoryText->SetValue(mem);
 	
     // memoryUnitChoice
-	memoryUnitChoice->SetSelection(TmpInputRec->System->GetMemUnits() - 1);
-	
-    // memDDI edit
+	memoryUnitChoice->SetSelection(EnumValue(TmpInputRec->System->GetMemUnits()) - 1);
+
+	// memDDI edit
 	mem.Printf(wxT("%.2f"), TmpInputRec->System->GetConvertedMemDDI());
 	memddiText->SetValue(mem);
 	
     // memDDIUnitChoice
-	memddiUnitChoice->SetSelection(TmpInputRec->System->GetMemDDIUnits() - megaWordsUnit);
+	memddiUnitChoice->SetSelection(EnumValue(TmpInputRec->System->GetMemDDIUnits()) -
+								   EnumValue(MemoryUnit::megaWordsUnit));
 
-    // diagChoice
+	// diagChoice
 	diagChoice->SetSelection(TmpInputRec->System->GetDiag());
 	
     // coreCheck
@@ -3958,7 +3959,8 @@ void InputBuilderWindow::OnHessfreqscaleEditUpdated( wxCommandEvent& event )
 
 void InputBuilderWindow::OnMemddichoiceSelected( wxCommandEvent& event )
 {
-	TmpInputRec->System->SetMemDDIUnits((MemoryUnit) (memddiUnitChoice->GetSelection()+megaWordsUnit));
+	TmpInputRec->System->SetMemDDIUnits(
+		(MemoryUnit)(memddiUnitChoice->GetSelection() + EnumValue(MemoryUnit::megaWordsUnit)));
 	wxString mem;
 	mem.Printf(wxT("%.2f"), TmpInputRec->System->GetConvertedMemDDI());
 	memddiText->SetValue(mem);

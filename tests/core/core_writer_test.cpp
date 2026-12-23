@@ -329,25 +329,26 @@ std::string BasisOptionDecks() {
 std::string SystemDecks() {
 	std::string all;
 	all += Section("defaults", WaterDeck([](MoleculeData &, InputData &) {}));
-	all += Section("time in hours, memory in megabytes, MEMDDI", WaterDeck([](MoleculeData &, InputData & input) {
-		input.System->SetTimeUnits(hourUnit);
-		input.System->SetConvertedTime(3.0f);
-		input.System->SetMemUnits(megaBytesUnit);
-		input.System->SetConvertedMem(750.0);
-		input.System->SetMemDDIUnits(megaBytesUnit);
-		input.System->SetConvertedMemDDI(1500.0);
-	}));
+	all += Section("time in hours, memory in megabytes, MEMDDI",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.System->SetTimeUnits(TimeUnit::hourUnit);
+					   input.System->SetConvertedTime(3.0f);
+					   input.System->SetMemUnits(MemoryUnit::megaBytesUnit);
+					   input.System->SetConvertedMem(750.0);
+					   input.System->SetMemDDIUnits(MemoryUnit::megaBytesUnit);
+					   input.System->SetConvertedMemDDI(1500.0);
+				   }));
 	all += Section("all flags and KDIAG", WaterDeck([](MoleculeData &, InputData & input) {
-		input.System->SetTimeUnits(dayUnit);
-		input.System->SetConvertedTime(2.0f);
-		input.System->SetMemUnits(megaWordsUnit);
-		input.System->SetConvertedMem(100.0);
-		input.System->SetDiag(2);
-		input.System->SetCoreFlag(true);
-		input.System->SetBalanceType(true);
-		input.System->SetXDR(true);
-		input.System->SetParallel(true);
-	}));
+					   input.System->SetTimeUnits(TimeUnit::dayUnit);
+					   input.System->SetConvertedTime(2.0f);
+					   input.System->SetMemUnits(MemoryUnit::megaWordsUnit);
+					   input.System->SetConvertedMem(100.0);
+					   input.System->SetDiag(2);
+					   input.System->SetCoreFlag(true);
+					   input.System->SetBalanceType(true);
+					   input.System->SetXDR(true);
+					   input.System->SetParallel(true);
+				   }));
 	return all;
 }
 

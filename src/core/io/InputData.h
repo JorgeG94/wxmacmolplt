@@ -29,6 +29,10 @@
 #include <string>
 #include <string_view>
 
+/// The number an enumerator stands for: what menus index by, what a group stores
+/// in a narrower member and what a loop over the enumerators counts with.
+template <class Enum> constexpr int EnumValue(Enum value) { return static_cast<int>(value); }
+
 /** enum for the set of GAMESS run types. */
 enum TypeOfRun {
 	InvalidRunType=0,
@@ -236,28 +240,28 @@ class ControlGroup {
 		void ReadXML(XMLElement * parent);
 };
 
-enum MemoryUnit {
-	wordsUnit=1,
+enum class MemoryUnit : int {
+	wordsUnit = 1,
 	bytesUnit,
 	megaWordsUnit,
 	megaBytesUnit,
 	gigaWordsUnit,
 	gigaBytesUnit,
-	
+
 	NumberMemoryUnits
 };
 const char * MemoryUnitToText(const MemoryUnit & mu);
 bool TextToMemoryUnit(const char * t, MemoryUnit & mu);
 
-enum TimeUnit {
-	secondUnit=1,
+enum class TimeUnit : int {
+	secondUnit = 1,
 	minuteUnit,
 	hourUnit,
 	dayUnit,
 	weekUnit,
 	yearUnit,
 	milleniaUnit,
-	
+
 	NumberTimeUnits
 };
 const char * TimeUnitToText(const TimeUnit & tu);
