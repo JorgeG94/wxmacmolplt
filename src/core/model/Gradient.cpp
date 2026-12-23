@@ -14,6 +14,7 @@
 #include "MyTypes.h"
 #include "Gradient.h"
 #include "BFiles.h"
+#include "Math3D.h"
 #include <algorithm>
 #include <cmath>
 
@@ -99,6 +100,13 @@ void GradientData::SetVectors(std::vector<CPoint3D> vectors) {
 	CartesianGradient = std::move(vectors);
 	RMSKnown = MaximumKnown = false;
 	DeriveSummaryFromVectors();
+}
+void GradientData::Rotate(const Matrix4D transform) {
+	for (CPoint3D & vector : CartesianGradient) {
+		CPoint3D turned;
+		Rotate3DOffset(transform, vector, &turned);
+		vector = turned;
+	}
 }
 void GradientData::DeriveSummaryFromVectors(void) {
 	if (CartesianGradient.empty()) return;

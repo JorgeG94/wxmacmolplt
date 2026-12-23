@@ -50,6 +50,9 @@ class GradientData {
 		void DeriveSummaryFromVectors(void);
 		/// Replace the vectors (hartree/bohr, one per atom) and derive RMS and maximum from them.
 		void SetVectors(std::vector<CPoint3D> vectors);
+		/// Turn the vectors with the molecule (the rotation part of transform only: they
+		/// are directions). RMS and Maximum stay as read or derived for the calculation.
+		void Rotate(const Matrix4D transform);
 		bool ParseGAMESSGradient(BufferFile * Buffer, long NumAtoms, FileOffset SearchLength,
 			int Style);
 		/* Retrive the gradient vector for theAtom, returns true if successful

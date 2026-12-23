@@ -14,6 +14,7 @@
 #include "GlobalExceptions.h"
 #include "MoleculeData.h"
 #include "Frame.h"
+#include "Gradient.h"
 #include "Internals.h"
 #include "BasisSet.h"
 #include "Math3D.h"
@@ -217,7 +218,7 @@ void MoleculeData::StickCoordinates(void) {
 }
 
 // Move the current frame's atoms and surfaces from p to transform applied to
-// (p - pivot), and rotate its MO vectors, special atom offsets and normal modes.
+// (p - pivot), and rotate its MO vectors, special atom offsets, gradient and normal modes.
 void MoleculeData::TransformCurrentFrame(Matrix4D transform, const CPoint3D & pivot) {
 	if (cFrame->Orbs.size() > 0) {	// rotate any MO vectors and update the surface list
 		for (const auto & OrbSet : cFrame->Orbs)
@@ -231,6 +232,7 @@ void MoleculeData::TransformCurrentFrame(Matrix4D transform, const CPoint3D & pi
 		Rotate3DOffset(transform, offset, &turned);
 		offset = turned;
 	}
+	if (cFrame->Gradient) cFrame->Gradient->Rotate(transform);
 	// rotate any frequencies
 	if (cFrame->Vibs) {
 		std::vector<CPoint3D> & Modes = cFrame->Vibs->NormMode;

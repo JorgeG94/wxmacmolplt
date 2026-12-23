@@ -2,7 +2,7 @@
  * Surfaces belong to the molecule: when a frame's coordinates are moved for
  * good (StickCoordinates, which makes the view permanent, and the least squares
  * fit of the frames) its line, plane and volume surfaces must keep their place
- * relative to the atoms.
+ * relative to the atoms, and its gradient must turn with them.
  *
  * Usage: core_surface_move_test <MacMolPlt.Prefs.xml> <water.log>
  */
@@ -10,6 +10,7 @@
 #include "BFiles.h"
 #include "FileReader.h"
 #include "Frame.h"
+#include "Gradient.h"
 #include "Math3D.h"
 #include "MoleculeData.h"
 #include "Progress.h"
@@ -24,6 +25,10 @@
 
 class SceneBuilderTestAccess {
 public:
+	static void SetGradient(Frame & f, std::vector<CPoint3D> vectors) {
+		f.Gradient = std::make_unique<GradientData>();
+		f.Gradient->SetVectors(std::move(vectors));
+	}
 	static std::vector<CPoint3D> & Vertices(Surf3DBase & s) { return s.ContourHndl; }
 };
 
@@ -121,6 +126,39 @@ void CheckPlaces(const std::string & label, const std::vector<CPoint3D> & before
 	}
 }
 
+/// Gives the frame a gradient with a different vector on every atom.
+void AddGradient(Frame & frame) {
+	std::vector<CPoint3D> vectors;
+	for (long i = 0; i < frame.GetNumAtoms(); i++) {
+		const float a = 0.01f * static_cast<float>(i + 1);
+		vectors.emplace_back(a, -2.0f * a, 0.5f * a);
+	}
+	SceneBuilderTestAccess::SetGradient(frame, std::move(vectors));
+}
+
+/// The gradient vectors in the molecule's own axes. They are directions, so only
+/// the turning of the molecule applies to them.
+std::vector<CPoint3D> Gradients(const Frame & frame) {
+	CPoint3D atom;
+	frame.GetAtomPosition(0, atom);
+	std::vector<CPoint3D> result;
+	for (long i = 0; i < frame.GetNumAtoms(); i++) {
+		CPoint3D gradient;
+		if (frame.RetrieveAtomGradient(i, gradient))
+			result.push_back(InMolecule(frame, atom + gradient));
+	}
+	return result;
+}
+
+void CheckGradients(const std::string & label, const Frame & frame,
+					const std::vector<CPoint3D> & before) {
+	const std::vector<CPoint3D> after = Gradients(frame);
+	bool same = !before.empty() && after.size() == before.size();
+	for (std::size_t i = 0; same && i < before.size(); i++)
+		same = (after[i] - before[i]).Magnitude() < 1e-4f;
+	Check(same, label + "the gradient turns with the atoms");
+}
+
 /// Makes the view permanent: with the molecule off centre and, optionally, turned.
 void TestStick(const std::string & input, bool turned) {
 	const std::string label = turned ? "stick a turned view: " : "stick a moved view: ";
@@ -135,6 +173,8 @@ void TestStick(const std::string & input, bool turned) {
 	Check(!frame.GetOrbitalSetVector().empty(), label + "the frame has orbitals");
 	const Surfaces s = AddSurfaces(frame);
 	const std::vector<CPoint3D> before = Places(frame, s);
+	AddGradient(frame);
+	const std::vector<CPoint3D> gradientsBefore = Gradients(frame);
 	const CPoint3D vertexBefore = InMolecule(frame, SceneBuilderTestAccess::Vertices(*s.volume)[0]);
 	const unsigned long long planeRevision = s.plane->GetMeshRevision();
 
@@ -149,6 +189,7 @@ void TestStick(const std::string & input, bool turned) {
 	data.StickCoordinates();
 
 	CheckPlaces(label, before, Places(frame, s));
+	CheckGradients(label, frame, gradientsBefore);
 	Check(s.plane->GridAvailable() && s.plane->GetMeshRevision() != planeRevision,
 		  label + "the plane keeps its grid and reports a change");
 	if (turned) {
@@ -185,6 +226,8 @@ void TestFit() {
 	}
 	const Surfaces s = AddSurfaces(second);
 	const std::vector<CPoint3D> before = Places(second, s);
+	AddGradient(second);
+	const std::vector<CPoint3D> gradientsBefore = Gradients(second);
 
 	Progress progress;
 	data.LinearLeastSquaresFit(&progress);
@@ -193,6 +236,7 @@ void TestFit() {
 	second.GetAtomPosition(0, oxygen);
 	Check((oxygen - water[0]).Magnitude() < 0.01f, "fit: the second frame is moved onto the first");
 	CheckPlaces("fit: ", before, Places(second, s));
+	CheckGradients("fit: ", second, gradientsBefore);
 }
 
 } // namespace
