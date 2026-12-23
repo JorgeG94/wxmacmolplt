@@ -196,11 +196,11 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		//a UHF density with no beta electrons still passes a (zero length) beta occupation.
 	const size_t numOccA = static_cast<size_t>(std::max(MOs->NumOccupiedAlphaOrbs, 1L));
 	const size_t numOccB = static_cast<size_t>(std::max(MOs->NumOccupiedBetaOrbs, 1L));
-	if (MOs->getOrbitalWavefunctionType() == RHF) {
+	if (MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::RHF) {
 		tempOccA.assign(numOccA, 2.0f);
 		OccupancyA = tempOccA.data();
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
+	} else if (MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::ROHF) {
 		tempOccA.assign(numOccA, 1.0f);
 		for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
 			if (i<MOs->NumOccupiedBetaOrbs) tempOccA[static_cast<size_t>(i)]=2.0;
@@ -208,7 +208,7 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		}
 		OccupancyA = tempOccA.data();
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if ((MOs->getOrbitalWavefunctionType() == UHF) &&
+	} else if ((MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) &&
 			   (MOs->getOrbitalType() != TypeOfOrbital::NaturalOrbital)) {
 		tempOccA.assign(numOccA, 1.0f);
 		tempOccB.assign(numOccB, 1.0f);

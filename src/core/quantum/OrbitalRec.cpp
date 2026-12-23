@@ -47,7 +47,7 @@ OrbitalRec::OrbitalRec(long nAlphaOrbs, long nBetaOrbs, long nBasis) {
 	StartingOffset = 0;
 	NumBasisFunctions = nBasis;
 	OrbitalType = TypeOfOrbital::unknownOrbitalType;
-	BaseWavefunction = unknownWavefunction;
+	BaseWavefunction = TypeOfWavefunction::unknownWavefunction;
 }
 OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 		//copy the data from the buffer
@@ -55,9 +55,9 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 	NumBasisFunctions = 0;
 	StartingOffset = 0;
 	OrbitalType = TypeOfOrbital::unknownOrbitalType;
-	BaseWavefunction = unknownWavefunction;
+	BaseWavefunction = TypeOfWavefunction::unknownWavefunction;
 
-		long total = 0, OldOrbType;
+	long total = 0, OldOrbType;
 	if (code == 1) {
 		total = Buffer->BufferSkip(8*sizeof(long));
 		total += Buffer->Read(reinterpret_cast<char *>(&NumAlphaOrbs), sizeof(long));
@@ -75,38 +75,38 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 	} else throw DataError();
 	Buffer->BufferSkip(length - total);
 	if ((code==1)||(code==11)) {	//convert old OrbType to separate variables
-		BaseWavefunction = RHF;
+		BaseWavefunction = TypeOfWavefunction::RHF;
 		OrbitalType = TypeOfOrbital::OptimizedOrbital;
-		switch (BaseWavefunction) {
+		switch (EnumValue(BaseWavefunction)) {
 			case 2:
-				BaseWavefunction = UHF;
-			break;
+				BaseWavefunction = TypeOfWavefunction::UHF;
+				break;
 			case 3:
-				BaseWavefunction = ROHF;
-			break;
+				BaseWavefunction = TypeOfWavefunction::ROHF;
+				break;
 			case 4:
-				BaseWavefunction = GVB;
-			break;
+				BaseWavefunction = TypeOfWavefunction::GVB;
+				break;
 			case 5:
-				BaseWavefunction = MCSCF;
-			break;
+				BaseWavefunction = TypeOfWavefunction::MCSCF;
+				break;
 			case 6:
-				BaseWavefunction = CI;
-			break;
+				BaseWavefunction = TypeOfWavefunction::CI;
+				break;
 			case 7:
-				BaseWavefunction = RHFMP2;
+				BaseWavefunction = TypeOfWavefunction::RHFMP2;
 				OrbitalType = TypeOfOrbital::NaturalOrbital;
 				break;
 			case 8:
-				BaseWavefunction = UHF;
+				BaseWavefunction = TypeOfWavefunction::UHF;
 				OrbitalType = TypeOfOrbital::NaturalOrbital;
 				break;
 			case 9:
-				BaseWavefunction = MCSCF;
+				BaseWavefunction = TypeOfWavefunction::MCSCF;
 				OrbitalType = TypeOfOrbital::NaturalOrbital;
 				break;
 			default:
-				BaseWavefunction = RHF;
+				BaseWavefunction = TypeOfWavefunction::RHF;
 		}
 	}
 }
@@ -157,7 +157,7 @@ void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 const char * OrbitalRec::getOrbitalTypeText(void) const {
 	switch (getOrbitalType()) {
 		case TypeOfOrbital::OptimizedOrbital:
-			if (getOrbitalWavefunctionType() == MCSCF)
+			if (getOrbitalWavefunctionType() == TypeOfWavefunction::MCSCF)
 				return "MCSCF Optimized Orbitals";
 			else
 				return "Molecular EigenVectors";
@@ -165,25 +165,25 @@ const char * OrbitalRec::getOrbitalTypeText(void) const {
 
 		case TypeOfOrbital::NaturalOrbital:
 			switch (getOrbitalWavefunctionType()) {
-				case UHF:
+				case TypeOfWavefunction::UHF:
 					return "UHF Natural Orbitals";
 					break;
-				case GVB:
+				case TypeOfWavefunction::GVB:
 					return "Overlapping GVB Pair";
 					break;
-				case MCSCF:
+				case TypeOfWavefunction::MCSCF:
 					return "MCSCF Natural Orbitals";
 					break;
-				case CI:
+				case TypeOfWavefunction::CI:
 					return "CI Natural Orbitals";
 					break;
-				case RHFMP2:
+				case TypeOfWavefunction::RHFMP2:
 					return "RMP2 Natural Orbitals";
 					break;
-				case TDDFT:
+				case TypeOfWavefunction::TDDFT:
 					return "TD-DFT Natural Orbitals";
 					break;
-				case EOM_CC:
+				case TypeOfWavefunction::EOM_CC:
 					return "EOM-CC Natural Orbitals";
 					break;
 				default:
@@ -310,26 +310,29 @@ void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, c
 				linevec++;
 			}
 		}
-		if ((Type!=1)&&(iPass==0)) {
+		if ((Type != TypeOfWavefunction::RHF) && (iPass == 0)) {
 			nAlpha = nOrbs;
-		} else nBeta = nOrbs;
-		if (Type == UHF) {
+		} else
+			nBeta = nOrbs;
+		if (Type == TypeOfWavefunction::UHF) {
 			Target = &VectorsB;
 			if (nOrbs < NumBasisFuncs) Buffer->BackupnLines(1);
-		} else iPass++;
+		} else
+			iPass++;
 	}
 // resize in case only the occupied orbs were present
 	ReSize(nAlpha, nBeta);
 	setOrbitalWavefunctionType(Type);
-	if ((Type == UHF)&&(-1 < FindKeyWord(Label.c_str(), "UHF NATURAL ORBITALS", 20))) {
+	if ((Type == TypeOfWavefunction::UHF) &&
+		(-1 < FindKeyWord(Label.c_str(), "UHF NATURAL ORBITALS", 20))) {
 		Buffer->SetFilePos(VecPos);
 		ReadUHFVECOccupancies(*Buffer);
 	}
-	if (Type != 1) {
+	if (Type != TypeOfWavefunction::RHF) {
 		Energy = {};
 		SymType = {};
 	}
-	if (Type != 0) {
+	if (Type != TypeOfWavefunction::unknownWavefunction) {
 		EnergyB = {};
 		SymTypeB = {};
 	}

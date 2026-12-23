@@ -429,7 +429,7 @@ int OrbSurfacePane::getOrbSetForOrbPane(vector<wxString>& choice) {
 		while (OrbSet != Orbs.end()) {
 			if (TargetSet == OrbSetCount) item = numitems + 1;
 
-			if (((*OrbSet)->getOrbitalWavefunctionType() == UHF) &&
+			if (((*OrbSet)->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) &&
 				(!((*OrbSet)->getOrbitalType() == TypeOfOrbital::NaturalOrbital))) {
 				if ((*OrbSet)->getOrbitalType() == TypeOfOrbital::LocalizedOrbital) {
 					choice.push_back(_T("Alpha Spin Localized Orbitals"));
@@ -510,8 +510,10 @@ void OrbSurfacePane::makeMOList() {
 			int OrbOffset = (int) lMOs->getStartingOrbitalOffset();
 
 			const char* oneSymLabel;
-			if ((lMOs->getOrbitalWavefunctionType() == RHF)|| (lMOs->getOrbitalWavefunctionType() == UHF)||
-				(lMOs->getOrbitalWavefunctionType() == ROHF)) HOMOOrb = defaultOrb;
+			if ((lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::RHF) ||
+				(lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) ||
+				(lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::ROHF))
+				HOMOOrb = defaultOrb;
 			if (OccNum) {
 				long i=0;
 				while ((OccNum[i] > 0.85)&&(i<NumMOs)) {
@@ -569,25 +571,25 @@ void OrbSurfacePane::makeMOList() {
 						temp.Printf(wxT("%.3f"), OccNum[theCell]);
 					else {	
 						//attempt to set the occupation based on the wavefunction type
-						if (lMOs->getOrbitalWavefunctionType() == RHF) {
+						if (lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::RHF) {
 							if (theCell<(lMOs->getNumOccupiedAlphaOrbitals()-lMOs->getStartingOrbitalOffset()))
 								temp.Printf(wxT("2"));
 							else 
 								temp.Printf(wxT("0"));
-						} else if (lMOs->getOrbitalWavefunctionType() == ROHF) {
+						} else if (lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::ROHF) {
 							temp.Printf(wxT("0"));
 							if (theCell<(lMOs->getNumOccupiedBetaOrbitals()-lMOs->getStartingOrbitalOffset()))
 								temp.Printf(wxT("2")); // TODO Append?
 							else if (theCell<(lMOs->getNumOccupiedAlphaOrbitals()-lMOs->getStartingOrbitalOffset()))
 								temp.Printf(wxT("1"));
-						} else if (lMOs->getOrbitalWavefunctionType() == UHF) {
+						} else if (lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) {
 							temp.Printf(wxT("0"));
 							if (Alpha) {
 								if (theCell<(lMOs->getNumOccupiedAlphaOrbitals()-lMOs->getStartingOrbitalOffset()))
 									temp.Printf(wxT("1"));
 							} else if (theCell<(lMOs->getNumOccupiedBetaOrbitals()-lMOs->getStartingOrbitalOffset()))
 								temp.Printf(wxT("1"));
-						} else {	//MCSCF or CI occupations can't be guessed
+						} else { //MCSCF or CI occupations can't be guessed
 							temp.Printf(wxT("??"));
 						}
 					}
@@ -789,7 +791,7 @@ int OrbSurfacePane::orbSetChangeEvt(int item, SurfacesWindow * owner) {
 					break;
 				}
 
-				if (((*OrbSet)->getOrbitalWavefunctionType() == UHF) &&
+				if (((*OrbSet)->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) &&
 					(!((*OrbSet)->getOrbitalType() == TypeOfOrbital::NaturalOrbital))) {
 					numitems++; //Extra increment for the beta set
 					if (numitems == item) {

@@ -81,6 +81,13 @@ enum class GAMESS_SCFType : int {
 
 	NumGAMESSSCFTypes
 };
+// Readers turn a SCFTYP into the wavefunction type of its orbitals by number.
+static_assert(EnumValue(GAMESS_SCFType::GAMESS_RHF) == EnumValue(TypeOfWavefunction::RHF) &&
+				  EnumValue(GAMESS_SCFType::GAMESS_UHF) == EnumValue(TypeOfWavefunction::UHF) &&
+				  EnumValue(GAMESS_SCFType::GAMESS_ROHF) == EnumValue(TypeOfWavefunction::ROHF) &&
+				  EnumValue(GAMESS_SCFType::GAMESS_GVB) == EnumValue(TypeOfWavefunction::GVB) &&
+				  EnumValue(GAMESS_SCFType::GAMESS_MCSCF) == EnumValue(TypeOfWavefunction::MCSCF),
+			  "GAMESS_SCFType must number the wavefunctions as TypeOfWavefunction does");
 
 enum class CCRunType : int {
 	CC_None = 0,

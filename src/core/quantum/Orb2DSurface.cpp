@@ -175,12 +175,12 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	float		*OccupancyA=NULL, *OccupancyB=NULL, *Vectors=NULL, *VectorsB=NULL, *AOVector;
 	std::vector<float>	TempOccA, TempOccB;	//own OccupancyA and OccupancyB when they are made here
 	bool	haveOccA = false;	//an empty vector's data() may be null, so OccupancyA alone cannot say
-	if (MOs->getOrbitalWavefunctionType() == RHF) {
+	if (MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::RHF) {
 		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 2.0f);
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
+	} else if (MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::ROHF) {
 		TempOccA.resize(MOs->NumOccupiedAlphaOrbs);
 		for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
 			if (i<MOs->NumOccupiedBetaOrbs) TempOccA[i]=2.0;
@@ -189,7 +189,7 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if ((MOs->getOrbitalWavefunctionType() == UHF) &&
+	} else if ((MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) &&
 			   (MOs->getOrbitalType() != TypeOfOrbital::NaturalOrbital)) {
 		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 1.0f);
 		OccupancyA = TempOccA.data();
@@ -326,12 +326,12 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 
 	std::vector<float> TempOccA, TempOccB;	//own OccupancyA and OccupancyB when they are made here
 	bool haveOccA = false;	//an empty vector's data() may be null, so OccupancyA alone cannot say
-	if (MOs->getOrbitalWavefunctionType() == RHF) {
+	if (MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::RHF) {
 		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 2.0f);
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if (MOs->getOrbitalWavefunctionType() == ROHF) {
+	} else if (MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::ROHF) {
 		TempOccA.resize(MOs->NumOccupiedAlphaOrbs);
 		for (long i=0; i<MOs->NumOccupiedAlphaOrbs; i++) {
 			if (i<MOs->NumOccupiedBetaOrbs) TempOccA[i]=2.0;
@@ -340,7 +340,7 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if ((MOs->getOrbitalWavefunctionType() == UHF) &&
+	} else if ((MOs->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) &&
 			   (MOs->getOrbitalType() != TypeOfOrbital::NaturalOrbital)) {
 		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 1.0f);
 		OccupancyA = TempOccA.data();

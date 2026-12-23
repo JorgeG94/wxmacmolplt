@@ -568,11 +568,15 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 							ProgressInd->ChangeText("Reading eigenvectors");
 							if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 								{ throw UserCancel();}
-							lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
-								MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
-									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
-	//						if (MainData->InputOptions->Control->GetSCFType()==MCSCF)
-	//							lFrame->ExchangeEigenVectors();
+							lFrame->ParseGAMESSEigenVectors(
+								Buffer, MainData->GetNumBasisFunctions(),
+								MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha,
+								NumOccBeta,
+								static_cast<TypeOfWavefunction>(
+									EnumValue(MainData->InputOptions->Control->GetSCFType())),
+								ProgressInd);
+							//						if (MainData->InputOptions->Control->GetSCFType()==MCSCF)
+							//							lFrame->ExchangeEigenVectors();
 						} else Buffer->SetFilePos(SavedPos);
 					}
 	//				if (lFrame->Orbs) {
@@ -907,9 +911,13 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 								ProgressInd->ChangeText("Reading eigenvectors");
 								if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 								{ throw UserCancel();}
-								lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
-																MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
-																(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+								lFrame->ParseGAMESSEigenVectors(
+									Buffer, MainData->GetNumBasisFunctions(),
+									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha,
+									NumOccBeta,
+									static_cast<TypeOfWavefunction>(
+										EnumValue(MainData->InputOptions->Control->GetSCFType())),
+									ProgressInd);
 							}
 							catch (const std::bad_alloc &) {
 								MessageAlert("Insufficient memory to read in eigenvectors.");

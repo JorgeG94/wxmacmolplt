@@ -591,7 +591,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		if (MainData->GetNumBasisFunctions() > 0) {
 			if (Buffer->LocateKeyWord("      INITIAL GUESS ORBITALS", 28, EnergyPos)) {
 				lFrame->ParseGAMESSGuessVectors(Buffer, MainData->GetNumBasisFunctions(),
-												(TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType(),
+												static_cast<TypeOfWavefunction>(EnumValue(
+													MainData->InputOptions->Control->GetSCFType())),
 												ProgressInd);
 			}
 		}
@@ -665,10 +666,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						} else if (Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos)) {
 							Buffer->SetFilePos(Buffer->FindBlankLine());
 							Buffer->SkipnLines(1);
-							lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
+							lFrame->ParseGAMESSEigenVectors(
+								Buffer, MainData->GetNumBasisFunctions(),
 								MainData->GetNumBasisFunctions(), 0, NumOccAlpha, NumOccBeta,
-								(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
-		//					lFrame->ExchangeEigenVectors();
+								static_cast<TypeOfWavefunction>(
+									EnumValue(MainData->InputOptions->Control->GetSCFType())),
+								ProgressInd);
+							//					lFrame->ExchangeEigenVectors();
 						}
 						if (ReadOrbs)
 							lFrame->ParseGAMESSMCSCFVectors(Buffer, MainData->GetNumBasisFunctions(),
@@ -715,9 +719,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								ProgressInd->ChangeText("Reading eigenvectors");
 								if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 									{ AbortOpen("File open canceled by user"); return 0;}
-								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
-									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
-									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(
+									Buffer, MainData->GetNumBasisFunctions(),
+									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha,
+									NumOccBeta,
+									static_cast<TypeOfWavefunction>(
+										EnumValue(MainData->InputOptions->Control->GetSCFType())),
+									ProgressInd);
 								if ((MainData->InputOptions->Control->GetSCFType() ==
 									 GAMESS_SCFType::GAMESS_GVB) &&
 									(OrbSet != NULL)) {
@@ -1094,10 +1102,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						} else if (Buffer->LocateKeyWord("MOLECULAR ORBITALS", 18, NextFinalPos)) {
 							Buffer->SetFilePos(Buffer->FindBlankLine());
 							Buffer->SkipnLines(1);
-							lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
+							lFrame->ParseGAMESSEigenVectors(
+								Buffer, MainData->GetNumBasisFunctions(),
 								MainData->GetNumBasisFunctions(), 0, NumOccAlpha, NumOccBeta,
-								(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
-	//						lFrame->ExchangeEigenVectors();
+								static_cast<TypeOfWavefunction>(
+									EnumValue(MainData->InputOptions->Control->GetSCFType())),
+								ProgressInd);
+							//						lFrame->ExchangeEigenVectors();
 						}
 						if (ReadOrbs)
 							lFrame->ParseGAMESSMCSCFVectors(Buffer, MainData->GetNumBasisFunctions(),
@@ -1157,9 +1168,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								ProgressInd->ChangeText("Reading eigenvectors");
 								if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 									{throw UserCancel();}
-								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
-									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
-									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
+								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(
+									Buffer, MainData->GetNumBasisFunctions(),
+									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha,
+									NumOccBeta,
+									static_cast<TypeOfWavefunction>(
+										EnumValue(MainData->InputOptions->Control->GetSCFType())),
+									ProgressInd);
 								if ((MainData->InputOptions->Control->GetSCFType() ==
 									 GAMESS_SCFType::GAMESS_GVB) &&
 									(OrbSet != NULL)) {
@@ -1285,7 +1300,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
 							if (OrbSet != NULL) {
-								OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
+								OrbSet->setOrbitalWavefunctionType(static_cast<TypeOfWavefunction>(
+									EnumValue(MainData->InputOptions->Control->GetSCFType())));
 								if (MainData->InputOptions->Control->GetSCFType() !=
 									GAMESS_SCFType::GAMESS_MCSCF) {
 									OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
@@ -1323,7 +1339,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 																		  NumBetaUHFOrbs, ProgressInd, false);
 							if (OrbSet != NULL) {
-								OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
+								OrbSet->setOrbitalWavefunctionType(static_cast<TypeOfWavefunction>(
+									EnumValue(MainData->InputOptions->Control->GetSCFType())));
 								if (MainData->InputOptions->Control->GetSCFType() !=
 									GAMESS_SCFType::GAMESS_MCSCF) {
 									OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);

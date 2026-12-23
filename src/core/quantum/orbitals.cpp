@@ -32,23 +32,23 @@
 
 const char * ConvertTypeOfWavefunction(const TypeOfWavefunction & t) {
 	switch (t) {
-		case RHF:
+		case TypeOfWavefunction::RHF:
 			return "RHF";
-		case UHF:
+		case TypeOfWavefunction::UHF:
 			return "UHF";
-		case ROHF:
+		case TypeOfWavefunction::ROHF:
 			return "ROHF";
-		case GVB:
+		case TypeOfWavefunction::GVB:
 			return "GVB";
-		case MCSCF:
+		case TypeOfWavefunction::MCSCF:
 			return "MCSCF";
-		case CI:
+		case TypeOfWavefunction::CI:
 			return "CI";
-		case RHFMP2:
+		case TypeOfWavefunction::RHFMP2:
 			return "RMP2";
-		case TDDFT:
+		case TypeOfWavefunction::TDDFT:
 			return "TDDFT";
-		case EOM_CC:
+		case TypeOfWavefunction::EOM_CC:
 			return "EOM_CC";
 		default:
 			return "Unknown";
@@ -56,9 +56,9 @@ const char * ConvertTypeOfWavefunction(const TypeOfWavefunction & t) {
 }
 bool ConvertTypeOfWavefunction(const char * s, TypeOfWavefunction & t) {
 	if (!s || !*s) return false;
-	for (int i = 1; i != (int) NumberWavefunctionTypes; ++i) {
-		if (strcmp(s, ConvertTypeOfWavefunction((TypeOfWavefunction) i)) == 0) {
-			t = (TypeOfWavefunction) i;
+	for (int i = 1; i != EnumValue(TypeOfWavefunction::NumberWavefunctionTypes); ++i) {
+		if (strcmp(s, ConvertTypeOfWavefunction(static_cast<TypeOfWavefunction>(i))) == 0) {
+			t = static_cast<TypeOfWavefunction>(i);
 			return true;
 		}
 	}

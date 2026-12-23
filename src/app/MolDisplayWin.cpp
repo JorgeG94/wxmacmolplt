@@ -842,14 +842,15 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 								long NumFuncs = lBasis->GetNumBasisFuncs(false);
 								long SCFType = EnumValue(lInputData->Control->GetSCFType());
 								long NumBetaOrbs = 0;
-								if (SCFType == UHF) NumBetaOrbs = NumFuncs;
+								if (SCFType == EnumValue(TypeOfWavefunction::UHF))
+									NumBetaOrbs = NumFuncs;
 								else SCFType = 0;
 								std::unique_ptr<OrbitalRec> OrbSet;
 								try {
 									OrbSet = std::make_unique<OrbitalRec>(NumFuncs, NumBetaOrbs,
 																		  NumFuncs);
 									OrbSet->ReadVecGroup(Buffer, NumFuncs,
-														 (TypeOfWavefunction)SCFType);
+														 static_cast<TypeOfWavefunction>(SCFType));
 								} catch (const DataError &) {
 									MessageAlert("Invalid data encountered while reading $Vec group. Import aborted!");
 									OrbSet.reset();

@@ -106,7 +106,7 @@ void DumpBasis(FILE * out, BasisSet * basis) {
 
 void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
 	fprintf(out, "orbital_set %ld: label \"%s\" wavefunction %d type %d\n", index, o->Label.c_str(),
-			(int)o->BaseWavefunction, EnumValue(o->OrbitalType));
+			EnumValue(o->BaseWavefunction), EnumValue(o->OrbitalType));
 	fprintf(out, "  counts: alpha %ld beta %ld occ_alpha %ld occ_beta %ld basis %ld offset %ld\n",
 			o->NumAlphaOrbs, o->NumBetaOrbs, o->NumOccupiedAlphaOrbs, o->NumOccupiedBetaOrbs,
 			o->NumBasisFunctions, o->StartingOffset);

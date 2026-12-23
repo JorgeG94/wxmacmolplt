@@ -146,11 +146,13 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 			}
 			File->WriteLine("", true);
 		}
-		if (BaseWavefunction == UHF) {	//Repeat for beta set of orbitals for UHF wavefunctions
+		if (BaseWavefunction ==
+			TypeOfWavefunction::UHF) { //Repeat for beta set of orbitals for UHF wavefunctions
 			Target = &VectorsB;
 			if ((OrbCount > 0) && (OrbCount <= NumBetaOrbs)) nOrbs = OrbCount;
 			else nOrbs = NumBetaOrbs;
-		} else ipass++;
+		} else
+			ipass++;
 	}
 //finish off the group
 	File->WriteLine(" $END", true);

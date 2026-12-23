@@ -1924,9 +1924,9 @@ void InputBuilderWindow::SetupControlItems() {
 		scfChoice->SetSelection(scft - 1);
 	}
 
-	setPaneVisible(GVB_PANE, (scft == GVB));
+	setPaneVisible(GVB_PANE, (scft == EnumValue(GAMESS_SCFType::GAMESS_GVB)));
 
-    // mp2Check
+	// mp2Check
 	if(ci || cc || dft || (mp2 < 0)) {
 		mp2Check->SetValue(false);
 		mp2Check->Enable(false);

@@ -887,11 +887,11 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 	const float * AlphaVectors = DataOrNull(Vectors);
 	const float * BetaVectors = DataOrNull(VectorsB);
 	if (OrbOccupation.empty()) {
-		if (BaseWavefunction == RHF) {
+		if (BaseWavefunction == TypeOfWavefunction::RHF) {
 			LocalOccA.assign(NumOccAlpha, 2.0f);
 			OccupancyA = LocalOccA.data();
 			HaveOccA = true;
-		} else if (BaseWavefunction == ROHF) {
+		} else if (BaseWavefunction == TypeOfWavefunction::ROHF) {
 			LocalOccA.resize(NumOccAlpha);
 			for (i=0; i<NumOccAlpha; i++) {
 				if (i<NumOccBeta) LocalOccA[i]=2.0;
@@ -899,7 +899,8 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 			}
 			OccupancyA = LocalOccA.data();
 			HaveOccA = true;
-		} else if ((BaseWavefunction == UHF) && (OrbitalType != TypeOfOrbital::NaturalOrbital)) {
+		} else if ((BaseWavefunction == TypeOfWavefunction::UHF) &&
+				   (OrbitalType != TypeOfOrbital::NaturalOrbital)) {
 			LocalOccA.assign(NumOccAlpha, 1.0f);
 			LocalOccB.assign(NumOccBeta, 1.0f);
 			OccupancyA = LocalOccA.data();
@@ -926,7 +927,8 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 			}
 		}
 	}
-	if (((BaseWavefunction == UHF) && (OrbitalType != TypeOfOrbital::NaturalOrbital)) ||
+	if (((BaseWavefunction == TypeOfWavefunction::UHF) &&
+		 (OrbitalType != TypeOfOrbital::NaturalOrbital)) ||
 		OccupancyB) {
 		if (!OccupancyB) throw MemoryError();
 		for (m=0; m<NumOccBeta; m++) {

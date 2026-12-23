@@ -517,7 +517,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		Buffer->SkipnLines(1); // skip $OCC_BETA line
 		bool error = false;
 
-		lFrame->Orbs[0]->setOrbitalWavefunctionType(UHF);
+		lFrame->Orbs[0]->setOrbitalWavefunctionType(TypeOfWavefunction::UHF);
 		long nOrbs = MainData->Basis->GetNumBasisFuncs(false);
 		lFrame->Orbs[0]->OrbOccupationB.assign(nOrbs, 0.0f);
 		{

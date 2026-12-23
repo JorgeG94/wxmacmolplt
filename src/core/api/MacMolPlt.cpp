@@ -35,16 +35,31 @@ static_assert((int) mmp::EnergyType::Kinetic == (int) KineticEnergy, "EnergyType
 static_assert((int) mmp::EnergyType::TranslationalKE == (int) TranslationalKE, "EnergyType::TranslationalKE");
 static_assert((int) mmp::EnergyType::RotationalKE == (int) RotationalKE, "EnergyType::RotationalKE");
 static_assert((int) mmp::EnergyType::Potential == (int) PotentialEnergy, "EnergyType::Potential");
-static_assert((int) mmp::WavefunctionType::Unknown == (int) unknownWavefunction, "WavefunctionType::Unknown");
-static_assert((int) mmp::WavefunctionType::RHF == (int) RHF, "WavefunctionType::RHF");
-static_assert((int) mmp::WavefunctionType::UHF == (int) UHF, "WavefunctionType::UHF");
-static_assert((int) mmp::WavefunctionType::ROHF == (int) ROHF, "WavefunctionType::ROHF");
-static_assert((int) mmp::WavefunctionType::GVB == (int) GVB, "WavefunctionType::GVB");
-static_assert((int) mmp::WavefunctionType::MCSCF == (int) MCSCF, "WavefunctionType::MCSCF");
-static_assert((int) mmp::WavefunctionType::CI == (int) CI, "WavefunctionType::CI");
-static_assert((int) mmp::WavefunctionType::RHFMP2 == (int) RHFMP2, "WavefunctionType::RHFMP2");
-static_assert((int) mmp::WavefunctionType::TDDFT == (int) TDDFT, "WavefunctionType::TDDFT");
-static_assert((int) mmp::WavefunctionType::EOM_CC == (int) EOM_CC, "WavefunctionType::EOM_CC");
+static_assert(static_cast<int>(mmp::WavefunctionType::Unknown) ==
+				  EnumValue(TypeOfWavefunction::unknownWavefunction),
+			  "WavefunctionType::Unknown");
+static_assert(static_cast<int>(mmp::WavefunctionType::RHF) == EnumValue(TypeOfWavefunction::RHF),
+			  "WavefunctionType::RHF");
+static_assert(static_cast<int>(mmp::WavefunctionType::UHF) == EnumValue(TypeOfWavefunction::UHF),
+			  "WavefunctionType::UHF");
+static_assert(static_cast<int>(mmp::WavefunctionType::ROHF) == EnumValue(TypeOfWavefunction::ROHF),
+			  "WavefunctionType::ROHF");
+static_assert(static_cast<int>(mmp::WavefunctionType::GVB) == EnumValue(TypeOfWavefunction::GVB),
+			  "WavefunctionType::GVB");
+static_assert(static_cast<int>(mmp::WavefunctionType::MCSCF) ==
+				  EnumValue(TypeOfWavefunction::MCSCF),
+			  "WavefunctionType::MCSCF");
+static_assert(static_cast<int>(mmp::WavefunctionType::CI) == EnumValue(TypeOfWavefunction::CI),
+			  "WavefunctionType::CI");
+static_assert(static_cast<int>(mmp::WavefunctionType::RHFMP2) ==
+				  EnumValue(TypeOfWavefunction::RHFMP2),
+			  "WavefunctionType::RHFMP2");
+static_assert(static_cast<int>(mmp::WavefunctionType::TDDFT) ==
+				  EnumValue(TypeOfWavefunction::TDDFT),
+			  "WavefunctionType::TDDFT");
+static_assert(static_cast<int>(mmp::WavefunctionType::EOM_CC) ==
+				  EnumValue(TypeOfWavefunction::EOM_CC),
+			  "WavefunctionType::EOM_CC");
 static_assert(static_cast<int>(mmp::OrbitalType::Unknown) ==
 				  EnumValue(TypeOfOrbital::unknownOrbitalType),
 			  "OrbitalType::Unknown");
@@ -99,7 +114,9 @@ static_assert(static_cast<int>(mmp::OrbitalType::VB2000Molecular) ==
 				  EnumValue(TypeOfOrbital::VB2000MolecularOrbital),
 			  "OrbitalType::VB2000Molecular");
 static_assert((int) mmp::EnergyType::Potential + 1 == (int) NumberEnergyTypes, "EnergyType count");
-static_assert((int) mmp::WavefunctionType::EOM_CC + 1 == (int) NumberWavefunctionTypes, "WavefunctionType count");
+static_assert(static_cast<int>(mmp::WavefunctionType::EOM_CC) + 1 ==
+				  EnumValue(TypeOfWavefunction::NumberWavefunctionTypes),
+			  "WavefunctionType count");
 static_assert(static_cast<int>(mmp::OrbitalType::VB2000Molecular) + 1 ==
 				  EnumValue(TypeOfOrbital::NumOrbitalTypes),
 			  "OrbitalType count");
@@ -195,7 +212,7 @@ public:
 	static mmp::OrbitalSet Convert(const OrbitalRec * o) {
 		mmp::OrbitalSet out;
 		out.label = o->Label;
-		out.wavefunction = (mmp::WavefunctionType) o->BaseWavefunction;
+		out.wavefunction = static_cast<mmp::WavefunctionType>(EnumValue(o->BaseWavefunction));
 		out.orbital_type = static_cast<mmp::OrbitalType>(EnumValue(o->OrbitalType));
 		out.num_alpha = o->NumAlphaOrbs;
 		out.num_beta = o->NumBetaOrbs;

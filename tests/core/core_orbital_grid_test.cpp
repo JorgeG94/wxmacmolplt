@@ -339,7 +339,7 @@ void TestBasisMapConsumers() {
 		OrbitalRec orbitals(1, 0, numFuncs);
 		orbitals.Vectors = mo;
 		orbitals.NumOccupiedAlphaOrbs = 1;
-		orbitals.setOrbitalWavefunctionType(RHF);
+		orbitals.setOrbitalWavefunctionType(TypeOfWavefunction::RHF);
 		Matrix4D identity;
 		InitRotationMatrix(identity);
 		orbitals.RotateVectors(identity, &sb.basis, 3);

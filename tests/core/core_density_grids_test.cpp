@@ -197,16 +197,20 @@ void TestDensity(const char * input) {
 		long betaOrbs;
 	};
 	std::vector<Case> cases(3);
-	cases[0] = {"RHF", RHF, std::vector<float>(static_cast<size_t>(nOccA), 2.0f), noB, nOccB};
-	cases[1] = {"ROHF", ROHF, std::vector<float>(static_cast<size_t>(nOccA), 1.0f), noB, nOccA - 1};
+	cases[0] = {"RHF", TypeOfWavefunction::RHF,
+				std::vector<float>(static_cast<size_t>(nOccA), 2.0f), noB, nOccB};
+	cases[1] = {"ROHF", TypeOfWavefunction::ROHF,
+				std::vector<float>(static_cast<size_t>(nOccA), 1.0f), noB, nOccA - 1};
 	for (long i = 0; i < nOccA - 1; i++) cases[1].occA[static_cast<size_t>(i)] = 2.0f;
-	cases[2] = {"UHF", UHF, std::vector<float>(static_cast<size_t>(nOccA), 1.0f), std::vector<float>(2, 1.0f), 2};
+	cases[2] = {"UHF", TypeOfWavefunction::UHF,
+				std::vector<float>(static_cast<size_t>(nOccA), 1.0f), std::vector<float>(2, 1.0f),
+				2};
 	const std::vector<float> vectorsB(s.orbs->Vectors.rbegin(), s.orbs->Vectors.rend());	// a different beta set
 
 	for (const Case & c : cases) {
 		s.orbs->setOrbitalWavefunctionType(c.type);
 		s.orbs->NumOccupiedBetaOrbs = c.betaOrbs;
-		if (c.type == UHF) {
+		if (c.type == TypeOfWavefunction::UHF) {
 			s.orbs->VectorsB = vectorsB;
 			s.orbs->NumBetaOrbs = s.orbs->NumAlphaOrbs;
 		}

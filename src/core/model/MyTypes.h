@@ -454,9 +454,9 @@ class AODensity {
 		long		Dimension = 0;		//Dimension of the matrix (should always be = to # of basis functions)
 };
 
-typedef enum TypeOfWavefunction {
-	unknownWavefunction=0,
-	RHF=1,
+enum class TypeOfWavefunction : int {
+	unknownWavefunction = 0,
+	RHF = 1,
 	UHF,
 	ROHF,
 	GVB,
@@ -465,9 +465,9 @@ typedef enum TypeOfWavefunction {
 	RHFMP2,
 	TDDFT,
 	EOM_CC,
-	
+
 	NumberWavefunctionTypes
-} TypeOfWavefunction;
+};
 const char * ConvertTypeOfWavefunction(const TypeOfWavefunction & t);
 bool ConvertTypeOfWavefunction(const char * s, TypeOfWavefunction & t);
 enum class TypeOfOrbital : int {
