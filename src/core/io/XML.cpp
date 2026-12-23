@@ -13,6 +13,7 @@
 #include <sstream>
 #include "Globals.h"	// WindowRect
 #include "XML.hpp"
+#include "Log.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -59,7 +60,6 @@ XMLDocument::~XMLDocument(void) {
 }
 
 bool XMLDocument::parse(void) {
-	bool errorsOccurred = false;
 	if (!Buffer) return false;	//nothing to parse
 
 	//simple XML parser
@@ -90,17 +90,16 @@ bool XMLDocument::parse(void) {
 		root->ParseNamespaceTags(tagNames, tagIds);
 		//Finally clear off namespace tags
 		root->StripNamespaceTags();
-	} catch (...) {
+	} catch (const XMLParseError &) {
+		MMP_LOG_ERROR("Parsing XML failed: the document is malformed");
 		root.reset();
-		errorsOccurred = true;
+		return false;
+	} catch (...) {
+		MMP_LOG_CAUGHT("Parsing XML");
+		root.reset();
+		return false;
 	}
-
-	if (errorsOccurred) {
-//		logger.logEvent("XMLDocument: Error parsing message:", QLOG_ERR);
-//		if (Buffer)
-//			logger.logEvent(Buffer, QLOG_ERR);
-	}
-	return (!errorsOccurred);
+	return true;
 }
 
 XMLElement * XMLDocument::getDocumentRoot(void) const {

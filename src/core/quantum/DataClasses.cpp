@@ -23,6 +23,7 @@
 #include "CML.h"
 #include "XML.hpp"
 #include "MMPPrefs.h"
+#include "Log.h"
 #include <algorithm>
 #include <memory>
 #include <vector>
@@ -1517,7 +1518,8 @@ Surface * Surface::ReadSurface(XMLElement * parent) {
 		}
 	}
 	catch (...) {
-		result.reset();
+		MMP_LOG_CAUGHT("Reading a surface from the CML file");
+		result.reset(); // the file is read on without this surface
 	}
 	return result.release();
 }

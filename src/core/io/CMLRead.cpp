@@ -34,6 +34,7 @@
 #include "Internals.h"
 #include "InputData.h"
 #include "Math3D.h"
+#include "Log.h"
 #if defined(WIN32)
 #undef AddAtom
 #endif
@@ -349,6 +350,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 	} catch (UserCancel) {
 		errors++;
 	} catch (...) {
+		MMP_LOG_CAUGHT("Reading the CML file");
 		MessageAlert("XML Exception");
 		errors++;
 	}

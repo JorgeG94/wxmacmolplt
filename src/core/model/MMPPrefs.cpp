@@ -18,6 +18,7 @@
 #include <fstream>
 
 #include "MMPPrefs.h"
+#include "Log.h"
 
 #include <cmath>
 
@@ -332,6 +333,7 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 			}
 		}
 		catch (...) {
+			MMP_LOG_CAUGHT("Reading the default preferences");
 			MessageAlert("XML Exception while parsing the default prefs file. This is bad!");
 		}
 
@@ -379,6 +381,7 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 			}
 		}
 		catch (...) {
+			MMP_LOG_CAUGHT("Reading the user preferences");
 			MessageAlert("XML Exception while parsing the default prefs file. They may be corrupt!");
 		}
 

@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "XML.hpp"  // not self-contained: needs the standard headers above
+#include "Log.h"
 
 #include <cstdio>
 #include <cstring>
@@ -231,9 +232,25 @@ void CheckLongArrayTokens() {
 		  "long values are appended");
 }
 
+/// A document that cannot be parsed is logged, not only refused.
+void CheckParseFailureIsLogged() {
+	std::vector<std::string> errors;
+	mmp::SetLogSink([&errors](const mmp::LogRecord & record) {
+		if (record.level == mmp::LogLevel::Error) errors.push_back(record.message);
+	});
+	auto buffer = std::make_unique<char[]>(32);
+	strcpy(buffer.get(), "<a><b></a>");
+	XMLDocument broken(std::move(buffer), 10);
+	Check(!broken.parse(), "mismatched tags do not parse");
+	mmp::SetLogSink({});
+	Check(errors.size() == 1 && errors[0] == "Parsing XML failed: the document is malformed",
+		  "the parse failure is logged");
+}
+
 }  // namespace
 
 int main() {
+	CheckParseFailureIsLogged();
 	CheckLongArrayTokens();
 	CheckTextEntities();
 	CheckUnknownReference();
