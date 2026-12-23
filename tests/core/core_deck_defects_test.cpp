@@ -85,9 +85,10 @@ void CheckEnumRanges() {
 		  "SetTitle keeps the first line without surrounding blanks");
 
 	StatPtGroup opt;
-	opt.SetMethod(static_cast<short>(StatPt_OptMethod_ConOpt));
-	opt.SetMethod(static_cast<short>(NumberStatPtOptMethods));
-	Check(opt.GetMethod() == StatPt_OptMethod_ConOpt, "SetMethod rejects NumberStatPtOptMethods");
+	opt.SetMethod(static_cast<short>(OptMethod::StatPt_OptMethod_ConOpt));
+	opt.SetMethod(static_cast<short>(OptMethod::NumberStatPtOptMethods));
+	Check(opt.GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_ConOpt),
+		  "SetMethod rejects NumberStatPtOptMethods");
 }
 
 /// The atoms of a fragment definition: the COORDINATES section of a $FRAGNAME

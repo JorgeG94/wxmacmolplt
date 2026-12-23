@@ -751,7 +751,9 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		{"COORD",
 		 [](const Context & c) {
 			 const DataGroup * data = c.input.Data.get();
-			 return data && data->GetCoordType() ? Text(data->GetCoordText()) : std::nullopt;
+			 return data && data->GetCoordType() != CoordinateType::invalidCoordinateType
+						? Text(data->GetCoordText())
+						: std::nullopt;
 		 }},
 		{"UNITS",
 		 [](const Context & c) { return Flag(c.input.Data && c.input.Data->GetUnits(), "BOHR"); }},

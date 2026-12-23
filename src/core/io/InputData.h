@@ -438,20 +438,20 @@ class BasisGroup {
 		void ReadXML(XMLElement * parent);
 };
 
-enum CoordinateType {
-	invalidCoordinateType=0,
+enum class CoordinateType : int {
+	invalidCoordinateType = 0,
 	UniqueCoordType,
 	HINTCoordType,
 	CartesianCoordType,
 	ZMTCoordType,
 	ZMTMPCCoordType,
-	
+
 	NumberCoordinateTypes
 };
 class DataGroup {
 	private:
 		std::string	Title;	///< empty when there is no title
-		short		Coord;
+		CoordinateType Coord;
 		short		NumZVar;
 		char		PointGroup;
 		char		PGroupOrder;
@@ -472,7 +472,7 @@ class DataGroup {
 		const char * GetTitle(void) const;
 		CoordinateType GetCoordType(void) const;
 		static const char * GetCoordTypeText(CoordinateType t);
-		const char * GetCoordText(void) const {return GetCoordTypeText((CoordinateType) Coord);};
+		const char * GetCoordText(void) const { return GetCoordTypeText(Coord); };
 		CoordinateType SetCoordType(std::string_view CoordText);
 		CoordinateType SetCoordType(CoordinateType NewType);
 		bool GetUnits(void) const {return ((Options&1)?true:false);};
@@ -497,21 +497,21 @@ class DataGroup {
 		void WriteXML(XMLElement * parent) const;
 		void ReadXML(XMLElement * parent);
 };
-typedef enum EFRAG_PolMethods {
-	invalidPolMethod=0,
+enum class EFRAG_PolMethods : int {
+	invalidPolMethod = 0,
 	FRGSCF_PolMethod,
 	SCF_PolMethod,
-	
+
 	NumEFragPolMethods
-} EFRAG_PolMethods;
-typedef enum EFRAG_PositionTypes {
-	invalidEFragPositionType=0,
+};
+enum class EFRAG_PositionTypes : int {
+	invalidEFragPositionType = 0,
 	Optimize_Position,
 	Fixed_Position,
 	EFOPT_Position,
-	
+
 	NumEFragPositionTypes
-} EFRAG_PositionTypes;
+};
 
 /// EffectiveFragmentsGroup stores the options for the EFRAG group, but not the actual fragments
 class EffectiveFragmentsGroup {
@@ -540,8 +540,14 @@ class EffectiveFragmentsGroup {
 		bool SetPolMethod(std::string_view v);
 		bool PolMethodIsDefault(void) const {return ((flags & 2)?false:true);};
 		void PolMethodIsDefault(bool v) {flags = (flags & 0xFD) + (v ? 2 : 0);};
-		EFRAG_PolMethods PolMethod(void) const {return ((flags & 4)?SCF_PolMethod:FRGSCF_PolMethod);};
-		void PolMethod(EFRAG_PolMethods v) {flags = (flags & 0xFB) + ((v==SCF_PolMethod) ? 4 : 0); PolMethodIsDefault(false);};
+		EFRAG_PolMethods PolMethod(void) const {
+			return ((flags & 4) ? EFRAG_PolMethods::SCF_PolMethod
+								: EFRAG_PolMethods::FRGSCF_PolMethod);
+		};
+		void PolMethod(EFRAG_PolMethods v) {
+			flags = (flags & 0xFB) + ((v == EFRAG_PolMethods::SCF_PolMethod) ? 4 : 0);
+			PolMethodIsDefault(false);
+		};
 		bool PositionIsDefault(void) const {return ((flags & 8)?false:true);};
 		void PositionIsDefault(bool v) {flags = (flags & 0xF7) + (v ? 8 : 0);};
 		bool SetPositionType(std::string_view v);
@@ -898,22 +904,22 @@ class DFTGroup {
 		void WriteXML(XMLElement * parent) const;
 		void ReadXML(XMLElement * parent);
 };
-enum OptMethod {
-	invalidOptMethodType=0,
+enum class OptMethod : int {
+	invalidOptMethodType = 0,
 	StatPt_OptMethod_NR,
 	StatPt_OptMethod_RFO,
 	StatPt_OptMethod_QA,
 	StatPt_OptMethod_Schlegel,
 	StatPt_OptMethod_ConOpt,
-	
+
 	NumberStatPtOptMethods
 };
-enum HessUpdateMethod {
-	invalidHessUpdateMethodType=0,
+enum class HessUpdateMethod : int {
+	invalidHessUpdateMethodType = 0,
 	StatPt_HessUpdateMethod_Guess,
 	StatPt_HessUpdateMethod_Read,
 	StatPt_HessUpdateMethod_Calc,
-	
+
 	NumberStatPtHessUpdateMethods
 };
 /**
@@ -955,7 +961,10 @@ class StatPtGroup {
 		inline void SetModeFollow(long NewVal) {if (NewVal>0) ModeFollow = NewVal;};
 		static const char * GetMethodText(OptMethod d);
 		inline short GetMethod(void) const {return method;};
-		inline void SetMethod(short NewVal) {if ((NewVal>0)&&(NewVal<NumberStatPtOptMethods)) method = NewVal;};
+		inline void SetMethod(short NewVal) {
+			if ((NewVal > 0) && (NewVal < EnumValue(OptMethod::NumberStatPtOptMethods)))
+				method = NewVal;
+		};
 		bool SetMethod(std::string_view text);
 		inline short GetMaxSteps(void) const {return MaxSteps;};
 		inline void SetMaxSteps(short NewVal) {if (NewVal>0) MaxSteps = NewVal;};

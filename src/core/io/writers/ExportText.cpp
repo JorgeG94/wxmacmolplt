@@ -47,8 +47,8 @@ void WriteGamessData(BufferFile & out, MoleculeData & data, WinPrefs & prefs, bo
 		MainData->SetCurrentFrame(1);
 		MainData->SetCurrentFrame(savedFrame);
 
-		if ((lInputOptions->Data->GetCoordType() == ZMTCoordType)||
-			(lInputOptions->Data->GetCoordType() == ZMTMPCCoordType)) {
+		if ((lInputOptions->Data->GetCoordType() == CoordinateType::ZMTCoordType) ||
+			(lInputOptions->Data->GetCoordType() == CoordinateType::ZMTMPCCoordType)) {
 			//If we are using internals update their values after restoring the frame
 			Internals * IntCoords = MainData->GetInternalCoordinates();
 			MOPacInternals * mInts = NULL;

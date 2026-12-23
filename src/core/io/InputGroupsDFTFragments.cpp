@@ -435,9 +435,9 @@ const char * EffectiveFragmentsGroup::ConvertCoordToText(int t) {
 }
 const char * EffectiveFragmentsGroup::ConvertPolMethodToText(EFRAG_PolMethods t) {
 	switch (t) {
-		case FRGSCF_PolMethod:
+		case EFRAG_PolMethods::FRGSCF_PolMethod:
 			return "FRGSCF";
-		case SCF_PolMethod:
+		case EFRAG_PolMethods::SCF_PolMethod:
 			return "SCF";
 		default:
 			LogMessage("Invalid Pol Method in ConvertPolMethodToText");
@@ -446,11 +446,11 @@ const char * EffectiveFragmentsGroup::ConvertPolMethodToText(EFRAG_PolMethods t)
 }
 const char * EffectiveFragmentsGroup::ConvertPositionMethodToText(EFRAG_PositionTypes t) {
 	switch (t) {
-		case Optimize_Position:
+		case EFRAG_PositionTypes::Optimize_Position:
 			return "OPTIMIZE";
-		case Fixed_Position:
+		case EFRAG_PositionTypes::Fixed_Position:
 			return "FIXED";
-		case EFOPT_Position:
+		case EFRAG_PositionTypes::EFOPT_Position:
 			return "EFOPT";
 		default:
 			LogMessage("Invalid position method in ConvertPositionMethodToText");
@@ -468,7 +468,8 @@ bool EffectiveFragmentsGroup::SetCoordinatesType(std::string_view tag) {
 	return false;
 }
 bool EffectiveFragmentsGroup::SetPolMethod(std::string_view tag) {
-	for (int i=FRGSCF_PolMethod; i<NumEFragPolMethods; i++) {
+	for (int i = EnumValue(EFRAG_PolMethods::FRGSCF_PolMethod);
+		 i < EnumValue(EFRAG_PolMethods::NumEFragPolMethods); i++) {
 		if (mmp::deck::IsKeyword(tag, ConvertPolMethodToText((EFRAG_PolMethods)i))) {
 			PolMethod((EFRAG_PolMethods) i);
 			return true;
@@ -477,7 +478,8 @@ bool EffectiveFragmentsGroup::SetPolMethod(std::string_view tag) {
 	return false;
 }
 bool EffectiveFragmentsGroup::SetPositionType(std::string_view tag) {
-	for (int i=Optimize_Position; i<NumEFragPositionTypes; i++) {
+	for (int i = EnumValue(EFRAG_PositionTypes::Optimize_Position);
+		 i < EnumValue(EFRAG_PositionTypes::NumEFragPositionTypes); i++) {
 		if (mmp::deck::IsKeyword(tag, ConvertPositionMethodToText((EFRAG_PositionTypes)i))) {
 			PositionMethod((EFRAG_PositionTypes) i);
 			return true;

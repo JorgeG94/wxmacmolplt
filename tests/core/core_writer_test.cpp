@@ -165,14 +165,21 @@ void SetterRangeChecks() {
 	Check(input.Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF,
 		  "SetSCFType ignores the invalid type");
 
-	input.Data->SetCoordType(CartesianCoordType);
-	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes + 3)) == invalidCoordinateType,
-		"SetCoordType reports a value past the last type as invalid");
-	Check(input.Data->GetCoordType() == CartesianCoordType, "SetCoordType ignores a value past the last type");
-	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes)) == invalidCoordinateType,
-		"SetCoordType rejects the count of types");
-	Check(input.Data->SetCoordType(invalidCoordinateType) == invalidCoordinateType, "SetCoordType rejects the invalid type");
-	Check(input.Data->GetCoordType() == CartesianCoordType, "SetCoordType keeps the type after a rejected value");
+	input.Data->SetCoordType(CoordinateType::CartesianCoordType);
+	Check(input.Data->SetCoordType(
+			  static_cast<CoordinateType>(EnumValue(CoordinateType::NumberCoordinateTypes) + 3)) ==
+			  CoordinateType::invalidCoordinateType,
+		  "SetCoordType reports a value past the last type as invalid");
+	Check(input.Data->GetCoordType() == CoordinateType::CartesianCoordType,
+		  "SetCoordType ignores a value past the last type");
+	Check(input.Data->SetCoordType(static_cast<CoordinateType>(
+			  CoordinateType::NumberCoordinateTypes)) == CoordinateType::invalidCoordinateType,
+		  "SetCoordType rejects the count of types");
+	Check(input.Data->SetCoordType(CoordinateType::invalidCoordinateType) ==
+			  CoordinateType::invalidCoordinateType,
+		  "SetCoordType rejects the invalid type");
+	Check(input.Data->GetCoordType() == CoordinateType::CartesianCoordType,
+		  "SetCoordType keeps the type after a rejected value");
 
 	input.Basis->SetPolar(GAMESS_BS_Common_Polar);
 	input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(NumGAMESSBSPolarItems + 3));
@@ -435,7 +442,8 @@ std::string DftDecks() {
 
 std::string StatPtDecks() {
 	std::string all;
-	for (int method = StatPt_OptMethod_NR; method < NumberStatPtOptMethods; method++) {
+	for (int method = EnumValue(OptMethod::StatPt_OptMethod_NR);
+		 method < EnumValue(OptMethod::NumberStatPtOptMethods); method++) {
 		all += Section(std::string("optimize with ") + StatPtGroup::GetMethodText(static_cast<OptMethod>(method)),
 			WaterDeck([method](MoleculeData &, InputData & input) {
 				input.Control->SetRunType(OptimizeRun);
@@ -451,14 +459,16 @@ std::string StatPtDecks() {
 		input.StatPt->SetMinRadius(0.05f);
 		input.StatPt->SetStatJump(0.02f);
 		input.StatPt->SetModeFollow(2);
-		input.StatPt->SetHessMethod(static_cast<short>(StatPt_HessUpdateMethod_Calc));
+		input.StatPt->SetHessMethod(
+			static_cast<short>(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
 		input.StatPt->SetHessRecalcInterval(5);
 		input.StatPt->SetRadiusUpdate(true);
 		input.StatPt->SetStatPoint(true);
 		input.StatPt->SetAlwaysPrintOrbs(true);
 		input.StatPt->SetHessFlag(true);
 	}));
-	for (int update = StatPt_HessUpdateMethod_Guess; update < NumberStatPtHessUpdateMethods; update++) {
+	for (int update = EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Guess);
+		 update < EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods); update++) {
 		all += Section(std::string("optimize, Hessian ") + StatPtGroup::GetHessUpdateMethodText(static_cast<HessUpdateMethod>(update)),
 			WaterDeck([update](MoleculeData &, InputData & input) {
 				input.Control->SetRunType(OptimizeRun);
@@ -518,11 +528,14 @@ std::string GuessMoreadWithoutBasisDeck() {
 
 std::string DataDecks() {
 	std::string all;
-	const CoordinateType coords[] = {UniqueCoordType, HINTCoordType, CartesianCoordType, ZMTCoordType, ZMTMPCCoordType};
+	const CoordinateType coords[] = {CoordinateType::UniqueCoordType, CoordinateType::HINTCoordType,
+									 CoordinateType::CartesianCoordType,
+									 CoordinateType::ZMTCoordType, CoordinateType::ZMTMPCCoordType};
 	for (CoordinateType coord : coords) {
 		all += Section(std::string("COORD=") + DataGroup::GetCoordTypeText(coord), WaterDeck([coord](MoleculeData &, InputData & input) {
 			input.Data->SetCoordType(coord);
-			if (coord == ZMTCoordType || coord == ZMTMPCCoordType) input.Data->SetNumZVar(3);
+			if (coord == CoordinateType::ZMTCoordType || coord == CoordinateType::ZMTMPCCoordType)
+				input.Data->SetNumZVar(3);
 		}));
 	}
 	for (int group = GAMESS_C1; group < NumberGAMESSPointGroups; group++) {
@@ -985,8 +998,8 @@ int main(int argc, char ** argv) {
 	Case("zmat-coordinates.txt", [&] {return ZMatrixOutput(source, 0);});
 	Case("zmat-mpc-coordinates.txt", [&] {return ZMatrixOutput(source, 1);});
 	Case("zmat-group.txt", [&] {return ZMatrixOutput(source, 2);});
-	Case("zmat-deck.inp", [&] {return ZMatrixDeck(source, ZMTCoordType);});
-	Case("zmat-mpc-deck.inp", [&] {return ZMatrixDeck(source, ZMTMPCCoordType);});
+	Case("zmat-deck.inp", [&] { return ZMatrixDeck(source, CoordinateType::ZMTCoordType); });
+	Case("zmat-mpc-deck.inp", [&] { return ZMatrixDeck(source, CoordinateType::ZMTMPCCoordType); });
 
 	// POV-Ray export
 	Case("pov-export.pov", [&] {return PovOutput(source, false);});

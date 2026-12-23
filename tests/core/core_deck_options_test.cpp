@@ -340,7 +340,9 @@ std::string ControlCases() {
 		Each<int>("ecp", Range(GAMESS_BS_ECP_Read, NumGAMESSBSECPItems - 1),
 				  [](State & s, int v) { s.input->Basis->SetECPPotential(static_cast<short>(v)); }),
 		Each<int>(
-			"coord", Range(UniqueCoordType, ZMTMPCCoordType),
+			"coord",
+			Range(EnumValue(CoordinateType::UniqueCoordType),
+				  EnumValue(CoordinateType::ZMTMPCCoordType)),
 			[](State & s, int v) { s.input->Data->SetCoordType(static_cast<CoordinateType>(v)); }),
 		Flag("bohr", [](State & s) { s.input->Data->SetUnits(true); }),
 		Each<int>("nzvar", {3, 30},
@@ -651,7 +653,7 @@ std::string HessianCases() {
 			 [](State & s) {
 				 if (s.input->StatPt)
 					 s.input->StatPt->SetHessMethod(
-						 static_cast<short>(StatPt_HessUpdateMethod_Calc));
+						 static_cast<short>(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
 			 }),
 		Flag("hssend",
 			 [](State & s) {
@@ -709,7 +711,7 @@ std::string StatPtCases() {
 		Each<int>("nstep", {1, 50},
 				  [](State & s, int v) { s.input->StatPt->SetMaxSteps(static_cast<short>(v)); }),
 		// NumberStatPtOptMethods is one past the last method; the setter rejects it.
-		Each<int>("method", Range(1, NumberStatPtOptMethods),
+		Each<int>("method", Range(1, EnumValue(OptMethod::NumberStatPtOptMethods)),
 				  [](State & s, int v) { s.input->StatPt->SetMethod(static_cast<short>(v)); }),
 		real("dxmax", {0.3, 1.0e-7}, &StatPtGroup::SetInitRadius),
 		Flag("notrupd", [](State & s) { s.input->StatPt->SetRadiusUpdate(false); }),
@@ -718,7 +720,7 @@ std::string StatPtCases() {
 		Flag("ifolow", [](State & s) { s.input->StatPt->SetModeFollow(2); }),
 		Flag("stpt", [](State & s) { s.input->StatPt->SetStatPoint(true); }),
 		real("ststep", {0.01, 0.010001, 0.02}, &StatPtGroup::SetStatJump),
-		Each<int>("hess", Range(1, NumberStatPtHessUpdateMethods - 1),
+		Each<int>("hess", Range(1, EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods) - 1),
 				  [](State & s, int v) { s.input->StatPt->SetHessMethod(static_cast<short>(v)); }),
 		Each<int>("ihrep", {1, 5},
 				  [](State & s, int v) {
@@ -822,7 +824,9 @@ std::string DataCases(const std::string & source) {
 	Matrix m(write);
 	const Settings settings = {
 		Each<int>(
-			"coord", {UniqueCoordType, HINTCoordType, CartesianCoordType},
+			"coord",
+			{EnumValue(CoordinateType::UniqueCoordType), EnumValue(CoordinateType::HINTCoordType),
+			 EnumValue(CoordinateType::CartesianCoordType)},
 			[](State & s, int v) { s.input->Data->SetCoordType(static_cast<CoordinateType>(v)); }),
 		Each<int>("group", Range(GAMESS_C1, NumberGAMESSPointGroups - 1),
 				  [](State & s, int v) {

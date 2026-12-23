@@ -615,15 +615,15 @@ void StatPtGroup::InitData(void) {
 }
 const char * StatPtGroup::GetMethodText(OptMethod type) {
 	switch (type) {
-		case StatPt_OptMethod_NR:
+		case OptMethod::StatPt_OptMethod_NR:
 			return "NR";
-		case StatPt_OptMethod_RFO:
+		case OptMethod::StatPt_OptMethod_RFO:
 			return "RFO";
-		case StatPt_OptMethod_QA:
+		case OptMethod::StatPt_OptMethod_QA:
 			return "QA";
-		case StatPt_OptMethod_Schlegel:
+		case OptMethod::StatPt_OptMethod_Schlegel:
 			return "SCHLEGEL";
-		case StatPt_OptMethod_ConOpt:
+		case OptMethod::StatPt_OptMethod_ConOpt:
 			return "CONOPT";
 		default:
 			LogMessage("Invalid method in GetMethodText");
@@ -631,7 +631,8 @@ const char * StatPtGroup::GetMethodText(OptMethod type) {
 	return "invalid";
 }
 bool StatPtGroup::SetMethod(std::string_view text) {
-	for (int i=StatPt_OptMethod_NR; i<NumberStatPtOptMethods; i++) {
+	for (int i = EnumValue(OptMethod::StatPt_OptMethod_NR);
+		 i < EnumValue(OptMethod::NumberStatPtOptMethods); i++) {
 		if (mmp::deck::IsKeyword(text, GetMethodText((OptMethod)i))) {
 			SetMethod(i);
 			return true;
@@ -641,11 +642,11 @@ bool StatPtGroup::SetMethod(std::string_view text) {
 }
 const char * StatPtGroup::GetHessUpdateMethodText(HessUpdateMethod type) {
 	switch (type) {
-		case StatPt_HessUpdateMethod_Guess:
+		case HessUpdateMethod::StatPt_HessUpdateMethod_Guess:
 			return "GUESS";
-		case StatPt_HessUpdateMethod_Read:
+		case HessUpdateMethod::StatPt_HessUpdateMethod_Read:
 			return "READ";
-		case StatPt_HessUpdateMethod_Calc:
+		case HessUpdateMethod::StatPt_HessUpdateMethod_Calc:
 			return "CALC";
 		default:
 			LogMessage("Invalid hess update in GetHessUpdateMethodText");
@@ -653,7 +654,8 @@ const char * StatPtGroup::GetHessUpdateMethodText(HessUpdateMethod type) {
 	return "invalid";
 }
 bool StatPtGroup::SetHessMethod(std::string_view text) {
-	for (int i=StatPt_HessUpdateMethod_Guess; i<NumberStatPtHessUpdateMethods; i++) {
+	for (int i = EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Guess);
+		 i < EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods); i++) {
 		if (mmp::deck::IsKeyword(text, GetHessUpdateMethodText((HessUpdateMethod)i))) {
 			SetHessMethod(i);
 			return true;
@@ -675,15 +677,15 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		{"NSTEP", [](const Context & c) { return Int(c.opt.GetMaxSteps()); }},
 		{"Method",
 		 [](const Context & c) {
-			 const short method = c.opt.GetMethod();
-			 return method != StatPt_OptMethod_QA ? Text(GetMethodText((OptMethod)method))
-												  : std::nullopt;
+			 const OptMethod method = static_cast<OptMethod>(c.opt.GetMethod());
+			 return method != OptMethod::StatPt_OptMethod_QA ? Text(GetMethodText(method))
+															 : std::nullopt;
 		 }},
 		//DXMAX if non-default and method is not NR
 		{"DXMAX",
 		 [](const Context & c) {
-			 const bool set =
-				 c.opt.GetInitRadius() != 0.0 && c.opt.GetMethod() != StatPt_OptMethod_NR;
+			 const bool set = c.opt.GetInitRadius() != 0.0 &&
+							  c.opt.GetMethod() != EnumValue(OptMethod::StatPt_OptMethod_NR);
 			 return set ? Real(c.opt.GetInitRadius()) : std::nullopt;
 		 }},
 		{"TRUPD",
@@ -725,14 +727,14 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	if ((runType != OptimizeRun)&&(runType != SadPointRun)&&
 		(runType != G3MP2)) return;	//only punch for optimize and sadpoint runs
 
-	const bool trustRadius =
-		GetMethod() == StatPt_OptMethod_RFO || GetMethod() == StatPt_OptMethod_QA;
+	const bool trustRadius = GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_RFO) ||
+							 GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_QA);
 	File->WriteLine(" $STATPT ", false);
 	WriteKeywords(File, keywords, Context{*this, runType, trustRadius});
 	File->WriteLine("$END", true);
 	//When HESS=READ emit a warning so the user knows they must manually add the $HESS group
-	if ((GetHessMethod() == StatPt_HessUpdateMethod_Read)||
-		((GetHessMethod()==0)&&(runType == SadPointRun))) {
+	if ((GetHessMethod() == EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Read)) ||
+		((GetHessMethod() == 0) && (runType == SadPointRun))) {
 		MessageAlert("You must manually add a $HESS group to the input file!");
 		File->WriteLine("! A $HESS group must be manually added to this file!", true);
 	}

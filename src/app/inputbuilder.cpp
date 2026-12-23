@@ -2003,8 +2003,8 @@ void InputBuilderWindow::SetupDataItems() {
 		titleText->SetValue(wxString(_T("Title")));
     
     // coordTypeChoice
-    itemValue = TmpInputRec->Data->GetCoordType();
-    if(itemValue == 0) itemValue = 1;
+	itemValue = EnumValue(TmpInputRec->Data->GetCoordType());
+	if(itemValue == 0) itemValue = 1;
     coordTypeChoice->SetSelection(itemValue - 1);
     
     // unitChoice

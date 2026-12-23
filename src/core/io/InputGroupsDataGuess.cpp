@@ -35,7 +35,8 @@ DataGroup::DataGroup(void) {
 }
 void DataGroup::InitData(void) {
 	Title.clear();
-	Coord = NumZVar = 0;
+	Coord = CoordinateType::invalidCoordinateType;
+	NumZVar = 0;
 	PointGroup = 1;
 	PGroupOrder = Options = 0;
 	SetUseSym(true);
@@ -147,20 +148,18 @@ short DataGroup::SetTitle(std::string_view NewTitle) {
 const char * DataGroup::GetTitle(void) const {
 	return Title.empty() ? NULL : Title.c_str();
 }
-CoordinateType DataGroup::GetCoordType(void) const {
-	return (CoordinateType) Coord;
-}
+CoordinateType DataGroup::GetCoordType(void) const { return Coord; }
 const char * DataGroup::GetCoordTypeText(CoordinateType t) {
 	switch (t) {
-		case UniqueCoordType:
+		case CoordinateType::UniqueCoordType:
 			return "UNIQUE";
-		case HINTCoordType:
+		case CoordinateType::HINTCoordType:
 			return "HINT";
-		case CartesianCoordType:
+		case CoordinateType::CartesianCoordType:
 			return "CART";
-		case ZMTCoordType:
+		case CoordinateType::ZMTCoordType:
 			return "ZMT";
-		case ZMTMPCCoordType:
+		case CoordinateType::ZMTMPCCoordType:
 			return "ZMTMPC";
 		default:
 			LogMessage("Unknown coord type in GetCoordTypeText");
@@ -168,21 +167,24 @@ const char * DataGroup::GetCoordTypeText(CoordinateType t) {
 	return "invalid";
 }
 CoordinateType DataGroup::SetCoordType(std::string_view CoordText) {
-	CoordinateType NewCoord = invalidCoordinateType;
-	for (int i=1; i<NumberCoordinateTypes; i++) {
+	CoordinateType NewCoord = CoordinateType::invalidCoordinateType;
+	for (int i = 1; i < EnumValue(CoordinateType::NumberCoordinateTypes); i++) {
 		if (mmp::deck::IsKeyword(CoordText, GetCoordTypeText((CoordinateType)i))) {
 			NewCoord = (CoordinateType) i;
 			break;
 		}
 	}
-	if (NewCoord<=invalidCoordinateType) return invalidCoordinateType;
+	if (NewCoord <= CoordinateType::invalidCoordinateType)
+		return CoordinateType::invalidCoordinateType;
 	Coord = NewCoord;
-	return (CoordinateType) Coord;
+	return Coord;
 }
 CoordinateType DataGroup::SetCoordType(CoordinateType NewType) {
-	if ((NewType<UniqueCoordType)||(NewType>=NumberCoordinateTypes)) return invalidCoordinateType;
+	if ((NewType < CoordinateType::UniqueCoordType) ||
+		(NewType >= CoordinateType::NumberCoordinateTypes))
+		return CoordinateType::invalidCoordinateType;
 	Coord = NewType;
-	return (CoordinateType) Coord;
+	return Coord;
 }
 bool DataGroup::SetUnits(bool NewType) {
 	if (Options & 1) Options -= 1;
@@ -237,36 +239,41 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 	if ((PointGroup!=0)&&(PointGroup!=1)) File->WriteLine("", true);
 	if (! MainData->InputOptions->FMO.IsFMOActive()) {
 			//coordinates
-		if (Coord == ZMTCoordType) {	//"normal" style z-matrix
-			Internals * IntCoords = MainData->GetInternalCoordinates();
-			if (!IntCoords) {
-				MainData->InitializeInternals();
-				IntCoords = MainData->GetInternalCoordinates();
-			}
-			if (IntCoords) IntCoords->WriteCoordinatesToFile(File, MainData, Prefs);
-		} else if (Coord == ZMTMPCCoordType) {
-			Internals * IntCoords = MainData->GetInternalCoordinates();
-			if (!IntCoords) {
-				MainData->InitializeInternals();
-				IntCoords = MainData->GetInternalCoordinates();
-			}
-			if (IntCoords) IntCoords->WriteMPCZMatCoordinatesToFile(File, MainData, Prefs);
-		} else {
-			if (Coord <= UniqueCoordType) MainData->GenerateSymmetryUniqueAtoms(1.0E-3);
-			for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
-				if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
-					if ((Coord > UniqueCoordType)||(cFrame->Atoms[iatom].IsSymmetryUnique())) {
-						const std::string AtomLabel = Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1);
-						File->WriteLine(mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f",
-							AtomLabel.c_str(), (float) (cFrame->Atoms[iatom].GetType()), 
-							cFrame->Atoms[iatom].Position.x*unitConversion,
-							cFrame->Atoms[iatom].Position.y*unitConversion,
-							cFrame->Atoms[iatom].Position.z*unitConversion), true);
-						if (BasisTest) lBasis->WriteBasis(File, iatom);
+			if (Coord == CoordinateType::ZMTCoordType) { //"normal" style z-matrix
+				Internals * IntCoords = MainData->GetInternalCoordinates();
+				if (!IntCoords) {
+					MainData->InitializeInternals();
+					IntCoords = MainData->GetInternalCoordinates();
+				}
+				if (IntCoords) IntCoords->WriteCoordinatesToFile(File, MainData, Prefs);
+			} else if (Coord == CoordinateType::ZMTMPCCoordType) {
+				Internals * IntCoords = MainData->GetInternalCoordinates();
+				if (!IntCoords) {
+					MainData->InitializeInternals();
+					IntCoords = MainData->GetInternalCoordinates();
+				}
+				if (IntCoords) IntCoords->WriteMPCZMatCoordinatesToFile(File, MainData, Prefs);
+			} else {
+				if (Coord <= CoordinateType::UniqueCoordType)
+					MainData->GenerateSymmetryUniqueAtoms(1.0E-3);
+				for (int iatom = 0; iatom < cFrame->GetNumAtoms(); iatom++) {
+					if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
+						if ((Coord > CoordinateType::UniqueCoordType) ||
+							(cFrame->Atoms[iatom].IsSymmetryUnique())) {
+							const std::string AtomLabel =
+								Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType() - 1);
+							File->WriteLine(
+								mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f", AtomLabel.c_str(),
+											(float)(cFrame->Atoms[iatom].GetType()),
+											cFrame->Atoms[iatom].Position.x * unitConversion,
+											cFrame->Atoms[iatom].Position.y * unitConversion,
+											cFrame->Atoms[iatom].Position.z * unitConversion),
+								true);
+							if (BasisTest) lBasis->WriteBasis(File, iatom);
+						}
 					}
 				}
 			}
-		}
 	} else {
 		//For FMO runs instead of the coordinates emit one line per atom type
 		//First determine the list of unique atom types
@@ -382,7 +389,8 @@ void DataGroup::WriteXML(XMLElement * parent) const {
 			t->addAttribute(CML_convert(MMP_IODGPointGroupOrder), line);
 		}
 	}
-	if (Coord) Ele->addChildElement(CML_convert(MMP_IODGCoordType), GetCoordTypeText((CoordinateType) Coord));
+	if (Coord != CoordinateType::invalidCoordinateType)
+		Ele->addChildElement(CML_convert(MMP_IODGCoordType), GetCoordTypeText(Coord));
 	if (GetNumZVar()) {
 		snprintf(line, kMaxLineLength, "%d", GetNumZVar());
 		Ele->addChildElement(CML_convert(MMP_IODGNumZVars), line);
