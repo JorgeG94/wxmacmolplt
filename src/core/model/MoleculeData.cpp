@@ -36,9 +36,8 @@
 
 MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	this->MolWin = MolWin;
-	cFrame = Frames = new Frame(MolWin);
-	CurrentFrame=1;
-	NumFrames = 1;
+	Frames.push_back(std::make_unique<Frame>(MolWin));
+	SelectFirstFrame();
 	MaxAtoms = 0;
 	MaxSize=0.5;
 	WindowSize=3.0;
@@ -48,11 +47,9 @@ MoleculeData::MoleculeData(MoleculeOwner *MolWin) {
 	constrain_anno_id = -1;
 }
 MoleculeData::~MoleculeData(void) {
-	while (Frames) {
-		cFrame = Frames->GetNextFrame();
-		delete Frames;
-		Frames = cFrame;
-	}
+	//The frames go first, while the rest of the molecule still exists.
+	cFrame = NULL;
+	Frames.clear();
 }
 bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 	//Room for at least this many; a frame that already has more keeps it. The frame's
@@ -77,100 +74,72 @@ bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 	return true;
 }
 const Frame * MoleculeData::GetFrame(long index) const {
-	if (index < 0) return NULL;
-	const Frame * frame = Frames;
-	while (frame && index-- > 0) frame = frame->GetNextFrame();
-	return frame;
+	if (index < 0 || index >= GetNumFrames()) return NULL;
+	return Frames[static_cast<std::size_t>(index)].get();
 }
 Frame * MoleculeData::GetFrame(long index) {
 	return const_cast<Frame *>(static_cast<const MoleculeData *>(this)->GetFrame(index));
 }
 const Frame * MoleculeData::GetPreviousFramePtr(void) const {
-	return cFrame->PreviousFrame;
+	return GetFrame(static_cast<long>(CurrentIndex) - 1);
 }
 Frame * MoleculeData::GetNextFramePtr(void) {
-	return cFrame->NextFrame;
+	return GetFrame(static_cast<long>(CurrentIndex) + 1);
 }
 /*Call to position a frame in the frame list according to the xcoord (time or IRC value)
   routine returns a new empty frame ptr in the frame list*/
-Frame * MoleculeData::LocateNewFrame(float XPosition)
-{	Frame * lNewFrame;
-
-	Frame * lFrame = cFrame;
-	if (XPosition < lFrame->time) {
-		while (XPosition < lFrame->time) {
-			if (lFrame->PreviousFrame)
-				lFrame = lFrame->PreviousFrame;
+Frame * MoleculeData::LocateNewFrame(float XPosition) {
+	//Search from the current frame, then settle on the position to insert at.
+	std::size_t at = CurrentIndex;
+	if (XPosition < Frames[at]->time) {
+		while (XPosition < Frames[at]->time) {
+			if (at > 0)
+				at--;
 			else
 				break;
 		}
-		if (lFrame->time < XPosition) lFrame = lFrame->NextFrame;
-		if ((lFrame->time-XPosition) < 1.0E-6) return NULL; /*duplicate point*/
-		lNewFrame = new Frame(MolWin);
-		if (lNewFrame == NULL) throw MemoryError();
-		lNewFrame->PreviousFrame = lFrame->PreviousFrame;
-		lFrame->PreviousFrame = lNewFrame;
-		lNewFrame->NextFrame = lFrame;
-		if (lNewFrame->PreviousFrame) lNewFrame->PreviousFrame->NextFrame = lNewFrame;
+		if (Frames[at]->time < XPosition) at++;
+		if ((Frames[at]->time - XPosition) < 1.0E-6) return NULL; /*duplicate point*/
 	} else {
-		while (XPosition > lFrame->time) {
-			if (lFrame->NextFrame)
-				lFrame = lFrame->NextFrame;
+		while (XPosition > Frames[at]->time) {
+			if (at + 1 < Frames.size())
+				at++;
 			else
 				break;
 		}
-		if (lFrame->time > XPosition) lFrame = lFrame->PreviousFrame;
-		if ((XPosition-lFrame->time) < 1.0E-6) return NULL; /*duplicate point*/
-		lNewFrame = new Frame(MolWin);
-		if (lNewFrame == NULL) throw MemoryError();
-		lNewFrame->NextFrame = lFrame->NextFrame;
-		lFrame->NextFrame = lNewFrame;
-		lNewFrame->PreviousFrame = lFrame;
-		if (lNewFrame->NextFrame) lNewFrame->NextFrame->PreviousFrame = lNewFrame;
+		if (Frames[at]->time > XPosition) at--;
+		if ((XPosition - Frames[at]->time) < 1.0E-6) return NULL; /*duplicate point*/
+		at++;
 	}
-	if (lNewFrame->PreviousFrame == NULL) Frames = lNewFrame;
-	cFrame = lNewFrame;
-	lNewFrame->time = XPosition;
-	lFrame = Frames;
-	for (CurrentFrame=1; lFrame!=lNewFrame; CurrentFrame++)
-		lFrame = lFrame->NextFrame;
-	NumFrames ++;
-	return lNewFrame;
+	Frames.insert(Frames.begin() + static_cast<std::ptrdiff_t>(at),
+				  std::make_unique<Frame>(MolWin));
+	SelectFrame(at);
+	cFrame->time = XPosition;
+	CurrentFrame = static_cast<long>(at) + 1;
+	return cFrame;
 } /*LocateNewFrame*/
 
 Frame * MoleculeData::AddFrame(long NumAtoms, long NumBonds) {
-	Frame * temp = new Frame(MolWin);
-	if (!temp) throw MemoryError();
-	if (cFrame->NextFrame) {
-		cFrame->NextFrame->PreviousFrame = temp;
-		temp->NextFrame = cFrame->NextFrame;
-	}
-	temp->PreviousFrame = cFrame;
-	cFrame->NextFrame = temp;
-	cFrame = temp;
-	
+	Frames.insert(Frames.begin() + static_cast<std::ptrdiff_t>(CurrentIndex) + 1,
+				  std::make_unique<Frame>(MolWin));
+	SelectFrame(CurrentIndex + 1);
+
 	if (!SetupFrameMemory(NumAtoms, NumBonds)) throw MemoryError();
-	NumFrames++;
 	CurrentFrame++;
-	return temp;
+	return cFrame;
 }
 
 void MoleculeData::DeleteFrame(void) {
-	if (!cFrame->NextFrame && !cFrame->PreviousFrame) return;
-	Frame * temp = cFrame;
-	if (cFrame->NextFrame) {
-		cFrame->NextFrame->PreviousFrame = cFrame->PreviousFrame;
-		if (cFrame->PreviousFrame)
-			cFrame->PreviousFrame->NextFrame = cFrame->NextFrame;
-		cFrame = cFrame->NextFrame;
-	} else {
-		cFrame->PreviousFrame->NextFrame=NULL;
-		cFrame = cFrame->PreviousFrame;
+	if (Frames.size() == 1) return;
+	//Destroyed on return, when another frame is current.
+	const std::unique_ptr<Frame> removed = std::move(Frames[CurrentIndex]);
+	Frames.erase(Frames.begin() + static_cast<std::ptrdiff_t>(CurrentIndex));
+	std::size_t index = CurrentIndex;
+	if (index == Frames.size()) { //the last one: the previous frame becomes current
+		index--;
 		CurrentFrame--;
 	}
-	if (temp == Frames) Frames = temp->NextFrame;
-	delete temp;
-	NumFrames--;
+	SelectFrame(index);
 }
 void MoleculeData::GetRotationMatrix(Matrix4D copy) {
 	CopyMatrix(TotalRotation, copy);
@@ -192,11 +161,10 @@ void MoleculeData::CenterModelWindow(void) {
 	XMin=YMin=ZMin=1.0e10;
 	XMax=YMax=ZMax=-1.0e10;
 
-//Start at the beginning of the frame list so that the center for the entire
-//frame list is generated.	
-	Frame *	lFrame = Frames;
-//Now find the min and max in each direction	
-	while (lFrame) {
+	//Start at the beginning of the frame list so that the center for the entire
+	//frame list is generated.
+	//Now find the min and max in each direction
+	for (const std::unique_ptr<Frame> & lFrame : Frames) {
 		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
 			XMin = std::min(XMin, lFrame->Atoms[iatom].Position.x);
 			XMax = std::max(XMax, lFrame->Atoms[iatom].Position.x);
@@ -205,7 +173,6 @@ void MoleculeData::CenterModelWindow(void) {
 			ZMin = std::min(ZMin, lFrame->Atoms[iatom].Position.z);
 			ZMax = std::max(ZMax, lFrame->Atoms[iatom].Position.z);
 		}
-		lFrame = lFrame->GetNextFrame();
 	}
 //The center is now just half of the min plus the max
 	Centroid.x = (XMax+XMin)*0.5f;
@@ -349,14 +316,12 @@ void MoleculeData::UnitConversion(bool AtoB) {
 //Choose the correct factor
 	if (AtoB) factor = kBohr2AngConversion;
 	else factor = kAng2BohrConversion;
-	
-	Frame * lFrame = Frames;
+
 //Now scale the permenant set of coordinates (for all frames)
-	while (lFrame) {
+	for (const std::unique_ptr<Frame> & lFrame : Frames) {
 		for (long iatm=0; iatm < lFrame->GetNumAtoms(); iatm++) {
 			lFrame->Atoms[iatm].Position *= factor;
 		}
-		lFrame = lFrame->NextFrame;
 	}
 	TotalRotation[3][0] *= factor;	//scale the origin offset so things stay centered
 	TotalRotation[3][1] *= factor;
@@ -450,8 +415,9 @@ bool MoleculeData::SetScreenPlane(CPoint3D *Points) {
 void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 	long		MinFrameNum=CurrentFrame;
 
-	Frame * lFrame = Frames;
-	Frame * l2Frame = lFrame->NextFrame;
+	long l2Index = 1; //position of l2Frame
+	Frame * lFrame = GetFrame(0);
+	Frame * l2Frame = GetFrame(l2Index);
 	lProgress->ChangeText("Minimizing frame motions...");
 
 //First run through the frame list and make sure that each frame has the same number
@@ -461,16 +427,17 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
 			if (lFrame->Atoms[iatom].Type != l2Frame->Atoms[iatom].Type) goto FrameIncorrect;
 		}
-		l2Frame = l2Frame->NextFrame;
+		l2Frame = GetFrame(++l2Index);
 	}
 //Ok set of frames so get started fitting
-	l2Frame = lFrame->NextFrame;
+	l2Index = 1;
+	l2Frame = GetFrame(l2Index);
 	Matrix4D	FitMatrix, TempRotMat;
 	float		SquaresValue, NewSquareValue, RotAngle, TransAmount;
 	long		iOptAtoms;
 		//Save the current frame and rotation
-	Frame * SavedFrame;
-	SavedFrame = cFrame;
+	std::size_t SavedIndex;
+	SavedIndex = CurrentIndex;
 	Matrix4D SavedRotation;
 	::CopyMatrix(TotalRotation, SavedRotation);
 	while (l2Frame) {
@@ -561,7 +528,8 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 								}
 							}
 						}
-						if (!lProgress->UpdateProgress(MinFrameNum/(NumFrames-CurrentFrame)))
+						if (!lProgress->UpdateProgress(MinFrameNum /
+													   (GetNumFrames() - CurrentFrame)))
 							goto CleanUpAndExit;
 					}
 				}
@@ -570,16 +538,16 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		}
 //Done with this set of frames. Call StickCoordinates to copy over the coords, and
 //update any MO vectors, surfaces, and normal mode information.
-		cFrame = l2Frame;
+		SelectFrame(static_cast<std::size_t>(l2Index));
 		::CopyMatrix(FitMatrix, TotalRotation);
 		StickCoordinates();
 
 		lFrame = l2Frame;
-		l2Frame = l2Frame->NextFrame;
+		l2Frame = GetFrame(++l2Index);
 		MinFrameNum++;
 	}
 CleanUpAndExit:		//Clean up the RotCoords Array...
-	cFrame = SavedFrame;
+	SelectFrame(SavedIndex);
 	::CopyMatrix(SavedRotation, TotalRotation);
 	ResetRotation();
 	return;	//Correct return
@@ -1552,7 +1520,7 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	Frame *	NewFrame, * NewFrame2;
 	
 	Frame * lFrame = cFrame;
-	Frame * lEndFrame = lFrame->NextFrame;
+	Frame * lEndFrame = GetNextFramePtr();
 	//saniety check
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 	long NumAtoms = lFrame->GetNumAtoms();
@@ -1591,12 +1559,13 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	Frame *	NewFrame, * NewFrame2;
 	
 	Frame * lFrame = cFrame;
-	Frame * lEndFrame = lFrame->NextFrame;
+	Frame * lEndFrame = GetNextFramePtr();
 	//saniety check
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 
 	long NumAtoms = lFrame->GetNumAtoms();
 	long SavedFrameNum = CurrentFrame;
+	const std::size_t SavedIndex = CurrentIndex; //of lFrame
 
 	if (NumAtoms <= 2) {	//No point to using internals when there are less than 3 atoms!
 		CreateLLM(NumPts, Prefs);
@@ -1613,7 +1582,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	for (i=1; i<NumAtoms; i++)
 		for (part=0; part<3; part++)
 			StartValues[3*i+part] = lInternals->GetValue(i, part);
-	cFrame = lEndFrame;
+	SelectFrame(SavedIndex + 1); //lEndFrame
 	lInternals->CartesiansToInternals(this);
 	for (i=0; i<9; i++) OffsetValues[i] = 0.0;
 	NumPts++;
@@ -1631,7 +1600,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 		}
 	}
 	NumPts--;
-	cFrame = lFrame;
+	SelectFrame(SavedIndex);
 	NewFrame2 = lFrame;
 	for (long counter=0; counter<NumPts; counter++) {
 			//add a new frame and copy the coordinates from the previous frame
@@ -1643,8 +1612,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 			NewFrame->Atoms[iatm].Position.y = NewFrame2->Atoms[iatm].Position.y;
 			NewFrame->Atoms[iatm].Position.z = NewFrame2->Atoms[iatm].Position.z;
 		}
-			//Now set the internals to their proper values
-		cFrame = NewFrame;
+		//Now set the internals to their proper values (AddFrame made NewFrame current)
 		for (i=1; i<NumAtoms; i++) {
 			StartValues[3*i] += OffsetValues[3*i];
 			lInternals->SetValue(i, 0, StartValues[3*i]);
@@ -1668,35 +1636,32 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 			NewFrame->SetBonds(Prefs, false, lProg.get());
 		NewFrame2 = NewFrame;
 	}
-	cFrame = lFrame;	//reset the current frame pointer
+	SelectFrame(SavedIndex); //reset the current frame pointer
 	CurrentFrame = SavedFrameNum;
 	if (lProg) LinearLeastSquaresFit(lProg.get());
 }
 
 void MoleculeData::AdvanceFrame(void) {
-	if (cFrame->NextFrame) cFrame = cFrame->NextFrame;
+	if (CurrentIndex + 1 < Frames.size()) SelectFrame(CurrentIndex + 1);
 }
 void MoleculeData::SetCurrentFrame(long FrameNum) {
-	if ((FrameNum>NumFrames)||(FrameNum<1)) return;
+	if ((FrameNum > GetNumFrames()) || (FrameNum < 1)) return;
+	std::size_t index = CurrentIndex;
 	if (FrameNum < CurrentFrame) {
-		cFrame = Frames;
+		index = 0;
 		CurrentFrame = 1;
 	}
-	while (CurrentFrame < FrameNum) {
-		if (cFrame->NextFrame) cFrame = cFrame->NextFrame;
-		CurrentFrame++;
+	if (CurrentFrame < FrameNum) {
+		//Forwards by the difference in number, stopping at the last frame
+		index =
+			std::min(index + static_cast<std::size_t>(FrameNum - CurrentFrame), Frames.size() - 1);
+		CurrentFrame = FrameNum;
 	}
+	SelectFrame(index);
 }
 void MoleculeData::ReplaceCurrentFrame(MoleculeData & source) {
-	Frame * incoming = source.cFrame;
-	incoming->PreviousFrame = cFrame->PreviousFrame;
-	incoming->NextFrame = cFrame->NextFrame;
-	if (cFrame->PreviousFrame) cFrame->PreviousFrame->NextFrame = incoming;
-	if (cFrame->NextFrame) cFrame->NextFrame->PreviousFrame = incoming;
-	cFrame->PreviousFrame = cFrame->NextFrame = NULL;
-	if (cFrame == Frames) Frames = incoming;
-	delete cFrame;
-	cFrame = incoming;
+	Frames[CurrentIndex] = std::move(source.Frames[source.CurrentIndex]);
+	SelectFrame(CurrentIndex);
 	if (source.MaxAtoms > MaxAtoms) {
 		MaxAtoms = source.MaxAtoms;
 		RotCoords = std::move(source.RotCoords);
@@ -1705,7 +1670,10 @@ void MoleculeData::ReplaceCurrentFrame(MoleculeData & source) {
 	if (source.Basis && !Basis) {
 		Basis = std::move(source.Basis);
 	}
-	source.cFrame = source.Frames = NULL;	//this frame is now in use here
+	//this frame is now in use here
+	source.Frames.clear();
+	source.CurrentIndex = 0;
+	source.cFrame = NULL;
 }
 bool MoleculeData::SurfaceExportPossible(void) {
 	return cFrame->SurfaceExportPossible();
@@ -1737,11 +1705,7 @@ long MoleculeData::DeleteAtom(long AtomNum, bool allFrames) {
 	long fragId = -1;
 	if (cFrame->Atoms[AtomNum].IsEffectiveFragment()) fragId = cFrame->Atoms[AtomNum].GetFragmentNumber();
 	if (allFrames) {
-		Frame * lFrame = Frames;
-		while (lFrame) {
-			lFrame->DeleteAtom(AtomNum);
-			lFrame = lFrame->NextFrame;
-		}
+		for (const std::unique_ptr<Frame> & lFrame : Frames) lFrame->DeleteAtom(AtomNum);
 	} else
 		cFrame->DeleteAtom(AtomNum);
 	if (IntCoords) {

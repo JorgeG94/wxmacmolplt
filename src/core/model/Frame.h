@@ -77,9 +77,6 @@ class Frame {
 		/// Excited states and NMR data of this geometry; empty when there are none.
 		mmp::SpectrumData Spectra;
 
-		Frame *		NextFrame;
-		Frame *		PreviousFrame;
-
 		long		natoms_selected;
 		MoleculeOwner *MolWin;	///< May be NULL (no UI).
 		long		targeted_atom;
@@ -96,11 +93,6 @@ class Frame {
 		Frame(const Frame &) = delete;
 		Frame & operator=(const Frame &) = delete;
 
-		void SetNextFrame(Frame *);
-		void SetPreviousFrame(Frame *);
-		Frame * GetNextFrame(void);
-		const Frame * GetNextFrame(void) const {return NextFrame;}
-		Frame * GetPreviousFrame(void);
 		Surface * GetSurface(long SurfaceNum);
 		const Surface * GetSurface(long SurfaceNum) const;
 		Surface * GetSurfaceWithID(long SurfaceID);

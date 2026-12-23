@@ -41,8 +41,14 @@ class MoleculeData {
 		std::vector<std::unique_ptr<Annotation>> Annotations; ///< Set of annotations
 		long constrain_anno_id;
 		std::vector<CPoint3D>	RotCoords;	///< The currently displayed, rotated coordinates in 2D mode; MaxAtoms entries
-		Frame *		cFrame;					///< pointer to the currently drawn frame
-		Frame *		Frames;					///< pointer to the first frame
+		/// The frames in order. Never empty and no entry is null, except in a molecule
+		/// whose frame ReplaceCurrentFrame has taken. A Frame's address does not change
+		/// when other frames are inserted or deleted.
+		std::vector<std::unique_ptr<Frame>> Frames;
+		std::size_t CurrentIndex; ///< position of the currently drawn frame in Frames
+		/// Frames[CurrentIndex], kept by SelectFrame; only SelectFrame and
+		/// ReplaceCurrentFrame may write it.
+		Frame * cFrame;
 		std::unique_ptr<Internals>	IntCoords;	///< The set of internal coordinate definitions, null if none
 		std::unique_ptr<BasisSet> Basis;        ///< The full basis set used in a computation
 
@@ -58,8 +64,19 @@ class MoleculeData {
 		std::vector<long> FMOFragmentIds;	///< Vector containing the FMO fragment mapping for each atom
 
 		std::optional<std::string>	Description;	///< Simple one line label, none until one is set
-		long		CurrentFrame;			///< Number of the current frame
-		long		NumFrames;				///< Current number of Frames
+		/// The 1-based number of the current frame: CurrentIndex + 1, except after
+		/// AdvanceFrame, which moves the frame and leaves the number.
+		long CurrentFrame;
+
+		/// Make the frame at index (which must exist) current; the number is the caller's.
+		void SelectFrame(std::size_t index) {
+			CurrentIndex = index;
+			cFrame = Frames[index].get();
+		}
+		void SelectFirstFrame(void) {
+			SelectFrame(0);
+			CurrentFrame = 1;
+		}
 		long		MaxAtoms;				///< The maximum number of atoms in any frame
 		float		MaxSize;				///< The maximum side length of any frame
 		float		WindowSize;				///< The Window size in the molecule coordinate space (ie  or Bohrs) user adjustable to change the window scaling
@@ -138,7 +155,7 @@ class MoleculeData {
 		void WriteINDAT(BufferFile * Buffer);
 		inline BasisSet * GetBasisSet(void) const { return Basis.get(); };
 		long GetNumBasisFunctions(void) const;
-		inline long GetNumFrames(void) const {return NumFrames;};
+		inline long GetNumFrames(void) const { return static_cast<long>(Frames.size()); };
 		/**
 		 * Does the current data include enough information to plot an orbital?
 		 */
@@ -207,7 +224,7 @@ class MoleculeData {
 		inline Frame* GetCurrentFramePtr(void) {return cFrame;};
 		inline const Frame* GetCurrentFramePtr(void) const {return cFrame;};
 		/// Return a pointer to the first frame in a series.
-		/// The frame at a 0-based position in the list, or NULL when there is none.
+		/// The frame at a 0-based position, or NULL when there is none.
 		/// A Frame keeps its address until it is deleted or replaced.
 		Frame * GetFrame(long index);
 		const Frame * GetFrame(long index) const;

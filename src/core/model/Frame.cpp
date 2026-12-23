@@ -41,32 +41,12 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	time = 0.0;
 	IRCPt = 0;
 
-	NextFrame = NULL;
-	PreviousFrame = NULL;
- 
 	natoms_selected = 0;
 	targeted_atom = -1;
 }
 
-Frame::~Frame(void) {
-	if (NextFrame) {
-		if (PreviousFrame) {
-			PreviousFrame->SetNextFrame(NextFrame);
-		}
-		NextFrame->SetPreviousFrame(PreviousFrame);
-	} else if (PreviousFrame) {
-		PreviousFrame->SetNextFrame(NULL);
-	}
-}
+Frame::~Frame(void) = default;
 void Frame::DeleteOrbitals(void) { Orbs.clear(); }
-
-void Frame::SetNextFrame(Frame * next) { NextFrame = next; }
-
-void Frame::SetPreviousFrame(Frame * previous) { PreviousFrame = previous; }
-
-Frame * Frame::GetNextFrame(void) { return NextFrame; }
-
-Frame * Frame::GetPreviousFrame(void) { return PreviousFrame; }
 
 mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
 	const long count = GetNumAtoms();

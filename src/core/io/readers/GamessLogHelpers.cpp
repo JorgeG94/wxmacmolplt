@@ -358,7 +358,7 @@ void MoleculeData::ReadFragmentCoordinates(BufferFile * Buffer, long NumFragment
 	CPoint3D	Pos;
 	char		Label[kMaxLineLength], Line[kMaxLineLength];
 	Frame *		lFrame = GetCurrentFramePtr();
-	Frame *		startFrame = Frames;
+	Frame * startFrame = GetFrame(0);
 	long		referenceFragAtom=0;
 
 	while (iatom<NumFragmentAtoms) {

@@ -1428,8 +1428,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		}
 	}
 	if (DatBuffer) DatBuffer->CloseFile();
-	MainData->cFrame = MainData->Frames;
-	MainData->CurrentFrame = 1;
+	MainData->SelectFirstFrame();
 	if (MainData->InputOptions->Control->GetMPLevel()==2) {
 		EnergyOptions * lOpts = Prefs->GetEnergyOptions();
 		lOpts->SetPlotMPEnergy(true);

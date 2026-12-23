@@ -468,8 +468,7 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 			++nSkip;
 		KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
 	}
-	MainData->cFrame = MainData->Frames;
-	MainData->CurrentFrame = 1;
+	MainData->SelectFirstFrame();
 	return 1;
 }	/*OpenGAMESSIRC*/
 long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
@@ -603,8 +602,7 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 				Buffer->SetFilePos(NextPointPos);
 		}
 	}
-	MainData->cFrame = MainData->Frames;
-	MainData->CurrentFrame = 1;
+	MainData->SelectFirstFrame();
 	return 1;
 }	/*OpenGAMESSIRCLog*/
 long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
@@ -725,8 +723,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 	for (long iframe=0; iframe<MainData->GetNumFrames(); ++iframe) {
 		MainData->GetFrame(iframe)->IRCPt = iframe + 1;
 	}
-	MainData->cFrame = MainData->Frames;
-	MainData->CurrentFrame = 1;
+	MainData->SelectFirstFrame();
 	return 1;
 }	/*OpenGAMESSDRC*/
 
