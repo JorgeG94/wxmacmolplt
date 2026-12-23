@@ -1,13 +1,14 @@
 /*
  * The operations over a molecule's series of frames: fitting the frames onto
  * each other (LinearLeastSquaresFit) and making a path between two of them
- * (CreateInternalLLM without internal coordinates).
+ * (CreateLLM, and CreateInternalLLM without internal coordinates).
  *
  * Usage: core_frame_path_test <MacMolPlt.Prefs.xml>
  */
 
 #include "Frame.h"
 #include "Log.h"
+#include "Messages.h"
 #include "MoleculeData.h"
 #include "Progress.h"
 #include "TestPrefs.h"
@@ -153,6 +154,53 @@ void TestPathWithoutInternals(bool emptyInternals) {
 	Check(between, label + "the frames are evenly spaced on the straight path");
 }
 
+/// Frames with different numbers of atoms, or none: the fit and the paths do
+/// not read past the atoms of the shorter frame.
+void TestUnequalFrames() {
+	const long atoms = static_cast<long>(kMolecule.size());
+	const std::vector<CPoint3D> whole = Moved(0.0f, 0.0f);
+	static int alerts;
+	alerts = 0;
+	SetMessageSink([](MessageLevel, const char * message) {
+		if (std::string(message).find("same number and order of atoms") != std::string::npos)
+			alerts++;
+	});
+
+	for (long secondCount : {0L, 2L}) {
+		const std::string label = std::to_string(secondCount) + " atoms in the second frame: ";
+		for (int operation = 0; operation < 3; operation++) {
+			MoleculeData data(nullptr);
+			data.SetupFrameMemory(atoms, 0);
+			Fill(*data.GetCurrentFramePtr(), whole);
+			data.AddFrame(secondCount, 0);
+			Fill(*data.GetCurrentFramePtr(),
+				 std::vector<CPoint3D>(whole.begin(), whole.begin() + secondCount));
+			data.SetCurrentFrame(1);
+			data.InitializeInternals();
+			const int before = alerts;
+			RecordingProgress progress;
+			if (operation == 0)
+				data.LinearLeastSquaresFit(&progress);
+			else if (operation == 1)
+				data.CreateLLM(2, gPreferences);
+			else
+				data.CreateInternalLLM(2, gPreferences);
+			const char * names[] = {"fit", "Cartesian path", "internal path"};
+			Check(alerts == before + 1 && data.GetNumFrames() == 2,
+				  label + names[operation] + " refuses with the message");
+		}
+	}
+
+	MoleculeData empty(nullptr);
+	empty.AddFrame(0, 0);
+	RecordingProgress progress;
+	const int before = alerts;
+	empty.LinearLeastSquaresFit(&progress);
+	Check(alerts == before && empty.GetNumFrames() == 2,
+		  "frames with no atoms are left as they are");
+	SetMessageSink(nullptr);
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -162,6 +210,7 @@ int main(int argc, char ** argv) {
 	}
 	TestFitFrames(false);
 	TestFitFrames(true);
+	TestUnequalFrames();
 	TestPathWithoutInternals(false);
 	TestPathWithoutInternals(true);
 	if (gFailures) std::printf("%d failures\n", gFailures);

@@ -30,6 +30,14 @@
 #include <new>
 #include <algorithm>
 #include <map>
+
+namespace {
+
+const char * const kFramesDiffer = "Sorry each frame must have the same number and order of atoms "
+								   "in order to fit an animation path.";
+
+} // namespace
+
 #if defined(WIN32)
 #undef AddAtom
 #endif
@@ -429,7 +437,9 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		}
 		l2Frame = GetFrame(++l2Index);
 	}
-//Ok set of frames so get started fitting
+	if (lFrame->GetNumAtoms() == 0) return; //nothing to fit
+
+	//Ok set of frames so get started fitting
 	l2Index = 1;
 	l2Frame = GetFrame(l2Index);
 	Matrix4D	FitMatrix, TempRotMat;
@@ -551,7 +561,7 @@ CleanUpAndExit:		//Clean up the RotCoords Array...
 	ResetRotation();
 	return;	//Correct return
 FrameIncorrect:		//Incorrect frame list for this routine: throw up an error and exit
-	MessageAlert("Sorry each frame must have the same number and order of atoms in order to fit an animation path.");
+	MessageAlert(kFramesDiffer);
 } /*LinearLeastSquaresFit*/
 bool MoleculeData::OrbSurfacePossible(void) const {
 	bool result = false;
@@ -1523,7 +1533,11 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 	//saniety check
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 	long NumAtoms = lFrame->GetNumAtoms();
-	
+	if (lEndFrame->GetNumAtoms() != NumAtoms) {
+		MessageAlert(kFramesDiffer);
+		return;
+	}
+
 	std::vector<CPoint3D> offset(static_cast<size_t>(NumAtoms));
 	NumPts++;
 	for (long i=0; i<NumAtoms; i++) {
@@ -1563,6 +1577,10 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 
 	long NumAtoms = lFrame->GetNumAtoms();
+	if (lEndFrame->GetNumAtoms() != NumAtoms) {
+		MessageAlert(kFramesDiffer);
+		return;
+	}
 	const std::size_t SavedIndex = CurrentIndex; //of lFrame
 
 	if (NumAtoms <= 2) {	//No point to using internals when there are less than 3 atoms!
