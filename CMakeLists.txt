@@ -391,6 +391,15 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/xml COMMAND core_xml_test)
 
+    # A preferences path that cannot be read is refused, not crashed on.
+    add_executable(core_prefs_read_test tests/core/core_prefs_read_test.cpp)
+    target_link_libraries(core_prefs_read_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_prefs_read_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/prefs-read
+        COMMAND core_prefs_read_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+
     # Writer output pinned byte for byte: GAMESS deck, $VEC, MOPAC Z-matrix, preferences.
     # Update with: core_writer_test <prefs> <source dir> --update
     add_executable(core_writer_test tests/core/core_writer_test.cpp)

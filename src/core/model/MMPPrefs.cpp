@@ -16,6 +16,9 @@
 #include <sstream>
 #include <string.h>
 #include <fstream>
+#include <optional>
+#include <memory>
+#include <filesystem>
 
 #include "MMPPrefs.h"
 #include "Log.h"
@@ -310,23 +313,46 @@ bool SurfaceOptions::Set2DHashMarks(bool State) {
 	return ((Options & (1<<2))?true:false);
 }
 
-bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
-	FILE * preffile = fopen(pathname.c_str(), "rb");
-	if (preffile) {
-		fseek(preffile, 0, SEEK_END);
-		long ByteCount = ftell(preffile);
-		fseek(preffile, 0, SEEK_SET);
-		
-		auto buffer = std::make_unique<char[]>(ByteCount + 1);
-		
-		long test = fread(buffer.get(), 1, ByteCount, preffile);
-		buffer[test] = '\0';
-	//This test doesn't work on Windoze
-	//	if (test != ByteCount) MessageAlert("Error reading the default prefs file. This is bad!");
-		fclose(preffile);
+namespace {
 
+/// The text of a preferences file, with a terminating NUL after length bytes.
+struct PrefsText {
+	std::unique_ptr<char[]> text;
+	long length;
+};
+
+/// Reads the whole file; nothing if it cannot be opened, or opens but has no
+/// size to read (a directory, a pipe), which is logged.
+std::optional<PrefsText> ReadPrefsFile(const std::string & pathname) {
+	const auto closeFile = [](FILE * f) { fclose(f); };
+	std::unique_ptr<FILE, decltype(closeFile)> file(fopen(pathname.c_str(), "rb"), closeFile);
+	if (!file) return std::nullopt;
+
+	// ftell of a directory can succeed with LONG_MAX, so ask what it is too.
+	std::error_code ignored;
+	long size = -1;
+	if (!std::filesystem::is_directory(pathname, ignored) && fseek(file.get(), 0, SEEK_END) == 0)
+		size = ftell(file.get());
+	if (size < 0 || fseek(file.get(), 0, SEEK_SET) != 0) {
+		MMP_LOG_WARNING("Cannot read the preferences file %s", pathname.c_str());
+		return std::nullopt;
+	}
+
+	PrefsText result;
+	result.text = std::make_unique<char[]>(size + 1);
+	//On Windows fewer bytes than the size can come back, so take what was read
+	result.length = static_cast<long>(fread(result.text.get(), 1, size, file.get()));
+	result.text[result.length] = '\0';
+	return result;
+}
+
+} // namespace
+
+bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
+	std::optional<PrefsText> contents = ReadPrefsFile(pathname);
+	if (contents) {
 		try{
-			XMLDocument xDoc(std::move(buffer), test);
+			XMLDocument xDoc(std::move(contents->text), contents->length);
 			if (xDoc.parse()) {
 				XMLElement * root = xDoc.getDocumentRoot();
 				ReadMMPPrefs(root);
@@ -357,24 +383,10 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 	//read and parse the user preferences file
 	bool result=false;
 
-	FILE * preffile = fopen(pathname.c_str(), "rb");
-	if (preffile) {
-		fseek(preffile, 0, SEEK_END);
-		long ByteCount = ftell(preffile);
-		fseek(preffile, 0, SEEK_SET);
-		
-		auto buffer = std::make_unique<char[]>(ByteCount + 1);
-		
-		long test = fread(buffer.get(), 1, ByteCount, preffile);
-		buffer[test] = '\0';
-//		if (test != ByteCount) {
-//			MessageAlert("Error reading the user prefs file.");
-//			return false;
-//		}
-		fclose(preffile);
-
+	std::optional<PrefsText> contents = ReadPrefsFile(pathname);
+	if (contents) {
 		try{
-			XMLDocument xDoc(std::move(buffer), test);
+			XMLDocument xDoc(std::move(contents->text), contents->length);
 			if (xDoc.parse()) {
 				XMLElement * root = xDoc.getDocumentRoot();
 				ReadMMPPrefs(root);
