@@ -870,6 +870,7 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 				}
 			}
 			catch (...) {
+				MMP_LOG_CAUGHT("importing a $VEC group");
 				MessageAlert("An error occurred importing the $VEC group.");
 			}
 			if (Buffer) delete Buffer;      //Done reading so free up the buffer
@@ -1690,7 +1691,8 @@ void MolDisplayWin::CopyCoordinates(short ctype) const {
 		}
 	}
 	catch (...) {   //The buffer length was probably exceeded, since this shouldn't happen
-		return;
+		MMP_LOG_CAUGHT("copying the coordinates");
+		return; // leaves the clipboard as it was rather than with part of the text
 	}
 	//Put the text onto the clipboard
 	if (wxTheClipboard->Open()) {
@@ -1844,6 +1846,8 @@ void MolDisplayWin::PasteText(void) {
 			}
 			catch (...) {
 				//Hmm there was a failure in the paste - what should we do to cleanup?
+				// Carry on: the atoms added before the failure stay.
+				MMP_LOG_CAUGHT("pasting atoms from text");
 				if (TextBuffer) delete TextBuffer;
 			}
 			delete [] tbuf;
@@ -3366,6 +3370,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		Error.WriteError();
 		if (!append) AbortOpen(NULL);
 	} catch (...) {
+		MMP_LOG_CAUGHT("opening a file");
 		if (!append)
 			AbortOpen("Unknown error reading the selected file. File open aborted.");
 	}

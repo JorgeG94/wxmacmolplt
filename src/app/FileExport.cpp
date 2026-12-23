@@ -21,6 +21,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "Log.h"
 #include "myFiles.h"
 #include "MolDisplayWin.h"
 #include "InputData.h"
@@ -157,6 +158,8 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 	} catch (const FileError & Error) {
 		Error.WriteError();
 	} catch (...) {
+		// Out of memory, typically: the partial grid is discarded below.
+		MMP_LOG_CAUGHT("reading a 2D surface grid file");
 		success = false;
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
@@ -288,6 +291,8 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 	} catch (const FileError & Error) {
 		Error.WriteError();
 	} catch (...) {
+		// Out of memory, typically: the partial grid is discarded below.
+		MMP_LOG_CAUGHT("reading a 3D surface grid file");
 		success = false;
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
