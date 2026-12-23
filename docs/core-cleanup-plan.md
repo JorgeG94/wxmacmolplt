@@ -1,12 +1,12 @@
 # Core cleanup plan
 
-Status (2026-12-22): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
+Status (2026-12-23): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
-`src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 steps
-1-4 and 6 done, step 5 open (see its notes); stage 6 done apart from
-`enum class` and `-Wswitch`; stage 8 done apart from the spherical i shell
-function noted there; stages 7 and 9 started (see their notes). Every
+`src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 done
+apart from step 5 (the frame list); stage 5 waits for the logging rework;
+stage 6 done for `InputData.h` (see its notes for what is left); stage 8
+done; stages 7 and 9 mostly done (see their notes). Every
 first-party target builds with `-Wall -Wextra -Werror` on GCC and Clang
 (`MMP_WARNINGS_AS_ERRORS`, see AGENTS.md); fixing what that found is in
 the history from e329285 to 45e9ef0.
@@ -470,10 +470,17 @@ time as the named stages without sharing a file.
   vectors, `core/geometries`). `XMLElement::getChildren()` and
   `getElementsByName()` return a non-owning list by value, and the CML
   reader's text buffers are vectors (one was sized from the wrong token).
-  Open: step 5 (the frame list, needs the owner); objects that `new`
-  creates and the model adopts (`Vibs`, `OrbitalRec`, annotations in
-  `CMLRead.cpp`); `GamessLogHelpers.cpp` and `GamessLogReader.cpp`
-  occupancies (left while the reader work is in progress).
+  Then (2026-12-23): the objects the model adopts are owned by
+  `std::unique_ptr` (`Frame::Vibs`, a frame's orbital sets,
+  `MoleculeData::Annotations` and `Basis`); the adding functions take a
+  `unique_ptr`, the getters still return plain pointers. Readers that
+  replaced a frame's normal modes no longer leak the old set, and an MKL file
+  with unreadable alpha coefficients no longer leaves a null orbital set. No
+  `new[]` is left in `src/core`. Fixed on the way, each with a damaged log in
+  `core/reader-input-defects`: a cut-short localized orbital section, GVB
+  core and open shell counts that do not fit the basis, and a GVB log
+  without its input echo crashed the GAMESS log reader. Open: step 5 (the
+  frame list, needs the owner).
 
 ### 5. Error handling (medium; after 3, partly with 4)
 
@@ -538,8 +545,13 @@ time as the named stages without sharing a file.
   left are include guards, `MMP_PRINTF_FORMAT`/`MMP_PRINTF_LIKE`,
   `MMP_FORCE_INLINE`, `wxMacMolPlt_VERSION` (pasted into string literals),
   `ENABLE_INTERACTIVE_MODE` and `STB_TRUETYPE_IMPLEMENTATION`. Fixed on the
-  way: on MSVC, `XML.cpp` compared booleans case-sensitively. Open: `enum
-  class` for the stored enums, and `-Wswitch`.
+  way: on MSVC, `XML.cpp` compared booleans case-sensitively. Then
+  (2026-12-23): 18 of the 19 enums of `InputData.h` are `enum class : int`
+  with unchanged values (`EnumValue()` gives the number where a menu or a
+  stored member needs it). `GAMESS_BasisSet` is left as it is: typing it
+  needed about 50 casts, half in the input builder, for little safety while
+  `SetBasis(short)` stays. Open: `GAMESS_BasisSet`, the `MyTypes.h` enums
+  (`TypeOfEnergy`, `TypeOfPointGroup`, ...), and `-Wswitch-default`.
 
 ### 7. `InputData` and the GAMESS deck writer (medium to large)
 
@@ -582,10 +594,13 @@ time as the named stages without sharing a file.
   (a float compared with a double), and `EFrag::ParseText` ran past STOP.
   `SCFTYP=NONE` decks still get `CITYP=NONE` when no CI type is set (in the
   code since 2006; not changed without the GAMESS documentation). The input
-  builder (`src/app/inputbuilder.cpp`) still has the out-of-bounds `$GUESS`
-  index. Open: the reader side (the GAMESS input
-  reader lives in `io/readers/`), the CML `WriteXML`/`ReadXML` (their own
-  names and storage), and the `char *` text setters.
+  builder's out-of-bounds `$GUESS` index is fixed too
+  (`GuessGroup::EffectiveVecSource`). The text setters take
+  `std::string_view`; `SetUnits(const char *)` is `SetUnitsFromText` (a
+  literal would otherwise pick `SetUnits(bool)`), and `SetPointGroup` no
+  longer rewrites the caller's text (it read past the end of "S2"). Open:
+  the reader side (the GAMESS input reader lives in `io/readers/`) and the
+  CML `WriteXML`/`ReadXML` (their own names and storage).
 
 ### 8. `orbitals.cpp` and `quantum/` (medium to large)
 
@@ -632,8 +647,11 @@ time as the named stages without sharing a file.
   dropped V and corrupted tall matrices). `RotateVectors` also rotates
   shells stored with a spherical harmonic shell type (no reader makes them:
   GAMESS vectors are Cartesian even with ISPHER=1, and MolDen spherical
-  orbitals are skipped). Open: function 1 of the spherical i shell has one
-  power of z too many in `CalculateMOAmplitude` and the 3D grid kernel.
+  orbitals are skipped). Two spherical kernel functions were wrong and are
+  fixed: i shell function 1 had one power of z too many, and h shell
+  function 9 was 4 times too small (`core/orbital-grid` now checks that
+  every spherical function has unit mean square over the sphere). No golden
+  input has spherical h or i shells.
 
 ### 9. Globals, headers and layering (small to medium; last)
 
@@ -660,9 +678,13 @@ time as the named stages without sharing a file.
   from the app (`SetNativeEOLDefault`) instead of reading `gPreferences`;
   the app's writers (GAMESS data, energies, frequencies, XYZ, MDL Mol, VRML,
   POV-Ray) are `mmp::Write*` in `src/core/io/writers/`, checked against
-  references made from the old code (`core/export-writers`). Open:
-  `gPreferences`/`gPrefDefaults` are still defined in `MMPPrefs.cpp` and
-  used by `api/MacMolPlt.cpp`; exposing the writers to Python (owner's
+  references made from the old code (`core/export-writers`). Then
+  (2026-12-23): the core has no global preferences. The functions that
+  restore factory values take the defaults as an argument, a
+  `PreferenceSet` holds defaults and current values for code without the
+  app (`api/MacMolPlt.cpp` owns one; the tests use `tests/core/TestPrefs.h`),
+  and the app defines its own `gPreferences`/`gPrefDefaults`
+  (`src/app/AppPrefs.h`). Open: exposing the writers to Python (owner's
   call: frame index, string or path); include-what-you-use.
 
 ### 10. Reformat everything with clang-format (small; after all the above)
