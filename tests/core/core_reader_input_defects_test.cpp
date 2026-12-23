@@ -22,6 +22,7 @@
 #include "MoleculeData.h"
 #include "MyTypes.h"
 #include "BasisSet.h"
+#include "Gradient.h"
 #include "Prefs.h"
 #include "Progress.h"
 #include "TestPrefs.h"
@@ -76,6 +77,9 @@ public:
 		return data.FragmentNames;
 	}
 	static size_t FragmentDefinitions(const MoleculeData & data) { return data.efrags.size(); }
+	static const GradientData * Gradient(const MoleculeData & data) {
+		return data.GetFrame(0)->Gradient.get();
+	}
 };
 
 struct ReadResult {
@@ -397,6 +401,60 @@ static void CheckCMLSelfClosing() {
 		  "an empty atomRef names no atom");
 }
 
+/// Arrays and matrices of numbers without text, where a count says there are
+/// numbers: nothing is parsed from a null pointer.
+static void CheckCMLEmptyArrays() {
+	const std::string molecule = std::string("<molecule>") + kTwoAtoms + "</molecule>";
+	const auto metadata = [&molecule](const std::string & name, const std::string & content) {
+		return molecule + "<metadataList><metadata name=\"" + name + "\">" + content +
+			   "</metadata></metadataList>";
+	};
+	for (const char * title : {"ConnectionList", "Values", "Types"}) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(
+			metadata("InternalCoordinates", std::string("<MOPacInternalCoordinates count=\"2\">"
+														"<array title=\"") +
+												title + "\"/></MOPacInternalCoordinates>"),
+			data);
+		Check(status > 0, std::string("internal coordinates with an empty ") + title + " array read");
+	}
+
+	const std::string basis = "<BasisSet MapLength=\"2\" NumberBasisShells=\"1\" "
+							  "NumberBasisFunctions=\"1\">";
+	for (const char * content :
+		 {"<array title=\"Map\"/>", "<array title=\"NuclearCharge\"/>",
+		  "<BasisShell ShellType=\"0\" NumberPrimitives=\"1\"><array title=\"Exponent\"/></BasisShell>",
+		  "<BasisShell ShellType=\"0\" NumberPrimitives=\"1\">"
+		  "<array title=\"NormalizedCoefficient\"/></BasisShell>",
+		  "<BasisShell ShellType=\"0\" NumberPrimitives=\"1\">"
+		  "<array title=\"InputCoefficient\"/></BasisShell>"}) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(metadata("BasisSet", basis + content + "</BasisSet>"), data);
+		Check(status > 0 && data.GetBasisSet() == NULL,
+			  std::string("a basis set with an empty array is dropped: ") + content);
+	}
+
+	{
+		MoleculeData data(NULL);
+		const long status = ReadCML(std::string("<molecule>") + kTwoAtoms +
+										"<list><Gradient>"
+										"<matrix title=\"Cartesian Gradient\" columns=\"3\" rows=\"2\"/>"
+										"</Gradient></list></molecule>",
+									data);
+		const GradientData * gradient = status > 0 ? CoreAccess::Gradient(data) : NULL;
+		Check(status > 0 && (!gradient || !gradient->GradientVectorAvailable(2)),
+			  "an empty gradient matrix gives no gradient vectors");
+	}
+
+	// As a list that is cut short, an empty one refuses the file.
+	MoleculeData data(NULL);
+	const long status = ReadCML(metadata("InputOptions", "<InputOptions><FMOGroup>"
+														 "<array title=\"FragmentIdArray\" size=\"2\"/>"
+														 "</FMOGroup></InputOptions>"),
+								data);
+	Check(status == 0, "an empty fragment id array refuses the file");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -413,5 +471,6 @@ int main(int argc, char ** argv) {
 	CheckGVB(src);
 	CheckUnknownCMLElement();
 	CheckCMLSelfClosing();
+	CheckCMLEmptyArrays();
 	return gFailures ? 1 : 0;
 }

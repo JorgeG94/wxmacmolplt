@@ -642,7 +642,7 @@ void MoleculeData::ReadFMOIdsFromXML(XMLElement * item) {
 				const char * val = item->getValue();
 				for (int i=0; i<size; i++) {
 					long is;
-					if (sscanf(&(val[pos]), "%ld%n", &is, &nchar) != 1) throw DataError();
+					if (!val || sscanf(&(val[pos]), "%ld%n", &is, &nchar) != 1) throw DataError();
 					FMOFragmentIds.push_back(is);
 					pos += nchar;
 				}

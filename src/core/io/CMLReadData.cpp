@@ -60,6 +60,7 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 				MMP_InternalCoordNS attr;
 				if (CML_convert(title, attr)) {
 					const char * val = child->getValue();
+					if (!val) continue;	// no numbers, as with the array absent
 					int nchar=0, pos=0;
 					switch (attr) {
 						case MMP_MOPacStyleConnections:
@@ -133,6 +134,7 @@ std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {
 										{
 											int nchar, pos=0;
 											const char * val = child->getValue();
+											if (!val) throw DataError();
 											for (int iBS=0; iBS<mlength; iBS++) {
 												long is, ie;
 												if (sscanf(&(val[pos]), "%ld %ld%n", &is, &ie, &nchar) != 2) throw DataError();
@@ -146,6 +148,7 @@ std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {
 										{
 											int nchar, pos=0;
 											const char * val = child->getValue();
+											if (!val) throw DataError();
 											for (int iNC=0; iNC<mlength; iNC++) {
 												long ic;
 												if (sscanf(&(val[pos]), "%ld%n", &ic, &nchar) != 1) throw DataError();
@@ -196,7 +199,7 @@ void BasisShell::ReadXML(XMLElement * parent) {
 								{
 									float tempexp;
 									for (int j=0; j<NumPrims; j++) {
-										if (sscanf(&(val[pos]), "%f%n", &tempexp, &nchar) != 1) throw DataError();
+										if (!val || sscanf(&(val[pos]), "%f%n", &tempexp, &nchar) != 1) throw DataError();
 										Exponent.push_back(tempexp);
 										pos += nchar;
 									}
@@ -208,7 +211,7 @@ void BasisShell::ReadXML(XMLElement * parent) {
 									if (ShellType < 0) length *= 2;
 									float tempcoef;
 									for (int j=0; j<length; j++) {
-										if (sscanf(&(val[pos]), "%f%n", &tempcoef, &nchar) != 1) throw DataError();
+										if (!val || sscanf(&(val[pos]), "%f%n", &tempcoef, &nchar) != 1) throw DataError();
 										NormCoef.push_back(tempcoef);
 										pos += nchar;
 									}
@@ -220,7 +223,7 @@ void BasisShell::ReadXML(XMLElement * parent) {
 									if (ShellType < 0) length *= 2;
 									float tempcoef;
 									for (int j=0; j<length; j++) {
-										if (sscanf(&(val[pos]), "%f%n", &tempcoef, &nchar) != 1) throw DataError();
+										if (!val || sscanf(&(val[pos]), "%f%n", &tempcoef, &nchar) != 1) throw DataError();
 										InputCoef.push_back(tempcoef);
 										pos += nchar;
 									}
@@ -275,10 +278,10 @@ void GradientData::ReadXML(XMLElement * grad) {
 									if (child->getAttributeValue(CML_convert(columnsAttr), cols)) {
 										if (cols == 3) {	//should always be exactly 3 cols
 											if (child->getAttributeValue(CML_convert(rowsAttr), rows)) {
-												if (rows > 0) {
+												const char * value = child->getValue();
+												if (rows > 0 && value) {
 													CartesianGradient.assign(static_cast<size_t>(rows), CPoint3D());
 													int pos = 0, nchar;
-													const char * value = child->getValue();
 													for (int j=0; j<rows; j++) {
 														int count = sscanf(&(value[pos]), "%f %f %f%n",
 																		   &(CartesianGradient[j].x),
