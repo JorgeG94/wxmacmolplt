@@ -4,7 +4,7 @@ Status (2026-12-23): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
 `src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 done;
-stage 5 is next, now that `MMP_LOG_*` (`Log.h`) exists;
+stage 5 partly done (see its notes; the partial-file policy waits for the owner);
 stage 6 done for `InputData.h` (see its notes for what is left); stage 8
 done; stages 7 and 9 mostly done (see their notes). Every
 first-party target builds with `-Wall -Wextra -Werror` on GCC and Clang
@@ -521,6 +521,25 @@ time as the named stages without sharing a file.
 - Risks: this changes behaviour the app relies on (partial files currently
   open). Decide the policy per format with the owner; pytest message
   matching (`"unable to read"`) is part of the API contract.
+- Notes (2026-12-23): `MemoryError`, `DataError` and `FileError` derive from
+  `mmp::Error` (now in `model/CoreError.h`), with messages; `UserCancel` does
+  not. Every `catch (...)` in core and app logs what it swallowed
+  (`MMP_LOG_CAUGHT`) or rethrows, and the few that must swallow say why;
+  behaviour and message text are unchanged. Writers report failure:
+  `BufferFile::Flush()` throws `FileError`, the destructor no longer throws,
+  `WriteInputFile` returns 0 on a failed write, and saves and exports show
+  "Error attempting to write file." (`core/write-errors`). Fixed on the way:
+  `getLongArray` overran its vector on a long token, an empty structure
+  library crashed the app, a directory as the preferences path aborted, and
+  surfaces and special atom offsets did not move with the atoms when
+  coordinates were made permanent or frames fitted (`core/surface-move`).
+  Open, for the owner: the partial-file policy (a garbled `$DATA` atom line
+  opens with an atom of type -1; dropped orbitals or trajectory points are
+  only logged); `StickCoordinates` moves only the current frame but
+  re-centres the molecule, leaving other frames off-centre. Also open: CCP4
+  surface export writes an empty file, CNS only its header; gradients are not
+  rotated with the frame; `WriteEditInputFile` ignores a failed write; a
+  `<cml></cml>` structure library crashes `ReadCMLFile`.
 
 ### 6. Macros, constants and Mac-era types (small to medium, parallel)
 
