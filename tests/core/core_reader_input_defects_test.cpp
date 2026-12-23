@@ -948,6 +948,27 @@ static void CheckZMatrixConnections() {
 		  "a connection that is not an earlier atom is not stored");
 }
 
+/// Storage for exactly the atoms added: the last atom's coordinates fit, and
+/// they are counted; one atom more does not fit.
+static void CheckZMatrixCapacity() {
+	MOPacInternals internals(6); // two atoms
+	internals.AddInternalCoordinate(1, 0, 0, 1.5f);
+	internals.AddInternalCoordinate(2, 0, 0, 2.5f); // no room: must not be written
+	internals.AddInternalCoordinate(2, 1, 1, 90.0f);
+	Check(internals.GetValue(1, 0) == 1.5f, "the last atom that fits is stored");
+	// A copy holds the coordinates counted as in use.
+	MOPacInternals copy(&internals);
+	Check(copy.GetValue(1, 0) == 1.5f, "a copy keeps the last atom's coordinates");
+
+	// The count covers the last atom, so its values follow the Cartesians.
+	MoleculeData data(NULL);
+	Frame & frame = *data.GetCurrentFramePtr();
+	frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 0.0f));
+	frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 3.0f));
+	internals.CartesiansToInternals(&data);
+	Check(internals.GetValue(1, 0) == 3.0f, "the last atom's bond length is updated");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -981,5 +1002,6 @@ int main(int argc, char ** argv) {
 	CheckMKLModes();
 	CheckCurrentMode();
 	CheckZMatrixConnections();
+	CheckZMatrixCapacity();
 	return gFailures ? 1 : 0;
 }

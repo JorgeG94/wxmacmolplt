@@ -189,11 +189,11 @@ void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepO
 	}
 }
 void MOPacInternals::AddInternalCoordinate(long whichAtom, long connectedAtom, short type, float value) {
-	if (3*whichAtom > Capacity()) return;
+	if ((whichAtom < 0) || (3 * whichAtom + 3 > Capacity())) return; //no room for this atom
 	//only an earlier atom can be referred to
 	if ((connectedAtom < 0) || (connectedAtom >= whichAtom)) return;
 	if ((type < 0)||(type>2)) return; //invalid type
-	if (3*whichAtom > Count) Count = 3*whichAtom;
+	if (3 * whichAtom + 3 > Count) Count = 3 * whichAtom + 3;
 	ConnectionAtoms[3*whichAtom+type] = connectedAtom;
 	Values[3*whichAtom+type] = value;
 }
