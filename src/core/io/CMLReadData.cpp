@@ -106,6 +106,15 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 	Count = count;
 }
 
+/// Whether the element's text could hold rows times columns entries, each at least a character (the
+/// last of a list of labels may be empty). The counts come from the file: check them with this before
+/// allocating for them.
+static bool CountFitsText(const XMLElement & element, long rows, long columns = 1) {
+	const char * text = element.getValue();
+	if (!text || rows < 0 || columns < 0) return false;
+	const long limit = static_cast<long>(strlen(text)) + 1;
+	return columns == 0 || rows <= limit / columns;
+}
 std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {
 	long mlength=0, nshells=0, nfuncs=0, shellCount=0;
 	std::unique_ptr<BasisSet> target;
@@ -117,6 +126,21 @@ std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {
 			BSXML->getAttributeValue(CML_convert(MMP_BSNumFunctions), nfuncs);
 			try {
 				if ((mlength>0)&&(nshells>0)) {
+					//Both counts are allocated for, so the elements must be able to hold them.
+					long shellElements = 0;
+					bool mapFits = false;
+					const XMLElementList elements = BSXML->getChildren();
+					for (int i = 0; i < elements.length(); i++) {
+						const XMLElement * child = elements.item(i);
+						const char * title = child->getAttributeValue(CML_convert(titleAttr));
+						MMP_BasisSetNS attr;
+						if (!strcmp(child->getName(), CML_convert(MMP_BasisShell)))
+							shellElements++;
+						else if (!strcmp(child->getName(), CML_convert(ArrayElement)) && title &&
+								 CML_convert(title, attr) && attr == MMP_BSMap)
+							mapFits = CountFitsText(*child, mlength);
+					}
+					if (nshells > shellElements || !mapFits) throw DataError();
 					target = std::make_unique<BasisSet>(mlength, nshells);
 					target->NumFuncs = nfuncs;
 					target->NumShells = nshells;
@@ -186,7 +210,7 @@ void BasisShell::ReadXML(XMLElement * parent) {
 	if (parent->getAttributeValue(CML_convert(MMP_BSShellType), temp)) ShellType = temp;
 	else throw DataError();
 	if (parent->getAttributeValue(CML_convert(MMP_BSNumPrims), temp)) {
-		if (temp <= 0) throw DataError();
+		if (temp <= 0 || temp > std::numeric_limits<short>::max()) throw DataError();
 		NumPrims = temp;
 		XMLElementList children = parent->getChildren();
 		{
@@ -246,6 +270,10 @@ void BasisShell::ReadXML(XMLElement * parent) {
 			}
 		}
 	} else throw DataError();
+	//Every primitive needs an exponent and a coefficient, two for an L shell.
+	const size_t primitives = static_cast<size_t>(NumPrims);
+	if (Exponent.size() < primitives || NormCoef.size() < (ShellType < 0 ? 2 : 1) * primitives)
+		throw DataError();
 }
 void GradientData::ReadXML(XMLElement * grad) {
 	XMLElementList children = grad->getChildren();
@@ -521,15 +549,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 			}
 		}
 	}
-}
-/// Whether the element's text could hold rows times columns entries, each at least a character (the
-/// last of a list of labels may be empty). The counts come from the file: check them with this before
-/// allocating for them.
-static bool CountFitsText(const XMLElement & element, long rows, long columns = 1) {
-	const char * text = element.getValue();
-	if (!text || rows < 0 || columns < 0) return false;
-	const long limit = static_cast<long>(strlen(text)) + 1;
-	return columns == 0 || rows <= limit / columns;
 }
 /// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
 /// rest of the program stores them. A label is cut to 4 characters (the writer and the %4s

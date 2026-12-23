@@ -693,6 +693,51 @@ static void CheckCMLOrbitalCounts() {
 		  "a complete orbital set is read");
 }
 
+/// A basis set that declares more shells, atoms or primitives than it holds is
+/// dropped; the rest of the file is read.
+static void CheckCMLBasisCounts() {
+	const std::string exponent = "<array title=\"Exponent\">1.5</array>";
+	const std::string coefficient = "<array title=\"NormalizedCoefficient\">0.5</array>";
+	const std::string map = "<array title=\"Map\">0 0 0 0</array>";
+	const auto shell = [](const std::string & primitives, const std::string & arrays) {
+		return "<BasisShell ShellType=\"0\" NumberPrimitives=\"" + primitives + "\">" + arrays +
+			   "</BasisShell>";
+	};
+	const auto read = [](const std::string & atoms, const std::string & shells,
+						 const std::string & content, MoleculeData & data) {
+		return ReadCML(
+			std::string("<molecule>") + kTwoAtoms +
+				"</molecule><metadataList><metadata name=\"BasisSet\"><BasisSet MapLength=\"" +
+				atoms + "\" NumberBasisShells=\"" + shells + "\" NumberBasisFunctions=\"1\">" +
+				content + "</BasisSet></metadata></metadataList>",
+			data);
+	};
+	const std::string good = shell("1", exponent + coefficient);
+	{
+		MoleculeData data(NULL);
+		const long status = read("2", "1", good + map, data);
+		Check(status > 0 && data.GetBasisSet() != NULL, "a complete basis set is read");
+	}
+	const struct {
+		const char * what;
+		std::string atoms, shells, content;
+	} damaged[] = {
+		{"more shells than given", "2", "3", good + map},
+		{"an impossible shell count", "2", "1000000000000000", good + map},
+		{"an impossible atom count", "1000000000000000", "1", good + map},
+		{"no atom map", "2", "1", good},
+		{"a shell without exponents", "2", "1", shell("1", coefficient) + map},
+		{"a shell without coefficients", "2", "1", shell("1", exponent) + map},
+		{"more primitives than fit the shell", "2", "1", shell("65537", "") + map},
+	};
+	for (const auto & c : damaged) {
+		MoleculeData data(NULL);
+		const long status = read(c.atoms, c.shells, c.content, data);
+		Check(status > 0 && data.GetBasisSet() == NULL,
+			  std::string("a basis set is dropped with ") + c.what);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -719,5 +764,6 @@ int main(int argc, char ** argv) {
 	CheckCMLShortBondOrders();
 	CheckCMLShortRotationMatrix();
 	CheckCMLOrbitalCounts();
+	CheckCMLBasisCounts();
 	return gFailures ? 1 : 0;
 }
