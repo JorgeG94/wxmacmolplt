@@ -146,8 +146,9 @@ static void TestAdvanceAndReplace() {
 	Add(data, 2);
 	Add(data, 3);
 
-	//AdvanceFrame moves the current frame and leaves the number alone, which
-	//writing every frame to a GAMESS deck relies on for its output.
+	//AdvanceFrame moves the current frame and leaves the number alone. Writing
+	//every frame to a GAMESS deck uses it, so this is what the user is left with
+	//afterwards. Pinned as it is, not because it is wanted.
 	data.SetCurrentFrame(1);
 	data.AdvanceFrame();
 	Expect(data, {1, 2, 3}, 1, 2, "AdvanceFrame keeps the number");
