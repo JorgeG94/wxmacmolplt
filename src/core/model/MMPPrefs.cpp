@@ -390,11 +390,12 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 			if (xDoc.parse()) {
 				XMLElement * root = xDoc.getDocumentRoot();
 				ReadMMPPrefs(root);
+				result = true;
 			}
 		}
 		catch (...) {
 			MMP_LOG_CAUGHT("Reading the user preferences");
-			MessageAlert("XML Exception while parsing the default prefs file. They may be corrupt!");
+			MessageAlert("XML Exception while parsing the user prefs file. They may be corrupt!");
 		}
 
 		//Perform a simple sanity check to see if the prefs read in seem ok

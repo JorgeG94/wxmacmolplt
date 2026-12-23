@@ -1,6 +1,7 @@
 /*
  * Reading a preferences file that cannot be read: a directory (whose size is
- * not a size) is refused, and a missing or empty file behaves as before.
+ * not a size) is refused, a missing or empty file behaves as before, and a
+ * user file that is read and parsed is reported as read.
  * Core library only.
  *
  * Usage: core_prefs_read_test <default prefs file>
@@ -69,8 +70,12 @@ int main(int argc, char ** argv) {
 	const char * empty = "prefs_read_test_empty.xml";
 	std::ofstream(empty, std::ios::binary).close();
 	Check(prefs.ReadDefaultPrefs(empty) && gAlerts.empty(), "an empty file reads as no settings");
-	prefs.ReadUserPrefs(empty);
+	Check(!prefs.ReadUserPrefs(empty), "an empty user file is not a preferences file");
 	std::remove(empty);
+
+	gAlerts.clear();
+	Check(prefs.ReadUserPrefs(argv[1]) && gAlerts.empty(),
+		  "a preferences file that parses is read");
 
 	gAlerts.clear();
 	Check(prefs.ReadDefaultPrefs(argv[1]) && gAlerts.empty(), "the shipped defaults read");

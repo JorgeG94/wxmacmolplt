@@ -209,7 +209,8 @@ class WinPrefs {
 		/// Reads the defaults from the given MacMolPlt.Prefs.xml.
 		bool ReadDefaultPrefs(const std::string & path);
 		void ReadUserPrefs_old(void);
-		/// Reads the user's preferences file; false if missing or unreadable.
+		/// Reads the user's preferences file; true if it was read and parsed, false
+		/// if it is missing, unreadable or does not parse.
 		bool ReadUserPrefs(const std::string & path);
 		/**
 		 * The Read...Defaults functions restore one group of settings to the
