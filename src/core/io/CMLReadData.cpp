@@ -522,6 +522,15 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 		}
 	}
 }
+/// Whether the element's text could hold rows times columns entries, each at least a character (the
+/// last of a list of labels may be empty). The counts come from the file: check them with this before
+/// allocating for them.
+static bool CountFitsText(const XMLElement & element, long rows, long columns = 1) {
+	const char * text = element.getValue();
+	if (!text || rows < 0 || columns < 0) return false;
+	const long limit = static_cast<long>(strlen(text)) + 1;
+	return columns == 0 || rows <= limit / columns;
+}
 /// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
 /// rest of the program stores them. A label is cut to 4 characters (the writer and the %4s
 /// readers assume that), entries beyond count are ignored, and slots without an entry stay
@@ -545,6 +554,8 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 	if (otyp) ConvertTypeOfOrbital(otyp, OrbitalType);
 	const char * bw = orbset->getAttributeValue(CML_convert(MMP_WavefunctionType));
 	if (bw) ConvertTypeOfWavefunction(bw, BaseWavefunction);
+	const char * symmetries = nullptr; //label lists, parsed once the vectors are known
+	const char * betaSymmetries = nullptr;
 	XMLElementList children = orbset->getChildren();
 	{
 			//grab the attributes first which are required to dimension the arrays
@@ -570,7 +581,8 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								long na, nb;
 								if (child->getAttributeValue(CML_convert(columnsAttr), na)) {
 									if (child->getAttributeValue(CML_convert(rowsAttr), nb)) {
-										if ((na == NumAlphaOrbs)&&(nb == NumBasisFunctions)) {
+										if ((na == NumAlphaOrbs) && (nb == NumBasisFunctions) &&
+											CountFitsText(*child, na, nb)) {
 											Vectors.assign(NumAlphaOrbs*NumBasisFunctions, 0.0f);
 											long test = child->getFloatArray(na*nb, DataOrNull(Vectors));
 											if (test != na*nb) {
@@ -586,7 +598,8 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 								long nb, nbf;
 								if (child->getAttributeValue(CML_convert(columnsAttr), nb)) {
 									if (child->getAttributeValue(CML_convert(rowsAttr), nbf)) {
-										if ((nb == NumBetaOrbs)&&(nbf == NumBasisFunctions)) {
+										if ((nb == NumBetaOrbs) && (nbf == NumBasisFunctions) &&
+											CountFitsText(*child, nb, nbf)) {
 											VectorsB.assign(NumBetaOrbs*NumBasisFunctions, 0.0f);
 											long test = child->getFloatArray(nb*nbf, DataOrNull(VectorsB));
 											if (test != nb*nbf) {
@@ -601,7 +614,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 							{
 								long na;
 								if (child->getAttributeValue(CML_convert(sizeAttr), na)) {
-									if (na == NumAlphaOrbs) {
+									if (na == NumAlphaOrbs && CountFitsText(*child, na)) {
 										Energy.assign(NumAlphaOrbs, 0.0f);
 										long test = child->getFloatArray(na, DataOrNull(Energy));
 										if (test != na) {
@@ -615,7 +628,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 							{
 								long nb;
 								if (child->getAttributeValue(CML_convert(sizeAttr), nb)) {
-									if (nb == NumBetaOrbs) {
+									if (nb == NumBetaOrbs && CountFitsText(*child, nb)) {
 										EnergyB.assign(NumBetaOrbs, 0.0f);
 										long test = child->getFloatArray(nb, DataOrNull(EnergyB));
 										if (test != nb) {
@@ -629,7 +642,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 							{
 								long na;
 								if (child->getAttributeValue(CML_convert(sizeAttr), na)) {
-									if (na == NumAlphaOrbs) {
+									if (na == NumAlphaOrbs && CountFitsText(*child, na)) {
 										OrbOccupation.assign(NumAlphaOrbs, 0.0f);
 										long test = child->getFloatArray(na, DataOrNull(OrbOccupation));
 										if (test != na) {
@@ -643,7 +656,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 							{
 								long nb;
 								if (child->getAttributeValue(CML_convert(sizeAttr), nb)) {
-									if (nb == NumBetaOrbs) {
+									if (nb == NumBetaOrbs && CountFitsText(*child, nb)) {
 										OrbOccupationB.assign(NumBetaOrbs, 0.0f);
 										long test = child->getFloatArray(nb, DataOrNull(OrbOccupationB));
 										if (test != nb) {
@@ -657,12 +670,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 							{
 								long temp;
 								if (child->getAttributeValue(CML_convert(sizeAttr), temp)) {
-									if (temp == NumAlphaOrbs) {
-										const char * sym = child->getValue();
-										if (sym) {
-											ParseSymmetryLabels(sym, NumAlphaOrbs, SymType);
-										}
-									}
+									if (temp == NumAlphaOrbs) symmetries = child->getValue();
 								}
 							}
 								break;
@@ -670,12 +678,7 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 							{
 								long temp;
 								if (child->getAttributeValue(CML_convert(sizeAttr), temp)) {
-									if (temp == NumBetaOrbs) {
-										const char * sym = child->getValue();
-										if (sym) {
-											ParseSymmetryLabels(sym, NumBetaOrbs, SymTypeB);
-										}
-									}
+									if (temp == NumBetaOrbs) betaSymmetries = child->getValue();
 								}
 							}
 								break;
@@ -690,6 +693,13 @@ bool OrbitalRec::ReadXML(XMLElement * orbset) {
 			}
 		}
 	}
+	//A label list may be shorter than its count, so the list cannot bound the count; the number of
+	//coefficients read does.
+	const long coefficients = static_cast<long>(Vectors.size());
+	if (symmetries && NumAlphaOrbs <= coefficients)
+		ParseSymmetryLabels(symmetries, NumAlphaOrbs, SymType);
+	if (betaSymmetries && NumBetaOrbs <= coefficients)
+		ParseSymmetryLabels(betaSymmetries, NumBetaOrbs, SymTypeB);
 	if (!Vectors.empty()) result = true;	//Probably should do some thing more...
 	return result;
 }

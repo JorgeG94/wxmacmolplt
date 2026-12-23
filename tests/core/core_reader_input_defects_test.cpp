@@ -655,6 +655,44 @@ static void CheckCMLShortRotationMatrix() {
 	}
 }
 
+/// Orbital arrays are not allocated for counts that their text cannot hold.
+/// The set is dropped, as for a list that is cut short.
+static void CheckCMLOrbitalCounts() {
+	const auto array = [](const std::string & tag, const std::string & title,
+						  const std::string & attributes) {
+		return "<" + tag + " title=\"" + title + "\" " + attributes + ">1 0 0 1</" + tag + ">";
+	};
+	const std::pair<const char *, const char *> cases[] = {
+		{"-1", "2"},
+		{"1000000000000000", "2"},
+		{"2", "-1"},
+		{"4294967296", "4294967296"},
+	};
+	for (const auto & [orbitals, functions] : cases) {
+		const std::string na = orbitals, nb = functions;
+		MoleculeData data(NULL);
+		const long status =
+			ReadCML(std::string("<molecule>") + kTwoAtoms + "<list><OrbitalSet NumberAlpha=\"" +
+						na + "\" NumberBasisFunctions=\"" + nb + "\">" +
+						array("matrix", "Vectors", "columns=\"" + na + "\" rows=\"" + nb + "\"") +
+						array("array", "Energies", "size=\"" + na + "\"") +
+						array("array", "Symmetries", "size=\"" + na + "\"") +
+						"</OrbitalSet></list></molecule>",
+					data);
+		Check(status > 0 && data.GetFrame(0)->GetOrbitalSetVector().empty(),
+			  "orbital arrays with impossible counts are dropped: " + na + " x " + nb);
+	}
+	MoleculeData data(NULL);
+	const long status =
+		ReadCML(std::string("<molecule>") + kTwoAtoms +
+					"<list><OrbitalSet NumberAlpha=\"2\" NumberBasisFunctions=\"2\">" +
+					array("matrix", "Vectors", "columns=\"2\" rows=\"2\"") +
+					"</OrbitalSet></list></molecule>",
+				data);
+	Check(status > 0 && data.GetFrame(0)->GetOrbitalSetVector().size() == 1,
+		  "a complete orbital set is read");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -680,5 +718,6 @@ int main(int argc, char ** argv) {
 	CheckCMLShortAtomIds();
 	CheckCMLShortBondOrders();
 	CheckCMLShortRotationMatrix();
+	CheckCMLOrbitalCounts();
 	return gFailures ? 1 : 0;
 }
