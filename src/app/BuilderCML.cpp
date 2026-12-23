@@ -84,11 +84,11 @@ long StructureGroup::ReadCMLFile(void) {
 		Buffer = new BufferFile(load_file, false);
 	} catch (const std::bad_alloc &) {
 		MessageAlert("Insufficient memory to read in the file.");
-	} catch (MemoryError) {
+	} catch (const MemoryError &) {
 		MessageAlert("Insufficient memory to read in the file.");
-	} catch (DataError) {
+	} catch (const DataError &) {
 		MessageAlert("Invalid data encountered while reading the file.");
-	} catch (FileError) {
+	} catch (const FileError &) {
 		MessageAlert("File System error, read aborted.");
 	}
 	

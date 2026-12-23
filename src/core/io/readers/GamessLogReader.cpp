@@ -305,16 +305,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 										}
 									}
 								}
-							}
-							catch (MemoryError) {
+							} catch (const MemoryError &) {
 								MainData->Basis.reset();
 								MessageAlert("Insufficient Memory to read the Basis Set.");
-							}
-							catch (const std::bad_alloc &) {
+							} catch (const std::bad_alloc &) {
 								MainData->Basis.reset();
 								MessageAlert("Insufficient Memory to read the Basis Set.");
-							}
-							catch (DataError) {
+							} catch (const DataError &) {
 								MessageAlert("An error occured while reading the basis set, basis set skipped.");
 								MainData->Basis.reset();
 							}
@@ -792,11 +789,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				}
 				catch (const std::bad_alloc &) {
 					MessageAlert("Insufficient memory to read in eigenvectors.");
-				}
-				catch (MemoryError) {
+				} catch (const MemoryError &) {
 					MessageAlert("Insufficient memory to read in eigenvectors.");
-				}
-				catch (DataError) {
+				} catch (const DataError &) {
 					MessageAlert("Error reading eigenvectors, orbitals skipped.");
 				}
 			}
@@ -1215,11 +1210,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				}
 				catch (const std::bad_alloc &) {
 					MessageAlert("Insufficient memory to read in eigenvectors.");
-				}
-				catch (MemoryError) {
+				} catch (const MemoryError &) {
 					MessageAlert("Insufficient memory to read in eigenvectors.");
-				}
-				catch (DataError) {
+				} catch (const DataError &) {
 					MessageAlert("Error reading eigenvectors, orbitals skipped.");
 				}
 			}
@@ -1419,11 +1412,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		}
 		catch (const std::bad_alloc &) {
 			MessageAlert("Insufficient memory to read in the localized orbitals.");
-		}
-		catch (MemoryError) {
+		} catch (const MemoryError &) {
 			MessageAlert("Insufficient memory to read in the localized orbitals.");
-		}
-		catch (DataError) {
+		} catch (const DataError &) {
 			MessageAlert("Error reading localized orbitals, local orbs. skipped.");
 		}
 	}

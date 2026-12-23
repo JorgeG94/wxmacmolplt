@@ -182,10 +182,9 @@ long InputData::WriteInputFile(const std::string & filePath, MoleculeData * lDat
 		FMO.WriteToFile(buffer, lData);
 		if (Data) Data->WriteToFile(buffer, lData, prefs, BasisTest);
 		if (Guess) Guess->WriteVecGroup(buffer, lData);
-    }
-    catch (MemoryError) {
-        MessageAlert("Not enough memory to open the file for writing.");
-    }
+	} catch (const MemoryError &) {
+		MessageAlert("Not enough memory to open the file for writing.");
+	}
 	if(buffer) {
 		delete buffer;
 	}

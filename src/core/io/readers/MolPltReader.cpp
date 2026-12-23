@@ -241,8 +241,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 					++catm;
 				}
 			}
-		}
-		catch (FileError) {	//We've hit the end of file so truncate the Mode list
+		} catch (const FileError &) { //We've hit the end of file so truncate the Mode list
 		}
 		lVibs->NumModes = ii;
 		if (lVibs->NumModes < 3*lFrame->GetNumAtoms())	/* Downsize the frequency storage to the size actually used */

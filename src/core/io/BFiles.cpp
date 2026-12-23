@@ -354,8 +354,7 @@ TextFileType BufferFile::GetFileType(const char * fileName) {
 					scanerr = sscanf(line, "%ld", &temp);
 					if ((scanerr==1)&&(temp>0)) Type = kXYZType;
 				}
-			}
-			catch (FileError) {
+			} catch (const FileError &) {
 			}
 			SetFilePos(EntryPos);
 		}

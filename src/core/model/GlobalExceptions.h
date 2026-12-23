@@ -19,33 +19,40 @@
 
 #include <string>
 
+#include "CoreError.h"
+
 //The following are for non-Mac systems
 const int noErr = 0;
 const int eofErr = -39;
 
-class MemoryError {
-	private:
-		std::string	ErrorMessage;	//a copy per exception object, so copying a thrown MemoryError is safe
-	public:
-		MemoryError(void) {};
-		MemoryError(const char *Message) : ErrorMessage(Message ? Message : "") {};
-		const std::string & GetMessage(void) const {return ErrorMessage;};
+//MemoryError, DataError and FileError are failures and derive from mmp::Error,
+//so a catch (const std::exception &) sees them too: put handlers for them first.
+class MemoryError : public mmp::Error {
+private:
+	std::string ErrorMessage; //a copy per exception object, so copying a thrown MemoryError is safe
+public:
+	MemoryError(void) : mmp::Error("out of memory") {};
+	MemoryError(const char * Message)
+		: mmp::Error(Message && *Message ? Message : "out of memory"),
+		  ErrorMessage(Message ? Message : "") {};
+	/// The message given to the constructor, empty if there was none.
+	const std::string & GetMessage(void) const { return ErrorMessage; };
 };
-class DataError {
-	public:
-		DataError(void) {};
+class DataError : public mmp::Error {
+public:
+	DataError(void) : mmp::Error("unreadable or inconsistent data") {};
 };
-class FileError {
-	public:
-		long	Error;
-		FileError(void) {
-			Error = noErr;
-		};
-		FileError(long err) {
-			Error = err;
-		};
-		void WriteError(void);
+class FileError : public mmp::Error {
+public:
+	long Error;
+	FileError(void) : FileError(noErr) {};
+	FileError(long err)
+		: FileError(err, err == eofErr ? std::string("unexpected end of file")
+									   : "file error " + std::to_string(err)) {};
+	FileError(long err, const std::string & what) : mmp::Error(what), Error(err) {};
+	void WriteError(void) const;
 };
+//Not an mmp::Error: the user asked to stop, nothing failed.
 class UserCancel {
 	public:
 		UserCancel(void) {};

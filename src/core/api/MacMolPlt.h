@@ -11,21 +11,16 @@
 #ifndef MMP_API_H
 #define MMP_API_H
 
+#include "CoreError.h" // mmp::Error
+
 #include <memory>
 #include <optional>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
 class MoleculeData;
 
 namespace mmp {
-
-/// Reading or calculation failed; what() says why.
-class Error : public std::runtime_error {
-public:
-	explicit Error(const std::string & what) : std::runtime_error(what) {}
-};
 
 /**
  * Loads the default preferences (atom radii, masses, bonding rules...) from

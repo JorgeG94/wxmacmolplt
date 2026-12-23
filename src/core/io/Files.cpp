@@ -61,7 +61,7 @@
 	//Local function definitions
 bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairOrbs, long MaxOrbs, float * Occupancy);
 
-void FileError::WriteError(void) {
+void FileError::WriteError(void) const {
 	if (Error == eofErr)
 		LogMessage("Unexpected End Of File. Please check to make sure the file is complete.");
 	else {

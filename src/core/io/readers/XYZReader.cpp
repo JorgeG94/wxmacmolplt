@@ -183,8 +183,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 				}
 			}
 		}
-	}
-	catch (DataError /*Error*/) {
+	} catch (const DataError & /*Error*/) {
 		//attempt to save part of file
 		if (MainData->GetNumFrames() > 1) {
 			MainData->DeleteFrame();

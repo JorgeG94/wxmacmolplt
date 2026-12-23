@@ -8,6 +8,7 @@
 #ifndef PROGRAMDATA_H
 #define PROGRAMDATA_H
 
+#include "CoreError.h"
 #include "BFiles.h"
 #include "MyTypes.h"
 #include "SpectrumData.h"
@@ -23,8 +24,8 @@ class WinPrefs;
 namespace mmp::program {
 
 /// The message is shown to the user.
-struct Error : std::runtime_error {
-	using std::runtime_error::runtime_error;
+struct Error : mmp::Error {
+	using mmp::Error::Error;
 };
 
 struct Geometry {

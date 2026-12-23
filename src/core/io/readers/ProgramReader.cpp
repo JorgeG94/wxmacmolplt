@@ -35,6 +35,12 @@ long FileReader::OpenProgramFile(BufferFile * Buffer, TextFileType type) {
 						  : mmp::program::ReadMqc(text, type, sourcePath, *Prefs));
 	} catch (const std::bad_alloc &) {
 		throw;
+	} catch (const MemoryError &) { //ReadFile reports the core's own exceptions
+		throw;
+	} catch (const DataError &) {
+		throw;
+	} catch (const FileError &) {
+		throw;
 	} catch (const std::exception & e) {
 		// Error, and whatever the parsers' libraries may throw.
 		AbortOpen(e.what());

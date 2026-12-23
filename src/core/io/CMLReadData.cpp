@@ -166,8 +166,7 @@ std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {
 						}
 					}
 				}
-			}
-			catch (DataError error) {
+			} catch (const DataError & error) {
 				target.reset();
 			}
 		}

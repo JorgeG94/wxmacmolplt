@@ -853,20 +853,16 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 																		  NumFuncs);
 									OrbSet->ReadVecGroup(Buffer, NumFuncs,
 														 (TypeOfWavefunction)SCFType);
-								}
-								catch (DataError) {
+								} catch (const DataError &) {
 									MessageAlert("Invalid data encountered while reading $Vec group. Import aborted!");
 									OrbSet.reset();
-								}
-								catch (MemoryError) {
+								} catch (const MemoryError &) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
 									OrbSet.reset();
-								}
-								catch (const std::bad_alloc &) {
+								} catch (const std::bad_alloc &) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
 									OrbSet.reset();
-								}
-								catch (FileError) {
+								} catch (const FileError &) {
 									MessageAlert("Unexpected end of file encountered.");
 									OrbSet.reset();
 								}
@@ -1109,8 +1105,7 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 							mmp::WriteFrequencies(*buffer, *MainData);
 							break;
 					}
-				}
-				catch (MemoryError) {
+				} catch (const MemoryError &) {
 					MessageAlert("Not enough memory to open the file for writing.");
 				}
 				if(buffer) {
@@ -1194,10 +1189,10 @@ void MolDisplayWin::menuFileSave(wxCommandEvent &event) {
 			buffer = new BufferFile(currFile, true);
 		}
 		//catch (std::bad_alloc) {//Out of memory error
-			//if (!append)
-				//AbortOpen("Not enough memory to open the file. Aborted!");
+		//if (!append)
+		//AbortOpen("Not enough memory to open the file. Aborted!");
 		//}
-		catch (MemoryError) {
+		catch (const MemoryError &) {
 			MessageAlert("Not enough memory to open the file for writing.");
 		}
 		//catch (UserCancel) {
@@ -1254,10 +1249,10 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 			Dirtify(false);
 		}
 		//catch (std::bad_alloc) {//Out of memory error
-			//if (!append)
-				//AbortOpen("Not enough memory to open the file. Aborted!");
+		//if (!append)
+		//AbortOpen("Not enough memory to open the file. Aborted!");
 		//}
-		catch (MemoryError) {
+		catch (const MemoryError &) {
 			MessageAlert("Not enough memory to open the file for writing.");
 		}
 		//catch (UserCancel) {
@@ -1614,12 +1609,10 @@ void MolDisplayWin::menuEditCopy(wxCommandEvent &/*event*/) {
 			MainData->WriteCMLFile(Buffer, Prefs, NULL, false, true);
 			
 			comp->Add(new wxCMLDataObject(CML), false);
-		}
-		catch (MemoryError) {
+		} catch (const MemoryError &) {
 			if (Buffer) delete Buffer;
 			if (CML) delete [] CML;
-		}
-		catch (FileError) {		//This shouldn't happen
+		} catch (const FileError &) { //This shouldn't happen
 			if (Buffer) delete Buffer;
 			if (CML) delete [] CML;
 		}
@@ -1746,13 +1739,11 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 							}
 							if (Buffer) delete Buffer;
 						}
-					}
-					catch (MemoryError) {
+					} catch (const MemoryError &) {
 						MessageAlert("Insufficient memory to complete the paste!");
 						Close();
 						return;
-					}
-					catch (DataError) {
+					} catch (const DataError &) {
 						MessageAlert("Invalid data encountered!");
 						Close();
 						return;
@@ -3342,26 +3333,25 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	catch (const std::bad_alloc &) {//Out of memory error
 		if (!append)
 			AbortOpen("Not enough memory to open the file. Aborted!");
-	}
-	catch (MemoryError) {
+	} catch (const MemoryError &) {
 		if (!append)
 			AbortOpen("Not enough memory to open the file. Aborted!");
-	}
-	catch (UserCancel) {
+	} catch (UserCancel) {
 		if (!append)
 			AbortOpen("File open canceled by user");
 	}
-//  catch (DataError Error) {//Error parsing the file data
-//      if (!Error.ErrorSet())  Window->AbortOpen(21);
-//      else {
-//          Error.WriteError();
-//          delete Window; Window = NULL;
-//      }
-//  }
+	//  catch (DataError Error) {//Error parsing the file data
+	//      if (!Error.ErrorSet())  Window->AbortOpen(21);
+	//      else {
+	//          Error.WriteError();
+	//          delete Window; Window = NULL;
+	//      }
+	//  }
 	//Some kind of File system related error
-	catch (FileError Error) { Error.WriteError();
-		if (!append) AbortOpen(NULL);}
-	catch (...) {
+	catch (const FileError & Error) {
+		Error.WriteError();
+		if (!append) AbortOpen(NULL);
+	} catch (...) {
 		if (!append)
 			AbortOpen("Unknown error reading the selected file. File open aborted.");
 	}

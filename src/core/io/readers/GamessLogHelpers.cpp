@@ -239,16 +239,13 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 					}
 				}
 			}
-		}
-		catch (MemoryError) {
+		} catch (const MemoryError &) {
 			MainData->Basis.reset();
 			MessageAlert("Insufficient Memory to read the Basis Set.");
-		}
-		catch (const std::bad_alloc &) {
+		} catch (const std::bad_alloc &) {
 			MainData->Basis.reset();
 			MessageAlert("Insufficient Memory to read the Basis Set.");
-		}
-		catch (DataError) {
+		} catch (const DataError &) {
 			MessageAlert("An error occured while reading the basis set, basis set skipped.");
 			MainData->Basis.reset();
 		}

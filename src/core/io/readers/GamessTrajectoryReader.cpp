@@ -586,13 +586,11 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 	//				if (lFrame->Orbs) delete lFrame->Orbs;
 	//				lFrame->Orbs = NULL;
 					MessageAlert("Insufficient memory to read in eigenvectors.");
-				}
-				catch (MemoryError) {
-	//				if (lFrame->Orbs) delete lFrame->Orbs;
-	//				lFrame->Orbs = NULL;
+				} catch (const MemoryError &) {
+					//				if (lFrame->Orbs) delete lFrame->Orbs;
+					//				lFrame->Orbs = NULL;
 					MessageAlert("Insufficient memory to read in eigenvectors.");
-				}
-				catch (DataError) {
+				} catch (const DataError &) {
 					MessageAlert("Error reading eigenvectors, orbitals skipped.");
 	//				if (lFrame->Orbs) delete lFrame->Orbs;
 	//				lFrame->Orbs = NULL;
@@ -915,11 +913,9 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 							}
 							catch (const std::bad_alloc &) {
 								MessageAlert("Insufficient memory to read in eigenvectors.");
-							}
-							catch (MemoryError) {
+							} catch (const MemoryError &) {
 								MessageAlert("Insufficient memory to read in eigenvectors.");
-							}
-							catch (DataError) {
+							} catch (const DataError &) {
 								MessageAlert("Error reading eigenvectors, orbitals skipped.");
 							}
 						}

@@ -153,10 +153,10 @@ void General2DSurface::ReadGrid(const bool Square, const bool UseMult, const dou
 		}
 
 		success = true;
-	}
-	catch (DataError /*Error*/) {}
-	catch (FileError Error) { Error.WriteError();}
-	catch (...) {
+	} catch (const DataError & /*Error*/) {
+	} catch (const FileError & Error) {
+		Error.WriteError();
+	} catch (...) {
 		success = false;
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
@@ -284,10 +284,10 @@ void General3DSurface::ReadGrid(const bool Square, const bool UseValue, const do
 		}
 
 		success = true;
-	}
-	catch (DataError /*Error*/) {}
-	catch (FileError Error) { Error.WriteError();}
-	catch (...) {
+	} catch (const DataError & /*Error*/) {
+	} catch (const FileError & Error) {
+		Error.WriteError();
+	} catch (...) {
 		success = false;
 	}
 	if (!success && FirstFile) {	//invalid data or out of memory, etc
