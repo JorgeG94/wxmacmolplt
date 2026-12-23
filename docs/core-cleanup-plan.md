@@ -536,10 +536,14 @@ time as the named stages without sharing a file.
   Open, for the owner: the partial-file policy (a garbled `$DATA` atom line
   opens with an atom of type -1; dropped orbitals or trajectory points are
   only logged); `StickCoordinates` moves only the current frame but
-  re-centres the molecule, leaving other frames off-centre. Also open: CCP4
-  surface export writes an empty file, CNS only its header; gradients are not
-  rotated with the frame; `WriteEditInputFile` ignores a failed write; a
-  `<cml></cml>` structure library crashes `ReadCMLFile`.
+  re-centres the molecule, leaving other frames off-centre. Since fixed:
+  gradients turn with the frame, an empty structure library reads, an
+  unknown CML element is no longer read as one it was not, Edit Input does
+  not open an unwritten deck, and the surface export offers only text (the
+  CCP4 and CNS writers were never written; `Export3DCCP4`/`Export3DCNS` are
+  unused stubs). Open: the CML readers assign a null `const char *` to a
+  `std::string` for some self-closing elements; `ReadDefaultPrefs` returns
+  true for a file that does not parse.
 
 ### 6. Macros, constants and Mac-era types (small to medium, parallel)
 
@@ -580,8 +584,15 @@ time as the named stages without sharing a file.
   with unchanged values (`EnumValue()` gives the number where a menu or a
   stored member needs it). `GAMESS_BasisSet` is left as it is: typing it
   needed about 50 casts, half in the input builder, for little safety while
-  `SetBasis(short)` stays. Open: `GAMESS_BasisSet`, the `MyTypes.h` enums
-  (`TypeOfEnergy`, `TypeOfPointGroup`, ...), and `-Wswitch-default`.
+  `SetBasis(short)` stays. `GAMESS_BasisSet` is scoped too (2026-12-23), so
+  all 19 `InputData.h` enums are; `BasisGroup` still stores a `short`. Open:
+  the `MyTypes.h` enums and `-Wswitch-default`. Survey of `MyTypes.h`:
+  `TypeOfPointGroup`, `OrbitalGeometry` and `OrbitalHybridization` are unused;
+  then, from fewest to most users, `AnnotationType`, `EnergyUnit` (saved in
+  prefs as a boolean), `TypeOfEnergy`, `SurfaceType`, `TypeOfOrbital`,
+  `TypeOfWavefunction` (cast from `GetSCFType()`), `GAMESSPointGroup` (stored
+  as `char`, menu and list offsets) and `BondOrder` (array index, menu IDs,
+  MDL numbers). All can be scoped without changing a value or a file format.
 
 ### 7. `InputData` and the GAMESS deck writer (medium to large)
 
