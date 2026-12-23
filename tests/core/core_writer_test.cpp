@@ -36,6 +36,7 @@
 #include "FileReader.h"
 #include "Internals.h"
 #include "InputData.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -155,26 +156,39 @@ void Check(bool ok, const std::string & what) {
 /// (their range checks were always true and accepted anything).
 void SetterRangeChecks() {
 	InputData input;
-	input.Control->SetSCFType(GAMESS_UHF);
-	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(NumGAMESSSCFTypes + 3));
-	Check(input.Control->GetSCFType() == GAMESS_UHF, "SetSCFType ignores a value past the last type");
-	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(GAMESS_Invalid_SCFType));
-	Check(input.Control->GetSCFType() == GAMESS_UHF, "SetSCFType ignores the invalid type");
+	input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+	input.Control->SetSCFType(
+		static_cast<GAMESS_SCFType>(EnumValue(GAMESS_SCFType::NumGAMESSSCFTypes) + 3));
+	Check(input.Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF,
+		  "SetSCFType ignores a value past the last type");
+	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(GAMESS_SCFType::GAMESS_Invalid_SCFType));
+	Check(input.Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF,
+		  "SetSCFType ignores the invalid type");
 
-	input.Data->SetCoordType(CartesianCoordType);
-	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes + 3)) == invalidCoordinateType,
-		"SetCoordType reports a value past the last type as invalid");
-	Check(input.Data->GetCoordType() == CartesianCoordType, "SetCoordType ignores a value past the last type");
-	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes)) == invalidCoordinateType,
-		"SetCoordType rejects the count of types");
-	Check(input.Data->SetCoordType(invalidCoordinateType) == invalidCoordinateType, "SetCoordType rejects the invalid type");
-	Check(input.Data->GetCoordType() == CartesianCoordType, "SetCoordType keeps the type after a rejected value");
+	input.Data->SetCoordType(CoordinateType::CartesianCoordType);
+	Check(input.Data->SetCoordType(
+			  static_cast<CoordinateType>(EnumValue(CoordinateType::NumberCoordinateTypes) + 3)) ==
+			  CoordinateType::invalidCoordinateType,
+		  "SetCoordType reports a value past the last type as invalid");
+	Check(input.Data->GetCoordType() == CoordinateType::CartesianCoordType,
+		  "SetCoordType ignores a value past the last type");
+	Check(input.Data->SetCoordType(static_cast<CoordinateType>(
+			  CoordinateType::NumberCoordinateTypes)) == CoordinateType::invalidCoordinateType,
+		  "SetCoordType rejects the count of types");
+	Check(input.Data->SetCoordType(CoordinateType::invalidCoordinateType) ==
+			  CoordinateType::invalidCoordinateType,
+		  "SetCoordType rejects the invalid type");
+	Check(input.Data->GetCoordType() == CoordinateType::CartesianCoordType,
+		  "SetCoordType keeps the type after a rejected value");
 
-	input.Basis->SetPolar(GAMESS_BS_Common_Polar);
-	input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(NumGAMESSBSPolarItems + 3));
-	Check(input.Basis->GetPolar() == GAMESS_BS_Common_Polar, "SetPolar ignores a value past the last type");
-	input.Basis->SetPolar(GAMESS_BS_Invalid_Polar);
-	Check(input.Basis->GetPolar() == GAMESS_BS_Common_Polar, "SetPolar ignores the invalid type");
+	input.Basis->SetPolar(GAMESS_BS_Polarization::GAMESS_BS_Common_Polar);
+	input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(
+		EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems) + 3));
+	Check(input.Basis->GetPolar() == GAMESS_BS_Polarization::GAMESS_BS_Common_Polar,
+		  "SetPolar ignores a value past the last type");
+	input.Basis->SetPolar(GAMESS_BS_Polarization::GAMESS_BS_Invalid_Polar);
+	Check(input.Basis->GetPolar() == GAMESS_BS_Polarization::GAMESS_BS_Common_Polar,
+		  "SetPolar ignores the invalid type");
 }
 
 /// Runs a case unless it is listed as broken and --known-broken was not given.
@@ -241,7 +255,8 @@ void EnsureHessianGroup(InputData & input) {
 
 std::string RunTypeDecks() {
 	std::string all;
-	for (int type = Energy; type < NumGAMESSRunTypes; type++) {
+	for (int type = EnumValue(TypeOfRun::Energy); type < EnumValue(TypeOfRun::NumGAMESSRunTypes);
+		 type++) {
 		all += Section(ControlGroup::GetGAMESSRunText(static_cast<TypeOfRun>(type)),
 			WaterDeck([type](MoleculeData &, InputData & input) {
 				input.Control->SetRunType(static_cast<TypeOfRun>(type));
@@ -254,14 +269,14 @@ std::string RunTypeDecks() {
 std::string ScfTypeDecks() {
 	struct Variant {const char * name; GAMESS_SCFType type; int multiplicity; int charge;};
 	const Variant variants[] = {
-		{"default RHF closed shell", GAMESSDefaultSCFType, 1, 0},
-		{"default ROHF for an odd electron count", GAMESSDefaultSCFType, 2, 1},
-		{"RHF", GAMESS_RHF, 1, 0},
-		{"UHF triplet cation", GAMESS_UHF, 3, 2},
-		{"ROHF doublet", GAMESS_ROHF, 2, 1},
-		{"GVB", GAMESS_GVB, 1, 0},
-		{"MCSCF", GAMESS_MCSCF, 1, 0},
-		{"no SCF", GAMESS_NO_SCF, 1, 0},
+		{"default RHF closed shell", GAMESS_SCFType::GAMESSDefaultSCFType, 1, 0},
+		{"default ROHF for an odd electron count", GAMESS_SCFType::GAMESSDefaultSCFType, 2, 1},
+		{"RHF", GAMESS_SCFType::GAMESS_RHF, 1, 0},
+		{"UHF triplet cation", GAMESS_SCFType::GAMESS_UHF, 3, 2},
+		{"ROHF doublet", GAMESS_SCFType::GAMESS_ROHF, 2, 1},
+		{"GVB", GAMESS_SCFType::GAMESS_GVB, 1, 0},
+		{"MCSCF", GAMESS_SCFType::GAMESS_MCSCF, 1, 0},
+		{"no SCF", GAMESS_SCFType::GAMESS_NO_SCF, 1, 0},
 	};
 	std::string all;
 	for (const Variant & v : variants) {
@@ -269,7 +284,7 @@ std::string ScfTypeDecks() {
 			input.Control->SetSCFType(v.type);
 			input.Control->SetMultiplicity(static_cast<short>(v.multiplicity));
 			input.Control->SetCharge(static_cast<short>(v.charge));
-			if (v.type == GAMESS_GVB) {
+			if (v.type == GAMESS_SCFType::GAMESS_GVB) {
 				input.SCF->SetGVBNumCoreOrbs(3);
 				input.SCF->SetGVBNumPairs(1);
 				input.SCF->SetGVBNumOpenShells(1);
@@ -306,7 +321,8 @@ std::string BasisOptionDecks() {
 		input.Basis->SetDiffuseSP(true);
 		input.Basis->SetDiffuseS(true);
 	}));
-	for (int polar = GAMESS_BS_Common_Polar; polar < NumGAMESSBSPolarItems; polar++) {
+	for (int polar = EnumValue(GAMESS_BS_Polarization::GAMESS_BS_Common_Polar);
+		 polar < EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems); polar++) {
 		all += Section(std::string("polarization ") + BasisGroup::PolarToText(static_cast<GAMESS_BS_Polarization>(polar)),
 			WaterDeck([polar](MoleculeData &, InputData & input) {
 				input.Basis->SetBasis(static_cast<short>(GAMESS_BS_N31));
@@ -315,7 +331,8 @@ std::string BasisOptionDecks() {
 				input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(polar));
 			}));
 	}
-	for (int ecp = GAMESS_BS_ECP_None; ecp < NumGAMESSBSECPItems; ecp++) {
+	for (int ecp = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None);
+		 ecp < EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems); ecp++) {
 		all += Section(std::string("ECP ") + BasisGroup::GAMESSECPToText(static_cast<GAMESS_BS_ECPotential>(ecp)),
 			WaterDeck([ecp](MoleculeData &, InputData & input) {
 				input.Basis->SetBasis(static_cast<short>(GAMESS_BS_SBKJC));
@@ -328,38 +345,40 @@ std::string BasisOptionDecks() {
 std::string SystemDecks() {
 	std::string all;
 	all += Section("defaults", WaterDeck([](MoleculeData &, InputData &) {}));
-	all += Section("time in hours, memory in megabytes, MEMDDI", WaterDeck([](MoleculeData &, InputData & input) {
-		input.System->SetTimeUnits(hourUnit);
-		input.System->SetConvertedTime(3.0f);
-		input.System->SetMemUnits(megaBytesUnit);
-		input.System->SetConvertedMem(750.0);
-		input.System->SetMemDDIUnits(megaBytesUnit);
-		input.System->SetConvertedMemDDI(1500.0);
-	}));
+	all += Section("time in hours, memory in megabytes, MEMDDI",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.System->SetTimeUnits(TimeUnit::hourUnit);
+					   input.System->SetConvertedTime(3.0f);
+					   input.System->SetMemUnits(MemoryUnit::megaBytesUnit);
+					   input.System->SetConvertedMem(750.0);
+					   input.System->SetMemDDIUnits(MemoryUnit::megaBytesUnit);
+					   input.System->SetConvertedMemDDI(1500.0);
+				   }));
 	all += Section("all flags and KDIAG", WaterDeck([](MoleculeData &, InputData & input) {
-		input.System->SetTimeUnits(dayUnit);
-		input.System->SetConvertedTime(2.0f);
-		input.System->SetMemUnits(megaWordsUnit);
-		input.System->SetConvertedMem(100.0);
-		input.System->SetDiag(2);
-		input.System->SetCoreFlag(true);
-		input.System->SetBalanceType(true);
-		input.System->SetXDR(true);
-		input.System->SetParallel(true);
-	}));
+					   input.System->SetTimeUnits(TimeUnit::dayUnit);
+					   input.System->SetConvertedTime(2.0f);
+					   input.System->SetMemUnits(MemoryUnit::megaWordsUnit);
+					   input.System->SetConvertedMem(100.0);
+					   input.System->SetDiag(2);
+					   input.System->SetCoreFlag(true);
+					   input.System->SetBalanceType(true);
+					   input.System->SetXDR(true);
+					   input.System->SetParallel(true);
+				   }));
 	return all;
 }
 
 std::string ScfOptionDecks() {
 	std::string all;
-	all += Section("direct SCF, no Fock difference, UHF natural orbitals", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetSCFType(GAMESS_UHF);
-		input.Control->SetMultiplicity(3);
-		input.SCF->SetDirectSCF(true);
-		input.SCF->SetFockDiff(false);
-		input.SCF->SetUHFNO(true);
-		input.SCF->SetConvergance(7);
-	}));
+	all += Section("direct SCF, no Fock difference, UHF natural orbitals",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+					   input.Control->SetMultiplicity(3);
+					   input.SCF->SetDirectSCF(true);
+					   input.SCF->SetFockDiff(false);
+					   input.SCF->SetUHFNO(true);
+					   input.SCF->SetConvergance(7);
+				   }));
 	all += Section("all convergers", WaterDeck([](MoleculeData &, InputData & input) {
 		input.SCF->SetExtrapolation(true);
 		input.SCF->SetDamp(true);
@@ -390,12 +409,12 @@ std::string CorrelationDecks() {
 		input.MP2->SetLMOMP2(true);
 		input.MP2->SetMP2Prop(true);
 	}));
-	for (int ci = CI_GUGA; ci < NumCITypes; ci++) {
+	for (int ci = EnumValue(CIRunType::CI_GUGA); ci < EnumValue(CIRunType::NumCITypes); ci++) {
 		all += Section("CI type " + std::to_string(ci), WaterDeck([ci](MoleculeData &, InputData & input) {
 			input.Control->SetCIType(static_cast<CIRunType>(ci));
 		}));
 	}
-	for (int cc = CC_LCCD; cc < NumCCTypes; cc++) {
+	for (int cc = EnumValue(CCRunType::CC_LCCD); cc < EnumValue(CCRunType::NumCCTypes); cc++) {
 		all += Section(std::string("CC ") + ControlGroup::GetGAMESSCCType(static_cast<CCRunType>(cc)),
 			WaterDeck([cc](MoleculeData &, InputData & input) {
 				input.Control->SetCCType(static_cast<CCRunType>(cc));
@@ -407,7 +426,8 @@ std::string CorrelationDecks() {
 std::string DftDecks() {
 	std::string all;
 	for (int grid = 0; grid < 2; grid++) {
-		const int count = grid ? static_cast<int>(NumberGRIDDFTFuncs) : static_cast<int>(NumberDFTGridFreeFuncs);
+		const int count = grid ? static_cast<int>(DFTFunctionalsGrid::NumberGRIDDFTFuncs)
+							   : static_cast<int>(DFTFunctionalsGridFree::NumberDFTGridFreeFuncs);
 		for (int functional = 1; functional < count; functional++) {
 			all += Section(std::string(grid ? "grid" : "gridfree") + " functional " + std::to_string(functional),
 				WaterDeck([grid, functional](MoleculeData &, InputData & input) {
@@ -418,46 +438,54 @@ std::string DftDecks() {
 		}
 	}
 	all += Section("DFT with UHF", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetSCFType(GAMESS_UHF);
-		input.Control->SetMultiplicity(3);
-		input.Control->UseDFT(true);
-		input.DFT.SetMethodGrid(false);
-		input.DFT.SetFunctional(static_cast<short>(DFT_GridFree_B3LYP));
-	}));
+					   input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+					   input.Control->SetMultiplicity(3);
+					   input.Control->UseDFT(true);
+					   input.DFT.SetMethodGrid(false);
+					   input.DFT.SetFunctional(
+						   static_cast<short>(DFTFunctionalsGridFree::DFT_GridFree_B3LYP));
+				   }));
 	return all;
 }
 
 std::string StatPtDecks() {
 	std::string all;
-	for (int method = StatPt_OptMethod_NR; method < NumberStatPtOptMethods; method++) {
-		all += Section(std::string("optimize with ") + StatPtGroup::GetMethodText(static_cast<OptMethod>(method)),
-			WaterDeck([method](MoleculeData &, InputData & input) {
-				input.Control->SetRunType(OptimizeRun);
-				input.StatPt->SetMethod(static_cast<short>(method));
-			}));
+	for (int method = EnumValue(OptMethod::StatPt_OptMethod_NR);
+		 method < EnumValue(OptMethod::NumberStatPtOptMethods); method++) {
+		all += Section(std::string("optimize with ") +
+						   StatPtGroup::GetMethodText(static_cast<OptMethod>(method)),
+					   WaterDeck([method](MoleculeData &, InputData & input) {
+						   input.Control->SetRunType(TypeOfRun::OptimizeRun);
+						   input.StatPt->SetMethod(static_cast<short>(method));
+					   }));
 	}
-	all += Section("saddle point with every option", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetRunType(SadPointRun);
-		input.StatPt->SetOptConvergance(0.0001f);
-		input.StatPt->SetMaxSteps(50);
-		input.StatPt->SetInitRadius(0.3f);
-		input.StatPt->SetMaxRadius(0.7f);
-		input.StatPt->SetMinRadius(0.05f);
-		input.StatPt->SetStatJump(0.02f);
-		input.StatPt->SetModeFollow(2);
-		input.StatPt->SetHessMethod(static_cast<short>(StatPt_HessUpdateMethod_Calc));
-		input.StatPt->SetHessRecalcInterval(5);
-		input.StatPt->SetRadiusUpdate(true);
-		input.StatPt->SetStatPoint(true);
-		input.StatPt->SetAlwaysPrintOrbs(true);
-		input.StatPt->SetHessFlag(true);
-	}));
-	for (int update = StatPt_HessUpdateMethod_Guess; update < NumberStatPtHessUpdateMethods; update++) {
-		all += Section(std::string("optimize, Hessian ") + StatPtGroup::GetHessUpdateMethodText(static_cast<HessUpdateMethod>(update)),
-			WaterDeck([update](MoleculeData &, InputData & input) {
-				input.Control->SetRunType(OptimizeRun);
-				input.StatPt->SetHessMethod(static_cast<short>(update));
-			}));
+	all +=
+		Section("saddle point with every option", WaterDeck([](MoleculeData &, InputData & input) {
+					input.Control->SetRunType(TypeOfRun::SadPointRun);
+					input.StatPt->SetOptConvergance(0.0001f);
+					input.StatPt->SetMaxSteps(50);
+					input.StatPt->SetInitRadius(0.3f);
+					input.StatPt->SetMaxRadius(0.7f);
+					input.StatPt->SetMinRadius(0.05f);
+					input.StatPt->SetStatJump(0.02f);
+					input.StatPt->SetModeFollow(2);
+					input.StatPt->SetHessMethod(
+						static_cast<short>(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
+					input.StatPt->SetHessRecalcInterval(5);
+					input.StatPt->SetRadiusUpdate(true);
+					input.StatPt->SetStatPoint(true);
+					input.StatPt->SetAlwaysPrintOrbs(true);
+					input.StatPt->SetHessFlag(true);
+				}));
+	for (int update = EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Guess);
+		 update < EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods); update++) {
+		all +=
+			Section(std::string("optimize, Hessian ") +
+						StatPtGroup::GetHessUpdateMethodText(static_cast<HessUpdateMethod>(update)),
+					WaterDeck([update](MoleculeData &, InputData & input) {
+						input.Control->SetRunType(TypeOfRun::OptimizeRun);
+						input.StatPt->SetHessMethod(static_cast<short>(update));
+					}));
 	}
 	return all;
 }
@@ -465,38 +493,41 @@ std::string StatPtDecks() {
 std::string HessianDecks() {
 	std::string all;
 	all += Section("defaults", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetRunType(HessianRun);
-		input.Hessian.reset(new HessianGroup);
-	}));
+					   input.Control->SetRunType(TypeOfRun::HessianRun);
+					   input.Hessian.reset(new HessianGroup);
+				   }));
 	all += Section("every option", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetRunType(HessianRun);
-		input.Hessian.reset(new HessianGroup);
-		input.Hessian->SetAnalyticMethod(false);
-		input.Hessian->SetDoubleDiff(true);
-		input.Hessian->SetPurify(true);
-		input.Hessian->SetPrintFC(true);
-		input.Hessian->SetVibAnalysis(true);
-		input.Hessian->SetDisplacementSize(0.02f);
-		input.Hessian->SetFreqScale(0.9f);
-	}));
+					   input.Control->SetRunType(TypeOfRun::HessianRun);
+					   input.Hessian.reset(new HessianGroup);
+					   input.Hessian->SetAnalyticMethod(false);
+					   input.Hessian->SetDoubleDiff(true);
+					   input.Hessian->SetPurify(true);
+					   input.Hessian->SetPrintFC(true);
+					   input.Hessian->SetVibAnalysis(true);
+					   input.Hessian->SetDisplacementSize(0.02f);
+					   input.Hessian->SetFreqScale(0.9f);
+				   }));
 	return all;
 }
 
 std::string GuessDecks() {
 	std::string all;
-	for (int guess = HUCKELGuessType; guess < NumberGuessTypes; guess++) {
-		if (guess == MOREADGuessType) continue;	// needs a basis set, see GuessMoreadWithoutBasisDeck
+	for (int guess = EnumValue(TypeOfGuess::HUCKELGuessType);
+		 guess < EnumValue(TypeOfGuess::NumberGuessTypes); guess++) {
+		if (guess == EnumValue(TypeOfGuess::MOREADGuessType))
+			continue; // needs a basis set, see GuessMoreadWithoutBasisDeck
 		all += Section(std::string("GUESS=") + GuessGroup::ConvertGuessType(guess),
 			WaterDeck([guess](MoleculeData &, InputData & input) {
 				input.Guess->SetGuess(static_cast<short>(guess));
 			}));
 	}
-	all += Section("PRTMO and mixing for a singlet UHF", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetSCFType(GAMESS_UHF);
-		input.Control->SetMultiplicity(1);
-		input.Guess->SetPrintMO(true);
-		input.Guess->SetMix(true);
-	}));
+	all += Section("PRTMO and mixing for a singlet UHF",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+					   input.Control->SetMultiplicity(1);
+					   input.Guess->SetPrintMO(true);
+					   input.Guess->SetMix(true);
+				   }));
 	return all;
 }
 
@@ -505,17 +536,20 @@ std::string GuessDecks() {
 /// "You must provide a $VEC group here!" reminder.
 std::string GuessMoreadWithoutBasisDeck() {
 	return WaterDeck([](MoleculeData &, InputData & input) {
-		input.Guess->SetGuess(static_cast<short>(MOREADGuessType));
+		input.Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 	});
 }
 
 std::string DataDecks() {
 	std::string all;
-	const CoordinateType coords[] = {UniqueCoordType, HINTCoordType, CartesianCoordType, ZMTCoordType, ZMTMPCCoordType};
+	const CoordinateType coords[] = {CoordinateType::UniqueCoordType, CoordinateType::HINTCoordType,
+									 CoordinateType::CartesianCoordType,
+									 CoordinateType::ZMTCoordType, CoordinateType::ZMTMPCCoordType};
 	for (CoordinateType coord : coords) {
 		all += Section(std::string("COORD=") + DataGroup::GetCoordTypeText(coord), WaterDeck([coord](MoleculeData &, InputData & input) {
 			input.Data->SetCoordType(coord);
-			if (coord == ZMTCoordType || coord == ZMTMPCCoordType) input.Data->SetNumZVar(3);
+			if (coord == CoordinateType::ZMTCoordType || coord == CoordinateType::ZMTMPCCoordType)
+				input.Data->SetNumZVar(3);
 		}));
 	}
 	for (int group = GAMESS_C1; group < NumberGAMESSPointGroups; group++) {
@@ -535,22 +569,25 @@ std::string DataDecks() {
 
 std::string ControlDecks() {
 	std::string all;
-	all += Section("localization, friend, plot flags", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetLocal(GAMESS_BOYS_Localization);
-		input.Control->SetFriend(Friend_GAUSSIAN);
-		input.Control->SetMolPlot(true);
-		input.Control->SetPlotOrb(true);
-		input.Control->SetAIMPAC(true);
-		input.Control->SetRPAC(true);
-		input.Control->UseSphericalHarmonics(true);
-		input.Control->SetMaxIt(60);
-	}));
-	for (int local = GAMESS_BOYS_Localization; local < NumGAMESSLocalizations; local++) {
+	all += Section("localization, friend, plot flags",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Control->SetLocal(GAMESS_Localization::GAMESS_BOYS_Localization);
+					   input.Control->SetFriend(FriendType::Friend_GAUSSIAN);
+					   input.Control->SetMolPlot(true);
+					   input.Control->SetPlotOrb(true);
+					   input.Control->SetAIMPAC(true);
+					   input.Control->SetRPAC(true);
+					   input.Control->UseSphericalHarmonics(true);
+					   input.Control->SetMaxIt(60);
+				   }));
+	for (int local = EnumValue(GAMESS_Localization::GAMESS_BOYS_Localization);
+		 local < EnumValue(GAMESS_Localization::NumGAMESSLocalizations); local++) {
 		all += Section("LOCAL " + std::to_string(local), WaterDeck([local](MoleculeData &, InputData & input) {
 			input.Control->SetLocal(static_cast<GAMESS_Localization>(local));
 		}));
 	}
-	for (int friendType = Friend_HONDO; friendType < NumFriendTypes; friendType++) {
+	for (int friendType = EnumValue(FriendType::Friend_HONDO);
+		 friendType < EnumValue(FriendType::NumFriendTypes); friendType++) {
 		all += Section("FRIEND " + std::to_string(friendType), WaterDeck([friendType](MoleculeData &, InputData & input) {
 			input.Control->SetFriend(static_cast<FriendType>(friendType));
 		}));
@@ -631,13 +668,13 @@ std::string VecDeck(const std::string & source, const std::string & input, bool 
 		return std::string();
 	}
 	Frame * frame = data.GetCurrentFramePtr();
-	const std::vector<OrbitalRec *> * orbitals = frame->GetOrbitalSetVector();
-	Check(!orbitals->empty(), input + " has orbitals");
-	if (!orbitals->empty())
-		Check(((*orbitals)[0]->getOrbitalWavefunctionType() == UHF) == expectUHF,
+	const auto & orbitals = frame->GetOrbitalSetVector();
+	Check(!orbitals.empty(), input + " has orbitals");
+	if (!orbitals.empty())
+		Check((orbitals[0]->getOrbitalWavefunctionType() == UHF) == expectUHF,
 			  input + " has the expected wavefunction type");
 	InputData * options = data.GetInputData();
-	options->Guess->SetGuess(static_cast<short>(MOREADGuessType));
+	options->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 	options->Guess->SetVecSource(2);	// the first orbital set in the file
 	const std::string deck = Deck(data);
 	Check(deck.find(" $VEC") != std::string::npos, input + ": the deck has a $VEC group");
@@ -884,6 +921,39 @@ WinPrefs ChangedPrefs() {
 	return prefs;
 }
 
+/// The preference dialog restores one group at a time from the factory defaults.
+void RestoreDefaults() {
+	WinPrefs defaults = ChangedPrefs();
+	defaults.SetQD3DLineWidth(0.1f);
+	defaults.CylindersForLines(false);
+	WinPrefs current = *gPreferences;
+	current.DisplayGradient(!defaults.DisplayGradient());
+	current.InvertGradient(!defaults.InvertGradient());
+
+	WinPrefs prefs = *gPreferences;
+	prefs.ReadQD3DDefaults(defaults);
+	int x, y, z;
+	prefs.GetAutoRotationVector(x, y, z);
+	Check(x == 3 && y == -2 && z == 1, "the rotation speeds are restored");
+	Check(!prefs.CylindersForLines() && !defaults.CylindersForLines(),
+		  "cylinders for lines is restored and the source kept");
+	prefs.CylindersForLines(true);
+	Check(prefs.GetQD3DLineWidth() == 0.1f, "the line width is restored while cylinders are off");
+
+	prefs.ReadBondDefaults(defaults, current);
+	Check(prefs.GetBondColorLoc(1)->blue == defaults.GetBondColorLoc(1)->blue,
+		  "bond colors come from the defaults");
+	Check(prefs.DisplayGradient() == current.DisplayGradient() &&
+			  prefs.InvertGradient() == current.InvertGradient(),
+		  "the gradient flags come from the preferences in use");
+
+	prefs.resetAllDefaults(defaults, current);
+	Check(prefs.GetAtomSize(0) == defaults.GetAtomSize(0) && prefs.GetAtomLabel(0) == "Hx" &&
+			  prefs.GetDRCSkip() == defaults.GetDRCSkip() &&
+			  prefs.GetStereoOffset() == defaults.GetStereoOffset(),
+		  "reset all restores the groups");
+}
+
 }  // namespace
 
 int main(int argc, char ** argv) {
@@ -900,7 +970,7 @@ int main(int argc, char ** argv) {
 			return 2;
 		}
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}
@@ -942,8 +1012,8 @@ int main(int argc, char ** argv) {
 	Case("zmat-coordinates.txt", [&] {return ZMatrixOutput(source, 0);});
 	Case("zmat-mpc-coordinates.txt", [&] {return ZMatrixOutput(source, 1);});
 	Case("zmat-group.txt", [&] {return ZMatrixOutput(source, 2);});
-	Case("zmat-deck.inp", [&] {return ZMatrixDeck(source, ZMTCoordType);});
-	Case("zmat-mpc-deck.inp", [&] {return ZMatrixDeck(source, ZMTMPCCoordType);});
+	Case("zmat-deck.inp", [&] { return ZMatrixDeck(source, CoordinateType::ZMTCoordType); });
+	Case("zmat-mpc-deck.inp", [&] { return ZMatrixDeck(source, CoordinateType::ZMTMPCCoordType); });
 
 	// POV-Ray export
 	Case("pov-export.pov", [&] {return PovOutput(source, false);});
@@ -954,6 +1024,7 @@ int main(int argc, char ** argv) {
 	PrefsCase("prefs-changed.xml", ChangedPrefs());
 
 	PrefsUnknownElements();
+	RestoreDefaults();
 	SetterRangeChecks();
 
 	std::printf("%d checks, %d failures\n", gChecked, gFailures);

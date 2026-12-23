@@ -8,12 +8,11 @@
 #include "MolDisplayWin.h"
 #include "Camera.h"
 #include "ScenePicker.h"
+#include "AppPrefs.h"
 
 #include <cstdlib>
 #include <iostream>
 #include <algorithm>
-
-extern WinPrefs *gPreferences;
 
 /* ------------------------------------------------------------------------- */
 

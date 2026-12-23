@@ -184,8 +184,8 @@ void TEDensity3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	long NumBasisFuncs = Basis->GetNumBasisFuncs(false);
 	OrbitalRec	*MOs=NULL;
 
-	MOs = lFrame->Orbs[OrbSet];	//Need to allow selection
- 
+	MOs = lFrame->Orbs[OrbSet].get(); //Need to allow selection
+
 	if (MOs==NULL) {	//Invalid orbitals set choice, free memory and return
 		FreeGrid();
 		return;

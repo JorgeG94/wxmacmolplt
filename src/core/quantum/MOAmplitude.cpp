@@ -322,7 +322,7 @@ MMP_FORCE_INLINE float ShellAngularSphericalH(const PointPowers & p, const float
 				(sqrt5*sqrt3/4.0)*y*(21*z4-14.0*z2*r2+r2*r2)*v[6]+
 				(sqrt7*sqrt5*sqrt3)*x*y*z*(3*z2-r2)*v[7]+
 				(sqrt5*sqrt7/(4.0*sqrt(2.0)))*(3.0*x2*y-y3)*(9*z2-r2)*v[8]+
-				(sqrt5*sqrt7*sqrt9/4.0)*(x2*y-y3)*x*z*v[9]+
+				(sqrt5*sqrt7*sqrt9)*(x2*y-y3)*x*z*v[9]+
 				(sqrt9*sqrt7/(4.0*sqrt(2.0)))*(5*x4*y-10.0*x2*y3+y5)*v[10]);
 	return VectorSum;
 }
@@ -352,7 +352,7 @@ MMP_FORCE_INLINE float ShellAngularSphericalI(const PointPowers & p, const float
 	float z4 = z2*z2;
 	float z6 = z3*z3;
 	VectorSum = sqrt13*0.25*((sqrt11*sqrt7*sqrt3/(4.0*sqrt(2.0)))*(x6-15.0*x4*y2+15*x2*y4-y6)*v[0]+
-				(sqrt7*sqrt9*sqrt11/sqrt(8.0))*x*z*(x4-10.0*x2*y2+5.0*y4)*z*v[1]+
+				(sqrt7*sqrt9*sqrt11/sqrt(8.0))*x*z*(x4-10.0*x2*y2+5.0*y4)*v[1]+
 				(sqrt7*sqrt9/4.0)*(x4-6.0*x2*y2+y4)*(11*z2-r2)*v[2]+
 				(sqrt7*sqrt5*sqrt3/sqrt(8.0))*z*(11*z2-3*r2)*(x3-3.0*x*y2)*v[3]+
 				(sqrt7*sqrt5*sqrt3/sqrt(32.0))*(x2-y2)*(33*z4-18.0*z2*r2+r2*r2)*v[4]+
@@ -634,7 +634,7 @@ inline void AppendReducedSphericalH(const float * const v, std::vector<float> & 
 	out.push_back(sqrt11*0.5*(sqrt5*sqrt3/4.0)*v[6]);
 	out.push_back(sqrt11*0.5*(sqrt7*sqrt5*sqrt3)*v[7]);
 	out.push_back(sqrt11*0.5*(sqrt5*sqrt7/(4.0*sqrt(2.0)))*v[8]);
-	out.push_back(sqrt11*0.5*(sqrt5*sqrt7*sqrt9/4.0)*v[9]);
+	out.push_back(sqrt11*0.5*(sqrt5*sqrt7*sqrt9)*v[9]);
 	out.push_back(sqrt11*0.5*(sqrt9*sqrt7/(4.0*sqrt(2.0)))*v[10]);
 }
 
@@ -965,17 +965,15 @@ AODensity * Frame::GetAODensity(BasisSet * basis, const long & targetOrbSet) {
 	if (Orbs.size() > 0) {
 		OrbitalRec * t=NULL;
 		if (targetOrbSet < 0) {	//pick a default
-			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-			while (OrbSet != Orbs.end()) {
-				if ((*OrbSet)->getNumOccupiedAlphaOrbitals() > 0) {
-					t = (*OrbSet);
+			for (const auto & OrbSet : Orbs) {
+				if (OrbSet->getNumOccupiedAlphaOrbitals() > 0) {
+					t = OrbSet.get();
+					break;
 				}
-				if (t != NULL) break;
-				OrbSet++;
 			}
 		}
 		if ((targetOrbSet >= 0)&&(targetOrbSet < static_cast<long>(Orbs.size()))) {
-			t = Orbs[targetOrbSet];
+			t = Orbs[targetOrbSet].get();
 			if (t->getNumOccupiedAlphaOrbitals() <= 0) t = NULL;
 		}
 		if (t != NULL) {

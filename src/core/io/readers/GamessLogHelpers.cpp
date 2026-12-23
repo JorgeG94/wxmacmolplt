@@ -33,6 +33,7 @@
 //using namespace std;
 #include <new>
 #include <algorithm>
+#include <vector>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -46,14 +47,11 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 		Buffer->SkipnLines(1);
 		return 0;
 	}
-	long *	zcore = new long[cFrame->GetNumAtoms()];
-	if (!zcore) throw MemoryError();
-	for (atom=0; atom<cFrame->GetNumAtoms(); ++atom) zcore[atom]=0;
+	std::vector<long> zcore(static_cast<size_t>(cFrame->GetNumAtoms()), 0);
 	
 	FileOffset StartPos = Buffer->GetFilePos();
 	//This works for both ECPs and MCPs
 	if (!Buffer->LocateKeyWord("CP RUN REMOVES", 14, -1)) {
-		delete [] zcore;
 		return 0;
 	}
 	FileOffset EndPos = Buffer->GetFilePos();
@@ -109,7 +107,6 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 			}
 		}
 	}
-	delete [] zcore;
 	if (ProtonsRemoved != ElectronsRemoved) {
 		Basis->NuclearChargesAreValid(false);
 //		MessageAlert("Parse Error while reading ECP Potential Data. Use with caution!");
@@ -228,7 +225,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		{ throw UserCancel();}
 		try {
 			MainData->ParseGAMESSBasisSet(Buffer);
-			BasisSet * Basis = MainData->Basis;
+			BasisSet * Basis = MainData->Basis.get();
 			if (Basis) {	//generate the nuclear charge array
 				if (Basis->NuclearCharge[0] == -1) {
 					if (MainData->cFrame->GetNumAtoms() == Basis->MapLength) {
@@ -244,19 +241,16 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 			}
 		}
 		catch (MemoryError) {
-			if (MainData->Basis) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 			MessageAlert("Insufficient Memory to read the Basis Set.");
 		}
 		catch (const std::bad_alloc &) {
-			if (MainData->Basis) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 			MessageAlert("Insufficient Memory to read the Basis Set.");
 		}
 		catch (DataError) {
 			MessageAlert("An error occured while reading the basis set, basis set skipped.");
-			if (MainData->Basis) delete MainData->Basis;
-			MainData->Basis = NULL;
+			MainData->Basis.reset();
 		}
 	}
 

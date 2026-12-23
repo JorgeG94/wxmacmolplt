@@ -100,9 +100,9 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 	}
 }
 
-BasisSet * BasisSet::ReadXML(XMLElement * parent) {
+std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {
 	long mlength=0, nshells=0, nfuncs=0, shellCount=0;
-	BasisSet * target = NULL;
+	std::unique_ptr<BasisSet> target;
 	XMLElement * BSXML = parent->getFirstChild();
 	if (BSXML) {
 		if (!strcmp(BSXML->getName(), CML_convert(MMP_BasisSetElement))) {
@@ -111,7 +111,7 @@ BasisSet * BasisSet::ReadXML(XMLElement * parent) {
 			BSXML->getAttributeValue(CML_convert(MMP_BSNumFunctions), nfuncs);
 			try {
 				if ((mlength>0)&&(nshells>0)) {
-					target = new BasisSet(mlength, nshells);
+					target = std::make_unique<BasisSet>(mlength, nshells);
 					target->NumFuncs = nfuncs;
 					target->NumShells = nshells;
 					target->MapLength = mlength;
@@ -168,10 +168,7 @@ BasisSet * BasisSet::ReadXML(XMLElement * parent) {
 				}
 			}
 			catch (DataError error) {
-				if (target) {
-					delete target;
-					target = NULL;
-				}
+				target.reset();
 			}
 		}
 	}

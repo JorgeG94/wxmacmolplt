@@ -40,7 +40,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 	Energy = 0.0;
 	time = 0.0;
 	IRCPt = 0;
-	Vibs = NULL;
 
 	NextFrame = NULL;
 	PreviousFrame = NULL;
@@ -50,14 +49,6 @@ Frame::Frame(MoleculeOwner * myMolWin) {
 }
 
 Frame::~Frame(void) {
-	if (Vibs) delete Vibs;
-	if (Orbs.size() > 0) {
-		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-		while (OrbSet != Orbs.end()) {
-			delete (*OrbSet);
-			OrbSet++;
-		}
-	}
 	if (NextFrame) {
 		if (PreviousFrame) {
 			PreviousFrame->SetNextFrame(NextFrame);
@@ -67,16 +58,7 @@ Frame::~Frame(void) {
 		PreviousFrame->SetNextFrame(NULL);
 	}
 }
-void Frame::DeleteOrbitals(void) {
-	if (Orbs.size() > 0) {
-		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-		while (OrbSet != Orbs.end()) {
-			delete (*OrbSet);
-			OrbSet++;
-		}
-		Orbs.clear();
-	}
-}
+void Frame::DeleteOrbitals(void) { Orbs.clear(); }
 
 void Frame::SetNextFrame(Frame * next) { NextFrame = next; }
 
@@ -108,10 +90,7 @@ mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
 		}
 	}
 	//Delete any orbitals and normal modes
-	if (Vibs) {
-		delete Vibs;
-		Vibs = NULL;
-	}
+	Vibs.reset();
 	DeleteOrbitals();
 	Surfaces.clear();
 	DiscardSpectrumData();
@@ -420,10 +399,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		}
 
 		// Delete any orbitals and normal modes
-		if (Vibs) {
-			delete Vibs;
-			Vibs = NULL;
-		}
+		Vibs.reset();
 		DeleteOrbitals();
 		Surfaces.clear();
 		DiscardSpectrumData();

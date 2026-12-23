@@ -38,52 +38,53 @@ ControlGroup::ControlGroup(void) {
 }
 void ControlGroup::InitControlPaneData(void) {
 	ExeType.reset();
-	SCFType=GAMESSDefaultSCFType;
+	SCFType = GAMESS_SCFType::GAMESSDefaultSCFType;
 	MPLevelCIType=MaxIt=Charge=Multiplicity=0;
-	Local=GAMESS_No_Localization;
-	RunType=InvalidRunType;
-	CCType = CC_None;
+	Local = GAMESS_Localization::GAMESS_No_Localization;
+	RunType = TypeOfRun::InvalidRunType;
+	CCType = CCRunType::CC_None;
 }
 void ControlGroup::InitProgPaneData(void) {
-	Friend=Friend_None;
+	Friend = FriendType::Friend_None;
 	SetMolPlot(false);
 	SetPlotOrb(false);
 	SetAIMPAC(false);
 	SetRPAC(false);
 }
 GAMESS_SCFType ControlGroup::SetSCFType(GAMESS_SCFType NewSCFType) {
-	if ((NewSCFType >= GAMESSDefaultSCFType)&&(NewSCFType<NumGAMESSSCFTypes))
+	if ((NewSCFType >= GAMESS_SCFType::GAMESSDefaultSCFType) &&
+		(NewSCFType < GAMESS_SCFType::NumGAMESSSCFTypes))
 		SCFType = NewSCFType;
 	return SCFType;
 }
 const char * ControlGroup::GAMESSSCFTypeToText(GAMESS_SCFType t) {
 	switch (t) {
-		case GAMESS_RHF:
+		case GAMESS_SCFType::GAMESS_RHF:
 			return "RHF";
-		case GAMESS_UHF:
+		case GAMESS_SCFType::GAMESS_UHF:
 			return "UHF";
-		case GAMESS_ROHF:
+		case GAMESS_SCFType::GAMESS_ROHF:
 			return "ROHF";
-		case GAMESS_GVB:
+		case GAMESS_SCFType::GAMESS_GVB:
 			return "GVB";
-		case GAMESS_MCSCF:
+		case GAMESS_SCFType::GAMESS_MCSCF:
 			return "MCSCF";
-		case GAMESS_NO_SCF:
+		case GAMESS_SCFType::GAMESS_NO_SCF:
 			return "NONE";
 		default: //Fall through to the invalid
 			LogMessage("Attempt to convert invalid GAMESS SCF Type");
 	}
 	return "invalid";
 }
-GAMESS_SCFType ControlGroup::SetSCFType(const char *SCFText) {
-	GAMESS_SCFType temp = GAMESS_Invalid_SCFType;
-	for (int i=1; i<NumGAMESSSCFTypes; i++) {
-		if (!strcasecmp(SCFText, GAMESSSCFTypeToText((GAMESS_SCFType) i))) {
+GAMESS_SCFType ControlGroup::SetSCFType(std::string_view SCFText) {
+	GAMESS_SCFType temp = GAMESS_SCFType::GAMESS_Invalid_SCFType;
+	for (int i = 1; i < EnumValue(GAMESS_SCFType::NumGAMESSSCFTypes); i++) {
+		if (mmp::deck::IsKeyword(SCFText, GAMESSSCFTypeToText((GAMESS_SCFType)i))) {
 			temp = (GAMESS_SCFType) i;
 			break;
 		}
 	}
-	if (temp != GAMESS_Invalid_SCFType) SCFType = temp;
+	if (temp != GAMESS_SCFType::GAMESS_Invalid_SCFType) SCFType = temp;
 	return temp;
 }
 long ControlGroup::SetMPLevel(short NewMPLevel) {
@@ -95,121 +96,127 @@ long ControlGroup::SetMPLevel(short NewMPLevel) {
 short ControlGroup::GetMPLevel(void) const {	//return the appropriate MP value based on SCF and Run types
 	short result=-1;
 		//MP2 energy and gradients are available for RHF, UHF and ROHF
-	if ((SCFType >= GAMESSDefaultSCFType)&&(SCFType <= GAMESS_ROHF)) result = (MPLevelCIType & 0x0F);
-		//MrMP2 energies are also available
-	else if ((SCFType==GAMESS_MCSCF)&&
-		(RunType!=GradientRun)&&(RunType!=HessianRun)&&(RunType!=OptimizeRun)&&
-		(RunType!=SadPointRun)&&(RunType!=IRCRun)&&(RunType!=GradExtrRun)&&(RunType!=DRCRun)) result=(MPLevelCIType & 0x0F);
+	if ((SCFType >= GAMESS_SCFType::GAMESSDefaultSCFType) &&
+		(SCFType <= GAMESS_SCFType::GAMESS_ROHF))
+		result = (MPLevelCIType & 0x0F);
+	//MrMP2 energies are also available
+	else if ((SCFType == GAMESS_SCFType::GAMESS_MCSCF) && (RunType != TypeOfRun::GradientRun) &&
+			 (RunType != TypeOfRun::HessianRun) && (RunType != TypeOfRun::OptimizeRun) &&
+			 (RunType != TypeOfRun::SadPointRun) && (RunType != TypeOfRun::IRCRun) &&
+			 (RunType != TypeOfRun::GradExtrRun) && (RunType != TypeOfRun::DRCRun))
+		result = (MPLevelCIType & 0x0F);
 	if (MPLevelCIType & 0xF0) result = -1;	//deactivate MP2 when CI is requested
-	if (GetCCType() != CC_None) result = -1;
-	if (GetRunType() == G3MP2) result = -1;
+	if (GetCCType() != CCRunType::CC_None) result = -1;
+	if (GetRunType() == TypeOfRun::G3MP2) result = -1;
 	return result;
 }
 CIRunType ControlGroup::SetCIType(CIRunType NewVal) {
-	if ((NewVal >= CI_None)&&(NewVal < NumCITypes))
-		MPLevelCIType = (MPLevelCIType&0x0F) + (NewVal<<4);
+	if ((NewVal >= CIRunType::CI_None) && (NewVal < CIRunType::NumCITypes))
+		MPLevelCIType = (MPLevelCIType & 0x0F) + (EnumValue(NewVal) << 4);
 	return (CIRunType)(MPLevelCIType & 0xF0);
 }
 CIRunType ControlGroup::GetCIType(void) const {
 	short result = ((MPLevelCIType & 0xF0)>>4);
-	if (GetSCFType() == 2) result = 0;
+	if (GetSCFType() == GAMESS_SCFType::GAMESS_UHF) result = 0;
 	return (CIRunType) result;
 };
 TypeOfRun ControlGroup::SetRunType(const TypeOfRun & NewRunType) {
-	if ((NewRunType<=0)||(NewRunType>=NumGAMESSRunTypes)) return InvalidRunType;
-	
+	if ((NewRunType <= TypeOfRun::InvalidRunType) || (NewRunType >= TypeOfRun::NumGAMESSRunTypes))
+		return TypeOfRun::InvalidRunType;
+
 	RunType = NewRunType;
 	return RunType;
 }
-TypeOfRun ControlGroup::SetRunType(const char *RunText) {
-	TypeOfRun NewType = InvalidRunType;
+TypeOfRun ControlGroup::SetRunType(std::string_view RunText) {
+	const std::string text(RunText); //LocateKeyWord needs the terminator
+	TypeOfRun NewType = TypeOfRun::InvalidRunType;
 
-	for (int i=1; i<NumGAMESSRunTypes; i++) {
+	for (int i = 1; i < EnumValue(TypeOfRun::NumGAMESSRunTypes); i++) {
 		const char * test = GetGAMESSRunText((TypeOfRun)i);
-		if (-1<LocateKeyWord(RunText, test, strlen(test), 9)) {
+		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 9)) {
 			NewType = (TypeOfRun)i;
-			if (NewType == TDHFRun) {
-				test = GetGAMESSRunText(TDHFXRun);
-				if (-1<LocateKeyWord(RunText, test, strlen(test), 9)) {
-					NewType = TDHFXRun;
+			if (NewType == TypeOfRun::TDHFRun) {
+				test = GetGAMESSRunText(TypeOfRun::TDHFXRun);
+				if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 9)) {
+					NewType = TypeOfRun::TDHFXRun;
 				}
 			}
 			break;
 		}
 	}
 
-	if (NewType<=0) return InvalidRunType;
-	
+	if (NewType <= TypeOfRun::InvalidRunType) return TypeOfRun::InvalidRunType;
+
 	RunType = NewType;
 	return RunType;
 }
 const char * ControlGroup::GetGAMESSRunText(const TypeOfRun & r) {
 	switch (r) {
-		case Energy:
+		case TypeOfRun::Energy:
 			return "ENERGY";
-		case GradientRun:
+		case TypeOfRun::GradientRun:
 			return "GRADIENT";
-		case HessianRun:
+		case TypeOfRun::HessianRun:
 			return "HESSIAN";
-		case OptimizeRun:
+		case TypeOfRun::OptimizeRun:
 			return "OPTIMIZE";
-		case TrudgeRun:
+		case TypeOfRun::TrudgeRun:
 			return "TRUDGE";
-		case SadPointRun:
+		case TypeOfRun::SadPointRun:
 			return "SADPOINT";
-		case MinEnergyCrossing:
+		case TypeOfRun::MinEnergyCrossing:
 			return "MEX";
-		case IRCRun:
+		case TypeOfRun::IRCRun:
 			return "IRC";
-		case MolDynamics:
+		case TypeOfRun::MolDynamics:
 			return "MD";
-		case GradExtrRun:
+		case TypeOfRun::GradExtrRun:
 			return "GRADEXTR";
-		case DRCRun:
+		case TypeOfRun::DRCRun:
 			return "DRC";
-		case SurfaceRun:
+		case TypeOfRun::SurfaceRun:
 			return "SURFACE";
-		case G3MP2:
+		case TypeOfRun::G3MP2:
 			return "G3MP2";
-		case PropRun:
+		case TypeOfRun::PropRun:
 			return "PROP";
-		case TransitnRun:
+		case TypeOfRun::TransitnRun:
 			return "TRANSITN";
-		case SpinOrbitRun:
+		case TypeOfRun::SpinOrbitRun:
 			return "SPINORBT";
-		case FFieldRun:
+		case TypeOfRun::FFieldRun:
 			return "FFIELD";
-		case TDHFRun:
+		case TypeOfRun::TDHFRun:
 			return "TDHF";
-		case TDHFXRun:
+		case TypeOfRun::TDHFXRun:
 			return "TDHFX";
-		case GLOBOPRun:
+		case TypeOfRun::GLOBOPRun:
 			return "GLOBOP";
-		case VSCFRun:
+		case TypeOfRun::VSCFRun:
 			return "VSCF";
-		case OptFMORun:
+		case TypeOfRun::OptFMORun:
 			return "OPTFMO";
-		case RamanRun:
+		case TypeOfRun::RamanRun:
 			return "RAMAN";
-		case NMRRun:
+		case TypeOfRun::NMRRun:
 			return "NMR";
-		case EDARun:
+		case TypeOfRun::EDARun:
 			return "EDARun";
-		case MakeEFPRun:
+		case TypeOfRun::MakeEFPRun:
 			return "MAKEFP";
-		case FreeStateFMORun:
+		case TypeOfRun::FreeStateFMORun:
 			return "FMO0";
-		case FMOHESSRun:
+		case TypeOfRun::FMOHESSRun:
 			return "FMOHESS";
-		case GAMMARun:
+		case TypeOfRun::GAMMARun:
 			return "GAMMA";
-		case ConicalRun:
+		case TypeOfRun::ConicalRun:
 			return "CONICAL";
-		case CompRun:
+		case TypeOfRun::CompRun:
 			return "COMP";
-		case NACMERun:
+		case TypeOfRun::NACMERun:
 			return "NACME";
-		case QMEFPEARun:
+		case TypeOfRun::QMEFPEARun:
 			return "QMEFPEA";
 		default:
 			return "unknown";
@@ -217,69 +224,70 @@ const char * ControlGroup::GetGAMESSRunText(const TypeOfRun & r) {
 }
 const char * ControlGroup::GetGAMESSCCType(const CCRunType & r) {
 	switch (r) {
-		case CC_None:
+		case CCRunType::CC_None:
 			return "NONE";
-		case CC_LCCD:
+		case CCRunType::CC_LCCD:
 			return "LCCD";
-		case CC_CCD:
+		case CCRunType::CC_CCD:
 			return "CCD";
-		case CC_CCSD:
+		case CCRunType::CC_CCSD:
 			return "CCSD";
-		case CC_CCSDT:
+		case CCRunType::CC_CCSDT:
 			return "CCSD(T)";
-		case CC_RCC:
+		case CCRunType::CC_RCC:
 			return "R-CC";
-		case CC_CRCC:
+		case CCRunType::CC_CRCC:
 			return "CR-CC";
-		case CC_CRCCL:
+		case CCRunType::CC_CRCCL:
 			return "CR-CCL";
-		case CC_CCSDTQ:
+		case CCRunType::CC_CCSDTQ:
 			return "CCSD(TQ)";
-		case CC_CRCCQ:
+		case CCRunType::CC_CRCCQ:
 			return "CR-CC(Q)";
-		case CC_EOMCCSD:
+		case CCRunType::CC_EOMCCSD:
 			return "EOM-CCSD";
-		case CC_CREOM:
+		case CCRunType::CC_CREOM:
 			return "CR-EOM";
-		case CC_CREOML:
+		case CCRunType::CC_CREOML:
 			return "CR-EOML";
-		case CC_IP_EOM2:
+		case CCRunType::CC_IP_EOM2:
 			return "IP-EOM2";
-		case CC_IP_EOM3A:
+		case CCRunType::CC_IP_EOM3A:
 			return "IP-EOM3A";
-		case CC_EA_EOM2:
+		case CCRunType::CC_EA_EOM2:
 			return "EA-EOM2";
-		case CC_EA_EOM3A:
+		case CCRunType::CC_EA_EOM3A:
 			return "EA-EOM3A";
 		default:
 			return "unknown";
 	}
 }
 CCRunType ControlGroup::SetCCType(CCRunType n) {
-	if ((n >= CC_None)&&(n < NumCCTypes)) CCType = n;
+	if ((n >= CCRunType::CC_None) && (n < CCRunType::NumCCTypes)) CCType = n;
 	return CCType;
 }
-CCRunType ControlGroup::SetCCType(const char * n) {
-	CCRunType NewType = CC_None;
-	
-	for (int i=1; i<NumCCTypes; i++) {
+CCRunType ControlGroup::SetCCType(std::string_view n) {
+	const std::string text(n); //LocateKeyWord needs the terminator
+	CCRunType NewType = CCRunType::CC_None;
+
+	for (int i = 1; i < EnumValue(CCRunType::NumCCTypes); i++) {
 		const char * test = GetGAMESSCCType((CCRunType)i);
-		if (-1<LocateKeyWord(n, test, strlen(test), 8)) {
+		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 8)) {
 			NewType = (CCRunType)i;
 			break;
 		}
 	}
-	
-	if (NewType<=0) return CC_None;
-	
+
+	if (NewType <= CCRunType::CC_None) return CCRunType::CC_None;
+
 	CCType = NewType;
 	return CCType;
 }
 CCRunType ControlGroup::GetCCType(void) const {
 	CCRunType result = CCType;
-	
-	if (GetSCFType() > 1) result = CC_None;
-	if (GetCIType() > 0) result = CC_None;
+
+	if (GetSCFType() > GAMESS_SCFType::GAMESS_RHF) result = CCRunType::CC_None;
+	if (GetCIType() > CIRunType::CI_None) result = CCRunType::CC_None;
 	return result;
 }
 short ControlGroup::GetExeType(void) {
@@ -288,8 +296,7 @@ short ControlGroup::GetExeType(void) {
 	if (0<=LocateKeyWord(ExeType->c_str(), "DEBUG", 5,5)) return 2;
 	return 3;
 }
-short ControlGroup::SetExeType(const char *ExeText) {
-	if (ExeText==NULL) return 0;
+short ControlGroup::SetExeType(const std::string & ExeText) {
 	ExeType = ExeText;
 	return static_cast<short>(ExeType->size());
 }
@@ -303,31 +310,38 @@ short ControlGroup::SetExeType(short NewType) {
 	}
 	return NewType;
 }
-CIRunType ControlGroup::SetCIType(const char * CIText) {
-	CIRunType newType = CI_None;
-	if (-1<FindKeyWord(CIText, "GUGA", 4)) newType = CI_GUGA;
-	else if (-1<FindKeyWord(CIText, "ALDET", 5)) newType = CI_ALDET;
-	else if (-1<FindKeyWord(CIText, "ORMAS", 5)) newType = CI_ORMAS;
-	else if (-1<FindKeyWord(CIText, "CIS", 3)) newType = CI_CIS;
-	else if (-1<FindKeyWord(CIText, "FSOCI", 5)) newType = CI_FSOCI;
-	else if (-1<FindKeyWord(CIText, "GENCI", 5)) newType = CI_GENCI;
+CIRunType ControlGroup::SetCIType(std::string_view CIText) {
+	const std::string text(CIText); //FindKeyWord needs the terminator
+	CIRunType newType = CIRunType::CI_None;
+	if (-1 < FindKeyWord(text.c_str(), "GUGA", 4))
+		newType = CIRunType::CI_GUGA;
+	else if (-1 < FindKeyWord(text.c_str(), "ALDET", 5))
+		newType = CIRunType::CI_ALDET;
+	else if (-1 < FindKeyWord(text.c_str(), "ORMAS", 5))
+		newType = CIRunType::CI_ORMAS;
+	else if (-1 < FindKeyWord(text.c_str(), "CIS", 3))
+		newType = CIRunType::CI_CIS;
+	else if (-1 < FindKeyWord(text.c_str(), "FSOCI", 5))
+		newType = CIRunType::CI_FSOCI;
+	else if (-1 < FindKeyWord(text.c_str(), "GENCI", 5))
+		newType = CIRunType::CI_GENCI;
 	return SetCIType(newType);
 }
 const char * ControlGroup::GetCIType(const CIRunType & citype) const {
 	switch (citype) {
 		default:
 			return "NONE";
-		case CI_GUGA:
+		case CIRunType::CI_GUGA:
 			return "GUGA";
-		case CI_ALDET:
+		case CIRunType::CI_ALDET:
 			return "ALDET";
-		case CI_ORMAS:
+		case CIRunType::CI_ORMAS:
 			return "ORMAS";
-		case CI_CIS:
+		case CIRunType::CI_CIS:
 			return "CIS";
-		case CI_FSOCI:
+		case CIRunType::CI_FSOCI:
 			return "FSOCI";
-		case CI_GENCI:
+		case CIRunType::CI_GENCI:
 			return "GENCI";
 	}
 }
@@ -336,31 +350,33 @@ short ControlGroup::SetMaxIt(short NewVal) {
 	return MaxIt;
 }
 GAMESS_Localization ControlGroup::SetLocal(GAMESS_Localization NewVal) {
-	if ((NewVal>=GAMESS_No_Localization)&&(NewVal<NumGAMESSLocalizations)) Local = NewVal;
+	if ((NewVal >= GAMESS_Localization::GAMESS_No_Localization) &&
+		(NewVal < GAMESS_Localization::NumGAMESSLocalizations))
+		Local = NewVal;
 	return Local;
 }
-GAMESS_Localization ControlGroup::SetLocal(const char * t) {
-	GAMESS_Localization temp = Invalid_Localization;
-	for (int i=0; i<NumGAMESSLocalizations; i++) {
-		if (!strcasecmp(t, GAMESSLocalizationToText((GAMESS_Localization) i))) {
+GAMESS_Localization ControlGroup::SetLocal(std::string_view t) {
+	GAMESS_Localization temp = GAMESS_Localization::Invalid_Localization;
+	for (int i = 0; i < EnumValue(GAMESS_Localization::NumGAMESSLocalizations); i++) {
+		if (mmp::deck::IsKeyword(t, GAMESSLocalizationToText((GAMESS_Localization)i))) {
 			temp = (GAMESS_Localization) i;
 			break;
 		}
 	}
-	if (temp != Invalid_Localization) Local = temp;
+	if (temp != GAMESS_Localization::Invalid_Localization) Local = temp;
 	return temp;
 }
 const char * ControlGroup::GAMESSLocalizationToText(GAMESS_Localization t) {
 	switch (t) {
-		case GAMESS_No_Localization:
+		case GAMESS_Localization::GAMESS_No_Localization:
 			return "NONE";
-		case GAMESS_BOYS_Localization:
+		case GAMESS_Localization::GAMESS_BOYS_Localization:
 			return "BOYS";
-		case GAMESS_RUEDNBRG_Localization:
+		case GAMESS_Localization::GAMESS_RUEDNBRG_Localization:
 			return "RUEDNBRG";
-		case GAMESS_POP_Localization:
+		case GAMESS_Localization::GAMESS_POP_Localization:
 			return "POP";
-		case GAMESS_SVD_Localization:
+		case GAMESS_Localization::GAMESS_SVD_Localization:
 			return "SVD";
 		default:
 			LogMessage("Attempt to convert invalid GAMESS Localization");
@@ -369,25 +385,25 @@ const char * ControlGroup::GAMESSLocalizationToText(GAMESS_Localization t) {
 }
 const char * ControlGroup::GetFriendText(FriendType f) {
 	switch (f) {
-		case Friend_HONDO:
+		case FriendType::Friend_HONDO:
 			return "HONDO";
-		case Friend_MELDF:
+		case FriendType::Friend_MELDF:
 			return "MELDF";
-		case Friend_GAMESSUK:
+		case FriendType::Friend_GAMESSUK:
 			return "GAMESSUK";
-		case Friend_GAUSSIAN:
+		case FriendType::Friend_GAUSSIAN:
 			return "GAUSSIAN";
-		case Friend_ALL:
+		case FriendType::Friend_ALL:
 			return "ALL";
 		default:
 			LogMessage("Attempt to convert invalid Friend text");
 	}
 	return "invalid";	//Getting to here indicates a bad value
 }
-FriendType ControlGroup::TextToFriend(const char * c) {
-	FriendType result = Friend_None;
-	for (int i=0; i<NumFriendTypes; i++) {
-		if (!strcasecmp(c, GetFriendText((FriendType) i))) {
+FriendType ControlGroup::TextToFriend(std::string_view c) {
+	FriendType result = FriendType::Friend_None;
+	for (int i = 0; i < EnumValue(FriendType::NumFriendTypes); i++) {
+		if (mmp::deck::IsKeyword(c, GetFriendText((FriendType)i))) {
 			result = (FriendType) i;
 			break;
 		}
@@ -395,12 +411,11 @@ FriendType ControlGroup::TextToFriend(const char * c) {
 	return result;
 }
 FriendType ControlGroup::SetFriend(FriendType NewValue) {
-	if ((NewValue >= Friend_None)&&(NewValue < NumFriendTypes)) Friend = NewValue;
+	if ((NewValue >= FriendType::Friend_None) && (NewValue < FriendType::NumFriendTypes))
+		Friend = NewValue;
 	return (FriendType)Friend;
 }
-FriendType ControlGroup::SetFriend(const char * c) {
-	return SetFriend(TextToFriend(c));
-}
+FriendType ControlGroup::SetFriend(std::string_view c) { return SetFriend(TextToFriend(c)); }
 short ControlGroup::SetCharge(short NewCharge) {
 	Charge = NewCharge;
 	return Charge;
@@ -447,10 +462,10 @@ bool ControlGroup::UseDFT(bool State) {
 bool ControlGroup::UseDFT(void) const {
 	bool result = false;
 	result = ((Options & (1<<4))?true:false);
-	if (GetSCFType() > 3) result = false;
+	if (GetSCFType() > GAMESS_SCFType::GAMESS_ROHF) result = false;
 	if (GetMPLevel() > 0) result = false;
-	if (GetCIType() > 0) result = false;
-	if (GetCCType() != CC_None) result = false;
+	if (GetCIType() > CIRunType::CI_None) result = false;
+	if (GetCCType() != CCRunType::CC_None) result = false;
 	return result;
 }
 bool ControlGroup::SetNormP(bool State) {
@@ -616,14 +631,14 @@ void ControlGroup::ReadXML(XMLElement * parent) {
 void ControlGroup::WriteXML(XMLElement * parent) const {
 	char line[kMaxLineLength];
 	XMLElement * Ele = parent->addChildElement(CML_convert(MMP_IOControlGroupElement));
-	if (SCFType)
+	if (SCFType != GAMESS_SCFType::GAMESSDefaultSCFType)
 		Ele->addChildElement(CML_convert(MMP_IOCGSCFType), GetSCFTypeText());
 	if (ExeType) Ele->addChildElement(CML_convert(MMP_IOCGExeType), ExeType->c_str());
 	Ele->addChildElement(CML_convert(MMP_IOCGCIType), GetCIType(GetCIType()));
 	Ele->addChildElement(CML_convert(MMP_IOCGRunType), GetGAMESSRunText(GetRunType()));
 	snprintf(line, kMaxLineLength, "%d", GetMPLevel());
 	Ele->addChildElement(CML_convert(MMP_IOCGMPLevel), line);
-	if (GetCCType() != CC_None)
+	if (GetCCType() != CCRunType::CC_None)
 		Ele->addChildElement(CML_convert(MMP_IOCGCCType), GetGAMESSCCType(GetCCType()));
 	if (MaxIt) {
 		snprintf(line, kMaxLineLength, "%d", MaxIt);
@@ -637,10 +652,12 @@ void ControlGroup::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%d", Multiplicity);
 		Ele->addChildElement(CML_convert(MMP_IOCGMultiplicity), line);
 	}
-	if (Local) {
+	if (Local != GAMESS_Localization::GAMESS_No_Localization) {
 		Ele->addChildElement(CML_convert(MMP_IOCGLocalization), GetLocalText());
 	}
-	if (Friend) {	//punchs out input to other programs, disables exetype (forces check run)
+	if (Friend !=
+		FriendType::
+			Friend_None) { //punchs out input to other programs, disables exetype (forces check run)
 		Ele->addChildElement(CML_convert(MMP_IOCGFriend), GetFriendText());
 	}
 	if (NPrint) {
@@ -674,29 +691,34 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 	static const Keyword<Context> keywords[] = {
 		{"SCFTYP",
 		 [](const Context & c) {
-			 if (c.control.SCFType) return Text(c.control.GetSCFTypeText());
+			 if (c.control.SCFType != GAMESS_SCFType::GAMESSDefaultSCFType)
+				 return Text(c.control.GetSCFTypeText());
 			 return Text(c.oddElectrons ? "ROHF" : "RHF"); //the default wavefunction
 		 }},
 		{"RUNTYP",
 		 [](const Context & c) {
 			 const TypeOfRun t = c.control.GetRunType();
-			 return Text(GetGAMESSRunText(t <= InvalidRunType ? Energy : t));
+			 return Text(GetGAMESSRunText(t <= TypeOfRun::InvalidRunType ? TypeOfRun::Energy : t));
 		 }},
 		{"EXETYP",
 		 [](const Context & c) { //FRIEND replaces EXETYP
-			 return c.control.ExeType && !c.control.Friend ? c.control.ExeType : std::nullopt;
+			 return c.control.ExeType && c.control.Friend == FriendType::Friend_None
+						? c.control.ExeType
+						: std::nullopt;
 		 }},
 		{"MPLEVL", [](const Context & c) { return Flag(c.control.GetMPLevel() > 0, "2"); }},
 		{"CITYP",
 		 [](const Context & c) {
 			 //also with SCFTYP=NONE (and no CI type: CITYP=NONE)
-			 const bool ci = c.control.GetCIType() || c.control.GetSCFType() == GAMESS_NO_SCF;
+			 const bool ci = c.control.GetCIType() != CIRunType::CI_None ||
+							 c.control.GetSCFType() == GAMESS_SCFType::GAMESS_NO_SCF;
 			 return ci ? Text(c.control.GetCIType(c.control.GetCIType())) : std::nullopt;
 		 }},
 		{"CCTYP",
 		 [](const Context & c) {
-			 return c.control.GetCCType() != CC_None ? Text(GetGAMESSCCType(c.control.CCType))
-													 : std::nullopt;
+			 return c.control.GetCCType() != CCRunType::CC_None
+						? Text(GetGAMESSCCType(c.control.CCType))
+						: std::nullopt;
 		 }},
 		{"DFTTYP",
 		 [](const Context & c) {
@@ -711,7 +733,9 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		 }},
 		{"LOCAL",
 		 [](const Context & c) {
-			 return c.control.Local ? Text(c.control.GetLocalText()) : std::nullopt;
+			 return c.control.Local != GAMESS_Localization::GAMESS_No_Localization
+						? Text(c.control.GetLocalText())
+						: std::nullopt;
 		 }},
 		{"PP",
 		 [](const Context & c) {
@@ -729,7 +753,9 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		{"COORD",
 		 [](const Context & c) {
 			 const DataGroup * data = c.input.Data.get();
-			 return data && data->GetCoordType() ? Text(data->GetCoordText()) : std::nullopt;
+			 return data && data->GetCoordType() != CoordinateType::invalidCoordinateType
+						? Text(data->GetCoordText())
+						: std::nullopt;
 		 }},
 		{"UNITS",
 		 [](const Context & c) { return Flag(c.input.Data && c.input.Data->GetUnits(), "BOHR"); }},
@@ -742,18 +768,21 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		//punchs out input to other programs, disables exetype (forces check run)
 		{"FRIEND",
 		 [](const Context & c) {
-			 return c.control.Friend ? Text(c.control.GetFriendText()) : std::nullopt;
+			 return c.control.Friend != FriendType::Friend_None ? Text(c.control.GetFriendText())
+																: std::nullopt;
 		 }},
 		{"MOLPLT", [](const Context & c) { return Flag(c.control.GetMolPlot()); }},
 		{"PLTORB", [](const Context & c) { return Flag(c.control.GetPlotOrb()); }},
 		//not for check runs (which includes FRIEND)
 		{"AIMPAC",
 		 [](const Context & c) {
-			 return Flag(c.control.GetExeType() != 1 && !c.control.Friend && c.control.GetAIMPAC());
+			 return Flag(c.control.GetExeType() != 1 &&
+						 c.control.Friend == FriendType::Friend_None && c.control.GetAIMPAC());
 		 }},
 		{"RPAC",
 		 [](const Context & c) {
-			 return Flag(c.control.GetExeType() != 1 && !c.control.Friend && c.control.GetRPAC());
+			 return Flag(c.control.GetExeType() != 1 &&
+						 c.control.Friend == FriendType::Friend_None && c.control.GetRPAC());
 		 }},
 	};
 	File->WriteLine(" $CONTRL ", false);

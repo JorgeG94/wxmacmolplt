@@ -388,9 +388,9 @@ OrbSurfacePane::OrbSurfacePane(OrbSurfBase* target, SurfacesWindow* o) {
 	if ((TargetSet<0)&&(!(OrbOptions&1))) {	//default to something sensible
 		MoleculeData * mData = myowner->GetMoleculeData();
 		Frame * lFrame = mData->GetCurrentFramePtr();
-		const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+		const auto & Orbs = lFrame->GetOrbitalSetVector();
 
-		if (Orbs->size() > 0) {
+		if (Orbs.size() > 0) {
 			TargetSet = 0;	//just default to the first set...
 		} else
 			OrbOptions = 1;	//No MO's so default to AO's
@@ -436,17 +436,17 @@ bool OrbSurfacePane::UpdateEvent() {
 int OrbSurfacePane::getOrbSetForOrbPane(vector<wxString>& choice) {
 	MoleculeData * mData = myowner->GetMoleculeData();
 	Frame * lFrame = mData->GetCurrentFramePtr();
-	const vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+	const auto & Orbs = lFrame->GetOrbitalSetVector();
 
 	short item, numitems;
 
 	choice.push_back(_T("Atomic Orbitals"));
 	item = 1; numitems = 1;
 
-	if (Orbs->size() > 0) {
-		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs->begin();
+	if (Orbs.size() > 0) {
+		auto OrbSet = Orbs.begin();
 		long	OrbSetCount = 0;
-		while (OrbSet != Orbs->end()) {
+		while (OrbSet != Orbs.end()) {
 			if (TargetSet == OrbSetCount) item = numitems + 1;
 
 			if (((*OrbSet)->getOrbitalWavefunctionType() == UHF)&&
@@ -488,8 +488,8 @@ int OrbSurfacePane::getOrbSetForOrbPane(vector<wxString>& choice) {
 void OrbSurfacePane::makeMOList() {
 	MoleculeData * mData = myowner->GetMoleculeData();
 	Frame * lFrame = mData->GetCurrentFramePtr();
-	const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
-	
+	const auto & Orbs = lFrame->GetOrbitalSetVector();
+
 	//The wxHTMLListBox does seems to change the background to dark, but leaves
 	//the text color dark when entering dark mode so manually manage here.
 	wxString fontColor(_("<font color=\"#000000\">"));
@@ -502,14 +502,14 @@ void OrbSurfacePane::makeMOList() {
 	wxString tmpStr;
 
 		//validate Frame and orbitals and skip if AOs are chosen
-	if (lFrame && (Orbs->size() > 0) && !(OrbOptions&1)) {
+	if (lFrame && (Orbs.size() > 0) && !(OrbOptions & 1)) {
 		OrbitalRec * lMOs = NULL;
 		//defaultOrb will be a bit sloppy and set more often to position the list in the active space
 		//HOMOOrb will be set when there is a clear Orb (RHF, UHF,...)
 		long defaultOrb = -1, HOMOOrb = -1;
 
-		if ((TargetSet >= 0)&&(static_cast<size_t>(TargetSet) < Orbs->size())) 
-			lMOs = (*Orbs)[TargetSet];
+		if ((TargetSet >= 0) && (static_cast<size_t>(TargetSet) < Orbs.size()))
+			lMOs = Orbs[TargetSet].get();
 
 		if (lMOs) {
 			bool Alpha = !(OrbOptions & 16);
@@ -742,11 +742,11 @@ void OrbSurfacePane::makeAOList() {
 			if (PlotOrb>=0) { //Is an MO selected?
 				aChoice.Append(wxT("<td width=\"40%%\" align=\"right\">"));
 				if (!(OrbOptions&1)) { //If not displaying AO's
-					const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
-					if (Orbs->size() > 0) {
+					const auto & Orbs = lFrame->GetOrbitalSetVector();
+					if (Orbs.size() > 0) {
 						OrbitalRec *MOs = NULL;
-						if ((TargetSet >= 0)&&(static_cast<size_t>(TargetSet) < Orbs->size())) 
-							MOs = (*Orbs)[TargetSet];
+						if ((TargetSet >= 0) && (static_cast<size_t>(TargetSet) < Orbs.size()))
+							MOs = Orbs[TargetSet].get();
 
 						if (MOs) {
 							float * aVector=NULL;
@@ -799,13 +799,13 @@ int OrbSurfacePane::orbSetChangeEvt(int item, SurfacesWindow * owner) {
 		MoleculeData * mData = owner->GetMoleculeData();
 		Frame *lFrame = mData->GetCurrentFramePtr();
 
-		const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+		const auto & Orbs = lFrame->GetOrbitalSetVector();
 
-		if (Orbs->size() > 0) {
-			vector<OrbitalRec *>::const_iterator OrbSet = Orbs->begin();
+		if (Orbs.size() > 0) {
+			auto OrbSet = Orbs.begin();
 			long OrbSetCount = 0;
 
-			while (OrbSet != Orbs->end()) {
+			while (OrbSet != Orbs.end()) {
 				numitems++;
 				if (numitems == item) {
 					TargetSet = OrbSetCount;
@@ -2920,20 +2920,20 @@ TEDensity2DSurfPane::~TEDensity2DSurfPane() {
 void BaseSurfacePane::BuildOrbSetPopup(void) {
 	MoleculeData * mData = owner->GetMoleculeData();
 	Frame * lFrame = mData->GetCurrentFramePtr();
-	const vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+	const auto & Orbs = lFrame->GetOrbitalSetVector();
 
 	short numitems = 0;
 
-	if (Orbs->size() > 0) {
-		std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs->begin();
+	if (Orbs.size() > 0) {
+		auto OrbSet = Orbs.begin();
 		unsigned long	OrbSetCount = 0;
-		while (OrbSet != Orbs->end()) {
+		while (OrbSet != Orbs.end()) {
 			if ((*OrbSet)->TotalDensityPossible()) {
 				mOrbSetChoice->Append(wxString((*OrbSet)->getOrbitalTypeText(), wxConvUTF8));
 			}
 			if (TargetOrbSet < 0) {
 				if (((*OrbSet)->getOrbitalType() != GuessOrbital) ||
-						((OrbSetCount+1)>=Orbs->size()))
+					((OrbSetCount + 1) >= Orbs.size()))
 					TargetOrbSet = numitems;	//default to the first valid set
 			}
 			numitems++;

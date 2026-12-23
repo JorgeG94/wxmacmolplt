@@ -26,6 +26,7 @@
 #include "BasisSet.h"
 #include "Gradient.h"
 #include "InputData.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cctype>
@@ -44,8 +45,8 @@
 class CoreAccess {
 public:
 	static const char * Description(const MoleculeData & data) {return data.GetDescription();}
-	static const VibRec * Vibs(const Frame & frame) {return frame.Vibs;}
-	static VibRec * MutableVibs(Frame & frame) {return frame.Vibs;}
+	static const VibRec * Vibs(const Frame & frame) { return frame.Vibs.get(); }
+	static VibRec * MutableVibs(Frame & frame) { return frame.Vibs.get(); }
 	static GradientData * Gradient(Frame & frame) {return frame.Gradient.get();}
 	static const std::vector<EnergyValue> & Energies(const Frame & frame) {return frame.Energies;}
 	// GetInputData() creates the options when there are none, which the write would then carry.
@@ -232,13 +233,13 @@ void CompareVibrations(const std::string & name, long index, const Frame & fa, c
 
 void CompareOrbitals(const std::string & name, long index, const Frame & a, const Frame & b) {
 	const std::string where = Describe(name, index);
-	const std::vector<OrbitalRec *> & oa = *a.GetOrbitalSetVector();
-	const std::vector<OrbitalRec *> & ob = *b.GetOrbitalSetVector();
+	const auto & oa = a.GetOrbitalSetVector();
+	const auto & ob = b.GetOrbitalSetVector();
 	Check("orbitals", oa.size() == ob.size(), where + ": orbital set count");
 	if (oa.size() != ob.size()) return;
 	for (size_t s = 0; s < oa.size(); s++) {
-		const OrbitalRec * x = oa[s];
-		const OrbitalRec * y = ob[s];
+		const OrbitalRec * x = oa[s].get();
+		const OrbitalRec * y = ob[s].get();
 		const std::string set = where + " orbital set " + std::to_string(s);
 		Check("orbitals", x->NumAlphaOrbs == y->NumAlphaOrbs && x->NumBetaOrbs == y->NumBetaOrbs &&
 				x->NumOccupiedAlphaOrbs == y->NumOccupiedAlphaOrbs &&
@@ -563,7 +564,7 @@ void CheckSymmetryListParsing(const std::string & source) {
 		edited.replace(open + 1, close - open - 1, list);
 		MoleculeData copy(NULL);
 		if (!ReadCML(edited, copy, false)) return false;
-		const std::vector<OrbitalRec *> & sets = *copy.GetCurrentFramePtr()->GetOrbitalSetVector();
+		const auto & sets = copy.GetCurrentFramePtr()->GetOrbitalSetVector();
 		if (sets.empty()) return false;
 		symbols = sets[0]->SymType;
 		return symbols.size() == static_cast<size_t>(5 * count);
@@ -739,13 +740,37 @@ int Report() {
 
 }  // namespace
 
+/// One annotation of each kind survives a write and a read, in order.
+void CheckAnnotations(const std::string & source) {
+	MoleculeData data(NULL);
+	if (!ReadInput(source + "/samples/water.log", data)) {
+		Check("annotations", false, "water.log reads");
+		return;
+	}
+	data.DeleteAllAnnotations();
+	data.AddAnnotation(std::make_unique<AnnotationMarker>(0));
+	data.AddAnnotation(std::make_unique<AnnotationLength>(0, 1));
+	data.AddAnnotation(std::make_unique<AnnotationAngle>(1, 0, 2));
+	data.AddAnnotation(std::make_unique<AnnotationDihedral>(0, 1, 2, 0));
+	MoleculeData copy(NULL);
+	const bool read = ReadCML(WriteCML(data), copy, true);
+	Check("annotations", read && copy.GetAnnotationCount() == 4, "four annotations are read back");
+	if (!read || copy.GetAnnotationCount() != 4) return;
+	for (int i = 0; i < 4; i++) {
+		const Annotation * a = data.GetAnnotation(i);
+		const Annotation * b = copy.GetAnnotation(i);
+		Check("annotations", a->getType() == b->getType() && a->getAtom(0) == b->getAtom(0),
+			  "annotation " + std::to_string(i) + " keeps its kind and first atom");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc < 3) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory> [--strict]\n", argv[0]);
 		return 2;
 	}
 	gStrict = argc > 3 && std::string(argv[3]) == "--strict";
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}
@@ -761,5 +786,6 @@ int main(int argc, char ** argv) {
 	CheckBadNormalModes(source);
 	CheckLegacyModesAttribute(source);
 	CheckTitleEscaping(source);
+	CheckAnnotations(source);
 	return Report() == 0 ? 0 : 1;
 }

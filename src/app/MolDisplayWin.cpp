@@ -843,46 +843,34 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 							InputData * lInputData = MainData->GetInputData();
 							if (lBasis) {
 								long NumFuncs = lBasis->GetNumBasisFuncs(false);
-								long SCFType = lInputData->Control->GetSCFType();
+								long SCFType = EnumValue(lInputData->Control->GetSCFType());
 								long NumBetaOrbs = 0;
 								if (SCFType == UHF) NumBetaOrbs = NumFuncs;
 								else SCFType = 0;
-								OrbitalRec * OrbSet = NULL;
+								std::unique_ptr<OrbitalRec> OrbSet;
 								try {
-									OrbSet = new OrbitalRec(NumFuncs, NumBetaOrbs, NumFuncs);
-									if (OrbSet) {
-										OrbSet->ReadVecGroup(Buffer, NumFuncs, (TypeOfWavefunction) SCFType);
-									}
+									OrbSet = std::make_unique<OrbitalRec>(NumFuncs, NumBetaOrbs,
+																		  NumFuncs);
+									OrbSet->ReadVecGroup(Buffer, NumFuncs,
+														 (TypeOfWavefunction)SCFType);
 								}
 								catch (DataError) {
 									MessageAlert("Invalid data encountered while reading $Vec group. Import aborted!");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
 								catch (MemoryError) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
 								catch (const std::bad_alloc &) {
 									MessageAlert("Insufficient memory to import $Vec. Aborted!");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
 								catch (FileError) {
 									MessageAlert("Unexpected end of file encountered.");
-									if (OrbSet) {
-										delete OrbSet;
-										OrbSet = NULL;
-									}
+									OrbSet.reset();
 								}
-								if (OrbSet != NULL) lFrame->AddOrbitalSet(OrbSet);
+								if (OrbSet) lFrame->AddOrbitalSet(std::move(OrbSet));
 							}
 						}
 					}
@@ -2276,8 +2264,7 @@ void MolDisplayWin::menuViewShowBothAtomLabels(wxCommandEvent &/*event*/)
 void MolDisplayWin::menuViewAddMarkAnnotation(wxCommandEvent &/*event*/) {
 	for (int i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
 		if (MainData->GetCurrentFramePtr()->GetAtomSelection(i)) {
-			AnnotationMarker * t = new AnnotationMarker(i);
-			MainData->AddAnnotation(t);
+			MainData->AddAnnotation(std::make_unique<AnnotationMarker>(i));
 		}
 	}
 	UpdateModelDisplay();

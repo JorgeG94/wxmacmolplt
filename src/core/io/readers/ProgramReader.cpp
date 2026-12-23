@@ -92,8 +92,7 @@ void FileReader::AddDocument(const mmp::program::Document & document) {
 		if (record.vibrations) {
 			const mmp::program::Vibrations & from = *record.vibrations;
 			const long modes = static_cast<long>(from.frequencies.size());
-			delete frame->Vibs;
-			frame->Vibs = new VibRec(modes, atoms);
+			frame->Vibs = std::make_unique<VibRec>(modes, atoms);
 			VibRec & to = *frame->Vibs;
 			to.Frequencies = from.frequencies;
 			for (size_t i = 0; i < to.NormMode.size(); i++)

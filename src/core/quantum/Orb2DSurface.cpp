@@ -58,7 +58,7 @@ void Orb2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		MOVector = AOSelector.data();
 	} else {
 		if ((TargetSet >= 0) && (TargetSet < static_cast<long>(lFrame->Orbs.size()))) {
-			MOs = lFrame->Orbs[TargetSet];
+			MOs = lFrame->Orbs[TargetSet].get();
 			if (MOs != NULL) {	//They should never be NULL!
 				if (UseBetaSet()) {
 					if (PlotOrb>=MOs->NumBetaOrbs) {
@@ -166,8 +166,8 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 	lGrid = Grid.data();
 
 	OrbitalRec	*MOs=NULL;
-	MOs = lFrame->Orbs[OrbSet];
- 
+	MOs = lFrame->Orbs[OrbSet].get();
+
 	if (MOs==NULL) {	//Invalid orbitals set choice, free memory and return
 		FreeGrid();
 		return;
@@ -310,8 +310,8 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 	lGrid = Grid.data();
 
 	OrbitalRec	*MOs=NULL;
-	MOs = lFrame->Orbs[OrbSet];
- 
+	MOs = lFrame->Orbs[OrbSet].get();
+
 	if (MOs==NULL) {	//Invalid orbitals set choice, free memory and return
 		FreeGrid();
 		return;

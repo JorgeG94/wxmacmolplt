@@ -8,6 +8,7 @@
 #include "Globals.h"
 #include "Prefs.h"
 #include "BFiles.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstring>
@@ -140,7 +141,7 @@ int main(int argc, char ** argv) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml>\n", argv[0]);
 		return 2;
 	}
-	Check(InitCorePreferences(argv[1]), "default preferences read");
+	Check(LoadTestPreferences(argv[1]), "default preferences read");
 	const char eol = gPreferences->NativeEOLChar() ? '\n' : '\r';
 
 	// Short pieces: appended, a new line only when asked for.

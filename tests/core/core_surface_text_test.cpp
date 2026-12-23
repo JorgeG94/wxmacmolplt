@@ -13,6 +13,7 @@
 #include "SurfaceTypes.h"
 #include "CML.h"
 #include "XML.hpp"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <functional>
@@ -315,7 +316,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) return 2;
+	if (!LoadTestPreferences(argv[1])) return 2;
 	TestDefaultLabels();
 	TestOrbitalLabels();
 	TestCustomLabels();

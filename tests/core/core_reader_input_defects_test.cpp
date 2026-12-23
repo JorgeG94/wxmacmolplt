@@ -23,6 +23,7 @@
 #include "BasisSet.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstring>
@@ -206,6 +207,96 @@ static void CheckVibrations(const std::string & src) {
 	}
 }
 
+/// A Molekel file whose orbital coefficients cannot be read: the half-filled
+/// orbital set is discarded, not left in the list as a null entry.
+static void CheckMKL() {
+	const std::string good = "$COORD\n1 0.0 0.0 0.0\n$END\n"
+							 "$BASIS\n1 S 1.00\n1.0 1.0\n$END\n"
+							 "$COEFF_ALPHA\na1g\n-0.5\n1.0\n$END\n";
+	std::string damaged = good;
+	Check(Replace(damaged, "-0.5\n1.0", "-0.5\nx"), "damage the coefficient");
+	for (const bool intact : {true, false}) {
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(intact ? good : damaged);
+		const long status = reader.Read(&buffer.file, MolekelFile);
+		const size_t sets = data.GetCurrentFramePtr()->GetOrbitalSetVector().size();
+		Check(status == 1 && sets == (intact ? 1u : 0u),
+			  intact ? "MKL file reads one orbital set"
+					 : "MKL file with unreadable coefficients has no orbital set");
+	}
+}
+
+/// The orbital occupancies of each orbital set of a log's first frame, after
+/// reading it; empty when the read fails. density, when given, tells whether a
+/// density or MEP surface could be computed from what was read.
+static std::vector<std::vector<float>> ReadOccupancies(const std::string & log,
+													   bool * density = NULL) {
+	std::vector<std::vector<float>> result;
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer buffer(log);
+	if (reader.Read(&buffer.file, kGAMESSlogType) != 1) return result;
+	for (const auto & set : data.GetCurrentFramePtr()->GetOrbitalSetVector())
+		result.push_back(set->OrbOccupation);
+	if (density) *density = data.TotalDensityPossible() || data.MEPCalculationPossible();
+	return result;
+}
+
+/// A localized orbital section cut short in its first block: there is no
+/// orbital set to label, and the sets read before it are kept. (The SVD
+/// external heading has no case of its own: the reader reads it as plain
+/// localized orbitals.)
+static void CheckLocalized(const std::string & src) {
+	const std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam02.log");
+	const std::string boys = "THE BOYS LOCALIZED ORBITALS ARE";
+	const size_t heading = log.find(boys);
+	Check(heading != std::string::npos, "exam02.log has localized orbitals");
+	if (heading == std::string::npos) return;
+	const size_t before = ReadOccupancies(log.substr(0, heading)).size();
+	Check(before > 0, "exam02.log has orbital sets before the localized ones");
+
+	for (const char * name : {"NONORTHOGONAL PPA SVD", "PPA SVD", "SPLITQA", "ORDERED EXTERNAL"}) {
+		std::string cut = log;
+		Check(Replace(cut, boys, std::string(name) + " LOCALIZED ORBITALS"), "rename the heading");
+		const size_t end = cut.find("    5  C  1  Z", heading);
+		Check(end != std::string::npos, "there is a line to cut at");
+		if (end == std::string::npos) return;
+		cut.resize(end);
+		Check(ReadOccupancies(cut).size() == before,
+			  std::string(name) + " localized orbitals cut short are skipped");
+	}
+}
+
+/// GVB orbital counts that do not fit the basis, and a log without the GVB
+/// input echo: the orbitals are read, without occupancies.
+static void CheckGVB(const std::string & src) {
+	const std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam21.log");
+	const std::vector<std::vector<float>> whole = ReadOccupancies(log);
+	Check(!whole.empty() && !whole[0].empty(), "exam21.log reads orbital occupancies");
+
+	const struct {
+		const char * from;
+		const char * to;
+		const char * what;
+	} damage[] = {
+		{"NCO    =    3", "NCO    = 9999", "more core orbitals than basis functions"},
+		{"NCO    =    3", "NCO    =  -50", "a negative core orbital count"},
+		{"NO     =    1", "NO     = 9999", "an open shell past the basis"},
+		{"ROHF-GVB INPUT PARAMETERS", "ROHF-GVB INPUT PARAMETERZ", "no GVB input echo"},
+	};
+	for (const auto & d : damage) {
+		std::string bad = log;
+		Check(Replace(bad, d.from, d.to), "damage the GVB input echo");
+		bool density = true;
+		const std::vector<std::vector<float>> read = ReadOccupancies(bad, &density);
+		Check(!read.empty() && read[0].empty() && !density,
+			  std::string("GVB log with ") + d.what + " reads orbitals without occupancies");
+	}
+}
+
 static void CheckBasis(const std::string & src) {
 	const std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam01.log");
 	const size_t at = log.find("ATOMIC BASIS SET");
@@ -217,9 +308,8 @@ static void CheckBasis(const std::string & src) {
 	// of the basis has no atom to map to.
 	std::unique_ptr<mpAtom[]> atoms(new mpAtom[1]);
 	TextBuffer buffer(text);
-	BasisSet * basis = BasisSet::ParseGAMESSBasisSet(&buffer.file, 1, atoms.get());
+	std::unique_ptr<BasisSet> basis = BasisSet::ParseGAMESSBasisSet(&buffer.file, 1, atoms.get());
 	Check(basis == NULL, "basis set naming more atoms than the molecule has is refused");
-	delete basis;
 
 	// A shell label that is not a shell type: the parse throws DataError after
 	// the BasisSet is allocated, which must not leak it (reported by
@@ -229,13 +319,12 @@ static void CheckBasis(const std::string & src) {
 	std::unique_ptr<mpAtom[]> threeAtoms(new mpAtom[3]);
 	TextBuffer damaged(unknown);
 	bool threw = false;
-	BasisSet * parsed = NULL;
+	std::unique_ptr<BasisSet> parsed;
 	try {
 		parsed = BasisSet::ParseGAMESSBasisSet(&damaged.file, 3, threeAtoms.get());
 	} catch (const DataError &) {
 		threw = true;
 	}
-	delete parsed;
 	Check(threw, "basis set with an unknown shell type throws DataError");
 }
 
@@ -244,11 +333,14 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	Check(InitCorePreferences(argv[1]), "default preferences read");
+	Check(LoadTestPreferences(argv[1]), "default preferences read");
 	const std::string src(argv[2]);
 	CheckIRC(src);
 	CheckDRC();
 	CheckVibrations(src);
 	CheckBasis(src);
+	CheckMKL();
+	CheckLocalized(src);
+	CheckGVB(src);
 	return gFailures ? 1 : 0;
 }

@@ -7,6 +7,7 @@
 #include "Progress.h"
 #include "Scene.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <iostream>
@@ -17,10 +18,10 @@
 class SceneBuilderTestAccess {
 public:
 	static void AddParityFixture(MoleculeData & data, Frame & frame) {
-		data.Annotations.push_back(new AnnotationMarker(0));
-		data.Annotations.push_back(new AnnotationLength(0, 1));
-		data.Annotations.push_back(new AnnotationAngle(0, 1, 2));
-		data.Annotations.push_back(new AnnotationDihedral(0, 1, 2, 3));
+		data.AddAnnotation(std::make_unique<AnnotationMarker>(0));
+		data.AddAnnotation(std::make_unique<AnnotationLength>(0, 1));
+		data.AddAnnotation(std::make_unique<AnnotationAngle>(0, 1, 2));
+		data.AddAnnotation(std::make_unique<AnnotationDihedral>(0, 1, 2, 3));
 		if (frame.GetNumAtoms() > 2) frame.Atoms[2].SetInvisibility(true);
 
 		std::unique_ptr<General3DSurface> surface = std::make_unique<General3DSurface>(gPreferences);
@@ -60,7 +61,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input> <style>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "scene_dump: unable to load preferences\n");
 		return 2;
 	}

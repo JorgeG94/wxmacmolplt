@@ -35,7 +35,8 @@ DataGroup::DataGroup(void) {
 }
 void DataGroup::InitData(void) {
 	Title.clear();
-	Coord = NumZVar = 0;
+	Coord = CoordinateType::invalidCoordinateType;
+	NumZVar = 0;
 	PointGroup = 1;
 	PGroupOrder = Options = 0;
 	SetUseSym(true);
@@ -83,29 +84,30 @@ const char * DataGroup::GetGAMESSPointGroupText(GAMESSPointGroup p) {
 	}
 	return "invalid";
 }
-short DataGroup::SetPointGroup(char *GroupText) {
+short DataGroup::SetPointGroup(std::string_view GroupText) {
 	GAMESSPointGroup NewPGroup=invalidPGroup;
-	
-	for (int i=0; i<5; i++) {
-		if (!GroupText[i]) break;
-		if ((GroupText[i]>96)&&(GroupText[i]<123)) GroupText[i] = GroupText[i] - 32;
+	std::string name(GroupText); //rewritten below to the generic name, order N
+
+	for (std::size_t i = 0; i < 5 && i < name.size(); i++) {
+		if ((name[i] > 96) && (name[i] < 123)) name[i] = name[i] - 32;
 	}
-	if (std::toupper(GroupText[0]) == 'S') {
-		PGroupOrder = GroupText[2] - 48;
-		GroupText[2]='N';
+	if (std::toupper(static_cast<unsigned char>(name[0])) == 'S') {
+		//S2n: the order is the third character, absent in a short name
+		PGroupOrder = (name.size() > 2 ? name[2] : '\0') - 48;
+		if (name.size() > 2) name[2] = 'N';
 	} else {
-		int i=0;
-		while (GroupText[i]&&(GroupText[i]!=' ')) {
-			if (isdigit(GroupText[i])&&(GroupText[i]!='1')) {
-				PGroupOrder = GroupText[i] - 48;	//single digit coverted to decimal digit
-				GroupText[i]='N';
+		std::size_t i = 0;
+		while (i < name.size() && (name[i] != ' ')) {
+			if (isdigit(static_cast<unsigned char>(name[i])) && (name[i] != '1')) {
+				PGroupOrder = name[i] - 48; //single digit coverted to decimal digit
+				name[i] = 'N';
 			}
 			i++;
 		}
 	}
 
 	for (int i=1; i<NumberGAMESSPointGroups; i++) {
-		if (strcasecmp(GroupText, GetGAMESSPointGroupText((GAMESSPointGroup) i))==0) {
+		if (mmp::deck::IsKeyword(name, GetGAMESSPointGroupText((GAMESSPointGroup)i))) {
 			NewPGroup = (GAMESSPointGroup) i;
 			break;
 		}
@@ -121,15 +123,15 @@ short DataGroup::SetPointGroupOrder(short NewOrder) {
 	if (NewOrder > 0) PGroupOrder = NewOrder;
 	return PGroupOrder;
 }
-short DataGroup::SetTitle(const char *NewTitle, long length) {
+short DataGroup::SetTitle(std::string_view NewTitle) {
 	Title.clear();
 
-	if (length == -1) length = strlen(NewTitle);
+	long length = static_cast<long>(NewTitle.size());
 
-		long TitleStart=0, TitleEnd=length-1, i, j;
-		//Strip blanks of both ends of title
-	while ((NewTitle[TitleStart] <= ' ')&&(TitleStart<length)) TitleStart ++;
-	while ((NewTitle[TitleEnd] <= ' ')&&(TitleEnd>0)) TitleEnd --;
+	long TitleStart = 0, TitleEnd = length - 1, i, j;
+	//Strip blanks of both ends of title
+	while ((TitleStart < length) && (NewTitle[TitleStart] <= ' ')) TitleStart++;
+	while ((TitleEnd > 0) && (NewTitle[TitleEnd] <= ' ')) TitleEnd--;
 	length = TitleEnd - TitleStart + 1;
 
 	if (length <= 0) return 0;
@@ -146,54 +148,55 @@ short DataGroup::SetTitle(const char *NewTitle, long length) {
 const char * DataGroup::GetTitle(void) const {
 	return Title.empty() ? NULL : Title.c_str();
 }
-CoordinateType DataGroup::GetCoordType(void) const {
-	return (CoordinateType) Coord;
-}
+CoordinateType DataGroup::GetCoordType(void) const { return Coord; }
 const char * DataGroup::GetCoordTypeText(CoordinateType t) {
 	switch (t) {
-		case UniqueCoordType:
+		case CoordinateType::UniqueCoordType:
 			return "UNIQUE";
-		case HINTCoordType:
+		case CoordinateType::HINTCoordType:
 			return "HINT";
-		case CartesianCoordType:
+		case CoordinateType::CartesianCoordType:
 			return "CART";
-		case ZMTCoordType:
+		case CoordinateType::ZMTCoordType:
 			return "ZMT";
-		case ZMTMPCCoordType:
+		case CoordinateType::ZMTMPCCoordType:
 			return "ZMTMPC";
 		default:
 			LogMessage("Unknown coord type in GetCoordTypeText");
 	}
 	return "invalid";
 }
-CoordinateType DataGroup::SetCoordType(const char * CoordText) {
-	CoordinateType NewCoord = invalidCoordinateType;
-	for (int i=1; i<NumberCoordinateTypes; i++) {
-		if (strcasecmp(CoordText, GetCoordTypeText((CoordinateType) i))==0) {
+CoordinateType DataGroup::SetCoordType(std::string_view CoordText) {
+	CoordinateType NewCoord = CoordinateType::invalidCoordinateType;
+	for (int i = 1; i < EnumValue(CoordinateType::NumberCoordinateTypes); i++) {
+		if (mmp::deck::IsKeyword(CoordText, GetCoordTypeText((CoordinateType)i))) {
 			NewCoord = (CoordinateType) i;
 			break;
 		}
 	}
-	if (NewCoord<=invalidCoordinateType) return invalidCoordinateType;
+	if (NewCoord <= CoordinateType::invalidCoordinateType)
+		return CoordinateType::invalidCoordinateType;
 	Coord = NewCoord;
-	return (CoordinateType) Coord;
+	return Coord;
 }
 CoordinateType DataGroup::SetCoordType(CoordinateType NewType) {
-	if ((NewType<UniqueCoordType)||(NewType>=NumberCoordinateTypes)) return invalidCoordinateType;
+	if ((NewType < CoordinateType::UniqueCoordType) ||
+		(NewType >= CoordinateType::NumberCoordinateTypes))
+		return CoordinateType::invalidCoordinateType;
 	Coord = NewType;
-	return (CoordinateType) Coord;
+	return Coord;
 }
 bool DataGroup::SetUnits(bool NewType) {
 	if (Options & 1) Options -= 1;
 	if (NewType) Options += 1;
 	return GetUnits();
 }
-int DataGroup::SetUnits(const char * u) {
+int DataGroup::SetUnitsFromText(std::string_view u) {
 	int rval = -1;
-	if (!strcasecmp(u, "ANGS")) {
+	if (mmp::deck::IsKeyword(u, "ANGS")) {
 		SetUnits(false);
 		rval = 0;
-	} else if (!strcasecmp(u, "BOHR")) {
+	} else if (mmp::deck::IsKeyword(u, "BOHR")) {
 		SetUnits(true);
 		rval = 1;
 	}
@@ -236,36 +239,41 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 	if ((PointGroup!=0)&&(PointGroup!=1)) File->WriteLine("", true);
 	if (! MainData->InputOptions->FMO.IsFMOActive()) {
 			//coordinates
-		if (Coord == ZMTCoordType) {	//"normal" style z-matrix
-			Internals * IntCoords = MainData->GetInternalCoordinates();
-			if (!IntCoords) {
-				MainData->InitializeInternals();
-				IntCoords = MainData->GetInternalCoordinates();
-			}
-			if (IntCoords) IntCoords->WriteCoordinatesToFile(File, MainData, Prefs);
-		} else if (Coord == ZMTMPCCoordType) {
-			Internals * IntCoords = MainData->GetInternalCoordinates();
-			if (!IntCoords) {
-				MainData->InitializeInternals();
-				IntCoords = MainData->GetInternalCoordinates();
-			}
-			if (IntCoords) IntCoords->WriteMPCZMatCoordinatesToFile(File, MainData, Prefs);
-		} else {
-			if (Coord <= UniqueCoordType) MainData->GenerateSymmetryUniqueAtoms(1.0E-3);
-			for (int iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
-				if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
-					if ((Coord > UniqueCoordType)||(cFrame->Atoms[iatom].IsSymmetryUnique())) {
-						const std::string AtomLabel = Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType()-1);
-						File->WriteLine(mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f",
-							AtomLabel.c_str(), (float) (cFrame->Atoms[iatom].GetType()), 
-							cFrame->Atoms[iatom].Position.x*unitConversion,
-							cFrame->Atoms[iatom].Position.y*unitConversion,
-							cFrame->Atoms[iatom].Position.z*unitConversion), true);
-						if (BasisTest) lBasis->WriteBasis(File, iatom);
+			if (Coord == CoordinateType::ZMTCoordType) { //"normal" style z-matrix
+				Internals * IntCoords = MainData->GetInternalCoordinates();
+				if (!IntCoords) {
+					MainData->InitializeInternals();
+					IntCoords = MainData->GetInternalCoordinates();
+				}
+				if (IntCoords) IntCoords->WriteCoordinatesToFile(File, MainData, Prefs);
+			} else if (Coord == CoordinateType::ZMTMPCCoordType) {
+				Internals * IntCoords = MainData->GetInternalCoordinates();
+				if (!IntCoords) {
+					MainData->InitializeInternals();
+					IntCoords = MainData->GetInternalCoordinates();
+				}
+				if (IntCoords) IntCoords->WriteMPCZMatCoordinatesToFile(File, MainData, Prefs);
+			} else {
+				if (Coord <= CoordinateType::UniqueCoordType)
+					MainData->GenerateSymmetryUniqueAtoms(1.0E-3);
+				for (int iatom = 0; iatom < cFrame->GetNumAtoms(); iatom++) {
+					if (!cFrame->Atoms[iatom].IsEffectiveFragment()) {
+						if ((Coord > CoordinateType::UniqueCoordType) ||
+							(cFrame->Atoms[iatom].IsSymmetryUnique())) {
+							const std::string AtomLabel =
+								Prefs->GetAtomLabel(cFrame->Atoms[iatom].GetType() - 1);
+							File->WriteLine(
+								mmp::Format("%s   %5.1f  %10.5f  %10.5f  %10.5f", AtomLabel.c_str(),
+											(float)(cFrame->Atoms[iatom].GetType()),
+											cFrame->Atoms[iatom].Position.x * unitConversion,
+											cFrame->Atoms[iatom].Position.y * unitConversion,
+											cFrame->Atoms[iatom].Position.z * unitConversion),
+								true);
+							if (BasisTest) lBasis->WriteBasis(File, iatom);
+						}
 					}
 				}
 			}
-		}
 	} else {
 		//For FMO runs instead of the coordinates emit one line per atom type
 		//First determine the list of unique atom types
@@ -381,7 +389,8 @@ void DataGroup::WriteXML(XMLElement * parent) const {
 			t->addAttribute(CML_convert(MMP_IODGPointGroupOrder), line);
 		}
 	}
-	if (Coord) Ele->addChildElement(CML_convert(MMP_IODGCoordType), GetCoordTypeText((CoordinateType) Coord));
+	if (Coord != CoordinateType::invalidCoordinateType)
+		Ele->addChildElement(CML_convert(MMP_IODGCoordType), GetCoordTypeText(Coord));
 	if (GetNumZVar()) {
 		snprintf(line, kMaxLineLength, "%d", GetNumZVar());
 		Ele->addChildElement(CML_convert(MMP_IODGNumZVars), line);
@@ -455,12 +464,13 @@ const char * GuessGroup::GetGuessText(void) const {
 
 	return ConvertGuessType(value);
 }
-short GuessGroup::SetGuess(const char * GuessText) {
+short GuessGroup::SetGuess(std::string_view GuessText) {
+	const std::string text(GuessText); //LocateKeyWord needs the terminator
 	short NewGuess = -1;
 
-	for (int i=1; i<NumberGuessTypes; i++) {
+	for (int i = 1; i < EnumValue(TypeOfGuess::NumberGuessTypes); i++) {
 		const char * val = ConvertGuessType(i);
-		if (-1<LocateKeyWord(GuessText, val, strlen(val), 7)) {
+		if (-1 < LocateKeyWord(text.c_str(), val, strlen(val), 7)) {
 			NewGuess = i;
 			break;
 		}
@@ -470,16 +480,16 @@ short GuessGroup::SetGuess(const char * GuessText) {
 	return NewGuess;
 }
 const char * GuessGroup::ConvertGuessType(const int & type) {
-	switch (type) {
-		case HUCKELGuessType:
+	switch (static_cast<TypeOfGuess>(type)) {
+		case TypeOfGuess::HUCKELGuessType:
 			return "HUCKEL";
-		case HCOREGuessType:
+		case TypeOfGuess::HCOREGuessType:
 			return "HCORE";
-		case MOREADGuessType:
+		case TypeOfGuess::MOREADGuessType:
 			return "MOREAD";
-		case MOSAVEDGuessType:
+		case TypeOfGuess::MOSAVEDGuessType:
 			return "MOSAVED";
-		case SkipGuessType:
+		case TypeOfGuess::SkipGuessType:
 			return "SKIP";	//By hand later?
 		default:
 			return "invalid";
@@ -507,10 +517,10 @@ short GuessGroup::EffectiveVecSource(std::size_t numOrbitalSets) const {
 static long MOReadOrbitalCount(const GuessGroup & guess, const Frame & frame) {
 	long nOrbs = guess.GetNumOrbs();
 	if (nOrbs) return nOrbs;
-	const std::vector<OrbitalRec *> * Orbs = frame.GetOrbitalSetVector();
-	const short tempVec = guess.EffectiveVecSource(Orbs->size());
+	const auto & Orbs = frame.GetOrbitalSetVector();
+	const short tempVec = guess.EffectiveVecSource(Orbs.size());
 	if (tempVec <= 1) return 0;
-	const OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
+	const OrbitalRec * OrbSet = Orbs[tempVec - 2].get();
 	nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
 	if (nOrbs <= 0) nOrbs = OrbSet->getNumAlphaOrbitals();
 	return nOrbs;
@@ -529,13 +539,13 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 		 }},
 		{"NORB",
 		 [](const Context & c) {
-			 const bool moread = c.guess.GetGuess() == MOREADGuessType;
+			 const bool moread = c.guess.GetGuess() == EnumValue(TypeOfGuess::MOREADGuessType);
 			 return moread ? Int(MOReadOrbitalCount(c.guess, c.frame)) : std::nullopt;
 		 }},
 		{"PRTMO", [](const Context & c) { return Flag(c.guess.GetPrintMO()); }},
 		{"MIX", [](const Context & c) { return Flag(c.mix); }},
 	};
-	const bool uhf = IData->Control->GetSCFType() == GAMESS_UHF;
+	const bool uhf = IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF;
 	const short multiplicity = IData->Control->GetMultiplicity();
 	const bool mix = GetMix() && (multiplicity == 1 || multiplicity == 0) && uhf;
 	//first determine wether or not the Guess group needs to be punched
@@ -551,13 +561,13 @@ void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
 	if (GetGuess() == 3) {
 		Frame * lFrame = lData->GetCurrentFramePtr();
 		BasisSet * lBasis = lData->GetBasisSet();
-		const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+		const auto & Orbs = lFrame->GetOrbitalSetVector();
 		// Without a basis set the number of basis functions is unknown, so no $VEC
 		// group can be written: leave the same reminder as for a missing orbital set.
-		const short tempVec = EffectiveVecSource(Orbs->size());
+		const short tempVec = EffectiveVecSource(Orbs.size());
 		if (lBasis && tempVec > 1) {
 			long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
-			OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
+			OrbitalRec * OrbSet = Orbs[tempVec - 2].get();
 			long nOrbs = GetNumOrbs();
 			if (nOrbs <= 0) { //Setup the default value for the orbital count
 				nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();

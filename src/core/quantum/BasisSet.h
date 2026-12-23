@@ -11,6 +11,7 @@
 */
 #ifndef __BasisSet__
 #define __BasisSet__
+#include <memory>
 #include <vector>
 
 class XMLElement;
@@ -98,8 +99,8 @@ class BasisSet {
 		~BasisSet(void);
 		/// Convert the Basis Set to XML for output
 		void WriteXML(XMLElement * parent) const;
-		/// Parse the provided XML to produce a basis set.
-		static BasisSet * ReadXML(XMLElement * parent);
+		/// Parse the provided XML to produce a basis set, null when there is none to read.
+		static std::unique_ptr<BasisSet> ReadXML(XMLElement * parent);
 		/// Output the basis for the specifed atom in GAMESS input file format.
 		void WriteBasis(BufferFile * File, long AtomNum) const;
 		/**
@@ -126,8 +127,9 @@ class BasisSet {
 		void GetShellIndexArray(long * IndexArray) const;
 		/// Normalize the basis set coefficients to save effort when producing grids later.
 		void Normalize(bool InputNormed, bool NormOutput);
-		/// Parse the basis set from a GAMESS log file
-		static BasisSet * ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms, const mpAtom * Atoms);
+		/// Parse the basis set from a GAMESS log file, null when it has no usable one
+		static std::unique_ptr<BasisSet> ParseGAMESSBasisSet(BufferFile * Buffer, long NumAtoms,
+															 const mpAtom * Atoms);
 		/// Parses a basis set from a MolDen format file with the given number of atoms.
 		bool ReadMolDenBasisSet(BufferFile * Buffer, long NumAtoms);
 		/**

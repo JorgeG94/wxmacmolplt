@@ -15,6 +15,7 @@
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <memory>
@@ -284,7 +285,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) return 2;
+	if (!LoadTestPreferences(argv[1])) return 2;
 	TestMatrix2DStorage();
 	TestSurfaceList();
 	TestDeleteAtomsClearsSurfaces();

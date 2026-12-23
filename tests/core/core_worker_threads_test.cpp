@@ -19,6 +19,7 @@
 #include "Progress.h"
 #include "SurfaceTypes.h"
 #include "WorkerThread.h"
+#include "TestPrefs.h"
 
 #include <atomic>
 #include <cstdint>
@@ -41,7 +42,9 @@ class CoreAccess {
 public:
 	static const std::vector<float> & Grid(const Surf3DBase & surf) {return surf.Grid;}
 	static const std::vector<float> & Values(const Surf3DBase & surf) {return surf.List;}
-	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {return frame.Orbs;}
+	static const std::vector<std::unique_ptr<OrbitalRec>> & Orbitals(const Frame & frame) {
+		return frame.Orbs;
+	}
 };
 
 namespace {
@@ -233,7 +236,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "unable to load preferences\n");
 		return 2;
 	}

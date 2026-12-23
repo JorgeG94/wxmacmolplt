@@ -7,11 +7,11 @@
  * Two kinds of input are used:
  *   - GAMESS logs that carry orbitals and d shells (S, P, L and D shells;
  *     none of the 49 examples has f or higher shells), read by the core reader;
+ *     exam13 was run with ISPHER=1; GAMESS still writes Cartesian vectors then;
  *   - a synthetic two-atom basis with S, L, P, D, F, G, H and I shells and
- *     random alpha and beta MO vectors, so that every shell type is rotated.
- * RotateVectors works on the Cartesian vector layout only
- * (GetNumBasisFuncs(false)); the spherical harmonic layout is not rotated and
- * is therefore not covered.
+ *     random alpha and beta MO vectors, so that every shell type is rotated;
+ *   - the same with the spherical harmonic shell types (2l+1 functions per
+ *     shell) mixed with Cartesian ones. No reader produces such shells.
  *
  * Tolerance: the vectors, coefficients and amplitudes are float (epsilon
  * 1.2e-7). Rotating a d to i shell sums up to a few dozen products of three matrix
@@ -38,6 +38,7 @@
 #include "OrbitalsInternal.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -186,15 +187,15 @@ static void CheckLog(const std::string & src, const char * file) {
 	MoleculeData data(NULL);
 	const std::string path = src + "/tests/golden/inputs/gamess/" + file;
 	const BasisSet * basis = ReadLog(path, data) ? data.GetBasisSet() : nullptr;
-	const std::vector<OrbitalRec *> * orbSets = data.GetCurrentFramePtr()->GetOrbitalSetVector();
-	if (!basis || orbSets->empty()) {
+	const auto & orbSets = data.GetCurrentFramePtr()->GetOrbitalSetVector();
+	if (!basis || orbSets.empty()) {
 		Check(false, std::string(file) + " reads with a basis and orbitals");
 		return;
 	}
 	Check(HasShell(*basis, DShell), std::string(file) + " has d shells");
 	const std::vector<mpAtom> atoms = SceneBuilderTestAccess::Atoms(*data.GetCurrentFramePtr());
-	for (size_t set = 0; set < orbSets->size(); set++) {
-		OrbitalRec & orbs = *(*orbSets)[set];
+	for (size_t set = 0; set < orbSets.size(); set++) {
+		OrbitalRec & orbs = *orbSets[set];
 		if (orbs.Vectors.empty()) continue;
 		const std::string label = std::string(file) + " orbital set " + std::to_string(set);
 		Check(static_cast<long>(orbs.Vectors.size()) == orbs.NumAlphaOrbs * basis->GetNumBasisFuncs(false),
@@ -203,29 +204,27 @@ static void CheckLog(const std::string & src, const char * file) {
 	}
 }
 
-/// Two atoms, one shell of every coded type on each, random alpha and beta vectors.
-static void CheckSynthetic() {
+/// Two atoms, one shell of each of the given types on each, random alpha and beta vectors.
+static void CheckSynthetic(const std::string & label, const std::vector<short> & types) {
 	std::vector<mpAtom> atoms(2);
 	atoms[0].Position.x = 0.0f; atoms[0].Position.y = 0.0f; atoms[0].Position.z = 0.0f;
 	atoms[1].Position.x = 1.1f; atoms[1].Position.y = -0.4f; atoms[1].Position.z = 0.7f;
 
-	static const short types[] = {SShell, LShell, PShell, DShell, FShell, GShell, HShell, IShell};
-	static const long funcs[] = {1, 4, 3, 6, 10, 15, 21, 28};
-	BasisSet basis(2, 16);
+	BasisSet basis(2, static_cast<long>(2 * types.size()));
 	Random rng(12345);
 	for (long atom = 0; atom < 2; atom++) {
 		basis.BasisMap[2 * atom] = static_cast<long>(basis.Shells.size());
-		for (size_t t = 0; t < 8; t++) {
+		for (size_t t = 0; t < types.size(); t++) {
 			BasisShell shell;
 			shell.ShellType = types[t];
 			shell.NumPrims = 2;
-			const size_t width = (types[t] == LShell) ? 4 : 2;
+			const size_t width = (types[t] == LShell || types[t] == SHLShell) ? 4 : 2;
 			shell.Exponent = {0.35f + 0.1f * static_cast<float>(t), 1.4f + 0.2f * static_cast<float>(atom)};
 			shell.NormCoef.assign(width, 0.0f);
 			for (float & c : shell.NormCoef) c = 0.5f + 0.4f * std::fabs(rng.Next());
 			shell.InputCoef = shell.NormCoef;
 			basis.Shells.push_back(shell);
-			basis.NumFuncs += funcs[t];
+			basis.NumFuncs += shell.GetNumFuncs(false);
 			basis.NumShells++;
 		}
 		basis.BasisMap[2 * atom + 1] = static_cast<long>(basis.Shells.size()) - 1;
@@ -234,7 +233,7 @@ static void CheckSynthetic() {
 	OrbitalRec orbs(5, 4, numFuncs);
 	for (float & v : orbs.Vectors) v = rng.Next();
 	for (float & v : orbs.VectorsB) v = rng.Next();
-	CheckRotation("synthetic S/L/P/D/F/G/H/I basis", atoms, basis, orbs);
+	CheckRotation(label, atoms, basis, orbs);
 }
 
 int main(int argc, char ** argv) {
@@ -242,11 +241,22 @@ int main(int argc, char ** argv) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	Check(InitCorePreferences(argv[1]), "default preferences read");
+	Check(LoadTestPreferences(argv[1]), "default preferences read");
 	const std::string src(argv[2]);
 	CheckLog(src, "exam18.log");	// SBKJC ECP: S, P, L and D shells
 	CheckLog(src, "exam15.log");
 	CheckLog(src, "exam43.log");
-	CheckSynthetic();
+	CheckLog(src, "exam13.log"); // ISPHER=1, Cartesian vectors
+	CheckSynthetic("synthetic S/L/P/D/F/G/H/I basis",
+				   {SShell, LShell, PShell, DShell, FShell, GShell, HShell, IShell});
+	// One type at a time, so a failure names it; the d shell after it moves if the count is wrong.
+	CheckSynthetic("spherical S/L/P shells", {SHSShell, SHLShell, SHPShell, DShell});
+	CheckSynthetic("spherical d shell", {SHDShell, DShell});
+	CheckSynthetic("spherical f shell", {SHFShell, DShell});
+	CheckSynthetic("spherical g shell", {SHGShell, DShell});
+	CheckSynthetic("spherical h shell", {SHHShell, DShell});
+	CheckSynthetic("spherical i shell", {SHIShell, DShell});
+	CheckSynthetic("spherical and Cartesian shells together",
+				   {SHSShell, SHDShell, FShell, SHFShell, SHGShell, PShell, SHHShell, DShell});
 	return gFailures ? 1 : 0;
 }
