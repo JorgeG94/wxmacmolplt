@@ -507,8 +507,10 @@ std::string HessianDecks() {
 
 std::string GuessDecks() {
 	std::string all;
-	for (int guess = HUCKELGuessType; guess < NumberGuessTypes; guess++) {
-		if (guess == MOREADGuessType) continue;	// needs a basis set, see GuessMoreadWithoutBasisDeck
+	for (int guess = EnumValue(TypeOfGuess::HUCKELGuessType);
+		 guess < EnumValue(TypeOfGuess::NumberGuessTypes); guess++) {
+		if (guess == EnumValue(TypeOfGuess::MOREADGuessType))
+			continue; // needs a basis set, see GuessMoreadWithoutBasisDeck
 		all += Section(std::string("GUESS=") + GuessGroup::ConvertGuessType(guess),
 			WaterDeck([guess](MoleculeData &, InputData & input) {
 				input.Guess->SetGuess(static_cast<short>(guess));
@@ -529,7 +531,7 @@ std::string GuessDecks() {
 /// "You must provide a $VEC group here!" reminder.
 std::string GuessMoreadWithoutBasisDeck() {
 	return WaterDeck([](MoleculeData &, InputData & input) {
-		input.Guess->SetGuess(static_cast<short>(MOREADGuessType));
+		input.Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 	});
 }
 
@@ -667,7 +669,7 @@ std::string VecDeck(const std::string & source, const std::string & input, bool 
 		Check((orbitals[0]->getOrbitalWavefunctionType() == UHF) == expectUHF,
 			  input + " has the expected wavefunction type");
 	InputData * options = data.GetInputData();
-	options->Guess->SetGuess(static_cast<short>(MOREADGuessType));
+	options->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 	options->Guess->SetVecSource(2);	// the first orbital set in the file
 	const std::string deck = Deck(data);
 	Check(deck.find(" $VEC") != std::string::npos, input + ": the deck has a $VEC group");

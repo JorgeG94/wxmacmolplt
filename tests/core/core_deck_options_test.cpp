@@ -469,7 +469,9 @@ std::string GuessCases(const std::string & source) {
 	};
 	Matrix m(write);
 	const Settings settings = {
-		Each<int>("guess", Range(HUCKELGuessType, NumberGuessTypes - 1),
+		Each<int>("guess",
+				  Range(EnumValue(TypeOfGuess::HUCKELGuessType),
+						EnumValue(TypeOfGuess::NumberGuessTypes) - 1),
 				  [](State & s, int v) { s.input->Guess->SetGuess(static_cast<short>(v)); }),
 		Each<int>("norb", {7, 120}, [](State & s, int v) { s.input->Guess->SetNumOrbs(v); }),
 		Each<int>("vecsource", {1, 2, 3, 40},
@@ -512,7 +514,7 @@ std::string GuessCases(const std::string & source) {
 	for (int source2 : Range(0, sets + 3)) {
 		orbitals.One("MOREAD from orbitals, vecsource " + std::to_string(source2),
 					 [source2](State & s) {
-						 s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType));
+						 s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 						 s.input->Guess->SetVecSource(static_cast<short>(source2));
 					 });
 	}
@@ -527,7 +529,7 @@ std::string GuessCases(const std::string & source) {
 	vec.One("no MOREAD", Nothing);
 	for (int source2 : {1, 2, sets + 2, 40}) {
 		vec.One("$VEC of 2 orbitals, vecsource " + std::to_string(source2), [source2](State & s) {
-			s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType));
+			s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 			s.input->Guess->SetVecSource(static_cast<short>(source2));
 			s.input->Guess->SetNumOrbs(2);
 		});
@@ -941,7 +943,9 @@ std::string DeckCases() {
 			 }),
 		BasisSets({GAMESS_BS_N31, GAMESS_BS_CC_PVDZ, GAMESS_BS_SBKJC}),
 		Flag("guess",
-			 [](State & s) { s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType)); }),
+			 [](State & s) {
+				 s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
+			 }),
 		Flag("scfopts", [](State & s) { s.input->SCF->SetDirectSCF(true); }),
 		Flag("system", [](State & s) { s.input->System->SetParallel(true); }),
 		Flag("statpt", [](State & s) { s.input->StatPt->SetHessFlag(true); }),

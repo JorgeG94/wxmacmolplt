@@ -468,7 +468,7 @@ short GuessGroup::SetGuess(std::string_view GuessText) {
 	const std::string text(GuessText); //LocateKeyWord needs the terminator
 	short NewGuess = -1;
 
-	for (int i=1; i<NumberGuessTypes; i++) {
+	for (int i = 1; i < EnumValue(TypeOfGuess::NumberGuessTypes); i++) {
 		const char * val = ConvertGuessType(i);
 		if (-1 < LocateKeyWord(text.c_str(), val, strlen(val), 7)) {
 			NewGuess = i;
@@ -480,16 +480,16 @@ short GuessGroup::SetGuess(std::string_view GuessText) {
 	return NewGuess;
 }
 const char * GuessGroup::ConvertGuessType(const int & type) {
-	switch (type) {
-		case HUCKELGuessType:
+	switch (static_cast<TypeOfGuess>(type)) {
+		case TypeOfGuess::HUCKELGuessType:
 			return "HUCKEL";
-		case HCOREGuessType:
+		case TypeOfGuess::HCOREGuessType:
 			return "HCORE";
-		case MOREADGuessType:
+		case TypeOfGuess::MOREADGuessType:
 			return "MOREAD";
-		case MOSAVEDGuessType:
+		case TypeOfGuess::MOSAVEDGuessType:
 			return "MOSAVED";
-		case SkipGuessType:
+		case TypeOfGuess::SkipGuessType:
 			return "SKIP";	//By hand later?
 		default:
 			return "invalid";
@@ -539,7 +539,7 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 		 }},
 		{"NORB",
 		 [](const Context & c) {
-			 const bool moread = c.guess.GetGuess() == MOREADGuessType;
+			 const bool moread = c.guess.GetGuess() == EnumValue(TypeOfGuess::MOREADGuessType);
 			 return moread ? Int(MOReadOrbitalCount(c.guess, c.frame)) : std::nullopt;
 		 }},
 		{"PRTMO", [](const Context & c) { return Flag(c.guess.GetPrintMO()); }},

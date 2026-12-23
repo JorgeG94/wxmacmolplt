@@ -563,16 +563,16 @@ class EffectiveFragmentsGroup {
 		void ReadXML(XMLElement * parent);
 };
 
-typedef enum TypeOfGuess {
-	invalidGuessType=0,
-	HUCKELGuessType=1,
+enum class TypeOfGuess : int {
+	invalidGuessType = 0,
+	HUCKELGuessType = 1,
 	HCOREGuessType,
 	MOREADGuessType,
 	MOSAVEDGuessType,
 	SkipGuessType,
 
 	NumberGuessTypes
-} TypeOfGuess;
+};
 class GuessGroup {
 	private:
 		float		MOTolZ;
@@ -588,7 +588,11 @@ class GuessGroup {
 		inline short GetGuess(void) const {return GuessType;};
 		const char * GetGuessText(void) const;
 		short SetGuess(std::string_view GuessText);
-		inline short SetGuess(short NewGuess) {if ((NewGuess<0)||(NewGuess>=NumberGuessTypes)) return -1; GuessType = NewGuess; return GetGuess();};
+		inline short SetGuess(short NewGuess) {
+			if ((NewGuess < 0) || (NewGuess >= EnumValue(TypeOfGuess::NumberGuessTypes))) return -1;
+			GuessType = NewGuess;
+			return GetGuess();
+		};
 		inline short GetVecSource(void) const {return VecSource;};
 		inline void SetVecSource(short NewVal) {if (NewVal>0) VecSource = NewVal;};
 		/// The vector source a deck is written with, for a frame holding
