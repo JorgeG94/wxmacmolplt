@@ -61,6 +61,8 @@ class MOPacInternals {
 		/**
 		 * Constructor with initial data from CML.
 		 * @param Parent The XML parent element containing the internal coordinate data.
+		 * Throws DataError if the count is not a whole number of atoms or an array
+		 * holds fewer numbers than it.
 		 */
 		MOPacInternals(XMLElement * Parent);
 		/**

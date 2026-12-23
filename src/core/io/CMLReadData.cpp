@@ -28,6 +28,8 @@
 #include "Internals.h"
 #include "InputData.h"
 #include "Math3D.h"
+#include "Log.h"
+#include <cstdlib>
 #if defined(WIN32)
 #undef AddAtom
 #endif
@@ -40,65 +42,68 @@ void Internals::ReadXML(XMLElement * parent) {
 			const char * name = child->getName();
 			if (!strcmp(name, CML_convert(MMP_MOPacStyleInternals))) {
 				if (!MOPacStyle) {
-					MOPacStyle = std::make_unique<MOPacInternals>(child);
-				}
-			}
-		}
-	}
-}
-MOPacInternals::MOPacInternals(XMLElement * parent) {
-	if (parent->getAttributeValue(CML_convert(MMP_MOPacStyleCount), Count)) {
-		const size_t size = static_cast<size_t>(Count);
-		ConnectionAtoms.resize(size);
-		Values.resize(size);
-		Type.resize(size);
-		XMLElementList children = parent->getChildren();
-		{
-			for (int i=0; i<children.length(); i++) {
-				XMLElement * child = children.item(i);
-				const char * title = child->getAttributeValue(CML_convert(titleAttr));
-				MMP_InternalCoordNS attr;
-				if (CML_convert(title, attr)) {
-					const char * val = child->getValue();
-					if (!val) continue;	// no numbers, as with the array absent
-					int nchar=0, pos=0;
-					switch (attr) {
-						case MMP_MOPacStyleConnections:
-						{
-							for (int j=0; j<Count; j++) {
-								sscanf(&(val[pos]), "%ld%n", &(ConnectionAtoms[j]), &nchar);
-								pos += nchar;
-							}
-						}
-							break;
-						case MMP_MOPacStyleValues:
-						{
-							for (int j=0; j<Count; j++) {
-								sscanf(&(val[pos]), "%f%n", &(Values[j]), &nchar);
-								pos += nchar;
-							}
-						}
-							break;
-						case MMP_MOPacStyleTypes:
-						{
-							for (int j=0; j<Count; j++) {
-								int temp;
-								sscanf(&(val[pos]), "%d%n", &temp, &nchar);
-								Type[j] = temp;
-								pos += nchar;
-							}
-						}
-							break;
-						default:
-						{
-							LogMessage("Unknown CML element in MOPacInternals::MOPacInternals: %s", child->getName());
-						}
-							break;
+					try {
+						MOPacStyle = std::make_unique<MOPacInternals>(child);
+					} catch (const DataError &) {
+						MMP_LOG_WARNING("The internal coordinates do not fit their count "
+										"and were dropped.");
 					}
 				}
 			}
 		}
 	}
+}
+/// Up to count numbers from the start of text (which may be null), stopping at the first that is
+/// not one. Nothing is allocated from count, which comes from the file.
+template <class T, class Parse>
+static std::vector<T> ReadNumbers(const char * text, long count, Parse parse) {
+	std::vector<T> numbers;
+	while (text && static_cast<long>(numbers.size()) < count) {
+		char * end;
+		const T number = static_cast<T>(parse(text, &end));
+		if (end == text) break;
+		numbers.push_back(number);
+		text = end;
+	}
+	return numbers;
+}
+MOPacInternals::MOPacInternals(XMLElement * parent) {
+	long count = 0;
+	if (!parent->getAttributeValue(CML_convert(MMP_MOPacStyleCount), count)) return;
+	//There are three coordinates for each atom.
+	if (count < 0 || count % 3 != 0) throw DataError();
+	const auto integer = [](const char * text, char ** end) { return strtol(text, end, 10); };
+	const auto real = [](const char * text, char ** end) { return strtof(text, end); };
+	XMLElementList children = parent->getChildren();
+	{
+		for (int i = 0; i < children.length(); i++) {
+			XMLElement * child = children.item(i);
+			const char * title = child->getAttributeValue(CML_convert(titleAttr));
+			MMP_InternalCoordNS attr;
+			if (CML_convert(title, attr)) {
+				const char * val = child->getValue();
+				switch (attr) {
+					case MMP_MOPacStyleConnections:
+						ConnectionAtoms = ReadNumbers<long>(val, count, integer);
+						break;
+					case MMP_MOPacStyleValues:
+						Values = ReadNumbers<float>(val, count, real);
+						break;
+					case MMP_MOPacStyleTypes:
+						Type = ReadNumbers<char>(val, count, integer);
+						break;
+					default: {
+						LogMessage("Unknown CML element in MOPacInternals::MOPacInternals: %s",
+								   child->getName());
+					} break;
+				}
+			}
+		}
+	}
+	const size_t size = static_cast<size_t>(count);
+	if (ConnectionAtoms.size() != size || Values.size() != size || Type.size() != size)
+		throw DataError();
+	Count = count;
 }
 
 std::unique_ptr<BasisSet> BasisSet::ReadXML(XMLElement * parent) {

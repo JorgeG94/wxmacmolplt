@@ -24,6 +24,7 @@
 #include "BasisSet.h"
 #include "Gradient.h"
 #include "InputData.h"
+#include "Internals.h"
 #include "Prefs.h"
 #include "Progress.h"
 #include "TestPrefs.h"
@@ -516,6 +517,53 @@ static void CheckCMLEmptyFragment() {
 	}
 }
 
+/// The z-matrix of a CML file is kept only if it holds as many numbers as it
+/// says; one that does not is dropped and the rest of the file read.
+static void CheckCMLZMatrix() {
+	const auto array = [](const std::string & title, const std::string & numbers) {
+		return "<array title=\"" + title + "\">" + numbers + "</array>";
+	};
+	const std::string six = "0 0 0 0 0 0";
+	const std::string complete =
+		array("ConnectionList", six) + array("Values", "0 0 0 0.74 0 0") + array("Types", six);
+	const auto read = [](const std::string & count, const std::string & arrays,
+						 MoleculeData & data) {
+		return ReadCML(std::string("<molecule>") + kTwoAtoms +
+						   "</molecule><metadataList><metadata name=\"InternalCoordinates\">"
+						   "<MOPacInternalCoordinates count=\"" +
+						   count + "\">" + arrays +
+						   "</MOPacInternalCoordinates></metadata></metadataList>",
+					   data);
+	};
+	const auto zmatrix = [](const MoleculeData & data) -> MOPacInternals * {
+		Internals * internals = data.GetInternalCoordinates();
+		return internals ? internals->GetMOPacStyle() : NULL;
+	};
+	{
+		MoleculeData data(NULL);
+		const long status = read("6", complete, data);
+		MOPacInternals * z = status > 0 ? zmatrix(data) : NULL;
+		Check(z && z->GetValue(1, 0) == 0.74f, "a complete z-matrix is read");
+	}
+	const std::pair<const char *, std::string> damaged[] = {
+		{"-3", complete},
+		{"-3", ""},
+		{"1000000000000002", complete}, // a multiple of 3
+		{"4", complete},                // not whole atoms
+		{"9", complete},
+		{"6", array("ConnectionList", six) + array("Values", six) + array("Types", "0 0")},
+		{"6", array("ConnectionList", six) + array("Values", "0 x") + array("Types", six)},
+		{"6", array("ConnectionList", "0") + array("Values", six) + array("Types", six)},
+		{"6", array("ConnectionList", six) + array("Values", six)},
+	};
+	for (const auto & [count, arrays] : damaged) {
+		MoleculeData data(NULL);
+		const long status = read(count, arrays, data);
+		Check(status > 0 && data.GetFrame(0)->GetNumAtoms() == 2 && !zmatrix(data),
+			  std::string("a damaged z-matrix is dropped: count ") + count + " " + arrays);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -536,5 +584,6 @@ int main(int argc, char ** argv) {
 	CheckCMLUnknownInputArray();
 	CheckCML1Bonds();
 	CheckCMLEmptyFragment();
+	CheckCMLZMatrix();
 	return gFailures ? 1 : 0;
 }
