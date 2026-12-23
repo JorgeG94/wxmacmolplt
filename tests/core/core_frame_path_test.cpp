@@ -40,6 +40,20 @@ protected:
 	}
 };
 
+/// Cancels at the first report of at least cancelAt percent.
+class CancellingProgress : public Progress {
+public:
+	explicit CancellingProgress(int cancelAt) : mCancelAt(cancelAt) {}
+
+protected:
+	bool Report(int percentDone, const std::string & /*label*/) override {
+		return percentDone < mCancelAt;
+	}
+
+private:
+	int mCancelAt;
+};
+
 struct Atom {
 	int type;
 	float x, y, z;
@@ -116,6 +130,43 @@ void TestFitFrames(bool centred) {
 	Check(!percents.empty() && percents.front() == 0 && percents.back() == 50 &&
 			  std::is_sorted(percents.begin(), percents.end()),
 		  label + "progress is the share of the two frame pairs done");
+}
+
+/// Every atom of the frame is exactly where positions has it.
+bool Unmoved(const Frame & frame, const std::vector<CPoint3D> & positions) {
+	for (std::size_t i = 0; i < positions.size(); i++) {
+		CPoint3D position;
+		frame.GetAtomPosition(static_cast<long>(i), position);
+		if ((position - positions[i]).Magnitude() != 0.0f) return false;
+	}
+	return true;
+}
+
+/// Cancelling the fit leaves the frames that are not fitted yet as they were.
+/// The frames fitted before the cancel stay fitted.
+void TestCancelledFit() {
+	const long atoms = static_cast<long>(kMolecule.size());
+	// The first pair of the two is reported as 0%, the second as 50%.
+	for (int cancelAt : {0, 50}) {
+		const std::string label = "cancelled at " + std::to_string(cancelAt) + "%: ";
+		MoleculeData data(nullptr);
+		data.SetupFrameMemory(atoms, 0);
+		Fill(*data.GetCurrentFramePtr(), Moved(0.0f, 0.0f));
+		Fill(*data.AddFrame(atoms, 0), Moved(0.7f, 2.0f));
+		Fill(*data.AddFrame(atoms, 0), Moved(1.3f, -1.0f));
+
+		CancellingProgress progress(cancelAt);
+		data.LinearLeastSquaresFit(&progress);
+
+		if (cancelAt == 0)
+			Check(Unmoved(*data.GetFrame(1), Moved(0.7f, 2.0f)),
+				  label + "the frame being fitted is as it was");
+		else
+			Check(Deviation(*data.GetFrame(1)) < 0.01f, label + "the fitted frame stays fitted");
+		Check(Unmoved(*data.GetFrame(2), Moved(1.3f, -1.0f)),
+			  label + "the last frame is as it was");
+		Check(data.GetCurrentFrame() == 3, label + "the current frame is current again");
+	}
 }
 
 /// A path between two frames of a molecule that has no internal coordinates, or
@@ -210,6 +261,7 @@ int main(int argc, char ** argv) {
 	}
 	TestFitFrames(false);
 	TestFitFrames(true);
+	TestCancelledFit();
 	TestUnequalFrames();
 	TestPathWithoutInternals(false);
 	TestPathWithoutInternals(true);

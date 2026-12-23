@@ -450,17 +450,15 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 	SavedIndex = CurrentIndex;
 	while (l2Frame) {
 		InitRotationMatrix(FitMatrix);		//zero out the fit matrix to start with...
-//Now move the first atom of the second frame to the same position as the first frame.
-//This is done by first moving it to the origin, then putting a translation in the rotation
-//matrix to the desired location.
-		FitMatrix[3][0] = -l2Frame->Atoms[0].Position.x;
-		FitMatrix[3][1] = -l2Frame->Atoms[0].Position.y;
-		FitMatrix[3][2] = -l2Frame->Atoms[0].Position.z;
-		for (long iatom=0; iatom<lFrame->GetNumAtoms(); iatom++) {
-			l2Frame->Atoms[iatom].Position.x += FitMatrix[3][0];
-			l2Frame->Atoms[iatom].Position.y += FitMatrix[3][1];
-			l2Frame->Atoms[iatom].Position.z += FitMatrix[3][2];
-		}
+		//Now move the first atom of the second frame to the same position as the first frame.
+		//This is done by first moving it to the origin, then putting a translation in the rotation
+		//matrix to the desired location. The frame itself is only moved once its fit is complete,
+		//so that a cancel leaves it as it was.
+		const CPoint3D pivot = l2Frame->Atoms[0].Position;
+		std::vector<CPoint3D> centred;
+		centred.reserve(static_cast<std::size_t>(lFrame->GetNumAtoms()));
+		for (long iatom = 0; iatom < lFrame->GetNumAtoms(); iatom++)
+			centred.push_back(l2Frame->Atoms[iatom].Position - pivot);
 		FitMatrix[3][0] = lFrame->Atoms[0].Position.x;
 		FitMatrix[3][1] = lFrame->Atoms[0].Position.y;
 		FitMatrix[3][2] = lFrame->Atoms[0].Position.z;
@@ -472,7 +470,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 				else if (ipass == 1) iOptAtoms = std::min(3L, lFrame->GetNumAtoms());
 				else iOptAtoms = lFrame->GetNumAtoms();
 				for (int ii=0; ii<iOptAtoms; ii++)
-					Rotate3DPt(FitMatrix, l2Frame->Atoms[ii].Position, &(RotCoords[ii]));
+					Rotate3DPt(FitMatrix, centred[ii], &(RotCoords[ii]));
 				SquaresValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 			}
 			Done = false;
@@ -486,7 +484,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 						for (long ii=0; ii<3; ii++) {
 							ApplyRotation(TempRotMat, ii, RotAngle);
 							for (int i=0; i<iOptAtoms; i++)
-								Rotate3DPt(TempRotMat, l2Frame->Atoms[i].Position, &(RotCoords[i]));
+								Rotate3DPt(TempRotMat, centred[i], &(RotCoords[i]));
 							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 							if (NewSquareValue<SquaresValue) {
 								RotDone = Done = false;
@@ -495,7 +493,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							} else {
 								ApplyRotation(TempRotMat, ii, -2.0f*RotAngle);
 								for (int i=0; i<iOptAtoms; i++)
-									Rotate3DPt(TempRotMat, l2Frame->Atoms[i].Position, &(RotCoords[i]));
+									Rotate3DPt(TempRotMat, centred[i], &(RotCoords[i]));
 								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 								if (NewSquareValue<SquaresValue) {
 									RotDone = Done = false;
@@ -518,7 +516,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 						for (long ii=0; ii<3; ii++) {
 							FitMatrix[3][ii] += TransAmount;
 							for (int i=0; i<iOptAtoms; i++)
-								Rotate3DPt(FitMatrix, l2Frame->Atoms[i].Position, &(RotCoords[i]));
+								Rotate3DPt(FitMatrix, centred[i], &(RotCoords[i]));
 							NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 							if (NewSquareValue<SquaresValue) {
 								TransDone = Done = false;
@@ -526,7 +524,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							} else {
 								FitMatrix[3][ii] -= 2.0*TransAmount;
 								for (int i=0; i<iOptAtoms; i++)
-									Rotate3DPt(FitMatrix, l2Frame->Atoms[i].Position, &(RotCoords[i]));
+									Rotate3DPt(FitMatrix, centred[i], &(RotCoords[i]));
 								NewSquareValue = CalculateSquaresValue(iOptAtoms, lFrame->Atoms.data(), RotCoords.data());
 								if (NewSquareValue<SquaresValue) {
 									TransDone = Done = false;
@@ -551,7 +549,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		//view's centre and rotation have no part in it.
 		SelectFrame(static_cast<std::size_t>(l2Index));
 		OrthogonalizeRotationMatrix(FitMatrix);
-		TransformCurrentFrame(FitMatrix, CPoint3D(0.0f, 0.0f, 0.0f));
+		TransformCurrentFrame(FitMatrix, pivot);
 
 		lFrame = l2Frame;
 		l2Frame = GetFrame(++l2Index);
