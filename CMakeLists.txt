@@ -167,6 +167,13 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/frame-list COMMAND core_frame_list_test)
 
+    add_executable(core_frame_path_test tests/core/core_frame_path_test.cpp)
+    target_link_libraries(core_frame_path_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_frame_path_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/frame-path COMMAND core_frame_path_test)
+
     add_executable(core_geometries_test tests/core/core_geometries_test.cpp)
     target_link_libraries(core_geometries_test PRIVATE macmolplt_core)
     if(MSVC)

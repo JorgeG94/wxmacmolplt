@@ -1,0 +1,113 @@
+/*
+ * The operations over a molecule's series of frames: fitting the frames onto
+ * each other (LinearLeastSquaresFit).
+ */
+
+#include "Frame.h"
+#include "MoleculeData.h"
+#include "Progress.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+namespace {
+
+int gFailures = 0;
+
+void Check(bool ok, const std::string & what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
+	if (!ok) gFailures++;
+}
+
+/// Never cancels, and keeps the percentages it was given.
+class RecordingProgress : public Progress {
+public:
+	std::vector<int> percents;
+
+protected:
+	bool Report(int percentDone, const std::string & /*label*/) override {
+		percents.push_back(percentDone);
+		return true;
+	}
+};
+
+struct Atom {
+	int type;
+	float x, y, z;
+};
+
+// No symmetry, so only one rotation brings a copy back onto it.
+const std::vector<Atom> kMolecule = {{6, 0.0f, 0.0f, 0.0f},
+									 {1, 1.09f, 0.0f, 0.0f},
+									 {9, -0.45f, 1.27f, 0.0f},
+									 {17, -0.60f, -0.83f, 1.42f},
+									 {35, -0.64f, -0.90f, -1.60f}};
+
+/// The molecule rotated by angle (radians) about (1,1,1) and then shifted.
+std::vector<CPoint3D> Moved(float angle, float shift) {
+	const float c = std::cos(angle), s = std::sin(angle);
+	const float a = (1.0f - c) / 3.0f, b = s / std::sqrt(3.0f);
+	std::vector<CPoint3D> result;
+	for (const Atom & atom : kMolecule) {
+		result.emplace_back((c + a) * atom.x + (a - b) * atom.y + (a + b) * atom.z + shift,
+							(a + b) * atom.x + (c + a) * atom.y + (a - b) * atom.z - shift,
+							(a - b) * atom.x + (a + b) * atom.y + (c + a) * atom.z + shift);
+	}
+	return result;
+}
+
+void Fill(Frame & frame, const std::vector<CPoint3D> & positions) {
+	for (std::size_t i = 0; i < positions.size(); i++)
+		frame.AddAtom(kMolecule[i].type, positions[i]);
+}
+
+/// The largest distance between an atom of the frame and the same atom of kMolecule.
+float Deviation(const Frame & frame) {
+	float largest = 0.0f;
+	const std::vector<CPoint3D> reference = Moved(0.0f, 0.0f);
+	for (std::size_t i = 0; i < reference.size(); i++) {
+		CPoint3D position;
+		frame.GetAtomPosition(static_cast<long>(i), position);
+		largest = std::max(largest, (position - reference[i]).Magnitude());
+	}
+	return largest;
+}
+
+void TestFitFrames() {
+	MoleculeData data(nullptr);
+	const long atoms = static_cast<long>(kMolecule.size());
+	data.SetupFrameMemory(atoms, 0);
+	Fill(*data.GetCurrentFramePtr(), Moved(0.0f, 0.0f));
+	Fill(*data.AddFrame(atoms, 0), Moved(0.7f, 2.0f));
+	Fill(*data.AddFrame(atoms, 0), Moved(1.3f, -1.0f));
+	const Frame * last = data.GetCurrentFramePtr();
+	Check(Deviation(*data.GetFrame(1)) > 1.0f && Deviation(*last) > 1.0f,
+		  "the frames start out apart");
+
+	RecordingProgress progress;
+	data.LinearLeastSquaresFit(&progress);
+
+	Check(data.GetCurrentFrame() == 3 && data.GetCurrentFramePtr() == last,
+		  "fitting with the last frame current leaves it current");
+	Check(Deviation(*data.GetFrame(0)) == 0.0f, "the first frame does not move");
+	for (long i = 1; i < data.GetNumFrames(); i++) {
+		const float deviation = Deviation(*data.GetFrame(i));
+		std::printf("      frame %ld is within %g of the first\n", i + 1, deviation);
+		Check(deviation < 0.01f, "frame " + std::to_string(i + 1) + " is fitted onto the first");
+	}
+	const std::vector<int> & percents = progress.percents;
+	Check(!percents.empty() && percents.front() == 0 && percents.back() == 50 &&
+			  std::is_sorted(percents.begin(), percents.end()),
+		  "progress is the share of the two frame pairs done");
+}
+
+} // namespace
+
+int main() {
+	TestFitFrames();
+	if (gFailures) std::printf("%d failures\n", gFailures);
+	return gFailures ? 1 : 0;
+}

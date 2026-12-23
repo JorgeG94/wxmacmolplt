@@ -408,8 +408,6 @@ bool MoleculeData::SetScreenPlane(CPoint3D *Points) {
 //Linear Least Squares fit:  minimize the sum of squares of the differences between each
 //frame. This will "fix" a series of frames to give a nice, smooth animation.
 void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
-	long MinFrameNum = GetCurrentFrame();
-
 	long l2Index = 1; //position of l2Frame
 	Frame * lFrame = GetFrame(0);
 	Frame * l2Frame = GetFrame(l2Index);
@@ -523,9 +521,11 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 								}
 							}
 						}
-						if (!lProgress->UpdateProgress(MinFrameNum /
-													   (GetNumFrames() - GetCurrentFrame())))
-							goto CleanUpAndExit;
+						//Share of the frame pairs done. There is a pair being fitted, so
+						//there are at least two frames.
+						const float percentDone = 100.0f * static_cast<float>(l2Index - 1) /
+												  static_cast<float>(GetNumFrames() - 1);
+						if (!lProgress->UpdateProgress(percentDone)) goto CleanUpAndExit;
 					}
 				}
 			}
@@ -539,7 +539,6 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 
 		lFrame = l2Frame;
 		l2Frame = GetFrame(++l2Index);
-		MinFrameNum++;
 	}
 CleanUpAndExit:		//Clean up the RotCoords Array...
 	SelectFrame(SavedIndex);
@@ -548,7 +547,7 @@ CleanUpAndExit:		//Clean up the RotCoords Array...
 	return;	//Correct return
 FrameIncorrect:		//Incorrect frame list for this routine: throw up an error and exit
 	MessageAlert("Sorry each frame must have the same number and order of atoms in order to fit an animation path.");
-}	/*LinearLeastSquaresFit*/
+} /*LinearLeastSquaresFit*/
 bool MoleculeData::OrbSurfacePossible(void) const {
 	bool result = false;
 	if (Basis) result = true;
