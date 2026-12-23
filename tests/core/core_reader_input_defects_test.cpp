@@ -499,6 +499,23 @@ static void CheckCML1Bonds() {
 	}
 }
 
+/// A fragment definition with no text between its tags is skipped, as a
+/// self-closing one is.
+static void CheckCMLEmptyFragment() {
+	const std::string molecule = std::string("<molecule>") + kTwoAtoms + "</molecule>";
+	for (const char * text : {"", " ", "\n\t\n"}) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(molecule +
+										"<metadataList><metadata name=\"FragmentDefinitions\">"
+										"<Fragment name=\"water\">" +
+										text + "</Fragment></metadata></metadataList>",
+									data);
+		Check(status > 0 && CoreAccess::FragmentDefinitions(data) == 0,
+			  "an empty fragment definition is passed over (status " + std::to_string(status) +
+				  ", text length " + std::to_string(std::strlen(text)) + ")");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -518,5 +535,6 @@ int main(int argc, char ** argv) {
 	CheckCMLEmptyArrays();
 	CheckCMLUnknownInputArray();
 	CheckCML1Bonds();
+	CheckCMLEmptyFragment();
 	return gFailures ? 1 : 0;
 }

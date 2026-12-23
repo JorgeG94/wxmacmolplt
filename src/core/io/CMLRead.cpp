@@ -247,7 +247,12 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 																			// there is nothing to keep.
 																			fragname = frags->getAttributeValue(CML_convert(nameAttr));
 																			const char * text = frags->getValue();
-																			if (fragname && text)
+																			// EFrag cannot parse a
+																			// definition without lines.
+																			if (fragname && text &&
+																				text[strspn(
+																					text,
+																					" \t\r\n")])
 																				efrags.insert(std::pair<std::string, EFrag>(fragname, EFrag(text)));
 																		}
 																	}
