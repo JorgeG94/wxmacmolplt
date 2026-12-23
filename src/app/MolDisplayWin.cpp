@@ -842,7 +842,7 @@ void MolDisplayWin::menuFileImport(wxCommandEvent &/*event*/) {
 							InputData * lInputData = MainData->GetInputData();
 							if (lBasis) {
 								long NumFuncs = lBasis->GetNumBasisFuncs(false);
-								long SCFType = lInputData->Control->GetSCFType();
+								long SCFType = EnumValue(lInputData->Control->GetSCFType());
 								long NumBetaOrbs = 0;
 								if (SCFType == UHF) NumBetaOrbs = NumFuncs;
 								else SCFType = 0;

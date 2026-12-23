@@ -109,8 +109,8 @@ void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	};
 	const GAMESS_SCFType scfType = IData->Control->GetSCFType();
 	//first determine wether or not the SCF group needs to be punched
-	if (scfType > GAMESS_GVB) return; //not relavent to the selected SCF type
-	const bool gvb = scfType == GAMESS_GVB;
+	if (scfType > GAMESS_SCFType::GAMESS_GVB) return; //not relavent to the selected SCF type
+	const bool gvb = scfType == GAMESS_SCFType::GAMESS_GVB;
 	if (!(ConvCriteria > 0 || GetDirectSCF() || gvb || NPREOVector.size() > 0)) return;
 
 	File->WriteLine(" $SCF ", false);
@@ -334,7 +334,8 @@ void MP2Group::WriteToFile(BufferFile *File, InputData *IData) {
 		 }},
 		{"NBCORE",
 		 [](const Context & c) {
-			 const bool beta = c.mp2.NumCoreElectrons >= 0 && c.control.GetSCFType() == GAMESS_UHF;
+			 const bool beta = c.mp2.NumCoreElectrons >= 0 &&
+							   c.control.GetSCFType() == GAMESS_SCFType::GAMESS_UHF;
 			 return beta ? Int(c.mp2.NumCoreElectrons) : std::nullopt;
 		 }},
 		{"MP2PRP",
@@ -574,9 +575,11 @@ bool HessianGroup::IsAnalyticHessianPossible(const InputData * IData) {
 	//Check based on the SCF type
 	//This is only part of the current rules. It probably covers the common cases though.
 	//ToDo: Match this test up more closely with the state of GAMESS.
-	bool result = (((IData->Control->GetSCFType() == 1)||(IData->Control->GetSCFType() == 3)||
-					(IData->Control->GetSCFType() == 4)||(IData->Control->GetSCFType() == 0))&&
-				   (IData->Control->GetMPLevel() <= 0)&&(!IData->Control->UseDFT()));
+	bool result = (((IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_RHF) ||
+					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_ROHF) ||
+					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_GVB) ||
+					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESSDefaultSCFType)) &&
+				   (IData->Control->GetMPLevel() <= 0) && (!IData->Control->UseDFT()));
 	//Analytic hessians are not available for semi-emperical basis sets
 	if ((IData->Basis->GetBasis() == GAMESS_BS_MNDO)||(IData->Basis->GetBasis() == GAMESS_BS_AM1)||
 		(IData->Basis->GetBasis() == GAMESS_BS_PM3)) return false;

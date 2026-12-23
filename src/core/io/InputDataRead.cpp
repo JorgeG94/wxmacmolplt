@@ -94,7 +94,7 @@ void MoleculeData::ReadControlOptions(BufferFile * Buffer) {
 	if (!Buffer->LocateKeyWord("SCFTYP", 6, EndPos)) throw DataError();
 	Buffer->GetLine(LineText);
 	sscanf(&(LineText[7]), "%s", token);
-	test = InputOptions->Control->SetSCFType(token);
+	InputOptions->Control->SetSCFType(token);
 	// a -1 return means the SCFTyp was invalid, we'll continue, but there may be problems
 	Buffer->SetFilePos(StartPos);
 

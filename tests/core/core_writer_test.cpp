@@ -156,11 +156,14 @@ void Check(bool ok, const std::string & what) {
 /// (their range checks were always true and accepted anything).
 void SetterRangeChecks() {
 	InputData input;
-	input.Control->SetSCFType(GAMESS_UHF);
-	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(NumGAMESSSCFTypes + 3));
-	Check(input.Control->GetSCFType() == GAMESS_UHF, "SetSCFType ignores a value past the last type");
-	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(GAMESS_Invalid_SCFType));
-	Check(input.Control->GetSCFType() == GAMESS_UHF, "SetSCFType ignores the invalid type");
+	input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+	input.Control->SetSCFType(
+		static_cast<GAMESS_SCFType>(EnumValue(GAMESS_SCFType::NumGAMESSSCFTypes) + 3));
+	Check(input.Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF,
+		  "SetSCFType ignores a value past the last type");
+	input.Control->SetSCFType(static_cast<GAMESS_SCFType>(GAMESS_SCFType::GAMESS_Invalid_SCFType));
+	Check(input.Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF,
+		  "SetSCFType ignores the invalid type");
 
 	input.Data->SetCoordType(CartesianCoordType);
 	Check(input.Data->SetCoordType(static_cast<CoordinateType>(NumberCoordinateTypes + 3)) == invalidCoordinateType,
@@ -255,14 +258,14 @@ std::string RunTypeDecks() {
 std::string ScfTypeDecks() {
 	struct Variant {const char * name; GAMESS_SCFType type; int multiplicity; int charge;};
 	const Variant variants[] = {
-		{"default RHF closed shell", GAMESSDefaultSCFType, 1, 0},
-		{"default ROHF for an odd electron count", GAMESSDefaultSCFType, 2, 1},
-		{"RHF", GAMESS_RHF, 1, 0},
-		{"UHF triplet cation", GAMESS_UHF, 3, 2},
-		{"ROHF doublet", GAMESS_ROHF, 2, 1},
-		{"GVB", GAMESS_GVB, 1, 0},
-		{"MCSCF", GAMESS_MCSCF, 1, 0},
-		{"no SCF", GAMESS_NO_SCF, 1, 0},
+		{"default RHF closed shell", GAMESS_SCFType::GAMESSDefaultSCFType, 1, 0},
+		{"default ROHF for an odd electron count", GAMESS_SCFType::GAMESSDefaultSCFType, 2, 1},
+		{"RHF", GAMESS_SCFType::GAMESS_RHF, 1, 0},
+		{"UHF triplet cation", GAMESS_SCFType::GAMESS_UHF, 3, 2},
+		{"ROHF doublet", GAMESS_SCFType::GAMESS_ROHF, 2, 1},
+		{"GVB", GAMESS_SCFType::GAMESS_GVB, 1, 0},
+		{"MCSCF", GAMESS_SCFType::GAMESS_MCSCF, 1, 0},
+		{"no SCF", GAMESS_SCFType::GAMESS_NO_SCF, 1, 0},
 	};
 	std::string all;
 	for (const Variant & v : variants) {
@@ -270,7 +273,7 @@ std::string ScfTypeDecks() {
 			input.Control->SetSCFType(v.type);
 			input.Control->SetMultiplicity(static_cast<short>(v.multiplicity));
 			input.Control->SetCharge(static_cast<short>(v.charge));
-			if (v.type == GAMESS_GVB) {
+			if (v.type == GAMESS_SCFType::GAMESS_GVB) {
 				input.SCF->SetGVBNumCoreOrbs(3);
 				input.SCF->SetGVBNumPairs(1);
 				input.SCF->SetGVBNumOpenShells(1);
@@ -354,14 +357,15 @@ std::string SystemDecks() {
 
 std::string ScfOptionDecks() {
 	std::string all;
-	all += Section("direct SCF, no Fock difference, UHF natural orbitals", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetSCFType(GAMESS_UHF);
-		input.Control->SetMultiplicity(3);
-		input.SCF->SetDirectSCF(true);
-		input.SCF->SetFockDiff(false);
-		input.SCF->SetUHFNO(true);
-		input.SCF->SetConvergance(7);
-	}));
+	all += Section("direct SCF, no Fock difference, UHF natural orbitals",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+					   input.Control->SetMultiplicity(3);
+					   input.SCF->SetDirectSCF(true);
+					   input.SCF->SetFockDiff(false);
+					   input.SCF->SetUHFNO(true);
+					   input.SCF->SetConvergance(7);
+				   }));
 	all += Section("all convergers", WaterDeck([](MoleculeData &, InputData & input) {
 		input.SCF->SetExtrapolation(true);
 		input.SCF->SetDamp(true);
@@ -420,12 +424,12 @@ std::string DftDecks() {
 		}
 	}
 	all += Section("DFT with UHF", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetSCFType(GAMESS_UHF);
-		input.Control->SetMultiplicity(3);
-		input.Control->UseDFT(true);
-		input.DFT.SetMethodGrid(false);
-		input.DFT.SetFunctional(static_cast<short>(DFT_GridFree_B3LYP));
-	}));
+					   input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+					   input.Control->SetMultiplicity(3);
+					   input.Control->UseDFT(true);
+					   input.DFT.SetMethodGrid(false);
+					   input.DFT.SetFunctional(static_cast<short>(DFT_GridFree_B3LYP));
+				   }));
 	return all;
 }
 
@@ -493,12 +497,13 @@ std::string GuessDecks() {
 				input.Guess->SetGuess(static_cast<short>(guess));
 			}));
 	}
-	all += Section("PRTMO and mixing for a singlet UHF", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetSCFType(GAMESS_UHF);
-		input.Control->SetMultiplicity(1);
-		input.Guess->SetPrintMO(true);
-		input.Guess->SetMix(true);
-	}));
+	all += Section("PRTMO and mixing for a singlet UHF",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
+					   input.Control->SetMultiplicity(1);
+					   input.Guess->SetPrintMO(true);
+					   input.Guess->SetMix(true);
+				   }));
 	return all;
 }
 
@@ -537,22 +542,25 @@ std::string DataDecks() {
 
 std::string ControlDecks() {
 	std::string all;
-	all += Section("localization, friend, plot flags", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetLocal(GAMESS_BOYS_Localization);
-		input.Control->SetFriend(Friend_GAUSSIAN);
-		input.Control->SetMolPlot(true);
-		input.Control->SetPlotOrb(true);
-		input.Control->SetAIMPAC(true);
-		input.Control->SetRPAC(true);
-		input.Control->UseSphericalHarmonics(true);
-		input.Control->SetMaxIt(60);
-	}));
-	for (int local = GAMESS_BOYS_Localization; local < NumGAMESSLocalizations; local++) {
+	all += Section("localization, friend, plot flags",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Control->SetLocal(GAMESS_Localization::GAMESS_BOYS_Localization);
+					   input.Control->SetFriend(FriendType::Friend_GAUSSIAN);
+					   input.Control->SetMolPlot(true);
+					   input.Control->SetPlotOrb(true);
+					   input.Control->SetAIMPAC(true);
+					   input.Control->SetRPAC(true);
+					   input.Control->UseSphericalHarmonics(true);
+					   input.Control->SetMaxIt(60);
+				   }));
+	for (int local = EnumValue(GAMESS_Localization::GAMESS_BOYS_Localization);
+		 local < EnumValue(GAMESS_Localization::NumGAMESSLocalizations); local++) {
 		all += Section("LOCAL " + std::to_string(local), WaterDeck([local](MoleculeData &, InputData & input) {
 			input.Control->SetLocal(static_cast<GAMESS_Localization>(local));
 		}));
 	}
-	for (int friendType = Friend_HONDO; friendType < NumFriendTypes; friendType++) {
+	for (int friendType = EnumValue(FriendType::Friend_HONDO);
+		 friendType < EnumValue(FriendType::NumFriendTypes); friendType++) {
 		all += Section("FRIEND " + std::to_string(friendType), WaterDeck([friendType](MoleculeData &, InputData & input) {
 			input.Control->SetFriend(static_cast<FriendType>(friendType));
 		}));

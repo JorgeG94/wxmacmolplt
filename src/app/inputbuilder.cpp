@@ -1756,8 +1756,7 @@ bool InputBuilderWindow::ShowHessOpts() const {
 
 bool InputBuilderWindow::ShowSCFOpts() const {
 
-	return TmpInputRec->Control->GetSCFType() <= 4;
-
+	return TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_GVB;
 }
 
 void InputBuilderWindow::SetupItems() {
@@ -1889,7 +1888,7 @@ void InputBuilderWindow::SetupControlItems() {
     bool dft = TmpInputRec->Control->UseDFT();
 	short ci = EnumValue(TmpInputRec->Control->GetCIType());
 	int cc = EnumValue(TmpInputRec->Control->GetCCType());
-	int scft = TmpInputRec->Control->GetSCFType();
+	int scft = EnumValue(TmpInputRec->Control->GetSCFType());
 	long NumElectrons = parent->GetData()->GetNumElectrons();
     
     int itemValue = 0;
@@ -1951,7 +1950,10 @@ void InputBuilderWindow::SetupControlItems() {
     
     // ccChoice - coupled cluster is only availble for RHF and ROHF. There is a much more limited
 	//				set of options for ROHF, not sure how to handle that here.
-	if((mp2 > 0) || dft || ci || ((scft > GAMESS_RHF)&&(scft != GAMESS_ROHF)) || (runType == G3MP2)) {
+	if ((mp2 > 0) || dft || ci ||
+		((scft > EnumValue(GAMESS_SCFType::GAMESS_RHF)) &&
+		 (scft != EnumValue(GAMESS_SCFType::GAMESS_ROHF))) ||
+		(runType == G3MP2)) {
 		ccChoice->SetSelection(0);
 		ccChoice->Enable(false);
 		ccLabel->Enable(false);
@@ -1960,23 +1962,23 @@ void InputBuilderWindow::SetupControlItems() {
 		ccLabel->Enable(true);
 		ccChoice->SetSelection(cc);
 	}
-    
-    // scfIterText
+
+	// scfIterText
     itemValue = TmpInputRec->Control->GetMaxIt();
     if(itemValue <= 0) itemValue = 30;
     scfIterText->SetValue(wxString::Format(wxT("%d"), itemValue));
     
 	// exeChoice
 	exeChoice->SetSelection(TmpInputRec->Control->GetExeType());
-	if(TmpInputRec->Control->GetFriend() != Friend_None) {
-	//The friend keyword choices force a check run type
+	if (TmpInputRec->Control->GetFriend() != FriendType::Friend_None) {
+		//The friend keyword choices force a check run type
 		exeChoice->Enable(false);
 		exeChoice->SetSelection(1);
 	} else {
 		exeChoice->Enable(true);
 	}
-    
-    // mchargeText
+
+	// mchargeText
 	mchargeText->SetValue(wxString::Format(wxT("%hd"), TmpInputRec->Control->GetCharge()));
     
     // multText
@@ -1988,7 +1990,7 @@ void InputBuilderWindow::SetupControlItems() {
 	multText->SetValue(wxString::Format(wxT("%d"), itemValue));
     
     // localChoice
-	localChoice->SetSelection(TmpInputRec->Control->GetLocal());
+	localChoice->SetSelection(EnumValue(TmpInputRec->Control->GetLocal()));
 }
 
 void InputBuilderWindow::SetupDataItems() {
@@ -2228,8 +2230,8 @@ void InputBuilderWindow::SetupMOGuessItems() {
 	printInitGuessCheck->SetValue(TmpInputRec->Guess->GetPrintMO());
 	
 	rotOrbitalsCheck->SetValue(TmpInputRec->Guess->GetMix());
-	rotOrbitalsCheck->Enable(((TmpInputRec->Control->GetSCFType() == 2)&&
-							  ((TmpInputRec->Control->GetMultiplicity() == 1)||
+	rotOrbitalsCheck->Enable(((TmpInputRec->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF) &&
+							  ((TmpInputRec->Control->GetMultiplicity() == 1) ||
 							   (TmpInputRec->Control->GetMultiplicity() == 0))));
 }
 
@@ -2274,7 +2276,8 @@ void InputBuilderWindow::SetupMiscPrefsItems() {
 	mPltOrbCheck->SetValue(TmpInputRec->Control->GetPlotOrb());
 	
 	//aimpac and rpac require normal run type, but the others below require a check run
-	if ((TmpInputRec->Control->GetExeType()!=1)&&(TmpInputRec->Control->GetFriend()==Friend_None)) {
+	if ((TmpInputRec->Control->GetExeType() != 1) &&
+		(TmpInputRec->Control->GetFriend() == FriendType::Friend_None)) {
 		aimpacCheck->Enable(true);
 		aimpacCheck->SetValue(TmpInputRec->Control->GetAIMPAC());
 		
@@ -2287,8 +2290,8 @@ void InputBuilderWindow::SetupMiscPrefsItems() {
 		rpacCheck->Enable(false);
 		rpacCheck->SetValue(false);
 	}
-	
-	mMiscProgRadio->SetSelection(TmpInputRec->Control->GetFriend());
+
+	mMiscProgRadio->SetSelection(EnumValue(TmpInputRec->Control->GetFriend()));
 }
 
 void InputBuilderWindow::SetupMP2OptsItems() {
@@ -2313,7 +2316,7 @@ void InputBuilderWindow::SetupMP2OptsItems() {
 	temp.Printf(wxT("%g"), tempf);
 	mMP2IntCutoffEdit->SetValue(temp);
 	//LMOMP2
-	mLMOMP2Check->Enable((1>=TmpInputRec->Control->GetSCFType()));
+	mLMOMP2Check->Enable((TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_RHF));
 	mLMOMP2Check->SetValue(TmpInputRec->MP2->GetLMOMP2());
 	//MP2 Prop
 	mMP2PropCheck->Enable((Energy==TmpInputRec->Control->GetRunType()));
@@ -2339,14 +2342,15 @@ void InputBuilderWindow::SetupMP2OptsItems() {
 void InputBuilderWindow::SetupSCFOptsItems() {
 	if (!TmpInputRec->SCF) TmpInputRec->SCF.reset(new SCFGroup);
 	mDirectSCFCheck->SetValue(TmpInputRec->SCF->GetDirectSCF());
-	if ((TmpInputRec->SCF->GetDirectSCF() && (3>=TmpInputRec->Control->GetSCFType()))) {
+	if ((TmpInputRec->SCF->GetDirectSCF() &&
+		 (TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_ROHF))) {
 		mFDiffCheck->SetValue(TmpInputRec->SCF->GetFockDiff());
 		mFDiffCheck->Enable(true);
 	} else {
 		mFDiffCheck->SetValue(false);
 		mFDiffCheck->Enable(false);
 	}
-	if (TmpInputRec->Control->GetSCFType() == GAMESS_UHF) {
+	if (TmpInputRec->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF) {
 		mUHFNOCheck->SetValue(TmpInputRec->SCF->GetUHFNO());
 		mUHFNOCheck->Enable(true);
 	} else {
@@ -2477,9 +2481,10 @@ void InputBuilderWindow::SetupSummaryItems() {
     wxString temp(ControlGroup::GetGAMESSRunText(TmpInputRec->Control->GetRunType()), wxConvUTF8);
 	mRunTypeText->SetValue(temp);
 
-	if (TmpInputRec->Control->GetSCFType()) {
+	if (TmpInputRec->Control->GetSCFType() != GAMESS_SCFType::GAMESSDefaultSCFType) {
 		mSCFTypeText->SetValue(wxString(TmpInputRec->Control->GetSCFTypeText(), wxConvUTF8));
-	} else mSCFTypeText->Clear();
+	} else
+		mSCFTypeText->Clear();
 	{
 		wxString pg;
 		const char * pgt = TmpInputRec->Data->GetPointGroupText();
@@ -3468,12 +3473,12 @@ void InputBuilderWindow::OnRpacCheckClick( wxCommandEvent& event )
 void InputBuilderWindow::OnMiscProgRadioSelected( wxCommandEvent& event )
 {
 	int val = mMiscProgRadio->GetSelection();
-	if (val != TmpInputRec->Control->GetFriend()) {
+	if (val != EnumValue(TmpInputRec->Control->GetFriend())) {
 		TmpInputRec->Control->SetFriend((FriendType) val);
 		SetupMiscPrefsItems();
 		SetupControlItems();
 	}
-    event.Skip();
+	event.Skip();
 }
 
 

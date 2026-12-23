@@ -45,9 +45,10 @@ void DFTGroup::InitData(void) {
 	SetMethodGrid(true);
 }
 void DFTGroup::WriteToFile(BufferFile *File, InputData *IData) {
-	short SCFType = IData->Control->GetSCFType();
-		//first determine wether or not the DFT group needs to be punched
-	if ((SCFType > 3)|| !IData->Control->UseDFT()) return;//only punch for HF runtypes (RHF, ROHF, UHF)
+	const GAMESS_SCFType SCFType = IData->Control->GetSCFType();
+	//first determine wether or not the DFT group needs to be punched
+	if ((SCFType > GAMESS_SCFType::GAMESS_ROHF) || !IData->Control->UseDFT())
+		return;               //only punch for HF runtypes (RHF, ROHF, UHF)
 	if (MethodGrid()) return; //Only need this group for gridfree method currently
 		//Punch the group label
 	File->WriteLine(" $DFT ", false);

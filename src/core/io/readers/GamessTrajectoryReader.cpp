@@ -485,7 +485,8 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 
 	long NumAtoms = lFrame->GetNumAtoms();
 	long NumExpectedAtoms = NumAtoms;
-	if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF) NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
+	if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF)
+		NumBetaUHFOrbs = NumOccBeta; //Only seperate Beta spin orbs for UHF wavefunctions
 	const char * NextPointKeyword = "* NEXT POINT ON IRC FOUND *";
 	bool KeyWordFound = Buffer->LocateKeyWord(NextPointKeyword, 27);
 	if (!KeyWordFound) {	//search for the alternative keyword needed for pace=linear IRC's
@@ -745,18 +746,19 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 	lFrame = MainData->AddFrame(NumExpectedAtoms, lFrame->GetNumBonds());
 	lFrame->IRCPt = MainData->GetCurrentFrame();
 	lFrame->time = MainData->GetCurrentFrame();
-	if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF) NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
+	if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF)
+		NumBetaUHFOrbs = NumOccBeta; //Only seperate Beta spin orbs for UHF wavefunctions
 
-// There appear to be two type of files, MCMIN=T|F. If true each accepted geometry is optimized
-// and the code should only grab the optimized coordinates and energies. If false then there is just
-// a single set of coordinates and energy. 
-// If true look for "EQUILIBRIUM GEOMETRY LOCATED", grab the following coordinates and optionally, orbitals.
-// Both types end with an energy "ENERGY ACCEPTED AT POINT", probably best to use it.
-// It appears the globop frame is bracketed by "GEOMETRY NUMBER" and "ENERGY ACCEPTED", though not all 
-// geometries are accepted.
-	
-// Old GlobOp files lack the keywords, but current ones do have them under the heading of
-// ---- MONTE CARLO/SIMULATED ANNEALING OPTIONS -----
+	// There appear to be two type of files, MCMIN=T|F. If true each accepted geometry is optimized
+	// and the code should only grab the optimized coordinates and energies. If false then there is just
+	// a single set of coordinates and energy.
+	// If true look for "EQUILIBRIUM GEOMETRY LOCATED", grab the following coordinates and optionally, orbitals.
+	// Both types end with an energy "ENERGY ACCEPTED AT POINT", probably best to use it.
+	// It appears the globop frame is bracketed by "GEOMETRY NUMBER" and "ENERGY ACCEPTED", though not all
+	// geometries are accepted.
+
+	// Old GlobOp files lack the keywords, but current ones do have them under the heading of
+	// ---- MONTE CARLO/SIMULATED ANNEALING OPTIONS -----
 	
 	enum GlobOpTags {
 		GeomStart=0,

@@ -42,9 +42,9 @@ void CheckEnumRanges() {
 	control.SetRunType(NACMERun);
 	control.SetRunType(NumGAMESSRunTypes);
 	Check(control.GetRunType() == NACMERun, "SetRunType rejects NumGAMESSRunTypes");
-	control.SetSCFType(GAMESS_RHF);
-	Check(control.SetSCFType("invalid") == GAMESS_Invalid_SCFType &&
-			  control.GetSCFType() == GAMESS_RHF,
+	control.SetSCFType(GAMESS_SCFType::GAMESS_RHF);
+	Check(control.SetSCFType("invalid") == GAMESS_SCFType::GAMESS_Invalid_SCFType &&
+			  control.GetSCFType() == GAMESS_SCFType::GAMESS_RHF,
 		  "SetSCFType rejects the text \"invalid\"");
 	control.SetCIType(CIRunType::CI_CIS);
 	control.SetCIType(CIRunType::NumCITypes);

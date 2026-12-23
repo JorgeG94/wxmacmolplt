@@ -104,7 +104,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			if (NumOccBeta<0) NumOccBeta = 0;
 			Buffer->SetFilePos(SavedPos);
 		}
-		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {	//Calculate the # of occupied MOs by parsing the DRT info
+		if (MainData->InputOptions->Control->GetSCFType() ==
+			GAMESS_SCFType::
+				GAMESS_MCSCF) { //Calculate the # of occupied MOs by parsing the DRT info
 			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
 					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
 				if (Buffer->LocateKeyWord("NFZC=",5, EnergyPos)) {
@@ -125,7 +127,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			NumOccAlpha = OccupiedOrbCount;	//setup for localized orbs
 		}
 	//	test = MainData->InputOptions->Control->SetSCFType(&(LineText[LinePos]));
-		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF)
+		if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF)
 			NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
 		else NumOccBeta = 0;
 		if (IRCRun==MainData->InputOptions->Control->GetRunType())
@@ -414,7 +416,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 //						}
 						MainData->ReadControlOptions(Buffer);
 						controlOptionsFound = true;
-						if (MainData->InputOptions->Control->GetSCFType()==GAMESS_GVB)
+						if (MainData->InputOptions->Control->GetSCFType() ==
+							GAMESS_SCFType::GAMESS_GVB)
 							HeaderKeywords.push_back(make_pair (std::string("ROHF-GVB INPUT PARAMETERS"), (int) GVBOptions));
 						break;
 					case systemOptions:
@@ -540,10 +543,10 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			lEOpts->SetPlotOther(true);
 			lPOpts->SetPlotRMSGradient(true);
 		}
-		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_UHF)
-				//Only seperate Beta spin orbs for UHF wavefunctions
+		if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF)
+			//Only seperate Beta spin orbs for UHF wavefunctions
 			NumBetaUHFOrbs = MainData->GetNumBasisFunctions();
-		else if (MainData->InputOptions->Control->GetSCFType()!=GAMESS_ROHF)
+		else if (MainData->InputOptions->Control->GetSCFType() != GAMESS_SCFType::GAMESS_ROHF)
 			NumOccBeta = 0;
 
 		if (MainData->InputOptions->Control->GetRunType() == GLOBOPRun)
@@ -555,7 +558,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			Buffer->SetFilePos(HeaderEndPos);
 		}
 
-		if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {	//Calculate the # of occupied MOs by parsing the DRT info
+		if (MainData->InputOptions->Control->GetSCFType() ==
+			GAMESS_SCFType::
+				GAMESS_MCSCF) { //Calculate the # of occupied MOs by parsing the DRT info
 			FileOffset filePos = Buffer->GetFilePos();
 			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
 					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
@@ -640,8 +645,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			Buffer->SetFilePos(SavedPos);
 			if (MainData->Basis) {
 				try {
-					if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
-							bool ReadOrbs = false;
+					if (MainData->InputOptions->Control->GetSCFType() ==
+						GAMESS_SCFType::GAMESS_MCSCF) {
+						bool ReadOrbs = false;
 						if (Buffer->LocateKeyWord("MCSCF NATURAL ORBITALS", 22, NextFinalPos)) {
 							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
 								ReadOrbs = true;
@@ -670,7 +676,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							lFrame->ParseGAMESSMCSCFVectors(Buffer, MainData->GetNumBasisFunctions(),
 								OccupiedOrbCount, ProgressInd);
 					} else {
-						if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
+						if (MainData->InputOptions->Control->GetSCFType() ==
+							GAMESS_SCFType::GAMESS_GVB) {
 							if (Buffer->LocateKeyWord("PAIR INFORMATION", 16, NextFinalPos)) {
 								ReadGVBOccupancy(Buffer, NumGVBPairs, MainData->GetNumBasisFunctions(),
 									DataOrNull(Occupancy));
@@ -713,7 +720,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
 									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
 									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
-								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
+								if ((MainData->InputOptions->Control->GetSCFType() ==
+									 GAMESS_SCFType::GAMESS_GVB) &&
+									(OrbSet != NULL)) {
 									//Add the Occupancy vector for GVB wavefunctions
 									if (!Occupancy.empty()) {
 										OrbSet->SetOccupancy(DataOrNull(Occupancy),
@@ -728,13 +737,15 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							} else Buffer->SetFilePos(SavedPos);
 						}
 					}
-					if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
+					if (MainData->InputOptions->Control->GetSCFType() ==
+						GAMESS_SCFType::GAMESS_GVB) {
 						KeyWordFound = Buffer->LocateKeyWord("GI ORBITALS", 11, NextFinalPos);
 						if (KeyWordFound && ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))) {
 							Buffer->SkipnLines(4);
 							lFrame->ParseGVBGIOrbitals(Buffer, MainData->GetNumBasisFunctions(), NumGVBPairs, ProgressInd);
 						}
-					} else if (MainData->InputOptions->Control->GetSCFType() == GAMESS_UHF) {
+					} else if (MainData->InputOptions->Control->GetSCFType() ==
+							   GAMESS_SCFType::GAMESS_UHF) {
 						if (Buffer->LocateKeyWord("UHF NATURAL ORBITALS AND OCCUPATION NUMBERS",
 												  43, NextFinalPos)) {
 							lFrame->ParseUHFNOs(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
@@ -790,8 +801,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				}
 			}
 			//MRMP2 - Only energy is supported
-			if ((MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF)&&
-				(MainData->InputOptions->Control->GetMPLevel())) {	//MP2 run so look for MP2 energy
+			if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_MCSCF) &&
+				(MainData->InputOptions->Control->GetMPLevel())) { //MP2 run so look for MP2 energy
 				if (Buffer->LocateKeyWord("TOTAL MRPT2, E(MP2) 0TH + 1ST + 2ND ORDER ENERGY", 48)) {
 					double mpE;
 					Buffer->GetLine(LineText);
@@ -1063,8 +1074,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			if (MainData->Basis) {
 				Buffer->SetFilePos(EnergyPos);
 				try {
-					if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
-							bool ReadOrbs = false;
+					if (MainData->InputOptions->Control->GetSCFType() ==
+						GAMESS_SCFType::GAMESS_MCSCF) {
+						bool ReadOrbs = false;
 						if (Buffer->LocateKeyWord("MCSCF NATURAL ORBITALS", 22, NextFinalPos)) {
 							if ((NextFinalPos<0)||(NextFinalPos>Buffer->GetFilePos()))
 								ReadOrbs = true;
@@ -1093,7 +1105,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							lFrame->ParseGAMESSMCSCFVectors(Buffer, MainData->GetNumBasisFunctions(),
 								OccupiedOrbCount, ProgressInd);
 					} else {
-						if (MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB) {
+						if (MainData->InputOptions->Control->GetSCFType() ==
+							GAMESS_SCFType::GAMESS_GVB) {
 							if (Buffer->LocateKeyWord("PAIR INFORMATION", 16, NextFinalPos)) {
 								ReadGVBOccupancy(Buffer, NumGVBPairs, MainData->GetNumBasisFunctions(),
 									DataOrNull(Occupancy));
@@ -1149,7 +1162,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 								OrbitalRec * OrbSet = lFrame->ParseGAMESSEigenVectors(Buffer, MainData->GetNumBasisFunctions(),
 									MainData->GetNumBasisFunctions(), NumBetaUHFOrbs, NumOccAlpha, NumOccBeta,
 									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
-								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
+								if ((MainData->InputOptions->Control->GetSCFType() ==
+									 GAMESS_SCFType::GAMESS_GVB) &&
+									(OrbSet != NULL)) {
 									//Add the Occupancy vector for GVB wavefunctions
 									if (!Occupancy.empty()) {
 										OrbSet->SetOccupancy(DataOrNull(Occupancy),
@@ -1166,7 +1181,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					}
 					// It doesn't appear that GVB orbitals are read in after the first set???
 					// It appears that GAMESS only prints the GI orbitals on the first iteration
-					if (MainData->InputOptions->Control->GetSCFType() == GAMESS_UHF) {
+					if (MainData->InputOptions->Control->GetSCFType() ==
+						GAMESS_SCFType::GAMESS_UHF) {
 						if (Buffer->LocateKeyWord("UHF NATURAL ORBITALS AND OCCUPATION NUMBERS",
 												  43, NextFinalPos)) {
 							lFrame->ParseUHFNOs(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
@@ -1234,10 +1250,10 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				OrderedExternalLocOrbs
 			};
 			std::vector<std::pair <std::string, int> > LocOrbKeywords;
-			if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) 
+			if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_MCSCF)
 				LocOrbKeywords.push_back(make_pair (std::string("CAS-SCF DIABATIC MOLECULAR ORBITALS"), (int) CASSCFDiabatic));
 			LocOrbKeywords.push_back(make_pair (std::string("FOCK OPERATOR FOR THE LOCALIZED ORBITALS"), (int) FockLocalized));
-			if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF)
+			if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_MCSCF)
 				LocOrbKeywords.push_back(make_pair (std::string("DENSITY MATRIX FOR THE LOCALIZED ORBITALS"), (int) DensityMatrixLocalized));
 			LocOrbKeywords.push_back(make_pair (std::string("ORIENTED LOCALIZED ORBITALS"), (int) OrientedLocOrbs));
 			LocOrbKeywords.push_back(make_pair (std::string("NONORTHOGONAL PPA SVD LOCALIZED ORBITALS"), (int) NonorthogLocOrbs));
@@ -1256,7 +1272,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					switch (kw) {
 						case CASSCFDiabatic:
 							//MCSCF runs can potentially have diabatic orbitals at the end.
-							if (MainData->InputOptions->Control->GetSCFType()==GAMESS_MCSCF) {
+							if (MainData->InputOptions->Control->GetSCFType() ==
+								GAMESS_SCFType::GAMESS_MCSCF) {
 								lFrame->ParseGAMESSMCSCFDiabaticVectors(Buffer, MainData->GetNumBasisFunctions(),
 																		OccupiedOrbCount, ProgressInd);
 							}
@@ -1273,7 +1290,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 															 NumBetaUHFOrbs, ProgressInd, true);
 							if (OrbSet != NULL) {
 								OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
-								if (MainData->InputOptions->Control->GetSCFType() != GAMESS_MCSCF) {
+								if (MainData->InputOptions->Control->GetSCFType() !=
+									GAMESS_SCFType::GAMESS_MCSCF) {
 									OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
 								}
 							}
@@ -1308,7 +1326,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 																		  NumBetaUHFOrbs, ProgressInd, false);
 							if (OrbSet != NULL) {
 								OrbSet->setOrbitalWavefunctionType((TypeOfWavefunction)MainData->InputOptions->Control->GetSCFType());
-								if (MainData->InputOptions->Control->GetSCFType() != GAMESS_MCSCF) {
+								if (MainData->InputOptions->Control->GetSCFType() !=
+									GAMESS_SCFType::GAMESS_MCSCF) {
 									OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
 								}
 							}

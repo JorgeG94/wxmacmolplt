@@ -253,9 +253,9 @@ void Compare(const std::string & name, const std::string & actual) {
 // Settings shared by several groups
 
 Setting ScfTypes() {
-	return Each<int>("scf", Range(1, NumGAMESSSCFTypes - 1), [](State & s, int v) {
-		s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v));
-	});
+	return Each<int>(
+		"scf", Range(1, EnumValue(GAMESS_SCFType::NumGAMESSSCFTypes) - 1),
+		[](State & s, int v) { s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v)); });
 }
 Setting RunTypes() {
 	// NumGAMESSRunTypes is one past the last run type; the setter rejects it.
@@ -319,12 +319,13 @@ std::string ControlCases() {
 			"mult", {1, 2, 3},
 			[](State & s, int v) { s.input->Control->SetMultiplicity(static_cast<short>(v)); }),
 		Each<int>("electrons", {9, 11}, [](State & s, int v) { s.electrons = v; }),
-		Each<int>("local", Range(1, NumGAMESSLocalizations - 1),
+		Each<int>("local", Range(1, EnumValue(GAMESS_Localization::NumGAMESSLocalizations) - 1),
 				  [](State & s, int v) {
 					  s.input->Control->SetLocal(static_cast<GAMESS_Localization>(v));
 				  }),
 		Each<int>(
-			"friend", Range(Friend_HONDO, NumFriendTypes - 1),
+			"friend",
+			Range(EnumValue(FriendType::Friend_HONDO), EnumValue(FriendType::NumFriendTypes) - 1),
 			[](State & s, int v) { s.input->Control->SetFriend(static_cast<FriendType>(v)); }),
 		Flag("molplt", [](State & s) { s.input->Control->SetMolPlot(true); }),
 		Flag("pltorb", [](State & s) { s.input->Control->SetPlotOrb(true); }),
@@ -479,7 +480,7 @@ std::string GuessCases(const std::string & source) {
 	};
 	m.Singles("guess", Nothing, settings);
 	const Apply uhfMix = [](State & s) {
-		s.input->Control->SetSCFType(GAMESS_UHF);
+		s.input->Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
 		s.input->Guess->SetMix(true);
 	};
 	m.Singles("UHF with mixing", uhfMix, settings);
@@ -582,7 +583,7 @@ std::string ScfCases() {
 			 }),
 	};
 	m.Singles("default", Nothing, settings);
-	const Apply gvb = [](State & s) { s.input->Control->SetSCFType(GAMESS_GVB); };
+	const Apply gvb = [](State & s) { s.input->Control->SetSCFType(GAMESS_SCFType::GAMESS_GVB); };
 	m.Singles("GVB", gvb, Settings(settings.begin() + 1, settings.end()));
 	const Apply direct = [](State & s) { s.input->SCF->SetDirectSCF(true); };
 	m.Singles("direct", direct, settings);
@@ -627,7 +628,7 @@ std::string MP2Cases() {
 	m.Singles("mp2", mp2, settings);
 	const Apply uhfProp = [group](State & s) {
 		s.input->Control->SetMPLevel(2);
-		s.input->Control->SetSCFType(GAMESS_UHF);
+		s.input->Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
 		group(s).SetMP2Prop(true);
 	};
 	m.Singles("UHF with MP2PRP", uhfProp, settings);
@@ -914,7 +915,9 @@ std::string DeckCases() {
 	Matrix m(WriteDeck);
 	const Settings settings = {
 		Each<int>(
-			"scf", {GAMESS_RHF, GAMESS_UHF, GAMESS_GVB, GAMESS_MCSCF},
+			"scf",
+			{EnumValue(GAMESS_SCFType::GAMESS_RHF), EnumValue(GAMESS_SCFType::GAMESS_UHF),
+			 EnumValue(GAMESS_SCFType::GAMESS_GVB), EnumValue(GAMESS_SCFType::GAMESS_MCSCF)},
 			[](State & s, int v) { s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v)); }),
 		Each<int>(
 			"run", {Energy, HessianRun, OptimizeRun, SadPointRun, G3MP2},

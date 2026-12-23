@@ -73,16 +73,16 @@ enum TypeOfRun {
 	NumGAMESSRunTypes
 };
 
-enum GAMESS_SCFType {
-	GAMESS_Invalid_SCFType=-1,
-	GAMESSDefaultSCFType=0,
+enum class GAMESS_SCFType : int {
+	GAMESS_Invalid_SCFType = -1,
+	GAMESSDefaultSCFType = 0,
 	GAMESS_RHF,
 	GAMESS_UHF,
 	GAMESS_ROHF,
 	GAMESS_GVB,
 	GAMESS_MCSCF,
 	GAMESS_NO_SCF,
-	
+
 	NumGAMESSSCFTypes
 };
 
@@ -122,26 +122,26 @@ enum class CIRunType : int {
 
 typedef class InputData	InputData;
 
-enum FriendType {
-	Friend_invalid=-1,
-	Friend_None=0,
+enum class FriendType : int {
+	Friend_invalid = -1,
+	Friend_None = 0,
 	Friend_HONDO,
 	Friend_MELDF,
 	Friend_GAMESSUK,
 	Friend_GAUSSIAN,
 	Friend_ALL,
-	
+
 	NumFriendTypes
 };
 
-enum GAMESS_Localization {
-	Invalid_Localization=-1,
-	GAMESS_No_Localization=0,
+enum class GAMESS_Localization : int {
+	Invalid_Localization = -1,
+	GAMESS_No_Localization = 0,
 	GAMESS_BOYS_Localization,
 	GAMESS_RUEDNBRG_Localization,
 	GAMESS_POP_Localization,
 	GAMESS_SVD_Localization,
-	
+
 	NumGAMESSLocalizations
 };
 

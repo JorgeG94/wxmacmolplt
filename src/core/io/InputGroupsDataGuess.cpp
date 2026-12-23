@@ -537,7 +537,7 @@ void GuessGroup::WriteToFile(BufferFile *File, InputData *IData, MoleculeData * 
 		{"PRTMO", [](const Context & c) { return Flag(c.guess.GetPrintMO()); }},
 		{"MIX", [](const Context & c) { return Flag(c.mix); }},
 	};
-	const bool uhf = IData->Control->GetSCFType() == GAMESS_UHF;
+	const bool uhf = IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF;
 	const short multiplicity = IData->Control->GetMultiplicity();
 	const bool mix = GetMix() && (multiplicity == 1 || multiplicity == 0) && uhf;
 	//first determine wether or not the Guess group needs to be punched
