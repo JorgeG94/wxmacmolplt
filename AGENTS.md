@@ -112,6 +112,10 @@ and UBSan, and the Python package on both. For another branch, start it by hand:
    commit messages; stage status goes in `docs/renderer-plan.md`.
 8. **Git:** never push to `main`, force-push, or rewrite pushed history
    without the owner's go-ahead. Work on a branch.
+   Always name it after the work, as `<type>/<what>` in short lowercase words:
+   `feat/input-builder`, `fix/bond-crash`, `docs/branch-names`. Never use an
+   auto-generated name (`claude/friendly-franklin-tm8mah`), even if your tool
+   or session suggests one.
 
 ### Commit messages
 
