@@ -45,10 +45,9 @@ bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairOrbs, long MaxOrbs, float
 
 long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset) {
 	Frame *			lpFrame;
-	long			test=0, numlines=0, OccupiedOrbCount=0, NumFragmentAtoms=0,
-					NumOccAlpha=0, NumOccBeta=0, NumBetaUHFOrbs=0, LinePos,
-					NumCoreOrbs, NumOpenOrbs, NumGVBPairs,
-					ReadMP2Orbitals=1;
+	long test = 0, numlines = 0, OccupiedOrbCount = 0, NumFragmentAtoms = 0, NumOccAlpha = 0,
+		 NumOccBeta = 0, NumBetaUHFOrbs = 0, LinePos, NumCoreOrbs = 0, NumOpenOrbs = 0,
+		 NumGVBPairs = 0, ReadMP2Orbitals = 1;
 	FileOffset	EnergyPos, NextFinalPos, SavedPos, StartPos;
 	std::vector<float>	Occupancy;	//GVB orbital occupancies, empty until read
 	bool			KeyWordFound, SIMOMM=false;
@@ -453,10 +452,16 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							//Set this after reading in NO so no need to clear the NO array
 							MainData->InputOptions->SCF->SetGVBNumOpenShells(NumOpenOrbs);
 						}
+						{
 							Occupancy.assign(
 								static_cast<size_t>(MainData->GetNumBasisFunctions()), 0.0f);
-							for (test=0; test<NumCoreOrbs; ++test) Occupancy[test] = 2.0f;
-							if (NumOpenOrbs > 0) {	//Parse the occupancies of the open shells
+							//The counts come from the log and must stay within the occupancies
+							bool countsFit = (NumCoreOrbs >= 0) &&
+											 (NumCoreOrbs <= MainData->GetNumBasisFunctions());
+							for (test = 0; countsFit && test < NumCoreOrbs; ++test)
+								Occupancy[test] = 2.0f;
+							if (countsFit &&
+								NumOpenOrbs > 0) { //Parse the occupancies of the open shells
 								if (Buffer->LocateKeyWord("F VECTOR (OCCUPANCIES)", 23)) {
 									//Next find the first row indicating the doubly occupied orbitals
 									Buffer->SkipnLines(1);
@@ -485,6 +490,10 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 											float occTemp;
 											sscanf(LineText, "%ld %f", &test, &occTemp);
 											for (long jj=0; jj<MainData->InputOptions->SCF->GetGVBOpenShellDeg(nShell); jj++) {
+												if (iorb >= MainData->GetNumBasisFunctions()) {
+													countsFit = false;
+													break;
+												}
 												Occupancy[iorb] = occTemp * 2;	//occupancies are listed as % of orbital filled
 												iorb++;
 											}
@@ -492,6 +501,12 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 									}
 								}
 							}
+							if (!countsFit) {
+								LogMessage("Warning: GVB orbital counts do not fit the basis, "
+										   "occupancies skipped.");
+								Occupancy.clear();
+							}
+						}
 	//					}
 						break;
 					case abnormalTerm:
@@ -700,8 +715,15 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
 								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
 									//Add the Occupancy vector for GVB wavefunctions
-									OrbSet->SetOccupancy(DataOrNull(Occupancy),
-										MainData->GetNumBasisFunctions());
+									if (!Occupancy.empty()) {
+										OrbSet->SetOccupancy(DataOrNull(Occupancy),
+															 MainData->GetNumBasisFunctions());
+									} else {
+										//No density without occupancies: mark none occupied
+										OrbSet->SetOrbitalOccupancy(0, 0);
+										LogMessage(
+											"Warning: No GVB occupancies were read, none set.");
+									}
 								}
 							} else Buffer->SetFilePos(SavedPos);
 						}
@@ -1128,8 +1150,15 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 									(TypeOfWavefunction)(MainData->InputOptions->Control->GetSCFType()), ProgressInd);
 								if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_GVB)&&(OrbSet!=NULL)) {
 									//Add the Occupancy vector for GVB wavefunctions
-									OrbSet->SetOccupancy(DataOrNull(Occupancy),
-										MainData->GetNumBasisFunctions());
+									if (!Occupancy.empty()) {
+										OrbSet->SetOccupancy(DataOrNull(Occupancy),
+															 MainData->GetNumBasisFunctions());
+									} else {
+										//No density without occupancies: mark none occupied
+										OrbSet->SetOrbitalOccupancy(0, 0);
+										LogMessage(
+											"Warning: No GVB occupancies were read, none set.");
+									}
 								}
 							} else Buffer->SetFilePos(SavedPos);
 						}
@@ -1255,7 +1284,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							{ throw UserCancel();}
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
-							OrbSet->setOrbitalType(NonOrthogonalSVDLocalizedOrbital);
+							if (OrbSet != NULL)
+								OrbSet->setOrbitalType(NonOrthogonalSVDLocalizedOrbital);
 							break;
 						case PPASVDOrbs:
 							Buffer->SetFilePos(Buffer->FindBlankLine());
@@ -1265,7 +1295,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							{ throw UserCancel();}
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
-							OrbSet->setOrbitalType(PPASVDLocalizedOrbital);
+							if (OrbSet != NULL) OrbSet->setOrbitalType(PPASVDLocalizedOrbital);
 							break;
 						case LocalizedOrbitals:
 							Buffer->SkipnLines(2);
@@ -1299,7 +1329,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							{ throw UserCancel();}
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
-							OrbSet->setOrbitalType(SplitQAExternalLocalizedOrbital);
+							if (OrbSet != NULL)
+								OrbSet->setOrbitalType(SplitQAExternalLocalizedOrbital);
 							break;
 						case OrderedExternalLocOrbs:
 							Buffer->SetFilePos(Buffer->FindBlankLine());
@@ -1309,7 +1340,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							{ throw UserCancel();}
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
-							OrbSet->setOrbitalType(OrderedExternalLocalizedOrbital);
+							if (OrbSet != NULL)
+								OrbSet->setOrbitalType(OrderedExternalLocalizedOrbital);
 							break;
 					}
 					//If still positioned at the keyword, must advance or there will be a loop.
