@@ -104,33 +104,30 @@ and UBSan, and the Python package on both. For another branch, start it by hand:
    (`-DMMP_BUILD_APP=OFF`) and, when the API changes, the Python tests.
 6. **Keep changes focused.** One concern per commit. No drive-by reformatting
    (the code uses tabs), renames or "while I was here" edits; report them
-   instead. Format only the lines you change: `pip install pre-commit &&
-   pre-commit install` runs a pinned clang-format (`.clang-format`, tabs) on
-   changed lines at each commit; fix with `python tools/clang_format_changed.py --fix`.
+   instead. Format only the lines you change: `pip install pre-commit && pre-commit
+   install` runs a pinned clang-format on changed lines at each commit; fix with
+   `python tools/clang_format_changed.py --fix`.
 7. **No status files.** Do not add SUMMARY.md, NOTES.md, TODO lists or
    progress logs. Git history is the record: what changed and why goes in
    commit messages; stage status goes in `docs/renderer-plan.md`.
 8. **Git:** never push to `main`, force-push, or rewrite pushed history
    without the owner's go-ahead. Work on a branch.
-9. **Diagnostics go through `MMP_LOG_*`** (`src/core/model/Log.h`), not
-   `cout`, `cerr` or `fprintf(stderr)`; what the user must see goes through
-   `Messages.h`. Command-line output of the app is neither.
+9. **Diagnostics use `MMP_LOG_*`** (`src/core/model/Log.h`), not `cout`/`cerr`/
+   `stderr`; what the user must see uses `Messages.h`; CLI output is neither.
 
 ### Commit messages
 
-Follow the history (`git log --oneline`): `Area: what changed`, short,
-present tense, no trailing period. Areas in use: `Core`, `Grids`,
-`Renderer`, `Render goldens`, `Golden tests`, `Python`, `CI`. The body says
-why, what the tests showed, and anything a reviewer must know (references
-updated, behaviour that changed, what is not covered).
+Follow the history (`git log --oneline`): `Area: what changed`, short, present
+tense, no trailing period. Areas: `Core`, `Grids`, `Renderer`, `Render goldens`,
+`Golden tests`, `Python`, `CI`. The body says why, what the tests showed and what
+a reviewer must know (references updated, behaviour changed, what is not covered).
 
 ## Pitfalls
 
 - **wxGTK asserts on a hidden GL window**, and the assert dialog then waits
-  forever, so a headless run looks like a hang (the test script stops it
-  after 600 s). `--render-image` shows its window for this reason;
-  `--golden-dump` must not touch GL. If a headless run hangs, run the command
-  by hand with `timeout` and read stderr.
+  forever, so a headless run looks like a hang (the test script stops it after
+  600 s). `--render-image` shows its window for this reason; `--golden-dump`
+  must not touch GL. If a headless run hangs, run it with `timeout`, read stderr.
 - **Linux needs `xvfb-run -a`** for any test that starts the app.
 - **System appearance:** the renderer turns a white background black in dark
   mode. References made on a dark-mode Mac differ from CI everywhere.
