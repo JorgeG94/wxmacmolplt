@@ -981,19 +981,23 @@ std::vector<Rule> TercoRules() {
 				set(j);
 				Solvate(j);
 			});
-		add(
-			"df correlated gradient",
-			[set](Job & j) {
-				set(j);
-				j.input.scf.densityFitted = true;
-				Gradient(j);
-			},
-			"density fitting",
-			[set](Job & j) {
-				set(j);
-				j.input.scf.densityFitted = true;
-			});
 	}
+	// RI coupled cluster over a density-fitted SCF gives energies only, however
+	// large the basis; RI-MP2 and double hybrids are in TestFittedCorrelation.
+	for (InputMethod method : {InputMethod::RiCcsd, InputMethod::RiCcsdT})
+		for (InputTask task : {InputTask::Gradient, InputTask::Optimize})
+			add(
+				"df coupled cluster",
+				[method, task](Job & j) {
+					Method(j, method);
+					j.input.scf.densityFitted = true;
+					Task(j, task);
+				},
+				"density fitting",
+				[method](Job & j) {
+					Method(j, method);
+					j.input.scf.densityFitted = true;
+				});
 	for (InputMethod method : {InputMethod::RiCcsd, InputMethod::RiCcsdT})
 		add(
 			"cc frequencies",
@@ -1269,6 +1273,74 @@ std::vector<Rule> HeavyElementRules() {
 	return rules;
 }
 
+/// terco's memory error with a density-fitted RI-MP2 or double hybrid when there
+/// are more electrons than basis functions (its issue 376).
+void TestFittedCorrelation() {
+	const InputGeometry water = Water();
+	const InputGeometry hf = {{9, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 0.92}};
+	const InputGeometry hcl = {{17, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.27}};
+	const InputGeometry cl2 = {{17, 17}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.99}};
+	const InputGeometry hbr = {{35, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.41}};
+	const InputGeometry f2 = {{9, 9}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.41}};
+	const InputGeometry ge2h2 = {{32, 32, 1, 1},
+								 {0.0, 0.0, 0.0, 0.0, 0.0, 2.3, 0.0, 1.5, 0.0, 0.0, 1.5, 2.3}};
+	const auto blocked = [](const InputGeometry & geometry, const char * basis,
+							const Change & change) {
+		Job job = Make(InputProgram::Terco);
+		job.geometry = geometry;
+		job.input.basis = basis;
+		job.input.method = InputMethod::RiMp2;
+		job.input.scf.densityFitted = true;
+		job.input.task = InputTask::Gradient;
+		change(job);
+		const std::string got = Sentences(job, true);
+		if (!got.empty()) CHECK(Has(got, "issue 376"));
+		return !got.empty();
+	};
+	const Change riMp2 = [](Job &) {};
+	const Change doubleHybrid = [](Job & j) { Dft(j, "b2plyp"); };
+
+	struct Sample {
+		const InputGeometry & geometry;
+		const char * basis;
+		bool crashes;
+	};
+	const Sample samples[] = {
+		{water, "sto-3g", true},    {hf, "sto-3g", true},      {hcl, "6-31g", true},
+		{cl2, "6-31g", true},       {cl2, "3-21g", true},      {hbr, "cc-pvdz", true},
+		{water, "def2-svp", false}, {f2, "6-31g", false},      {hcl, "6-31g*", false},
+		{cl2, "def2-svp", false},   {cl2, "cc-pvdz", false},   {hbr, "def2-svp", false},
+		{water, "STO-3G", true},    {water, "my-basis", false}};
+	for (const Sample & sample : samples)
+		for (const Change & method : {riMp2, doubleHybrid})
+			if (blocked(sample.geometry, sample.basis, method) != sample.crashes) {
+				std::printf("FAIL  fitted correlation, %s with element %d: expected %s\n",
+							sample.basis, sample.geometry.elements.front(),
+							sample.crashes ? "a refusal" : "none");
+				failures++;
+			}
+
+	for (InputTask task :
+		 {InputTask::Optimize, InputTask::Frequencies, InputTask::OptimizeAndFrequencies}) {
+		const Change run = [task](Job & j) { Task(j, task); };
+		CHECK(blocked(water, "sto-3g", run));
+		CHECK(!blocked(water, "def2-svp", run));
+	}
+	const Change energy = [](Job & j) { Task(j, InputTask::Energy); };
+	CHECK(!blocked(water, "sto-3g", energy));
+	CHECK(!blocked(water, "sto-3g", [](Job & j) { j.input.scf.densityFitted = false; }));
+	CHECK(!blocked(water, "sto-3g", [](Job & j) { Method(j, InputMethod::HartreeFock); }));
+
+	// 18 electrons in 18 functions; the dianion has 20.
+	CHECK(!blocked(f2, "6-31g", riMp2));
+	CHECK(blocked(f2, "6-31g", [](Job & j) { j.input.charge = -2; }));
+	// 66 electrons: 64 spherical functions, 68 Cartesian ones.
+	CHECK(blocked(ge2h2, "cc-pvdz", riMp2));
+	CHECK(!blocked(ge2h2, "cc-pvdz", [](Job & j) { j.input.cartesianBasis = true; }));
+	// An element the basis does not have.
+	CHECK(!blocked({{53, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.6}}, "6-31g", riMp2));
+}
+
 void RunRules(const std::vector<Rule> & rules) {
 	for (const Rule & rule : rules) {
 		Job refused = Make(rule.program);
@@ -1455,6 +1527,7 @@ int main(int argc, char ** argv) {
 	TestEcpText();
 	TestElementRemarks();
 	TestAngularMomentumRemarks();
+	TestFittedCorrelation();
 	RunRules(HeavyElementRules());
 	TestAbsent();
 	RunRules(CommonRules(InputProgram::Metalquicha));
