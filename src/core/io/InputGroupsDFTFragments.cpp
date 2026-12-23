@@ -637,9 +637,12 @@ void MoleculeData::ReadFMOIdsFromXML(XMLElement * item) {
 		if (title == MMP_IOFMOFramentArray) {
 			long size;
 			if (item->getAttributeValue(CML_convert(sizeAttr), size)) {
-				FMOFragmentIds.reserve(size);
-				int nchar, pos=0;
 				const char * val = item->getValue();
+				//Each id takes at least a character, so a larger size is wrong.
+				if (size < 0 || (size > 0 && (!val || static_cast<size_t>(size) > strlen(val))))
+					throw DataError();
+				FMOFragmentIds.reserve(size);
+				int nchar, pos = 0;
 				for (int i=0; i<size; i++) {
 					long is;
 					if (!val || sscanf(&(val[pos]), "%ld%n", &is, &nchar) != 1) throw DataError();

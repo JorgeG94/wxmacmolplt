@@ -564,6 +564,24 @@ static void CheckCMLZMatrix() {
 	}
 }
 
+/// A fragment id array with a size that the text cannot hold, or a negative
+/// one, refuses the file without allocating for it.
+static void CheckCMLFragmentIdCount() {
+	for (const char * size : {"-1", "3", "1000000000000000"}) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(std::string("<molecule>") + kTwoAtoms +
+										"</molecule><metadataList><metadata name=\"InputOptions\">"
+										"<InputOptions><FMOGroup>"
+										"<array title=\"FragmentIdArray\" size=\"" +
+										size +
+										"\">1 2</array></FMOGroup></InputOptions>"
+										"</metadata></metadataList>",
+									data);
+		Check(status == 0,
+			  std::string("a fragment id array of the wrong size is refused: ") + size);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -585,5 +603,6 @@ int main(int argc, char ** argv) {
 	CheckCML1Bonds();
 	CheckCMLEmptyFragment();
 	CheckCMLZMatrix();
+	CheckCMLFragmentIdCount();
 	return gFailures ? 1 : 0;
 }
