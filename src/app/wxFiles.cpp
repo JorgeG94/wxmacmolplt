@@ -76,7 +76,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 	long saveFrame = MainData->GetCurrentFrame();
 
 	try {
-		ProgressInd = Progress::Create().release(); //deleted at the end
+		ProgressInd = Progress::Create();
 		if (!ProgressInd) throw MemoryError();
 		ProgressInd->ChangeText("Creating Animated GIF... Patience...");
 			//Setup a memory draw context to buffer each image at the full resolution
@@ -274,8 +274,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 	}
 
 	//Cleanup any memory and reset the windows to their entry state
-	delete ProgressInd;
-	ProgressInd = NULL;
+	ProgressInd.reset();
 	Prefs->SetLineWidth(1);
 	memDC.SelectObject(wxNullBitmap); // bmp has now been destroyed
 	ePlotmemDC.SelectObject(wxNullBitmap);

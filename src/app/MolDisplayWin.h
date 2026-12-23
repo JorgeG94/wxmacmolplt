@@ -275,8 +275,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool			show_fullscreen;
 		bool			edit_symmetrically;
 		bool			do_rotate_annotation;
-		
-		Progress		*ProgressInd;    ///< Progress indicator window for long operations
+
+		std::unique_ptr<Progress> ProgressInd; ///< Progress indicator of a long operation, or null
 		MpGLCanvas		*glCanvas;
 		MolStatusBar	*myStatus;
 		ModeAnimation	*ModeAnimationData;

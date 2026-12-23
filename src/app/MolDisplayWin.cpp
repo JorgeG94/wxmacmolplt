@@ -146,7 +146,6 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	*Prefs = *gPreferences;
 	Dirty = false;
 	OperationInProgress = false;
-	ProgressInd = NULL;
 	ModeAnimationData = NULL;
 	bondsWindow = NULL;
 	coordsWindow = NULL;
@@ -247,12 +246,9 @@ MolDisplayWin::~MolDisplayWin() {
 		delete ModeAnimationData;
 		ModeAnimationData = NULL;
 	}
-	
-	if (ProgressInd != NULL) {
-		delete ProgressInd;
-		ProgressInd = NULL;
-	}
-	
+
+	ProgressInd.reset(); //before the data it may be reporting on
+
 	if (MainData != NULL) {
 		delete MainData;
 		MainData = NULL;
@@ -1553,9 +1549,8 @@ bool MolDisplayWin::PrintGL(wxDC * dc, const float & sFactor) {
 	int scale = scaleFactor;
 	if (scale < 1) scale = 1;
 	Prefs->SetLineWidth(scale);
-	const bool rendered = glCanvas->GenerateHiResImage(dc, scaleFactor, ProgressInd,
-													   Prefs->GetCenterOnPage(),
-													   Prefs->GetFramePage());
+	const bool rendered = glCanvas->GenerateHiResImage(
+		dc, scaleFactor, ProgressInd.get(), Prefs->GetCenterOnPage(), Prefs->GetFramePage());
 	Prefs->SetLineWidth(1);
 	Prefs->CylindersForLines(false);
 	FinishOperation();
@@ -1718,7 +1713,8 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 							MoleculeData *	tdatap = new MoleculeData(this);
 							if (!tdatap) return;
 							BufferFile *Buffer = new BufferFile(CML, strlen(CML));
-							if (tdatap->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd, false, false)) {
+							if (tdatap->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd.get(), false,
+													false)) {
 								if (InEditMode()) {
 									CreateFrameSnapShot();
 									//In builder mode copy the selected atoms over
@@ -1743,7 +1739,8 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 									}
 									MainData->AtomAdded();//update global structures after all atoms are added
 									if (Prefs->GetAutoBond())
-										MainData->GetCurrentFramePtr()->SetBonds(Prefs, false, ProgressInd);
+										MainData->GetCurrentFramePtr()->SetBonds(Prefs, false,
+																				 ProgressInd.get());
 									mHighliteState = true;
 								} else {
 									MainData->ReplaceCurrentFrame(*tdatap);
@@ -1753,9 +1750,10 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 							delete tdatap;
 						} else {
 							BufferFile *Buffer = new BufferFile(CML, strlen(CML));
-							if (MainData->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd, true, true)) {
-							//if (MainData->OpenCMLFile(Buffer, Prefs, &tempData, true)) {
-				//				FileSave = 1;
+							if (MainData->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd.get(), true,
+													  true)) {
+								//if (MainData->OpenCMLFile(Buffer, Prefs, &tempData, true)) {
+								//				FileSave = 1;
 							}
 							if (Buffer) delete Buffer;
 						}
@@ -1865,7 +1863,7 @@ void MolDisplayWin::PasteText(void) {
 				MainData->GetCurrentFramePtr()->SetAtomSelection(i, true);
 			}
 			if (Prefs->GetAutoBond())
-				MainData->GetCurrentFramePtr()->SetBonds(Prefs, false, ProgressInd);
+				MainData->GetCurrentFramePtr()->SetBonds(Prefs, false, ProgressInd.get());
 			//Now reset the display to take into account the new atoms
 			if (initialAtomCount == 0) {
 				MainData->CenterModelWindow();
@@ -2532,7 +2530,7 @@ void MolDisplayWin::menuMoleculeCreateLLMPath(wxCommandEvent &/*event*/) {
 void MolDisplayWin::menuMoleculeMinimizeFrameMovements(wxCommandEvent &/*event*/) {
 	StopAnimations();
 	BeginOperation();
-	MainData->LinearLeastSquaresFit(ProgressInd);
+	MainData->LinearLeastSquaresFit(ProgressInd.get());
 	FinishOperation();
 	Dirtify();
 }
@@ -2996,8 +2994,7 @@ void MolDisplayWin::RegenerateSymmetryDependent() {
 	MainData->GenerateSymmetryDependentAtoms(false);
 
 	// We changed the atoms, so we better update the bonds.
-	lFrame->SetBonds(Prefs, true, ProgressInd, false);
-
+	lFrame->SetBonds(Prefs, true, ProgressInd.get(), false);
 }
 
 void MolDisplayWin::menuWindowSpectra(wxCommandEvent & /*event*/) {
@@ -3235,15 +3232,12 @@ void MolDisplayWin::ResetAllWindows(void) {
 	
 }
 void MolDisplayWin::BeginOperation(void) {
-	ProgressInd = Progress::Create().release(); //deleted by FinishOperation
+	ProgressInd = Progress::Create();
 	if (!ProgressInd) throw MemoryError();
 	OperationInProgress = true;
 }
 void MolDisplayWin::FinishOperation(void) {
-	if (ProgressInd) {
-		delete ProgressInd;
-		ProgressInd = NULL;
-	}
+	ProgressInd.reset();
 	OperationInProgress = false;
 }
 void MolDisplayWin::AbortOpen(const char * msg) {
@@ -3323,7 +3317,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		}
 		MMP_LOG_INFO("Reading %s (file type %d)", path.c_str(), static_cast<int>(type));
 		BeginOperation();
-		FileReader reader(MainData, Prefs, ProgressInd);
+		FileReader reader(MainData, Prefs, ProgressInd.get());
 		reader.SetSourcePath(std::string(fileName.mb_str(wxConvUTF8)));
 		// EFP fragments the file doesn't define come from the builder's library.
 		reader.SetFragmentLookup([](const std::string & name, std::string & libraryName,
@@ -3424,7 +3418,7 @@ long MolDisplayWin::OpenCMLFile(BufferFile * Buffer, bool readPrefs, bool readWi
 		//This option reads in the saved window rects (if any) and the state of 
 		//the various subwindows. This option is normally only run when reading in
 		//a file to a new window.
-		test = MainData->OpenCMLFile(Buffer, Prefs, &winData, ProgressInd, readPrefs);
+		test = MainData->OpenCMLFile(Buffer, Prefs, &winData, ProgressInd.get(), readPrefs);
 		if (test) {
 			SetSize(ToWx(winData.GetMolWinRect()));
 			if (Prefs->ToolbarShown()) {
@@ -3449,7 +3443,7 @@ long MolDisplayWin::OpenCMLFile(BufferFile * Buffer, bool readPrefs, bool readWi
 			Raise();
 		}
 	} else
-		test = MainData->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd, readPrefs);
+		test = MainData->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd.get(), readPrefs);
 	for (long i=0; i<MainData->GetCurrentFramePtr()->GetNumAtoms(); i++) {
 		if (MainData->GetCurrentFramePtr()->GetAtom(i).GetSelectState()) {
 			mHighliteState = true;
