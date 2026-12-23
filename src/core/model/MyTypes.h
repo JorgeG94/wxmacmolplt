@@ -438,6 +438,25 @@ class VibRec {
 		inline long GetNumModes(void) const {return NumModes;};
 		inline long GetCurrentMode(void) const {return CurrentMode;};
 		void GetModeOffset(const long & loc, CPoint3D & offset) const {offset = NormMode[loc];};
+		/** The vectors of a mode, one per atom. NULL if the mode does not exist
+		 * or NormMode does not hold it: check before indexing, CurrentMode can
+		 * be out of range.
+		 */
+		const CPoint3D * GetModeVectors(long Mode, long NumAtoms) const {
+			if ((Mode < 0) || (Mode >= NumModes) || (NumAtoms <= 0) ||
+				(Mode >= static_cast<long>(NormMode.size()) / NumAtoms))
+				return NULL;
+			return &NormMode[Mode * NumAtoms];
+		};
+		CPoint3D * GetModeVectors(long Mode, long NumAtoms) {
+			return const_cast<CPoint3D *>(
+				static_cast<const VibRec *>(this)->GetModeVectors(Mode, NumAtoms));
+		};
+		/// The frequency of a mode as it was read, empty if there is none.
+		std::string GetFrequencyText(long Mode) const {
+			if ((Mode < 0) || (Mode >= static_cast<long>(Frequencies.size()))) return std::string();
+			return Frequencies[Mode];
+		};
 		float GetIntensity(long Mode) const;
 		float GetFrequency(long Mode) const;
 		float GetRamanIntensity(long Mode) const;

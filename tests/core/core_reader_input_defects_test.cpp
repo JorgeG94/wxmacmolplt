@@ -855,6 +855,48 @@ static void CheckMKLModes() {
 	}
 }
 
+/// A current mode outside the modes that are there (a file can set it, and a
+/// VibRec can hold no modes) must be left alone, not indexed with.
+static void CheckCurrentMode() {
+	const std::string text = "$COORD\n1 0.0 0.0 0.0\n1 0.0 0.0 1.0\n$END\n"
+							 "$FREQ\na a\n100.0 200.0\n1 2 3 4 5 6\n7 8 9 10 11 12\n$END\n";
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer buffer(text);
+	reader.Read(&buffer.file, MolekelFile);
+	VibRec * vibs = data.GetCurrentFramePtr()->GetFrequencies();
+	Check(vibs && vibs->NumModes == 2 && vibs->NormMode.size() == 4, "two modes of two atoms");
+	if (!vibs || vibs->NormMode.size() != 4) return;
+
+	Check(vibs->GetModeVectors(1, 2) == &vibs->NormMode[2] && !vibs->GetModeVectors(2, 2) &&
+			  !vibs->GetModeVectors(-1, 2) && !vibs->GetModeVectors(0, 0) &&
+			  !vibs->GetModeVectors(1, 3),
+		  "mode vectors are given only for modes that are stored");
+	Check(vibs->GetFrequencyText(1) == "200.0" && vibs->GetFrequencyText(-1).empty() &&
+			  vibs->GetFrequencyText(2).empty(),
+		  "frequency text is given only for frequencies that are stored");
+
+	vibs->CurrentMode = 1;
+	data.InvertMode();
+	Check(vibs->NormMode[2].x == -4.0f && vibs->NormMode[0].x == 1.0f,
+		  "the current mode is inverted");
+	for (const long mode : {-1L, 2L, 1000000L}) {
+		vibs->CurrentMode = mode;
+		data.InvertMode();
+		Check(vibs->NormMode[0].x == 1.0f && vibs->NormMode[2].x == -4.0f,
+			  "inverting mode " + std::to_string(mode) + " changes nothing");
+	}
+	// Modes that are announced but have no vectors, then no modes at all.
+	vibs->NormMode.clear();
+	vibs->CurrentMode = 0;
+	data.InvertMode();
+	vibs->NumModes = 0;
+	vibs->Frequencies.clear();
+	data.InvertMode();
+	Check(vibs->NormMode.empty(), "inverting with no modes does nothing");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -886,5 +928,6 @@ int main(int argc, char ** argv) {
 	CheckCMLModeCounts();
 	CheckFrequencyLineEnd();
 	CheckMKLModes();
+	CheckCurrentMode();
 	return gFailures ? 1 : 0;
 }

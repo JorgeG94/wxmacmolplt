@@ -323,8 +323,10 @@ void MoleculeData::SetDescription(char * NewLabel) {
 }
 void MoleculeData::InvertMode(void) {
 	if (!cFrame->Vibs) return;
-	
-	CPoint3D * Freq = &(cFrame->Vibs->NormMode[cFrame->GetNumAtoms()*cFrame->Vibs->CurrentMode]);
+
+	CPoint3D * Freq =
+		cFrame->Vibs->GetModeVectors(cFrame->Vibs->CurrentMode, cFrame->GetNumAtoms());
+	if (!Freq) return;
 	for (long iatm=0; iatm<cFrame->GetNumAtoms(); iatm++) {
 		Freq[iatm] *= -1.0;
 	}

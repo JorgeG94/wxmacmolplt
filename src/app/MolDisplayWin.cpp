@@ -2206,6 +2206,10 @@ void MolDisplayWin::menuViewAnimateMode(wxCommandEvent &/*event*/) {
 	} else {
 		if (!MainData->GetCurrentFramePtr()->GetFrequencies()) return;
 		Frame * lFrame = MainData->GetCurrentFramePtr();
+		const VibRec * vibs = lFrame->GetFrequencies();
+		const CPoint3D * modeVectors =
+			vibs->GetModeVectors(vibs->GetCurrentMode(), lFrame->GetNumAtoms());
+		if (!modeVectors) return;
 		ModeAnimationData = new ModeAnimation();
 		ModeAnimationData->SavedDrawMode = false;
 		ModeAnimationData->iPoint = 1;
@@ -2217,7 +2221,6 @@ void MolDisplayWin::menuViewAnimateMode(wxCommandEvent &/*event*/) {
 			ModeAnimationData->SavedDrawMode = true;
 			if (!Prefs->GetAnimateMode()) MainData->SetDrawMode(false);
 		}
-		long cmode = (lFrame->GetNumAtoms())*(lFrame->GetFrequencies()->CurrentMode);
 		//The offset factor may need some work yet...
 		ModeAnimationData->NumPoints = Prefs->GetAnimationSpeed();
 		ModeAnimationData->offsetFactor = 1.0/(4.5*Prefs->GetAnimationSpeed());
@@ -2226,7 +2229,7 @@ void MolDisplayWin::menuViewAnimateMode(wxCommandEvent &/*event*/) {
 		CPoint3D temp;
 		for (int iatm=0; iatm<(lFrame->GetNumAtoms()); iatm++) {
 			ModeAnimationData->SavedCoordinates.push_back(lAtoms[iatm].Position);
-			temp = lFrame->GetFrequencies()->NormMode[iatm+cmode];
+			temp = modeVectors[iatm];
 			temp *= VectorScale;
 			ModeAnimationData->ModeOffset.push_back(temp);
 		}
@@ -3108,12 +3111,14 @@ void MolDisplayWin::UpdateFrameText(void) {
 	// Add a little information
 	wxString output;
 	bool WriteEnergy=true;
-	if (MainData->GetCurrentFramePtr()->GetFrequencies()) {
-	  if (MainData->GetDrawMode()) {
-		  wxString str(MainData->GetCurrentFramePtr()->GetFrequencies()->Frequencies[MainData->GetCurrentFramePtr()->GetFrequencies()->CurrentMode].c_str(), wxConvUTF8);
-		  output.Printf(wxT("Freq=%s"), str.c_str());
-		  WriteEnergy = false;
-	  }
+	const VibRec * vibs = MainData->GetCurrentFramePtr()->GetFrequencies();
+	if (vibs && MainData->GetDrawMode()) {
+		const std::string frequency = vibs->GetFrequencyText(vibs->GetCurrentMode());
+		if (!frequency.empty()) {
+			wxString str(frequency.c_str(), wxConvUTF8);
+			output.Printf(wxT("Freq=%s"), str.c_str());
+			WriteEnergy = false;
+		}
 	}
 	if (WriteEnergy) {
 		double  Energy = 0.0;

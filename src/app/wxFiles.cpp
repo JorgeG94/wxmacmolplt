@@ -159,8 +159,15 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 				throw UserCancel();
 			}
 			Frame * lFrame = MainData->GetCurrentFramePtr();
-			
-			long cmode = (lFrame->GetNumAtoms()) * (lFrame->GetFrequencies()->CurrentMode);
+
+			const VibRec * vibs = lFrame->GetFrequencies();
+			const CPoint3D * modeVectors =
+				vibs->GetModeVectors(vibs->GetCurrentMode(), lFrame->GetNumAtoms());
+			if (!modeVectors) {
+				wxLogMessage(_("Error! No normal modes found when trying to create a normal mode "
+							   "animation. Aborted!"));
+				throw UserCancel();
+			}
 			long AnimationSpeed = Prefs->GetAnimationSpeed();
 			float offsetFactor = 1.0f/(4.5f*AnimationSpeed);
 			float VectorScale = Prefs->GetVectorScale();
@@ -184,7 +191,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 			long iatm;
 			for(iatm = 0; iatm < (lFrame->GetNumAtoms()); ++iatm) {
 				SavedAtoms[iatm] = lAtoms[iatm].Position;
-				ModeOffset[iatm] = lFrame->GetFrequencies()->NormMode[iatm + cmode];
+				ModeOffset[iatm] = modeVectors[iatm];
 				ModeOffset[iatm] *= VectorScale;
 			}
 			MainData->ResetRotation();

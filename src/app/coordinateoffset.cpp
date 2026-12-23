@@ -223,7 +223,10 @@ void CoordinateOffset::ApplyOffset(float offset) {
 		MoleculeData * MainData = Parent->GetData();
 		Frame *	lFrame = MainData->GetCurrentFramePtr();
 		VibRec * vibs = lFrame->GetFrequencies();
-		long cmode = lFrame->GetNumAtoms() * vibs->GetCurrentMode();
+		const CPoint3D * modeVectors =
+			vibs ? vibs->GetModeVectors(vibs->GetCurrentMode(), lFrame->GetNumAtoms()) : NULL;
+		if (!modeVectors || (origCoords.size() < static_cast<size_t>(lFrame->GetNumAtoms())))
+			return;
 		WinPrefs * Prefs = Parent->GetPrefs();
 		float VectorScale = Prefs->GetVectorScale();
 	
@@ -231,7 +234,7 @@ void CoordinateOffset::ApplyOffset(float offset) {
 		for (long iatom=0; iatom < lFrame->GetNumAtoms(); iatom++) {
 				//The modes are stored mass weighted. We want to remove that here.
 			float lmass = 1.0/Prefs->GetSqrtAtomMass(lFrame->GetAtomType(iatom)-1);
-			vibs->GetModeOffset(iatom+cmode, temp2);
+			temp2 = modeVectors[iatom];
 			temp.x = origCoords[iatom].x + offset*VectorScale*temp2.x*lmass;
 			temp.y = origCoords[iatom].y + offset*VectorScale*temp2.y*lmass;
 			temp.z = origCoords[iatom].z + offset*VectorScale*temp2.z*lmass;

@@ -224,6 +224,12 @@ wxIcon FrequenciesDialog::GetIconResource( const wxString& name )
  * wxEVT_CLOSE_WINDOW event handler for ID_FRAME
  */
 
+/// Selects the mode's row, or none when the current mode has no row.
+static void SelectListMode(wxListBox * list, long mode) {
+	const bool listed = (mode >= 0) && (mode < static_cast<long>(list->GetCount()));
+	list->SetSelection(listed ? static_cast<int>(mode) : wxNOT_FOUND);
+}
+
 void FrequenciesDialog::FrameChanged(void) {
     RegenData();
     Refresh();
@@ -232,8 +238,9 @@ void FrequenciesDialog::FrameChanged(void) {
 void FrequenciesDialog::ModeChanged(void) {
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
     fGraph->setSelection(0, (int) parent->GetData()->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode());
-	mFreqListBox->SetSelection((int) parent->GetData()->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode());
-    Refresh();
+	SelectListMode(mFreqListBox,
+				   parent->GetData()->GetCurrentFramePtr()->GetFrequencies()->GetCurrentMode());
+	Refresh();
 }
 
 void FrequenciesDialog::RegenData(void) {
@@ -280,7 +287,7 @@ void FrequenciesDialog::RegenData(void) {
 		fGraph->setAxisLabel(MG_AXIS_Y1, _("IR Intensity"));
 	fGraph->setAxisLabel(MG_AXIS_X, _("Frequency"));
     fGraph->setSelection(0, (int) Vibs->GetCurrentMode());
-	mFreqListBox->SetSelection((int) Vibs->GetCurrentMode());
+	SelectListMode(mFreqListBox, Vibs->GetCurrentMode());
 }
 
 void FrequenciesDialog::OnCloseWindow( wxCloseEvent& event )
