@@ -1809,9 +1809,11 @@ void InputBuilderWindow::SetupBasisItems() {
         ecpTypeLabel->Enable(true);
         itemValue = TmpInputRec->Basis->GetECPPotential();
         if(itemValue == 0) {
-            if(BasisValue == GAMESS_BS_SBKJC) itemValue = GAMESS_BS_ECP_SBKJC;
-            else itemValue = GAMESS_BS_ECP_HW;
-        }
+			if (BasisValue == GAMESS_BS_SBKJC)
+				itemValue = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
+			else
+				itemValue = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
+		}
         ecpTypeChoice->SetSelection(itemValue);
     }
     else {
@@ -1830,16 +1832,22 @@ void InputBuilderWindow::SetupBasisItems() {
 		if(testValue) {
 			polarChoice->Enable(true);
 			polarLabel->Enable(true);
-			itemValue = TmpInputRec->Basis->GetPolar();
-			if(itemValue == 0) {
-				if(BasisValue == GAMESS_BS_N311 || BasisValue == GAMESS_BS_MC) itemValue = GAMESS_BS_PopN311_Polar;
-				else if(BasisValue == GAMESS_BS_DZV || BasisValue == GAMESS_BS_DH) itemValue = GAMESS_BS_Dunning_Polar;
-				else if(BasisValue <= GAMESS_BS_MIDI) itemValue = GAMESS_BS_Huzinaga_Polar;
-				else if(BasisValue == GAMESS_BS_TZV) itemValue = GAMESS_BS_Hondo7_Polar;
-				else if(BasisValue == GAMESS_BS_N31) itemValue = GAMESS_BS_PopN31_Polar;
-				else itemValue = GAMESS_BS_Common_Polar;
+			GAMESS_BS_Polarization polar = TmpInputRec->Basis->GetPolar();
+			if (polar == GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
+				if (BasisValue == GAMESS_BS_N311 || BasisValue == GAMESS_BS_MC)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_PopN311_Polar;
+				else if (BasisValue == GAMESS_BS_DZV || BasisValue == GAMESS_BS_DH)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Dunning_Polar;
+				else if (BasisValue <= GAMESS_BS_MIDI)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Huzinaga_Polar;
+				else if (BasisValue == GAMESS_BS_TZV)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Hondo7_Polar;
+				else if (BasisValue == GAMESS_BS_N31)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_PopN31_Polar;
+				else
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Common_Polar;
 			}
-			polarChoice->SetSelection(itemValue - 1);
+			polarChoice->SetSelection(EnumValue(polar) - 1);
 		}
 		else {
 			polarChoice->Enable(false);
@@ -2468,7 +2476,7 @@ void InputBuilderWindow::SetupSummaryItems() {
 			t.Printf(wxT(", # F funcs = %d"), TmpInputRec->Basis->GetNumFFuncs());
 			temp.Append(t);
 		}
-		if (TmpInputRec->Basis->GetPolar() > GAMESS_BS_No_Polarization) {
+		if (TmpInputRec->Basis->GetPolar() > GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
 			wxString t;
 			wxString t1(TmpInputRec->Basis->GetPolarText(), wxConvUTF8);
 			t.Printf(wxT(", Polar = "));

@@ -181,11 +181,14 @@ void SetterRangeChecks() {
 	Check(input.Data->GetCoordType() == CoordinateType::CartesianCoordType,
 		  "SetCoordType keeps the type after a rejected value");
 
-	input.Basis->SetPolar(GAMESS_BS_Common_Polar);
-	input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(NumGAMESSBSPolarItems + 3));
-	Check(input.Basis->GetPolar() == GAMESS_BS_Common_Polar, "SetPolar ignores a value past the last type");
-	input.Basis->SetPolar(GAMESS_BS_Invalid_Polar);
-	Check(input.Basis->GetPolar() == GAMESS_BS_Common_Polar, "SetPolar ignores the invalid type");
+	input.Basis->SetPolar(GAMESS_BS_Polarization::GAMESS_BS_Common_Polar);
+	input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(
+		EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems) + 3));
+	Check(input.Basis->GetPolar() == GAMESS_BS_Polarization::GAMESS_BS_Common_Polar,
+		  "SetPolar ignores a value past the last type");
+	input.Basis->SetPolar(GAMESS_BS_Polarization::GAMESS_BS_Invalid_Polar);
+	Check(input.Basis->GetPolar() == GAMESS_BS_Polarization::GAMESS_BS_Common_Polar,
+		  "SetPolar ignores the invalid type");
 }
 
 /// Runs a case unless it is listed as broken and --known-broken was not given.
@@ -317,7 +320,8 @@ std::string BasisOptionDecks() {
 		input.Basis->SetDiffuseSP(true);
 		input.Basis->SetDiffuseS(true);
 	}));
-	for (int polar = GAMESS_BS_Common_Polar; polar < NumGAMESSBSPolarItems; polar++) {
+	for (int polar = EnumValue(GAMESS_BS_Polarization::GAMESS_BS_Common_Polar);
+		 polar < EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems); polar++) {
 		all += Section(std::string("polarization ") + BasisGroup::PolarToText(static_cast<GAMESS_BS_Polarization>(polar)),
 			WaterDeck([polar](MoleculeData &, InputData & input) {
 				input.Basis->SetBasis(static_cast<short>(GAMESS_BS_N31));
@@ -326,7 +330,8 @@ std::string BasisOptionDecks() {
 				input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(polar));
 			}));
 	}
-	for (int ecp = GAMESS_BS_ECP_None; ecp < NumGAMESSBSECPItems; ecp++) {
+	for (int ecp = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None);
+		 ecp < EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems); ecp++) {
 		all += Section(std::string("ECP ") + BasisGroup::GAMESSECPToText(static_cast<GAMESS_BS_ECPotential>(ecp)),
 			WaterDeck([ecp](MoleculeData &, InputData & input) {
 				input.Basis->SetBasis(static_cast<short>(GAMESS_BS_SBKJC));

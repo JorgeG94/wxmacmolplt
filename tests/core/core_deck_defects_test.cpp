@@ -63,9 +63,10 @@ void CheckEnumRanges() {
 	Check(basis.SetBasis(static_cast<short>(NumGAMESSBasisSetsItem)) == -1 &&
 			  basis.GetBasis() == GAMESS_BS_BC,
 		  "SetBasis rejects NumGAMESSBasisSetsItem");
-	basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECP_MCP));
-	Check(basis.SetECPPotential(static_cast<short>(NumGAMESSBSECPItems)) == -1 &&
-			  basis.GetECPPotential() == GAMESS_BS_ECP_MCP,
+	basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP));
+	Check(basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECPotential::NumGAMESSBSECPItems)) ==
+				  -1 &&
+			  basis.GetECPPotential() == EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP),
 		  "SetECPPotential rejects NumGAMESSBSECPItems");
 
 	DataGroup data;

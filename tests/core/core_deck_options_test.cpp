@@ -337,7 +337,9 @@ std::string ControlCases() {
 		BasisSets({GAMESS_BS_STO, GAMESS_BS_CC_PVDZ, GAMESS_BS_APC4, GAMESS_BW_SPK_DZP,
 				   GAMESS_BS_SBKJC, GAMESS_BS_HW, GAMESS_BS_MCP_DZP, GAMESS_BS_IMCP_NR2,
 				   GAMESS_BS_ZFK3_DK3, GAMESS_BS_MNDO}),
-		Each<int>("ecp", Range(GAMESS_BS_ECP_Read, NumGAMESSBSECPItems - 1),
+		Each<int>("ecp",
+				  Range(EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_Read),
+						EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems) - 1),
 				  [](State & s, int v) { s.input->Basis->SetECPPotential(static_cast<short>(v)); }),
 		Each<int>(
 			"coord",
@@ -423,13 +425,13 @@ std::string BasisCases(const std::string & source) {
 				  [](State & s, int v) { s.input->Basis->SetNumFFuncs(static_cast<short>(v)); }),
 		Each<int>("pfunc", {-1, 1, 3},
 				  [](State & s, int v) { s.input->Basis->SetNumPFuncs(static_cast<short>(v)); }),
-		Each<int>("polar", Range(1, NumGAMESSBSPolarItems - 1),
+		Each<int>("polar", Range(1, EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems) - 1),
 				  [](State & s, int v) {
 					  s.input->Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(v));
 				  }),
 		Flag("diffsp", [](State & s) { s.input->Basis->SetDiffuseSP(true); }),
 		Flag("diffs", [](State & s) { s.input->Basis->SetDiffuseS(true); }),
-		Each<int>("ecp", Range(1, NumGAMESSBSECPItems - 1),
+		Each<int>("ecp", Range(1, EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems) - 1),
 				  [](State & s, int v) { s.input->Basis->SetECPPotential(static_cast<short>(v)); }),
 	};
 	m.Singles("basis", Nothing, settings);

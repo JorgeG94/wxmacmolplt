@@ -459,7 +459,7 @@ void BasisGroup::InitData(void) {
 	Split2[0]=Split2[1]=0.0f;
 	Split3[0]=Split3[1]=Split3[2]=0.0f;
 	Basis=NumGauss=NumHeavyFuncs=NumPFuncs=ECPPotential=0;
-	Polar = GAMESS_BS_No_Polarization;
+	Polar = GAMESS_BS_Polarization::GAMESS_BS_No_Polarization;
 	Flags = 0;
 }
 const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
@@ -720,45 +720,49 @@ short BasisGroup::SetDiffuseS(bool state) {
 	return state;
 }
 GAMESS_BS_Polarization BasisGroup::SetPolar(GAMESS_BS_Polarization NewPolar) {
-	if ((NewPolar>=GAMESS_BS_No_Polarization)&&(NewPolar<NumGAMESSBSPolarItems)) {
+	if ((NewPolar >= GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) &&
+		(NewPolar < GAMESS_BS_Polarization::NumGAMESSBSPolarItems)) {
 		Polar = NewPolar;
 	}
 	return Polar;
 }
 GAMESS_BS_Polarization BasisGroup::SetPolar(std::string_view PolarText) {
-	GAMESS_BS_Polarization NewPolar = GAMESS_BS_Invalid_Polar;
+	GAMESS_BS_Polarization NewPolar = GAMESS_BS_Polarization::GAMESS_BS_Invalid_Polar;
 
-	for (int i=GAMESS_BS_No_Polarization; i<NumGAMESSBSPolarItems; i++) {
+	for (int i = EnumValue(GAMESS_BS_Polarization::GAMESS_BS_No_Polarization);
+		 i < EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems); i++) {
 		if (mmp::deck::IsKeyword(PolarText, PolarToText((GAMESS_BS_Polarization)i))) {
 			NewPolar = (GAMESS_BS_Polarization) i;
 			break;
 		}
 	}
-	if (NewPolar == GAMESS_BS_Invalid_Polar) {	//test against the old POPLE flag
-		if (mmp::deck::IsKeyword(PolarText, PolarToText(GAMESS_BS_Pople_Polar))) {
-			NewPolar = GAMESS_BS_Common_Polar;
+	if (NewPolar ==
+		GAMESS_BS_Polarization::GAMESS_BS_Invalid_Polar) { //test against the old POPLE flag
+		if (mmp::deck::IsKeyword(PolarText,
+								 PolarToText(GAMESS_BS_Polarization::GAMESS_BS_Pople_Polar))) {
+			NewPolar = GAMESS_BS_Polarization::GAMESS_BS_Common_Polar;
 		}
 	}
-	if (NewPolar>=0) Polar = NewPolar;
+	if (NewPolar >= GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) Polar = NewPolar;
 	return NewPolar;
 }
 const char * BasisGroup::PolarToText(GAMESS_BS_Polarization p) {
 	switch (p) {
-		case GAMESS_BS_Pople_Polar:	//this is retained to read old output
+		case GAMESS_BS_Polarization::GAMESS_BS_Pople_Polar: //this is retained to read old output
 			return "POPLE";
-		case GAMESS_BS_No_Polarization:
+		case GAMESS_BS_Polarization::GAMESS_BS_No_Polarization:
 			return "none";
-		case GAMESS_BS_Common_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Common_Polar:
 			return "COMMON";
-		case GAMESS_BS_PopN31_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_PopN31_Polar:
 			return "POPN31";
-		case GAMESS_BS_PopN311_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_PopN311_Polar:
 			return "POPN311";
-		case GAMESS_BS_Dunning_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Dunning_Polar:
 			return "DUNNING";
-		case GAMESS_BS_Huzinaga_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Huzinaga_Polar:
 			return "HUZINAGA";
-		case GAMESS_BS_Hondo7_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Hondo7_Polar:
 			return "HONDO7";
 		default:
 			LogMessage("Unknown Polarization option in PolarToText");
@@ -767,15 +771,15 @@ const char * BasisGroup::PolarToText(GAMESS_BS_Polarization p) {
 }
 const char * BasisGroup::GAMESSECPToText(GAMESS_BS_ECPotential p) {
 	switch (p) {
-		case GAMESS_BS_ECP_None:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_None:
 			return "NONE";
-		case GAMESS_BS_ECP_Read:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_Read:
 			return "READ";
-		case GAMESS_BS_ECP_SBKJC:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC:
 			return "SBKJC";
-		case GAMESS_BS_ECP_HW:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW:
 			return "HW";
-		case GAMESS_BS_ECP_MCP:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP:
 			return "MCP";
 		default:
 			LogMessage("Unknown ECP type in GAMESSECPToText");
@@ -783,29 +787,31 @@ const char * BasisGroup::GAMESSECPToText(GAMESS_BS_ECPotential p) {
 	return "invalid";
 }
 GAMESS_BS_ECPotential BasisGroup::SetECPPotential(std::string_view ECPText) {
-	GAMESS_BS_ECPotential NewPot = GAMESS_BS_Invalid_ECP;
-	
-	for (int i=GAMESS_BS_ECP_None; i<NumGAMESSBSECPItems; i++) {
+	GAMESS_BS_ECPotential NewPot = GAMESS_BS_ECPotential::GAMESS_BS_Invalid_ECP;
+
+	for (int i = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None);
+		 i < EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems); i++) {
 		if (mmp::deck::IsKeyword(ECPText, GAMESSECPToText((GAMESS_BS_ECPotential)i))) {
 			NewPot = (GAMESS_BS_ECPotential) i;
 			break;
 		}
 	}
-	if (NewPot == GAMESS_BS_Invalid_ECP) {	//test against the old spelling of sbkjc
+	if (NewPot ==
+		GAMESS_BS_ECPotential::GAMESS_BS_Invalid_ECP) { //test against the old spelling of sbkjc
 		if (mmp::deck::IsKeyword(ECPText, "SBK")) {
-			NewPot = GAMESS_BS_ECP_SBKJC;
+			NewPot = GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC;
 		}
 	}
-	if (NewPot>=0) ECPPotential = NewPot;
+	if (NewPot >= GAMESS_BS_ECPotential::GAMESS_BS_ECP_None) ECPPotential = EnumValue(NewPot);
 	return NewPot;
 }
 short BasisGroup::GetECPPotential(void) const {
 	short value = ECPPotential;
-	if (value <= GAMESS_BS_ECP_None) {
-		if (Basis == GAMESS_BS_SBKJC) value = GAMESS_BS_ECP_SBKJC;
-		if (Basis == GAMESS_BS_HW) value = GAMESS_BS_ECP_HW;
+	if (value <= EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None)) {
+		if (Basis == GAMESS_BS_SBKJC) value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
+		if (Basis == GAMESS_BS_HW) value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
 		if ((Basis >= GAMESS_BS_MCP_DZP)&&(Basis <= GAMESS_BS_IMCP_NR2))
-			value = GAMESS_BS_ECP_MCP;
+			value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP);
 	}
 	return value;
 }
@@ -813,7 +819,9 @@ const char * BasisGroup::GetECPPotentialText(void) const {
 	return GAMESSECPToText((GAMESS_BS_ECPotential) GetECPPotential());
 }
 short BasisGroup::SetECPPotential(short NewType) {
-	if ((NewType<GAMESS_BS_ECP_None)||(NewType>=NumGAMESSBSECPItems)) return -1;
+	if ((NewType < EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None)) ||
+		(NewType >= EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems)))
+		return -1;
 	ECPPotential = NewType;
 	return ECPPotential;
 }
@@ -839,7 +847,7 @@ void BasisGroup::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%d", GetNumPFuncs());
 		Ele->addChildElement(CML_convert(MMP_IOBGNumPFuncs), line);
 	}
-	if (GetPolar() != 0) {
+	if (GetPolar() != GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
 		Ele->addChildElement(CML_convert(MMP_IOBGPolar), GetPolarText());
 	}
 	if (GetECPPotential() != 0) {
@@ -932,7 +940,8 @@ long BasisGroup::WriteToFile(BufferFile *File, MoleculeData * lData) {
 		{"NPFUNC", [](const BasisGroup & b) { return NonZero(b.NumPFuncs); }},
 		{"POLAR",
 		 [](const BasisGroup & b) {
-			 const bool used = b.Polar && (b.NumHeavyFuncs || b.NumPFuncs);
+			 const bool used = b.Polar != GAMESS_BS_Polarization::GAMESS_BS_No_Polarization &&
+							   (b.NumHeavyFuncs || b.NumPFuncs);
 			 return used ? Text(b.GetPolarText()) : std::nullopt;
 		 }},
 		{"DIFFSP", [](const BasisGroup & b) { return Flag(b.GetDiffuseSP()); }},
