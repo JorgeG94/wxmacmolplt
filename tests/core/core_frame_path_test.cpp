@@ -169,6 +169,25 @@ void TestCancelledFit() {
 	}
 }
 
+/// The offset vector of a special atom turns with its frame's atoms.
+void TestFitSpecialOffsets() {
+	const long atoms = static_cast<long>(kMolecule.size());
+	const std::vector<CPoint3D> start = Moved(0.0f, 0.0f), turned = Moved(0.7f, 2.0f);
+	MoleculeData data(nullptr);
+	data.SetupFrameMemory(atoms, 0);
+	Fill(*data.GetCurrentFramePtr(), start);
+	Frame & second = *data.AddFrame(atoms, 0);
+	Fill(second, turned);
+	second.AddSpecialAtom(turned[1] - turned[0], 0);
+
+	RecordingProgress progress;
+	data.LinearLeastSquaresFit(&progress);
+
+	const CPoint3D offset = second.GetSpecialAtomOffsets()[0];
+	Check((offset - (start[1] - start[0])).Magnitude() < 0.01f,
+		  "a special atom's offset is turned with the fitted frame");
+}
+
 /// A path between two frames of a molecule that has no internal coordinates, or
 /// an Internals object with no z-matrix in it, is the Cartesian one.
 void TestPathWithoutInternals(bool emptyInternals) {
@@ -262,6 +281,7 @@ int main(int argc, char ** argv) {
 	TestFitFrames(false);
 	TestFitFrames(true);
 	TestCancelledFit();
+	TestFitSpecialOffsets();
 	TestUnequalFrames();
 	TestPathWithoutInternals(false);
 	TestPathWithoutInternals(true);
