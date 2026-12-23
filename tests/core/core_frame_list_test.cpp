@@ -146,27 +146,24 @@ static void TestAdvanceAndReplace() {
 	Add(data, 2);
 	Add(data, 3);
 
-	//AdvanceFrame moves the current frame and leaves the number alone. Writing
-	//every frame to a GAMESS deck uses it, so this is what the user is left with
-	//afterwards. Pinned as it is, not because it is wanted.
 	data.SetCurrentFrame(1);
 	data.AdvanceFrame();
-	Expect(data, {1, 2, 3}, 1, 2, "AdvanceFrame keeps the number");
+	Expect(data, {1, 2, 3}, 2, 2, "AdvanceFrame moves the number with the frame");
 	data.AdvanceFrame();
 	data.AdvanceFrame();
-	Expect(data, {1, 2, 3}, 1, 3, "AdvanceFrame stops at the last frame");
+	Expect(data, {1, 2, 3}, 3, 3, "AdvanceFrame stops at the last frame");
 	data.SetCurrentFrame(1);
-	Expect(data, {1, 2, 3}, 1, 3, "selecting the current number does not move");
+	Expect(data, {1, 2, 3}, 1, 1, "selecting the first frame after advancing");
 	data.SetCurrentFrame(2);
-	Expect(data, {1, 2, 3}, 2, 3, "selecting a later number stops at the last frame");
+	Expect(data, {1, 2, 3}, 2, 2, "selecting a later number");
 	data.SetCurrentFrame(1);
-	Expect(data, {1, 2, 3}, 1, 1, "selecting an earlier number starts from the first frame");
+	Expect(data, {1, 2, 3}, 1, 1, "selecting an earlier number");
 
 	data.AdvanceFrame();
 	data.DeleteFrame();
-	Expect(data, {1, 3}, 1, 3, "deleting after AdvanceFrame removes the current frame");
+	Expect(data, {1, 3}, 2, 3, "deleting after AdvanceFrame removes the current frame");
 	data.DeleteFrame();
-	Expect(data, {1}, 0, 1, "deleting the last frame then lowers the number");
+	Expect(data, {1}, 1, 1, "deleting the last frame then leaves number 1");
 }
 
 static void TestReplace() {

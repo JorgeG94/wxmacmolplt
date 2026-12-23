@@ -44,7 +44,6 @@ void WriteGamessData(BufferFile & out, MoleculeData & data, WinPrefs & prefs, bo
 			
 			MainData->AdvanceFrame();
 		}
-		MainData->SetCurrentFrame(1);
 		MainData->SetCurrentFrame(savedFrame);
 
 		if ((lInputOptions->Data->GetCoordType() == CoordinateType::ZMTCoordType) ||

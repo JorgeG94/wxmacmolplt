@@ -102,7 +102,7 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 		}
 		{	// Current frame
 			std::ostringstream rbuf;
-			rbuf << CurrentFrame;
+			rbuf << GetCurrentFrame();
 			XMLElement * Ele = MetaDataListXML->addChildElement(CML_convert(MetaDataElement));
 			Ele->addAttribute(CML_convert(nameAttr), CML_convert(MMP_CurrentFrame));
 			Ele->addAttribute(CML_convert(contentAttr), rbuf.str().c_str());

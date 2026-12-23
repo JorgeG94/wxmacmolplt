@@ -319,7 +319,7 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 			DumpOrbitals(out, frame->Orbs[i].get(), (long)i);
 	}
 
-	fprintf(out, "\ncurrent_frame: %ld\n", data->CurrentFrame);
+	fprintf(out, "\ncurrent_frame: %ld\n", data->GetCurrentFrame());
 	DumpGrids(out, data, prefs);
 	// Last: writing the deck prunes unused fragments from the data.
 	DumpGAMESSInput(out, data, prefs);

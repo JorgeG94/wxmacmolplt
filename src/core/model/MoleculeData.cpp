@@ -115,7 +115,6 @@ Frame * MoleculeData::LocateNewFrame(float XPosition) {
 				  std::make_unique<Frame>(MolWin));
 	SelectFrame(at);
 	cFrame->time = XPosition;
-	CurrentFrame = static_cast<long>(at) + 1;
 	return cFrame;
 } /*LocateNewFrame*/
 
@@ -125,7 +124,6 @@ Frame * MoleculeData::AddFrame(long NumAtoms, long NumBonds) {
 	SelectFrame(CurrentIndex + 1);
 
 	if (!SetupFrameMemory(NumAtoms, NumBonds)) throw MemoryError();
-	CurrentFrame++;
 	return cFrame;
 }
 
@@ -135,10 +133,7 @@ void MoleculeData::DeleteFrame(void) {
 	const std::unique_ptr<Frame> removed = std::move(Frames[CurrentIndex]);
 	Frames.erase(Frames.begin() + static_cast<std::ptrdiff_t>(CurrentIndex));
 	std::size_t index = CurrentIndex;
-	if (index == Frames.size()) { //the last one: the previous frame becomes current
-		index--;
-		CurrentFrame--;
-	}
+	if (index == Frames.size()) index--; //the last one: the previous frame becomes current
 	SelectFrame(index);
 }
 void MoleculeData::GetRotationMatrix(Matrix4D copy) {
@@ -413,7 +408,7 @@ bool MoleculeData::SetScreenPlane(CPoint3D *Points) {
 //Linear Least Squares fit:  minimize the sum of squares of the differences between each
 //frame. This will "fix" a series of frames to give a nice, smooth animation.
 void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
-	long		MinFrameNum=CurrentFrame;
+	long MinFrameNum = GetCurrentFrame();
 
 	long l2Index = 1; //position of l2Frame
 	Frame * lFrame = GetFrame(0);
@@ -529,7 +524,7 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 							}
 						}
 						if (!lProgress->UpdateProgress(MinFrameNum /
-													   (GetNumFrames() - CurrentFrame)))
+													   (GetNumFrames() - GetCurrentFrame())))
 							goto CleanUpAndExit;
 					}
 				}
@@ -1564,7 +1559,6 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 	if ((lFrame == NULL)||(lEndFrame == NULL)||(NumPts<1)) return;
 
 	long NumAtoms = lFrame->GetNumAtoms();
-	long SavedFrameNum = CurrentFrame;
 	const std::size_t SavedIndex = CurrentIndex; //of lFrame
 
 	if (NumAtoms <= 2) {	//No point to using internals when there are less than 3 atoms!
@@ -1637,7 +1631,6 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 		NewFrame2 = NewFrame;
 	}
 	SelectFrame(SavedIndex); //reset the current frame pointer
-	CurrentFrame = SavedFrameNum;
 	if (lProg) LinearLeastSquaresFit(lProg.get());
 }
 
@@ -1646,18 +1639,7 @@ void MoleculeData::AdvanceFrame(void) {
 }
 void MoleculeData::SetCurrentFrame(long FrameNum) {
 	if ((FrameNum > GetNumFrames()) || (FrameNum < 1)) return;
-	std::size_t index = CurrentIndex;
-	if (FrameNum < CurrentFrame) {
-		index = 0;
-		CurrentFrame = 1;
-	}
-	if (CurrentFrame < FrameNum) {
-		//Forwards by the difference in number, stopping at the last frame
-		index =
-			std::min(index + static_cast<std::size_t>(FrameNum - CurrentFrame), Frames.size() - 1);
-		CurrentFrame = FrameNum;
-	}
-	SelectFrame(index);
+	SelectFrame(static_cast<std::size_t>(FrameNum - 1));
 }
 void MoleculeData::ReplaceCurrentFrame(MoleculeData & source) {
 	Frames[CurrentIndex] = std::move(source.Frames[source.CurrentIndex]);

@@ -64,19 +64,12 @@ class MoleculeData {
 		std::vector<long> FMOFragmentIds;	///< Vector containing the FMO fragment mapping for each atom
 
 		std::optional<std::string>	Description;	///< Simple one line label, none until one is set
-		/// The 1-based number of the current frame: CurrentIndex + 1, except after
-		/// AdvanceFrame, which moves the frame and leaves the number.
-		long CurrentFrame;
-
-		/// Make the frame at index (which must exist) current; the number is the caller's.
+		/// Make the frame at index (which must exist) current.
 		void SelectFrame(std::size_t index) {
 			CurrentIndex = index;
 			cFrame = Frames[index].get();
 		}
-		void SelectFirstFrame(void) {
-			SelectFrame(0);
-			CurrentFrame = 1;
-		}
+		void SelectFirstFrame(void) { SelectFrame(0); }
 		long		MaxAtoms;				///< The maximum number of atoms in any frame
 		float		MaxSize;				///< The maximum side length of any frame
 		float		WindowSize;				///< The Window size in the molecule coordinate space (ie  or Bohrs) user adjustable to change the window scaling
@@ -217,9 +210,9 @@ class MoleculeData {
 		void LinearLeastSquaresFit(Progress * lProgress);
 		void CreateLLM(long NumPts, WinPrefs * Prefs);
 		void CreateInternalLLM(long NumPts, WinPrefs * Prefs);
-// routines to get/set the current/active frame
-		/// Return the index of the active frame.
-		inline long GetCurrentFrame(void) {return CurrentFrame;};	
+		// routines to get/set the current/active frame
+		/// Return the 1-based number of the active frame.
+		inline long GetCurrentFrame(void) const { return static_cast<long>(CurrentIndex) + 1; };
 		/// Return a pointer to the active frame.
 		inline Frame* GetCurrentFramePtr(void) {return cFrame;};
 		inline const Frame* GetCurrentFramePtr(void) const {return cFrame;};

@@ -9,8 +9,8 @@
  * writer produces nothing (for example frequencies for a file without normal
  * modes).
  *
- * Also checks that writing every GAMESS frame leaves the current frame as
- * it was.
+ * Also checks that writing every GAMESS frame writes each frame once, in
+ * order, and leaves the current frame as it was.
  *
  * Usage: core_export_writers_test <MacMolPlt.Prefs.xml> <source directory>
  */
@@ -244,6 +244,51 @@ void RunInput(const std::string & sourceDir, const Case & c, const WinPrefs & de
 	std::printf("%s: %d outputs identical\n", c.name.c_str(), run.passed);
 }
 
+/// Writing every frame of a three frame molecule, twice, from each frame.
+void CheckAllFrames(const std::string & sourceDir, const WinPrefs & defaultPrefs) {
+	WinPrefs prefs = defaultPrefs;
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, &prefs, &progress);
+	if (reader.ReadFile(sourceDir + "/tests/golden/inputs/ethanol_2frames.xyz") <= 0 ||
+		data.GetNumFrames() != 2) {
+		Fail("all frames: cannot read the two frame input");
+		return;
+	}
+	// A third frame, so that the current frame can be before, between and after others.
+	data.SetCurrentFrame(2);
+	const Frame & second = *data.GetCurrentFramePtr();
+	Frame * third = data.AddFrame(second.GetNumAtoms(), 0);
+	for (long i = 0; i < second.GetNumAtoms(); i++) {
+		CPoint3D position;
+		second.GetAtomPosition(i, position);
+		position.x += 1.0f;
+		third->AddAtom(second.GetAtomType(i), position);
+	}
+
+	std::string expected;
+	for (long frame = 1; frame <= data.GetNumFrames(); frame++) {
+		data.SetCurrentFrame(frame);
+		expected += "! Frame # " + std::to_string(frame) + "\n" +
+					Capture([&](BufferFile & b) { mmp::WriteGamessData(b, data, prefs, false); });
+	}
+
+	for (long start = 1; start <= data.GetNumFrames(); start++) {
+		data.SetCurrentFrame(start);
+		const Frame * current = data.GetCurrentFramePtr();
+		for (int pass = 1; pass <= 2; pass++) {
+			const std::string label =
+				"all frames from " + std::to_string(start) + ", export " + std::to_string(pass);
+			const std::string difference = FirstDifference(
+				expected,
+				Capture([&](BufferFile & b) { mmp::WriteGamessData(b, data, prefs, true); }));
+			if (!difference.empty()) Fail(label + ": " + difference);
+			if (data.GetCurrentFrame() != start || data.GetCurrentFramePtr() != current)
+				Fail(label + ": the current frame changed");
+		}
+	}
+}
+
 }	// namespace
 
 int main(int argc, char ** argv) {
@@ -268,6 +313,7 @@ int main(int argc, char ** argv) {
 	};
 	const WinPrefs defaultPrefs = *gPreferences;
 	for (const Case & c : cases) RunInput(source, c, defaultPrefs);
+	CheckAllFrames(source, defaultPrefs);
 	std::printf("%d failure(s)\n", gFailures);
 	return gFailures == 0 ? 0 : 1;
 }
