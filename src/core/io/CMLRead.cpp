@@ -80,7 +80,9 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 						XMLElementList children = root->getChildren();
 						for (int i=0; i<children.length(); i++) {
 							XMLElement * child = children.item(i);
-							CML_Element elName;
+							// Stays at the invalid value, the default case below,
+							// for a name that is not known.
+							CML_Element elName = NumberCMLElements;
 							CML_convert(child->getName(), elName);
 							if (ProgressInd) {
 								ProgressInd->ChangeText("Reading CML elements...");

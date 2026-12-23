@@ -119,9 +119,7 @@ long StructureGroup::ReadCMLFile(void) {
 				// A root without elements is a library without structures.
 				if (child == NULL) return 0;
 				CML_Element elName;
-				CML_convert(child->getName(), elName);
-
-				if (elName != MetaDataListElement) {
+				if (!CML_convert(child->getName(), elName) || elName != MetaDataListElement) {
 					throw DataError();
 				}
 
@@ -130,8 +128,7 @@ long StructureGroup::ReadCMLFile(void) {
 					const char *name = mdchild->getAttributeValue(CML_convert(nameAttr));
 					if (name) {
 						MMP_MetadataNamespace attr;
-						CML_convert(name, attr);
-						if (attr != MMP_Structures) {
+						if (!CML_convert(name, attr) || attr != MMP_Structures) {
 							throw DataError();
 						}
 

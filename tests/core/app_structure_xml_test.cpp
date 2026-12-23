@@ -157,6 +157,17 @@ static void CheckFiles(const std::string & src) {
 	}
 	std::remove(noneName);
 
+	// A first element or a metadata name that is not known is refused.
+	for (const char * text :
+		 {"<cml><bogus></bogus></cml>\n", "<cml><metadataList><metadata name=\"bogus\">"
+										  "</metadata></metadataList></cml>\n"}) {
+		std::ofstream(noneName, std::ios::binary) << text;
+		StructureGroup unknown(wxString::FromUTF8(noneName), true);
+		Check(unknown.ReadCMLFile() != 0 && unknown.structures.empty(),
+			  std::string("an unknown library content is refused: ") + text);
+	}
+	std::remove(noneName);
+
 	StructureGroup shipped(wxString::FromUTF8((src + "/resources/organics.cml").c_str()), false);
 	Check(shipped.ReadCMLFile() == 0 && shipped.structures.size() == 11,
 		  "a shipped library file reads");

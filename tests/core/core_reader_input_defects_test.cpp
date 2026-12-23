@@ -336,6 +336,20 @@ static void CheckBasis(const std::string & src) {
 	Check(threw, "basis set with an unknown shell type throws DataError");
 }
 
+/// An element the CML reader does not know is passed over, whatever came before it.
+static void CheckUnknownCMLElement() {
+	const std::string molecule =
+		"<molecule><atomArray><atom id=\"a1\" elementType=\"He\" x3=\"0\" y3=\"0\" z3=\"0\"/>"
+		"</atomArray></molecule>";
+	TextBuffer buffer("<?xml version=\"1.0\"?>\n<cml>" + molecule + "<bogus></bogus></cml>\n");
+	MoleculeData data(NULL);
+	Progress progress;
+	const long status = data.OpenCMLFile(&buffer.file, gPreferences, NULL, &progress, true);
+	Check(status > 0 && data.GetNumFrames() == 1 && data.GetFrame(0)->GetNumAtoms() == 1,
+		  "an unknown CML element does not add a frame (" + std::to_string(data.GetNumFrames()) +
+			  " frames)");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -350,5 +364,6 @@ int main(int argc, char ** argv) {
 	CheckMKL();
 	CheckLocalized(src);
 	CheckGVB(src);
+	CheckUnknownCMLElement();
 	return gFailures ? 1 : 0;
 }
