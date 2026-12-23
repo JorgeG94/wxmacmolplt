@@ -764,8 +764,8 @@ class HessianGroup {
 		void WriteXML(XMLElement * parent) const;
 		void ReadXML(XMLElement * parent);
 };
-enum DFTFunctionalsGrid {
-	invalidDFTGrid=0,
+enum class DFTFunctionalsGrid : int {
+	invalidDFTGrid = 0,
 	DFT_Grid_Slater,
 	DFT_Grid_Becke,
 	DFT_Grid_GILL,
@@ -838,11 +838,11 @@ enum DFTFunctionalsGrid {
 	DFT_Grid_M06_HF,
 	DFT_Grid_M08_HX,
 	DFT_Grid_M08_SO,
-	
+
 	NumberGRIDDFTFuncs
 };
-enum DFTFunctionalsGridFree {
-	invalidDFTGridFreeType=0,
+enum class DFTFunctionalsGridFree : int {
+	invalidDFTGridFreeType = 0,
 	DFT_GridFree_XALPHA,
 	DFT_GridFree_Slater,
 	DFT_GridFree_Becke,
@@ -864,7 +864,7 @@ enum DFTFunctionalsGridFree {
 	DFT_GridFree_WIGNER,
 	DFT_GridFree_WS,
 	DFT_GridFree_WIGEXP,
-	
+
 	NumberDFTGridFreeFuncs
 };
 class DFTGroup {

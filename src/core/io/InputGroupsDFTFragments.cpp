@@ -62,149 +62,149 @@ void DFTGroup::WriteToFile(BufferFile *File, InputData *IData) {
 }
 const char * DFTGroup::GetDFTGridFuncText(DFTFunctionalsGrid type) {
 	switch (type) {
-		case DFT_Grid_Slater:
+		case DFTFunctionalsGrid::DFT_Grid_Slater:
 			return "SLATER";
-		case DFT_Grid_Becke:
+		case DFTFunctionalsGrid::DFT_Grid_Becke:
 			return "BECKE";
-		case DFT_Grid_GILL:
+		case DFTFunctionalsGrid::DFT_Grid_GILL:
 			return "GILL";
-		case DFT_Grid_OPTX:
+		case DFTFunctionalsGrid::DFT_Grid_OPTX:
 			return "OPTX";
-		case DFT_Grid_PW91X:
+		case DFTFunctionalsGrid::DFT_Grid_PW91X:
 			return "PW91X";
-		case DFT_Grid_PBEX:
+		case DFTFunctionalsGrid::DFT_Grid_PBEX:
 			return "PBEX";
-		case DFT_Grid_VWN:
+		case DFTFunctionalsGrid::DFT_Grid_VWN:
 			return "VWN";
-		case DFT_Grid_VWN1:
+		case DFTFunctionalsGrid::DFT_Grid_VWN1:
 			return "VWN1";
-		case DFT_Grid_PZ81:
+		case DFTFunctionalsGrid::DFT_Grid_PZ81:
 			return "PZ81";
-		case DFT_Grid_P86:
+		case DFTFunctionalsGrid::DFT_Grid_P86:
 			return "P86";
-		case DFT_Grid_LYP:
+		case DFTFunctionalsGrid::DFT_Grid_LYP:
 			return "LYP";
-		case DFT_Grid_PW91C:
+		case DFTFunctionalsGrid::DFT_Grid_PW91C:
 			return "PW91C";
-		case DFT_Grid_PBEC:
+		case DFTFunctionalsGrid::DFT_Grid_PBEC:
 			return "PBEC";
-		case DFT_Grid_OP:
+		case DFTFunctionalsGrid::DFT_Grid_OP:
 			return "OP";
-		case DFT_Grid_SVWN:
+		case DFTFunctionalsGrid::DFT_Grid_SVWN:
 			return "SVWN";
-		case DFT_Grid_BLYP:
+		case DFTFunctionalsGrid::DFT_Grid_BLYP:
 			return "BLYP";
-		case DFT_Grid_BOP:
+		case DFTFunctionalsGrid::DFT_Grid_BOP:
 			return "BOP";
-		case DFT_Grid_BP86:
+		case DFTFunctionalsGrid::DFT_Grid_BP86:
 			return "BP86";
-		case DFT_Grid_GVWN:
+		case DFTFunctionalsGrid::DFT_Grid_GVWN:
 			return "GVWN";
-		case DFT_Grid_GPW91:
+		case DFTFunctionalsGrid::DFT_Grid_GPW91:
 			return "GPW91";
-		case DFT_Grid_PBEVWN:
+		case DFTFunctionalsGrid::DFT_Grid_PBEVWN:
 			return "PBEVWN";
-		case DFT_Grid_PBEOP:
+		case DFTFunctionalsGrid::DFT_Grid_PBEOP:
 			return "PBEOP";
-		case DFT_Grid_OLYP:
+		case DFTFunctionalsGrid::DFT_Grid_OLYP:
 			return "OLYP";
-		case DFT_Grid_PW91:
+		case DFTFunctionalsGrid::DFT_Grid_PW91:
 			return "PW91";
-		case DFT_Grid_PBE:
+		case DFTFunctionalsGrid::DFT_Grid_PBE:
 			return "PBE";
-		case DFT_Grid_revPBE:
+		case DFTFunctionalsGrid::DFT_Grid_revPBE:
 			return "REVPBE";
-		case DFT_Grid_RPBE:
+		case DFTFunctionalsGrid::DFT_Grid_RPBE:
 			return "RPBE";
-		case DFT_Grid_PBEsol:
+		case DFTFunctionalsGrid::DFT_Grid_PBEsol:
 			return "PBESOL";
-		case DFT_Grid_EDF1:
+		case DFTFunctionalsGrid::DFT_Grid_EDF1:
 			return "EDF1";
-		case DFT_Grid_HCTH93:
+		case DFTFunctionalsGrid::DFT_Grid_HCTH93:
 			return "HCTH93";
-		case DFT_Grid_HCTH120:
+		case DFTFunctionalsGrid::DFT_Grid_HCTH120:
 			return "HCTH120";
-		case DFT_Grid_HCTH147:
+		case DFTFunctionalsGrid::DFT_Grid_HCTH147:
 			return "HCTH147";
-		case DFT_Grid_HCTH407:
+		case DFTFunctionalsGrid::DFT_Grid_HCTH407:
 			return "HCTH407";
-		case DFT_Grid_SOGGA:
+		case DFTFunctionalsGrid::DFT_Grid_SOGGA:
 			return "SOGGA";
-		case DFT_Grid_MOHLYP:
+		case DFTFunctionalsGrid::DFT_Grid_MOHLYP:
 			return "MOHLYP";
-		case DFT_Grid_B97_D:
+		case DFTFunctionalsGrid::DFT_Grid_B97_D:
 			return "B97-D";
-		case DFT_Grid_BHHLYP:
+		case DFTFunctionalsGrid::DFT_Grid_BHHLYP:
 			return "BHHLYP";
-		case DFT_Grid_B3PW91:
+		case DFTFunctionalsGrid::DFT_Grid_B3PW91:
 			return "B3PW91";
-		case DFT_Grid_B3LYP:
+		case DFTFunctionalsGrid::DFT_Grid_B3LYP:
 			return "B3LYP";
-		case DFT_Grid_B3LYP1:
+		case DFTFunctionalsGrid::DFT_Grid_B3LYP1:
 			return "B3LYP1";
-		case DFT_Grid_B97:
+		case DFTFunctionalsGrid::DFT_Grid_B97:
 			return "B97";
-		case DFT_Grid_B97_1:
+		case DFTFunctionalsGrid::DFT_Grid_B97_1:
 			return "B97-1";
-		case DFT_Grid_B97_2:
+		case DFTFunctionalsGrid::DFT_Grid_B97_2:
 			return "B97-2";
-		case DFT_Grid_B97_3:
+		case DFTFunctionalsGrid::DFT_Grid_B97_3:
 			return "B97-3";
-		case DFT_Grid_B97_K:
+		case DFTFunctionalsGrid::DFT_Grid_B97_K:
 			return "B97-K";
-		case DFT_Grid_B98:
+		case DFTFunctionalsGrid::DFT_Grid_B98:
 			return "B98";
-		case DFT_Grid_PBE0:
+		case DFTFunctionalsGrid::DFT_Grid_PBE0:
 			return "PBE0";
-		case DFT_Grid_X3LYP:
+		case DFTFunctionalsGrid::DFT_Grid_X3LYP:
 			return "X3LYP";
-		case DFT_Grid_CAMB3LYP:
+		case DFTFunctionalsGrid::DFT_Grid_CAMB3LYP:
 			return "CAMB3LYP";
-		case DFT_Grid_wB97:
+		case DFTFunctionalsGrid::DFT_Grid_wB97:
 			return "WB97";
-		case DFT_Grid_wB97X:
+		case DFTFunctionalsGrid::DFT_Grid_wB97X:
 			return "WB97X";
-		case DFT_Grid_wB97X_D:
+		case DFTFunctionalsGrid::DFT_Grid_wB97X_D:
 			return "WB97X-D";
-		case DFT_Grid_B2PLYP:
+		case DFTFunctionalsGrid::DFT_Grid_B2PLYP:
 			return "B2PLYP";
-		case DFT_Grid_xB97X_2:
+		case DFTFunctionalsGrid::DFT_Grid_xB97X_2:
 			return "XB97X-2";
-		case DFT_Grid_xB97X_2L:
+		case DFTFunctionalsGrid::DFT_Grid_xB97X_2L:
 			return "XB97X-2L";
-		case DFT_Grid_VS98:
+		case DFTFunctionalsGrid::DFT_Grid_VS98:
 			return "VS98";
-		case DFT_Grid_PKZB:
+		case DFTFunctionalsGrid::DFT_Grid_PKZB:
 			return "PKZB";
-		case DFT_Grid_tHCTH:
+		case DFTFunctionalsGrid::DFT_Grid_tHCTH:
 			return "tHCTH";
-		case DFT_Grid_tHCTHhyb:
+		case DFTFunctionalsGrid::DFT_Grid_tHCTHhyb:
 			return "tHCTHhyb";
-		case DFT_Grid_BMK:
+		case DFTFunctionalsGrid::DFT_Grid_BMK:
 			return "BMK";
-		case DFT_Grid_TPSS:
+		case DFTFunctionalsGrid::DFT_Grid_TPSS:
 			return "TPSS";
-		case DFT_Grid_TPSSh:
+		case DFTFunctionalsGrid::DFT_Grid_TPSSh:
 			return "TPSSh";
-		case DFT_Grid_TPSSm:
+		case DFTFunctionalsGrid::DFT_Grid_TPSSm:
 			return "TPSSm";
-		case DFT_Grid_revTPSS:
+		case DFTFunctionalsGrid::DFT_Grid_revTPSS:
 			return "REVTPSS";
-		case DFT_Grid_M05:
+		case DFTFunctionalsGrid::DFT_Grid_M05:
 			return "M05";
-		case DFT_Grid_M05_2X:
+		case DFTFunctionalsGrid::DFT_Grid_M05_2X:
 			return "M05-2X";
-		case DFT_Grid_M06:
+		case DFTFunctionalsGrid::DFT_Grid_M06:
 			return "M06";
-		case DFT_Grid_M06_L:
+		case DFTFunctionalsGrid::DFT_Grid_M06_L:
 			return "M06-L";
-		case DFT_Grid_M06_2X:
+		case DFTFunctionalsGrid::DFT_Grid_M06_2X:
 			return "M06-2X";
-		case DFT_Grid_M06_HF:
+		case DFTFunctionalsGrid::DFT_Grid_M06_HF:
 			return "M06-HF";
-		case DFT_Grid_M08_HX:
+		case DFTFunctionalsGrid::DFT_Grid_M08_HX:
 			return "M08-HX";
-		case DFT_Grid_M08_SO:
+		case DFTFunctionalsGrid::DFT_Grid_M08_SO:
 			return "M08-SO";
 		default:
 			LogMessage("Invalid DFT Grid functional in GetDFTGridFuncText");
@@ -213,47 +213,47 @@ const char * DFTGroup::GetDFTGridFuncText(DFTFunctionalsGrid type) {
 }
 const char * DFTGroup::GetDFTGridFreeFuncText(DFTFunctionalsGridFree type) {
 	switch (type) {
-		case DFT_GridFree_XALPHA:
+		case DFTFunctionalsGridFree::DFT_GridFree_XALPHA:
 			return "XALPHA";
-		case DFT_GridFree_Slater:
+		case DFTFunctionalsGridFree::DFT_GridFree_Slater:
 			return "SLATER";
-		case DFT_GridFree_Becke:
+		case DFTFunctionalsGridFree::DFT_GridFree_Becke:
 			return "BECKE";
-		case DFT_GridFree_Depristo:
+		case DFTFunctionalsGridFree::DFT_GridFree_Depristo:
 			return "DEPRISTO";
-		case DFT_GridFree_CAMA:
+		case DFTFunctionalsGridFree::DFT_GridFree_CAMA:
 			return "CAMA";
-		case DFT_GridFree_HALF:
+		case DFTFunctionalsGridFree::DFT_GridFree_HALF:
 			return "HALF";
-		case DFT_GridFree_VWN:
+		case DFTFunctionalsGridFree::DFT_GridFree_VWN:
 			return "VWN";
-		case DFT_GridFree_PWLOC:
+		case DFTFunctionalsGridFree::DFT_GridFree_PWLOC:
 			return "PWLOC";
-		case DFT_GridFree_LYP:
+		case DFTFunctionalsGridFree::DFT_GridFree_LYP:
 			return "LYP";
-		case DFT_GridFree_BVWN:
+		case DFTFunctionalsGridFree::DFT_GridFree_BVWN:
 			return "BVWN";
-		case DFT_GridFree_BLYP:
+		case DFTFunctionalsGridFree::DFT_GridFree_BLYP:
 			return "BLYP";
-		case DFT_GridFree_BPWLOC:
+		case DFTFunctionalsGridFree::DFT_GridFree_BPWLOC:
 			return "BPWLOC";
-		case DFT_GridFree_B3LYP:
+		case DFTFunctionalsGridFree::DFT_GridFree_B3LYP:
 			return "B3LYP";
-		case DFT_GridFree_CAMB:
+		case DFTFunctionalsGridFree::DFT_GridFree_CAMB:
 			return "CAMB";
-		case DFT_GridFree_XVWN:
+		case DFTFunctionalsGridFree::DFT_GridFree_XVWN:
 			return "XVWN";
-		case DFT_GridFree_XPWLOC:
+		case DFTFunctionalsGridFree::DFT_GridFree_XPWLOC:
 			return "XPWLOC";
-		case DFT_GridFree_SVWN:
+		case DFTFunctionalsGridFree::DFT_GridFree_SVWN:
 			return "SVWN";
-		case DFT_GridFree_SPWLOC:
+		case DFTFunctionalsGridFree::DFT_GridFree_SPWLOC:
 			return "SPWLOC";
-		case DFT_GridFree_WIGNER:
+		case DFTFunctionalsGridFree::DFT_GridFree_WIGNER:
 			return "WIGNER";
-		case DFT_GridFree_WS:
+		case DFTFunctionalsGridFree::DFT_GridFree_WS:
 			return "WS";
-		case DFT_GridFree_WIGEXP:
+		case DFTFunctionalsGridFree::DFT_GridFree_WIGEXP:
 			return "WIGEXP";
 		default:
 			LogMessage("Invalid DFT func in GetDFTGridFreeText");
@@ -273,16 +273,18 @@ const char * DFTGroup::GetFunctionalText(void) const {
 }
 short DFTGroup::SetFunctional(std::string_view DFT_Type) {
 	if (MethodGrid()) {
-		for (int i=invalidDFTGrid+1; i<NumberGRIDDFTFuncs; i++) {
+		for (int i = EnumValue(DFTFunctionalsGrid::invalidDFTGrid) + 1;
+			 i < EnumValue(DFTFunctionalsGrid::NumberGRIDDFTFuncs); i++) {
 			if (mmp::deck::IsKeyword(DFT_Type, GetDFTGridFuncText((DFTFunctionalsGrid)i))) {
-				SetFunctional((DFTFunctionalsGrid) i);
+				SetFunctional(static_cast<short>(i));
 				break;
 			}
 		}
 	} else {
-		for (int i=invalidDFTGridFreeType+1; i<NumberDFTGridFreeFuncs; i++) {
+		for (int i = EnumValue(DFTFunctionalsGridFree::invalidDFTGridFreeType) + 1;
+			 i < EnumValue(DFTFunctionalsGridFree::NumberDFTGridFreeFuncs); i++) {
 			if (mmp::deck::IsKeyword(DFT_Type, GetDFTGridFreeFuncText((DFTFunctionalsGridFree)i))) {
-				SetFunctional((DFTFunctionalsGridFree) i);
+				SetFunctional(static_cast<short>(i));
 				break;
 			}
 		}
@@ -291,11 +293,11 @@ short DFTGroup::SetFunctional(std::string_view DFT_Type) {
 }
 short DFTGroup::SetFunctional(short newvalue) {
 	if (MethodGrid()) {
-		if ((newvalue > 0)&&(newvalue < NumberGRIDDFTFuncs))
+		if ((newvalue > 0) && (newvalue < EnumValue(DFTFunctionalsGrid::NumberGRIDDFTFuncs)))
 			Functional = newvalue;
-	} else
-		if ((newvalue > 0)&&(newvalue < NumberDFTGridFreeFuncs))
-			Functional = newvalue;
+	} else if ((newvalue > 0) &&
+			   (newvalue < EnumValue(DFTFunctionalsGridFree::NumberDFTGridFreeFuncs)))
+		Functional = newvalue;
 	return Functional;
 }
 void DFTGroup::WriteXML(XMLElement * parent) const {

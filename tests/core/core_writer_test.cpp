@@ -425,7 +425,8 @@ std::string CorrelationDecks() {
 std::string DftDecks() {
 	std::string all;
 	for (int grid = 0; grid < 2; grid++) {
-		const int count = grid ? static_cast<int>(NumberGRIDDFTFuncs) : static_cast<int>(NumberDFTGridFreeFuncs);
+		const int count = grid ? static_cast<int>(DFTFunctionalsGrid::NumberGRIDDFTFuncs)
+							   : static_cast<int>(DFTFunctionalsGridFree::NumberDFTGridFreeFuncs);
 		for (int functional = 1; functional < count; functional++) {
 			all += Section(std::string(grid ? "grid" : "gridfree") + " functional " + std::to_string(functional),
 				WaterDeck([grid, functional](MoleculeData &, InputData & input) {
@@ -440,7 +441,8 @@ std::string DftDecks() {
 					   input.Control->SetMultiplicity(3);
 					   input.Control->UseDFT(true);
 					   input.DFT.SetMethodGrid(false);
-					   input.DFT.SetFunctional(static_cast<short>(DFT_GridFree_B3LYP));
+					   input.DFT.SetFunctional(
+						   static_cast<short>(DFTFunctionalsGridFree::DFT_GridFree_B3LYP));
 				   }));
 	return all;
 }
