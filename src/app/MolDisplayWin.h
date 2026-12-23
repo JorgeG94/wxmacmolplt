@@ -39,6 +39,7 @@ class CoordinatesWindow;
 class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
+class ProgramInputDialog;
 class SurfacesWindow;
 class InputBuilderWindow;
 class ModeAnimation;
@@ -121,6 +122,7 @@ enum MMP_EventID {
 	MMP_FREQUENCIESWINDOW,
 	MMP_SPECTRAWINDOW,
 	MMP_INPUTBUILDERWINDOW,
+	MMP_PROGRAMINPUTWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
 	MMP_FRAMESCROLLBAR,
@@ -266,6 +268,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		wxMenu		*menuHelp;
 
 		wxString		currFilePath;
+		wxString openedPath; ///< currFilePath is only for CML, which can be saved to
 		MoleculeData	*MainData;
 		WinPrefs		*Prefs;
 		UndoData		mUndoBuffer;
@@ -289,6 +292,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		EnergyPlotDialog	*energyPlotWindow;
 		FrequenciesDialog	*frequenciesWindow;
 		SpectraDialog * spectraWindow;
+		ProgramInputDialog * programInputWindow;
 		SurfacesWindow		*surfacesWindow;
 		InputBuilderWindow	*inputBuilderWindow;
 		setPreference		*prefsDlg;
@@ -560,6 +564,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowCoordinates(wxCommandEvent &event);
 		void menuWindowEnergy_plot(wxCommandEvent &event);
 		void menuWindowFrequencies(wxCommandEvent &event);
+		void menuWindowProgramInput(wxCommandEvent & event);
 		void menuWindowSpectra(wxCommandEvent & event);
 		/// Enables the Spectra item when the current frame has such data.
 		void OnSpectraWindowUpdate(wxUpdateUIEvent & event);
@@ -577,6 +582,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseEnergy_plotWindow();
 		void CloseFrequenciesWindow();
 		void CloseSpectraWindow();
+		void CloseProgramInputWindow();
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();
 		void CloseZMatrixCalc();
@@ -627,6 +633,10 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void UpdateModelDisplay();
 		MoleculeData * GetData() const {return MainData;}
 		WinPrefs * GetPrefs() const {return Prefs;}
+		/// The file the molecule was last read from or saved to; empty without one.
+		const wxString & GetFilePath() const {
+			return currFilePath.empty() ? openedPath : currFilePath;
+		}
 		void SetWindowPreferences(WinPrefs * NewPrefs);
 		/* void ChangePrefs(WinPrefs * newPrefs); */
 		void ResetView();
