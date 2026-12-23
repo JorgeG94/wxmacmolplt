@@ -40,9 +40,8 @@ long StructureGroup::WriteCMLFile(void) const {
 	}
 	
 	BufferFile * Buffer = new BufferFile(save_file, true);
-	
-	XMLSetup();
-	XMLDocument *xDoc = new XMLDocument(CML_convert(CMLElement), true, "CML uri");
+
+	XMLDocument * xDoc = new XMLDocument(CML_convert(CMLElement), "CML uri");
 	XMLElement *xmlRoot = xDoc->getDocumentRoot();
 	xmlRoot->addAttribute("xmlns", "http://www.xml-cml.org/schema/schema24/schema.xsd");
 
@@ -58,7 +57,6 @@ long StructureGroup::WriteCMLFile(void) const {
 	std::ostringstream CMLtext;
 	CMLtext << *xDoc;
 	delete xDoc;
-	XMLShutdown();
 	Buffer->Write(CMLtext.str().c_str(), CMLtext.str().length()); 
 
 	if (Buffer) {
@@ -102,11 +100,10 @@ long StructureGroup::ReadCMLFile(void) {
 
 	Buffer->SetFilePos(0);
 	Buffer->Read(xmlbuffer.get(), fsize);
-	XMLSetup();
 	XMLDocument *xDoc = NULL;
 
 	try {
-		xDoc = new XMLDocument(std::move(xmlbuffer), fsize, true);
+		xDoc = new XMLDocument(std::move(xmlbuffer), fsize);
 		if (xDoc->parse()) {
 			XMLElement *root = xDoc->getDocumentRoot();
 			CML_Element rootname;
@@ -165,7 +162,6 @@ long StructureGroup::ReadCMLFile(void) {
 		errors++;
 	}
 
-	XMLShutdown();
 	delete Buffer;
 	fclose(load_file);
 

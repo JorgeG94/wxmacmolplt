@@ -54,7 +54,7 @@ void CheckText(const char * actual, const char * expected, const std::string & w
 XMLDocument * Parse(const std::string & text) {
 	auto buffer = std::make_unique<char[]>(text.size() + 1);
 	memcpy(buffer.get(), text.c_str(), text.size() + 1);
-	XMLDocument * doc = new XMLDocument(std::move(buffer), (long)text.size(), true);
+	XMLDocument * doc = new XMLDocument(std::move(buffer), (long)text.size());
 	if (!doc->parse() || doc->getDocumentRoot() == NULL) {
 		Check(false, "parse: " + text);
 		delete doc;
@@ -95,7 +95,7 @@ void CheckAttributeEntities() {
 void CheckRoundTrip() {
 	const char * text = "a&b<c>d\re\rf";
 	const char * attribute = "&<>\"'\n\r\t end";
-	XMLDocument out("root", true);
+	XMLDocument out("root");
 	XMLElement * child = out.getDocumentRoot()->addChildElement("t", text);
 	child->addAttribute("v", attribute);
 	std::ostringstream written;
@@ -116,7 +116,7 @@ void CheckRoundTrip() {
 void CheckOwnershipTree() {
 	const int count = 20000;	// far more than any fixed initial capacity
 	{
-		XMLDocument doc("root", true);
+		XMLDocument doc("root");
 		XMLElement * root = doc.getDocumentRoot();
 		Check(root != NULL && strcmp(root->getName(), "root") == 0, "document root name");
 		Check(root->getValue() == NULL, "an element made without text has no value");
@@ -198,7 +198,7 @@ void CheckParsedTree() {
 	// A document that fails to parse leaves no root and frees what it built.
 	auto buffer = std::make_unique<char[]>(32);
 	strcpy(buffer.get(), "<a><b></a>");
-	XMLDocument broken(std::move(buffer), 10, true);
+	XMLDocument broken(std::move(buffer), 10);
 	Check(!broken.parse() && broken.getDocumentRoot() == NULL, "mismatched tags fail without a root");
 }
 

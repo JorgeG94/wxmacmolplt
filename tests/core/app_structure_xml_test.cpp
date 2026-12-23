@@ -56,9 +56,8 @@ static std::vector<std::unique_ptr<Structure>> ReadAll(const std::string & struc
 	auto buffer = std::make_unique<char[]>(text.size() + 1);
 	std::copy(text.begin(), text.end(), buffer.get());
 	buffer[text.size()] = '\0';
-	XMLSetup();
 	{
-		XMLDocument doc(std::move(buffer), static_cast<long>(text.size()), true);
+		XMLDocument doc(std::move(buffer), static_cast<long>(text.size()));
 		if (doc.parse()) {
 			XMLElement * list = doc.getDocumentRoot()->getFirstChild();
 			XMLElement * meta = list ? list->getFirstChild() : NULL;
@@ -70,7 +69,6 @@ static std::vector<std::unique_ptr<Structure>> ReadAll(const std::string & struc
 			}
 		}
 	}
-	XMLShutdown();
 	if (attempted) *attempted = count;
 	return result;
 }

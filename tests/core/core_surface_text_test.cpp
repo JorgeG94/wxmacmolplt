@@ -84,7 +84,7 @@ static std::string Written(const std::function<void(BufferFile *)> & write) {
 }
 
 static std::string Cml(const Surface & surface) {
-	XMLDocument document("root", true);
+	XMLDocument document("root");
 	surface.WriteXML(document.getDocumentRoot());
 	std::ostringstream out;
 	out << document;
@@ -220,7 +220,7 @@ static void TestDensity3DReadKeepsOrbitalSet() {
 	TEDensity3DSurface written(gPreferences);
 	written.SetMaxSurfaceValue(2.0f);
 	written.setTargetOrbSet(-1);
-	XMLDocument document("root", true);
+	XMLDocument document("root");
 	written.WriteXML(document.getDocumentRoot());
 	XMLElement * description = document.getDocumentRoot()->getFirstChild();
 	Check(description != NULL, "3D density writes a surface description");
@@ -237,7 +237,7 @@ static void TestSurface1DReadEndpoints() {
 	{
 		TEDensity1DSurface s(gPreferences);
 		const CPoint3D end0 = s.End;
-		XMLDocument document("root", true);
+		XMLDocument document("root");
 		XMLElement * element = document.getDocumentRoot()->addChildElement(CML_convert(MMP_1DSurface));
 		XMLElement * start = element->addChildElement(CML_convert(MMP_SurfEndpoint1));
 		start->addAttribute(CML_convert(X3Attr), "1.5");
@@ -249,7 +249,7 @@ static void TestSurface1DReadEndpoints() {
 	}
 	{
 		TEDensity1DSurface s(gPreferences);
-		XMLDocument document("root", true);
+		XMLDocument document("root");
 		XMLElement * element = document.getDocumentRoot()->addChildElement(CML_convert(MMP_1DSurface));
 		element->addChildElement(CML_convert(MMP_SurfNumGridPoints), "2");
 		element->addChildElement(CML_convert(MMP_SurfGrid), "1 2 3 4");

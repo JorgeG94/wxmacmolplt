@@ -10,7 +10,6 @@
 #ifndef __XML__
 #define __XML__
 
-#include <iostream>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -19,11 +18,6 @@
 
 inline constexpr char trueXML[] = "true";
 inline constexpr char falseXML[] = "false";
-
-//Global library setup and teardown routines
-
-bool XMLSetup(void);
-void XMLShutdown(void);
 
 //Exception thrown in the custom XML parsing routines
 class XMLParseError {
@@ -73,24 +67,22 @@ private:
 	std::unique_ptr<XMLElement>	root;
 	std::unique_ptr<char[]>		Buffer;		///< Text to parse (NUL terminated); owned
 	std::string		uri;
-	long			bufferLength;
-	bool			useCustom;
+	long bufferLength;
 
 	void clear(void);
 
 public:
 	XMLDocument(void);
-	XMLDocument(const char * rootName, bool custom, const char * uri=NULL);
+	XMLDocument(const char * rootName, const char * uri = NULL);
 	/// The document takes the buffer, which must hold bufferLength characters followed by a NUL.
-	XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufferLength, bool custom);
+	XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufferLength);
 	~XMLDocument(void);
 	XMLDocument(const XMLDocument &) = delete;
 	XMLDocument & operator=(const XMLDocument &) = delete;
 	
 	/// The root element, owned by the document; NULL before parse() succeeds.
 	XMLElement * getDocumentRoot(void) const;
-	bool Custom(void) const {return useCustom;};
-	
+
 	bool parse(void);
 };
 

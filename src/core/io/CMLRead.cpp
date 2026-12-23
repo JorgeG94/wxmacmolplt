@@ -60,11 +60,9 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 	Buffer->SetFilePos(0);
 	Buffer->Read(xmlbuffer.get(), fsize);
 
-	XMLSetup();
-	
 	XMLDocument * xDoc = NULL;
 	try{
-		xDoc = new XMLDocument(std::move(xmlbuffer), fsize, true);
+		xDoc = new XMLDocument(std::move(xmlbuffer), fsize);
 		if (ProgressInd) ProgressInd->ChangeText("Parsing CML...");
 		if (xDoc->parse()) {
 			XMLElement * root = xDoc->getDocumentRoot();
@@ -360,8 +358,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 		MessageAlert("XML Exception");
 		errors++;
 	}
-	
-	XMLShutdown();
+
 	SetCurrentFrame(targetFrameNum);
 	if (errors > 0) {
 		result = 0;

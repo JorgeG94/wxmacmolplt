@@ -324,10 +324,8 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 	//	if (test != ByteCount) MessageAlert("Error reading the default prefs file. This is bad!");
 		fclose(preffile);
 
-		XMLSetup();
-		
 		try{
-			XMLDocument xDoc(std::move(buffer), test, true);
+			XMLDocument xDoc(std::move(buffer), test);
 			if (xDoc.parse()) {
 				XMLElement * root = xDoc.getDocumentRoot();
 				ReadMMPPrefs(root);
@@ -336,8 +334,7 @@ bool WinPrefs::ReadDefaultPrefs(const std::string & pathname) {
 		catch (...) {
 			MessageAlert("XML Exception while parsing the default prefs file. This is bad!");
 		}
-		
-		XMLShutdown();
+
 		return true;
 	}
 	std::ostringstream buf;
@@ -373,11 +370,9 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 //			return false;
 //		}
 		fclose(preffile);
-		
-		XMLSetup();
-		
+
 		try{
-			XMLDocument xDoc(std::move(buffer), test, true);
+			XMLDocument xDoc(std::move(buffer), test);
 			if (xDoc.parse()) {
 				XMLElement * root = xDoc.getDocumentRoot();
 				ReadMMPPrefs(root);
@@ -386,8 +381,7 @@ bool WinPrefs::ReadUserPrefs(const std::string & pathname) {
 		catch (...) {
 			MessageAlert("XML Exception while parsing the default prefs file. They may be corrupt!");
 		}
-		
-		XMLShutdown();
+
 		//Perform a simple sanity check to see if the prefs read in seem ok
 		//I don't have anything definititive so check a few random elements to see if
 		//they have proper labels
@@ -752,14 +746,10 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 
 void WinPrefs::WriteUserPrefs(const std::string & pathname) const {
 
-  XMLSetup();
   std::ostringstream Preftext;
-  {	// the document goes away before XMLShutdown
-	XMLDocument xDoc(MMPPref_convert(MMPPref_Wrapper), true, "MacMolPlt");
-	WriteMMPPrefs(xDoc.getDocumentRoot());
-	Preftext << xDoc;
-  }
-  XMLShutdown();
+  XMLDocument xDoc(MMPPref_convert(MMPPref_Wrapper), "MacMolPlt");
+  WriteMMPPrefs(xDoc.getDocumentRoot());
+  Preftext << xDoc;
 
   std::ofstream outFile;
   outFile.open(pathname.c_str());

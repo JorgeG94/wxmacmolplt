@@ -52,10 +52,9 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 
 	PruneUnusedFragments();
 
-	XMLSetup();
 		//The CML root is optional in the spec, but I will include here so that
 		//I can wrapper multiple Molecule elements to represent different frames
-	XMLDocument * xDoc = new XMLDocument(CML_convert(CMLElement), true, "CML uri");
+	XMLDocument * xDoc = new XMLDocument(CML_convert(CMLElement), "CML uri");
 	XMLElement * xmlRoot = xDoc->getDocumentRoot();
 	xmlRoot->addAttribute("xmlns", "http://www.xml-cml.org/schema/cml2/core");
 	if (GetDescription() != NULL)
@@ -204,7 +203,6 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 	std::ostringstream CMLtext;
 	CMLtext << *xDoc;
 	delete xDoc;
-	XMLShutdown();
 	Buffer->Write(CMLtext.str().c_str(), CMLtext.str().length()); 
 	return CMLtext.str().length();
 }

@@ -13,7 +13,6 @@
 #include <sstream>
 #include "Globals.h"	// WindowRect
 #include "XML.hpp"
-#include <iostream>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -25,50 +24,32 @@
 
 //using BambooLib::logger;
 
-bool XMLSetup(void) {
-	bool result = false;
-	//Nothing todo for custom parser
-
-	return result;
-}
-
-void XMLShutdown(void) {
-	//Nothing todo for custom parser
-}
-
 //simple memory initializer
 void XMLDocument::clear(void) {
 	root.reset();
 	Buffer.reset();
 	uri.clear();
 	bufferLength = 0;
-	useCustom = true;
 }
 
 XMLDocument::XMLDocument(void) {
 	clear();
 }
 
-
-XMLDocument::XMLDocument(const char * rootName,  bool custom, const char * uriReq) {
+XMLDocument::XMLDocument(const char * rootName, const char * uriReq) {
 	clear();
-	
-	useCustom = custom;
-	
+
 	if (uriReq != NULL) {
 		uri = uriReq;
 	} else {	//add a default uri
 		uri = "http://sss.scl.ameslab.gov/";
 	}
 
-	{
-		root = std::make_unique<XMLElement>(rootName);
-	}
+	root = std::make_unique<XMLElement>(rootName);
 }
 
-XMLDocument::XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufLength, bool custom) {
+XMLDocument::XMLDocument(std::unique_ptr<char[]> MemBuffer, const long & bufLength) {
 	clear();
-	useCustom = custom;
 	Buffer = std::move(MemBuffer);
 	bufferLength = bufLength;
 }
@@ -81,38 +62,37 @@ bool XMLDocument::parse(void) {
 	bool errorsOccurred = false;
 	if (!Buffer) return false;	//nothing to parse
 
-	{	//simple XML parser
-		int p=0, i;
-		while (Buffer[p] != '<') {
+	//simple XML parser
+	int p = 0, i;
+	while (Buffer[p] != '<') {
+		if (Buffer[p] == '\0') return false; //parsing failed
+		p++;                                 //advance to the first element token
+	}
+	if (Buffer[p + 1] == '?') { //parse for uri declaration
+		p++;
+		while (std::isspace(Buffer[p])) p++;
+		if ((!strncmp("xml", &(Buffer[p]), 3)) &&
+			(std::isspace(Buffer[p + 3]))) { //xml header declaration
+		}
+		while ((Buffer[p] != '\0') && !((Buffer[p] == '?') && (Buffer[p + 1] == '>'))) p++;
+		while (Buffer[p] != '<') {                  //Advance to the start of the root element
 			if (Buffer[p] == '\0') return false;	//parsing failed
 			p++; //advance to the first element token
 		}
-		if (Buffer[p+1] == '?') {	//parse for uri declaration
-			p++;
-			while (std::isspace(Buffer[p])) p++;
-			if ((!strncmp("xml", &(Buffer[p]), 3))&&(std::isspace(Buffer[p+3]))) { //xml header declaration
-			}
-			while ((Buffer[p]!='\0')&& !((Buffer[p]=='?')&&(Buffer[p+1]=='>'))) p++;
-			while (Buffer[p] != '<') {	//Advance to the start of the root element
-				if (Buffer[p] == '\0') return false;	//parsing failed
-				p++; //advance to the first element token
-			}
-		}
-		try {
-			i=0;
-			root = XMLElement::ParseElement(&(Buffer[p]), i, 0);
-			//Basic parsing is finished. Now process Namespace information
-			//I think I need something like two vectors, one for tags, one for namespace ids
-			std::vector<std::string> tagNames;
-			std::vector<int> tagIds;
-			root->ParseNamespaceTags(tagNames, tagIds);
-			//Finally clear off namespace tags
-			root->StripNamespaceTags();
-		}
-		catch (...) {
-			root.reset();
-			errorsOccurred = true;
-		}
+	}
+	try {
+		i = 0;
+		root = XMLElement::ParseElement(&(Buffer[p]), i, 0);
+		//Basic parsing is finished. Now process Namespace information
+		//I think I need something like two vectors, one for tags, one for namespace ids
+		std::vector<std::string> tagNames;
+		std::vector<int> tagIds;
+		root->ParseNamespaceTags(tagNames, tagIds);
+		//Finally clear off namespace tags
+		root->StripNamespaceTags();
+	} catch (...) {
+		root.reset();
+		errorsOccurred = true;
 	}
 
 	if (errorsOccurred) {
@@ -130,9 +110,7 @@ XMLElement * XMLDocument::getDocumentRoot(void) const {
 std::ostream & operator << (std::ostream & target, const XMLDocument & toWrite) {
 	if (toWrite.getDocumentRoot() != NULL) {
 		target << "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n";
-		{
-			target << *(toWrite.getDocumentRoot());
-		}
+		target << *(toWrite.getDocumentRoot());
 	}
 	return target;
 }
@@ -370,10 +348,7 @@ void XMLElement::addAttributeLocal(const char * n, const char * v) {
 
 XMLElement * XMLElement::addChildElement(const char * elementName,
 		const char * elementValue) {
-	std::unique_ptr<XMLElement> child;
-	{
-		child = std::make_unique<XMLElement>(elementName, elementValue);
-	}
+	auto child = std::make_unique<XMLElement>(elementName, elementValue);
 	XMLElement * result = child.get();
 	appendChild(std::move(child));
 	return result;
@@ -386,10 +361,7 @@ XMLElement * XMLElement::addBoolChildElement(const char * myName, bool myValue) 
 }
 XMLElement * XMLElement::addChildElementToFront(const char * elementName, const char * elementValue)
 {
-	std::unique_ptr<XMLElement> child;
-	{
-		child = std::make_unique<XMLElement>(elementName, elementValue);
-	}
+	auto child = std::make_unique<XMLElement>(elementName, elementValue);
 	XMLElement * result = child.get();
 	prependChild(std::move(child));
 	return result;
@@ -725,22 +697,13 @@ void XMLElement::getRectAttribute(WindowRect & v) const {
 		if (temp > 0) v.height = (int) temp;
 	}
 }
-void XMLElement::addAttribute(const char * n, const char * v) {
-	{
-		addAttributeLocal(n, v);
-	}
-}
+void XMLElement::addAttribute(const char * n, const char * v) { addAttributeLocal(n, v); }
 void XMLElement::prependChild(std::unique_ptr<XMLElement> child) {
 	child->nextChild = children.empty() ? NULL : children.front().get();
 	children.insert(children.begin(), std::move(child));
 }
 
-	
-void XMLElement::appendChild(std::unique_ptr<XMLElement> child) {
-	XMLElement * c = child.get();
-	linkChild(std::move(child));
-	(void)c;
-}
+void XMLElement::appendChild(std::unique_ptr<XMLElement> child) { linkChild(std::move(child)); }
 
 XMLElementList XMLElement::getChildren(void) const {
 	std::vector<XMLElement *> list;
