@@ -288,19 +288,13 @@ void BaseSurfacePane::OnGridPointSld(wxCommandEvent &/*event*/) {
 
 void BaseSurfacePane::OnExport(wxCommandEvent &/*event*/) {
 	FILE *currFile = NULL;
-	BufferFile *buffer = NULL;
-	wxString dropFilter;
+	BufferFile * buffer = NULL;
 	wxFileName fileName;
 	wxString filePath;
-	// get filename from filePath 
-	if(mTarget->GetDimensions() == 3)
-		dropFilter = wxT("text file (*.txt)|*.txt|CCP4 file (*.CCP4)|*.ccp4|CNS electron density map (*.CNS)|*.cns");
-	else
-		dropFilter = wxT("text file (*.txt)|*.txt");
-	
-	wxFileDialog wfd(owner, wxT("Export As"), wxT(""), wxT(""), dropFilter,
-			wxFD_SAVE | wxFD_OVERWRITE_PROMPT
-);
+	// Only the text format is offered: Surface's CCP4FILE and CNSFILE exports are
+	// not written (one gives an empty file, the other a header without data).
+	wxFileDialog wfd(owner, wxT("Export As"), wxT(""), wxT(""), wxT("text file (*.txt)|*.txt"),
+					 wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 	if (wfd.ShowModal()==wxID_OK) {
 		filePath = wfd.GetPath();
@@ -314,23 +308,7 @@ void BaseSurfacePane::OnExport(wxCommandEvent &/*event*/) {
 		}
 		try {
 			buffer = new BufferFile(currFile, true);
-			int filterIndex = 0;
-				//Looks like under wx 2.9 cocoa if there is only one choice the index doesn't work.
-			if(mTarget->GetDimensions() == 3) filterIndex = wfd.GetFilterIndex();
-			switch (filterIndex) {
-				case 0:
-					// our txt file
-					mTarget->Export(buffer, Surface::TXTFILE);
-				break;
-				case 1:
-					// ccp4 file
-					mTarget->Export(buffer, Surface::CCP4FILE);
-				break;
-				case 2:
-					// cns file
-					mTarget->Export(buffer, Surface::CNSFILE);
-				break;
-			}
+			mTarget->Export(buffer, Surface::TXTFILE);
 		}
 		catch (...) {
 			MMP_LOG_CAUGHT("Exporting the surface");
