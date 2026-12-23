@@ -116,6 +116,8 @@ long StructureGroup::ReadCMLFile(void) {
 				}
 
 				XMLElement *child = root->getFirstChild();
+				// A root without elements is a library without structures.
+				if (child == NULL) return 0;
 				CML_Element elName;
 				CML_convert(child->getName(), elName);
 
@@ -134,14 +136,13 @@ long StructureGroup::ReadCMLFile(void) {
 						}
 
 						XMLElement *struc_el = mdchild->getFirstChild();
-						Structure *struc;
 						while (struc_el) {
 							if (struc_el->isName(kStructureXML)) {
-								struc = new Structure;
+								// The group owns what is in structures.
+								auto struc = std::make_unique<Structure>();
 								if (struc->ReadXML(struc_el)) {
-									structures.push_back(struc);
-								} else {
-									delete struc;
+									structures.push_back(struc.get());
+									struc.release();
 								}
 							}
 							struc_el = struc_el->getNextChild();

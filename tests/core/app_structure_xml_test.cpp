@@ -135,7 +135,7 @@ static void CheckShipped(const std::string & src) {
 }
 
 /// Reading a structure library file: a missing one is fine, an empty one is an
-/// error that must not crash, and a shipped one reads.
+/// error that must not crash, one without structures and a shipped one read.
 static void CheckFiles(const std::string & src) {
 	StructureGroup missing(wxString::FromUTF8("structure_xml_test_missing.cml"), true);
 	Check(missing.ReadCMLFile() == 0 && missing.structures.empty(),
@@ -146,6 +146,16 @@ static void CheckFiles(const std::string & src) {
 	StructureGroup empty(wxString::FromUTF8(emptyName), true);
 	Check(empty.ReadCMLFile() != 0 && empty.structures.empty(), "an empty library file is refused");
 	std::remove(emptyName);
+
+	// A library with no structures at all: a root element without children.
+	const char * noneName = "structure_xml_test_none.cml";
+	for (const char * text : {"<cml></cml>\n", "<cml/>\n", "<cml>\n<metadataList></metadataList>\n</cml>\n"}) {
+		std::ofstream(noneName, std::ios::binary) << text;
+		StructureGroup none(wxString::FromUTF8(noneName), true);
+		Check(none.ReadCMLFile() == 0 && none.structures.empty(),
+			  std::string("a library without structures reads: ") + text);
+	}
+	std::remove(noneName);
 
 	StructureGroup shipped(wxString::FromUTF8((src + "/resources/organics.cml").c_str()), false);
 	Check(shipped.ReadCMLFile() == 0 && shipped.structures.size() == 11,
