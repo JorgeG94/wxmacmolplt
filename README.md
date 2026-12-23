@@ -76,3 +76,15 @@ cd build && ctest --output-on-failure
 ```
 
 Set `MMP_FRAME_TIMING=1` when running the app to print frame times to stderr.
+
+## Logs for bug reports
+
+Warnings and errors from the program are printed to stderr. To collect more for
+a bug report, set `MMP_LOG` to `debug`, `info`, `warning` (the default),
+`error` or `off`, and `MMP_LOG_FILE` to append to a file instead:
+
+```sh
+MMP_LOG=info MMP_LOG_FILE=macmolplt.log wxmacmolplt
+```
+
+The log names the files you opened; check it before you send it.

@@ -12,7 +12,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
-#include <iostream>
 #include <algorithm>
 
 #include "GLRenderBackend.h"
@@ -23,6 +22,7 @@
 #include "Files.h"
 #include "GLBondDrawing.h"
 #include "GLRenderCache.h"
+#include "Log.h"
 #include "Scene.h"
 #include "SceneSurfaceGeometry.h"
 
@@ -177,6 +177,12 @@ void GLRenderBackend::Finish() {
 void GLRenderBackend::InitializeContext() {
 
 	glewInit();
+
+	const GLubyte * version = glGetString(GL_VERSION);
+	const GLubyte * renderer = glGetString(GL_RENDERER);
+	MMP_LOG_INFO("OpenGL %s, renderer %s",
+				 version ? reinterpret_cast<const char *>(version) : "(unknown)",
+				 renderer ? reinterpret_cast<const char *>(renderer) : "(unknown)");
 
 	// Initialize the OpenGL state here.
 	glEnable(GL_DEPTH_TEST);
@@ -368,7 +374,8 @@ void GLRenderBackend::BuildShaders() {
 
 		GLenum status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
 		if (status != GL_FRAMEBUFFER_COMPLETE_EXT) {
-			std::cout << "Bad status: << " << (int) status << std::endl;
+			MMP_LOG_ERROR("Shadow map framebuffer is incomplete (status 0x%x)",
+						  static_cast<unsigned int>(status));
 		}
 
 		glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
@@ -383,7 +390,7 @@ void GLRenderBackend::BuildShaders() {
 		if (light_pos_loc >= 0) {
 			glUniform3f(light_pos_loc, lightvec.x, lightvec.y, lightvec.z);
 		} else {
-			std::cerr << "Can't set shader uniforms." << std::endl;
+			MMP_LOG_WARNING("Shader has no light_dir uniform; the light direction is not set");
 		}
 
 		GLint uniform_loc = glGetUniformLocation(shaderProgram_, "depth_map");
@@ -468,7 +475,7 @@ RenderedImage GLRenderBackend::RenderOffscreen(const Scene & scene, const Camera
 	// size, its scale factor, or whether it is covered: reading back a
 	// window's own buffers is undefined then.
 	if (!BindOffscreenBuffer(width, height)) {
-		fprintf(stderr, "RenderOffscreen: no offscreen framebuffer\n");
+		MMP_LOG_ERROR("RenderOffscreen: no offscreen framebuffer");
 		return image;
 	}
 	glViewport(0, 0, width, height);
@@ -2746,12 +2753,14 @@ GLuint GetShaderProgram(const std::string& vert_src,
 		if (log_length > 1) {
 			log = new char[log_length];
 			glGetShaderInfoLog(vert_shader, log_length, &chars_written, log);
-			std::cout << "log: " << log << std::endl;
+			MMP_LOG_AT(succeeded == GL_TRUE ? mmp::LogLevel::Debug : mmp::LogLevel::Error,
+					   "Vertex shader info log: %s", log);
 			delete[] log;
 		}
 
 		if (succeeded != GL_TRUE) {
-			std::cout << "Vertex Program: " << vert_src << std::endl;
+			MMP_LOG_ERROR("Vertex shader failed to compile");
+			MMP_LOG_DEBUG("Vertex shader source:\n%s", vert_src.c_str());
 			wxLogMessage(wxT("Something went wrong with the shader."));
 		}
 
@@ -2772,12 +2781,14 @@ GLuint GetShaderProgram(const std::string& vert_src,
 		if (log_length > 1) {
 			log = new char[log_length];
 			glGetShaderInfoLog(frag_shader, log_length, &chars_written, log);
-			std::cout << "log: " << log << std::endl;
+			MMP_LOG_AT(succeeded == GL_TRUE ? mmp::LogLevel::Debug : mmp::LogLevel::Error,
+					   "Fragment shader info log: %s", log);
 			delete[] log;
 		}
 
 		if (succeeded != GL_TRUE) {
-			std::cout << "Fragment Program: " << frag_src << std::endl;
+			MMP_LOG_ERROR("Fragment shader failed to compile");
+			MMP_LOG_DEBUG("Fragment shader source:\n%s", frag_src.c_str());
 			wxLogMessage(wxT("Something went wrong with the shader."));
 		}
 
@@ -2794,10 +2805,11 @@ GLuint GetShaderProgram(const std::string& vert_src,
 		if (log_length) {
 			log = new char[log_length];
 			glGetProgramInfoLog(shader_prog, log_length, &chars_written, log);
-			std::cout << "log: " << log << std::endl;
+			MMP_LOG_ERROR("Shader program failed to link: %s", log);
 			delete[] log;
 			exit(1);
 		} else {
+			MMP_LOG_ERROR("Shader program failed to link");
 			wxLogMessage(wxT("Something went wrong with the shader program."));
 		}
 	}

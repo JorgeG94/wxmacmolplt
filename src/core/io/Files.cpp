@@ -37,6 +37,8 @@
 #include "BFiles.h"
 #include "myFiles.h"
 #include "FileReader.h"
+#include "Log.h"
+#include <chrono>
 #include <iostream>
 
 //#include "mat2quat.h"
@@ -110,9 +112,11 @@ long FileReader::Read(BufferFile * Buffer, TextFileType type, bool append, long 
 
 long FileReader::ReadFile(const std::string & path) {
 	SetSourcePath(path);
+	const auto start = std::chrono::steady_clock::now();
 	FILE * file = fopen(path.c_str(), "rb");
 	if (!file) {
 		AbortOpen("Unable to open the requested file.");
+		MMP_LOG_INFO("Reading %s failed: %s", path.c_str(), abortMessage.c_str());
 		return 0;
 	}
 	long result = 0;
@@ -120,6 +124,7 @@ long FileReader::ReadFile(const std::string & path) {
 	try {
 		buffer = new BufferFile(file, false);
 		TextFileType type = buffer->GetFileType(path.c_str());
+		MMP_LOG_INFO("Reading %s (file type %d)", path.c_str(), static_cast<int>(type));
 		if (type == CMLFile) {
 			result = MainData->OpenCMLFile(buffer, Prefs, NULL, ProgressInd, false);
 			if (!result) AbortOpen("Unable to read the CML file.");
@@ -137,6 +142,17 @@ long FileReader::ReadFile(const std::string & path) {
 	if (Aborted()) result = 0;
 	if (buffer) delete buffer;
 	fclose(file);
+	if (result > 0) {
+		const Frame * frame = MainData->GetCurrentFramePtr();
+		MMP_LOG_INFO(
+			"Read %s: %ld frames, %ld atoms in the current one, %.0f ms", path.c_str(),
+			MainData->GetNumFrames(), frame ? frame->GetNumAtoms() : 0L,
+			std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+				.count());
+	} else {
+		MMP_LOG_INFO("Reading %s failed: %s", path.c_str(),
+					 abortMessage.empty() ? "no data read" : abortMessage.c_str());
+	}
 	return result;
 }
 
