@@ -172,7 +172,8 @@ long InputData::WriteInputFile(const std::string & filePath, MoleculeData * lDat
 		if (Control) Control->WriteToFile(buffer, this, lData->GetNumElectrons());
 		DFT.WriteToFile(buffer, this);
 		if (System) System->WriteToFile(buffer);
-		if (Basis && (Control->GetRunType() != G3MP2)) BasisTest = Basis->WriteToFile(buffer, lData);
+		if (Basis && (Control->GetRunType() != TypeOfRun::G3MP2))
+			BasisTest = Basis->WriteToFile(buffer, lData);
 		if (Guess) Guess->WriteToFile(buffer, this, lData);
 		if (SCF) SCF->WriteToFile(buffer, this);
 		if (MP2) MP2->WriteToFile(buffer, this);

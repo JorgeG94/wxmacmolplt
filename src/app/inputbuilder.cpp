@@ -1730,23 +1730,20 @@ void InputBuilderWindow::OnCloseWindow( wxCloseEvent& /*event*/ )
 
 bool InputBuilderWindow::ShowBasis() const {
 
-	return TmpInputRec->Control->GetRunType() != G3MP2;
-
+	return TmpInputRec->Control->GetRunType() != TypeOfRun::G3MP2;
 }
 
 bool InputBuilderWindow::ShowStatPoint() const {
 
-	return TmpInputRec->Control->GetRunType() == OptimizeRun ||
-		   TmpInputRec->Control->GetRunType() == SadPointRun ||
-		   TmpInputRec->Control->GetRunType() == G3MP2;
-
+	return TmpInputRec->Control->GetRunType() == TypeOfRun::OptimizeRun ||
+		   TmpInputRec->Control->GetRunType() == TypeOfRun::SadPointRun ||
+		   TmpInputRec->Control->GetRunType() == TypeOfRun::G3MP2;
 }
 
 bool InputBuilderWindow::ShowMP2Opts() const {
 
 	return TmpInputRec->Control->GetMPLevel() == 2 ||
-		   TmpInputRec->Control->GetRunType() == G3MP2;
-
+		   TmpInputRec->Control->GetRunType() == TypeOfRun::G3MP2;
 }
 
 bool InputBuilderWindow::ShowHessOpts() const {
@@ -1902,10 +1899,10 @@ void InputBuilderWindow::SetupControlItems() {
     int itemValue = 0;
     
 	TypeOfRun runType = TmpInputRec->Control->GetRunType();
-    if(runType == InvalidRunType) runType = Energy;
-    runChoice->SetSelection(runType - 1);
+	if (runType == TypeOfRun::InvalidRunType) runType = TypeOfRun::Energy;
+	runChoice->SetSelection(EnumValue(runType) - 1);
 
-	if (runType == G3MP2) {
+	if (runType == TypeOfRun::G3MP2) {
 		scfChoice->SetSelection(0);	//G3MP2 only supports RHF
 		scfChoice->Enable(false);
 	} else {
@@ -1919,7 +1916,7 @@ void InputBuilderWindow::SetupControlItems() {
 		}
 		scfChoice->SetSelection(scft - 1);
 	}
-	
+
 	setPaneVisible(GVB_PANE, (scft == GVB));
 
     // mp2Check
@@ -1934,7 +1931,7 @@ void InputBuilderWindow::SetupControlItems() {
 	}
     
     // dftCheck
-	if(ci || cc || (mp2 > 0) || (scft > 3) || (runType == G3MP2)) {
+	if (ci || cc || (mp2 > 0) || (scft > 3) || (runType == TypeOfRun::G3MP2)) {
 		dftCheck->SetValue(false);
 		dftCheck->Enable(false);
 		setPaneVisible(DFT_PANE, false);
@@ -1944,9 +1941,9 @@ void InputBuilderWindow::SetupControlItems() {
 		if(dft) setPaneVisible(DFT_PANE, true);
 		else setPaneVisible(DFT_PANE, false);
 	}
-    
-    // ciChoice
-	if((mp2 > 0) || dft || cc || scft == 2 || (runType == G3MP2)) {
+
+	// ciChoice
+	if ((mp2 > 0) || dft || cc || scft == 2 || (runType == TypeOfRun::G3MP2)) {
 		ciChoice->SetSelection(0);
 		ciChoice->Enable(false);
 		ciLabel->Enable(false);
@@ -1955,13 +1952,13 @@ void InputBuilderWindow::SetupControlItems() {
 		ciLabel->Enable(true);
 		ciChoice->SetSelection(ci);
 	}
-    
-    // ccChoice - coupled cluster is only availble for RHF and ROHF. There is a much more limited
+
+	// ccChoice - coupled cluster is only availble for RHF and ROHF. There is a much more limited
 	//				set of options for ROHF, not sure how to handle that here.
 	if ((mp2 > 0) || dft || ci ||
 		((scft > EnumValue(GAMESS_SCFType::GAMESS_RHF)) &&
 		 (scft != EnumValue(GAMESS_SCFType::GAMESS_ROHF))) ||
-		(runType == G3MP2)) {
+		(runType == TypeOfRun::G3MP2)) {
 		ccChoice->SetSelection(0);
 		ccChoice->Enable(false);
 		ccLabel->Enable(false);
@@ -2327,7 +2324,7 @@ void InputBuilderWindow::SetupMP2OptsItems() {
 	mLMOMP2Check->Enable((TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_RHF));
 	mLMOMP2Check->SetValue(TmpInputRec->MP2->GetLMOMP2());
 	//MP2 Prop
-	mMP2PropCheck->Enable((Energy==TmpInputRec->Control->GetRunType()));
+	mMP2PropCheck->Enable((TypeOfRun::Energy == TmpInputRec->Control->GetRunType()));
 	mMP2PropCheck->SetValue(TmpInputRec->MP2->GetMP2Prop());
 	//Trans. method
 	if (TmpInputRec->MP2->GetLMOMP2()) {	//LMOMP2 forces method = 3
@@ -2372,7 +2369,7 @@ void InputBuilderWindow::SetupSCFOptsItems() {
 }
 
 void InputBuilderWindow::SetupStatPointItems() {
-	short RunType = TmpInputRec->Control->GetRunType();
+	TypeOfRun RunType = TmpInputRec->Control->GetRunType();
 
 	wxString temp;
 	//max steps
@@ -2395,7 +2392,8 @@ void InputBuilderWindow::SetupStatPointItems() {
 		float tempf = TmpInputRec->StatPt->GetInitRadius();
 		if (tempf == 0.0) {
 			if (OptMethod == 5) tempf = 0.1f;
-			else if (RunType == 6) tempf = 0.2f;
+			else if (RunType == TypeOfRun::SadPointRun)
+				tempf = 0.2f;
 			else tempf = 0.3f;
 		}
 		temp.Printf(wxT("%g"), tempf);
@@ -2407,7 +2405,8 @@ void InputBuilderWindow::SetupStatPointItems() {
 	//max step size
 	float tempf = TmpInputRec->StatPt->GetMaxRadius();
 	if (tempf == 0.0) {
-		if (RunType == 6) tempf = 0.3f;
+		if (RunType == TypeOfRun::SadPointRun)
+			tempf = 0.3f;
 		else tempf = 0.5;
 	}
 	temp.Printf(wxT("%g"), tempf);
@@ -2420,7 +2419,8 @@ void InputBuilderWindow::SetupStatPointItems() {
 	//Init Hess
 	short HessType = TmpInputRec->StatPt->GetHessMethod();
 	if (!HessType) {
-		if ((RunType == OptimizeRun)||(RunType == G3MP2)) HessType = 1;
+		if ((RunType == TypeOfRun::OptimizeRun) || (RunType == TypeOfRun::G3MP2))
+			HessType = 1;
 		else HessType = 2;
 	}
 	mInitHessRadio->SetSelection(HessType-1);
@@ -2440,7 +2440,7 @@ void InputBuilderWindow::SetupStatPointItems() {
 		mStatPtJumpSizeEdit->Enable(false);
 	}
 	//mode to follow
-	if (RunType == 6) {
+	if (RunType == TypeOfRun::SadPointRun) {
 		mStatPtModeEdit->Enable(true);
 		temp.Printf(wxT("%ld"), TmpInputRec->StatPt->GetModeFollow());
 		mStatPtModeEdit->SetValue(temp);
@@ -3627,7 +3627,8 @@ void InputBuilderWindow::OnInitstepsizeEditUpdated( wxCommandEvent& event )
 		//test against the default
 		double def = 0.3;
 		if (TmpInputRec->StatPt->GetMethod() == 5) def = 0.1;
-		else if (TmpInputRec->Control->GetRunType() == 6) def = 0.2;
+		else if (TmpInputRec->Control->GetRunType() == TypeOfRun::SadPointRun)
+			def = 0.2;
 		if (fabs(t-def) < 1.0e-10) t = 0.0;
 		TmpInputRec->StatPt->SetInitRadius(t);
 	}
@@ -3672,7 +3673,7 @@ void InputBuilderWindow::OnMaxstepsizeEditUpdated( wxCommandEvent& event )
 	if (temp.ToDouble(&t)) {
 		//test against the default
 		double def=0.5;
-		if (TmpInputRec->Control->GetRunType() == 6) def = 0.3;
+		if (TmpInputRec->Control->GetRunType() == TypeOfRun::SadPointRun) def = 0.3;
 		if (fabs(t-def) < 1.0e-10) t = 0.0;
 		TmpInputRec->StatPt->SetMaxRadius(t);
 	}

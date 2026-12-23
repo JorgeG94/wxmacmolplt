@@ -340,7 +340,7 @@ void MP2Group::WriteToFile(BufferFile *File, InputData *IData) {
 		 }},
 		{"MP2PRP",
 		 [](const Context & c) {
-			 return Flag(c.control.GetRunType() <= Energy && c.mp2.GetMP2Prop());
+			 return Flag(c.control.GetRunType() <= TypeOfRun::Energy && c.mp2.GetMP2Prop());
 		 }},
 		{"LMOMP2", [](const Context & c) { return Flag(c.mp2.GetLMOMP2()); }},
 		{"NWORD", [](const Context & c) { return NonZero(c.mp2.Memory); }},
@@ -590,9 +590,11 @@ bool HessianGroup::IsHessianGroupNeeded(const InputData * IData) {
 	bool result = false;
 	//Hessians are computed with runtyp of hessian, optimize or sadpoint
 	//optimize/sadpoint runs using Hess=Calc or hssend=.t.
-	if ((IData->Control->GetRunType() == HessianRun)||
-		(IData->Control->GetRunType() == G3MP2)) result = true;
-	else if ((IData->Control->GetRunType() == OptimizeRun)||(IData->Control->GetRunType() == SadPointRun)) {
+	if ((IData->Control->GetRunType() == TypeOfRun::HessianRun) ||
+		(IData->Control->GetRunType() == TypeOfRun::G3MP2))
+		result = true;
+	else if ((IData->Control->GetRunType() == TypeOfRun::OptimizeRun) ||
+			 (IData->Control->GetRunType() == TypeOfRun::SadPointRun)) {
 		if (IData->StatPt) {
 			if (IData->StatPt->GetHessMethod() == 3) result = true;
 			if (IData->StatPt->GetHessEndFlag()) result = true;
@@ -667,7 +669,7 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	using namespace mmp::deck;
 	struct Context {
 		const StatPtGroup & opt;
-		short runType;
+		TypeOfRun runType;
 		bool trustRadius; ///< RFO and QA step within a trust radius
 	};
 	static const Keyword<Context> keywords[] = {
@@ -704,7 +706,7 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		 }},
 		{"IFOLOW",
 		 [](const Context & c) {
-			 const bool set = c.runType == SadPointRun && c.opt.GetModeFollow() != 1;
+			 const bool set = c.runType == TypeOfRun::SadPointRun && c.opt.GetModeFollow() != 1;
 			 return set ? Int(c.opt.GetModeFollow()) : std::nullopt;
 		 }},
 		{"STPT", [](const Context & c) { return Flag(c.opt.GetStatPoint()); }},
@@ -722,10 +724,11 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		{"NPRT", [](const Context & c) { return Flag(c.opt.AlwaysPrintOrbs(), "1"); }},
 		{"HSSEND", [](const Context & c) { return Flag(c.opt.GetHessEndFlag(), ".t."); }},
 	};
-	short runType = IData->Control->GetRunType();
-		//first determine wether or not the statpt group needs to be punched
-	if ((runType != OptimizeRun)&&(runType != SadPointRun)&&
-		(runType != G3MP2)) return;	//only punch for optimize and sadpoint runs
+	const TypeOfRun runType = IData->Control->GetRunType();
+	//first determine wether or not the statpt group needs to be punched
+	if ((runType != TypeOfRun::OptimizeRun) && (runType != TypeOfRun::SadPointRun) &&
+		(runType != TypeOfRun::G3MP2))
+		return; //only punch for optimize and sadpoint runs
 
 	const bool trustRadius = GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_RFO) ||
 							 GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_QA);
@@ -734,7 +737,7 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	File->WriteLine("$END", true);
 	//When HESS=READ emit a warning so the user knows they must manually add the $HESS group
 	if ((GetHessMethod() == EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Read)) ||
-		((GetHessMethod() == 0) && (runType == SadPointRun))) {
+		((GetHessMethod() == 0) && (runType == TypeOfRun::SadPointRun))) {
 		MessageAlert("You must manually add a $HESS group to the input file!");
 		File->WriteLine("! A $HESS group must be manually added to this file!", true);
 	}

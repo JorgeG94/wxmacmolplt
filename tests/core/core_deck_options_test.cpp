@@ -259,9 +259,9 @@ Setting ScfTypes() {
 }
 Setting RunTypes() {
 	// NumGAMESSRunTypes is one past the last run type; the setter rejects it.
-	return Each<int>("run", Range(Energy, NumGAMESSRunTypes), [](State & s, int v) {
-		s.input->Control->SetRunType(static_cast<TypeOfRun>(v));
-	});
+	return Each<int>(
+		"run", Range(EnumValue(TypeOfRun::Energy), EnumValue(TypeOfRun::NumGAMESSRunTypes)),
+		[](State & s, int v) { s.input->Control->SetRunType(static_cast<TypeOfRun>(v)); });
 }
 Setting MPLevel() {
 	return Flag("mp2", [](State & s) { s.input->Control->SetMPLevel(2); });
@@ -680,19 +680,19 @@ std::string HessianCases() {
 			[group](State & s, double v) { group(s).SetFreqScale(static_cast<float>(v)); }),
 	};
 	m.One("not needed", Nothing);
-	const Apply hessian = [](State & s) { s.input->Control->SetRunType(HessianRun); };
+	const Apply hessian = [](State & s) { s.input->Control->SetRunType(TypeOfRun::HessianRun); };
 	m.Singles("hessian run", hessian, settings);
 	const Apply numeric = [group](State & s) {
-		s.input->Control->SetRunType(HessianRun);
+		s.input->Control->SetRunType(TypeOfRun::HessianRun);
 		group(s).SetAnalyticMethod(false);
 	};
 	m.Singles("seminumeric", numeric, settings);
-	const Apply optimize = [](State & s) { s.input->Control->SetRunType(OptimizeRun); };
+	const Apply optimize = [](State & s) { s.input->Control->SetRunType(TypeOfRun::OptimizeRun); };
 	m.Singles("optimize", optimize, settings);
 	m.Sweep(400, hessian, settings);
 	m.Sweep(200, Nothing, settings);
 	m.One("optimize without a StatPt group", [](State & s) {
-		s.input->Control->SetRunType(OptimizeRun);
+		s.input->Control->SetRunType(TypeOfRun::OptimizeRun);
 		s.input->StatPt.reset();
 	});
 	return m.Text();
@@ -734,12 +734,12 @@ std::string StatPtCases() {
 		Flag("hssend", [](State & s) { s.input->StatPt->SetHessFlag(true); }),
 	};
 	m.One("energy run", Nothing);
-	const Apply optimize = [](State & s) { s.input->Control->SetRunType(OptimizeRun); };
+	const Apply optimize = [](State & s) { s.input->Control->SetRunType(TypeOfRun::OptimizeRun); };
 	m.Singles("optimize", optimize, settings);
-	const Apply sadpoint = [](State & s) { s.input->Control->SetRunType(SadPointRun); };
+	const Apply sadpoint = [](State & s) { s.input->Control->SetRunType(TypeOfRun::SadPointRun); };
 	m.Singles("saddle point", sadpoint, settings);
 	const Apply extras = [](State & s) {
-		s.input->Control->SetRunType(OptimizeRun);
+		s.input->Control->SetRunType(TypeOfRun::OptimizeRun);
 		s.input->StatPt->SetStatPoint(true);
 		s.input->StatPt->SetMaxRadius(0.5f);
 		s.input->StatPt->SetInitRadius(0.25f);
@@ -928,7 +928,10 @@ std::string DeckCases() {
 			 EnumValue(GAMESS_SCFType::GAMESS_GVB), EnumValue(GAMESS_SCFType::GAMESS_MCSCF)},
 			[](State & s, int v) { s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v)); }),
 		Each<int>(
-			"run", {Energy, HessianRun, OptimizeRun, SadPointRun, G3MP2},
+			"run",
+			{EnumValue(TypeOfRun::Energy), EnumValue(TypeOfRun::HessianRun),
+			 EnumValue(TypeOfRun::OptimizeRun), EnumValue(TypeOfRun::SadPointRun),
+			 EnumValue(TypeOfRun::G3MP2)},
 			[](State & s, int v) { s.input->Control->SetRunType(static_cast<TypeOfRun>(v)); }),
 		Flag("mp2",
 			 [](State & s) {

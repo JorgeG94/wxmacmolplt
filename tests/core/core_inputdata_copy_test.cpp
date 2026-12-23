@@ -178,7 +178,7 @@ int main(int argc, char ** argv) {
 		frame->AddAtom(1, CPoint3D(0.0f, 0.757f, -0.469f));
 		frame->AddAtom(1, CPoint3D(0.0f, -0.757f, -0.469f));
 		InputData * options = data.GetInputData();
-		options->Control->SetRunType(HessianRun);
+		options->Control->SetRunType(TypeOfRun::HessianRun);
 		options->MP2.reset(new MP2Group);
 		options->MP2->SetNumCoreElectrons(2);
 		options->MP2->SetMemory(5000000);

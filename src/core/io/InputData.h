@@ -34,12 +34,12 @@
 template <class Enum> constexpr int EnumValue(Enum value) { return static_cast<int>(value); }
 
 /** enum for the set of GAMESS run types. */
-enum TypeOfRun {
-	InvalidRunType=0,
-	Energy=1,
-	GradientRun=2,
+enum class TypeOfRun : int {
+	InvalidRunType = 0,
+	Energy = 1,
+	GradientRun = 2,
 	HessianRun,
-	OptimizeRun=4,
+	OptimizeRun = 4,
 	TrudgeRun,
 	SadPointRun,
 	MinEnergyCrossing,
@@ -69,7 +69,7 @@ enum TypeOfRun {
 	CompRun,
 	NACMERun,
 	QMEFPEARun,
-	
+
 	NumGAMESSRunTypes
 };
 

@@ -41,7 +41,7 @@
 
 long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, float offset)
 {
-	TypeOfRun		runType=InvalidRunType;
+	TypeOfRun runType = TypeOfRun::InvalidRunType;
 	char			LineText[kMaxLineLength+1];
 	bool			FirstFrame = true;
 	long IRCnSkip = Prefs->GetDRCSkip();
@@ -54,13 +54,13 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 	//Determine the specific run type
 	//the 1024 is arbitrary, but if it's not found in the first 1024 bytes it probably isn't there
 	if (Buffer->LocateKeyWord("===== IRC DATA PACKET", 21, 1024)) {
-		runType	= IRCRun;
+		runType = TypeOfRun::IRCRun;
 	} else if (Buffer->LocateKeyWord("===== DRC DATA PACKET", 21, 1024)) {
-		runType = DRCRun;
+		runType = TypeOfRun::DRCRun;
 	} else if (Buffer->LocateKeyWord("===== MD DATA PACKET", 20, 1024)) {
-		runType = MolDynamics;
+		runType = TypeOfRun::MolDynamics;
 	} else if (Buffer->LocateKeyWord("ACCEPTED AT GLOBAL SEARCH POINT", 20, 1024)) {
-		runType = GLOBOPRun;
+		runType = TypeOfRun::GLOBOPRun;
 		FileOffset start = Buffer->GetFilePos();
 		FileOffset fragStart=0;
 		if (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT MULTIPOLE CENTERS", 40)) {
@@ -82,7 +82,8 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 	}
 	if (!Append) { //set the runtype
 		if (!MainData->InputOptions) MainData->InputOptions.reset(new InputData);
-		if (runType) MainData->InputOptions->Control->SetRunType(runType);
+		if (runType != TypeOfRun::InvalidRunType)
+			MainData->InputOptions->Control->SetRunType(runType);
 	}
 	Buffer->SetFilePos(0);
 	std::vector<std::pair <std::string, int> > keywords;
@@ -103,7 +104,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 		if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 		{ throw UserCancel();}
 		//if this is an irc we could pull the point out of the header line
-		if (runType == IRCRun) {
+		if (runType == TypeOfRun::IRCRun) {
 			Buffer->GetLine(LineText);
 			long point=0;
 			long pos = FindKeyWord(LineText, "FOR STEP", 8);
@@ -120,7 +121,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 			nSkip = 0;
 			float xvalue=0.0;
 			double totE=0.0;
-			if (runType == GLOBOPRun) {
+			if (runType == TypeOfRun::GLOBOPRun) {
 				Buffer->BackupnLines(2);	//Need the first line for GlobOp files
 				Buffer->GetLine(LineText);
 				ReadDoubleKeyword(LineText, "ENERGY", totE);
@@ -139,11 +140,11 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 				//second line is the x-axis and total energy, either ttotal or stotal
 				//STOTAL=   1.49848 sqrt(amu)*bohr   tot. E=      -91.6219797490 Hartree
 				Buffer->GetLine(LineText);
-				if (runType == IRCRun) {
+				if (runType == TypeOfRun::IRCRun) {
 					if (!ReadFloatKeyword(LineText, "STOTAL", &xvalue)) {
 						LogMessage("Unable to locate STOTAL in IRC data packet. Unable to position this packet in the sequence.");
 					}
-				} else {	//MD and DRC spell it TTOTAL
+				} else { //MD and DRC spell it TTOTAL
 					if (!ReadFloatKeyword(LineText, "TTOTAL", &xvalue)) {
 						LogMessage("Unable to locate TOTAL in trajectory data packet. Unable to position this packet in the sequence.");
 					}
@@ -164,19 +165,19 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 				lFrame->Energy = totE;
 				// DRCs have an extra line with the kinetic and potential energies
 				//POT. E=        -9.1287351998 kin. E=          .0016326701 Hartree
-				if (runType == DRCRun) {
+				if (runType == TypeOfRun::DRCRun) {
 					//DRCs conserve energy so Tot E == Pot. E + kinetic E.
 					//Thus only need to store two of them.
 					Buffer->GetLine(LineText);
 					double kinE;
 					if (ReadDoubleKeyword(LineText, "KIN. E", kinE))
 						lFrame->SetEnergy(kinE, KineticEnergy);
-				} else if (runType == MolDynamics) {
-				// MD runs have two extra lines for energies
-				//POT. E=        -47726.960743 kcal/mol
-				//kin. E=             7.015829  trans KE=   5.422237  rot KE=   1.593592 kcal/mol
-				//Todo: For MD runs energy is not necessarily conserved so all energies could be stored
-				//Don't have the infrastructure for that at the moment.
+				} else if (runType == TypeOfRun::MolDynamics) {
+					// MD runs have two extra lines for energies
+					//POT. E=        -47726.960743 kcal/mol
+					//kin. E=             7.015829  trans KE=   5.422237  rot KE=   1.593592 kcal/mol
+					//Todo: For MD runs energy is not necessarily conserved so all energies could be stored
+					//Don't have the infrastructure for that at the moment.
 					Buffer->GetLine(LineText);
 					Buffer->GetLine(LineText);
 					double kinE;

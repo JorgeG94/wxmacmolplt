@@ -130,13 +130,13 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		if (MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF)
 			NumBetaUHFOrbs = NumOccBeta;	//Only seperate Beta spin orbs for UHF wavefunctions
 		else NumOccBeta = 0;
-		if (IRCRun==MainData->InputOptions->Control->GetRunType())
+		if (TypeOfRun::IRCRun == MainData->InputOptions->Control->GetRunType())
 			return this->OpenGAMESSIRCLog(Buffer, flip, offset, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
-		if (DRCRun==MainData->InputOptions->Control->GetRunType())
+		if (TypeOfRun::DRCRun == MainData->InputOptions->Control->GetRunType())
 			return this->OpenGAMESSDRC(Buffer, true, Append, flip,offset);
 		else
 			while (lFrame->NextFrame) lFrame = lFrame->NextFrame;
-		if (MainData->InputOptions->Control->GetRunType() == GLOBOPRun)
+		if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::GLOBOPRun)
 			return OpenGAMESSGlobOpLog(Buffer, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
 	} else {
 		MainData->InputOptions.reset(new InputData);
@@ -535,9 +535,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		if (MainData->Basis) MainData->Basis->Normalize(MainData->InputOptions->Control->GetNormP(),
 			MainData->InputOptions->Control->GetNormF());
 			//plot the rms gradient by default for run types: gradient, optimize, and sadpoint
-		if ((MainData->InputOptions->Control->GetRunType()==4)||
-	//		(MainData->InputOptions->Control->GetRunType()==2)|| could add gradient, but output is different
-			(MainData->InputOptions->Control->GetRunType()==6)) {
+		if ((MainData->InputOptions->Control->GetRunType() == TypeOfRun::OptimizeRun) ||
+			//		(MainData->InputOptions->Control->GetRunType()==2)|| could add gradient, but output is different
+			(MainData->InputOptions->Control->GetRunType() == TypeOfRun::SadPointRun)) {
 			GraphOptions * lPOpts = Prefs->GetGraphOptions();
 			EnergyOptions * lEOpts = Prefs->GetEnergyOptions();
 			lEOpts->SetPlotOther(true);
@@ -549,7 +549,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		else if (MainData->InputOptions->Control->GetSCFType() != GAMESS_SCFType::GAMESS_ROHF)
 			NumOccBeta = 0;
 
-		if (MainData->InputOptions->Control->GetRunType() == GLOBOPRun)
+		if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::GLOBOPRun)
 			return OpenGAMESSGlobOpLog(Buffer, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
 
 		HeaderEndPos = Buffer->GetFilePos();
@@ -599,23 +599,23 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		}
 
 	// Switch to DRC routine if neccessary
-		if (MainData->InputOptions->Control->GetRunType() == DRCRun) {
+		if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::DRCRun) {
 			lFrame->Atoms.clear();
 			lFrame->Bonds.clear();
 			return this->OpenGAMESSDRC(Buffer, true, Append, flip,offset);
-		} else if (MainData->InputOptions->Control->GetRunType() == IRCRun) {
+		} else if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::IRCRun) {
 			//Confirm that the first energy is before the start of the IRC
 			if (Buffer->LocateKeyWord("JUMPING OFF SADDLE POINT ALONG THE IMAGINARY NORMAL MODE", 55)) {
 				if (EnergyPos > Buffer->GetFilePos()) {
 					return OpenGAMESSIRCLog(Buffer, flip, offset, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
 				}
 			}
-		} else if (MainData->InputOptions->Control->GetRunType() == VSCFRun) {
+		} else if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::VSCFRun) {
 			//Read in normal modes, if present
 			if (Buffer->LocateKeyWord("NORMAL COORDINATE ANALYSIS", 25, EnergyPos)) 
 				MainData->cFrame->ParseNormalModes(Buffer, ProgressInd, Prefs);
 		}
-		
+
 		if (EnergyPos > 0) {
 			Buffer->SetFilePos(EnergyPos);
 			Buffer->GetLine(LineText);
@@ -869,7 +869,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			}
 		}
 	// Switch to IRC routine if neccessary
-		if (MainData->InputOptions->Control->GetRunType() == IRCRun) {
+		if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::IRCRun) {
 			//If this is an MP2 run need to copy the MP2 energy to the total energy as the IRC
 			//parsing routine only finds the single total energy
 			if (MainData->InputOptions->Control->GetMPLevel()) {
@@ -923,7 +923,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			}
 		}
 		if (!KeyWordFound) {	//This is a last resort in case normal GAMESS energies are missing
-			if (MainData->InputOptions->Control->GetRunType() == OptimizeRun) {
+			if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::OptimizeRun) {
 				if (Buffer->LocateKeyWord("  NSERCH=", 9)) {
 					Buffer->GetLine(LineText);
 					LinePos = FindKeyWord(LineText, "ENERGY=", 7);
@@ -1231,7 +1231,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 	//I am not sure if tdhfx and localized orbitals can be mixed and if so which
 	//would be last so this might should move later.
 	//TDHF extended mode runs produce Raman Intensities in completely separate output
-	if (MainData->InputOptions->Control->GetRunType() == TDHFXRun)
+	if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::TDHFXRun)
 		MainData->cFrame->ParseTDHFXRaman(Buffer, ProgressInd);
 
 //Look for localized orbitals which appear only at the end of a log file
@@ -1435,8 +1435,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		lOpts->SetPlotMPEnergy(true);
 		lOpts->SetPlotEnergy(false);
 	}
-	if ((MainData->InputOptions->Control->GetRunType()==4)||
-		(MainData->InputOptions->Control->GetRunType()==6)) {
+	if ((MainData->InputOptions->Control->GetRunType() == TypeOfRun::OptimizeRun) ||
+		(MainData->InputOptions->Control->GetRunType() == TypeOfRun::SadPointRun)) {
 		MainData->SetCurrentFrame(MainData->GetNumFrames());
 	}
 	return 1;

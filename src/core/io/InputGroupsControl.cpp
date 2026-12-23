@@ -41,7 +41,7 @@ void ControlGroup::InitControlPaneData(void) {
 	SCFType = GAMESS_SCFType::GAMESSDefaultSCFType;
 	MPLevelCIType=MaxIt=Charge=Multiplicity=0;
 	Local = GAMESS_Localization::GAMESS_No_Localization;
-	RunType=InvalidRunType;
+	RunType = TypeOfRun::InvalidRunType;
 	CCType = CCRunType::CC_None;
 }
 void ControlGroup::InitProgPaneData(void) {
@@ -100,13 +100,14 @@ short ControlGroup::GetMPLevel(void) const {	//return the appropriate MP value b
 		(SCFType <= GAMESS_SCFType::GAMESS_ROHF))
 		result = (MPLevelCIType & 0x0F);
 	//MrMP2 energies are also available
-	else if ((SCFType == GAMESS_SCFType::GAMESS_MCSCF) && (RunType != GradientRun) &&
-			 (RunType != HessianRun) && (RunType != OptimizeRun) && (RunType != SadPointRun) &&
-			 (RunType != IRCRun) && (RunType != GradExtrRun) && (RunType != DRCRun))
+	else if ((SCFType == GAMESS_SCFType::GAMESS_MCSCF) && (RunType != TypeOfRun::GradientRun) &&
+			 (RunType != TypeOfRun::HessianRun) && (RunType != TypeOfRun::OptimizeRun) &&
+			 (RunType != TypeOfRun::SadPointRun) && (RunType != TypeOfRun::IRCRun) &&
+			 (RunType != TypeOfRun::GradExtrRun) && (RunType != TypeOfRun::DRCRun))
 		result = (MPLevelCIType & 0x0F);
 	if (MPLevelCIType & 0xF0) result = -1;	//deactivate MP2 when CI is requested
 	if (GetCCType() != CCRunType::CC_None) result = -1;
-	if (GetRunType() == G3MP2) result = -1;
+	if (GetRunType() == TypeOfRun::G3MP2) result = -1;
 	return result;
 }
 CIRunType ControlGroup::SetCIType(CIRunType NewVal) {
@@ -120,101 +121,102 @@ CIRunType ControlGroup::GetCIType(void) const {
 	return (CIRunType) result;
 };
 TypeOfRun ControlGroup::SetRunType(const TypeOfRun & NewRunType) {
-	if ((NewRunType<=0)||(NewRunType>=NumGAMESSRunTypes)) return InvalidRunType;
-	
+	if ((NewRunType <= TypeOfRun::InvalidRunType) || (NewRunType >= TypeOfRun::NumGAMESSRunTypes))
+		return TypeOfRun::InvalidRunType;
+
 	RunType = NewRunType;
 	return RunType;
 }
 TypeOfRun ControlGroup::SetRunType(std::string_view RunText) {
 	const std::string text(RunText); //LocateKeyWord needs the terminator
-	TypeOfRun NewType = InvalidRunType;
+	TypeOfRun NewType = TypeOfRun::InvalidRunType;
 
-	for (int i=1; i<NumGAMESSRunTypes; i++) {
+	for (int i = 1; i < EnumValue(TypeOfRun::NumGAMESSRunTypes); i++) {
 		const char * test = GetGAMESSRunText((TypeOfRun)i);
 		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 9)) {
 			NewType = (TypeOfRun)i;
-			if (NewType == TDHFRun) {
-				test = GetGAMESSRunText(TDHFXRun);
+			if (NewType == TypeOfRun::TDHFRun) {
+				test = GetGAMESSRunText(TypeOfRun::TDHFXRun);
 				if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 9)) {
-					NewType = TDHFXRun;
+					NewType = TypeOfRun::TDHFXRun;
 				}
 			}
 			break;
 		}
 	}
 
-	if (NewType<=0) return InvalidRunType;
-	
+	if (NewType <= TypeOfRun::InvalidRunType) return TypeOfRun::InvalidRunType;
+
 	RunType = NewType;
 	return RunType;
 }
 const char * ControlGroup::GetGAMESSRunText(const TypeOfRun & r) {
 	switch (r) {
-		case Energy:
+		case TypeOfRun::Energy:
 			return "ENERGY";
-		case GradientRun:
+		case TypeOfRun::GradientRun:
 			return "GRADIENT";
-		case HessianRun:
+		case TypeOfRun::HessianRun:
 			return "HESSIAN";
-		case OptimizeRun:
+		case TypeOfRun::OptimizeRun:
 			return "OPTIMIZE";
-		case TrudgeRun:
+		case TypeOfRun::TrudgeRun:
 			return "TRUDGE";
-		case SadPointRun:
+		case TypeOfRun::SadPointRun:
 			return "SADPOINT";
-		case MinEnergyCrossing:
+		case TypeOfRun::MinEnergyCrossing:
 			return "MEX";
-		case IRCRun:
+		case TypeOfRun::IRCRun:
 			return "IRC";
-		case MolDynamics:
+		case TypeOfRun::MolDynamics:
 			return "MD";
-		case GradExtrRun:
+		case TypeOfRun::GradExtrRun:
 			return "GRADEXTR";
-		case DRCRun:
+		case TypeOfRun::DRCRun:
 			return "DRC";
-		case SurfaceRun:
+		case TypeOfRun::SurfaceRun:
 			return "SURFACE";
-		case G3MP2:
+		case TypeOfRun::G3MP2:
 			return "G3MP2";
-		case PropRun:
+		case TypeOfRun::PropRun:
 			return "PROP";
-		case TransitnRun:
+		case TypeOfRun::TransitnRun:
 			return "TRANSITN";
-		case SpinOrbitRun:
+		case TypeOfRun::SpinOrbitRun:
 			return "SPINORBT";
-		case FFieldRun:
+		case TypeOfRun::FFieldRun:
 			return "FFIELD";
-		case TDHFRun:
+		case TypeOfRun::TDHFRun:
 			return "TDHF";
-		case TDHFXRun:
+		case TypeOfRun::TDHFXRun:
 			return "TDHFX";
-		case GLOBOPRun:
+		case TypeOfRun::GLOBOPRun:
 			return "GLOBOP";
-		case VSCFRun:
+		case TypeOfRun::VSCFRun:
 			return "VSCF";
-		case OptFMORun:
+		case TypeOfRun::OptFMORun:
 			return "OPTFMO";
-		case RamanRun:
+		case TypeOfRun::RamanRun:
 			return "RAMAN";
-		case NMRRun:
+		case TypeOfRun::NMRRun:
 			return "NMR";
-		case EDARun:
+		case TypeOfRun::EDARun:
 			return "EDARun";
-		case MakeEFPRun:
+		case TypeOfRun::MakeEFPRun:
 			return "MAKEFP";
-		case FreeStateFMORun:
+		case TypeOfRun::FreeStateFMORun:
 			return "FMO0";
-		case FMOHESSRun:
+		case TypeOfRun::FMOHESSRun:
 			return "FMOHESS";
-		case GAMMARun:
+		case TypeOfRun::GAMMARun:
 			return "GAMMA";
-		case ConicalRun:
+		case TypeOfRun::ConicalRun:
 			return "CONICAL";
-		case CompRun:
+		case TypeOfRun::CompRun:
 			return "COMP";
-		case NACMERun:
+		case TypeOfRun::NACMERun:
 			return "NACME";
-		case QMEFPEARun:
+		case TypeOfRun::QMEFPEARun:
 			return "QMEFPEA";
 		default:
 			return "unknown";
@@ -696,7 +698,7 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		{"RUNTYP",
 		 [](const Context & c) {
 			 const TypeOfRun t = c.control.GetRunType();
-			 return Text(GetGAMESSRunText(t <= InvalidRunType ? Energy : t));
+			 return Text(GetGAMESSRunText(t <= TypeOfRun::InvalidRunType ? TypeOfRun::Energy : t));
 		 }},
 		{"EXETYP",
 		 [](const Context & c) { //FRIEND replaces EXETYP

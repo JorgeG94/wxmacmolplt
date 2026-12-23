@@ -39,9 +39,9 @@ void CheckModeFollow() {
 /// Setters given an enum value outside its range keep what they had.
 void CheckEnumRanges() {
 	ControlGroup control;
-	control.SetRunType(NACMERun);
-	control.SetRunType(NumGAMESSRunTypes);
-	Check(control.GetRunType() == NACMERun, "SetRunType rejects NumGAMESSRunTypes");
+	control.SetRunType(TypeOfRun::NACMERun);
+	control.SetRunType(TypeOfRun::NumGAMESSRunTypes);
+	Check(control.GetRunType() == TypeOfRun::NACMERun, "SetRunType rejects NumGAMESSRunTypes");
 	control.SetSCFType(GAMESS_SCFType::GAMESS_RHF);
 	Check(control.SetSCFType("invalid") == GAMESS_SCFType::GAMESS_Invalid_SCFType &&
 			  control.GetSCFType() == GAMESS_SCFType::GAMESS_RHF,

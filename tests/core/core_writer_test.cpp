@@ -255,7 +255,8 @@ void EnsureHessianGroup(InputData & input) {
 
 std::string RunTypeDecks() {
 	std::string all;
-	for (int type = Energy; type < NumGAMESSRunTypes; type++) {
+	for (int type = EnumValue(TypeOfRun::Energy); type < EnumValue(TypeOfRun::NumGAMESSRunTypes);
+		 type++) {
 		all += Section(ControlGroup::GetGAMESSRunText(static_cast<TypeOfRun>(type)),
 			WaterDeck([type](MoleculeData &, InputData & input) {
 				input.Control->SetRunType(static_cast<TypeOfRun>(type));
@@ -451,36 +452,40 @@ std::string StatPtDecks() {
 	std::string all;
 	for (int method = EnumValue(OptMethod::StatPt_OptMethod_NR);
 		 method < EnumValue(OptMethod::NumberStatPtOptMethods); method++) {
-		all += Section(std::string("optimize with ") + StatPtGroup::GetMethodText(static_cast<OptMethod>(method)),
-			WaterDeck([method](MoleculeData &, InputData & input) {
-				input.Control->SetRunType(OptimizeRun);
-				input.StatPt->SetMethod(static_cast<short>(method));
-			}));
+		all += Section(std::string("optimize with ") +
+						   StatPtGroup::GetMethodText(static_cast<OptMethod>(method)),
+					   WaterDeck([method](MoleculeData &, InputData & input) {
+						   input.Control->SetRunType(TypeOfRun::OptimizeRun);
+						   input.StatPt->SetMethod(static_cast<short>(method));
+					   }));
 	}
-	all += Section("saddle point with every option", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetRunType(SadPointRun);
-		input.StatPt->SetOptConvergance(0.0001f);
-		input.StatPt->SetMaxSteps(50);
-		input.StatPt->SetInitRadius(0.3f);
-		input.StatPt->SetMaxRadius(0.7f);
-		input.StatPt->SetMinRadius(0.05f);
-		input.StatPt->SetStatJump(0.02f);
-		input.StatPt->SetModeFollow(2);
-		input.StatPt->SetHessMethod(
-			static_cast<short>(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
-		input.StatPt->SetHessRecalcInterval(5);
-		input.StatPt->SetRadiusUpdate(true);
-		input.StatPt->SetStatPoint(true);
-		input.StatPt->SetAlwaysPrintOrbs(true);
-		input.StatPt->SetHessFlag(true);
-	}));
+	all +=
+		Section("saddle point with every option", WaterDeck([](MoleculeData &, InputData & input) {
+					input.Control->SetRunType(TypeOfRun::SadPointRun);
+					input.StatPt->SetOptConvergance(0.0001f);
+					input.StatPt->SetMaxSteps(50);
+					input.StatPt->SetInitRadius(0.3f);
+					input.StatPt->SetMaxRadius(0.7f);
+					input.StatPt->SetMinRadius(0.05f);
+					input.StatPt->SetStatJump(0.02f);
+					input.StatPt->SetModeFollow(2);
+					input.StatPt->SetHessMethod(
+						static_cast<short>(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
+					input.StatPt->SetHessRecalcInterval(5);
+					input.StatPt->SetRadiusUpdate(true);
+					input.StatPt->SetStatPoint(true);
+					input.StatPt->SetAlwaysPrintOrbs(true);
+					input.StatPt->SetHessFlag(true);
+				}));
 	for (int update = EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Guess);
 		 update < EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods); update++) {
-		all += Section(std::string("optimize, Hessian ") + StatPtGroup::GetHessUpdateMethodText(static_cast<HessUpdateMethod>(update)),
-			WaterDeck([update](MoleculeData &, InputData & input) {
-				input.Control->SetRunType(OptimizeRun);
-				input.StatPt->SetHessMethod(static_cast<short>(update));
-			}));
+		all +=
+			Section(std::string("optimize, Hessian ") +
+						StatPtGroup::GetHessUpdateMethodText(static_cast<HessUpdateMethod>(update)),
+					WaterDeck([update](MoleculeData &, InputData & input) {
+						input.Control->SetRunType(TypeOfRun::OptimizeRun);
+						input.StatPt->SetHessMethod(static_cast<short>(update));
+					}));
 	}
 	return all;
 }
@@ -488,20 +493,20 @@ std::string StatPtDecks() {
 std::string HessianDecks() {
 	std::string all;
 	all += Section("defaults", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetRunType(HessianRun);
-		input.Hessian.reset(new HessianGroup);
-	}));
+					   input.Control->SetRunType(TypeOfRun::HessianRun);
+					   input.Hessian.reset(new HessianGroup);
+				   }));
 	all += Section("every option", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Control->SetRunType(HessianRun);
-		input.Hessian.reset(new HessianGroup);
-		input.Hessian->SetAnalyticMethod(false);
-		input.Hessian->SetDoubleDiff(true);
-		input.Hessian->SetPurify(true);
-		input.Hessian->SetPrintFC(true);
-		input.Hessian->SetVibAnalysis(true);
-		input.Hessian->SetDisplacementSize(0.02f);
-		input.Hessian->SetFreqScale(0.9f);
-	}));
+					   input.Control->SetRunType(TypeOfRun::HessianRun);
+					   input.Hessian.reset(new HessianGroup);
+					   input.Hessian->SetAnalyticMethod(false);
+					   input.Hessian->SetDoubleDiff(true);
+					   input.Hessian->SetPurify(true);
+					   input.Hessian->SetPrintFC(true);
+					   input.Hessian->SetVibAnalysis(true);
+					   input.Hessian->SetDisplacementSize(0.02f);
+					   input.Hessian->SetFreqScale(0.9f);
+				   }));
 	return all;
 }
 
