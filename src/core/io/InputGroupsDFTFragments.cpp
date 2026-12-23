@@ -11,6 +11,7 @@
 
 #include "Globals.h"
 #include "InputData.h"
+#include "InputDataKeywords.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "myFiles.h"
@@ -269,17 +270,17 @@ const char * DFTGroup::GetFunctionalText(void) const {
 	}
 	return NULL;
 }
-short DFTGroup::SetFunctional(const char * DFT_Type) {
+short DFTGroup::SetFunctional(std::string_view DFT_Type) {
 	if (MethodGrid()) {
 		for (int i=invalidDFTGrid+1; i<NumberGRIDDFTFuncs; i++) {
-			if (!strcasecmp(DFT_Type, GetDFTGridFuncText((DFTFunctionalsGrid) i))) {
+			if (mmp::deck::IsKeyword(DFT_Type, GetDFTGridFuncText((DFTFunctionalsGrid)i))) {
 				SetFunctional((DFTFunctionalsGrid) i);
 				break;
 			}
 		}
 	} else {
 		for (int i=invalidDFTGridFreeType+1; i<NumberDFTGridFreeFuncs; i++) {
-			if (!strcasecmp(DFT_Type, GetDFTGridFreeFuncText((DFTFunctionalsGridFree) i))) {
+			if (mmp::deck::IsKeyword(DFT_Type, GetDFTGridFreeFuncText((DFTFunctionalsGridFree)i))) {
 				SetFunctional((DFTFunctionalsGridFree) i);
 				break;
 			}
@@ -455,28 +456,28 @@ const char * EffectiveFragmentsGroup::ConvertPositionMethodToText(EFRAG_Position
 	}
 	return "invalid";
 }
-bool EffectiveFragmentsGroup::SetCoordinatesType(const char * tag) {
-	if (!strcasecmp(tag, ConvertCoordToText(0))) {
+bool EffectiveFragmentsGroup::SetCoordinatesType(std::string_view tag) {
+	if (mmp::deck::IsKeyword(tag, ConvertCoordToText(0))) {
 		UseCartesianCoordinates(true);
 		return true;
-	} else if (!strcasecmp(tag, ConvertCoordToText(1))) {
+	} else if (mmp::deck::IsKeyword(tag, ConvertCoordToText(1))) {
 		UseInternalCoordinates(true);
 		return true;
 	}
 	return false;
 }
-bool EffectiveFragmentsGroup::SetPolMethod(const char * tag) {
+bool EffectiveFragmentsGroup::SetPolMethod(std::string_view tag) {
 	for (int i=FRGSCF_PolMethod; i<NumEFragPolMethods; i++) {
-		if (!strcasecmp(tag, ConvertPolMethodToText((EFRAG_PolMethods) i))) {
+		if (mmp::deck::IsKeyword(tag, ConvertPolMethodToText((EFRAG_PolMethods)i))) {
 			PolMethod((EFRAG_PolMethods) i);
 			return true;
 		}
 	}
 	return false;
 }
-bool EffectiveFragmentsGroup::SetPositionType(const char * tag) {
+bool EffectiveFragmentsGroup::SetPositionType(std::string_view tag) {
 	for (int i=Optimize_Position; i<NumEFragPositionTypes; i++) {
-		if (!strcasecmp(tag, ConvertPositionMethodToText((EFRAG_PositionTypes) i))) {
+		if (mmp::deck::IsKeyword(tag, ConvertPositionMethodToText((EFRAG_PositionTypes)i))) {
 			PositionMethod((EFRAG_PositionTypes) i);
 			return true;
 		}

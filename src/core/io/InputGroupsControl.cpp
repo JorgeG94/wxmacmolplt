@@ -75,10 +75,10 @@ const char * ControlGroup::GAMESSSCFTypeToText(GAMESS_SCFType t) {
 	}
 	return "invalid";
 }
-GAMESS_SCFType ControlGroup::SetSCFType(const char *SCFText) {
+GAMESS_SCFType ControlGroup::SetSCFType(std::string_view SCFText) {
 	GAMESS_SCFType temp = GAMESS_Invalid_SCFType;
 	for (int i=1; i<NumGAMESSSCFTypes; i++) {
-		if (!strcasecmp(SCFText, GAMESSSCFTypeToText((GAMESS_SCFType) i))) {
+		if (mmp::deck::IsKeyword(SCFText, GAMESSSCFTypeToText((GAMESS_SCFType)i))) {
 			temp = (GAMESS_SCFType) i;
 			break;
 		}
@@ -121,16 +121,17 @@ TypeOfRun ControlGroup::SetRunType(const TypeOfRun & NewRunType) {
 	RunType = NewRunType;
 	return RunType;
 }
-TypeOfRun ControlGroup::SetRunType(const char *RunText) {
+TypeOfRun ControlGroup::SetRunType(std::string_view RunText) {
+	const std::string text(RunText); //LocateKeyWord needs the terminator
 	TypeOfRun NewType = InvalidRunType;
 
 	for (int i=1; i<NumGAMESSRunTypes; i++) {
 		const char * test = GetGAMESSRunText((TypeOfRun)i);
-		if (-1<LocateKeyWord(RunText, test, strlen(test), 9)) {
+		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 9)) {
 			NewType = (TypeOfRun)i;
 			if (NewType == TDHFRun) {
 				test = GetGAMESSRunText(TDHFXRun);
-				if (-1<LocateKeyWord(RunText, test, strlen(test), 9)) {
+				if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 9)) {
 					NewType = TDHFXRun;
 				}
 			}
@@ -259,12 +260,13 @@ CCRunType ControlGroup::SetCCType(CCRunType n) {
 	if ((n >= CC_None)&&(n < NumCCTypes)) CCType = n;
 	return CCType;
 }
-CCRunType ControlGroup::SetCCType(const char * n) {
+CCRunType ControlGroup::SetCCType(std::string_view n) {
+	const std::string text(n); //LocateKeyWord needs the terminator
 	CCRunType NewType = CC_None;
 	
 	for (int i=1; i<NumCCTypes; i++) {
 		const char * test = GetGAMESSCCType((CCRunType)i);
-		if (-1<LocateKeyWord(n, test, strlen(test), 8)) {
+		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 8)) {
 			NewType = (CCRunType)i;
 			break;
 		}
@@ -288,8 +290,7 @@ short ControlGroup::GetExeType(void) {
 	if (0<=LocateKeyWord(ExeType->c_str(), "DEBUG", 5,5)) return 2;
 	return 3;
 }
-short ControlGroup::SetExeType(const char *ExeText) {
-	if (ExeText==NULL) return 0;
+short ControlGroup::SetExeType(const std::string & ExeText) {
 	ExeType = ExeText;
 	return static_cast<short>(ExeType->size());
 }
@@ -303,14 +304,21 @@ short ControlGroup::SetExeType(short NewType) {
 	}
 	return NewType;
 }
-CIRunType ControlGroup::SetCIType(const char * CIText) {
+CIRunType ControlGroup::SetCIType(std::string_view CIText) {
+	const std::string text(CIText); //FindKeyWord needs the terminator
 	CIRunType newType = CI_None;
-	if (-1<FindKeyWord(CIText, "GUGA", 4)) newType = CI_GUGA;
-	else if (-1<FindKeyWord(CIText, "ALDET", 5)) newType = CI_ALDET;
-	else if (-1<FindKeyWord(CIText, "ORMAS", 5)) newType = CI_ORMAS;
-	else if (-1<FindKeyWord(CIText, "CIS", 3)) newType = CI_CIS;
-	else if (-1<FindKeyWord(CIText, "FSOCI", 5)) newType = CI_FSOCI;
-	else if (-1<FindKeyWord(CIText, "GENCI", 5)) newType = CI_GENCI;
+	if (-1 < FindKeyWord(text.c_str(), "GUGA", 4))
+		newType = CI_GUGA;
+	else if (-1 < FindKeyWord(text.c_str(), "ALDET", 5))
+		newType = CI_ALDET;
+	else if (-1 < FindKeyWord(text.c_str(), "ORMAS", 5))
+		newType = CI_ORMAS;
+	else if (-1 < FindKeyWord(text.c_str(), "CIS", 3))
+		newType = CI_CIS;
+	else if (-1 < FindKeyWord(text.c_str(), "FSOCI", 5))
+		newType = CI_FSOCI;
+	else if (-1 < FindKeyWord(text.c_str(), "GENCI", 5))
+		newType = CI_GENCI;
 	return SetCIType(newType);
 }
 const char * ControlGroup::GetCIType(const CIRunType & citype) const {
@@ -339,10 +347,10 @@ GAMESS_Localization ControlGroup::SetLocal(GAMESS_Localization NewVal) {
 	if ((NewVal>=GAMESS_No_Localization)&&(NewVal<NumGAMESSLocalizations)) Local = NewVal;
 	return Local;
 }
-GAMESS_Localization ControlGroup::SetLocal(const char * t) {
+GAMESS_Localization ControlGroup::SetLocal(std::string_view t) {
 	GAMESS_Localization temp = Invalid_Localization;
 	for (int i=0; i<NumGAMESSLocalizations; i++) {
-		if (!strcasecmp(t, GAMESSLocalizationToText((GAMESS_Localization) i))) {
+		if (mmp::deck::IsKeyword(t, GAMESSLocalizationToText((GAMESS_Localization)i))) {
 			temp = (GAMESS_Localization) i;
 			break;
 		}
@@ -384,10 +392,10 @@ const char * ControlGroup::GetFriendText(FriendType f) {
 	}
 	return "invalid";	//Getting to here indicates a bad value
 }
-FriendType ControlGroup::TextToFriend(const char * c) {
+FriendType ControlGroup::TextToFriend(std::string_view c) {
 	FriendType result = Friend_None;
 	for (int i=0; i<NumFriendTypes; i++) {
-		if (!strcasecmp(c, GetFriendText((FriendType) i))) {
+		if (mmp::deck::IsKeyword(c, GetFriendText((FriendType)i))) {
 			result = (FriendType) i;
 			break;
 		}
@@ -398,9 +406,7 @@ FriendType ControlGroup::SetFriend(FriendType NewValue) {
 	if ((NewValue >= Friend_None)&&(NewValue < NumFriendTypes)) Friend = NewValue;
 	return (FriendType)Friend;
 }
-FriendType ControlGroup::SetFriend(const char * c) {
-	return SetFriend(TextToFriend(c));
-}
+FriendType ControlGroup::SetFriend(std::string_view c) { return SetFriend(TextToFriend(c)); }
 short ControlGroup::SetCharge(short NewCharge) {
 	Charge = NewCharge;
 	return Charge;

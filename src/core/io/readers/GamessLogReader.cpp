@@ -215,7 +215,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		//				if (Buffer->LocateKeyWord("RUN TITLE", 9, EnergyPos)) {	//Read the 1 line run label
 							Buffer->SkipnLines(2);
 							Buffer->GetLine(LineText);
-							MainData->InputOptions->Data->SetTitle(LineText, strlen(LineText));
+							MainData->InputOptions->Data->SetTitle(LineText);
 		//				}
 						break;
 					case pointGroup:

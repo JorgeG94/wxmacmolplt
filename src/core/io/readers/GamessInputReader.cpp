@@ -87,7 +87,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 			if (ReadStringKeyword(Line, "COORD", token))
 				MainData->InputOptions->Data->SetCoordType(token);
 			if (ReadStringKeyword(Line, "UNITS", token))
-				MainData->InputOptions->Data->SetUnits(token);
+				MainData->InputOptions->Data->SetUnitsFromText(token);
 			if (ReadLongKeyword(Line, "ICHARG", &nAtoms))
 				MainData->InputOptions->Control->SetCharge(nAtoms);
 			if (ReadStringKeyword(Line, "LOCAL", token))
@@ -399,7 +399,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	if (Buffer->FindGroup("DATA")) {
 		Buffer->SkipnLines(1);
 		Buffer->GetLine(Line);	//1st line is a title line
-		MainData->InputOptions->Data->SetTitle(Line, strlen(Line));
+		MainData->InputOptions->Data->SetTitle(Line);
 		Buffer->GetLine(Line);	//2nd line contains the point group
 		if (FindKeyWord(Line, "$END", 4) < 0) {	// Make sure we're not at $END
 			scanerr = sscanf(Line, "%s %ld", token, &nAtoms);

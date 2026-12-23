@@ -301,10 +301,11 @@ const char * MP2Group::GetAOIntMethodText(void) const {
 	if (AOInts == 1) return "DUP";
 	return "DIST";
 }
-void MP2Group::SetAOIntMethod(const char * t) {
-	if (!t) return;
-	if (!strcasecmp(t, "DUP")) AOInts = 1;
-	else if (!strcasecmp(t, "DIST")) AOInts = 2;
+void MP2Group::SetAOIntMethod(std::string_view t) {
+	if (mmp::deck::IsKeyword(t, "DUP"))
+		AOInts = 1;
+	else if (mmp::deck::IsKeyword(t, "DIST"))
+		AOInts = 2;
 }
 char MP2Group::SetAOIntMethod(char NewMethod) {
 	if ((NewMethod == 1)||(NewMethod == 2)) AOInts = NewMethod;
@@ -626,9 +627,9 @@ const char * StatPtGroup::GetMethodText(OptMethod type) {
 	}
 	return "invalid";
 }
-bool StatPtGroup::SetMethod(const char * text) {
+bool StatPtGroup::SetMethod(std::string_view text) {
 	for (int i=StatPt_OptMethod_NR; i<NumberStatPtOptMethods; i++) {
-		if (!strcasecmp(text, GetMethodText((OptMethod) i))) {
+		if (mmp::deck::IsKeyword(text, GetMethodText((OptMethod)i))) {
 			SetMethod(i);
 			return true;
 		}
@@ -648,9 +649,9 @@ const char * StatPtGroup::GetHessUpdateMethodText(HessUpdateMethod type) {
 	}
 	return "invalid";
 }
-bool StatPtGroup::SetHessMethod(const char * text) {
+bool StatPtGroup::SetHessMethod(std::string_view text) {
 	for (int i=StatPt_HessUpdateMethod_Guess; i<NumberStatPtHessUpdateMethods; i++) {
-		if (!strcasecmp(text, GetHessUpdateMethodText((HessUpdateMethod) i))) {
+		if (mmp::deck::IsKeyword(text, GetHessUpdateMethodText((HessUpdateMethod)i))) {
 			SetHessMethod(i);
 			return true;
 		}

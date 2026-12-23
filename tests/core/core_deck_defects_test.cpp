@@ -70,6 +70,17 @@ void CheckEnumRanges() {
 	data.SetPointGroup(GAMESS_O);
 	Check(data.SetPointGroup(NumberGAMESSPointGroups) == -1 && data.GetPointGroup() == GAMESS_O,
 		  "SetPointGroup rejects NumberGAMESSPointGroups");
+	data.SetPointGroup("c3v extra");
+	Check(data.GetPointGroup() == GAMESS_O, "SetPointGroup rejects text after the name");
+	data.SetPointGroup("c3v");
+	Check(data.GetPointGroup() == GAMESS_CNV && data.GetPointGroupOrder() == 3,
+		  "SetPointGroup reads the order of a lower case name");
+	//the third character of an S name holds the order: here there is none
+	Check(data.SetPointGroup("s2") == invalidPGroup && data.GetPointGroup() == GAMESS_CNV,
+		  "SetPointGroup rejects a two character S name");
+	Check(data.SetTitle("  \t ") == 0 && data.SetTitle("") == 0, "SetTitle of blank text");
+	Check(data.SetTitle(" one\ntwo ") == 3 && std::string(data.GetTitle()) == "one",
+		  "SetTitle keeps the first line without surrounding blanks");
 
 	StatPtGroup opt;
 	opt.SetMethod(static_cast<short>(StatPt_OptMethod_ConOpt));

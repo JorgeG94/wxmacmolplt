@@ -83,29 +83,30 @@ const char * DataGroup::GetGAMESSPointGroupText(GAMESSPointGroup p) {
 	}
 	return "invalid";
 }
-short DataGroup::SetPointGroup(char *GroupText) {
+short DataGroup::SetPointGroup(std::string_view GroupText) {
 	GAMESSPointGroup NewPGroup=invalidPGroup;
-	
-	for (int i=0; i<5; i++) {
-		if (!GroupText[i]) break;
-		if ((GroupText[i]>96)&&(GroupText[i]<123)) GroupText[i] = GroupText[i] - 32;
+	std::string name(GroupText); //rewritten below to the generic name, order N
+
+	for (std::size_t i = 0; i < 5 && i < name.size(); i++) {
+		if ((name[i] > 96) && (name[i] < 123)) name[i] = name[i] - 32;
 	}
-	if (std::toupper(GroupText[0]) == 'S') {
-		PGroupOrder = GroupText[2] - 48;
-		GroupText[2]='N';
+	if (std::toupper(static_cast<unsigned char>(name[0])) == 'S') {
+		//S2n: the order is the third character, absent in a short name
+		PGroupOrder = (name.size() > 2 ? name[2] : '\0') - 48;
+		if (name.size() > 2) name[2] = 'N';
 	} else {
-		int i=0;
-		while (GroupText[i]&&(GroupText[i]!=' ')) {
-			if (isdigit(GroupText[i])&&(GroupText[i]!='1')) {
-				PGroupOrder = GroupText[i] - 48;	//single digit coverted to decimal digit
-				GroupText[i]='N';
+		std::size_t i = 0;
+		while (i < name.size() && (name[i] != ' ')) {
+			if (isdigit(static_cast<unsigned char>(name[i])) && (name[i] != '1')) {
+				PGroupOrder = name[i] - 48; //single digit coverted to decimal digit
+				name[i] = 'N';
 			}
 			i++;
 		}
 	}
 
 	for (int i=1; i<NumberGAMESSPointGroups; i++) {
-		if (strcasecmp(GroupText, GetGAMESSPointGroupText((GAMESSPointGroup) i))==0) {
+		if (mmp::deck::IsKeyword(name, GetGAMESSPointGroupText((GAMESSPointGroup)i))) {
 			NewPGroup = (GAMESSPointGroup) i;
 			break;
 		}
@@ -121,15 +122,15 @@ short DataGroup::SetPointGroupOrder(short NewOrder) {
 	if (NewOrder > 0) PGroupOrder = NewOrder;
 	return PGroupOrder;
 }
-short DataGroup::SetTitle(const char *NewTitle, long length) {
+short DataGroup::SetTitle(std::string_view NewTitle) {
 	Title.clear();
 
-	if (length == -1) length = strlen(NewTitle);
+	long length = static_cast<long>(NewTitle.size());
 
-		long TitleStart=0, TitleEnd=length-1, i, j;
-		//Strip blanks of both ends of title
-	while ((NewTitle[TitleStart] <= ' ')&&(TitleStart<length)) TitleStart ++;
-	while ((NewTitle[TitleEnd] <= ' ')&&(TitleEnd>0)) TitleEnd --;
+	long TitleStart = 0, TitleEnd = length - 1, i, j;
+	//Strip blanks of both ends of title
+	while ((TitleStart < length) && (NewTitle[TitleStart] <= ' ')) TitleStart++;
+	while ((TitleEnd > 0) && (NewTitle[TitleEnd] <= ' ')) TitleEnd--;
 	length = TitleEnd - TitleStart + 1;
 
 	if (length <= 0) return 0;
@@ -166,10 +167,10 @@ const char * DataGroup::GetCoordTypeText(CoordinateType t) {
 	}
 	return "invalid";
 }
-CoordinateType DataGroup::SetCoordType(const char * CoordText) {
+CoordinateType DataGroup::SetCoordType(std::string_view CoordText) {
 	CoordinateType NewCoord = invalidCoordinateType;
 	for (int i=1; i<NumberCoordinateTypes; i++) {
-		if (strcasecmp(CoordText, GetCoordTypeText((CoordinateType) i))==0) {
+		if (mmp::deck::IsKeyword(CoordText, GetCoordTypeText((CoordinateType)i))) {
 			NewCoord = (CoordinateType) i;
 			break;
 		}
@@ -188,12 +189,12 @@ bool DataGroup::SetUnits(bool NewType) {
 	if (NewType) Options += 1;
 	return GetUnits();
 }
-int DataGroup::SetUnits(const char * u) {
+int DataGroup::SetUnitsFromText(std::string_view u) {
 	int rval = -1;
-	if (!strcasecmp(u, "ANGS")) {
+	if (mmp::deck::IsKeyword(u, "ANGS")) {
 		SetUnits(false);
 		rval = 0;
-	} else if (!strcasecmp(u, "BOHR")) {
+	} else if (mmp::deck::IsKeyword(u, "BOHR")) {
 		SetUnits(true);
 		rval = 1;
 	}
@@ -455,12 +456,13 @@ const char * GuessGroup::GetGuessText(void) const {
 
 	return ConvertGuessType(value);
 }
-short GuessGroup::SetGuess(const char * GuessText) {
+short GuessGroup::SetGuess(std::string_view GuessText) {
+	const std::string text(GuessText); //LocateKeyWord needs the terminator
 	short NewGuess = -1;
 
 	for (int i=1; i<NumberGuessTypes; i++) {
 		const char * val = ConvertGuessType(i);
-		if (-1<LocateKeyWord(GuessText, val, strlen(val), 7)) {
+		if (-1 < LocateKeyWord(text.c_str(), val, strlen(val), 7)) {
 			NewGuess = i;
 			break;
 		}

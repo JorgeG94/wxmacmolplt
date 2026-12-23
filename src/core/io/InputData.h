@@ -27,6 +27,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 
 /** enum for the set of GAMESS run types. */
 enum TypeOfRun {
@@ -166,7 +167,7 @@ class ControlGroup {
 			//bit 8		NormP;
 	public:		//Public data access functions
 		GAMESS_SCFType SetSCFType(GAMESS_SCFType NewSCFType);
-		GAMESS_SCFType SetSCFType(const char *SCFText);
+		GAMESS_SCFType SetSCFType(std::string_view SCFText);
 		const char * GetSCFTypeText(void) const {return GAMESSSCFTypeToText(SCFType);};
 		static const char * GAMESSSCFTypeToText(GAMESS_SCFType t);
 		inline GAMESS_SCFType GetSCFType(void) const {return SCFType;};
@@ -175,9 +176,9 @@ class ControlGroup {
 		CIRunType GetCIType(void) const;
 		const char * GetCIType(const CIRunType &) const;
 		CIRunType SetCIType(CIRunType NewVal);
-		CIRunType SetCIType(const char * CIText);
+		CIRunType SetCIType(std::string_view CIText);
 		TypeOfRun SetRunType(const TypeOfRun & NewRunType);
-		TypeOfRun SetRunType(const char *RunText);
+		TypeOfRun SetRunType(std::string_view RunText);
 		/** Routine to convert the TypeOfRun enum into a char string containing
 		 the standard GAMESS Run type.
 		 @param r The TypeOfRun identifier
@@ -185,7 +186,7 @@ class ControlGroup {
 		static const char * GetGAMESSRunText(const TypeOfRun & r);
 		inline TypeOfRun GetRunType(void) const {return RunType;};
 		short GetExeType(void);
-		short SetExeType(const char *ExeText);
+		short SetExeType(const std::string & ExeText);
 		short SetExeType(short NewType);
 		short SetMaxIt(short NumIt);
 		inline short GetMaxIt(void) {return MaxIt;};
@@ -193,15 +194,15 @@ class ControlGroup {
 		inline short GetCharge(void) {return Charge;};
 		short SetMultiplicity(short NewMult);
 		inline short GetMultiplicity(void) {return Multiplicity;};
-		GAMESS_Localization SetLocal(const char *LocalText);
+		GAMESS_Localization SetLocal(std::string_view LocalText);
 		GAMESS_Localization SetLocal(GAMESS_Localization NewLocal);
 		inline GAMESS_Localization GetLocal(void) const {return Local;};
 		static const char * GAMESSLocalizationToText(GAMESS_Localization t);
 		const char * GetLocalText(void) const {return GAMESSLocalizationToText(Local);};
-		FriendType SetFriend(const char *FriendText);
+		FriendType SetFriend(std::string_view FriendText);
 		FriendType SetFriend(FriendType NewFriend);
 		static const char * GetFriendText(FriendType f);
-		static FriendType TextToFriend(const char * c);
+		static FriendType TextToFriend(std::string_view c);
 		inline FriendType GetFriend(void) const {return Friend;};
 		inline const char * GetFriendText(void) const {return GetFriendText(Friend);};
 		bool SetMolPlot(bool State);
@@ -223,8 +224,8 @@ class ControlGroup {
 		CCRunType GetCCType(void) const;
 		static const char * GetGAMESSCCType(const CCRunType & );
 		CCRunType SetCCType(CCRunType n);
-		CCRunType SetCCType(const char * n);
-				//other member functions
+		CCRunType SetCCType(std::string_view n);
+		//other member functions
 		ControlGroup(void);
 		void InitControlPaneData(void);
 		void InitProgPaneData(void);
@@ -396,7 +397,7 @@ class BasisGroup {
 			//bit 2		DiffuseS;
 			//bit 3		disables builtin basis types based on current atom set
 	public:		//Member functions
-		short SetBasis(const char *text);
+		short SetBasis(std::string_view text);
 		short SetBasis(short NewBasis);
 		const char * GetBasisText(void) const;
 		short GetBasis(void) const;
@@ -414,14 +415,14 @@ class BasisGroup {
 		short SetDiffuseS(bool state);
 		bool GetDiffuseS(void) const {return ((Flags&2)?true:false);};
 		GAMESS_BS_Polarization SetPolar(GAMESS_BS_Polarization NewPolar);
-		GAMESS_BS_Polarization SetPolar(const char *text);
+		GAMESS_BS_Polarization SetPolar(std::string_view text);
 		static const char * PolarToText(GAMESS_BS_Polarization p);
 		inline const char * GetPolarText(void) const {return PolarToText(Polar);};
 		inline GAMESS_BS_Polarization GetPolar(void) const {return Polar;};
 		static const char * GAMESSECPToText(GAMESS_BS_ECPotential p);
 		short GetECPPotential(void) const;
 		const char * GetECPPotentialText(void) const;
-		GAMESS_BS_ECPotential SetECPPotential(const char * ECPText);
+		GAMESS_BS_ECPotential SetECPPotential(std::string_view ECPText);
 		short SetECPPotential(short NewType);
 		inline bool CheckBasis(void) const {return ((Flags & 4)?true:false);};
 		inline void CheckBasis(bool state) {Flags = (Flags& 0xFB) + (state?4:0);};
@@ -455,18 +456,20 @@ class DataGroup {
 			//bit 2 NoSym
 	public:		//data access functions
 		short SetPointGroup(GAMESSPointGroup NewPGroup);
-		short SetPointGroup(char *GroupText);
+		short SetPointGroup(std::string_view GroupText);
 		static const char * GetGAMESSPointGroupText(GAMESSPointGroup p);
 		const char * GetPointGroupText(void) const {return GetGAMESSPointGroupText((GAMESSPointGroup) PointGroup);};
 		inline GAMESSPointGroup GetPointGroup(void) const {return (GAMESSPointGroup)PointGroup;};
 		short SetPointGroupOrder(short NewOrder);
 		inline short GetPointGroupOrder(void) const {return PGroupOrder;};
-		short SetTitle(const char *NewTitle, long length=-1);
+		/// Keeps the first line of NewTitle without surrounding blanks. Returns its
+		/// length, 0 when it is blank and -1 when it is longer than a title card.
+		short SetTitle(std::string_view NewTitle);
 		const char * GetTitle(void) const;
 		CoordinateType GetCoordType(void) const;
 		static const char * GetCoordTypeText(CoordinateType t);
 		const char * GetCoordText(void) const {return GetCoordTypeText((CoordinateType) Coord);};
-		CoordinateType SetCoordType(const char *CoordText);
+		CoordinateType SetCoordType(std::string_view CoordText);
 		CoordinateType SetCoordType(CoordinateType NewType);
 		bool GetUnits(void) const {return ((Options&1)?true:false);};
 		/** Set the units for the coordinates (true for bohr, false for angstrom).
@@ -475,9 +478,10 @@ class DataGroup {
 		bool SetUnits(bool unitFlag);
 		/** Set the units for the coordinates (bohr or angs (angstroms)).
 		 * The return value is 0 for angstroms, 1 for bohr, -1 indicates invalid text.
-		 * @param unitText A null-terminated string to parse.
+		 * A separate name from SetUnits(bool), which a string literal would pick.
+		 * @param unitText "ANGS" or "BOHR".
 		 */
-		int SetUnits(const char * unitText);
+		int SetUnitsFromText(std::string_view unitText);
 		bool SetUseSym(bool State);
 		bool GetUseSym(void) const {return ((Options&2)?true:false);};
 		short GetNumZVar(void) const {return NumZVar;};
@@ -524,19 +528,19 @@ class EffectiveFragmentsGroup {
 			/** Set the coordinates type from the text string.
 			 * @param v The string containing a valid COORD= value (CART or INT).
 			 */
-		bool SetCoordinatesType(const char * v);
+		bool SetCoordinatesType(std::string_view v);
 		const char * GetGAMESSCoordText(void) const {return ConvertCoordToText(UseInternalCoordinates()?1:0);};
 		static const char * ConvertCoordToText(int v);
 		static const char * ConvertPolMethodToText(EFRAG_PolMethods v);
 		static const char * ConvertPositionMethodToText(EFRAG_PositionTypes v);
-		bool SetPolMethod(const char * v);
+		bool SetPolMethod(std::string_view v);
 		bool PolMethodIsDefault(void) const {return ((flags & 2)?false:true);};
 		void PolMethodIsDefault(bool v) {flags = (flags & 0xFD) + (v ? 2 : 0);};
 		EFRAG_PolMethods PolMethod(void) const {return ((flags & 4)?SCF_PolMethod:FRGSCF_PolMethod);};
 		void PolMethod(EFRAG_PolMethods v) {flags = (flags & 0xFB) + ((v==SCF_PolMethod) ? 4 : 0); PolMethodIsDefault(false);};
 		bool PositionIsDefault(void) const {return ((flags & 8)?false:true);};
 		void PositionIsDefault(bool v) {flags = (flags & 0xF7) + (v ? 8 : 0);};
-		bool SetPositionType(const char * v);
+		bool SetPositionType(std::string_view v);
 		EFRAG_PositionTypes PositionMethod(void) const {return (EFRAG_PositionTypes)(((flags & 48)>>4)+1);};
 		void PositionMethod(EFRAG_PositionTypes v) {flags = (flags & 0xCF) + (((char)v-1)<<4);PositionIsDefault(false);};
 		long GetMaxMOs(void) const {return MaxMOs;};
@@ -573,7 +577,7 @@ class GuessGroup {
 	public:		//data access functions
 		inline short GetGuess(void) const {return GuessType;};
 		const char * GetGuessText(void) const;
-		short SetGuess(const char *GuessText);
+		short SetGuess(std::string_view GuessText);
 		inline short SetGuess(short NewGuess) {if ((NewGuess<0)||(NewGuess>=NumberGuessTypes)) return -1; GuessType = NewGuess; return GetGuess();};
 		inline short GetVecSource(void) const {return VecSource;};
 		inline void SetVecSource(short NewVal) {if (NewVal>0) VecSource = NewVal;};
@@ -695,7 +699,7 @@ class MP2Group {
 		inline char GetAOIntMethod(void) const {return AOInts;};
 		const char * GetAOIntMethodText(void) const;
 		char SetAOIntMethod(char NewMethod);
-		void SetAOIntMethod(const char * t);
+		void SetAOIntMethod(std::string_view t);
 		bool GetLMOMP2(void) const;
 		bool SetLMOMP2(bool State);
 		bool GetMP2Prop(void) const {return MP2Prop;};
@@ -880,9 +884,9 @@ class DFTGroup {
 		short SetFunctional(short newvalue);
 		/**
 		 * Set the functional based on a text string containing a valid GAMESS DFTTYP.
-		 * @param GAMESS_DFT_Type char * with a valid GAMESS DFTTYP string.
+		 * @param GAMESS_DFT_Type a valid GAMESS DFTTYP string.
 		 */
-		short SetFunctional(const char * GAMESS_DFT_Type);
+		short SetFunctional(std::string_view GAMESS_DFT_Type);
 		static const char * GetDFTGridFuncText(DFTFunctionalsGrid d);
 		static const char * GetDFTGridFreeFuncText(DFTFunctionalsGridFree d);
 
@@ -948,7 +952,7 @@ class StatPtGroup {
 		static const char * GetMethodText(OptMethod d);
 		inline short GetMethod(void) const {return method;};
 		inline void SetMethod(short NewVal) {if ((NewVal>0)&&(NewVal<NumberStatPtOptMethods)) method = NewVal;};
-		bool SetMethod(const char * text);
+		bool SetMethod(std::string_view text);
 		inline short GetMaxSteps(void) const {return MaxSteps;};
 		inline void SetMaxSteps(short NewVal) {if (NewVal>0) MaxSteps = NewVal;};
 		inline short GetHessRecalcInterval(void) const {return nRecalcHess;};
@@ -959,7 +963,7 @@ class StatPtGroup {
 		inline void SetStatPoint(bool NewVal) {BitOptions = (BitOptions & 0xFD) + (NewVal ? 2 : 0);};
 		inline short GetHessMethod(void) const {return ((BitOptions & 28) >> 2);};
 		inline void SetHessMethod(short NewVal) {if ((NewVal>=1)&&(NewVal<=3)) BitOptions = (BitOptions & 0xE3) + (NewVal << 2);};
-		bool SetHessMethod(const char * text);
+		bool SetHessMethod(std::string_view text);
 		static const char * GetHessUpdateMethodText(HessUpdateMethod d);
 		inline bool AlwaysPrintOrbs(void) const {return ((BitOptions & 32) != 0);};
 		inline void SetAlwaysPrintOrbs(bool NewVal) {BitOptions = (BitOptions & 0xDF) + (NewVal ? 32 : 0);};

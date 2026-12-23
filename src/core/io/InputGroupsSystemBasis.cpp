@@ -636,11 +636,11 @@ const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
 	}
 	return "invalid";
 }
-short BasisGroup::SetBasis(const char *BasisText) {
+short BasisGroup::SetBasis(std::string_view BasisText) {
 	short NewBasis = -1;
 
 	for (int i=GAMESS_BS_None; i<NumGAMESSBasisSetsItem; i++) {
-		if (!strcasecmp(BasisText, GAMESSBasisSetToText((GAMESS_BasisSet)i))) {
+		if (mmp::deck::IsKeyword(BasisText, GAMESSBasisSetToText((GAMESS_BasisSet)i))) {
 			NewBasis = i;
 			break;
 		}
@@ -722,17 +722,17 @@ GAMESS_BS_Polarization BasisGroup::SetPolar(GAMESS_BS_Polarization NewPolar) {
 	}
 	return Polar;
 }
-GAMESS_BS_Polarization BasisGroup::SetPolar(const char *PolarText) {
+GAMESS_BS_Polarization BasisGroup::SetPolar(std::string_view PolarText) {
 	GAMESS_BS_Polarization NewPolar = GAMESS_BS_Invalid_Polar;
 
 	for (int i=GAMESS_BS_No_Polarization; i<NumGAMESSBSPolarItems; i++) {
-		if (!strcasecmp(PolarText, PolarToText((GAMESS_BS_Polarization)i))) {
+		if (mmp::deck::IsKeyword(PolarText, PolarToText((GAMESS_BS_Polarization)i))) {
 			NewPolar = (GAMESS_BS_Polarization) i;
 			break;
 		}
 	}
 	if (NewPolar == GAMESS_BS_Invalid_Polar) {	//test against the old POPLE flag
-		if (!strcasecmp(PolarText, PolarToText(GAMESS_BS_Pople_Polar))) {
+		if (mmp::deck::IsKeyword(PolarText, PolarToText(GAMESS_BS_Pople_Polar))) {
 			NewPolar = GAMESS_BS_Common_Polar;
 		}
 	}
@@ -779,17 +779,17 @@ const char * BasisGroup::GAMESSECPToText(GAMESS_BS_ECPotential p) {
 	}
 	return "invalid";
 }
-GAMESS_BS_ECPotential BasisGroup::SetECPPotential(const char *ECPText) {
+GAMESS_BS_ECPotential BasisGroup::SetECPPotential(std::string_view ECPText) {
 	GAMESS_BS_ECPotential NewPot = GAMESS_BS_Invalid_ECP;
 	
 	for (int i=GAMESS_BS_ECP_None; i<NumGAMESSBSECPItems; i++) {
-		if (!strcasecmp(ECPText, GAMESSECPToText((GAMESS_BS_ECPotential)i))) {
+		if (mmp::deck::IsKeyword(ECPText, GAMESSECPToText((GAMESS_BS_ECPotential)i))) {
 			NewPot = (GAMESS_BS_ECPotential) i;
 			break;
 		}
 	}
 	if (NewPot == GAMESS_BS_Invalid_ECP) {	//test against the old spelling of sbkjc
-		if (!strcasecmp(ECPText, "SBK")) {
+		if (mmp::deck::IsKeyword(ECPText, "SBK")) {
 			NewPot = GAMESS_BS_ECP_SBKJC;
 		}
 	}

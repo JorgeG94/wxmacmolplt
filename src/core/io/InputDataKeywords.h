@@ -7,7 +7,8 @@
 
 	Keyword tables for the GAMESS deck writer. A group lists its keywords in
 	deck order; each entry's function decides from the group whether the
-	keyword is written and how its value reads. Private to the group writers.
+	keyword is written and how its value reads. Also how the text setters match
+	a keyword. Private to the InputData groups.
 */
 
 #ifndef MMP_INPUTDATAKEYWORDS_H
@@ -19,8 +20,15 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <string.h>
 
 namespace mmp::deck {
+
+/// True when text is the whole of keyword, ignoring case.
+inline bool IsKeyword(std::string_view text, const char * keyword) {
+	return text.size() == strlen(keyword) && strncasecmp(text.data(), keyword, text.size()) == 0;
+}
 
 /// The text after "NAME=", or nothing when the keyword is left out of the deck.
 using Value = std::optional<std::string>;
