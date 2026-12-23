@@ -621,6 +621,15 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 								case MMP_NormalModes:
 									if (!Vibs) Vibs = std::make_unique<VibRec>();
 									Vibs->ReadXML(listChild, GetNumAtoms());
+									if (Vibs->GetNumModes() < 0) { //damaged
+										MMP_LOG_WARNING(
+											"The normal modes do not fit their count and "
+											"were dropped.");
+										//The labels stay, without modes; the frame text shows one.
+										Vibs->NumModes = Vibs->CurrentMode = 0;
+										Vibs->NormMode.clear();
+										if (Vibs->Frequencies.empty()) Vibs.reset();
+									}
 									break;
 								case MMP_Spectra: {
 									mmp::SpectrumData spectra = ReadSpectraXML(listChild);

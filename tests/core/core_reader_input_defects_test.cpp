@@ -753,6 +753,51 @@ static void CheckCMLGradientRows() {
 		  "a gradient with impossible rows is left out (status " + std::to_string(status) + ")");
 }
 
+/// Normal modes are indexed by their count, so a record that holds fewer
+/// labels or vectors than it declares is left with no modes.
+static void CheckCMLModeCounts() {
+	const auto matrix = [](const std::string & rows, const std::string & numbers) {
+		return "<matrix title=\"Normal Modes\" columns=\"3\" rows=\"" + rows + "\">" + numbers +
+			   "</matrix>";
+	};
+	const auto labels = [](const std::string & list) {
+		return "<array title=\"Frequencies\">" + list + "</array>";
+	};
+	const std::string four = "1 0 0 0 1 0 0 0 1 1 1 1";
+	const auto read = [](const std::string & modes, const std::string & content,
+						 MoleculeData & data) {
+		return ReadCML(std::string("<molecule>") + kTwoAtoms + "<list><NormalModes NumberModes=\"" +
+						   modes + "\">" + content + "</NormalModes></list></molecule>",
+					   data);
+	};
+	for (const char * list : {"100|200", "100|"}) {
+		MoleculeData data(NULL);
+		const long status = read("2", labels(list) + matrix("4", four), data);
+		const VibRec * vibs = status > 0 ? data.GetFrame(0)->GetFrequencies() : NULL;
+		Check(vibs && vibs->NumModes == 2 && vibs->Frequencies.size() == 2 &&
+				  vibs->NormMode.size() == 4,
+			  std::string("complete normal modes are read: ") + list);
+	}
+	const std::pair<const char *, std::string> damaged[] = {
+		{"2", labels("100|200")},
+		{"2", labels("100|200") + matrix("4", "1 0 0")},
+		{"2", labels("100|200") + matrix("2", "1 0 0 0 1 0")},
+		{"2", matrix("4", four)},
+		{"4", labels("100|200") + matrix("8", four + " " + four)},
+		{"-1", labels("100|200") + matrix("4", four)},
+		{"1000000000000000", labels("100|200")},
+		{"500000000000000", labels("100|200") + matrix("1000000000000000", four)},
+	};
+	for (const auto & [modes, content] : damaged) {
+		MoleculeData data(NULL);
+		const long status = read(modes, content, data);
+		const VibRec * vibs = status > 0 ? data.GetFrame(0)->GetFrequencies() : NULL;
+		Check(status > 0 && (!vibs || (vibs->NumModes == 0 && vibs->NormMode.empty() &&
+									   !vibs->Frequencies.empty())),
+			  std::string("damaged normal modes are dropped: ") + modes + " " + content);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -781,5 +826,6 @@ int main(int argc, char ** argv) {
 	CheckCMLOrbitalCounts();
 	CheckCMLBasisCounts();
 	CheckCMLGradientRows();
+	CheckCMLModeCounts();
 	return gFailures ? 1 : 0;
 }

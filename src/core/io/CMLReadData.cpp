@@ -385,8 +385,8 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 														const char * value = child->getValue();
 														//NumAtoms is 0 for a molecule without atoms, and
 														//a modes matrix without text has nothing to parse.
-														if (value && (NumAtoms > 0) && (NumModes == (rows/NumAtoms))) {
-															NormMode.reserve(rows);
+														if (value && (NumAtoms > 0) &&
+															(NumModes == (rows / NumAtoms))) {
 															int pos = 0;
 															CPoint3D temp;
 															for (int j=0; j<rows; j++) {
@@ -418,7 +418,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 											if (v) {
 												long len = strlen(v);
 												if (Frequencies.empty()) {
-													Frequencies.reserve(NumModes);
 													std::ostringstream buf;
 													for (int j=0; j<len; j++) {
 														if (v[j] != '|') {
@@ -428,7 +427,10 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 															buf.str("");
 														}
 													}
-													if (!buf.str().empty()) {
+													//An empty last label is kept if the count says there is one.
+													if (!buf.str().empty() ||
+														static_cast<long>(Frequencies.size()) <
+															NumModes) {
 														Frequencies.push_back(buf.str());
 													}
 												}
@@ -448,7 +450,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 												const char * v = child->getValue();
 												if (Symmetry.empty() && v) {
 													long len = strlen(v);
-													Symmetry.reserve(NumModes);
 													std::ostringstream buf;
 													for (int j=0; j<len; j++) {
 														if (v[j] != ' ') {
@@ -472,7 +473,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 												//failing the next test indicates a corrupt record.
 												if (temp !=NumModes) continue;
 												if (Intensities.empty()) {
-													Intensities.reserve(NumModes);
 													temp = child->getFloatArray(NumModes, Intensities);
 													if (temp != NumModes) {
 														Intensities.resize(0);
@@ -488,7 +488,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 												//failing the next test indicates a corrupt record.
 												if (temp !=NumModes) continue;
 												if (ReducedMass.empty()) {
-													ReducedMass.reserve(NumModes);
 													temp = child->getFloatArray(NumModes, ReducedMass);
 													if (temp != NumModes) {
 														ReducedMass.resize(0);
@@ -504,7 +503,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 												//failing the next test indicates a corrupt record.
 												if (temp !=NumModes) continue;
 												if (RamanIntensity.empty()) {
-													RamanIntensity.reserve(NumModes);
 													temp = child->getFloatArray(NumModes, RamanIntensity);
 													if (temp != NumModes) {
 														RamanIntensity.resize(0);
@@ -520,7 +518,6 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 													//failing the next test indicates a corrupt record.
 												if (temp !=NumModes) continue;
 												if (Depolarization.empty()) {
-													Depolarization.reserve(NumModes);
 													temp = child->getFloatArray(NumModes, Depolarization);
 													if (temp != NumModes) {
 														Depolarization.resize(0);
@@ -549,6 +546,13 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 			}
 		}
 	}
+	//The modes are indexed by their count, so there must be that many labels and vectors. A record
+	//that falls short is marked by a count of -1, for the frame to deal with.
+	if (NumModes < 0 ||
+		(NumModes > 0 &&
+		 (static_cast<long>(Frequencies.size()) < NumModes ||
+		  (NumAtoms > 0 && static_cast<long>(NormMode.size()) / NumAtoms < NumModes))))
+		NumModes = -1;
 }
 /// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
 /// rest of the program stores them. A label is cut to 4 characters (the writer and the %4s
