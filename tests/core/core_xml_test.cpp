@@ -202,9 +202,39 @@ void CheckParsedTree() {
 	Check(!broken.parse() && broken.getDocumentRoot() == NULL, "mismatched tags fail without a root");
 }
 
+/// A token too long for the reader's copy buffer (63 characters or more) is read
+/// from the value itself: it must give the same numbers as a short one.
+void CheckLongArrayTokens() {
+	const std::string text = "<a>7 " + std::string(70, '0') + "8 -9</a>";
+	std::unique_ptr<XMLDocument> doc(Parse(text));
+	if (!doc) return;
+	XMLElement * a = doc->getDocumentRoot();
+
+	std::vector<long> longs;
+	Check(a->getLongArray(3, longs) == 3 && longs == std::vector<long>{7, 8, -9},
+		  "long token, long vector");
+	long longArray[3] = {0, 0, 0};
+	Check(a->getLongArray(3, longArray) == 3 && longArray[0] == 7 && longArray[1] == 8 &&
+			  longArray[2] == -9,
+		  "long token, long array");
+	std::vector<float> floats;
+	Check(a->getFloatArray(3, floats) == 3 && floats == std::vector<float>{7.0f, 8.0f, -9.0f},
+		  "long token, float vector");
+	float floatArray[3] = {0, 0, 0};
+	Check(a->getFloatArray(3, floatArray) == 3 && floatArray[0] == 7 && floatArray[1] == 8 &&
+			  floatArray[2] == -9,
+		  "long token, float array");
+
+	// Appends: what was in the vector stays.
+	std::vector<long> appended{1};
+	Check(a->getLongArray(2, appended) == 2 && appended == std::vector<long>{1, 7, 8},
+		  "long values are appended");
+}
+
 }  // namespace
 
 int main() {
+	CheckLongArrayTokens();
 	CheckTextEntities();
 	CheckUnknownReference();
 	CheckAttributeEntities();

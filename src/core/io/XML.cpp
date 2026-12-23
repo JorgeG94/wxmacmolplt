@@ -626,8 +626,7 @@ long XMLElement::getLongArray(const long & numExpected, std::vector<long> & arra
 				// The following should be equivelent but is slow for very large strings
 				// Switch to this code if the copy didn't fit in the buffer for some reason
 				pos -= nchar;
-				itemCount = sscanf(&(value[pos]), "%ld%n",
-								   &(array[readsofar]), &nchar);
+				itemCount = sscanf(&(value[pos]), "%ld%n", &temp, &nchar);
 				pos += nchar;
 			}
 			if (itemCount == 1) {
