@@ -206,17 +206,19 @@ void AddEnergies(const Json & body, const Molecule & molecule, const std::string
 	const std::optional<double> scf = Number(Member(body, "scf_energy"));
 	const bool dft = method == "dft" || method == "ks" || method == "kohn-sham";
 	const bool closed = method == "rhf" || (method != "uhf" && molecule.multiplicity == 1);
-	const TypeOfEnergy reference = dft ? DFTEnergy : closed ? RHFEnergy : UHFEnergy;
+	const TypeOfEnergy reference = dft      ? TypeOfEnergy::DFTEnergy
+								   : closed ? TypeOfEnergy::RHFEnergy
+											: TypeOfEnergy::UHFEnergy;
 	const bool hartreeFock =
 		method == "hf" || method == "rhf" || method == "uhf" || method == "hartree-fock";
 
 	std::optional<TypeOfEnergy> correlated;
 	if (method == "mp2" || method == "ri-mp2" || method == "df-mp2")
-		correlated = PT2Energy;
+		correlated = TypeOfEnergy::PT2Energy;
 	else if (method == "ccsd" || method == "ri-ccsd" || method == "df-ccsd")
-		correlated = CCSDEnergy;
+		correlated = TypeOfEnergy::CCSDEnergy;
 	else if (method == "ccsd(t)" || method == "ri-ccsd(t)" || method == "df-ccsd(t)")
-		correlated = CCSDPTPEnergy;
+		correlated = TypeOfEnergy::CCSDPTPEnergy;
 
 	if (correlated) {
 		if (scf) frame.typedEnergies.emplace_back(reference, *scf);

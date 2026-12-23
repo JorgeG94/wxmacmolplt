@@ -17,24 +17,45 @@
 #include <cstdlib>
 
 // The public enums mirror the internal ones.
-static_assert((int) mmp::EnergyType::Plain == (int) PlainEnergy, "EnergyType::Plain");
-static_assert((int) mmp::EnergyType::RHF == (int) RHFEnergy, "EnergyType::RHF");
-static_assert((int) mmp::EnergyType::UHF == (int) UHFEnergy, "EnergyType::UHF");
-static_assert((int) mmp::EnergyType::ROHF == (int) ROHFEnergy, "EnergyType::ROHF");
-static_assert((int) mmp::EnergyType::DFT == (int) DFTEnergy, "EnergyType::DFT");
-static_assert((int) mmp::EnergyType::PT2 == (int) PT2Energy, "EnergyType::PT2");
-static_assert((int) mmp::EnergyType::PT4 == (int) PT4Energy, "EnergyType::PT4");
-static_assert((int) mmp::EnergyType::GVB == (int) GVBEnergy, "EnergyType::GVB");
-static_assert((int) mmp::EnergyType::MCSCF == (int) MCSCFEnergy, "EnergyType::MCSCF");
-static_assert((int) mmp::EnergyType::MRMP2 == (int) MRMP2Energy, "EnergyType::MRMP2");
-static_assert((int) mmp::EnergyType::CCSD == (int) CCSDEnergy, "EnergyType::CCSD");
-static_assert((int) mmp::EnergyType::CCSD_T == (int) CCSDPTPEnergy, "EnergyType::CCSD_T");
-static_assert((int) mmp::EnergyType::CI == (int) CIEnergy, "EnergyType::CI");
-static_assert((int) mmp::EnergyType::G3MP2 == (int) G3MP2Energy, "EnergyType::G3MP2");
-static_assert((int) mmp::EnergyType::Kinetic == (int) KineticEnergy, "EnergyType::Kinetic");
-static_assert((int) mmp::EnergyType::TranslationalKE == (int) TranslationalKE, "EnergyType::TranslationalKE");
-static_assert((int) mmp::EnergyType::RotationalKE == (int) RotationalKE, "EnergyType::RotationalKE");
-static_assert((int) mmp::EnergyType::Potential == (int) PotentialEnergy, "EnergyType::Potential");
+static_assert(static_cast<int>(mmp::EnergyType::Plain) == EnumValue(TypeOfEnergy::PlainEnergy),
+			  "EnergyType::Plain");
+static_assert(static_cast<int>(mmp::EnergyType::RHF) == EnumValue(TypeOfEnergy::RHFEnergy),
+			  "EnergyType::RHF");
+static_assert(static_cast<int>(mmp::EnergyType::UHF) == EnumValue(TypeOfEnergy::UHFEnergy),
+			  "EnergyType::UHF");
+static_assert(static_cast<int>(mmp::EnergyType::ROHF) == EnumValue(TypeOfEnergy::ROHFEnergy),
+			  "EnergyType::ROHF");
+static_assert(static_cast<int>(mmp::EnergyType::DFT) == EnumValue(TypeOfEnergy::DFTEnergy),
+			  "EnergyType::DFT");
+static_assert(static_cast<int>(mmp::EnergyType::PT2) == EnumValue(TypeOfEnergy::PT2Energy),
+			  "EnergyType::PT2");
+static_assert(static_cast<int>(mmp::EnergyType::PT4) == EnumValue(TypeOfEnergy::PT4Energy),
+			  "EnergyType::PT4");
+static_assert(static_cast<int>(mmp::EnergyType::GVB) == EnumValue(TypeOfEnergy::GVBEnergy),
+			  "EnergyType::GVB");
+static_assert(static_cast<int>(mmp::EnergyType::MCSCF) == EnumValue(TypeOfEnergy::MCSCFEnergy),
+			  "EnergyType::MCSCF");
+static_assert(static_cast<int>(mmp::EnergyType::MRMP2) == EnumValue(TypeOfEnergy::MRMP2Energy),
+			  "EnergyType::MRMP2");
+static_assert(static_cast<int>(mmp::EnergyType::CCSD) == EnumValue(TypeOfEnergy::CCSDEnergy),
+			  "EnergyType::CCSD");
+static_assert(static_cast<int>(mmp::EnergyType::CCSD_T) == EnumValue(TypeOfEnergy::CCSDPTPEnergy),
+			  "EnergyType::CCSD_T");
+static_assert(static_cast<int>(mmp::EnergyType::CI) == EnumValue(TypeOfEnergy::CIEnergy),
+			  "EnergyType::CI");
+static_assert(static_cast<int>(mmp::EnergyType::G3MP2) == EnumValue(TypeOfEnergy::G3MP2Energy),
+			  "EnergyType::G3MP2");
+static_assert(static_cast<int>(mmp::EnergyType::Kinetic) == EnumValue(TypeOfEnergy::KineticEnergy),
+			  "EnergyType::Kinetic");
+static_assert(static_cast<int>(mmp::EnergyType::TranslationalKE) ==
+				  EnumValue(TypeOfEnergy::TranslationalKE),
+			  "EnergyType::TranslationalKE");
+static_assert(static_cast<int>(mmp::EnergyType::RotationalKE) ==
+				  EnumValue(TypeOfEnergy::RotationalKE),
+			  "EnergyType::RotationalKE");
+static_assert(static_cast<int>(mmp::EnergyType::Potential) ==
+				  EnumValue(TypeOfEnergy::PotentialEnergy),
+			  "EnergyType::Potential");
 static_assert(static_cast<int>(mmp::WavefunctionType::Unknown) ==
 				  EnumValue(TypeOfWavefunction::unknownWavefunction),
 			  "WavefunctionType::Unknown");
@@ -113,7 +134,9 @@ static_assert(static_cast<int>(mmp::OrbitalType::VB2000LocalizedMolecular) ==
 static_assert(static_cast<int>(mmp::OrbitalType::VB2000Molecular) ==
 				  EnumValue(TypeOfOrbital::VB2000MolecularOrbital),
 			  "OrbitalType::VB2000Molecular");
-static_assert((int) mmp::EnergyType::Potential + 1 == (int) NumberEnergyTypes, "EnergyType count");
+static_assert(static_cast<int>(mmp::EnergyType::Potential) + 1 ==
+				  EnumValue(TypeOfEnergy::NumberEnergyTypes),
+			  "EnergyType count");
 static_assert(static_cast<int>(mmp::WavefunctionType::EOM_CC) + 1 ==
 				  EnumValue(TypeOfWavefunction::NumberWavefunctionTypes),
 			  "WavefunctionType count");

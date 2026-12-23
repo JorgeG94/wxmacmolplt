@@ -632,7 +632,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						double mpE;
 						Buffer->GetLine(LineText);
 						sscanf(&(LineText[8]), "%lf", &(mpE));
-						lFrame->Energies.push_back(EnergyValue(mpE, PT2Energy));
+						lFrame->Energies.push_back(EnergyValue(mpE, TypeOfEnergy::PT2Energy));
 					}
 					Buffer->SetFilePos(StartPos);
 				}
@@ -812,7 +812,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					Buffer->GetLine(LineText);
 					sscanf(&(LineText[51]), "%lf", &(mpE));
 					//This should be changed to MRMP2Energy, but that isn't recognized elsewhere currently
-					lFrame->Energies.push_back(EnergyValue(mpE, PT2Energy));
+					lFrame->Energies.push_back(EnergyValue(mpE, TypeOfEnergy::PT2Energy));
 				}
 			}
 			if (SIMOMM) {	//See if we have MM energies and new coords
@@ -877,7 +877,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			//If this is an MP2 run need to copy the MP2 energy to the total energy as the IRC
 			//parsing routine only finds the single total energy
 			if (MainData->InputOptions->Control->GetMPLevel()) {
-				lFrame->SetEnergy(lFrame->GetEnergy(PT2Energy));
+				lFrame->SetEnergy(lFrame->GetEnergy(TypeOfEnergy::PT2Energy));
 			}
 			return this->OpenGAMESSIRCLog(Buffer, flip, offset, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
 		}
@@ -1029,7 +1029,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			if (lFrame->GetNumAtoms()==0) {Buffer->SetFilePos(StartPos); break;}
 			lFrame->Energy = FrameEnergy;
 			if (MainData->InputOptions->Control->GetMPLevel()==2)
-				lFrame->Energies.push_back(EnergyValue(MP2FrameEnergy, PT2Energy));
+				lFrame->Energies.push_back(EnergyValue(MP2FrameEnergy, TypeOfEnergy::PT2Energy));
 			lFrame->IRCPt = lpFrame->IRCPt + flip;
 			lFrame->time = lpFrame->time + flip + offset;
 			

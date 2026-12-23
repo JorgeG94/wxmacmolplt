@@ -210,7 +210,7 @@ void TestMqcVibrations() {
 	Loaded water((inputs / "metalquicha/output_water_hess.json").string());
 	CHECK(water.result > 0);
 	CHECK(Near(water.At(0).GetEnergy(), -74.96200571227925, 1e-10));
-	CHECK(Near(water.At(0).GetEnergy(RHFEnergy), -74.96200571227925, 1e-10));
+	CHECK(Near(water.At(0).GetEnergy(TypeOfEnergy::RHFEnergy), -74.96200571227925, 1e-10));
 	CHECK(Near(water.At(0).GetMaxGradient(), 0.067617, 1e-5));
 	const VibRec * vibs = water.At(0).GetFrequencies();
 	CHECK(vibs != NULL);
@@ -340,8 +340,8 @@ void TestMqcOutput() {
 	Loaded mp2((inputs / "metalquicha/output_water_mp2.json").string());
 	CHECK(mp2.result > 0);
 	CHECK(Near(mp2.At(0).GetEnergy(), -74.99717327765904, 1e-10));
-	CHECK(Near(mp2.At(0).GetEnergy(PT2Energy), -74.99717327765904, 1e-10));
-	CHECK(Near(mp2.At(0).GetEnergy(RHFEnergy), -74.96200571227925, 1e-10));
+	CHECK(Near(mp2.At(0).GetEnergy(TypeOfEnergy::PT2Energy), -74.99717327765904, 1e-10));
+	CHECK(Near(mp2.At(0).GetEnergy(TypeOfEnergy::RHFEnergy), -74.96200571227925, 1e-10));
 
 	// The writer of both programs puts NaN in a string.
 	Write("nan/h.json", Deck("{\"symbols\": [\"H\"], \"geometry\": [0, 0, 0]}"));
@@ -420,9 +420,9 @@ void TestTercoResults() {
 	Loaded cc(Terco("water_ccsdt_out.json"));
 	CHECK(cc.result > 0);
 	CHECK(Near(cc.At(0).GetEnergy(), -75.01245080760056, 1e-9));
-	CHECK(Near(cc.At(0).GetEnergy(RHFEnergy), -74.96302313846738, 1e-9));
-	CHECK(Near(cc.At(0).GetEnergy(CCSDEnergy), -75.0123833163262, 1e-9));
-	CHECK(Near(cc.At(0).GetEnergy(CCSDPTPEnergy), -75.01245080760056, 1e-9));
+	CHECK(Near(cc.At(0).GetEnergy(TypeOfEnergy::RHFEnergy), -74.96302313846738, 1e-9));
+	CHECK(Near(cc.At(0).GetEnergy(TypeOfEnergy::CCSDEnergy), -75.0123833163262, 1e-9));
+	CHECK(Near(cc.At(0).GetEnergy(TypeOfEnergy::CCSDPTPEnergy), -75.01245080760056, 1e-9));
 
 	// The gradient is in the standard frame of the group, and so is the
 	// geometry shown with it, not the rotated one of the xyz file.

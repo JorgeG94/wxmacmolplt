@@ -549,7 +549,8 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 												{
 													double temp;
 													if (listChild->getDoubleValue(temp))
-														SetEnergy(temp, KineticEnergy);
+														SetEnergy(temp,
+																  TypeOfEnergy::KineticEnergy);
 												}
 													break;
 												case MMP_MP2Energy:
@@ -562,27 +563,28 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 												case MMP_RHFEnergy: {
 													double temp;
 													if (listChild->getDoubleValue(temp))
-														SetEnergy(temp, RHFEnergy);
+														SetEnergy(temp, TypeOfEnergy::RHFEnergy);
 												} break;
 												case MMP_UHFEnergy: {
 													double temp;
 													if (listChild->getDoubleValue(temp))
-														SetEnergy(temp, UHFEnergy);
+														SetEnergy(temp, TypeOfEnergy::UHFEnergy);
 												} break;
 												case MMP_DFTEnergy: {
 													double temp;
 													if (listChild->getDoubleValue(temp))
-														SetEnergy(temp, DFTEnergy);
+														SetEnergy(temp, TypeOfEnergy::DFTEnergy);
 												} break;
 												case MMP_CCSDEnergy: {
 													double temp;
 													if (listChild->getDoubleValue(temp))
-														SetEnergy(temp, CCSDEnergy);
+														SetEnergy(temp, TypeOfEnergy::CCSDEnergy);
 												} break;
 												case MMP_CCSDTEnergy: {
 													double temp;
 													if (listChild->getDoubleValue(temp))
-														SetEnergy(temp, CCSDPTPEnergy);
+														SetEnergy(temp,
+																  TypeOfEnergy::CCSDPTPEnergy);
 												} break;
 												case MMP_Time:
 												{

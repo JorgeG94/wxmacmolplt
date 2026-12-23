@@ -171,7 +171,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 					Buffer->GetLine(LineText);
 					double kinE;
 					if (ReadDoubleKeyword(LineText, "KIN. E", kinE))
-						lFrame->SetEnergy(kinE, KineticEnergy);
+						lFrame->SetEnergy(kinE, TypeOfEnergy::KineticEnergy);
 				} else if (runType == TypeOfRun::MolDynamics) {
 					// MD runs have two extra lines for energies
 					//POT. E=        -47726.960743 kcal/mol
@@ -182,7 +182,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 					Buffer->GetLine(LineText);
 					double kinE;
 					if (ReadDoubleKeyword(LineText, "KIN. E", kinE))
-						lFrame->SetEnergy(kinE, KineticEnergy);
+						lFrame->SetEnergy(kinE, TypeOfEnergy::KineticEnergy);
 					else
 						LogMessage("Unable to parse the kinetic energy while reading a molecular dynamics trajectory file. The file format may not be correct.");
 				}
@@ -650,7 +650,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 		LinePos = EStartPos;
 		if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE,
 			&(lFrame->Energy)) != 3) return 0;	//no energies: not a usable DRC
-		lFrame->SetEnergy(KE, KineticEnergy);
+		lFrame->SetEnergy(KE, TypeOfEnergy::KineticEnergy);
 
 		if (!Buffer->LocateKeyWord("VELOCITY", 8)) return 0;
 		Buffer->SkipnLines(1);
@@ -703,7 +703,7 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 				continue;
 			}
 			lFrame->Energy = totalEnergy;	//Don't worry about the PE since E-KE=PE
-			lFrame->SetEnergy(KE, KineticEnergy);
+			lFrame->SetEnergy(KE, TypeOfEnergy::KineticEnergy);
 
 			ProgressInd->ChangeText(mmp::Format("Reading DRC time = %f", tempfloat).c_str());
 

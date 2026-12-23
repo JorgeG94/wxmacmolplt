@@ -700,12 +700,8 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 	if (Bonds.capacity() > Bonds.size()+50) Bonds.shrink_to_fit();
 } /* SetBonds */
 
-double Frame::GetMP2Energy(void) const {
-	return GetEnergy(PT2Energy);
-}
-double Frame::GetKineticEnergy(void) const {
-	return GetEnergy(KineticEnergy);
-}
+double Frame::GetMP2Energy(void) const { return GetEnergy(TypeOfEnergy::PT2Energy); }
+double Frame::GetKineticEnergy(void) const { return GetEnergy(TypeOfEnergy::KineticEnergy); }
 double Frame::GetEnergy(TypeOfEnergy t) const {
 	double result = 0.0;
 	std::vector<EnergyValue>::const_iterator it = Energies.begin();

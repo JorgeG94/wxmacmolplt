@@ -476,25 +476,25 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 															rbuf.str().c_str());
 			MMP_NameSpace tp;
 			switch ((*it).type) {
-				case PT2Energy:
+				case TypeOfEnergy::PT2Energy:
 					tp = MMP_MP2Energy;
 					break;
-				case KineticEnergy:
+				case TypeOfEnergy::KineticEnergy:
 					tp = MMP_KineticEnergy;
 					break;
-				case RHFEnergy:
+				case TypeOfEnergy::RHFEnergy:
 					tp = MMP_RHFEnergy;
 					break;
-				case UHFEnergy:
+				case TypeOfEnergy::UHFEnergy:
 					tp = MMP_UHFEnergy;
 					break;
-				case DFTEnergy:
+				case TypeOfEnergy::DFTEnergy:
 					tp = MMP_DFTEnergy;
 					break;
-				case CCSDEnergy:
+				case TypeOfEnergy::CCSDEnergy:
 					tp = MMP_CCSDEnergy;
 					break;
-				case CCSDPTPEnergy:
+				case TypeOfEnergy::CCSDPTPEnergy:
 					tp = MMP_CCSDTEnergy;
 					break;
 				default:

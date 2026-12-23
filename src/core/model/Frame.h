@@ -151,10 +151,10 @@ class Frame {
 		void SetEnergy(const double & val, TypeOfEnergy t);
 		double GetKineticEnergy(void) const;
 		double GetMP2Energy(void) const;
-		void SetMP2Energy(const double & val) {SetEnergy(val, PT2Energy);};
+		void SetMP2Energy(const double & val) { SetEnergy(val, TypeOfEnergy::PT2Energy); };
 		inline float GetTime(void) const {return time;};
 		inline void SetEnergy(const double & val) {Energy = val;};
-		void SetKineticEnergy(const double & val) {SetEnergy(val, KineticEnergy);};
+		void SetKineticEnergy(const double & val) { SetEnergy(val, TypeOfEnergy::KineticEnergy); };
 		inline void SetTime(const float & val) {time = val;};
 		void ChangeBond(long TheBond, short WhichPart, long TheAtom);
 		long GetBondAtom(long WhichBond, short ThePart);

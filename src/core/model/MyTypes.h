@@ -44,26 +44,26 @@ class mpAtom;
 
 /* class Frame; */
 
-enum TypeOfEnergy {
-	PlainEnergy=0,	///< general untyped energy
+enum class TypeOfEnergy : int {
+	PlainEnergy = 0, ///< general untyped energy
 	RHFEnergy,
 	UHFEnergy,
 	ROHFEnergy,
 	DFTEnergy,
-	PT2Energy,		///< 2nd order perturbation theory energy
-	PT4Energy,		///< 4th order perturbation theory energy
+	PT2Energy, ///< 2nd order perturbation theory energy
+	PT4Energy, ///< 4th order perturbation theory energy
 	GVBEnergy,
 	MCSCFEnergy,
 	MRMP2Energy,
 	CCSDEnergy,
-	CCSDPTPEnergy,	///< CCSD(T)
+	CCSDPTPEnergy, ///< CCSD(T)
 	CIEnergy,
 	G3MP2Energy,
 	KineticEnergy,
 	TranslationalKE,
 	RotationalKE,
 	PotentialEnergy,
-	
+
 	NumberEnergyTypes
 };
 
@@ -76,8 +76,11 @@ class EnergyValue {
 public:
 	double	value;
 	TypeOfEnergy	type;
-	
-	EnergyValue(void) {value = 0.0; type=PlainEnergy;};
+
+	EnergyValue(void) {
+		value = 0.0;
+		type = TypeOfEnergy::PlainEnergy;
+	};
 	EnergyValue(double v, TypeOfEnergy t) {value=v; type=t;};
 	double GetEnergy(void) const {return value;};
 	TypeOfEnergy GetType(void) const {return type;};

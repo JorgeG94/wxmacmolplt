@@ -603,8 +603,9 @@ void CheckTypedEnergies(const std::string & source) {
 		Check("typed-energies", false, "water.log reads");
 		return;
 	}
-	const TypeOfEnergy types[] = {RHFEnergy, UHFEnergy,  DFTEnergy,
-								  PT2Energy, CCSDEnergy, CCSDPTPEnergy};
+	const TypeOfEnergy types[] = {TypeOfEnergy::RHFEnergy,  TypeOfEnergy::UHFEnergy,
+								  TypeOfEnergy::DFTEnergy,  TypeOfEnergy::PT2Energy,
+								  TypeOfEnergy::CCSDEnergy, TypeOfEnergy::CCSDPTPEnergy};
 	Frame & frame = *data.GetCurrentFramePtr();
 	frame.SetEnergy(-70.0);
 	double value = -71.0;

@@ -98,9 +98,9 @@ void AddExcitedStates(const Json & root, FrameRecord & frame) {
 void AddResults(const Json & root, const WinPrefs & prefs, FrameRecord & frame) {
 	const std::string method = Text(Member(root, "method"));
 	const TypeOfEnergy reference = method.rfind("RKS", 0) == 0 || method.rfind("UKS", 0) == 0
-									   ? DFTEnergy
-								   : method.rfind("UHF", 0) == 0 ? UHFEnergy
-																 : RHFEnergy;
+									   ? TypeOfEnergy::DFTEnergy
+								   : method.rfind("UHF", 0) == 0 ? TypeOfEnergy::UHFEnergy
+																 : TypeOfEnergy::RHFEnergy;
 	std::optional<double> best;
 	// Each level of theory replaces the one below it.
 	auto take = [&](const char * key, std::optional<TypeOfEnergy> type) {
@@ -111,9 +111,9 @@ void AddResults(const Json & root, const WinPrefs & prefs, FrameRecord & frame) 
 	};
 	take("scf energy", reference);
 	take("total energy", std::nullopt);
-	take("mp2 total energy", PT2Energy);
-	take("ri-ccsd total energy", CCSDEnergy);
-	take("ri-ccsd triples total energy", CCSDPTPEnergy);
+	take("mp2 total energy", TypeOfEnergy::PT2Energy);
+	take("ri-ccsd total energy", TypeOfEnergy::CCSDEnergy);
+	take("ri-ccsd triples total energy", TypeOfEnergy::CCSDPTPEnergy);
 	// A gradient or an optimization of a TDDFT run is that of the target root, so its
 	// energy is the frame's. A plain TDDFT run is at the ground state, whose excitations
 	// are listed with it.
