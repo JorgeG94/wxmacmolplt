@@ -60,12 +60,11 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 	Buffer->SetFilePos(0);
 	Buffer->Read(xmlbuffer.get(), fsize);
 
-	XMLDocument * xDoc = NULL;
-	try{
-		xDoc = new XMLDocument(std::move(xmlbuffer), fsize);
+	try {
+		XMLDocument xDoc(std::move(xmlbuffer), fsize);
 		if (ProgressInd) ProgressInd->ChangeText("Parsing CML...");
-		if (xDoc->parse()) {
-			XMLElement * root = xDoc->getDocumentRoot();
+		if (xDoc.parse()) {
+			XMLElement * root = xDoc.getDocumentRoot();
 			//need to handle cases where <CML> and <Molecule> are both present
 			CML_Element rootname;
 			if (CML_convert(root->getName(), rootname)) {
@@ -84,8 +83,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 							CML_convert(child->getName(), elName);
 							if (ProgressInd) {
 								ProgressInd->ChangeText("Reading CML elements...");
-								if (!ProgressInd->UpdateProgress((100*i)/children.length())) { 
-									delete xDoc;
+								if (!ProgressInd->UpdateProgress((100 * i) / children.length())) {
 									throw UserCancel();
 								}
 							}
@@ -348,13 +346,9 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 			errors++;
 			MessageAlert("An error occured parsing cml file");
 		}
-		delete xDoc;
-	}
-    catch (UserCancel) {
+	} catch (UserCancel) {
 		errors++;
-    }
-	catch (...) {
-		if (xDoc != NULL) delete xDoc;
+	} catch (...) {
 		MessageAlert("XML Exception");
 		errors++;
 	}

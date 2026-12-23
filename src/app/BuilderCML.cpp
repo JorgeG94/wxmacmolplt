@@ -104,12 +104,10 @@ long StructureGroup::ReadCMLFile(void) {
 
 	Buffer->SetFilePos(0);
 	Buffer->Read(xmlbuffer.get(), fsize);
-	XMLDocument *xDoc = NULL;
-
 	try {
-		xDoc = new XMLDocument(std::move(xmlbuffer), fsize);
-		if (xDoc->parse()) {
-			XMLElement *root = xDoc->getDocumentRoot();
+		XMLDocument xDoc(std::move(xmlbuffer), fsize);
+		if (xDoc.parse()) {
+			XMLElement * root = xDoc.getDocumentRoot();
 			CML_Element rootname;
 			if (CML_convert(root->getName(), rootname)) {
 
@@ -159,9 +157,7 @@ long StructureGroup::ReadCMLFile(void) {
 			errors++;
 			MessageAlert("An error occurred in parsing the structures file.");
 		}
-		delete xDoc;
 	} catch (...) {
-		if (xDoc) delete xDoc;
 		MessageAlert("XML Exception");
 		errors++;
 	}
