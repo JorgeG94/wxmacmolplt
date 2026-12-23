@@ -1083,7 +1083,6 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 								if (!value) break;	// <string builtin="atomRef"/> names no atom
 								std::map<std::string, long>::const_iterator it = idList.find(value);
 								if (it != idList.end()) {
-									id1 = it->second;
 									if (nrefs==0) {
 										id1 = it->second;
 										nrefs++;

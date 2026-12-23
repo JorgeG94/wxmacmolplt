@@ -474,6 +474,31 @@ static void CheckCMLUnknownInputArray() {
 		  "an input array with an unknown name is skipped");
 }
 
+/// A CML1 bond names its atoms in two <string builtin="atomRef"> children.
+static void CheckCML1Bonds() {
+	const auto bond = [](const std::string & content) {
+		return std::string("<molecule>") + kTwoAtoms +
+			   "<bond><string builtin=\"atomRef\">a1</string>"
+			   "<string builtin=\"atomRef\">a2</string>" +
+			   content + "</bond></molecule>";
+	};
+	const std::pair<const char *, BondOrder> cases[] = {
+		{"", kSingleBond}, {"<string builtin=\"order\">2</string>", kDoubleBond}};
+	for (const auto & [content, order] : cases) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(bond(content), data);
+		const Frame * frame = data.GetFrame(0);
+		bool ok = status > 0 && frame->GetNumBonds() == 1;
+		if (ok) {
+			const Bond & b = frame->GetBond(0);
+			ok = b.Atom1 == 1 && b.Atom2 == 0 && b.Order == order; // higher index first
+		}
+		Check(ok, std::string("a CML1 bond joins its two atoms, with order ") +
+					  std::to_string(static_cast<int>(order)) + " (" +
+					  std::to_string(frame->GetNumBonds()) + " bonds)");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -492,5 +517,6 @@ int main(int argc, char ** argv) {
 	CheckCMLSelfClosing();
 	CheckCMLEmptyArrays();
 	CheckCMLUnknownInputArray();
+	CheckCML1Bonds();
 	return gFailures ? 1 : 0;
 }
