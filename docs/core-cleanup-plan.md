@@ -3,8 +3,8 @@
 Status (2026-12-23): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
 `BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
 4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
-`src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 done
-apart from step 5 (the frame list); stage 5 waits for the logging rework;
+`src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 done;
+stage 5 is next, now that `MMP_LOG_*` (`Log.h`) exists;
 stage 6 done for `InputData.h` (see its notes for what is left); stage 8
 done; stages 7 and 9 mostly done (see their notes). Every
 first-party target builds with `-Wall -Wextra -Werror` on GCC and Clang
@@ -479,8 +479,19 @@ time as the named stages without sharing a file.
   `new[]` is left in `src/core`. Fixed on the way, each with a damaged log in
   `core/reader-input-defects`: a cut-short localized orbital section, GVB
   core and open shell counts that do not fit the basis, and a GVB log
-  without its input echo crashed the GAMESS log reader. Open: step 5 (the
-  frame list, needs the owner).
+  without its input echo crashed the GAMESS log reader.
+  Then step 5: `MoleculeData` owns its frames in
+  `std::vector<std::unique_ptr<Frame>>`, the current frame is an index and
+  `Frame` has no neighbour links; `core/frame-list` pinned the list's
+  behaviour before the switch. The frame number is derived from that index,
+  which fixed an all-frames GAMESS export that left the last frame shown and
+  wrote it N times on a second export. Also fixed: Minimize Frame Movements
+  divided by zero with the last frame current, `CreateInternalLLM` without
+  internal coordinates crashed (both in `core/frame-path`), `ReadMP2Vectors`
+  leaked the `.dat` file, and `WinPrefs` lost an unused owning `char *`. The
+  unused Xerces-C code in `XML.*` is deleted. Open: Minimize Frame Movements
+  leaves fitted frames off by the molecule's centroid once it is centred
+  (`StickCoordinates`); `Progress::Create` still returns a raw owner.
 
 ### 5. Error handling (medium; after 3, partly with 4)
 
