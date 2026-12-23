@@ -515,18 +515,15 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 		}
 	}
 }
-/// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
-/// rest of the program stores them. A label is cut to 4 characters (the writer and the %4s
-/// readers assume that), entries beyond count are ignored, and slots without an entry stay
-/// empty.
-static void ParseSymmetryLabels(const char * list, long count, std::vector<char> & symbols) {
-	symbols.assign((count > 0) ? 5*(size_t) count : 0, 0);
+/// Reads the space separated symmetry labels of CML, one per MO. A label longer than
+/// kMaxSymLabelLength is cut, entries beyond count are ignored, and MOs without an entry get none.
+static void ParseSymmetryLabels(const char * list, long count, std::vector<std::string> & symbols) {
+	symbols.assign((count > 0) ? (size_t)count : 0, std::string());
 	long pos = 0;
-	for (long slot=0; slot<count && list[pos]; slot++) {
-		int n=0;
+	for (long slot = 0; slot < count && list[pos]; slot++) {
 		while (list[pos] && list[pos] != ' ') {
-			if (n < 4) symbols[n+5*slot] = list[pos];
-			n++;
+			if (symbols[slot].size() < static_cast<size_t>(kMaxSymLabelLength))
+				symbols[slot] += list[pos];
 			pos++;
 		}
 		while (list[pos]==' ') pos++;

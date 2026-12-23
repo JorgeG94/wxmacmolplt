@@ -314,8 +314,7 @@ static void CheckOrbitalResize() {
 		for (long i = 0; i < nAlpha * nBasis; i++) orbs->Vectors[i] = static_cast<float>(i);
 		for (long i = 0; i < nAlpha; i++) {
 			orbs->Energy[i] = 10.0f + static_cast<float>(i);
-			memcpy(orbs->SymType.data() + 5 * i, "A1   ", 5);
-			orbs->SymType[5 * i] = static_cast<char>('A' + i);
+			orbs->SymType[i] = std::string(1, static_cast<char>('A' + i)) + "1";
 		}
 		for (long i = 0; i < nBeta * nBasis; i++) orbs->VectorsB[i] = 100.0f + static_cast<float>(i);
 		for (long i = 0; i < nBeta; i++) orbs->EnergyB[i] = 200.0f + static_cast<float>(i);
@@ -325,7 +324,8 @@ static void CheckOrbitalResize() {
 		for (long i = 0; i < n * nBasis; i++)
 			if (orbs.Vectors[i] != static_cast<float>(i)) return false;
 		for (long i = 0; i < n; i++)
-			if (orbs.Energy[i] != 10.0f + static_cast<float>(i) || orbs.SymType[5 * i] != 'A' + i) return false;
+			if (orbs.Energy[i] != 10.0f + static_cast<float>(i) || orbs.SymType[i][0] != 'A' + i)
+				return false;
 		return true;
 	};
 	auto betaKept = [&](const OrbitalRec & orbs, long n) {
@@ -370,8 +370,8 @@ static_assert(!std::is_copy_constructible<Internals>::value, "Internals owns its
 /// Exchange, occupancy and label operations on the container-backed arrays.
 static void CheckOrbitalOwnership() {
 	OrbitalRec orbs(2, 1, 3);
-	Check(orbs.Vectors.size() == 6 && orbs.Energy.size() == 2 && orbs.SymType.size() == 10 &&
-			  orbs.VectorsB.size() == 3 && orbs.EnergyB.size() == 1 && orbs.SymTypeB.size() == 5 &&
+	Check(orbs.Vectors.size() == 6 && orbs.Energy.size() == 2 && orbs.SymType.size() == 2 &&
+			  orbs.VectorsB.size() == 3 && orbs.EnergyB.size() == 1 && orbs.SymTypeB.size() == 1 &&
 			  orbs.OrbOccupation.empty() && orbs.Label.empty() && !orbs.TotalAODensity,
 		  "a new orbital set sizes its alpha and beta arrays and nothing else");
 	orbs.Vectors[5] = 5.0f;
@@ -682,6 +682,41 @@ static void CheckMolDenFunctionOrder() {
 	}
 }
 
+/// Orbital labels longer than GAMESS's four characters survive a Molden read and a CML round trip;
+/// longer ones than kMaxSymLabelLength are cut.
+static void CheckLongOrbitalLabels() {
+	const std::string exact(kMaxSymLabelLength, 'e');
+	const std::vector<std::string> written = {"O1-H2_sigma", "a<b&c>d", exact,
+											  std::string(60, 'x')};
+	const std::vector<std::string> expected = {"O1-H2_sigma", "a<b&c>d", exact,
+											   std::string(kMaxSymLabelLength, 'x')};
+	// An s and a p shell hold four orbitals, alpha and beta each.
+	std::string text = "[Molden Format]\n[Atoms] Angs\nH 1 1 0.0 0.0 0.0\n[GTO]\n1 0\n s 1 1.00\n "
+					   "0.8 1.0\n p 1 1.00\n"
+					   " 0.8 1.0\n\n[MO]\n";
+	for (const char * spin : {"Alpha", "Beta"})
+		for (const std::string & label : written)
+			text += " Sym= " + label + "\n Ene= -1.0\n Spin= " + spin +
+					"\n Occup= 1.0\n1 1.0\n2 0.0\n3 0.0\n4 0.0\n";
+	const std::string path = "core_reader_test_labels.molden";
+	std::ofstream(path, std::ios::binary) << text;
+	MoleculeData data(NULL);
+	const bool read = Read(path, data);
+	std::remove(path.c_str());
+
+	auto labelled = [&](MoleculeData & molecule) {
+		const Frame * frame = molecule.GetCurrentFramePtr();
+		if (!frame || frame->GetOrbitalSetVector().empty()) return false;
+		const OrbitalRec & orbs = *frame->GetOrbitalSetVector()[0];
+		return orbs.SymType == expected && orbs.SymTypeB == expected;
+	};
+	Check(read && labelled(data), "long Molden orbital labels are read and cut at the limit");
+	MoleculeData copy(NULL);
+	const bool back = read && CMLRoundTrip(data, copy);
+	if (back) copy.SetCurrentFrame(1);
+	Check(back && labelled(copy), "long orbital labels come back from CML");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -695,6 +730,7 @@ int main(int argc, char ** argv) {
 	CheckOrbitalResize();
 	CheckOrbitalOwnership();
 	CheckMolDenFunctionOrder();
+	CheckLongOrbitalLabels();
 	CheckFrameMemorySetup();
 	CheckDefaultConstructedMembers();
 	std::string src(argv[2]);

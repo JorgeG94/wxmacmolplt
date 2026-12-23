@@ -132,6 +132,17 @@ def test_multi_frame_xyz():
     assert not mol.has_basis and mol.basis is None
 
 
+def test_long_orbital_labels(tmp_path):
+    labels = ["O1-H2_sigma", "x" * 40]
+    text = "[Molden Format]\n[Atoms] Angs\nH 1 1 0.0 0.0 0.0\n[GTO]\n1 0\n p 1 1.00\n 0.8 1.0\n\n[MO]\n"
+    for label in labels:
+        text += f" Sym= {label}\n Ene= -1.0\n Spin= Alpha\n Occup= 1.0\n1 1.0\n2 0.0\n3 0.0\n"
+    path = tmp_path / "labels.molden"
+    path.write_text(text)
+    orbs = macmolplt.read(path).frame(0).orbital_sets[0]
+    assert list(orbs.symmetries) == ["O1-H2_sigma", "x" * 31]
+
+
 def test_errors():
     with pytest.raises(macmolplt.Error, match="unable to read"):
         macmolplt.read(SOURCE / "tests/golden/inputs/molplt_no_atoms.txt")
