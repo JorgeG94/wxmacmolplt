@@ -72,6 +72,10 @@ public:
 		for (long i = 0; i < data.GetNumFrames(); i++) points.push_back(data.GetFrame(i)->IRCPt);
 		return points;
 	}
+	static const std::vector<std::string> & FragmentNames(const MoleculeData & data) {
+		return data.FragmentNames;
+	}
+	static size_t FragmentDefinitions(const MoleculeData & data) { return data.efrags.size(); }
 };
 
 struct ReadResult {
@@ -350,6 +354,49 @@ static void CheckUnknownCMLElement() {
 			  " frames)");
 }
 
+static long ReadCML(const std::string & body, MoleculeData & data) {
+	TextBuffer buffer("<?xml version=\"1.0\"?>\n<cml>" + body + "</cml>\n");
+	Progress progress;
+	return data.OpenCMLFile(&buffer.file, gPreferences, NULL, &progress, true);
+}
+
+static const char * const kTwoAtoms =
+	"<atomArray><atom id=\"a1\" elementType=\"H\" x3=\"0\" y3=\"0\" z3=\"0\"/>"
+	"<atom id=\"a2\" elementType=\"H\" x3=\"0\" y3=\"0\" z3=\"0.74\"/></atomArray>";
+
+/// Self-closing elements have no text, and some elements lack their attribute;
+/// each is passed over, not read through a null pointer.
+static void CheckCMLSelfClosing() {
+	const std::string molecule = std::string("<molecule>") + kTwoAtoms + "</molecule>";
+	{
+		MoleculeData data(NULL);
+		const long status = ReadCML(
+			molecule + "<metadataList><metadata name=\"FRAGNAMEList\"><FRAGNAME/>"
+					   "<FRAGNAME>water</FRAGNAME></metadata></metadataList>",
+			data);
+		const std::vector<std::string> & names = CoreAccess::FragmentNames(data);
+		Check(status > 0 && names == std::vector<std::string>({"", "water"}),
+			  "an empty FRAGNAME is an empty name in its place");
+	}
+	for (const char * fragment : {"<Fragment name=\"water\"/>", "<Fragment>text</Fragment>",
+								  "<Fragment/>"}) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(molecule + "<metadataList><metadata name=\"FragmentDefinitions\">" +
+										fragment + "</metadata></metadataList>",
+									data);
+		Check(status > 0 && CoreAccess::FragmentDefinitions(data) == 0,
+			  std::string("a fragment definition that is incomplete is passed over: ") + fragment);
+	}
+	MoleculeData data(NULL);
+	const long status = ReadCML(std::string("<molecule>") + kTwoAtoms +
+									"<bond><string builtin=\"atomRef\">a1</string>"
+									"<string builtin=\"atomRef\"/></bond></molecule>",
+								data);
+	Check(status > 0 && data.GetNumFrames() == 1 && data.GetFrame(0)->GetNumAtoms() == 2 &&
+			  data.GetFrame(0)->GetNumBonds() == 0,
+		  "an empty atomRef names no atom");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -365,5 +412,6 @@ int main(int argc, char ** argv) {
 	CheckLocalized(src);
 	CheckGVB(src);
 	CheckUnknownCMLElement();
+	CheckCMLSelfClosing();
 	return gFailures ? 1 : 0;
 }

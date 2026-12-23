@@ -225,7 +225,10 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 																const char * fragName = frags->getName();
 																if (fragName) {
 																	if (!strcmp(fragName, "FRAGNAME")) {
-																		FragmentNames.push_back(std::string(frags->getValue()));
+																		// <FRAGNAME/> has no text; keep its
+																		// place, the names go by fragment number.
+																		const char * text = frags->getValue();
+																		FragmentNames.emplace_back(text ? text : "");
 																	}
 																}
 																frags = frags->getNextChild();
@@ -240,8 +243,12 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 																	const char *elemName = frags->getName();
 																	if (elemName) {
 																		if (!strcmp(elemName, "Fragment")) {
+																			// Without a name or a definition
+																			// there is nothing to keep.
 																			fragname = frags->getAttributeValue(CML_convert(nameAttr));
-																			efrags.insert(std::pair<std::string, EFrag>(fragname, EFrag(frags->getValue())));
+																			const char * text = frags->getValue();
+																			if (fragname && text)
+																				efrags.insert(std::pair<std::string, EFrag>(fragname, EFrag(text)));
 																		}
 																	}
 																	frags = frags->getNextChild();
@@ -1073,6 +1080,7 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 						const char * value = child->getValue();
 						switch (att) {
 							case atomRefAttr: {
+								if (!value) break;	// <string builtin="atomRef"/> names no atom
 								std::map<std::string, long>::const_iterator it = idList.find(value);
 								if (it != idList.end()) {
 									id1 = it->second;
