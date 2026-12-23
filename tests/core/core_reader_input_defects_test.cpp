@@ -23,6 +23,7 @@
 #include "MyTypes.h"
 #include "BasisSet.h"
 #include "Gradient.h"
+#include "InputData.h"
 #include "Prefs.h"
 #include "Progress.h"
 #include "TestPrefs.h"
@@ -455,6 +456,24 @@ static void CheckCMLEmptyArrays() {
 	Check(status == 0, "an empty fragment id array refuses the file");
 }
 
+/// An input option array under a name that is not known is skipped: it is not
+/// read as the GVB degeneracies or the NPREO values.
+static void CheckCMLUnknownInputArray() {
+	MoleculeData data(NULL);
+	const long status = ReadCML(std::string("<molecule>") + kTwoAtoms +
+									"</molecule><metadataList><metadata name=\"InputOptions\">"
+									"<InputOptions><SCFGroup>"
+									"<GVBOpenShellCount>2</GVBOpenShellCount>"
+									"<array title=\"bogus\" size=\"2\">1 1</array>"
+									"</SCFGroup></InputOptions></metadata></metadataList>",
+								data);
+	const InputData * input = status > 0 ? data.GetInputData() : NULL;
+	SCFGroup * scf = input ? input->SCF.get() : NULL;
+	Check(scf && scf->GetGVBNumOpenShells() == 2 && scf->GetGVBOpenShellDeg(0) == 0 &&
+			  scf->GetGVBOpenShellDeg(1) == 0,
+		  "an input array with an unknown name is skipped");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -472,5 +491,6 @@ int main(int argc, char ** argv) {
 	CheckUnknownCMLElement();
 	CheckCMLSelfClosing();
 	CheckCMLEmptyArrays();
+	CheckCMLUnknownInputArray();
 	return gFailures ? 1 : 0;
 }
