@@ -372,8 +372,8 @@ private:
 };
 // Surface Types - Add new items to the end only since this constant is saved in binary files
 // to correctly type the surface upon loading from file.
-typedef enum SurfaceType {
-	kNone=0,
+enum class SurfaceType : int {
+	kNone = 0,
 	kOrb3DType,
 	kOrb2DType,
 	kTotalDensity3D,
@@ -387,9 +387,9 @@ typedef enum SurfaceType {
 	kTotalDensity1D,
 	kMEP1D,
 	kGeneral1D,
-	
+
 	NumSurfaceTypes
-} SurfaceType;
+};
 const char * SurfaceTypeToText(const SurfaceType & s);
 bool TextToSurfaceType(const char * t, SurfaceType & s);
 /// Container for vibrational normal mode information.

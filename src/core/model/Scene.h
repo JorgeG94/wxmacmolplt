@@ -305,21 +305,22 @@ enum class SceneSurfaceType : int {
 	General1D
 };
 
-static_assert(static_cast<int>(SceneSurfaceType::Orbital3D) == kOrb3DType &&
-			  static_cast<int>(SceneSurfaceType::Orbital2D) == kOrb2DType &&
-			  static_cast<int>(SceneSurfaceType::TotalDensity3D) == kTotalDensity3D &&
-			  static_cast<int>(SceneSurfaceType::TotalDensity2D) == kTotalDensity2D &&
-			  static_cast<int>(SceneSurfaceType::Mep2D) == kMEP2D &&
-			  static_cast<int>(SceneSurfaceType::Mep3D) == kMEP3D &&
-			  static_cast<int>(SceneSurfaceType::Solvent3D) == kSolventType3D &&
-			  static_cast<int>(SceneSurfaceType::General2D) == kGeneral2DSurface &&
-			  static_cast<int>(SceneSurfaceType::General3D) == kGeneral3DSurface &&
-			  static_cast<int>(SceneSurfaceType::Orbital1D) == kOrb1DType &&
-			  static_cast<int>(SceneSurfaceType::TotalDensity1D) == kTotalDensity1D &&
-			  static_cast<int>(SceneSurfaceType::Mep1D) == kMEP1D &&
-			  static_cast<int>(SceneSurfaceType::General1D) == kGeneral1D &&
-			  static_cast<int>(SceneSurfaceType::General1D) + 1 == NumSurfaceTypes,
-			  "SceneSurfaceType must follow SurfaceType");
+static_assert(
+	EnumValue(SceneSurfaceType::Orbital3D) == EnumValue(SurfaceType::kOrb3DType) &&
+		EnumValue(SceneSurfaceType::Orbital2D) == EnumValue(SurfaceType::kOrb2DType) &&
+		EnumValue(SceneSurfaceType::TotalDensity3D) == EnumValue(SurfaceType::kTotalDensity3D) &&
+		EnumValue(SceneSurfaceType::TotalDensity2D) == EnumValue(SurfaceType::kTotalDensity2D) &&
+		EnumValue(SceneSurfaceType::Mep2D) == EnumValue(SurfaceType::kMEP2D) &&
+		EnumValue(SceneSurfaceType::Mep3D) == EnumValue(SurfaceType::kMEP3D) &&
+		EnumValue(SceneSurfaceType::Solvent3D) == EnumValue(SurfaceType::kSolventType3D) &&
+		EnumValue(SceneSurfaceType::General2D) == EnumValue(SurfaceType::kGeneral2DSurface) &&
+		EnumValue(SceneSurfaceType::General3D) == EnumValue(SurfaceType::kGeneral3DSurface) &&
+		EnumValue(SceneSurfaceType::Orbital1D) == EnumValue(SurfaceType::kOrb1DType) &&
+		EnumValue(SceneSurfaceType::TotalDensity1D) == EnumValue(SurfaceType::kTotalDensity1D) &&
+		EnumValue(SceneSurfaceType::Mep1D) == EnumValue(SurfaceType::kMEP1D) &&
+		EnumValue(SceneSurfaceType::General1D) == EnumValue(SurfaceType::kGeneral1D) &&
+		EnumValue(SceneSurfaceType::General1D) + 1 == EnumValue(SurfaceType::NumSurfaceTypes),
+	"SceneSurfaceType must follow SurfaceType");
 
 /// Converts the type of a model surface; one this scene does not know is None.
 SceneSurfaceType ToSceneSurfaceType(SurfaceType type);

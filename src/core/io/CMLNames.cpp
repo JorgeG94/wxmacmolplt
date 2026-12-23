@@ -947,31 +947,31 @@ const char * SurfaceTypeToText(const SurfaceType & s)
 {       
     switch(s)
     {   //Items for inside the List item in Molecule elements
-		case kOrb3DType:
+		case SurfaceType::kOrb3DType:
 			return "Orbital3D";
-        case kOrb2DType:
-            return "Orbital2D";
-        case kTotalDensity3D:
-            return "TotalElectronDensity3D";
-        case kTotalDensity2D:
-            return "TotalElectronDensity2D";
-		case kMEP2D:
+		case SurfaceType::kOrb2DType:
+			return "Orbital2D";
+		case SurfaceType::kTotalDensity3D:
+			return "TotalElectronDensity3D";
+		case SurfaceType::kTotalDensity2D:
+			return "TotalElectronDensity2D";
+		case SurfaceType::kMEP2D:
 			return "MolecularElectrostaticPotential2D";
-		case kMEP3D:
+		case SurfaceType::kMEP3D:
 			return "MolecularElectrostaticPotential3D";
-		case kSolventType3D:
+		case SurfaceType::kSolventType3D:
 			return "Solvent3D";
-		case kGeneral2DSurface:
+		case SurfaceType::kGeneral2DSurface:
 			return "General2D";
-		case kGeneral3DSurface:
+		case SurfaceType::kGeneral3DSurface:
 			return "General3D";
-        case kOrb1DType:
-            return "Orbital1D";
-        case kTotalDensity1D:
-            return "TotalElectronDensity1D";
-		case kMEP1D:
+		case SurfaceType::kOrb1DType:
+			return "Orbital1D";
+		case SurfaceType::kTotalDensity1D:
+			return "TotalElectronDensity1D";
+		case SurfaceType::kMEP1D:
 			return "MolecularElectrostaticPotential1D";
-		case kGeneral1D:
+		case SurfaceType::kGeneral1D:
 			return "General1D";
 		default:
             return "invalid";
@@ -1098,11 +1098,9 @@ bool CML_convert(const char * s, MMP_AnnotationTypesNS & t)
 }
 bool TextToSurfaceType(const char * t, SurfaceType & s) {
 	if (!t || !*t) return false;
-	for (int i = 0; i != NumSurfaceTypes; ++i)
-	{
-		if (strcmp(t, SurfaceTypeToText((SurfaceType) i)) == 0)
-		{
-			s = (SurfaceType) i;
+	for (int i = 0; i != EnumValue(SurfaceType::NumSurfaceTypes); ++i) {
+		if (strcmp(t, SurfaceTypeToText(static_cast<SurfaceType>(i))) == 0) {
+			s = static_cast<SurfaceType>(i);
 			return true;
 		}
 	}

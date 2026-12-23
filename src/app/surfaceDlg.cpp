@@ -1516,7 +1516,7 @@ void Orbital2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				Orb2DSurface * lSurf = NULL;
 				if (temp)
-					if (temp->GetSurfaceType() == kOrb2DType)
+					if (temp->GetSurfaceType() == SurfaceType::kOrb2DType)
 						lSurf = (Orb2DSurface *) temp;
 				if (lSurf) {
 					lSurf->UpdateData(mTarget);
@@ -2130,7 +2130,7 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				//Confirm that the surface is the correct type
 
 				if (temp)
-					if (temp->GetSurfaceType() == kOrb3DType) {
+					if (temp->GetSurfaceType() == SurfaceType::kOrb3DType) {
 						lSurf = (Orb3DSurface *) temp;
 					}
 
@@ -3158,7 +3158,7 @@ void TEDensity1DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				TEDensity1DSurface * lSurf = NULL;
 				if (temp)
-					if (temp->GetSurfaceType() == kTotalDensity1D)
+					if (temp->GetSurfaceType() == SurfaceType::kTotalDensity1D)
 						lSurf = (TEDensity1DSurface *) temp;
 				if (lSurf) {
 					lSurf->UpdateData(mTarget);
@@ -3378,7 +3378,7 @@ void TEDensity2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				TEDensity2DSurface * lSurf = NULL;
 				if (temp)
-					if (temp->GetSurfaceType() == kTotalDensity2D)
+					if (temp->GetSurfaceType() == SurfaceType::kTotalDensity2D)
 						lSurf = (TEDensity2DSurface *) temp;
 				if (lSurf) {
 					lSurf->UpdateData(mTarget);
@@ -3597,7 +3597,7 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				//Confirm that the surface is the correct type
 				if (temp)
-					if (temp->GetSurfaceType() == kTotalDensity3D)
+					if (temp->GetSurfaceType() == SurfaceType::kTotalDensity3D)
 						lSurf = (TEDensity3DSurface *) temp;
 				if (lSurf) lSurf->UpdateData(mTarget);
 			} else lSurf = mTarget;
@@ -4077,8 +4077,7 @@ void MEP2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				MEP2DSurface * lSurf = NULL;
 				if (temp)
-					if (temp->GetSurfaceType() == kMEP2D)
-						lSurf = (MEP2DSurface *) temp;
+					if (temp->GetSurfaceType() == SurfaceType::kMEP2D) lSurf = (MEP2DSurface *)temp;
 				if (lSurf) {
 					lSurf->UpdateData(mTarget);
 					if (updateGrid) lSurf->FreeGrid();
@@ -4277,8 +4276,7 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				//Confirm that the surface is the correct type
 				if (temp)
-					if (temp->GetSurfaceType() == kMEP3D)
-						lSurf = (MEP3DSurface *) temp;
+					if (temp->GetSurfaceType() == SurfaceType::kMEP3D) lSurf = (MEP3DSurface *)temp;
 				if (lSurf) lSurf->UpdateData(mTarget);
 			} else lSurf = mTarget;
 			if (lSurf) {

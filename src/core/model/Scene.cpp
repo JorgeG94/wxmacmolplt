@@ -1055,7 +1055,8 @@ void SceneBuilder::FillSurface3D(const Surf3DBase & surface, const Surface & bas
 }
 
 SceneSurfaceType ToSceneSurfaceType(SurfaceType type) {
-	if (type < kNone || type >= NumSurfaceTypes) return SceneSurfaceType::None;
+	if (type < SurfaceType::kNone || type >= SurfaceType::NumSurfaceTypes)
+		return SceneSurfaceType::None;
 	return static_cast<SceneSurfaceType>(type);
 }
 

@@ -452,8 +452,8 @@ void Orb2DSurface::Update(MoleculeData * MainData) {
 }
 void Orb2DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kOrb2DType));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kOrb2DType));
+
 	Surf2DBase::Write2DXML(sElem, false);
 	OrbSurfBase::WriteXML(sElem);
 }
@@ -480,8 +480,8 @@ Orb2DSurface::Orb2DSurface(XMLElement * sxml) {
 }
 void Orb3DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kOrb3DType));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kOrb3DType));
+
 	Surf3DBase::Write3DXML(sElem, false);
 	OrbSurfBase::WriteXML(sElem);
 }
@@ -509,8 +509,9 @@ Orb3DSurface::Orb3DSurface(XMLElement * sxml) {
 }
 void General2DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kGeneral2DSurface));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr),
+						SurfaceTypeToText(SurfaceType::kGeneral2DSurface));
+
 	Surf2DBase::Write2DXML(sElem, true);
 }
 General2DSurface::General2DSurface(XMLElement * sxml) {
@@ -534,8 +535,9 @@ General2DSurface::General2DSurface(XMLElement * sxml) {
 }
 void General3DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kGeneral3DSurface));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr),
+						SurfaceTypeToText(SurfaceType::kGeneral3DSurface));
+
 	Surf3DBase::Write3DXML(sElem, true);
 }
 
@@ -561,8 +563,8 @@ General3DSurface::General3DSurface(XMLElement * sxml) {
 
 void TEDensity1DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kTotalDensity1D));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kTotalDensity1D));
+
 	Surf1DBase::Write1DXML(sElem, false);
 	if (OrbSet >= 0) {
 		std::ostringstream b;
@@ -600,8 +602,8 @@ TEDensity1DSurface::TEDensity1DSurface(XMLElement * sxml) {
 
 void TEDensity2DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kTotalDensity2D));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kTotalDensity2D));
+
 	Surf2DBase::Write2DXML(sElem, false);
 	if (OrbSet >= 0) {
 		std::ostringstream b;
@@ -639,8 +641,8 @@ TEDensity2DSurface::TEDensity2DSurface(XMLElement * sxml) {
 
 void TEDensity3DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kTotalDensity3D));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kTotalDensity3D));
+
 	Surf3DBase::Write3DXML(sElem, false);
 	{
 		std::ostringstream b;
@@ -688,8 +690,8 @@ TEDensity3DSurface::TEDensity3DSurface(XMLElement * sxml) {
 }
 void MEP2DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kMEP2D));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kMEP2D));
+
 	Surf2DBase::Write2DXML(sElem, true);
 	if (OrbSet >= 0) {
 		std::ostringstream b;
@@ -725,8 +727,8 @@ MEP2DSurface::MEP2DSurface(XMLElement * sxml) {
 }
 void MEP3DSurface::WriteXML(XMLElement * parent) const {
 	XMLElement * sElem = parent->addChildElement(CML_convert(MMP_SurfaceDescription));
-	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(kMEP3D));
-	
+	sElem->addAttribute(CML_convert(dataTypeAttr), SurfaceTypeToText(SurfaceType::kMEP3D));
+
 	Surf3DBase::Write3DXML(sElem, true);
 	if (OrbSet >= 0) {
 		std::ostringstream b;
@@ -1479,33 +1481,33 @@ Surface * Surface::ReadSurface(XMLElement * parent) {
 			SurfaceType t;
 			if (TextToSurfaceType(surftype, t)) {
 				switch (t) {
-					case kOrb3DType:
+					case SurfaceType::kOrb3DType:
 						result = std::make_unique<Orb3DSurface>(parent);
 						break;
-					case kOrb2DType:
+					case SurfaceType::kOrb2DType:
 						result = std::make_unique<Orb2DSurface>(parent);
 						break;
-					case kTotalDensity3D:
+					case SurfaceType::kTotalDensity3D:
 						result = std::make_unique<TEDensity3DSurface>(parent);
 						break;
-					case kTotalDensity2D:
+					case SurfaceType::kTotalDensity2D:
 						result = std::make_unique<TEDensity2DSurface>(parent);
 						break;
-					case kTotalDensity1D:
+					case SurfaceType::kTotalDensity1D:
 						result = std::make_unique<TEDensity1DSurface>(parent);
 						break;
-					case kMEP2D:
+					case SurfaceType::kMEP2D:
 						result = std::make_unique<MEP2DSurface>(parent);
 						break;
-					case kMEP3D:
+					case SurfaceType::kMEP3D:
 						result = std::make_unique<MEP3DSurface>(parent);
 						break;
-					case kSolventType3D:
+					case SurfaceType::kSolventType3D:
 						break;
-					case kGeneral3DSurface:
+					case SurfaceType::kGeneral3DSurface:
 						result = std::make_unique<General3DSurface>(parent);
 						break;
-					case kGeneral2DSurface:
+					case SurfaceType::kGeneral2DSurface:
 						result = std::make_unique<General2DSurface>(parent);
 						break;
 					default:

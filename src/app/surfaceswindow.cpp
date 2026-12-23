@@ -336,31 +336,31 @@ void SurfacesWindow::Reset(void) {
 			Surface *lSurf = lFrame->GetSurface(i);
 			if (lSurf) {
 				switch (lSurf->GetSurfaceType()) {
-					case kOrb3DType:
+					case SurfaceType::kOrb3DType:
 						tempPane = new Orbital3DSurfPane(book, dynamic_cast<Orb3DSurface*>(lSurf), this);
 						break;
-					case kOrb2DType:
+					case SurfaceType::kOrb2DType:
 						tempPane = new Orbital2DSurfPane(book, dynamic_cast<Orb2DSurface*>(lSurf), this);
 						break;
-					case kTotalDensity3D:
+					case SurfaceType::kTotalDensity3D:
 						tempPane = new TEDensity3DSurfPane(book, dynamic_cast<TEDensity3DSurface*>(lSurf), this);
 						break;
-					case kTotalDensity2D:
+					case SurfaceType::kTotalDensity2D:
 						tempPane = new TEDensity2DSurfPane(book, dynamic_cast<TEDensity2DSurface*>(lSurf), this);
 						break;
-					case kTotalDensity1D:
+					case SurfaceType::kTotalDensity1D:
 						tempPane = new TEDensity1DSurfPane(book, dynamic_cast<TEDensity1DSurface*>(lSurf), this);
 						break;
-					case kMEP2D:
+					case SurfaceType::kMEP2D:
 						tempPane = new MEP2DSurfPane(book, dynamic_cast<MEP2DSurface*>(lSurf), this);
 						break;
-					case kMEP3D:
+					case SurfaceType::kMEP3D:
 						tempPane = new MEP3DSurfPane(book, dynamic_cast<MEP3DSurface*>(lSurf), this);
 						break;
-					case kGeneral2DSurface:
+					case SurfaceType::kGeneral2DSurface:
 						tempPane = new General2DSurfPane(book, dynamic_cast<General2DSurface*>(lSurf), this);
 						break;
-					case kGeneral3DSurface:
+					case SurfaceType::kGeneral3DSurface:
 						tempPane = new General3DSurfPane(book, dynamic_cast<General3DSurface*>(lSurf), this);
 						break;
 					default:
