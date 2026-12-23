@@ -1564,8 +1564,12 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 		CreateLLM(NumPts, Prefs);
 		return;
 	}
-	MOPacInternals * lInternals = IntCoords->GetMOPacStyle();
-	if (!lInternals) return;
+	MOPacInternals * lInternals = IntCoords ? IntCoords->GetMOPacStyle() : nullptr;
+	if (!lInternals) { //nothing to interpolate in, so as for <= 2 atoms
+		MMP_LOG_WARNING("No internal coordinates: making a Cartesian LLM path instead.");
+		CreateLLM(NumPts, Prefs);
+		return;
+	}
 	std::vector<float> OffsetValues(static_cast<size_t>(3*NumAtoms), 0.0f);
 	std::vector<float> StartValues(static_cast<size_t>(3*NumAtoms), 0.0f);
 	std::unique_ptr<Progress> lProg(Progress::Create());

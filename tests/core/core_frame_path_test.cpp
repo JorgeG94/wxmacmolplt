@@ -1,11 +1,16 @@
 /*
  * The operations over a molecule's series of frames: fitting the frames onto
- * each other (LinearLeastSquaresFit).
+ * each other (LinearLeastSquaresFit) and making a path between two of them
+ * (CreateInternalLLM without internal coordinates).
+ *
+ * Usage: core_frame_path_test <MacMolPlt.Prefs.xml>
  */
 
 #include "Frame.h"
+#include "Log.h"
 #include "MoleculeData.h"
 #include "Progress.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -104,10 +109,52 @@ void TestFitFrames() {
 		  "progress is the share of the two frame pairs done");
 }
 
+/// A path between two frames of a molecule that has no internal coordinates, or
+/// an Internals object with no z-matrix in it, is the Cartesian one.
+void TestPathWithoutInternals(bool emptyInternals) {
+	const std::string label = emptyInternals ? "empty internals: " : "no internals: ";
+	MoleculeData data(nullptr);
+	const long atoms = static_cast<long>(kMolecule.size());
+	data.SetupFrameMemory(atoms, 0);
+	Fill(*data.GetCurrentFramePtr(), Moved(0.0f, 0.0f));
+	Fill(*data.AddFrame(atoms, 0), Moved(0.0f, 3.0f));
+	data.SetCurrentFrame(1);
+	if (emptyInternals) data.InitializeInternals();
+
+	int warnings = 0;
+	mmp::SetLogSink([&warnings](const mmp::LogRecord & record) {
+		if (record.level == mmp::LogLevel::Warning) warnings++;
+	});
+	data.CreateInternalLLM(2, gPreferences);
+	mmp::SetLogSink(mmp::LogSink());
+
+	Check(warnings == 1, label + "a warning is logged");
+	Check(data.GetNumFrames() == 4, label + "two frames are made");
+	if (data.GetNumFrames() != 4) return;
+	const std::vector<CPoint3D> start = Moved(0.0f, 0.0f), end = Moved(0.0f, 3.0f);
+	bool between = true;
+	for (long frame = 1; frame <= 2; frame++) {
+		const float share = static_cast<float>(frame) / 3.0f;
+		for (std::size_t i = 0; i < start.size(); i++) {
+			CPoint3D position;
+			data.GetFrame(frame)->GetAtomPosition(static_cast<long>(i), position);
+			const CPoint3D expected = start[i] + (end[i] - start[i]) * share;
+			between = between && (position - expected).Magnitude() < 1e-5f;
+		}
+	}
+	Check(between, label + "the frames are evenly spaced on the straight path");
+}
+
 } // namespace
 
-int main() {
+int main(int argc, char ** argv) {
+	if (argc != 2 || !LoadTestPreferences(argv[1])) {
+		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+		return 2;
+	}
 	TestFitFrames();
+	TestPathWithoutInternals(false);
+	TestPathWithoutInternals(true);
 	if (gFailures) std::printf("%d failures\n", gFailures);
 	return gFailures ? 1 : 0;
 }
