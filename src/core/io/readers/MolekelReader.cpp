@@ -617,7 +617,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 					break;
 			}// end while in file and not error
 			lFrame->Vibs->NumModes = nModes;
-			lFrame->Vibs->Resize(nModes);
+			lFrame->Vibs->Resize(lFrame->GetNumAtoms());
 		}
 	} // vibrational frequencies done
 	// We don't handle the $DIPOLE section in MKL files

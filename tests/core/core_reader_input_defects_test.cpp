@@ -826,6 +826,35 @@ static void CheckFrequencyLineEnd() {
 		  "a frequency at the end of its line is not marked imaginary by stale text");
 }
 
+/// A Molekel file's $FREQ group: the modes are stored as atoms times modes,
+/// whatever the two counts are.
+static void CheckMKLModes() {
+	// Three atoms and one mode, then two atoms and three modes.
+	const std::string oneMode = "$COORD\n1 0.0 0.0 0.0\n1 0.0 0.0 1.0\n1 0.0 1.0 0.0\n$END\n"
+								"$FREQ\na\n100.0\n1 2 3\n4 5 6\n7 8 9\n$END\n";
+	const std::string threeModes = "$COORD\n1 0.0 0.0 0.0\n1 0.0 0.0 1.0\n$END\n"
+								   "$FREQ\na a a\n100.0 200.0 300.0\n"
+								   "1 2 3 4 5 6 7 8 9\n10 11 12 13 14 15 16 17 18\n$END\n";
+	const struct {
+		const std::string & text;
+		size_t atoms, modes;
+		float last; // z of the last atom in the last mode
+		const char * what;
+	} cases[] = {{oneMode, 3, 1, 9.0f, "three atoms, one mode"},
+				 {threeModes, 2, 3, 18.0f, "two atoms, three modes"}};
+	for (const auto & c : cases) {
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(c.text);
+		const long status = reader.Read(&buffer.file, MolekelFile);
+		const VibRec * vibs = data.GetCurrentFramePtr()->GetFrequencies();
+		Check(status == 1 && vibs && vibs->Frequencies.size() == c.modes &&
+				  vibs->NormMode.size() == c.atoms * c.modes && vibs->NormMode.back().z == c.last,
+			  std::string("MKL normal modes are complete: ") + c.what);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -856,5 +885,6 @@ int main(int argc, char ** argv) {
 	CheckCMLGradientRows();
 	CheckCMLModeCounts();
 	CheckFrequencyLineEnd();
+	CheckMKLModes();
 	return gFailures ? 1 : 0;
 }
