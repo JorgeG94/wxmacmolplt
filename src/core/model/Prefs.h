@@ -187,7 +187,6 @@ class WinPrefs {
 		short			AtomPatterns[kMaxAtomTypes], LabelFontID, LabelSize, VectorPattern,
 						BondPatterns[kMaxBondTypes], AnimationSpeed, StereoOffset;
 		unsigned char	AtomLabels[kMaxAtomTypes][3];
-		char *			RendererName;
 		bool			RotateMode, AnimateMode, AutoBondFlag, HHBondFlag, SetCreator;
 		bool			FitToPage, CenterOnPage, FrameOnPage, SymbolLabels, NumberLabels, ShowSymOps,
 						ShowGradient,		///< Toggle display of gradient
@@ -204,7 +203,6 @@ class WinPrefs {
 
 	public:
 		WinPrefs(void);
-		~WinPrefs(void);
 		void WriteUserPrefs(const std::string & path) const;
 		long WriteMMPPrefs(XMLElement * root) const;
 		long ReadMMPPrefs(XMLElement * root);
@@ -246,8 +244,6 @@ class WinPrefs {
 		void WriteFilePrefs(short fileRef);
 		void WriteAllPrefs(short FileRef);
 		inline FrequencyWindowOptions * GetFrequencyWindowOptions(void) {return &FreqWinOpts;};
-		inline char * GetRendererName(void) const {return RendererName;};
-		void SetRendererName(char * NewName);
 		inline bool Get2DHashMarks(void) {return SurfaceOpts.Get2DHashMarks();};
 		inline bool GetPrompt4Save(void) const {return (BitOptions & 1);};
 		inline bool SetPrompt4Save(bool State) {if (BitOptions&1) BitOptions--; if (State) BitOptions++; return State;};

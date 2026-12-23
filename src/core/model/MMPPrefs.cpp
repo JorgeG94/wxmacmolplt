@@ -195,7 +195,6 @@ float WinPrefs::SetAtomMass(long AtomNum, float NewMass) {
 }
 
 WinPrefs::WinPrefs(void) {
-	RendererName = NULL;
 	for (int i=0; i< kMaxAtomTypes; i++) {
 		AtomColors[i].red = AtomColors[i].green = AtomColors[i].blue = 0;
 		AtomSizes[i] = 10;
@@ -270,10 +269,6 @@ WinPrefs::WinPrefs(void) {
 	autoSpeedX = autoSpeedY = 1;
 	autoSpeedZ = 0;
 	lineWidth = 1;
-}
-
-WinPrefs::~WinPrefs(void) {
-	if (RendererName) delete [] RendererName;
 }
 
 long SurfaceOptions::SetNumContours(long NewNum) {
