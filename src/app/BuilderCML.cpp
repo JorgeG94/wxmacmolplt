@@ -29,6 +29,7 @@
 #include "InputData.h"
 #include "Math3D.h"
 #include "build_palette.h"
+#include "Log.h"
 
 long StructureGroup::WriteCMLFile(void) const {
 
@@ -293,7 +294,7 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 
 	while (atom_el) {
 		if (i >= natoms) {
-			std::cerr << "Malformed structure!" << std::endl;
+			MMP_LOG_ERROR("Malformed structure: more atom elements than the declared %ld", natoms);
 			return false;
 		}
 
@@ -346,7 +347,7 @@ bool Structure::ReadXML(XMLElement *struc_el) {
 	bond_el = el->getFirstChild();
 	while (bond_el) {
 		if (i >= nbonds) {
-			std::cerr << "Malformed structure!" << std::endl;
+			MMP_LOG_ERROR("Malformed structure: more bond elements than the declared %ld", nbonds);
 			return false;
 		}
 

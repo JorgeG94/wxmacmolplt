@@ -29,6 +29,7 @@
 #include "build_palette.h"
 #include "Math3D.h"
 #include "VirtualSphere.h"
+#include "Log.h"
 #include "SurfaceTypes.h"
 
 /* ------------------------------------------------------------------------- */
@@ -2867,7 +2868,7 @@ void MpGLCanvas::AddAnnotation(wxCommandEvent& event) {
 		}
 			break;
 		default:
-			printf("unknown event\n");
+			MMP_LOG_WARNING("Unknown popup menu event %d", event.GetId());
 			break;
 	}
 

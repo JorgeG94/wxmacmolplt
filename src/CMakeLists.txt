@@ -23,6 +23,7 @@ add_library(macmolplt_core STATIC
     core/model/SceneSurfaceGeometry.cpp
     core/model/Spectrum.cpp
     core/model/Math3D.cpp
+    core/model/Log.cpp
     core/model/Messages.cpp
     core/model/MoleculeData.cpp
     core/model/MyTypes.cpp
@@ -115,6 +116,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/ProgramReader.cpp
             core/io/readers/TercoReader.cpp
             core/model/GoldenDump.cpp
+            core/model/Log.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
