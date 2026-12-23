@@ -202,10 +202,20 @@ void MoleculeData::InitializeInternals(void) {
 void MoleculeData::StickCoordinates(void) {
 	//Clean up the rotation matrix before making permenant changes
 	OrthogonalizeRotationMatrix(TotalRotation);
+	//The view turns the molecule about Centroid, so that is what becomes permanent
+	TransformCurrentFrame(TotalRotation, Centroid);
+	Centroid = CPoint3D(0.0f, 0.0f, 0.0f);
+	InitRotationMatrix(TotalRotation);
+}
+
+// Rotate the current frame's vectors, surfaces and normal modes, and move its
+// atoms from p to transform applied to (p - pivot).
+void MoleculeData::TransformCurrentFrame(Matrix4D transform, const CPoint3D & pivot) {
 	if (cFrame->Orbs.size() > 0) {	// rotate any MO vectors and update the surface list
 		for (const auto & OrbSet : cFrame->Orbs)
-			OrbSet->RotateVectors(TotalRotation, Basis.get(), cFrame->GetNumAtoms());
-		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces) lSurface->RotateSurface(TotalRotation);
+			OrbSet->RotateVectors(transform, Basis.get(), cFrame->GetNumAtoms());
+		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces)
+			lSurface->RotateSurface(transform);
 	}
 		// rotate any frequencies
 	if (cFrame->Vibs) {
@@ -214,21 +224,18 @@ void MoleculeData::StickCoordinates(void) {
 		for (long imode=0; imode < cFrame->Vibs->NumModes; imode++) {
 			long cmode = imode*cFrame->GetNumAtoms();
 			for (long iatom=0; iatom<cFrame->GetNumAtoms(); iatom++) {
-				Rotate3DOffset(TotalRotation, Modes[iatom+cmode], &NMode);
+				Rotate3DOffset(transform, Modes[iatom + cmode], &NMode);
 				Modes[iatom+cmode] = NMode;
 			}
 		}
 	}
 		long i;
 	for (i=0; i<cFrame->GetNumAtoms(); i++) {
-		Rotate3DPt(TotalRotation, cFrame->Atoms[i].Position - Centroid,
-				   &(RotCoords[i]));
+		Rotate3DPt(transform, cFrame->Atoms[i].Position - pivot, &(RotCoords[i]));
 	}
 	for (i=0; i<cFrame->GetNumAtoms(); i++) {
 		cFrame->Atoms[i].Position = RotCoords[i];
 	}
-	Centroid = CPoint3D(0.0f, 0.0f, 0.0f);
-	InitRotationMatrix(TotalRotation);
 }
 
 void MoleculeData::NewAtom(const mpAtom& atom, bool updateGlobal, long index, const CPoint3D *pos) {
@@ -431,8 +438,6 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 		//Save the current frame and rotation
 	std::size_t SavedIndex;
 	SavedIndex = CurrentIndex;
-	Matrix4D SavedRotation;
-	::CopyMatrix(TotalRotation, SavedRotation);
 	while (l2Frame) {
 		InitRotationMatrix(FitMatrix);		//zero out the fit matrix to start with...
 //Now move the first atom of the second frame to the same position as the first frame.
@@ -531,18 +536,18 @@ void MoleculeData::LinearLeastSquaresFit(Progress * lProgress) {
 			}
 			TransAmount *= 0.1;
 		}
-//Done with this set of frames. Call StickCoordinates to copy over the coords, and
-//update any MO vectors, surfaces, and normal mode information.
+		//Done with this set of frames. Apply the fit to the coords, MO vectors, surfaces,
+		//and normal mode information. It maps file coordinates to file coordinates, so the
+		//view's centre and rotation have no part in it.
 		SelectFrame(static_cast<std::size_t>(l2Index));
-		::CopyMatrix(FitMatrix, TotalRotation);
-		StickCoordinates();
+		OrthogonalizeRotationMatrix(FitMatrix);
+		TransformCurrentFrame(FitMatrix, CPoint3D(0.0f, 0.0f, 0.0f));
 
 		lFrame = l2Frame;
 		l2Frame = GetFrame(++l2Index);
 	}
 CleanUpAndExit:		//Clean up the RotCoords Array...
 	SelectFrame(SavedIndex);
-	::CopyMatrix(SavedRotation, TotalRotation);
 	ResetRotation();
 	return;	//Correct return
 FrameIncorrect:		//Incorrect frame list for this routine: throw up an error and exit

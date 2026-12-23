@@ -49,6 +49,9 @@ class MoleculeData {
 		/// Frames[CurrentIndex], kept by SelectFrame; only SelectFrame and
 		/// ReplaceCurrentFrame may write it.
 		Frame * cFrame;
+		/// Apply a rigid motion to the current frame: MO vectors, surfaces and normal
+		/// modes turn with transform, atoms move from p to transform(p - pivot).
+		void TransformCurrentFrame(Matrix4D transform, const CPoint3D & pivot);
 		std::unique_ptr<Internals>	IntCoords;	///< The set of internal coordinate definitions, null if none
 		std::unique_ptr<BasisSet> Basis;        ///< The full basis set used in a computation
 

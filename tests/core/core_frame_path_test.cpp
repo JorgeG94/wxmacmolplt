@@ -81,7 +81,10 @@ float Deviation(const Frame & frame) {
 	return largest;
 }
 
-void TestFitFrames() {
+/// The fit, with the view centred on the molecule first (as the app does on
+/// loading a file) or not: the frames' coordinates come out the same.
+void TestFitFrames(bool centred) {
+	const std::string label = centred ? "centred view: " : "uncentred view: ";
 	MoleculeData data(nullptr);
 	const long atoms = static_cast<long>(kMolecule.size());
 	data.SetupFrameMemory(atoms, 0);
@@ -90,23 +93,28 @@ void TestFitFrames() {
 	Fill(*data.AddFrame(atoms, 0), Moved(1.3f, -1.0f));
 	const Frame * last = data.GetCurrentFramePtr();
 	Check(Deviation(*data.GetFrame(1)) > 1.0f && Deviation(*last) > 1.0f,
-		  "the frames start out apart");
+		  label + "the frames start out apart");
+	if (centred) data.CenterModelWindow();
+	CPoint3D centroid = data.GetCentroid();
+	if (centred) Check(centroid.Magnitude() > 0.1f, label + "the view centre is off the origin");
 
 	RecordingProgress progress;
 	data.LinearLeastSquaresFit(&progress);
 
 	Check(data.GetCurrentFrame() == 3 && data.GetCurrentFramePtr() == last,
-		  "fitting with the last frame current leaves it current");
-	Check(Deviation(*data.GetFrame(0)) == 0.0f, "the first frame does not move");
+		  label + "fitting with the last frame current leaves it current");
+	Check(Deviation(*data.GetFrame(0)) == 0.0f, label + "the first frame does not move");
+	Check((data.GetCentroid() - centroid).Magnitude() == 0.0f, label + "the view centre is kept");
 	for (long i = 1; i < data.GetNumFrames(); i++) {
 		const float deviation = Deviation(*data.GetFrame(i));
 		std::printf("      frame %ld is within %g of the first\n", i + 1, deviation);
-		Check(deviation < 0.01f, "frame " + std::to_string(i + 1) + " is fitted onto the first");
+		Check(deviation < 0.01f,
+			  label + "frame " + std::to_string(i + 1) + " is fitted onto the first");
 	}
 	const std::vector<int> & percents = progress.percents;
 	Check(!percents.empty() && percents.front() == 0 && percents.back() == 50 &&
 			  std::is_sorted(percents.begin(), percents.end()),
-		  "progress is the share of the two frame pairs done");
+		  label + "progress is the share of the two frame pairs done");
 }
 
 /// A path between two frames of a molecule that has no internal coordinates, or
@@ -152,7 +160,8 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
 		return 2;
 	}
-	TestFitFrames();
+	TestFitFrames(false);
+	TestFitFrames(true);
 	TestPathWithoutInternals(false);
 	TestPathWithoutInternals(true);
 	if (gFailures) std::printf("%d failures\n", gFailures);
