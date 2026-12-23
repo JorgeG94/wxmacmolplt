@@ -13,7 +13,7 @@
 #endif
 
 void OpenFile(void);
-BufferFile * OpenDatFile(void);
+OwnedBufferFile OpenDatFile(void);
 long LocateKeyWord(const char *Buffer, const char * KeyWord, long length, long bytecount);
 long ParseGLogLine(BufferFile * Buffer, Frame * lFrame, long numExpected, long Type, float *maxsize);
 int ParseCartLine(char *Line, int *atomtype, CPoint3D *coord, CPoint3D *offset, long Mode);

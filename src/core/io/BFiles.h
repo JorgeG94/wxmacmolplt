@@ -15,6 +15,7 @@
 #define __BFILE__
 #include <stdio.h>
 #include "Globals.h"
+#include <memory>
 #include <vector>
 #include <string>
 
@@ -272,5 +273,12 @@ class BufferFile {
 			return result;
 		};
 };
- 
+
+/// Closes a BufferFile, its FILE included, with BufferFile::CloseFile().
+struct BufferFileCloser {
+	void operator()(BufferFile * file) const { file->CloseFile(); }
+};
+/// Owns a BufferFile together with the FILE under it.
+using OwnedBufferFile = std::unique_ptr<BufferFile, BufferFileCloser>;
+
 #endif

@@ -8,10 +8,14 @@
 #include "Globals.h"
 #include "Prefs.h"
 #include "BFiles.h"
+#include "GlobalExceptions.h"
+#include "Messages.h"
+#include "myFiles.h"
 #include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -19,6 +23,8 @@
 // The buffer pointer refers to the object's own storage (or the caller's memory).
 static_assert(!std::is_copy_constructible<BufferFile>::value, "BufferFile must not be copied");
 static_assert(!std::is_copy_assignable<BufferFile>::value, "BufferFile must not be copied");
+// The .dat file is handed to the caller with its owner.
+static_assert(std::is_same<decltype(OpenDatFile()), OwnedBufferFile>::value, "OpenDatFile gives ownership");
 
 static int gFailures = 0;
 
@@ -136,6 +142,63 @@ static void CheckWriteThenRead() {
 	fclose(f);
 }
 
+static std::string gDatPath;	///< what the file chooser below answers
+static std::string ChooseDat(const char *) { return gDatPath; }
+
+/// The descriptor the next file opened gets: the lowest free one.
+static int NextDescriptor() {
+	FILE * f = tmpfile();
+	if (!f) return -1;
+#ifdef _WIN32
+	const int fd = _fileno(f);
+#else
+	const int fd = fileno(f);
+#endif
+	fclose(f);
+	return fd;
+}
+
+/// OpenDatFile: the owner it returns closes the FILE, and so does a failure to make one.
+static void CheckOpenDatFile() {
+	const std::filesystem::path path =
+		std::filesystem::temp_directory_path() / "mmp_core_bufferfile_test.dat";
+	auto writeDat = [&path](const char * text) {
+		FILE * f = fopen(path.string().c_str(), "wb");
+		if (!f) return false;
+		fputs(text, f);
+		return fclose(f) == 0;
+	};
+
+	SetQuestionHandlers(NULL, ChooseDat);
+	gDatPath.clear();
+	Check(!OpenDatFile(), "no .dat file chosen, no buffer");
+
+	gDatPath = path.string();
+	Check(writeDat(" $DATA\n"), "a .dat file to open");
+	int before = NextDescriptor();
+	{
+		OwnedBufferFile dat = OpenDatFile();
+		char line[kMaxLineLength] = "";
+		if (dat) dat->GetLine(line);
+		Check(std::string(line) == " $DATA", "the chosen .dat file is read");
+	}
+	Check(NextDescriptor() == before, "the .dat file is closed with its owner");
+
+	Check(writeDat(""), "an empty .dat file");
+	before = NextDescriptor();
+	bool threw = false;
+	try {
+		OpenDatFile();
+	} catch (const DataError &) {
+		threw = true;
+	}
+	Check(threw, "an empty .dat file is refused");
+	Check(NextDescriptor() == before, "the refused .dat file is closed");
+
+	SetQuestionHandlers(NULL, NULL);
+	std::filesystem::remove(path);
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml>\n", argv[0]);
@@ -200,6 +263,7 @@ int main(int argc, char ** argv) {
 	}
 	CheckFileMode();
 	CheckBlocks();
+	CheckOpenDatFile();
 	CheckWriteThenRead();
 	return gFailures ? 1 : 0;
 }

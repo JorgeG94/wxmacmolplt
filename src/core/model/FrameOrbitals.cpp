@@ -1169,8 +1169,11 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 	}
 	if (!*readflag) return;
 	
-	if (!DatBuffer)
-		DatBuffer = OpenDatFile();
+	OwnedBufferFile openedDat;	// closes a .dat file opened here on every way out
+	if (!DatBuffer) {
+		openedDat = OpenDatFile();
+		DatBuffer = openedDat.get();
+	}
 	if (DatBuffer) {
 		DatBuffer->SetFilePos(0);
 		*readflag = 2;
