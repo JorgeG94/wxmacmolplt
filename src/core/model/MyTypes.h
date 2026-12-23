@@ -41,25 +41,6 @@ class mpAtom;
 
 /* class Frame; */
 
-enum TypeOfPointGroup {
-	C1=1,
-	Cs,
-	Ci,
-	S4, S6, S8,
-	C2, C3, C4, C5, C6, C7, C8,
-	C2v, C3v, C4v, C5v, C6v,
-	C2h, C3h, C4h, C5h, C6h,
-	D2, D3, D4, D5, D6,
-	D2d, D3d, D4d, D5d, D6d,
-	D2h, D3h, D4h, D5h, D6h, D8h,
-	CInfv, DInfh,
-	I, Ih,
-	T, Th, Td,
-	O, Oh,
-	
-	NumberPointGroups
-};
-
 enum TypeOfEnergy {
 	PlainEnergy=0,	///< general untyped energy
 	RHFEnergy,
@@ -183,23 +164,6 @@ public:
 	float getParam(const Frame& frame) const;
 	void setParam(Frame& frame, float value);
 private:
-};
-
-enum OrbitalGeometry {
-	OG_SINGLE,
-	OG_LINEAR,
-	OG_TRIGONALPLANAR,
-	OG_BENT,
-	OG_TETRAHEDRAL
-};
-enum OrbitalHybridization {
-	OH_NONE=0,
-	OH_S=1,
-	OH_SP,
-	OH_SP2,
-	OH_SP3,
-	OH_SP3D,
-	OH_SP3D2
 };
 
 class mpAtom {
