@@ -26,10 +26,25 @@ std::string Quoted(const std::string & text) {
 	return quoted;
 }
 
-/// The names terco keeps as Cartesian basis sets.
-bool StoredCartesian(const std::string & basis) {
+/*
+ * Whether terco runs this molecule in the basis with Cartesian functions: a
+ * named set stored that way, and no atom with a shell tagged "gto_spherical"
+ * (one such atom makes the whole basis spherical).
+ *
+ * Checked by script against terco's basis_sets/<name>.json for every name
+ * accepted here: only sto-3g (Z 21-54) and 6-31g* and 6-31g** (Z 21-30) tag
+ * shells spherical; 3-21g, 6-31g and the + and ++ sets tag none.
+ */
+bool StoredCartesian(const std::string & basis, const InputGeometry & geometry) {
 	const std::string name = Lowercase(basis);
-	if (name == "sto-3g" || name == "3-21g") return true;
+	const auto anyIn = [&geometry](int first, int last) {
+		return std::any_of(
+			geometry.elements.begin(), geometry.elements.end(),
+			[first, last](int element) { return element >= first && element <= last; });
+	};
+	if (name == "sto-3g") return !anyIn(21, 54);
+	if (name == "3-21g") return true;
+	if ((name == "6-31g*" || name == "6-31g**") && anyIn(21, 30)) return false;
 	if (name.compare(0, 4, "6-31") != 0) return false;
 	std::size_t at = 4;
 	while (at < name.size() && name[at] == '+' && at < 6) at++;
@@ -95,7 +110,8 @@ void CheckExcitedStates(const ProgramInput & input, Issues & issues) {
 					 "off.");
 }
 
-void CheckPolarizability(const ProgramInput & input, Issues & issues) {
+void CheckPolarizability(const ProgramInput & input, const InputGeometry & geometry,
+						 Issues & issues) {
 	if (!input.properties.polarizability) return;
 	const Functional functional = UsedFunctional(input);
 	if (!IsScfMethod(input.method))
@@ -109,7 +125,7 @@ void CheckPolarizability(const ProgramInput & input, Issues & issues) {
 		issues.Block("Polarizability does not work with solvation. Turn one off.");
 	if (input.multiplicity != 1 && input.method != InputMethod::HartreeFock)
 		issues.Block("terco computes open-shell polarizabilities only with Hartree-Fock.");
-	if (!input.cartesianBasis && !StoredCartesian(input.basis))
+	if (!input.cartesianBasis && !StoredCartesian(input.basis, geometry))
 		issues.Block("terco computes polarizabilities only with Cartesian functions: tick "
 					 "Cartesian basis functions.");
 }
@@ -448,7 +464,7 @@ void CheckTerco(const ProgramInput & input, const InputGeometry & geometry, Issu
 						 "with a memory error beyond an energy (its issue 376). Use a larger "
 						 "basis or turn density fitting off.");
 	}
-	CheckPolarizability(input, issues);
+	CheckPolarizability(input, geometry, issues);
 	CheckExcitedStates(input, issues);
 	CheckEcp(input, geometry, issues);
 	if (!IsXtb(method)) CheckAngularMomentum(input, geometry, issues);

@@ -1341,6 +1341,31 @@ void TestFittedCorrelation() {
 	CHECK(!blocked({{53, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.6}}, "6-31g", riMp2));
 }
 
+/// A named Cartesian basis is spherical as soon as one atom's shells are.
+void TestPolarizabilityFunctions() {
+	const InputGeometry hcl = {{17, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.27}};
+	const InputGeometry hbr = {{35, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.41}};
+	const InputGeometry znh2 = {{30, 1, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.53, 0.0, 0.0, -1.53}};
+	const auto blocked = [](const InputGeometry & geometry, const char * basis, bool cartesian) {
+		Job job = Make(InputProgram::Terco);
+		job.geometry = geometry;
+		job.input.basis = basis;
+		job.input.cartesianBasis = cartesian;
+		job.input.properties.polarizability = true;
+		const std::string got = Sentences(job, true);
+		if (!got.empty()) CHECK(Has(got, "tick Cartesian"));
+		return !got.empty();
+	};
+	CHECK(blocked(hbr, "sto-3g", false));
+	CHECK(!blocked(hbr, "sto-3g", true));
+	CHECK(blocked(znh2, "6-31g*", false));
+	CHECK(blocked(znh2, "6-31G**", false));
+	CHECK(!blocked(hcl, "sto-3g", false));
+	CHECK(!blocked(hcl, "6-31g*", false));
+	CHECK(!blocked(hbr, "6-31g*", false));
+	CHECK(!blocked(znh2, "3-21g", false));
+}
+
 void RunRules(const std::vector<Rule> & rules) {
 	for (const Rule & rule : rules) {
 		Job refused = Make(rule.program);
@@ -1528,6 +1553,7 @@ int main(int argc, char ** argv) {
 	TestElementRemarks();
 	TestAngularMomentumRemarks();
 	TestFittedCorrelation();
+	TestPolarizabilityFunctions();
 	RunRules(HeavyElementRules());
 	TestAbsent();
 	RunRules(CommonRules(InputProgram::Metalquicha));
