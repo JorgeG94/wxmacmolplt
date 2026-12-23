@@ -78,6 +78,14 @@ public:
 	static const std::vector<std::string> & FragmentNames(const MoleculeData & data) {
 		return data.FragmentNames;
 	}
+	static bool RotationIsIdentity(const MoleculeData & data) {
+		for (int i = 0; i < 4; i++) {
+			for (int j = 0; j < 4; j++) {
+				if (data.TotalRotation[i][j] != (i == j ? 1.0f : 0.0f)) return false;
+			}
+		}
+		return true;
+	}
 	static size_t FragmentDefinitions(const MoleculeData & data) { return data.efrags.size(); }
 	static const GradientData * Gradient(const MoleculeData & data) {
 		return data.GetFrame(0)->Gradient.get();
@@ -632,6 +640,21 @@ static void CheckCMLShortBondOrders() {
 				  std::to_string(frame->GetNumBonds()) + " bonds)");
 }
 
+/// A rotation matrix with fewer than its 16 numbers is ignored, not half used.
+static void CheckCMLShortRotationMatrix() {
+	const std::string molecule = std::string("<molecule>") + kTwoAtoms + "</molecule>";
+	for (const char * numbers : {"0 1 0 0 -1 0", "0 1 0 0 -1 0 x 0 0 0 1 0 0 0 0 1"}) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(molecule +
+										"<matrix title=\"Rotation Matrix\" rows=\"4\" "
+										"columns=\"4\">" +
+										numbers + "</matrix>",
+									data);
+		Check(status > 0 && CoreAccess::RotationIsIdentity(data),
+			  std::string("a short rotation matrix is ignored: ") + numbers);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -656,5 +679,6 @@ int main(int argc, char ** argv) {
 	CheckCMLFragmentIdCount();
 	CheckCMLShortAtomIds();
 	CheckCMLShortBondOrders();
+	CheckCMLShortRotationMatrix();
 	return gFailures ? 1 : 0;
 }

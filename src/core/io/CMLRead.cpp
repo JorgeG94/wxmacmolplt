@@ -109,23 +109,30 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 											child->getAttributeValue(CML_convert(columnsAttr), cols);
 											child->getAttributeValue(CML_convert(rowsAttr), rows);
 											if ((cols==4)&&(rows==4)) {
+												//A matrix short of its 16 numbers is ignored.
 												const char * val = child->getValue();
-												if (val) {
-													int pos=0, nchar;
-													for (int tri=0; tri<4; tri++) {
-														for (int j=0; j<4; j++) {
-															sscanf(&(val[pos]),"%f%n", &(TotalRotation[j][tri]), &nchar);
-															pos += nchar;
-														}
-													}
+												float numbers[16];
+												int count = 0;
+												for (int pos = 0, nchar = 0; val && count < 16;
+													 count++, pos += nchar) {
+													if (sscanf(&(val[pos]), "%f%n",
+															   &(numbers[count]), &nchar) != 1)
+														break;
 												}
-												Centroid.x = TotalRotation[3][0];
-												Centroid.y = TotalRotation[3][1];
-												Centroid.z = TotalRotation[3][2];
-												TotalRotation[3][0] = 0.0f;
-												TotalRotation[3][1] = 0.0f;
-												TotalRotation[3][2] = 0.0f;
-												OrthogonalizeRotationMatrix(TotalRotation);
+												if (count == 16) {
+													for (int tri=0; tri<4; tri++) {
+														for (int j = 0; j < 4; j++)
+															TotalRotation[j][tri] =
+																numbers[4 * tri + j];
+													}
+													Centroid.x = TotalRotation[3][0];
+													Centroid.y = TotalRotation[3][1];
+													Centroid.z = TotalRotation[3][2];
+													TotalRotation[3][0] = 0.0f;
+													TotalRotation[3][1] = 0.0f;
+													TotalRotation[3][2] = 0.0f;
+													OrthogonalizeRotationMatrix(TotalRotation);
+												}
 											}
 										}
 									}
