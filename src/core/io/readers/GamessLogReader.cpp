@@ -1301,7 +1301,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
 							if (OrbSet != NULL)
-								OrbSet->setOrbitalType(NonOrthogonalSVDLocalizedOrbital);
+								OrbSet->setOrbitalType(
+									TypeOfOrbital::NonOrthogonalSVDLocalizedOrbital);
 							break;
 						case PPASVDOrbs:
 							Buffer->SetFilePos(Buffer->FindBlankLine());
@@ -1311,7 +1312,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							{ throw UserCancel();}
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
-							if (OrbSet != NULL) OrbSet->setOrbitalType(PPASVDLocalizedOrbital);
+							if (OrbSet != NULL)
+								OrbSet->setOrbitalType(TypeOfOrbital::PPASVDLocalizedOrbital);
 							break;
 						case LocalizedOrbitals:
 							Buffer->SkipnLines(2);
@@ -1336,7 +1338,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							{ throw UserCancel();}
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
-							OrbSet->setOrbitalType(SVDExternalLocalizedOrbital);
+							OrbSet->setOrbitalType(TypeOfOrbital::SVDExternalLocalizedOrbital);
 							break;
 						case SplitQALocOrbs:
 							Buffer->SetFilePos(Buffer->FindBlankLine());
@@ -1347,7 +1349,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
 							if (OrbSet != NULL)
-								OrbSet->setOrbitalType(SplitQAExternalLocalizedOrbital);
+								OrbSet->setOrbitalType(
+									TypeOfOrbital::SplitQAExternalLocalizedOrbital);
 							break;
 						case OrderedExternalLocOrbs:
 							Buffer->SetFilePos(Buffer->FindBlankLine());
@@ -1358,7 +1361,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							OrbSet = lFrame->ParseGAMESSLMOs(Buffer, MainData->GetNumBasisFunctions(), MainData->GetNumBasisFunctions(),
 															 NumBetaUHFOrbs, ProgressInd, true);
 							if (OrbSet != NULL)
-								OrbSet->setOrbitalType(OrderedExternalLocalizedOrbital);
+								OrbSet->setOrbitalType(
+									TypeOfOrbital::OrderedExternalLocalizedOrbital);
 							break;
 					}
 					//If still positioned at the keyword, must advance or there will be a loop.

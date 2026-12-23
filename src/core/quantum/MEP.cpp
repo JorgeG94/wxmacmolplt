@@ -899,7 +899,7 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 			}
 			OccupancyA = LocalOccA.data();
 			HaveOccA = true;
-		} else if ((BaseWavefunction == UHF)&&(OrbitalType != NaturalOrbital)) {
+		} else if ((BaseWavefunction == UHF) && (OrbitalType != TypeOfOrbital::NaturalOrbital)) {
 			LocalOccA.assign(NumOccAlpha, 1.0f);
 			LocalOccB.assign(NumOccBeta, 1.0f);
 			OccupancyA = LocalOccA.data();
@@ -926,7 +926,8 @@ void OrbitalRec::GetAODensityMatrix(float * AODensityArray, long NumOccAlpha, lo
 			}
 		}
 	}
-	if (((BaseWavefunction == UHF)&&(OrbitalType != NaturalOrbital))||OccupancyB) {
+	if (((BaseWavefunction == UHF) && (OrbitalType != TypeOfOrbital::NaturalOrbital)) ||
+		OccupancyB) {
 		if (!OccupancyB) throw MemoryError();
 		for (m=0; m<NumOccBeta; m++) {
 			n=0;

@@ -45,27 +45,64 @@ static_assert((int) mmp::WavefunctionType::CI == (int) CI, "WavefunctionType::CI
 static_assert((int) mmp::WavefunctionType::RHFMP2 == (int) RHFMP2, "WavefunctionType::RHFMP2");
 static_assert((int) mmp::WavefunctionType::TDDFT == (int) TDDFT, "WavefunctionType::TDDFT");
 static_assert((int) mmp::WavefunctionType::EOM_CC == (int) EOM_CC, "WavefunctionType::EOM_CC");
-static_assert((int) mmp::OrbitalType::Unknown == (int) unknownOrbitalType, "OrbitalType::Unknown");
-static_assert((int) mmp::OrbitalType::Optimized == (int) OptimizedOrbital, "OrbitalType::Optimized");
-static_assert((int) mmp::OrbitalType::Natural == (int) NaturalOrbital, "OrbitalType::Natural");
-static_assert((int) mmp::OrbitalType::Localized == (int) LocalizedOrbital, "OrbitalType::Localized");
-static_assert((int) mmp::OrbitalType::RuedenbergLocalized == (int) RuedenbergLocalizedOrbital, "OrbitalType::RuedenbergLocalized");
-static_assert((int) mmp::OrbitalType::BoysLocalized == (int) BoysLocalizedOrbital, "OrbitalType::BoysLocalized");
-static_assert((int) mmp::OrbitalType::OrientedLocalized == (int) OrientedLocalizedOrbital, "OrbitalType::OrientedLocalized");
-static_assert((int) mmp::OrbitalType::Guess == (int) GuessOrbital, "OrbitalType::Guess");
-static_assert((int) mmp::OrbitalType::DiabaticMolecular == (int) DiabaticMolecularOrbital, "OrbitalType::DiabaticMolecular");
-static_assert((int) mmp::OrbitalType::NonOrthogonalSVDLocalized == (int) NonOrthogonalSVDLocalizedOrbital, "OrbitalType::NonOrthogonalSVDLocalized");
-static_assert((int) mmp::OrbitalType::PPASVDLocalized == (int) PPASVDLocalizedOrbital, "OrbitalType::PPASVDLocalized");
-static_assert((int) mmp::OrbitalType::SVDExternalLocalized == (int) SVDExternalLocalizedOrbital, "OrbitalType::SVDExternalLocalized");
-static_assert((int) mmp::OrbitalType::SplitQAExternalLocalized == (int) SplitQAExternalLocalizedOrbital, "OrbitalType::SplitQAExternalLocalized");
-static_assert((int) mmp::OrbitalType::OrderedExternalLocalized == (int) OrderedExternalLocalizedOrbital, "OrbitalType::OrderedExternalLocalized");
-static_assert((int) mmp::OrbitalType::VB2000VB == (int) VB2000VBOrbital, "OrbitalType::VB2000VB");
-static_assert((int) mmp::OrbitalType::VB2000Initial == (int) VB2000InitialOrbital, "OrbitalType::VB2000Initial");
-static_assert((int) mmp::OrbitalType::VB2000LocalizedMolecular == (int) VB2000LocalizedMolecularOrbital, "OrbitalType::VB2000LocalizedMolecular");
-static_assert((int) mmp::OrbitalType::VB2000Molecular == (int) VB2000MolecularOrbital, "OrbitalType::VB2000Molecular");
+static_assert(static_cast<int>(mmp::OrbitalType::Unknown) ==
+				  EnumValue(TypeOfOrbital::unknownOrbitalType),
+			  "OrbitalType::Unknown");
+static_assert(static_cast<int>(mmp::OrbitalType::Optimized) ==
+				  EnumValue(TypeOfOrbital::OptimizedOrbital),
+			  "OrbitalType::Optimized");
+static_assert(static_cast<int>(mmp::OrbitalType::Natural) ==
+				  EnumValue(TypeOfOrbital::NaturalOrbital),
+			  "OrbitalType::Natural");
+static_assert(static_cast<int>(mmp::OrbitalType::Localized) ==
+				  EnumValue(TypeOfOrbital::LocalizedOrbital),
+			  "OrbitalType::Localized");
+static_assert(static_cast<int>(mmp::OrbitalType::RuedenbergLocalized) ==
+				  EnumValue(TypeOfOrbital::RuedenbergLocalizedOrbital),
+			  "OrbitalType::RuedenbergLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::BoysLocalized) ==
+				  EnumValue(TypeOfOrbital::BoysLocalizedOrbital),
+			  "OrbitalType::BoysLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::OrientedLocalized) ==
+				  EnumValue(TypeOfOrbital::OrientedLocalizedOrbital),
+			  "OrbitalType::OrientedLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::Guess) == EnumValue(TypeOfOrbital::GuessOrbital),
+			  "OrbitalType::Guess");
+static_assert(static_cast<int>(mmp::OrbitalType::DiabaticMolecular) ==
+				  EnumValue(TypeOfOrbital::DiabaticMolecularOrbital),
+			  "OrbitalType::DiabaticMolecular");
+static_assert(static_cast<int>(mmp::OrbitalType::NonOrthogonalSVDLocalized) ==
+				  EnumValue(TypeOfOrbital::NonOrthogonalSVDLocalizedOrbital),
+			  "OrbitalType::NonOrthogonalSVDLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::PPASVDLocalized) ==
+				  EnumValue(TypeOfOrbital::PPASVDLocalizedOrbital),
+			  "OrbitalType::PPASVDLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::SVDExternalLocalized) ==
+				  EnumValue(TypeOfOrbital::SVDExternalLocalizedOrbital),
+			  "OrbitalType::SVDExternalLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::SplitQAExternalLocalized) ==
+				  EnumValue(TypeOfOrbital::SplitQAExternalLocalizedOrbital),
+			  "OrbitalType::SplitQAExternalLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::OrderedExternalLocalized) ==
+				  EnumValue(TypeOfOrbital::OrderedExternalLocalizedOrbital),
+			  "OrbitalType::OrderedExternalLocalized");
+static_assert(static_cast<int>(mmp::OrbitalType::VB2000VB) ==
+				  EnumValue(TypeOfOrbital::VB2000VBOrbital),
+			  "OrbitalType::VB2000VB");
+static_assert(static_cast<int>(mmp::OrbitalType::VB2000Initial) ==
+				  EnumValue(TypeOfOrbital::VB2000InitialOrbital),
+			  "OrbitalType::VB2000Initial");
+static_assert(static_cast<int>(mmp::OrbitalType::VB2000LocalizedMolecular) ==
+				  EnumValue(TypeOfOrbital::VB2000LocalizedMolecularOrbital),
+			  "OrbitalType::VB2000LocalizedMolecular");
+static_assert(static_cast<int>(mmp::OrbitalType::VB2000Molecular) ==
+				  EnumValue(TypeOfOrbital::VB2000MolecularOrbital),
+			  "OrbitalType::VB2000Molecular");
 static_assert((int) mmp::EnergyType::Potential + 1 == (int) NumberEnergyTypes, "EnergyType count");
 static_assert((int) mmp::WavefunctionType::EOM_CC + 1 == (int) NumberWavefunctionTypes, "WavefunctionType count");
-static_assert((int) mmp::OrbitalType::VB2000Molecular + 1 == (int) NumOrbitalTypes, "OrbitalType count");
+static_assert(static_cast<int>(mmp::OrbitalType::VB2000Molecular) + 1 ==
+				  EnumValue(TypeOfOrbital::NumOrbitalTypes),
+			  "OrbitalType count");
 
 class CoreAccess {
 public:
@@ -159,7 +196,7 @@ public:
 		mmp::OrbitalSet out;
 		out.label = o->Label;
 		out.wavefunction = (mmp::WavefunctionType) o->BaseWavefunction;
-		out.orbital_type = (mmp::OrbitalType) o->OrbitalType;
+		out.orbital_type = static_cast<mmp::OrbitalType>(EnumValue(o->OrbitalType));
 		out.num_alpha = o->NumAlphaOrbs;
 		out.num_beta = o->NumBetaOrbs;
 		out.num_occupied_alpha = o->NumOccupiedAlphaOrbs;

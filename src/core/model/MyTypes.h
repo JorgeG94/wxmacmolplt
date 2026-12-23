@@ -470,11 +470,11 @@ typedef enum TypeOfWavefunction {
 } TypeOfWavefunction;
 const char * ConvertTypeOfWavefunction(const TypeOfWavefunction & t);
 bool ConvertTypeOfWavefunction(const char * s, TypeOfWavefunction & t);
-typedef enum TypeOfOrbital {
-	unknownOrbitalType=0,
+enum class TypeOfOrbital : int {
+	unknownOrbitalType = 0,
 	OptimizedOrbital,
 	NaturalOrbital,
-	LocalizedOrbital,	//Hmmm do we need the type of localization?
+	LocalizedOrbital, //Hmmm do we need the type of localization?
 	RuedenbergLocalizedOrbital,
 	BoysLocalizedOrbital,
 	OrientedLocalizedOrbital,
@@ -489,18 +489,18 @@ typedef enum TypeOfOrbital {
 	VB2000InitialOrbital,
 	VB2000LocalizedMolecularOrbital,
 	VB2000MolecularOrbital,
-	
+
 	NumOrbitalTypes
-//	RHFOptimized=1,
-//	UHFOptimized,
-//	ROHFOptimized,
-//	GVBOptimized,
-//	MCSCFOptimized,
-//	CIOrbitals,
-//	RHFMP2Orbitals,
-//	UHFNatural,
-//	MCSCFNatural
-} TypeOfOrbital;
+	//	RHFOptimized=1,
+	//	UHFOptimized,
+	//	ROHFOptimized,
+	//	GVBOptimized,
+	//	MCSCFOptimized,
+	//	CIOrbitals,
+	//	RHFMP2Orbitals,
+	//	UHFNatural,
+	//	MCSCFNatural
+};
 const char * ConvertTypeOfOrbital(const TypeOfOrbital & t);
 bool ConvertTypeOfOrbital(const char * s, TypeOfOrbital & t);
 

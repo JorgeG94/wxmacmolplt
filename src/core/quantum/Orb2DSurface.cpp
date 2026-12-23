@@ -189,7 +189,8 @@ void TEDensity2DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgre
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
+	} else if ((MOs->getOrbitalWavefunctionType() == UHF) &&
+			   (MOs->getOrbitalType() != TypeOfOrbital::NaturalOrbital)) {
 		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 1.0f);
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
@@ -339,7 +340,8 @@ void TEDensity1DSurface::CalculateMOGrid(MoleculeData *lData,
 		OccupancyA = TempOccA.data();
 		haveOccA = true;
 		Vectors = DataOrNull(MOs->Vectors);
-	} else if ((MOs->getOrbitalWavefunctionType() == UHF)&&(MOs->getOrbitalType() != NaturalOrbital)) {
+	} else if ((MOs->getOrbitalWavefunctionType() == UHF) &&
+			   (MOs->getOrbitalType() != TypeOfOrbital::NaturalOrbital)) {
 		TempOccA.assign(MOs->NumOccupiedAlphaOrbs, 1.0f);
 		OccupancyA = TempOccA.data();
 		haveOccA = true;

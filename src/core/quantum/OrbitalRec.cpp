@@ -46,7 +46,7 @@ OrbitalRec::OrbitalRec(long nAlphaOrbs, long nBetaOrbs, long nBasis) {
 	NumOccupiedAlphaOrbs = NumOccupiedBetaOrbs = 0;
 	StartingOffset = 0;
 	NumBasisFunctions = nBasis;
-	OrbitalType = unknownOrbitalType;
+	OrbitalType = TypeOfOrbital::unknownOrbitalType;
 	BaseWavefunction = unknownWavefunction;
 }
 OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
@@ -54,7 +54,7 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 	NumOccupiedAlphaOrbs = NumOccupiedBetaOrbs = 0;
 	NumBasisFunctions = 0;
 	StartingOffset = 0;
-	OrbitalType = unknownOrbitalType;
+	OrbitalType = TypeOfOrbital::unknownOrbitalType;
 	BaseWavefunction = unknownWavefunction;
 
 		long total = 0, OldOrbType;
@@ -76,7 +76,7 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 	Buffer->BufferSkip(length - total);
 	if ((code==1)||(code==11)) {	//convert old OrbType to separate variables
 		BaseWavefunction = RHF;
-		OrbitalType = OptimizedOrbital;
+		OrbitalType = TypeOfOrbital::OptimizedOrbital;
 		switch (BaseWavefunction) {
 			case 2:
 				BaseWavefunction = UHF;
@@ -95,16 +95,16 @@ OrbitalRec::OrbitalRec(BufferFile *Buffer, long code, long length) {
 			break;
 			case 7:
 				BaseWavefunction = RHFMP2;
-				OrbitalType = NaturalOrbital;
-			break;
+				OrbitalType = TypeOfOrbital::NaturalOrbital;
+				break;
 			case 8:
 				BaseWavefunction = UHF;
-				OrbitalType = NaturalOrbital;
-			break;
+				OrbitalType = TypeOfOrbital::NaturalOrbital;
+				break;
 			case 9:
 				BaseWavefunction = MCSCF;
-				OrbitalType = NaturalOrbital;
-			break;
+				OrbitalType = TypeOfOrbital::NaturalOrbital;
+				break;
 			default:
 				BaseWavefunction = RHF;
 		}
@@ -156,14 +156,14 @@ void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 }
 const char * OrbitalRec::getOrbitalTypeText(void) const {
 	switch (getOrbitalType()) {
-		case OptimizedOrbital:
+		case TypeOfOrbital::OptimizedOrbital:
 			if (getOrbitalWavefunctionType() == MCSCF)
 				return "MCSCF Optimized Orbitals";
 			else
 				return "Molecular EigenVectors";
 			break;
-			
-		case NaturalOrbital:
+
+		case TypeOfOrbital::NaturalOrbital:
 			switch (getOrbitalWavefunctionType()) {
 				case UHF:
 					return "UHF Natural Orbitals";
@@ -190,41 +190,41 @@ const char * OrbitalRec::getOrbitalTypeText(void) const {
 					return "Natural Orbitals";
 			}
 			break;
-			
-		case LocalizedOrbital:
+
+		case TypeOfOrbital::LocalizedOrbital:
 			return "Localized Orbitals";
 			break;
-		case OrientedLocalizedOrbital:
+		case TypeOfOrbital::OrientedLocalizedOrbital:
 			return "Oriented Localized Orbitals";
 			break;
-		case NonOrthogonalSVDLocalizedOrbital:
+		case TypeOfOrbital::NonOrthogonalSVDLocalizedOrbital:
 			return "Nonorthogonal SVD Localized Orbitals";
 			break;
-		case PPASVDLocalizedOrbital:
+		case TypeOfOrbital::PPASVDLocalizedOrbital:
 			return "PPA SVD Localized Orbitals";
 			break;
-		case SVDExternalLocalizedOrbital:
+		case TypeOfOrbital::SVDExternalLocalizedOrbital:
 			return "SVD External Localized Orbitals";
 			break;
-		case SplitQAExternalLocalizedOrbital:
+		case TypeOfOrbital::SplitQAExternalLocalizedOrbital:
 			return "SplitQA Localized Orbitals";
 			break;
-		case OrderedExternalLocalizedOrbital:
+		case TypeOfOrbital::OrderedExternalLocalizedOrbital:
 			return "Ordered External Localized Orbitals";
 			break;
-		case GuessOrbital:
+		case TypeOfOrbital::GuessOrbital:
 			return "Initial Guess Orbitals";
 			break;
-		case DiabaticMolecularOrbital:
+		case TypeOfOrbital::DiabaticMolecularOrbital:
 			return "CAS-SCF Diabatic Molecular Orbitals";
 			break;
-		case VB2000VBOrbital:
+		case TypeOfOrbital::VB2000VBOrbital:
 			return "VB2000 Valence Bond Orbitals";
-		case VB2000InitialOrbital:
+		case TypeOfOrbital::VB2000InitialOrbital:
 			return "VB2000 Initial Orbitals";
-		case VB2000LocalizedMolecularOrbital:
+		case TypeOfOrbital::VB2000LocalizedMolecularOrbital:
 			return "VB2000 Localized Molecular Orbitals";
-		case VB2000MolecularOrbital:
+		case TypeOfOrbital::VB2000MolecularOrbital:
 			return "VB2000 Molecular Orbitals";
 		default:
 			LogMessage("Unhandled orbital type in GetOrbitalTypeText");
@@ -236,12 +236,12 @@ const char * OrbitalRec::getOrbitalTypeText(void) const {
 //Call with the file positioned to the $Vec line
 void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, const TypeOfWavefunction & Type) {
 		char	Line[kMaxLineLength], itext[4], jtext[4];
-	TypeOfOrbital OrbType=unknownOrbitalType;
-//Read $vec label lines
-	NumBasisFunctions = NumBasisFuncs;
-	long VecPos = Buffer->GetFilePos() - 2;
-	Buffer->BackupnLines(3);
-	long back3Pos = Buffer->GetFilePos();
+		TypeOfOrbital OrbType = TypeOfOrbital::unknownOrbitalType;
+		//Read $vec label lines
+		NumBasisFunctions = NumBasisFuncs;
+		long VecPos = Buffer->GetFilePos() - 2;
+		Buffer->BackupnLines(3);
+		long back3Pos = Buffer->GetFilePos();
 		//scan the up to 3 lines
 	while (VecPos - Buffer->GetFilePos() > 0) {
 		Buffer->GetLine(Line);	//actually looking for $end from a previous group
@@ -256,13 +256,13 @@ void OrbitalRec::ReadVecGroup(BufferFile * Buffer, const long & NumBasisFuncs, c
 		
 		//Attempt to parse the Label for keywords to indicate the wavefunction and type of vectors
 		if (-1 < FindKeyWord(Line, "VB2000 VB ORBITALS", 17))
-			OrbType = VB2000VBOrbital;
+			OrbType = TypeOfOrbital::VB2000VBOrbital;
 		else if (-1 < FindKeyWord(Line, "VB2000 INITIAL ORBITALS", 22))
-			OrbType = VB2000InitialOrbital;
+			OrbType = TypeOfOrbital::VB2000InitialOrbital;
 		else if (-1 < FindKeyWord(Line, "VB2000 LMOS", 11))
-			OrbType = VB2000LocalizedMolecularOrbital;
+			OrbType = TypeOfOrbital::VB2000LocalizedMolecularOrbital;
 		else if (-1 < FindKeyWord(Line, "VB2000 MOS", 10))
-			OrbType = VB2000MolecularOrbital;
+			OrbType = TypeOfOrbital::VB2000MolecularOrbital;
 	}
 //read in the vectors in the GAMESS format (I2,I3,5E15.8)
 	Buffer->SetFilePos(VecPos+2);
@@ -360,7 +360,7 @@ void OrbitalRec::ReadUHFVECOccupancies(BufferFile & Buffer) {
 			linepos += nChar;
 			lineocc++;
 		}
-		setOrbitalType(NaturalOrbital);
+		setOrbitalType(TypeOfOrbital::NaturalOrbital);
 	}
 }
 void OrbitalRec::setLabel(const char * str) {

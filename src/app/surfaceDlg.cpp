@@ -429,21 +429,18 @@ int OrbSurfacePane::getOrbSetForOrbPane(vector<wxString>& choice) {
 		while (OrbSet != Orbs.end()) {
 			if (TargetSet == OrbSetCount) item = numitems + 1;
 
-			if (((*OrbSet)->getOrbitalWavefunctionType() == UHF)&&
-					(!((*OrbSet)->getOrbitalType() == NaturalOrbital))) {
-				if ((*OrbSet)->getOrbitalType() == LocalizedOrbital) {
+			if (((*OrbSet)->getOrbitalWavefunctionType() == UHF) &&
+				(!((*OrbSet)->getOrbitalType() == TypeOfOrbital::NaturalOrbital))) {
+				if ((*OrbSet)->getOrbitalType() == TypeOfOrbital::LocalizedOrbital) {
 					choice.push_back(_T("Alpha Spin Localized Orbitals"));
 					choice.push_back(_T("Beta Spin Localized Orbitals"));
-				} 
-				else if ((*OrbSet)->getOrbitalType() == LocalizedOrbital) {
+				} else if ((*OrbSet)->getOrbitalType() == TypeOfOrbital::LocalizedOrbital) {
 					choice.push_back(_T("Alpha Spin Oriented Localized Orbitals"));
 					choice.push_back(_T("Beta Spin Oriented Localized Orbitals"));
-				} 
-				else if ((*OrbSet)->getOrbitalType() == GuessOrbital) {
+				} else if ((*OrbSet)->getOrbitalType() == TypeOfOrbital::GuessOrbital) {
 					choice.push_back(_T("Alpha Spin Initial Guess Orbitals"));
 					choice.push_back(_T("Beta Spin Initial Guess Orbitals"));
-				} 
-				else {
+				} else {
 					choice.push_back(_T("Alpha Spin Orbitals"));
 					choice.push_back(_T("Beta Spin Orbitals"));
 				}
@@ -451,8 +448,7 @@ int OrbSurfacePane::getOrbSetForOrbPane(vector<wxString>& choice) {
 
 				if ((TargetSet == OrbSetCount)&&(OrbOptions & 16)) 
 					item = numitems+1;	//target beta set
-			} 
-			else {
+			} else {
 				choice.push_back(wxString((*OrbSet)->getOrbitalTypeText(), wxConvUTF8));
 			}
 			numitems++;
@@ -793,8 +789,8 @@ int OrbSurfacePane::orbSetChangeEvt(int item, SurfacesWindow * owner) {
 					break;
 				}
 
-				if (((*OrbSet)->getOrbitalWavefunctionType() == UHF)&&
-						(!((*OrbSet)->getOrbitalType() == NaturalOrbital))) {
+				if (((*OrbSet)->getOrbitalWavefunctionType() == UHF) &&
+					(!((*OrbSet)->getOrbitalType() == TypeOfOrbital::NaturalOrbital))) {
 					numitems++; //Extra increment for the beta set
 					if (numitems == item) {
 						TargetSet = OrbSetCount;
@@ -2910,7 +2906,7 @@ void BaseSurfacePane::BuildOrbSetPopup(void) {
 				mOrbSetChoice->Append(wxString((*OrbSet)->getOrbitalTypeText(), wxConvUTF8));
 			}
 			if (TargetOrbSet < 0) {
-				if (((*OrbSet)->getOrbitalType() != GuessOrbital) ||
+				if (((*OrbSet)->getOrbitalType() != TypeOfOrbital::GuessOrbital) ||
 					((OrbSetCount + 1) >= Orbs.size()))
 					TargetOrbSet = numitems;	//default to the first valid set
 			}

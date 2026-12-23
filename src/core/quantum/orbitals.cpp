@@ -66,39 +66,39 @@ bool ConvertTypeOfWavefunction(const char * s, TypeOfWavefunction & t) {
 }
 const char * ConvertTypeOfOrbital(const TypeOfOrbital & t) {
 	switch (t) {
-		case OptimizedOrbital:
+		case TypeOfOrbital::OptimizedOrbital:
 			return "Optimized";
-		case NaturalOrbital:
+		case TypeOfOrbital::NaturalOrbital:
 			return "Natural";
-		case LocalizedOrbital:
+		case TypeOfOrbital::LocalizedOrbital:
 			return "Localized";
-		case RuedenbergLocalizedOrbital:
+		case TypeOfOrbital::RuedenbergLocalizedOrbital:
 			return "Ruedenberg Localized";
-		case BoysLocalizedOrbital:
+		case TypeOfOrbital::BoysLocalizedOrbital:
 			return "Boys Localized";
-		case OrientedLocalizedOrbital:
+		case TypeOfOrbital::OrientedLocalizedOrbital:
 			return "Oriented Localized";
-		case GuessOrbital:
+		case TypeOfOrbital::GuessOrbital:
 			return "Initial Guess";
-		case DiabaticMolecularOrbital:
+		case TypeOfOrbital::DiabaticMolecularOrbital:
 			return "CAS-SCF Diabatic";
-		case NonOrthogonalSVDLocalizedOrbital:
+		case TypeOfOrbital::NonOrthogonalSVDLocalizedOrbital:
 			return "NonOrthogonal SVD";
-		case PPASVDLocalizedOrbital:
+		case TypeOfOrbital::PPASVDLocalizedOrbital:
 			return "PPA SVD";
-		case SVDExternalLocalizedOrbital:
+		case TypeOfOrbital::SVDExternalLocalizedOrbital:
 			return "SVD External";
-		case SplitQAExternalLocalizedOrbital:
+		case TypeOfOrbital::SplitQAExternalLocalizedOrbital:
 			return "Split QA Localized";
-		case OrderedExternalLocalizedOrbital:
+		case TypeOfOrbital::OrderedExternalLocalizedOrbital:
 			return "Ordered External Localized";
-		case VB2000VBOrbital:
+		case TypeOfOrbital::VB2000VBOrbital:
 			return "VB2000 VB Orbital";
-		case VB2000InitialOrbital:
+		case TypeOfOrbital::VB2000InitialOrbital:
 			return "VB2000 Initial Orbital";
-		case VB2000LocalizedMolecularOrbital:
+		case TypeOfOrbital::VB2000LocalizedMolecularOrbital:
 			return "VB2000 LMOs";
-		case VB2000MolecularOrbital:
+		case TypeOfOrbital::VB2000MolecularOrbital:
 			return "VB2000 Molecular Orbitals";
 		default:
 			return "Unknown";
@@ -106,9 +106,9 @@ const char * ConvertTypeOfOrbital(const TypeOfOrbital & t) {
 }
 bool ConvertTypeOfOrbital(const char * s, TypeOfOrbital & t) {
 	if (!s || !*s) return false;
-	for (int i = 1; i != (int) NumOrbitalTypes; ++i) {
-		if (strcmp(s, ConvertTypeOfOrbital((TypeOfOrbital) i)) == 0) {
-			t = (TypeOfOrbital) i;
+	for (int i = 1; i != EnumValue(TypeOfOrbital::NumOrbitalTypes); ++i) {
+		if (strcmp(s, ConvertTypeOfOrbital(static_cast<TypeOfOrbital>(i))) == 0) {
+			t = static_cast<TypeOfOrbital>(i);
 			return true;
 		}
 	}

@@ -81,7 +81,7 @@ void Frame::ParseGAMESSGuessVectors(BufferFile * Buffer, long NumFuncs, TypeOfWa
 		if (orbs) {
 			//SetOccupancy copies the values
 			if (!Occupancies.empty()) orbs->SetOccupancy(Occupancies.data(), NumFuncs);
-			orbs->setOrbitalType(GuessOrbital);
+			orbs->setOrbitalType(TypeOfOrbital::GuessOrbital);
 		}
 	}
 }
@@ -126,7 +126,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 		if (NumNOrbs) {	//read in the Natural Orbitals
 			OrbSet = std::make_unique<OrbitalRec>(NumNOrbs, 0, maxfuncs);
 			OrbSet->setOrbitalWavefunctionType(MCSCF);
-			OrbSet->setOrbitalType(NaturalOrbital);
+			OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
 			Vectors = DataOrNull(OrbSet->Vectors);
 			lEnergy = DataOrNull(OrbSet->Energy);
 			SymType = DataOrNull(OrbSet->SymType);
@@ -210,7 +210,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 			lEnergy = DataOrNull(OrbSet->Energy);
 			SymType = DataOrNull(OrbSet->SymType);
 			OrbSet->setOrbitalWavefunctionType(MCSCF);
-			OrbSet->setOrbitalType(OptimizedOrbital);
+			OrbSet->setOrbitalType(TypeOfOrbital::OptimizedOrbital);
 
 			Buffer->SetFilePos(OptOrbPos);	//move to the pre-determined start of the optimized orbitals
 			Buffer->SkipnLines(3);
@@ -285,7 +285,7 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 	try {
 		OrbSet = std::make_unique<OrbitalRec>(NumNOrbs, 0, maxfuncs);
 		OrbSet->setOrbitalWavefunctionType(MCSCF);
-		OrbSet->setOrbitalType(DiabaticMolecularOrbital);
+		OrbSet->setOrbitalType(TypeOfOrbital::DiabaticMolecularOrbital);
 		Vectors = DataOrNull(OrbSet->Vectors);
 		lEnergy = DataOrNull(OrbSet->Energy);
 		SymType = DataOrNull(OrbSet->SymType);
@@ -383,10 +383,10 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 		lEnergy = DataOrNull(OrbSet->Energy);
 		SymType = DataOrNull(OrbSet->SymType);
 		OrbSet->setOrbitalWavefunctionType(RHF);
-		OrbSet->setOrbitalType(OptimizedOrbital);
+		OrbSet->setOrbitalType(TypeOfOrbital::OptimizedOrbital);
 
-			//UHF orbs are not always organized in the same format
-			//To simplify just search for the 1 denoting the first vector
+		//UHF orbs are not always organized in the same format
+		//To simplify just search for the 1 denoting the first vector
 		if (NumBetaOrbs) Buffer->LocateKeyWord("1", 1, -1);
 		while (iorb<NumOrbs) {
 				// Allow a little backgrounding and user cancels
@@ -663,7 +663,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 
 			OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(CI);
-			OrbSet->setOrbitalType(NaturalOrbital);
+			OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
 
 			Vectors = DataOrNull(OrbSet->Vectors);
 			OrbSet->Energy = {};
@@ -757,8 +757,8 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 
 			OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(EOM_CC);
-			OrbSet->setOrbitalType(NaturalOrbital);
-			
+			OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
+
 			Vectors = DataOrNull(OrbSet->Vectors);
 			OrbSet->Energy = {};
 			if (OrbSet->SymType.empty()) {
@@ -841,8 +841,8 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 
 		OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 		OrbSet->setOrbitalWavefunctionType(UHF);
-		OrbSet->setOrbitalType(NaturalOrbital);
-		
+		OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
+
 		Vectors = DataOrNull(OrbSet->Vectors);
 		OrbSet->Energy = {};
 		if (OrbSet->SymType.empty()) {
@@ -928,8 +928,8 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 
 		OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 		OrbSet->setOrbitalWavefunctionType(TDDFT);
-		OrbSet->setOrbitalType(NaturalOrbital);
-		
+		OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
+
 		Vectors = DataOrNull(OrbSet->Vectors);
 		OrbSet->Energy = {};
 		OrbSet->SymType = {};
@@ -1004,9 +1004,9 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 	try {
 		TargetSet = std::make_unique<OrbitalRec>(NumAlphaOrbs, NumOccBeta, NumFuncs);
 		if (!OrientedSet) {
-			TargetSet->setOrbitalType(LocalizedOrbital);
+			TargetSet->setOrbitalType(TypeOfOrbital::LocalizedOrbital);
 		} else {
-			TargetSet->setOrbitalType(OrientedLocalizedOrbital);
+			TargetSet->setOrbitalType(TypeOfOrbital::OrientedLocalizedOrbital);
 		}
 	//	TargetSet->setOrbitalWavefunctionType(RHF);
 		Vectors = DataOrNull(TargetSet->Vectors);
@@ -1121,8 +1121,8 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 		try {
 			OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(GVB);
-			OrbSet->setOrbitalType(NaturalOrbital);
-			
+			OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
+
 			float * Vectors = DataOrNull(OrbSet->Vectors);
 			OrbSet->Energy = {};
 			OrbSet->SymType = {};	//symmetry labels are not printed for NO's
@@ -1230,7 +1230,7 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 			}
 			if (OrbSet) {
 				OrbSet->setOrbitalWavefunctionType(RHFMP2);
-				OrbSet->setOrbitalType(NaturalOrbital);
+				OrbSet->setOrbitalType(TypeOfOrbital::NaturalOrbital);
 				AddOrbitalSet(std::move(OrbSet));
 			}
 		}
