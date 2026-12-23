@@ -11,6 +11,7 @@
 // getenv, fopen and freopen are fine here; keep MSVC's /WX quiet about them.
 #define _CRT_SECURE_NO_WARNINGS
 
+#include "GlobalExceptions.h"
 #include "Log.h"
 #include "Messages.h"
 
@@ -73,6 +74,39 @@ void UnsetEnvironment(const char * name) {
 
 int evaluations = 0;
 int Evaluate() { return ++evaluations; }
+
+void TestCaughtException() {
+	mmp::SetLogSink(Capture);
+	mmp::SetLogLevel(LogLevel::Debug);
+	records.clear();
+	try {
+		throw DataError();
+	} catch (...) {
+		MMP_LOG_CAUGHT("reading");
+	}
+	try {
+		throw UserCancel();
+	} catch (...) {
+		MMP_LOG_CAUGHT("reading");
+	}
+	try {
+		throw 1;
+	} catch (...) {
+		MMP_LOG_CAUGHT("reading");
+	}
+	Check(records.size() == 3, "each caught exception is logged");
+	if (records.size() == 3) {
+		Check(records[0].level == LogLevel::Error &&
+				  records[0].message == std::string("reading failed: ") + DataError().what(),
+			  "what() is logged as an error");
+		Check(records[1].level == LogLevel::Info, "a cancel is not an error");
+		Check(records[2].level == LogLevel::Error &&
+				  Contains(records[2].message, "unknown exception"),
+			  "an exception without what() is logged");
+	}
+	mmp::SetLogLevel(LogLevel::Warning);
+	mmp::SetLogSink(mmp::LogSink());
+}
 
 void TestThreshold() {
 	Check(mmp::GetLogLevel() == LogLevel::Warning, "default level is warning");
@@ -311,6 +345,7 @@ int main(int argc, char ** argv) {
 		TestParseAndFormat();
 		TestLongMessage();
 		TestThreads();
+		TestCaughtException();
 		TestUserMessages();
 		TestDefaultSink("core_log_test.stderr.txt");
 	} else {

@@ -13,6 +13,7 @@
 #include <vector>
 #include "Globals.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
 #include "MyTypes.h"
 #include "myFiles.h"
 #include "Frame.h"
@@ -195,6 +196,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 		}
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the MCSCF natural orbitals");
 		OrbSet.reset();
 	}
 	if (OrbSet) {
@@ -259,6 +261,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 		}
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the MCSCF optimized orbitals");
 		OrbSet.reset();
 	}
 	if (OrbSet) {
@@ -351,6 +354,7 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 		OrbSet->ReSize(NumNOrbs, 0);
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the MCSCF diabatic orbitals");
 		OrbSet.reset();
 	}
 	if (OrbSet) {
@@ -529,6 +533,7 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 		}
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the eigenvectors");
 		OrbSet.reset();
 	}
 	if (OrbSet != NULL) {
@@ -630,6 +635,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 		if (!OrbSet->OrbOccupationB.empty()) OrbSet->NumOccupiedBetaOrbs = betaCount;
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the MolDen orbitals");
 		OrbSet.reset();
 	}
 	AddOrbitalSet(std::move(OrbSet));
@@ -724,6 +730,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			}
 		}
 		catch (...) {
+			MMP_LOG_CAUGHT("reading the CI natural orbitals");
 			OrbSet.reset();
 		}
 		if (OrbSet) {	//the catch above discards the set when the vectors are cut short
@@ -808,6 +815,7 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 			}
 		}
 		catch (...) {
+			MMP_LOG_CAUGHT("reading the EOM-CC natural orbitals");
 			OrbSet.reset();
 		}
 		if (OrbSet) {	//the catch above discards the set when the vectors are cut short
@@ -891,6 +899,7 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 		}
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the UHF natural orbitals");
 		OrbSet.reset();
 	}
 	if (OrbSet) {
@@ -967,6 +976,7 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 		}
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the TDDFT natural orbitals");
 		OrbSet.reset();
 	}
 	if (OrbSet) {
@@ -1078,6 +1088,7 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 		TargetSet->ReSize(NumAlphaOrbs, NumOccBeta);
 	}
 	catch (...) {
+		MMP_LOG_CAUGHT("reading the localized orbitals");
 		TargetSet.reset();
 	}
 	OrbitalRec * result = AddOrbitalSet(std::move(TargetSet));
@@ -1146,6 +1157,7 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 			}
 		}
 		catch (...) {
+			MMP_LOG_CAUGHT("reading the GVB GI orbitals");
 			OrbSet.reset();
 		}
 		if (OrbSet != NULL) {
@@ -1213,6 +1225,7 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 				OrbSet->NumOccupiedAlphaOrbs = lNumOrbs;
 			}
 			catch (...) {
+				MMP_LOG_CAUGHT("reading the MP2 natural orbitals");
 				OrbSet.reset();
 			}
 			if (OrbSet) {

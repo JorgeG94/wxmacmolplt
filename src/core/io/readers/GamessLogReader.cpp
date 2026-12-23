@@ -9,6 +9,7 @@
 #include "Files.h"
 #include "Globals.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
 #include "Progress.h"
 #include "MoleculeData.h"
 #include "Frame.h"
@@ -1007,6 +1008,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					lFrame->ReadGradient(Buffer, NextFinalPos);
 				}
 				catch (...) {	//Error occured while parsing coordinates, delete this frame
+					MMP_LOG_CAUGHT(
+						"reading the coordinates and gradient of a point, which is dropped");
 					MainData->DeleteFrame();
 					Buffer->SetFilePos(StartPos);
 					break;

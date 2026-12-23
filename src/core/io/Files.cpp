@@ -133,12 +133,19 @@ long FileReader::ReadFile(const std::string & path) {
 		} else {
 			AbortOpen("Unable to determine the file type.");
 		}
+	} catch (std::bad_alloc &) {
+		AbortOpen("Not enough memory to open the file.");
+	} catch (MemoryError &) {
+		AbortOpen("Not enough memory to open the file.");
+	} catch (UserCancel &) {
+		AbortOpen("File open canceled by user");
+	} catch (FileError & e) {
+		e.WriteError();
+		AbortOpen("Error reading the file.");
+	} catch (...) {
+		MMP_LOG_CAUGHT("reading the file");
+		AbortOpen("Unknown error reading the file.");
 	}
-	catch (std::bad_alloc &) { AbortOpen("Not enough memory to open the file."); }
-	catch (MemoryError &) { AbortOpen("Not enough memory to open the file."); }
-	catch (UserCancel &) { AbortOpen("File open canceled by user"); }
-	catch (FileError & e) { e.WriteError(); AbortOpen("Error reading the file."); }
-	catch (...) { AbortOpen("Unknown error reading the file."); }
 	if (Aborted()) result = 0;
 	if (buffer) delete buffer;
 	fclose(file);

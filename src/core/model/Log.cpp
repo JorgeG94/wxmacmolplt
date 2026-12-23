@@ -2,6 +2,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include "Log.h"
+#include "GlobalExceptions.h"
 
 #include <atomic>
 #include <cerrno>
@@ -179,6 +180,18 @@ void WriteLog(LogLevel level, const char * file, int line, const char * format, 
 	}
 	va_end(copy);
 	va_end(args);
+}
+
+void WriteCaughtException(const char * file, int line, const char * doing) {
+	try {
+		throw; // the exception the caller is handling
+	} catch (const std::exception & e) {
+		WriteLog(LogLevel::Error, file, line, "%s failed: %s", doing, e.what());
+	} catch (const UserCancel &) {
+		WriteLog(LogLevel::Info, file, line, "%s was canceled", doing);
+	} catch (...) { // nothing to report but that it happened
+		WriteLog(LogLevel::Error, file, line, "%s failed: unknown exception", doing);
+	}
 }
 
 } // namespace mmp

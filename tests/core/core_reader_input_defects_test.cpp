@@ -17,6 +17,7 @@
 #include "BFiles.h"
 #include "FileReader.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
 #include "Frame.h"
 #include "MoleculeData.h"
 #include "MyTypes.h"
@@ -264,8 +265,16 @@ static void CheckLocalized(const std::string & src) {
 		Check(end != std::string::npos, "there is a line to cut at");
 		if (end == std::string::npos) return;
 		cut.resize(end);
-		Check(ReadOccupancies(cut).size() == before,
-			  std::string(name) + " localized orbitals cut short are skipped");
+		std::vector<std::string> errors;
+		mmp::SetLogSink([&errors](const mmp::LogRecord & record) {
+			if (record.level == mmp::LogLevel::Error) errors.push_back(record.message);
+		});
+		const size_t sets = ReadOccupancies(cut).size();
+		mmp::SetLogSink(mmp::LogSink());
+		Check(sets == before, std::string(name) + " localized orbitals cut short are skipped");
+		Check(!errors.empty() &&
+				  errors.front().find("localized orbitals failed: ") != std::string::npos,
+			  std::string(name) + " localized orbitals: the failure is logged");
 	}
 }
 

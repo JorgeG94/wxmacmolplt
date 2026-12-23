@@ -12,6 +12,7 @@
 
 #include "Globals.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
 #include "MyTypes.h"
 #include "myFiles.h"
 #include "Frame.h"
@@ -264,6 +265,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 		Vibs.reset();
 		throw;
 	} catch (...) { //File and data errors. Either way delete the vectors and return.
+		MMP_LOG_CAUGHT("reading the normal modes");
 		Vibs.reset();
 		MessageAlert("Error parsing normal modes. Normal modes will be skipped.");
 	}
@@ -372,6 +374,7 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 		Vibs.reset();
 		MessageAlert("Insufficient memory to read normal modes. Normal Modes will be skipped!");
 	} catch (...) { //File and data errors. Either way delete the vectors and return.
+		MMP_LOG_CAUGHT("reading the MolDen normal modes");
 		Vibs.reset();
 		MessageAlert("Error parsing normal modes. Normal modes will be skipped.");
 	}

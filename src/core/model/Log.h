@@ -67,6 +67,10 @@ std::string FormatLogRecord(const LogRecord & record);
 void WriteLog(LogLevel level, const char * file, int line, const char * format, ...)
 	MMP_PRINTF_FORMAT(4, 5);
 
+/// Logs "<doing> failed: <what()>" for the exception being handled; a
+/// UserCancel is logged at Info level. Call only inside a catch block.
+void WriteCaughtException(const char * file, int line, const char * doing);
+
 } // namespace mmp
 
 // The arguments are only evaluated if the level is enabled.
@@ -79,5 +83,7 @@ void WriteLog(LogLevel level, const char * file, int line, const char * format, 
 #define MMP_LOG_INFO(...) MMP_LOG_AT(::mmp::LogLevel::Info, __VA_ARGS__)
 #define MMP_LOG_WARNING(...) MMP_LOG_AT(::mmp::LogLevel::Warning, __VA_ARGS__)
 #define MMP_LOG_ERROR(...) MMP_LOG_AT(::mmp::LogLevel::Error, __VA_ARGS__)
+/// For a catch (...) that carries on: says what was being done and why it failed.
+#define MMP_LOG_CAUGHT(doing) ::mmp::WriteCaughtException(__FILE__, __LINE__, doing)
 
 #endif
