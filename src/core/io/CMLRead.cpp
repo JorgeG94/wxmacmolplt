@@ -773,7 +773,8 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 				int n5=0;
 				if (idresult != NULL) {
 					n5 = sscanf(&(idresult[idpos]), "%s%n", idstr.data(), &nchar);
-					idpos += nchar;
+					//The ids may run out before the atoms do; %n is then not stored.
+					if (n5 == 1) idpos += nchar;
 				}
 				if ((n1!=1)||(n2!=1)||(n3!=1)||(n4!=1)) break;
 				atomType = ::SetAtomType((const unsigned char *)etstr.data());

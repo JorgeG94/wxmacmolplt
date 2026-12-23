@@ -582,6 +582,26 @@ static void CheckCMLFragmentIdCount() {
 	}
 }
 
+/// Atoms given as attribute lists, with fewer ids than atoms: the list is not
+/// read past its end (AddressSanitizer), and the atom with an id keeps it.
+static void CheckCMLShortAtomIds() {
+	std::string elements, coords;
+	for (int i = 0; i < 40; i++) {
+		elements += "H ";
+		coords += std::to_string(i) + " ";
+	}
+	MoleculeData data(NULL);
+	const long status =
+		ReadCML("<molecule><atomArray atomID=\"the-only-named-hydrogen\" elementType=\"" +
+					elements + "\" x3=\"" + coords + "\" y3=\"" + coords + "\" z3=\"" + coords +
+					"\"/><bond atomRefs2=\"the-only-named-hydrogen 2\" order=\"S\"/>"
+					"</molecule>",
+				data);
+	Check(status > 0 && data.GetFrame(0)->GetNumAtoms() == 40 &&
+			  data.GetFrame(0)->GetNumBonds() == 1,
+		  "a short atom id list leaves the other atoms unnamed");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -604,5 +624,6 @@ int main(int argc, char ** argv) {
 	CheckCMLEmptyFragment();
 	CheckCMLZMatrix();
 	CheckCMLFragmentIdCount();
+	CheckCMLShortAtomIds();
 	return gFailures ? 1 : 0;
 }
