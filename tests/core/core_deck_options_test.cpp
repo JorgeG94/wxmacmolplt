@@ -26,6 +26,7 @@
 #include "FileReader.h"
 #include "InputData.h"
 #include "Messages.h"
+#include "TestPrefs.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -252,15 +253,15 @@ void Compare(const std::string & name, const std::string & actual) {
 // Settings shared by several groups
 
 Setting ScfTypes() {
-	return Each<int>("scf", Range(1, NumGAMESSSCFTypes - 1), [](State & s, int v) {
-		s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v));
-	});
+	return Each<int>(
+		"scf", Range(1, EnumValue(GAMESS_SCFType::NumGAMESSSCFTypes) - 1),
+		[](State & s, int v) { s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v)); });
 }
 Setting RunTypes() {
 	// NumGAMESSRunTypes is one past the last run type; the setter rejects it.
-	return Each<int>("run", Range(Energy, NumGAMESSRunTypes), [](State & s, int v) {
-		s.input->Control->SetRunType(static_cast<TypeOfRun>(v));
-	});
+	return Each<int>(
+		"run", Range(EnumValue(TypeOfRun::Energy), EnumValue(TypeOfRun::NumGAMESSRunTypes)),
+		[](State & s, int v) { s.input->Control->SetRunType(static_cast<TypeOfRun>(v)); });
 }
 Setting MPLevel() {
 	return Flag("mp2", [](State & s) { s.input->Control->SetMPLevel(2); });
@@ -269,14 +270,14 @@ Setting UseDft() {
 	return Flag("dft", [](State & s) { s.input->Control->UseDFT(true); });
 }
 Setting CITypes() {
-	return Each<int>("ci", Range(CI_GUGA, NumCITypes - 1), [](State & s, int v) {
-		s.input->Control->SetCIType(static_cast<CIRunType>(v));
-	});
+	return Each<int>(
+		"ci", Range(EnumValue(CIRunType::CI_GUGA), EnumValue(CIRunType::NumCITypes) - 1),
+		[](State & s, int v) { s.input->Control->SetCIType(static_cast<CIRunType>(v)); });
 }
 Setting CCTypes() {
-	return Each<int>("cc", Range(CC_LCCD, NumCCTypes - 1), [](State & s, int v) {
-		s.input->Control->SetCCType(static_cast<CCRunType>(v));
-	});
+	return Each<int>(
+		"cc", Range(EnumValue(CCRunType::CC_LCCD), EnumValue(CCRunType::NumCCTypes) - 1),
+		[](State & s, int v) { s.input->Control->SetCCType(static_cast<CCRunType>(v)); });
 }
 Setting BasisSets(const std::vector<int> & sets) {
 	return Each<int>("basis", sets,
@@ -318,12 +319,13 @@ std::string ControlCases() {
 			"mult", {1, 2, 3},
 			[](State & s, int v) { s.input->Control->SetMultiplicity(static_cast<short>(v)); }),
 		Each<int>("electrons", {9, 11}, [](State & s, int v) { s.electrons = v; }),
-		Each<int>("local", Range(1, NumGAMESSLocalizations - 1),
+		Each<int>("local", Range(1, EnumValue(GAMESS_Localization::NumGAMESSLocalizations) - 1),
 				  [](State & s, int v) {
 					  s.input->Control->SetLocal(static_cast<GAMESS_Localization>(v));
 				  }),
 		Each<int>(
-			"friend", Range(Friend_HONDO, NumFriendTypes - 1),
+			"friend",
+			Range(EnumValue(FriendType::Friend_HONDO), EnumValue(FriendType::NumFriendTypes) - 1),
 			[](State & s, int v) { s.input->Control->SetFriend(static_cast<FriendType>(v)); }),
 		Flag("molplt", [](State & s) { s.input->Control->SetMolPlot(true); }),
 		Flag("pltorb", [](State & s) { s.input->Control->SetPlotOrb(true); }),
@@ -335,10 +337,14 @@ std::string ControlCases() {
 		BasisSets({GAMESS_BS_STO, GAMESS_BS_CC_PVDZ, GAMESS_BS_APC4, GAMESS_BW_SPK_DZP,
 				   GAMESS_BS_SBKJC, GAMESS_BS_HW, GAMESS_BS_MCP_DZP, GAMESS_BS_IMCP_NR2,
 				   GAMESS_BS_ZFK3_DK3, GAMESS_BS_MNDO}),
-		Each<int>("ecp", Range(GAMESS_BS_ECP_Read, NumGAMESSBSECPItems - 1),
+		Each<int>("ecp",
+				  Range(EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_Read),
+						EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems) - 1),
 				  [](State & s, int v) { s.input->Basis->SetECPPotential(static_cast<short>(v)); }),
 		Each<int>(
-			"coord", Range(UniqueCoordType, ZMTMPCCoordType),
+			"coord",
+			Range(EnumValue(CoordinateType::UniqueCoordType),
+				  EnumValue(CoordinateType::ZMTMPCCoordType)),
 			[](State & s, int v) { s.input->Data->SetCoordType(static_cast<CoordinateType>(v)); }),
 		Flag("bohr", [](State & s) { s.input->Data->SetUnits(true); }),
 		Each<int>("nzvar", {3, 30},
@@ -361,25 +367,30 @@ std::string SystemCases() {
 	const Settings settings = {
 		Each<int>("timlim", {0, 1, 100000},
 				  [](State & s, int v) { s.input->System->SetTimeLimit(v); }),
-		Each<int>("timeunit", Range(secondUnit, NumberTimeUnits - 1),
+		Each<int>("timeunit",
+				  Range(EnumValue(TimeUnit::secondUnit), EnumValue(TimeUnit::NumberTimeUnits) - 1),
 				  [](State & s, int v) {
 					  s.input->System->SetTimeUnits(static_cast<TimeUnit>(v));
 					  s.input->System->SetConvertedTime(7.0f);
 				  }),
 		Each<double>("memory", {0.5, 1.0, 5000000.0},
 					 [](State & s, double v) { s.input->System->SetMemory(v); }),
-		Each<int>("memunit", Range(wordsUnit, NumberMemoryUnits - 1),
-				  [](State & s, int v) {
-					  s.input->System->SetMemUnits(static_cast<MemoryUnit>(v));
-					  s.input->System->SetConvertedMem(3.0);
-				  }),
+		Each<int>(
+			"memunit",
+			Range(EnumValue(MemoryUnit::wordsUnit), EnumValue(MemoryUnit::NumberMemoryUnits) - 1),
+			[](State & s, int v) {
+				s.input->System->SetMemUnits(static_cast<MemoryUnit>(v));
+				s.input->System->SetConvertedMem(3.0);
+			}),
 		Each<double>("memddi", {0.5, 100.0, 12345.0},
 					 [](State & s, double v) { s.input->System->SetMemDDI(v); }),
-		Each<int>("memddiunit", Range(wordsUnit, NumberMemoryUnits - 1),
-				  [](State & s, int v) {
-					  s.input->System->SetMemDDIUnits(static_cast<MemoryUnit>(v));
-					  s.input->System->SetConvertedMemDDI(2000.0);
-				  }),
+		Each<int>(
+			"memddiunit",
+			Range(EnumValue(MemoryUnit::wordsUnit), EnumValue(MemoryUnit::NumberMemoryUnits) - 1),
+			[](State & s, int v) {
+				s.input->System->SetMemDDIUnits(static_cast<MemoryUnit>(v));
+				s.input->System->SetConvertedMemDDI(2000.0);
+			}),
 		Flag("parallel", [](State & s) { s.input->System->SetParallel(true); }),
 		Each<int>("kdiag", {1, 2, 3},
 				  [](State & s, int v) { s.input->System->SetDiag(static_cast<char>(v)); }),
@@ -414,13 +425,13 @@ std::string BasisCases(const std::string & source) {
 				  [](State & s, int v) { s.input->Basis->SetNumFFuncs(static_cast<short>(v)); }),
 		Each<int>("pfunc", {-1, 1, 3},
 				  [](State & s, int v) { s.input->Basis->SetNumPFuncs(static_cast<short>(v)); }),
-		Each<int>("polar", Range(1, NumGAMESSBSPolarItems - 1),
+		Each<int>("polar", Range(1, EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems) - 1),
 				  [](State & s, int v) {
 					  s.input->Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(v));
 				  }),
 		Flag("diffsp", [](State & s) { s.input->Basis->SetDiffuseSP(true); }),
 		Flag("diffs", [](State & s) { s.input->Basis->SetDiffuseS(true); }),
-		Each<int>("ecp", Range(1, NumGAMESSBSECPItems - 1),
+		Each<int>("ecp", Range(1, EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems) - 1),
 				  [](State & s, int v) { s.input->Basis->SetECPPotential(static_cast<short>(v)); }),
 	};
 	m.Singles("basis", Nothing, settings);
@@ -458,7 +469,9 @@ std::string GuessCases(const std::string & source) {
 	};
 	Matrix m(write);
 	const Settings settings = {
-		Each<int>("guess", Range(HUCKELGuessType, NumberGuessTypes - 1),
+		Each<int>("guess",
+				  Range(EnumValue(TypeOfGuess::HUCKELGuessType),
+						EnumValue(TypeOfGuess::NumberGuessTypes) - 1),
 				  [](State & s, int v) { s.input->Guess->SetGuess(static_cast<short>(v)); }),
 		Each<int>("norb", {7, 120}, [](State & s, int v) { s.input->Guess->SetNumOrbs(v); }),
 		Each<int>("vecsource", {1, 2, 3, 40},
@@ -473,7 +486,7 @@ std::string GuessCases(const std::string & source) {
 	};
 	m.Singles("guess", Nothing, settings);
 	const Apply uhfMix = [](State & s) {
-		s.input->Control->SetSCFType(GAMESS_UHF);
+		s.input->Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
 		s.input->Guess->SetMix(true);
 	};
 	m.Singles("UHF with mixing", uhfMix, settings);
@@ -497,11 +510,11 @@ std::string GuessCases(const std::string & source) {
 		return s;
 	});
 	// Sources 2 to sets + 1 name an orbital set; anything above falls back to 2.
-	const int sets = static_cast<int>(loaded.GetCurrentFramePtr()->GetOrbitalSetVector()->size());
+	const int sets = static_cast<int>(loaded.GetCurrentFramePtr()->GetOrbitalSetVector().size());
 	for (int source2 : Range(0, sets + 3)) {
 		orbitals.One("MOREAD from orbitals, vecsource " + std::to_string(source2),
 					 [source2](State & s) {
-						 s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType));
+						 s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 						 s.input->Guess->SetVecSource(static_cast<short>(source2));
 					 });
 	}
@@ -516,7 +529,7 @@ std::string GuessCases(const std::string & source) {
 	vec.One("no MOREAD", Nothing);
 	for (int source2 : {1, 2, sets + 2, 40}) {
 		vec.One("$VEC of 2 orbitals, vecsource " + std::to_string(source2), [source2](State & s) {
-			s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType));
+			s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
 			s.input->Guess->SetVecSource(static_cast<short>(source2));
 			s.input->Guess->SetNumOrbs(2);
 		});
@@ -576,7 +589,7 @@ std::string ScfCases() {
 			 }),
 	};
 	m.Singles("default", Nothing, settings);
-	const Apply gvb = [](State & s) { s.input->Control->SetSCFType(GAMESS_GVB); };
+	const Apply gvb = [](State & s) { s.input->Control->SetSCFType(GAMESS_SCFType::GAMESS_GVB); };
 	m.Singles("GVB", gvb, Settings(settings.begin() + 1, settings.end()));
 	const Apply direct = [](State & s) { s.input->SCF->SetDirectSCF(true); };
 	m.Singles("direct", direct, settings);
@@ -621,7 +634,7 @@ std::string MP2Cases() {
 	m.Singles("mp2", mp2, settings);
 	const Apply uhfProp = [group](State & s) {
 		s.input->Control->SetMPLevel(2);
-		s.input->Control->SetSCFType(GAMESS_UHF);
+		s.input->Control->SetSCFType(GAMESS_SCFType::GAMESS_UHF);
 		group(s).SetMP2Prop(true);
 	};
 	m.Singles("UHF with MP2PRP", uhfProp, settings);
@@ -644,7 +657,7 @@ std::string HessianCases() {
 			 [](State & s) {
 				 if (s.input->StatPt)
 					 s.input->StatPt->SetHessMethod(
-						 static_cast<short>(StatPt_HessUpdateMethod_Calc));
+						 static_cast<short>(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
 			 }),
 		Flag("hssend",
 			 [](State & s) {
@@ -667,19 +680,19 @@ std::string HessianCases() {
 			[group](State & s, double v) { group(s).SetFreqScale(static_cast<float>(v)); }),
 	};
 	m.One("not needed", Nothing);
-	const Apply hessian = [](State & s) { s.input->Control->SetRunType(HessianRun); };
+	const Apply hessian = [](State & s) { s.input->Control->SetRunType(TypeOfRun::HessianRun); };
 	m.Singles("hessian run", hessian, settings);
 	const Apply numeric = [group](State & s) {
-		s.input->Control->SetRunType(HessianRun);
+		s.input->Control->SetRunType(TypeOfRun::HessianRun);
 		group(s).SetAnalyticMethod(false);
 	};
 	m.Singles("seminumeric", numeric, settings);
-	const Apply optimize = [](State & s) { s.input->Control->SetRunType(OptimizeRun); };
+	const Apply optimize = [](State & s) { s.input->Control->SetRunType(TypeOfRun::OptimizeRun); };
 	m.Singles("optimize", optimize, settings);
 	m.Sweep(400, hessian, settings);
 	m.Sweep(200, Nothing, settings);
 	m.One("optimize without a StatPt group", [](State & s) {
-		s.input->Control->SetRunType(OptimizeRun);
+		s.input->Control->SetRunType(TypeOfRun::OptimizeRun);
 		s.input->StatPt.reset();
 	});
 	return m.Text();
@@ -702,7 +715,7 @@ std::string StatPtCases() {
 		Each<int>("nstep", {1, 50},
 				  [](State & s, int v) { s.input->StatPt->SetMaxSteps(static_cast<short>(v)); }),
 		// NumberStatPtOptMethods is one past the last method; the setter rejects it.
-		Each<int>("method", Range(1, NumberStatPtOptMethods),
+		Each<int>("method", Range(1, EnumValue(OptMethod::NumberStatPtOptMethods)),
 				  [](State & s, int v) { s.input->StatPt->SetMethod(static_cast<short>(v)); }),
 		real("dxmax", {0.3, 1.0e-7}, &StatPtGroup::SetInitRadius),
 		Flag("notrupd", [](State & s) { s.input->StatPt->SetRadiusUpdate(false); }),
@@ -711,7 +724,7 @@ std::string StatPtCases() {
 		Flag("ifolow", [](State & s) { s.input->StatPt->SetModeFollow(2); }),
 		Flag("stpt", [](State & s) { s.input->StatPt->SetStatPoint(true); }),
 		real("ststep", {0.01, 0.010001, 0.02}, &StatPtGroup::SetStatJump),
-		Each<int>("hess", Range(1, NumberStatPtHessUpdateMethods - 1),
+		Each<int>("hess", Range(1, EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods) - 1),
 				  [](State & s, int v) { s.input->StatPt->SetHessMethod(static_cast<short>(v)); }),
 		Each<int>("ihrep", {1, 5},
 				  [](State & s, int v) {
@@ -721,12 +734,12 @@ std::string StatPtCases() {
 		Flag("hssend", [](State & s) { s.input->StatPt->SetHessFlag(true); }),
 	};
 	m.One("energy run", Nothing);
-	const Apply optimize = [](State & s) { s.input->Control->SetRunType(OptimizeRun); };
+	const Apply optimize = [](State & s) { s.input->Control->SetRunType(TypeOfRun::OptimizeRun); };
 	m.Singles("optimize", optimize, settings);
-	const Apply sadpoint = [](State & s) { s.input->Control->SetRunType(SadPointRun); };
+	const Apply sadpoint = [](State & s) { s.input->Control->SetRunType(TypeOfRun::SadPointRun); };
 	m.Singles("saddle point", sadpoint, settings);
 	const Apply extras = [](State & s) {
-		s.input->Control->SetRunType(OptimizeRun);
+		s.input->Control->SetRunType(TypeOfRun::OptimizeRun);
 		s.input->StatPt->SetStatPoint(true);
 		s.input->StatPt->SetMaxRadius(0.5f);
 		s.input->StatPt->SetInitRadius(0.25f);
@@ -815,7 +828,9 @@ std::string DataCases(const std::string & source) {
 	Matrix m(write);
 	const Settings settings = {
 		Each<int>(
-			"coord", {UniqueCoordType, HINTCoordType, CartesianCoordType},
+			"coord",
+			{EnumValue(CoordinateType::UniqueCoordType), EnumValue(CoordinateType::HINTCoordType),
+			 EnumValue(CoordinateType::CartesianCoordType)},
 			[](State & s, int v) { s.input->Data->SetCoordType(static_cast<CoordinateType>(v)); }),
 		Each<int>("group", Range(GAMESS_C1, NumberGAMESSPointGroups - 1),
 				  [](State & s, int v) {
@@ -908,10 +923,15 @@ std::string DeckCases() {
 	Matrix m(WriteDeck);
 	const Settings settings = {
 		Each<int>(
-			"scf", {GAMESS_RHF, GAMESS_UHF, GAMESS_GVB, GAMESS_MCSCF},
+			"scf",
+			{EnumValue(GAMESS_SCFType::GAMESS_RHF), EnumValue(GAMESS_SCFType::GAMESS_UHF),
+			 EnumValue(GAMESS_SCFType::GAMESS_GVB), EnumValue(GAMESS_SCFType::GAMESS_MCSCF)},
 			[](State & s, int v) { s.input->Control->SetSCFType(static_cast<GAMESS_SCFType>(v)); }),
 		Each<int>(
-			"run", {Energy, HessianRun, OptimizeRun, SadPointRun, G3MP2},
+			"run",
+			{EnumValue(TypeOfRun::Energy), EnumValue(TypeOfRun::HessianRun),
+			 EnumValue(TypeOfRun::OptimizeRun), EnumValue(TypeOfRun::SadPointRun),
+			 EnumValue(TypeOfRun::G3MP2)},
 			[](State & s, int v) { s.input->Control->SetRunType(static_cast<TypeOfRun>(v)); }),
 		Flag("mp2",
 			 [](State & s) {
@@ -926,7 +946,9 @@ std::string DeckCases() {
 			 }),
 		BasisSets({GAMESS_BS_N31, GAMESS_BS_CC_PVDZ, GAMESS_BS_SBKJC}),
 		Flag("guess",
-			 [](State & s) { s.input->Guess->SetGuess(static_cast<short>(MOREADGuessType)); }),
+			 [](State & s) {
+				 s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));
+			 }),
 		Flag("scfopts", [](State & s) { s.input->SCF->SetDirectSCF(true); }),
 		Flag("system", [](State & s) { s.input->System->SetParallel(true); }),
 		Flag("statpt", [](State & s) { s.input->StatPt->SetHessFlag(true); }),
@@ -965,7 +987,7 @@ int main(int argc, char ** argv) {
 			return 2;
 		}
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}

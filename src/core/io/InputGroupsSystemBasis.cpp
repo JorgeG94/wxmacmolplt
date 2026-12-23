@@ -36,17 +36,17 @@ long SystemGroup::SetTimeLimit(long NewTime) {
 }
 const char * MemoryUnitToText(const MemoryUnit & mu) {
 	switch (mu) {
-		case wordsUnit:
+		case MemoryUnit::wordsUnit:
 			return "words";
-		case bytesUnit:
+		case MemoryUnit::bytesUnit:
 			return "bytes";
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			return "Mwords";
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			return "MB";
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			return "Gwords";
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			return "GB";
 		default:
 			LogMessage("Attempt to convert invalid memory unit");
@@ -55,7 +55,7 @@ const char * MemoryUnitToText(const MemoryUnit & mu) {
 }
 bool TextToMemoryUnit(const char * t, MemoryUnit & mu) {
 	if (!t || !*t) return false;
-	for (int i = (int) wordsUnit; i != (int) NumberMemoryUnits; ++i) {
+	for (int i = (int)MemoryUnit::wordsUnit; i != (int)MemoryUnit::NumberMemoryUnits; ++i) {
 		if (strcasecmp(t, MemoryUnitToText((MemoryUnit) i)) == 0) {
 			mu = (MemoryUnit) i;
 			return true;
@@ -65,19 +65,19 @@ bool TextToMemoryUnit(const char * t, MemoryUnit & mu) {
 }
 const char * TimeUnitToText(const TimeUnit & tu) {
 	switch (tu) {
-		case secondUnit:
+		case TimeUnit::secondUnit:
 			return "sec";
-		case minuteUnit:
+		case TimeUnit::minuteUnit:
 			return "min";
-		case hourUnit:
+		case TimeUnit::hourUnit:
 			return "hr";
-		case dayUnit:
+		case TimeUnit::dayUnit:
 			return "days";
-		case weekUnit:
+		case TimeUnit::weekUnit:
 			return "weeks";
-		case yearUnit:
+		case TimeUnit::yearUnit:
 			return "years";
-		case milleniaUnit:
+		case TimeUnit::milleniaUnit:
 			return "millenia";
 		default:
 			LogMessage("Attempt to convert invalid time unit");
@@ -86,7 +86,7 @@ const char * TimeUnitToText(const TimeUnit & tu) {
 }
 bool TextToTimeUnit(const char * t, TimeUnit & tu) {
 	if (!t || !*t) return false;
-	for (int i = (int) secondUnit; i != (int) NumberTimeUnits; ++i) {
+	for (int i = (int)TimeUnit::secondUnit; i != (int)TimeUnit::NumberTimeUnits; ++i) {
 		if (strcasecmp(t, TimeUnitToText((TimeUnit) i)) == 0) {
 			tu = (TimeUnit) i;
 			return true;
@@ -95,7 +95,8 @@ bool TextToTimeUnit(const char * t, TimeUnit & tu) {
 	return false;
 }
 TimeUnit SystemGroup::SetTimeUnits(TimeUnit NewUnits) {
-	if ((NewUnits >= secondUnit)&&(NewUnits<NumberTimeUnits)) TimeUnits = NewUnits;
+	if ((NewUnits >= TimeUnit::secondUnit) && (NewUnits < TimeUnit::NumberTimeUnits))
+		TimeUnits = NewUnits;
 	return TimeUnits;
 }
 float SystemGroup::GetConvertedTime(void) const {
@@ -105,24 +106,24 @@ float SystemGroup::GetConvertedTime(void) const {
 	else result = 525600.0f;
 
 	switch (TimeUnits) {
-		case milleniaUnit:
+		case TimeUnit::milleniaUnit:
 			factor = 1.0/1000.0;
 		[[fallthrough]];
-		case yearUnit:
+		case TimeUnit::yearUnit:
 			factor *= 1/52.0;
 		[[fallthrough]];
-		case weekUnit:
+		case TimeUnit::weekUnit:
 			factor *= 1/7.0;
 		[[fallthrough]];
-		case dayUnit:
+		case TimeUnit::dayUnit:
 			factor *= 1/24.0;
 		[[fallthrough]];
-		case hourUnit:
+		case TimeUnit::hourUnit:
 			factor *= 1/60.0;
 		[[fallthrough]];
-		case minuteUnit:
-		break;
-		case secondUnit:
+		case TimeUnit::minuteUnit:
+			break;
+		case TimeUnit::secondUnit:
 			factor = 60.0f;
 		break;
 		default:
@@ -135,25 +136,25 @@ long SystemGroup::SetConvertedTime(float NewTime) {
 	long	result=-1, factor = 1;
 
 	switch (TimeUnits) {
-		case milleniaUnit:
+		case TimeUnit::milleniaUnit:
 			factor = 1000;
 		[[fallthrough]];
-		case yearUnit:
+		case TimeUnit::yearUnit:
 			factor *= 52;
 		[[fallthrough]];
-		case weekUnit:
+		case TimeUnit::weekUnit:
 			factor *= 7;
 		[[fallthrough]];
-		case dayUnit:
+		case TimeUnit::dayUnit:
 			factor *= 24;
 		[[fallthrough]];
-		case hourUnit:
+		case TimeUnit::hourUnit:
 			factor *= 60;
 		[[fallthrough]];
-		case minuteUnit:
+		case TimeUnit::minuteUnit:
 			result = (long)(NewTime * factor);
 		break;
-		case secondUnit:
+		case TimeUnit::secondUnit:
 			result = (long)(NewTime/60.0);
 		break;
 		default:
@@ -167,7 +168,8 @@ double SystemGroup::SetMemory(double NewMemory) {
 	return Memory;
 }
 MemoryUnit SystemGroup::SetMemUnits(MemoryUnit NewUnits) {
-	if ((NewUnits>=wordsUnit)&&(NewUnits<NumberMemoryUnits)) MemUnits = NewUnits;
+	if ((NewUnits >= MemoryUnit::wordsUnit) && (NewUnits < MemoryUnit::NumberMemoryUnits))
+		MemUnits = NewUnits;
 	return MemUnits;
 }
 double SystemGroup::GetConvertedMem(void) const {
@@ -177,22 +179,22 @@ double SystemGroup::GetConvertedMem(void) const {
 	else result = 1000000;
 
 	switch (MemUnits) {
-		case wordsUnit:
+		case MemoryUnit::wordsUnit:
 			factor = 1.0;
 			break;
-		case bytesUnit:
+		case MemoryUnit::bytesUnit:
 			factor = 8.0;
 		break;
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor = 1.0/1000000.0;
 		break;
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor = 8.0/(1024*1024);
 		break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor = 1.0/1000000000.0;
 		break;
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor = 8.0/(1024*1024*1024);
 		break;
 		default:
@@ -205,22 +207,22 @@ double SystemGroup::SetConvertedMem(double NewMem) {
 	double	result=-1, factor = 1;
 
 	switch (MemUnits) {
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor *= 1024;
 		[[fallthrough]];
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor *= 1024*1024;
 		[[fallthrough]];
-		case bytesUnit:
+		case MemoryUnit::bytesUnit:
 			result = (long)(factor*NewMem/8.0);
 		break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor *= 1000;
 		[[fallthrough]];
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor *= 1000000;
 		[[fallthrough]];
-		case wordsUnit:
+		case MemoryUnit::wordsUnit:
 			result = (long)(factor*NewMem);
 		break;
 		default:
@@ -234,7 +236,8 @@ double SystemGroup::SetMemDDI(double NewMemory) {
 	return Memory;
 }
 MemoryUnit SystemGroup::SetMemDDIUnits(MemoryUnit NewUnits) {
-	if ((NewUnits>=megaWordsUnit)&&(NewUnits<NumberMemoryUnits)) MemDDIUnits = NewUnits;
+	if ((NewUnits >= MemoryUnit::megaWordsUnit) && (NewUnits < MemoryUnit::NumberMemoryUnits))
+		MemDDIUnits = NewUnits;
 	return MemDDIUnits;
 }
 double SystemGroup::GetConvertedMemDDI(void) const {
@@ -243,16 +246,16 @@ double SystemGroup::GetConvertedMemDDI(void) const {
 	result = MemDDI;	//memDDI is stored in MW
 	
 	switch (MemDDIUnits) {
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor = 1.0;
 			break;
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor = 8.0;
 			break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor = 1.0/1000.0;
 			break;
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor = 8.0/(1000.0);
 			break;
 		default:
@@ -265,16 +268,16 @@ double SystemGroup::SetConvertedMemDDI(double NewMem) {
 	double	result, factor = 1;
 	
 	switch (MemDDIUnits) {
-		case megaWordsUnit:
+		case MemoryUnit::megaWordsUnit:
 			factor = 1.0;
 			break;
-		case megaBytesUnit:
+		case MemoryUnit::megaBytesUnit:
 			factor = 1.0/8.0;
 			break;
-		case gigaWordsUnit:
+		case MemoryUnit::gigaWordsUnit:
 			factor = 1000.0;
 			break;
-		case gigaBytesUnit:
+		case MemoryUnit::gigaBytesUnit:
 			factor = 1000.0/8.0;
 			break;
 		default:
@@ -317,9 +320,9 @@ void SystemGroup::InitData(void) {
 	Memory = 0.0;
 	MemDDI = 0.0;
 	KDiag = 0;
-	TimeUnits = minuteUnit;
-	MemUnits = wordsUnit;
-	MemDDIUnits = megaWordsUnit;
+	TimeUnits = TimeUnit::minuteUnit;
+	MemUnits = MemoryUnit::wordsUnit;
+	MemDDIUnits = MemoryUnit::megaWordsUnit;
 	Flags = 0;
 }
 void SystemGroup::WriteXML(XMLElement * parent) const {
@@ -456,7 +459,7 @@ void BasisGroup::InitData(void) {
 	Split2[0]=Split2[1]=0.0f;
 	Split3[0]=Split3[1]=Split3[2]=0.0f;
 	Basis=NumGauss=NumHeavyFuncs=NumPFuncs=ECPPotential=0;
-	Polar = GAMESS_BS_No_Polarization;
+	Polar = GAMESS_BS_Polarization::GAMESS_BS_No_Polarization;
 	Flags = 0;
 }
 const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
@@ -636,11 +639,11 @@ const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
 	}
 	return "invalid";
 }
-short BasisGroup::SetBasis(const char *BasisText) {
+short BasisGroup::SetBasis(std::string_view BasisText) {
 	short NewBasis = -1;
 
 	for (int i=GAMESS_BS_None; i<NumGAMESSBasisSetsItem; i++) {
-		if (!strcasecmp(BasisText, GAMESSBasisSetToText((GAMESS_BasisSet)i))) {
+		if (mmp::deck::IsKeyword(BasisText, GAMESSBasisSetToText((GAMESS_BasisSet)i))) {
 			NewBasis = i;
 			break;
 		}
@@ -717,45 +720,49 @@ short BasisGroup::SetDiffuseS(bool state) {
 	return state;
 }
 GAMESS_BS_Polarization BasisGroup::SetPolar(GAMESS_BS_Polarization NewPolar) {
-	if ((NewPolar>=GAMESS_BS_No_Polarization)&&(NewPolar<NumGAMESSBSPolarItems)) {
+	if ((NewPolar >= GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) &&
+		(NewPolar < GAMESS_BS_Polarization::NumGAMESSBSPolarItems)) {
 		Polar = NewPolar;
 	}
 	return Polar;
 }
-GAMESS_BS_Polarization BasisGroup::SetPolar(const char *PolarText) {
-	GAMESS_BS_Polarization NewPolar = GAMESS_BS_Invalid_Polar;
+GAMESS_BS_Polarization BasisGroup::SetPolar(std::string_view PolarText) {
+	GAMESS_BS_Polarization NewPolar = GAMESS_BS_Polarization::GAMESS_BS_Invalid_Polar;
 
-	for (int i=GAMESS_BS_No_Polarization; i<NumGAMESSBSPolarItems; i++) {
-		if (!strcasecmp(PolarText, PolarToText((GAMESS_BS_Polarization)i))) {
+	for (int i = EnumValue(GAMESS_BS_Polarization::GAMESS_BS_No_Polarization);
+		 i < EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems); i++) {
+		if (mmp::deck::IsKeyword(PolarText, PolarToText((GAMESS_BS_Polarization)i))) {
 			NewPolar = (GAMESS_BS_Polarization) i;
 			break;
 		}
 	}
-	if (NewPolar == GAMESS_BS_Invalid_Polar) {	//test against the old POPLE flag
-		if (!strcasecmp(PolarText, PolarToText(GAMESS_BS_Pople_Polar))) {
-			NewPolar = GAMESS_BS_Common_Polar;
+	if (NewPolar ==
+		GAMESS_BS_Polarization::GAMESS_BS_Invalid_Polar) { //test against the old POPLE flag
+		if (mmp::deck::IsKeyword(PolarText,
+								 PolarToText(GAMESS_BS_Polarization::GAMESS_BS_Pople_Polar))) {
+			NewPolar = GAMESS_BS_Polarization::GAMESS_BS_Common_Polar;
 		}
 	}
-	if (NewPolar>=0) Polar = NewPolar;
+	if (NewPolar >= GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) Polar = NewPolar;
 	return NewPolar;
 }
 const char * BasisGroup::PolarToText(GAMESS_BS_Polarization p) {
 	switch (p) {
-		case GAMESS_BS_Pople_Polar:	//this is retained to read old output
+		case GAMESS_BS_Polarization::GAMESS_BS_Pople_Polar: //this is retained to read old output
 			return "POPLE";
-		case GAMESS_BS_No_Polarization:
+		case GAMESS_BS_Polarization::GAMESS_BS_No_Polarization:
 			return "none";
-		case GAMESS_BS_Common_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Common_Polar:
 			return "COMMON";
-		case GAMESS_BS_PopN31_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_PopN31_Polar:
 			return "POPN31";
-		case GAMESS_BS_PopN311_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_PopN311_Polar:
 			return "POPN311";
-		case GAMESS_BS_Dunning_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Dunning_Polar:
 			return "DUNNING";
-		case GAMESS_BS_Huzinaga_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Huzinaga_Polar:
 			return "HUZINAGA";
-		case GAMESS_BS_Hondo7_Polar:
+		case GAMESS_BS_Polarization::GAMESS_BS_Hondo7_Polar:
 			return "HONDO7";
 		default:
 			LogMessage("Unknown Polarization option in PolarToText");
@@ -764,45 +771,47 @@ const char * BasisGroup::PolarToText(GAMESS_BS_Polarization p) {
 }
 const char * BasisGroup::GAMESSECPToText(GAMESS_BS_ECPotential p) {
 	switch (p) {
-		case GAMESS_BS_ECP_None:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_None:
 			return "NONE";
-		case GAMESS_BS_ECP_Read:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_Read:
 			return "READ";
-		case GAMESS_BS_ECP_SBKJC:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC:
 			return "SBKJC";
-		case GAMESS_BS_ECP_HW:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW:
 			return "HW";
-		case GAMESS_BS_ECP_MCP:
+		case GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP:
 			return "MCP";
 		default:
 			LogMessage("Unknown ECP type in GAMESSECPToText");
 	}
 	return "invalid";
 }
-GAMESS_BS_ECPotential BasisGroup::SetECPPotential(const char *ECPText) {
-	GAMESS_BS_ECPotential NewPot = GAMESS_BS_Invalid_ECP;
-	
-	for (int i=GAMESS_BS_ECP_None; i<NumGAMESSBSECPItems; i++) {
-		if (!strcasecmp(ECPText, GAMESSECPToText((GAMESS_BS_ECPotential)i))) {
+GAMESS_BS_ECPotential BasisGroup::SetECPPotential(std::string_view ECPText) {
+	GAMESS_BS_ECPotential NewPot = GAMESS_BS_ECPotential::GAMESS_BS_Invalid_ECP;
+
+	for (int i = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None);
+		 i < EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems); i++) {
+		if (mmp::deck::IsKeyword(ECPText, GAMESSECPToText((GAMESS_BS_ECPotential)i))) {
 			NewPot = (GAMESS_BS_ECPotential) i;
 			break;
 		}
 	}
-	if (NewPot == GAMESS_BS_Invalid_ECP) {	//test against the old spelling of sbkjc
-		if (!strcasecmp(ECPText, "SBK")) {
-			NewPot = GAMESS_BS_ECP_SBKJC;
+	if (NewPot ==
+		GAMESS_BS_ECPotential::GAMESS_BS_Invalid_ECP) { //test against the old spelling of sbkjc
+		if (mmp::deck::IsKeyword(ECPText, "SBK")) {
+			NewPot = GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC;
 		}
 	}
-	if (NewPot>=0) ECPPotential = NewPot;
+	if (NewPot >= GAMESS_BS_ECPotential::GAMESS_BS_ECP_None) ECPPotential = EnumValue(NewPot);
 	return NewPot;
 }
 short BasisGroup::GetECPPotential(void) const {
 	short value = ECPPotential;
-	if (value <= GAMESS_BS_ECP_None) {
-		if (Basis == GAMESS_BS_SBKJC) value = GAMESS_BS_ECP_SBKJC;
-		if (Basis == GAMESS_BS_HW) value = GAMESS_BS_ECP_HW;
+	if (value <= EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None)) {
+		if (Basis == GAMESS_BS_SBKJC) value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
+		if (Basis == GAMESS_BS_HW) value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
 		if ((Basis >= GAMESS_BS_MCP_DZP)&&(Basis <= GAMESS_BS_IMCP_NR2))
-			value = GAMESS_BS_ECP_MCP;
+			value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP);
 	}
 	return value;
 }
@@ -810,7 +819,9 @@ const char * BasisGroup::GetECPPotentialText(void) const {
 	return GAMESSECPToText((GAMESS_BS_ECPotential) GetECPPotential());
 }
 short BasisGroup::SetECPPotential(short NewType) {
-	if ((NewType<GAMESS_BS_ECP_None)||(NewType>=NumGAMESSBSECPItems)) return -1;
+	if ((NewType < EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None)) ||
+		(NewType >= EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems)))
+		return -1;
 	ECPPotential = NewType;
 	return ECPPotential;
 }
@@ -836,7 +847,7 @@ void BasisGroup::WriteXML(XMLElement * parent) const {
 		snprintf(line, kMaxLineLength, "%d", GetNumPFuncs());
 		Ele->addChildElement(CML_convert(MMP_IOBGNumPFuncs), line);
 	}
-	if (GetPolar() != 0) {
+	if (GetPolar() != GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
 		Ele->addChildElement(CML_convert(MMP_IOBGPolar), GetPolarText());
 	}
 	if (GetECPPotential() != 0) {
@@ -929,7 +940,8 @@ long BasisGroup::WriteToFile(BufferFile *File, MoleculeData * lData) {
 		{"NPFUNC", [](const BasisGroup & b) { return NonZero(b.NumPFuncs); }},
 		{"POLAR",
 		 [](const BasisGroup & b) {
-			 const bool used = b.Polar && (b.NumHeavyFuncs || b.NumPFuncs);
+			 const bool used = b.Polar != GAMESS_BS_Polarization::GAMESS_BS_No_Polarization &&
+							   (b.NumHeavyFuncs || b.NumPFuncs);
 			 return used ? Text(b.GetPolarText()) : std::nullopt;
 		 }},
 		{"DIFFSP", [](const BasisGroup & b) { return Flag(b.GetDiffuseSP()); }},

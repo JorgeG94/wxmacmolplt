@@ -68,8 +68,9 @@ class Frame {
 		/// atom is stored; afterwards it is exactly as long as Atoms and kept in step by
 		/// AddAtom and DeleteAtom (so an offset stays with its atom).
 		std::vector<CPoint3D> SpecialAtoms;
-		VibRec *	Vibs;
-		std::vector<OrbitalRec *> Orbs;
+		std::unique_ptr<VibRec> Vibs; ///< null when the frame has no normal modes
+		/// Owned orbital sets, in the order they were added; no entry is null.
+		std::vector<std::unique_ptr<OrbitalRec>> Orbs;
 		/// Owned surfaces in display order (the order they were appended in).
 		std::vector<std::unique_ptr<Surface>> Surfaces;
 		std::unique_ptr<GradientData> Gradient;	///< null when the frame has no gradient data
@@ -103,9 +104,16 @@ class Frame {
 		Surface * GetSurface(long SurfaceNum);
 		const Surface * GetSurface(long SurfaceNum) const;
 		Surface * GetSurfaceWithID(long SurfaceID);
-		const std::vector<OrbitalRec *> * GetOrbitalSetVector(void) const {return &Orbs;};
-		/// Append an orbital set; the frame takes ownership.
-		void AddOrbitalSet(OrbitalRec * orbitals) {Orbs.push_back(orbitals);}
+		const std::vector<std::unique_ptr<OrbitalRec>> & GetOrbitalSetVector(void) const {
+			return Orbs;
+		}
+		/// The frame takes ownership of the set and returns it (non-owning, valid
+		/// until the orbitals are deleted). A null set is ignored.
+		OrbitalRec * AddOrbitalSet(std::unique_ptr<OrbitalRec> orbitals) {
+			OrbitalRec * result = orbitals.get();
+			if (result) Orbs.push_back(std::move(orbitals));
+			return result;
+		}
 		void DeleteSurface(long SurfaceNum);
 		void DeleteSurfaceWithID(long SurfaceID);
 		/// The frame takes ownership of the surface and returns it (non-owning,
@@ -265,7 +273,7 @@ class Frame {
 		bool HasMaxGradient(void) const;
 		void SetRMSGradient(float val);
 		void SetMaximumGradient(float val);
-		inline VibRec * GetFrequencies(void) const {return Vibs;};
+		inline VibRec * GetFrequencies(void) const { return Vibs.get(); };
 		inline long GetNumberNormalModes(void) const {return ((Vibs!=NULL)?Vibs->GetNumModes():0);}
 		void ParseNormalModes(BufferFile * Buffer, Progress *, WinPrefs *);
 		/** Parse raman intensity information from TDHFX output */	

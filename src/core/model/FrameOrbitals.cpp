@@ -119,11 +119,11 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 	if (imaxorb==0) return;	//No MC orbital vectors found
 
 	long maxfuncs = NumFuncs;	//Always true
-	OrbitalRec * OrbSet = NULL;
-	
+	std::unique_ptr<OrbitalRec> OrbSet;
+
 	try {
 		if (NumNOrbs) {	//read in the Natural Orbitals
-			OrbSet = new OrbitalRec(NumNOrbs, 0, maxfuncs);
+			OrbSet = std::make_unique<OrbitalRec>(NumNOrbs, 0, maxfuncs);
 			OrbSet->setOrbitalWavefunctionType(MCSCF);
 			OrbSet->setOrbitalType(NaturalOrbital);
 			Vectors = DataOrNull(OrbSet->Vectors);
@@ -140,10 +140,9 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 			iorb=0;
 			while (iorb<NumNOrbs) {
 					// Allow a little backgrounding and user cancels
-				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete OrbSet;
-					return;
-				}
+					if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+						return;
+					}
 				imaxorb = ((10) > (NumNOrbs-iorb)) ? (NumNOrbs-iorb) : (10);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
@@ -196,19 +195,15 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 		}
 	}
 	catch (...) {
-		if (OrbSet != NULL) {
-			delete OrbSet;
-			OrbSet = NULL;
-		}
+		OrbSet.reset();
 	}
 	if (OrbSet) {
 		OrbSet->SetOrbitalOccupancy(NumNOrbs, 0);	//We should know the occupation # for all natural orbs.
-		Orbs.push_back(OrbSet);
-		OrbSet = NULL;
+		AddOrbitalSet(std::move(OrbSet));
 	}
 	try {
 		if (NumOptOrbs) {
-			OrbSet = new OrbitalRec(NumOptOrbs, 0, maxfuncs);
+			OrbSet = std::make_unique<OrbitalRec>(NumOptOrbs, 0, maxfuncs);
 			Vectors = DataOrNull(OrbSet->Vectors);
 			lEnergy = DataOrNull(OrbSet->Energy);
 			SymType = DataOrNull(OrbSet->SymType);
@@ -220,10 +215,9 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 			iorb=0;
 			while (iorb<NumOptOrbs) {
 					// Allow a little backgrounding and user cancels
-				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete OrbSet;
-					return;
-				}
+					if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+						return;
+					}
 	//			imaxorb = std::min(10L, NumOptOrbs-iorb);	//Max of 10 orbitals per line
 				imaxorb = ((10) > (NumOptOrbs-iorb)) ? (NumOptOrbs-iorb) : (10);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
@@ -265,13 +259,10 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 		}
 	}
 	catch (...) {
-		if (OrbSet != NULL) {
-			delete OrbSet;
-			OrbSet = NULL;
-		}
+		OrbSet.reset();
 	}
 	if (OrbSet) {
-		Orbs.push_back(OrbSet);
+		AddOrbitalSet(std::move(OrbSet));
 	}
 }
 //There is a relatively rare runtype based on MCSCF that produces diabatic orbitals
@@ -285,11 +276,11 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 	char	*SymType, Line[kMaxLineLength+1];
 	
 	long maxfuncs = NumFuncs;	//Always true
-	OrbitalRec * OrbSet = NULL;
+	std::unique_ptr<OrbitalRec> OrbSet;
 	NumNOrbs = NumOrbs;
 	
 	try {
-		OrbSet = new OrbitalRec(NumNOrbs, 0, maxfuncs);
+		OrbSet = std::make_unique<OrbitalRec>(NumNOrbs, 0, maxfuncs);
 		OrbSet->setOrbitalWavefunctionType(MCSCF);
 		OrbSet->setOrbitalType(DiabaticMolecularOrbital);
 		Vectors = DataOrNull(OrbSet->Vectors);
@@ -307,7 +298,6 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 		while (iorb<NumNOrbs) {
 			// Allow a little backgrounding and user cancels
 			if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-				delete OrbSet;
 				return;
 			}
 			imaxorb = ((10) > (NumNOrbs-iorb)) ? (NumNOrbs-iorb) : (10);	//Max of 10 orbitals per line
@@ -361,14 +351,11 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 		OrbSet->ReSize(NumNOrbs, 0);
 	}
 	catch (...) {
-		if (OrbSet != NULL) {
-			delete OrbSet;
-			OrbSet = NULL;
-		}
+		OrbSet.reset();
 	}
 	if (OrbSet) {
 		OrbSet->SetOrbitalOccupancy(NumNOrbs, 0);	//We should know the occupation # for all natural orbs.
-		Orbs.push_back(OrbSet);
+		AddOrbitalSet(std::move(OrbSet));
 	}
 }
 
@@ -385,9 +372,9 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	char	*SymType, Line[kMaxLineLength+1];
 
 	maxfuncs = NumFuncs;	//Always true
-	OrbitalRec * OrbSet = NULL;
+	std::unique_ptr<OrbitalRec> OrbSet;
 	try {
-		OrbSet = new OrbitalRec(NumOrbs, (NumBetaOrbs?NumOrbs:0), NumFuncs);
+		OrbSet = std::make_unique<OrbitalRec>(NumOrbs, (NumBetaOrbs ? NumOrbs : 0), NumFuncs);
 		Vectors = DataOrNull(OrbSet->Vectors);
 		lEnergy = DataOrNull(OrbSet->Energy);
 		SymType = DataOrNull(OrbSet->SymType);
@@ -399,10 +386,9 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 		if (NumBetaOrbs) Buffer->LocateKeyWord("1", 1, -1);
 		while (iorb<NumOrbs) {
 				// Allow a little backgrounding and user cancels
-			if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-				delete OrbSet;
-				return NULL;
-			}
+				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+					return NULL;
+				}
 			imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			LinePos = 0;
@@ -483,10 +469,9 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 
 			while (iorb<NumOrbs) {
 					// Allow a little backgrounding and user cancels
-				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete OrbSet;
-					return NULL;
-				}
+					if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+						return NULL;
+					}
 				imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
@@ -544,31 +529,27 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 		}
 	}
 	catch (...) {
-		if (OrbSet) {
-			delete OrbSet;
-			OrbSet = NULL;
-		}
+		OrbSet.reset();
 	}
 	if (OrbSet != NULL) {
 		if ((OrbSet->getNumAlphaOrbitals() + OrbSet->getNumBetaOrbitals())<=0) {
-			delete OrbSet;
-			OrbSet = NULL;
+			OrbSet.reset();
 		} else {
 			OrbSet->SetOrbitalOccupancy(NumOccAlpha, NumOccBeta);
 			OrbSet->setOrbitalWavefunctionType(method);
-			Orbs.push_back(OrbSet);
+			return AddOrbitalSet(std::move(OrbSet));
 		}
 	}
-	return OrbSet;
+	return NULL;
 }
 void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 	//We don't have a lot of information about the orbitals so assume the largest case
-	
-	OrbitalRec * OrbSet = NULL;
+
+	std::unique_ptr<OrbitalRec> OrbSet;
 	try {
 		//There doesn't seem to be a good way to predetermine the number of orbitals so dimension a 
 		//worse case
-		OrbSet = new OrbitalRec(NumFuncs, NumFuncs, NumFuncs);
+		OrbSet = std::make_unique<OrbitalRec>(NumFuncs, NumFuncs, NumFuncs);
 		char	Line[kMaxLineLength+1];
 		bool	done=false;
 		long alphaCount=0, betaCount=0;
@@ -649,12 +630,9 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 		if (!OrbSet->OrbOccupationB.empty()) OrbSet->NumOccupiedBetaOrbs = betaCount;
 	}
 	catch (...) {
-		if (OrbSet) {
-			delete OrbSet;
-			OrbSet=NULL;
-		}
+		OrbSet.reset();
 	}
-	if (OrbSet) Orbs.push_back(OrbSet);
+	AddOrbitalSet(std::move(OrbSet));
 }
 //Handle CI vectors
 void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * lProgress) {
@@ -663,7 +641,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 	int		nChar;
 	float	*Vectors, *OccNums;
 	char	Line[kMaxLineLength+1], *SymType=NULL;
-	OrbitalRec * OrbSet = NULL;
+	std::unique_ptr<OrbitalRec> OrbSet;
 
 	if (Buffer->LocateKeyWord("NATURAL ORBITALS", 16)) {
 		try {
@@ -677,7 +655,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			if (t > 5) Style=true;
 			Buffer->SetFilePos(begPos);
 
-			OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
+			OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(CI);
 			OrbSet->setOrbitalType(NaturalOrbital);
 
@@ -698,10 +676,9 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			NumNOrbs = NumFuncs;
 			while (iorb<NumNOrbs) {
 					// Allow a little backgrounding and user cancels
-				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete OrbSet;
-					return;
-				}
+					if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+						return;
+					}
 				imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
@@ -747,15 +724,12 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			}
 		}
 		catch (...) {
-			if (OrbSet) {
-				delete OrbSet;
-				OrbSet=NULL;
-			}
+			OrbSet.reset();
 		}
 		if (OrbSet) {	//the catch above discards the set when the vectors are cut short
 			OrbSet->NumAlphaOrbs = NumNOrbs;
 			OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
-			Orbs.push_back(OrbSet);
+			AddOrbitalSet(std::move(OrbSet));
 		}
 	}
 }
@@ -766,16 +740,15 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 	int		nChar;
 	float	*Vectors, *OccNums;
 	char	Line[kMaxLineLength+1], *SymType=NULL;
-	OrbitalRec * OrbSet = NULL;
-	
+	std::unique_ptr<OrbitalRec> OrbSet;
+
 	if (Buffer->LocateKeyWord("NATURAL ORBITALS", 16)) {
 		try {
 			Buffer->SetFilePos(Buffer->FindBlankLine());
 			Buffer->SkipnLines(1);
 			lProgress->ChangeText("Reading EOM-CC Natural Orbitals");
 
-			
-			OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
+			OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(EOM_CC);
 			OrbSet->setOrbitalType(NaturalOrbital);
 			
@@ -793,7 +766,6 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 			while (iorb<NumNOrbs) {
 				// Allow a little backgrounding and user cancels
 				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete OrbSet;
 					return;
 				}
 				imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
@@ -836,15 +808,12 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 			}
 		}
 		catch (...) {
-			if (OrbSet) {
-				delete OrbSet;
-				OrbSet=NULL;
-			}
+			OrbSet.reset();
 		}
 		if (OrbSet) {	//the catch above discards the set when the vectors are cut short
 			OrbSet->NumAlphaOrbs = NumNOrbs;
 			OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
-			Orbs.push_back(OrbSet);
+			AddOrbitalSet(std::move(OrbSet));
 		}
 	}
 }
@@ -856,13 +825,13 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 	int		nChar;
 	float	*Vectors, *OccNums;
 	char	Line[kMaxLineLength+1], *SymType=NULL;
-	OrbitalRec * OrbSet = NULL;
-	
+	std::unique_ptr<OrbitalRec> OrbSet;
+
 	try {
 		Buffer->SetFilePos(Buffer->FindBlankLine());
 		Buffer->SkipnLines(1);
-		
-		OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
+
+		OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 		OrbSet->setOrbitalWavefunctionType(UHF);
 		OrbSet->setOrbitalType(NaturalOrbital);
 		
@@ -880,7 +849,6 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 		while (iorb<NumNOrbs) {
 			// Allow a little backgrounding and user cancels
 			if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-				delete OrbSet;
 				return;
 			}
 			imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
@@ -923,19 +891,15 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 		}
 	}
 	catch (...) {
-		if (OrbSet) {
-			delete OrbSet;
-			OrbSet=NULL;
-		}
+		OrbSet.reset();
 	}
 	if (OrbSet) {
 		OrbSet->NumAlphaOrbs = NumNOrbs;
 		OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
 		if ((OrbSet->getNumAlphaOrbitals() + OrbSet->getNumBetaOrbitals())<=0) {
-			delete OrbSet;
-			OrbSet = NULL;
+			OrbSet.reset();
 		} else {
-			Orbs.push_back(OrbSet);
+			AddOrbitalSet(std::move(OrbSet));
 		}
 	}
 }
@@ -947,13 +911,13 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 	int		nChar;
 	float	*Vectors, *OccNums;
 	char	Line[kMaxLineLength+1];
-	OrbitalRec * OrbSet = NULL;
-	
+	std::unique_ptr<OrbitalRec> OrbSet;
+
 	try {
 		Buffer->SetFilePos(Buffer->FindBlankLine());
 		Buffer->SkipnLines(1);
-		
-		OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
+
+		OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 		OrbSet->setOrbitalWavefunctionType(TDDFT);
 		OrbSet->setOrbitalType(NaturalOrbital);
 		
@@ -968,7 +932,6 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 		while (iorb<NumNOrbs) {
 			// Allow a little backgrounding and user cancels
 			if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-				delete OrbSet;
 				return;
 			}
 			imaxorb = std::min(10L, NumNOrbs-iorb);	//Max of 10 orbitals per line
@@ -1004,19 +967,15 @@ void Frame::ParseTDDFTNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgre
 		}
 	}
 	catch (...) {
-		if (OrbSet) {
-			delete OrbSet;
-			OrbSet=NULL;
-		}
+		OrbSet.reset();
 	}
 	if (OrbSet) {
 		OrbSet->NumAlphaOrbs = NumNOrbs;
 		OrbSet->NumOccupiedAlphaOrbs = NumNOrbs;
 		if ((OrbSet->getNumAlphaOrbitals() + OrbSet->getNumBetaOrbitals())<=0) {
-			delete OrbSet;
-			OrbSet = NULL;
+			OrbSet.reset();
 		} else {
-			Orbs.push_back(OrbSet);
+			AddOrbitalSet(std::move(OrbSet));
 		}
 	}
 }
@@ -1031,9 +990,9 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 
 	maxfuncs = NumFuncs;	//Always true
 	if (NumAlphaOrbs <= 0) throw DataError();
-	OrbitalRec * TargetSet = NULL;
+	std::unique_ptr<OrbitalRec> TargetSet;
 	try {
-		TargetSet = new OrbitalRec(NumAlphaOrbs, NumOccBeta, NumFuncs);
+		TargetSet = std::make_unique<OrbitalRec>(NumAlphaOrbs, NumOccBeta, NumFuncs);
 		if (!OrientedSet) {
 			TargetSet->setOrbitalType(LocalizedOrbital);
 		} else {
@@ -1050,10 +1009,9 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 
 		while (iorb<NumAlphaOrbs) {
 				// Allow a little backgrounding and user cancels
-			if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-				delete TargetSet;
-				return NULL;
-			}
+				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+					return NULL;
+				}
 			imaxorb = std::min(10L, NumAlphaOrbs-iorb);	//Max of 10 orbitals per line
 			Buffer->GetLine(Line);
 			LinePos = 0;
@@ -1090,10 +1048,9 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 
 			while (iorb<NumOccBeta) {
 					// Allow a little backgrounding and user cancels
-				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete TargetSet;
-					return NULL;
-				}
+					if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+						return NULL;
+					}
 				imaxorb = std::min(10L, NumOccBeta-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
@@ -1121,20 +1078,17 @@ OrbitalRec * Frame::ParseGAMESSLMOs(BufferFile * Buffer, long NumFuncs, long Num
 		TargetSet->ReSize(NumAlphaOrbs, NumOccBeta);
 	}
 	catch (...) {
-		if (TargetSet) {
-			delete TargetSet;
-			TargetSet = NULL;
-		}
+		TargetSet.reset();
 	}
-	if (TargetSet) Orbs.push_back(TargetSet);
-		//Kludge for Jan
-//	if (!Orbs->EigenVectors && NumAlphaOrbs == 1) {
-//		Orbs->EigenVectors = Orbs->LocalOrbitals;
-//		Orbs->LocalOrbitals = NULL;
-//		Orbs->NumOccupiedAlphaOrbs = 1;
-//		if (NumOccBeta == 1) Orbs->NumOccupiedBetaOrbs = 1;
-//	}
-	return TargetSet;
+	OrbitalRec * result = AddOrbitalSet(std::move(TargetSet));
+	//Kludge for Jan
+	//	if (!Orbs->EigenVectors && NumAlphaOrbs == 1) {
+	//		Orbs->EigenVectors = Orbs->LocalOrbitals;
+	//		Orbs->LocalOrbitals = NULL;
+	//		Orbs->NumOccupiedAlphaOrbs = 1;
+	//		if (NumOccBeta == 1) Orbs->NumOccupiedBetaOrbs = 1;
+	//	}
+	return result;
 }
 void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const long & NumGVBPairs, Progress * lProgress) {
 	long	iorb, imaxorb, TestOrb, LinePos, ScanErr, jorb, NumOrbs;
@@ -1150,11 +1104,11 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 		}
 		Buffer->SkipnLines(2);
 
-		OrbitalRec * OrbSet = NULL;
+		std::unique_ptr<OrbitalRec> OrbSet;
 		iorb=0;
 		
 		try {
-			OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
+			OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 			OrbSet->setOrbitalWavefunctionType(GVB);
 			OrbSet->setOrbitalType(NaturalOrbital);
 			
@@ -1164,10 +1118,9 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 
 			while (iorb<NumOrbs) {
 					// Allow a little backgrounding and user cancels
-				if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
-					delete OrbSet;
-					return;
-				}
+					if (!lProgress->UpdateProgress(Buffer->GetPercentRead())) {
+						return;
+					}
 				imaxorb = std::min(10L, NumOrbs-iorb);	//Max of 10 orbitals per line
 				Buffer->GetLine(Line);
 				LinePos = 0;
@@ -1193,14 +1146,11 @@ void Frame::ParseGVBGIOrbitals(BufferFile * Buffer, const long & NumFuncs, const
 			}
 		}
 		catch (...) {
-			if (OrbSet) {
-				delete OrbSet;
-				OrbSet = NULL;
-			}
+			OrbSet.reset();
 		}
 		if (OrbSet != NULL) {
 			OrbSet->ReSize(NumOrbs, 0);
-			Orbs.push_back(OrbSet);
+			AddOrbitalSet(std::move(OrbSet));
 		}
 		Buffer->BackupnLines(2);
 	}
@@ -1233,11 +1183,11 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 			if (fabs(testEnergy - GetMP2Energy()) < 1.0e-8) found = true;
 		}
 		if (found) {	//Found the correct MP2 vectors
-			OrbitalRec * OrbSet=NULL;
+			std::unique_ptr<OrbitalRec> OrbSet;
 			try {
-				OrbSet = new OrbitalRec(NumFuncs, 0, NumFuncs);
+				OrbSet = std::make_unique<OrbitalRec>(NumFuncs, 0, NumFuncs);
 
-//				OrbSet->ReadVecGroup(DatBuffer, NumFuncs, 0);
+				//				OrbSet->ReadVecGroup(DatBuffer, NumFuncs, 0);
 				OrbSet->ReadVecGroup(DatBuffer, NumFuncs, RHFMP2);
 
 				long lNumOrbs = OrbSet->NumAlphaOrbs;
@@ -1260,15 +1210,12 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 				OrbSet->NumOccupiedAlphaOrbs = lNumOrbs;
 			}
 			catch (...) {
-				if (OrbSet) {
-					delete OrbSet;
-					OrbSet = NULL;
-				}
+				OrbSet.reset();
 			}
 			if (OrbSet) {
 				OrbSet->setOrbitalWavefunctionType(RHFMP2);
 				OrbSet->setOrbitalType(NaturalOrbital);
-				Orbs.push_back(OrbSet);
+				AddOrbitalSet(std::move(OrbSet));
 			}
 		}
 	}

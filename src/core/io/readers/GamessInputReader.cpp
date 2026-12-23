@@ -85,7 +85,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 			if (ReadStringKeyword(Line, "COORD", token))
 				MainData->InputOptions->Data->SetCoordType(token);
 			if (ReadStringKeyword(Line, "UNITS", token))
-				MainData->InputOptions->Data->SetUnits(token);
+				MainData->InputOptions->Data->SetUnitsFromText(token);
 			if (ReadLongKeyword(Line, "ICHARG", &nAtoms))
 				MainData->InputOptions->Control->SetCharge(nAtoms);
 			if (ReadStringKeyword(Line, "LOCAL", token))
@@ -397,7 +397,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	if (Buffer->FindGroup("DATA")) {
 		Buffer->SkipnLines(1);
 		Buffer->GetLine(Line);	//1st line is a title line
-		MainData->InputOptions->Data->SetTitle(Line, strlen(Line));
+		MainData->InputOptions->Data->SetTitle(Line);
 		Buffer->GetLine(Line);	//2nd line contains the point group
 		if (FindKeyWord(Line, "$END", 4) < 0) {	// Make sure we're not at $END
 			scanerr = sscanf(Line, "%s %ld", token, &nAtoms);
@@ -413,7 +413,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 			nAtoms = Buffer->GetNumLines(EndPos - StartPos);
 			if (MainData->InputOptions->FMO.IsFMOActive()) nAtoms=0;	//FMO coordinates are in $FMOXYZ
 			if (nAtoms > 0) {
-				if (MainData->InputOptions->Data->GetCoordType() <= CartesianCoordType) {
+				if (MainData->InputOptions->Data->GetCoordType() <=
+					CoordinateType::CartesianCoordType) {
 					if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();
 					while (Buffer->GetFilePos() < EndPos) {
 							CPoint3D	pos;
@@ -434,16 +435,19 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 							Buffer->SkipnLines(1);
 						}
 					}
-					if (((MainData->InputOptions->Data->GetCoordType() == UniqueCoordType)||
-						 (MainData->InputOptions->Data->GetCoordType() == 0))&&
-						(MainData->InputOptions->Data->GetPointGroup()>GAMESS_C1)&&
+					if (((MainData->InputOptions->Data->GetCoordType() ==
+						  CoordinateType::UniqueCoordType) ||
+						 (MainData->InputOptions->Data->GetCoordType() ==
+						  CoordinateType::invalidCoordinateType)) &&
+						(MainData->InputOptions->Data->GetPointGroup() > GAMESS_C1) &&
 						(lFrame->GetNumAtoms() > 0)) {
 						//Generate symmetry dependant atoms
 						for (int i=0; i<lFrame->GetNumAtoms(); ++i)
 							lFrame->Atoms[i].IsSymmetryUnique(true);
 						MainData->GenerateSymmetryDependentAtoms();
 					}
-				} else if (MainData->InputOptions->Data->GetCoordType() <= ZMTCoordType) {
+				} else if (MainData->InputOptions->Data->GetCoordType() <=
+						   CoordinateType::ZMTCoordType) {
 					FileOffset bPos = Buffer->FindBlankLine();
 					if ((bPos > 0)&&(bPos < EndPos)) {
 						nAtoms = Buffer->GetNumLines(bPos - StartPos);
@@ -455,7 +459,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						throw DataError();
 					}
 					MainData->ParseZMatrix(Buffer, nAtoms, Prefs);
-				} else if (MainData->InputOptions->Data->GetCoordType() <= ZMTMPCCoordType) {
+				} else if (MainData->InputOptions->Data->GetCoordType() <=
+						   CoordinateType::ZMTMPCCoordType) {
 					if (nAtoms > 0) {
 						if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();
 					} else {

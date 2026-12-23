@@ -178,12 +178,8 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 		if (Annotations.size() > 0) {
 			XMLElement * Ele = MetaDataListXML->addChildElement(CML_convert(MetaDataElement));
 			Ele->addAttribute(CML_convert(nameAttr), CML_convert(MMP_Annotations));
-			std::vector<Annotation *>::const_iterator anno;
-			anno = Annotations.begin();
-			for (anno = Annotations.begin(); anno != Annotations.end(); ) {
-				(*anno)->WriteXML(Ele);
-				anno++;
-			}
+			for (const std::unique_ptr<Annotation> & annotation : Annotations)
+				annotation->WriteXML(Ele);
 		}
 		//Prefs
 		if (Prefs) {
@@ -550,11 +546,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		if (!Spectra.Empty()) WriteSpectraXML(listElement, Spectra);
 		//MOVectors  put this in a list element
 		if (Orbs.size() > 0) {
-			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-			while (OrbSet != Orbs.end()) {
-				(*OrbSet)->WriteXML(listElement);
-				OrbSet++;
-			}
+			for (const auto & OrbSet : Orbs) OrbSet->WriteXML(listElement);
 		}
 		//Surfaces
 		for (const std::unique_ptr<Surface> & surf : Surfaces) surf->WriteXML(listElement);

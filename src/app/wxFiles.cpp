@@ -25,8 +25,6 @@
 #include <wx/anidecod.h>
 #include <wx/filename.h>
 
-extern WinPrefs *	gPreferences;
-
 	//Prompt for a filename and then write out a valid input file for GAMESS
 long MolDisplayWin::WriteInputFile() {
 	InputData * input = MainData->GetInputData();

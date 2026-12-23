@@ -102,7 +102,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 		while (!Done) {
 			Done = true;
 			if (RdPoint) {
-				VibRec * lVibs = NULL;
+				std::unique_ptr<VibRec> lVibs;
 				for (i=0; i<nAtoms; ++i) {
 						int AtomType, test;
 						CPoint3D Pos, Vector;
@@ -126,8 +126,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 						}
 					} else if (test == 7) {	//mass weight the normal mode
 						if (i==0) {
-							lVibs = new VibRec(1, nAtoms);
-							if (!lVibs) throw MemoryError();
+							lVibs = std::make_unique<VibRec>(1, nAtoms);
 						}
 						if (lVibs) {
 							lVibs->NormMode[i].x = Vector.x*Prefs->GetSqrtAtomMass(AtomType-1);
@@ -144,7 +143,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
 					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
 				}
-				if (lVibs) lFrame->Vibs = lVibs;
+				if (lVibs) lFrame->Vibs = std::move(lVibs);
 				if (Prefs->GetAutoBond())	//setup bonds, if needed
 					lFrame->SetBonds(Prefs, false, ProgressInd);
 			}

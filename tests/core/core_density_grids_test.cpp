@@ -17,6 +17,7 @@
 #include "Progress.h"
 #include "SurfaceTypes.h"
 #include "OrbitalsInternal.h"
+#include "TestPrefs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,7 +35,9 @@ static void Check(bool ok, const std::string & what) {
 /// Reaches the orbitals of a frame and the grids of the surfaces.
 class CoreAccess {
 public:
-	static std::vector<OrbitalRec *> & Orbitals(Frame & frame) {return frame.Orbs;}
+	static const std::vector<std::unique_ptr<OrbitalRec>> & Orbitals(const Frame & frame) {
+		return frame.Orbs;
+	}
 	static mpAtom * Atoms(Frame & frame) {return frame.Atoms.data();}
 };
 class SceneBuilderTestAccess {
@@ -67,7 +70,7 @@ bool Load(Setup & s, const char * input) {
 	s.frame = s.data.GetCurrentFramePtr();
 	s.basis = s.data.GetBasisSet();
 	if (!s.basis || CoreAccess::Orbitals(*s.frame).empty()) return false;
-	s.orbs = CoreAccess::Orbitals(*s.frame)[0];
+	s.orbs = CoreAccess::Orbitals(*s.frame)[0].get();
 	s.numFunctions = s.basis->GetNumBasisFuncs(false);
 	return s.orbs && !s.orbs->Vectors.empty();
 }
@@ -292,7 +295,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input with orbitals>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "unable to load preferences\n");
 		return 2;
 	}

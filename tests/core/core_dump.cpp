@@ -8,6 +8,7 @@
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <string>
@@ -17,7 +18,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input> <output>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "core_dump: unable to load preferences\n");
 		return 2;
 	}

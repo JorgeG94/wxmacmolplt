@@ -213,27 +213,35 @@ class WinPrefs {
 		void ReadUserPrefs_old(void);
 		/// Reads the user's preferences file; false if missing or unreadable.
 		bool ReadUserPrefs(const std::string & path);
-		void resetAllDefaults(void);
-		void ReadAtomDefaults(void);
-		void ReadBondDefaults(void);
-		void ReadDisplayDefaults(void);
-		void ReadEnergyDefaults(void);
-		void ReadFontDefaults(void);
-		void ReadFileDefaults(void);
-		void ReadScalingDefaults(void);
-		void ReadStereoDefaults(void);
-		void ReadSurfaceDefaults(void);
-		void ReadQD3DDefaults(void);
-		void CopyAtomPrefs(WinPrefs * Orig);
-		void CopyBondPrefs(WinPrefs * Orig);
-		void CopyDisplayPrefs(WinPrefs * Orig);
-		void CopyEnergyPrefs(WinPrefs * Orig);
-		void CopyFontPrefs(WinPrefs * Orig);
-		void CopyFilePrefs(WinPrefs * Orig);
-		void CopyScalingPrefs(WinPrefs * Orig);
-		void CopySurfacePrefs(WinPrefs * Orig);
-		inline void CopyStereoPrefs(WinPrefs * Orig) {UseStereo(Orig->UseStereo()); SetStereoOffset(Orig->GetStereoOffset());};
-		void CopyQD3DPrefs(WinPrefs * Orig);
+		/**
+		 * The Read...Defaults functions restore one group of settings to the
+		 * factory values in defaults. The bond group keeps the gradient
+		 * display and inversion flags of current, the preferences in use.
+		 */
+		void resetAllDefaults(const WinPrefs & defaults, const WinPrefs & current);
+		void ReadAtomDefaults(const WinPrefs & defaults);
+		void ReadBondDefaults(const WinPrefs & defaults, const WinPrefs & current);
+		void ReadDisplayDefaults(const WinPrefs & defaults);
+		void ReadEnergyDefaults(const WinPrefs & defaults);
+		void ReadFontDefaults(const WinPrefs & defaults);
+		void ReadFileDefaults(const WinPrefs & defaults);
+		void ReadScalingDefaults(const WinPrefs & defaults);
+		void ReadStereoDefaults(const WinPrefs & defaults);
+		void ReadSurfaceDefaults(const WinPrefs & defaults);
+		void ReadQD3DDefaults(const WinPrefs & defaults);
+		void CopyAtomPrefs(const WinPrefs & Orig);
+		void CopyBondPrefs(const WinPrefs & Orig);
+		void CopyDisplayPrefs(const WinPrefs & Orig);
+		void CopyEnergyPrefs(const WinPrefs & Orig);
+		void CopyFontPrefs(const WinPrefs & Orig);
+		void CopyFilePrefs(const WinPrefs & Orig);
+		void CopyScalingPrefs(const WinPrefs & Orig);
+		void CopySurfacePrefs(const WinPrefs & Orig);
+		inline void CopyStereoPrefs(const WinPrefs & Orig) {
+			UseStereo(Orig.UseStereo());
+			SetStereoOffset(Orig.GetStereoOffset());
+		};
+		void CopyQD3DPrefs(const WinPrefs & Orig);
 		void ReadFilePrefs(short fileRef);
 		void WriteFilePrefs(short fileRef);
 		void WriteAllPrefs(short FileRef);
@@ -606,16 +614,19 @@ public:
 */
 
 /**
- * Sets up the global preferences (gPreferences, gPrefDefaults) for using the
- * core without the app, which does this itself at startup. Reads the defaults
- * from defaultsFile (resources/MacMolPlt.Prefs.xml) if given; the readers use
- * them, so pass it to get the same results as the app. Returns false if the
- * file could not be read.
+ * The factory defaults and the preferences in use, for running the core
+ * without the app, which manages its own. The readers use them.
  */
-bool InitCorePreferences(const char * defaultsFile);
+struct PreferenceSet {
+	WinPrefs defaults;
+	WinPrefs current;
 
-/// The current preferences and the defaults (MMPPrefs.cpp).
-extern WinPrefs * gPreferences;
-extern WinPrefs * gPrefDefaults;
+	/**
+	 * Reads defaultsFile (resources/MacMolPlt.Prefs.xml), if given, into
+	 * defaults and makes current a copy of them. Pass the file to get the same
+	 * results as the app. Returns false if it could not be read.
+	 */
+	bool Load(const char * defaultsFile);
+};
 
 #endif

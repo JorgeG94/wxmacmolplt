@@ -15,6 +15,7 @@
 #include "BFiles.h"
 #include "FileReader.h"
 #include "InputData.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -143,7 +144,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "default preferences did not load\n");
 		return 2;
 	}
@@ -177,7 +178,7 @@ int main(int argc, char ** argv) {
 		frame->AddAtom(1, CPoint3D(0.0f, 0.757f, -0.469f));
 		frame->AddAtom(1, CPoint3D(0.0f, -0.757f, -0.469f));
 		InputData * options = data.GetInputData();
-		options->Control->SetRunType(HessianRun);
+		options->Control->SetRunType(TypeOfRun::HessianRun);
 		options->MP2.reset(new MP2Group);
 		options->MP2->SetNumCoreElectrons(2);
 		options->MP2->SetMemory(5000000);

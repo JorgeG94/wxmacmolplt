@@ -39,42 +39,57 @@ void CheckModeFollow() {
 /// Setters given an enum value outside its range keep what they had.
 void CheckEnumRanges() {
 	ControlGroup control;
-	control.SetRunType(NACMERun);
-	control.SetRunType(NumGAMESSRunTypes);
-	Check(control.GetRunType() == NACMERun, "SetRunType rejects NumGAMESSRunTypes");
-	control.SetSCFType(GAMESS_RHF);
-	Check(control.SetSCFType("invalid") == GAMESS_Invalid_SCFType &&
-			  control.GetSCFType() == GAMESS_RHF,
+	control.SetRunType(TypeOfRun::NACMERun);
+	control.SetRunType(TypeOfRun::NumGAMESSRunTypes);
+	Check(control.GetRunType() == TypeOfRun::NACMERun, "SetRunType rejects NumGAMESSRunTypes");
+	control.SetSCFType(GAMESS_SCFType::GAMESS_RHF);
+	Check(control.SetSCFType("invalid") == GAMESS_SCFType::GAMESS_Invalid_SCFType &&
+			  control.GetSCFType() == GAMESS_SCFType::GAMESS_RHF,
 		  "SetSCFType rejects the text \"invalid\"");
-	control.SetCIType(CI_CIS);
-	control.SetCIType(NumCITypes);
+	control.SetCIType(CIRunType::CI_CIS);
+	control.SetCIType(CIRunType::NumCITypes);
 	control.SetCIType(static_cast<CIRunType>(-1));
-	Check(control.GetCIType() == CI_CIS, "SetCIType rejects values outside the CI types");
-	control.SetCIType(CI_None);
-	control.SetCCType(CC_CCD);
-	control.SetCCType(NumCCTypes);
+	Check(control.GetCIType() == CIRunType::CI_CIS,
+		  "SetCIType rejects values outside the CI types");
+	control.SetCIType(CIRunType::CI_None);
+	control.SetCCType(CCRunType::CC_CCD);
+	control.SetCCType(CCRunType::NumCCTypes);
 	control.SetCCType(static_cast<CCRunType>(-1));
-	Check(control.GetCCType() == CC_CCD, "SetCCType rejects values outside the CC types");
+	Check(control.GetCCType() == CCRunType::CC_CCD,
+		  "SetCCType rejects values outside the CC types");
 
 	BasisGroup basis;
 	basis.SetBasis(static_cast<short>(GAMESS_BS_BC));
 	Check(basis.SetBasis(static_cast<short>(NumGAMESSBasisSetsItem)) == -1 &&
 			  basis.GetBasis() == GAMESS_BS_BC,
 		  "SetBasis rejects NumGAMESSBasisSetsItem");
-	basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECP_MCP));
-	Check(basis.SetECPPotential(static_cast<short>(NumGAMESSBSECPItems)) == -1 &&
-			  basis.GetECPPotential() == GAMESS_BS_ECP_MCP,
+	basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP));
+	Check(basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECPotential::NumGAMESSBSECPItems)) ==
+				  -1 &&
+			  basis.GetECPPotential() == EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP),
 		  "SetECPPotential rejects NumGAMESSBSECPItems");
 
 	DataGroup data;
 	data.SetPointGroup(GAMESS_O);
 	Check(data.SetPointGroup(NumberGAMESSPointGroups) == -1 && data.GetPointGroup() == GAMESS_O,
 		  "SetPointGroup rejects NumberGAMESSPointGroups");
+	data.SetPointGroup("c3v extra");
+	Check(data.GetPointGroup() == GAMESS_O, "SetPointGroup rejects text after the name");
+	data.SetPointGroup("c3v");
+	Check(data.GetPointGroup() == GAMESS_CNV && data.GetPointGroupOrder() == 3,
+		  "SetPointGroup reads the order of a lower case name");
+	//the third character of an S name holds the order: here there is none
+	Check(data.SetPointGroup("s2") == invalidPGroup && data.GetPointGroup() == GAMESS_CNV,
+		  "SetPointGroup rejects a two character S name");
+	Check(data.SetTitle("  \t ") == 0 && data.SetTitle("") == 0, "SetTitle of blank text");
+	Check(data.SetTitle(" one\ntwo ") == 3 && std::string(data.GetTitle()) == "one",
+		  "SetTitle keeps the first line without surrounding blanks");
 
 	StatPtGroup opt;
-	opt.SetMethod(static_cast<short>(StatPt_OptMethod_ConOpt));
-	opt.SetMethod(static_cast<short>(NumberStatPtOptMethods));
-	Check(opt.GetMethod() == StatPt_OptMethod_ConOpt, "SetMethod rejects NumberStatPtOptMethods");
+	opt.SetMethod(static_cast<short>(OptMethod::StatPt_OptMethod_ConOpt));
+	opt.SetMethod(static_cast<short>(OptMethod::NumberStatPtOptMethods));
+	Check(opt.GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_ConOpt),
+		  "SetMethod rejects NumberStatPtOptMethods");
 }
 
 /// The atoms of a fragment definition: the COORDINATES section of a $FRAGNAME

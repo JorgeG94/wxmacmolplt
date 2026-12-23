@@ -109,8 +109,8 @@ void SCFGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	};
 	const GAMESS_SCFType scfType = IData->Control->GetSCFType();
 	//first determine wether or not the SCF group needs to be punched
-	if (scfType > GAMESS_GVB) return; //not relavent to the selected SCF type
-	const bool gvb = scfType == GAMESS_GVB;
+	if (scfType > GAMESS_SCFType::GAMESS_GVB) return; //not relavent to the selected SCF type
+	const bool gvb = scfType == GAMESS_SCFType::GAMESS_GVB;
 	if (!(ConvCriteria > 0 || GetDirectSCF() || gvb || NPREOVector.size() > 0)) return;
 
 	File->WriteLine(" $SCF ", false);
@@ -301,10 +301,11 @@ const char * MP2Group::GetAOIntMethodText(void) const {
 	if (AOInts == 1) return "DUP";
 	return "DIST";
 }
-void MP2Group::SetAOIntMethod(const char * t) {
-	if (!t) return;
-	if (!strcasecmp(t, "DUP")) AOInts = 1;
-	else if (!strcasecmp(t, "DIST")) AOInts = 2;
+void MP2Group::SetAOIntMethod(std::string_view t) {
+	if (mmp::deck::IsKeyword(t, "DUP"))
+		AOInts = 1;
+	else if (mmp::deck::IsKeyword(t, "DIST"))
+		AOInts = 2;
 }
 char MP2Group::SetAOIntMethod(char NewMethod) {
 	if ((NewMethod == 1)||(NewMethod == 2)) AOInts = NewMethod;
@@ -333,12 +334,13 @@ void MP2Group::WriteToFile(BufferFile *File, InputData *IData) {
 		 }},
 		{"NBCORE",
 		 [](const Context & c) {
-			 const bool beta = c.mp2.NumCoreElectrons >= 0 && c.control.GetSCFType() == GAMESS_UHF;
+			 const bool beta = c.mp2.NumCoreElectrons >= 0 &&
+							   c.control.GetSCFType() == GAMESS_SCFType::GAMESS_UHF;
 			 return beta ? Int(c.mp2.NumCoreElectrons) : std::nullopt;
 		 }},
 		{"MP2PRP",
 		 [](const Context & c) {
-			 return Flag(c.control.GetRunType() <= Energy && c.mp2.GetMP2Prop());
+			 return Flag(c.control.GetRunType() <= TypeOfRun::Energy && c.mp2.GetMP2Prop());
 		 }},
 		{"LMOMP2", [](const Context & c) { return Flag(c.mp2.GetLMOMP2()); }},
 		{"NWORD", [](const Context & c) { return NonZero(c.mp2.Memory); }},
@@ -573,9 +575,11 @@ bool HessianGroup::IsAnalyticHessianPossible(const InputData * IData) {
 	//Check based on the SCF type
 	//This is only part of the current rules. It probably covers the common cases though.
 	//ToDo: Match this test up more closely with the state of GAMESS.
-	bool result = (((IData->Control->GetSCFType() == 1)||(IData->Control->GetSCFType() == 3)||
-					(IData->Control->GetSCFType() == 4)||(IData->Control->GetSCFType() == 0))&&
-				   (IData->Control->GetMPLevel() <= 0)&&(!IData->Control->UseDFT()));
+	bool result = (((IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_RHF) ||
+					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_ROHF) ||
+					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESS_GVB) ||
+					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESSDefaultSCFType)) &&
+				   (IData->Control->GetMPLevel() <= 0) && (!IData->Control->UseDFT()));
 	//Analytic hessians are not available for semi-emperical basis sets
 	if ((IData->Basis->GetBasis() == GAMESS_BS_MNDO)||(IData->Basis->GetBasis() == GAMESS_BS_AM1)||
 		(IData->Basis->GetBasis() == GAMESS_BS_PM3)) return false;
@@ -586,9 +590,11 @@ bool HessianGroup::IsHessianGroupNeeded(const InputData * IData) {
 	bool result = false;
 	//Hessians are computed with runtyp of hessian, optimize or sadpoint
 	//optimize/sadpoint runs using Hess=Calc or hssend=.t.
-	if ((IData->Control->GetRunType() == HessianRun)||
-		(IData->Control->GetRunType() == G3MP2)) result = true;
-	else if ((IData->Control->GetRunType() == OptimizeRun)||(IData->Control->GetRunType() == SadPointRun)) {
+	if ((IData->Control->GetRunType() == TypeOfRun::HessianRun) ||
+		(IData->Control->GetRunType() == TypeOfRun::G3MP2))
+		result = true;
+	else if ((IData->Control->GetRunType() == TypeOfRun::OptimizeRun) ||
+			 (IData->Control->GetRunType() == TypeOfRun::SadPointRun)) {
 		if (IData->StatPt) {
 			if (IData->StatPt->GetHessMethod() == 3) result = true;
 			if (IData->StatPt->GetHessEndFlag()) result = true;
@@ -611,24 +617,25 @@ void StatPtGroup::InitData(void) {
 }
 const char * StatPtGroup::GetMethodText(OptMethod type) {
 	switch (type) {
-		case StatPt_OptMethod_NR:
+		case OptMethod::StatPt_OptMethod_NR:
 			return "NR";
-		case StatPt_OptMethod_RFO:
+		case OptMethod::StatPt_OptMethod_RFO:
 			return "RFO";
-		case StatPt_OptMethod_QA:
+		case OptMethod::StatPt_OptMethod_QA:
 			return "QA";
-		case StatPt_OptMethod_Schlegel:
+		case OptMethod::StatPt_OptMethod_Schlegel:
 			return "SCHLEGEL";
-		case StatPt_OptMethod_ConOpt:
+		case OptMethod::StatPt_OptMethod_ConOpt:
 			return "CONOPT";
 		default:
 			LogMessage("Invalid method in GetMethodText");
 	}
 	return "invalid";
 }
-bool StatPtGroup::SetMethod(const char * text) {
-	for (int i=StatPt_OptMethod_NR; i<NumberStatPtOptMethods; i++) {
-		if (!strcasecmp(text, GetMethodText((OptMethod) i))) {
+bool StatPtGroup::SetMethod(std::string_view text) {
+	for (int i = EnumValue(OptMethod::StatPt_OptMethod_NR);
+		 i < EnumValue(OptMethod::NumberStatPtOptMethods); i++) {
+		if (mmp::deck::IsKeyword(text, GetMethodText((OptMethod)i))) {
 			SetMethod(i);
 			return true;
 		}
@@ -637,20 +644,21 @@ bool StatPtGroup::SetMethod(const char * text) {
 }
 const char * StatPtGroup::GetHessUpdateMethodText(HessUpdateMethod type) {
 	switch (type) {
-		case StatPt_HessUpdateMethod_Guess:
+		case HessUpdateMethod::StatPt_HessUpdateMethod_Guess:
 			return "GUESS";
-		case StatPt_HessUpdateMethod_Read:
+		case HessUpdateMethod::StatPt_HessUpdateMethod_Read:
 			return "READ";
-		case StatPt_HessUpdateMethod_Calc:
+		case HessUpdateMethod::StatPt_HessUpdateMethod_Calc:
 			return "CALC";
 		default:
 			LogMessage("Invalid hess update in GetHessUpdateMethodText");
 	}
 	return "invalid";
 }
-bool StatPtGroup::SetHessMethod(const char * text) {
-	for (int i=StatPt_HessUpdateMethod_Guess; i<NumberStatPtHessUpdateMethods; i++) {
-		if (!strcasecmp(text, GetHessUpdateMethodText((HessUpdateMethod) i))) {
+bool StatPtGroup::SetHessMethod(std::string_view text) {
+	for (int i = EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Guess);
+		 i < EnumValue(HessUpdateMethod::NumberStatPtHessUpdateMethods); i++) {
+		if (mmp::deck::IsKeyword(text, GetHessUpdateMethodText((HessUpdateMethod)i))) {
 			SetHessMethod(i);
 			return true;
 		}
@@ -661,7 +669,7 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 	using namespace mmp::deck;
 	struct Context {
 		const StatPtGroup & opt;
-		short runType;
+		TypeOfRun runType;
 		bool trustRadius; ///< RFO and QA step within a trust radius
 	};
 	static const Keyword<Context> keywords[] = {
@@ -671,15 +679,15 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		{"NSTEP", [](const Context & c) { return Int(c.opt.GetMaxSteps()); }},
 		{"Method",
 		 [](const Context & c) {
-			 const short method = c.opt.GetMethod();
-			 return method != StatPt_OptMethod_QA ? Text(GetMethodText((OptMethod)method))
-												  : std::nullopt;
+			 const OptMethod method = static_cast<OptMethod>(c.opt.GetMethod());
+			 return method != OptMethod::StatPt_OptMethod_QA ? Text(GetMethodText(method))
+															 : std::nullopt;
 		 }},
 		//DXMAX if non-default and method is not NR
 		{"DXMAX",
 		 [](const Context & c) {
-			 const bool set =
-				 c.opt.GetInitRadius() != 0.0 && c.opt.GetMethod() != StatPt_OptMethod_NR;
+			 const bool set = c.opt.GetInitRadius() != 0.0 &&
+							  c.opt.GetMethod() != EnumValue(OptMethod::StatPt_OptMethod_NR);
 			 return set ? Real(c.opt.GetInitRadius()) : std::nullopt;
 		 }},
 		{"TRUPD",
@@ -698,7 +706,7 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		 }},
 		{"IFOLOW",
 		 [](const Context & c) {
-			 const bool set = c.runType == SadPointRun && c.opt.GetModeFollow() != 1;
+			 const bool set = c.runType == TypeOfRun::SadPointRun && c.opt.GetModeFollow() != 1;
 			 return set ? Int(c.opt.GetModeFollow()) : std::nullopt;
 		 }},
 		{"STPT", [](const Context & c) { return Flag(c.opt.GetStatPoint()); }},
@@ -716,19 +724,20 @@ void StatPtGroup::WriteToFile(BufferFile *File, InputData *IData) {
 		{"NPRT", [](const Context & c) { return Flag(c.opt.AlwaysPrintOrbs(), "1"); }},
 		{"HSSEND", [](const Context & c) { return Flag(c.opt.GetHessEndFlag(), ".t."); }},
 	};
-	short runType = IData->Control->GetRunType();
-		//first determine wether or not the statpt group needs to be punched
-	if ((runType != OptimizeRun)&&(runType != SadPointRun)&&
-		(runType != G3MP2)) return;	//only punch for optimize and sadpoint runs
+	const TypeOfRun runType = IData->Control->GetRunType();
+	//first determine wether or not the statpt group needs to be punched
+	if ((runType != TypeOfRun::OptimizeRun) && (runType != TypeOfRun::SadPointRun) &&
+		(runType != TypeOfRun::G3MP2))
+		return; //only punch for optimize and sadpoint runs
 
-	const bool trustRadius =
-		GetMethod() == StatPt_OptMethod_RFO || GetMethod() == StatPt_OptMethod_QA;
+	const bool trustRadius = GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_RFO) ||
+							 GetMethod() == EnumValue(OptMethod::StatPt_OptMethod_QA);
 	File->WriteLine(" $STATPT ", false);
 	WriteKeywords(File, keywords, Context{*this, runType, trustRadius});
 	File->WriteLine("$END", true);
 	//When HESS=READ emit a warning so the user knows they must manually add the $HESS group
-	if ((GetHessMethod() == StatPt_HessUpdateMethod_Read)||
-		((GetHessMethod()==0)&&(runType == SadPointRun))) {
+	if ((GetHessMethod() == EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Read)) ||
+		((GetHessMethod() == 0) && (runType == TypeOfRun::SadPointRun))) {
 		MessageAlert("You must manually add a $HESS group to the input file!");
 		File->WriteLine("! A $HESS group must be manually added to this file!", true);
 	}

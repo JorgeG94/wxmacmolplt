@@ -103,7 +103,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		MOVector = aoVector.data();
 	} else {
 		if ((TargetSet >= 0) && (TargetSet < static_cast<long>(lFrame->Orbs.size()))) {
-			MOs = lFrame->Orbs[TargetSet];
+			MOs = lFrame->Orbs[TargetSet].get();
 			if (MOs != NULL) {	//They should never be NULL!
 				if (UseBetaSet()) {
 					if (PlotOrb>=MOs->NumBetaOrbs) {
@@ -484,7 +484,7 @@ inline float AngularSHIShell(float x, float y, float z, float x2, float y2, floa
 	float z4 = z2*z2;
 	float z6 = z3*z3;
 	float VectorSum = ((x6-15.0*x4*y2+15*x2*y4-y6)*c[0]+
-		x*z*(x4-10.0*x2*y2+5.0*y4)*z*c[1]+
+		x*z*(x4-10.0*x2*y2+5.0*y4)*c[1]+
 		(x4-6.0*x2*y2+y4)*(11*z2-r2)*c[2]+
 		z*(11*z2-3*r2)*(x3-3.0*x*y2)*c[3]+
 		(x2-y2)*(33*z4-18.0*z2*r2+r2*r2)*c[4]+

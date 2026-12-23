@@ -38,13 +38,13 @@ class MoleculeData {
 		friend class SceneBuilder;
 		friend class SceneBuilderTestAccess;
 	private:
-		std::vector<Annotation *> Annotations;	///< Set of annotations
+		std::vector<std::unique_ptr<Annotation>> Annotations; ///< Set of annotations
 		long constrain_anno_id;
 		std::vector<CPoint3D>	RotCoords;	///< The currently displayed, rotated coordinates in 2D mode; MaxAtoms entries
 		Frame *		cFrame;					///< pointer to the currently drawn frame
 		Frame *		Frames;					///< pointer to the first frame
 		std::unique_ptr<Internals>	IntCoords;	///< The set of internal coordinate definitions, null if none
-		BasisSet *	Basis;					///< The full basis set used in a computation
+		std::unique_ptr<BasisSet> Basis;        ///< The full basis set used in a computation
 
 		/** efrags is a hash from fragment name to a structure containing
 		 * fragment text and parsed coordinates.  There's only one entry for
@@ -136,7 +136,7 @@ class MoleculeData {
 		 @param Buffer the file buffer stream
 		 */
 		void WriteINDAT(BufferFile * Buffer);
-		inline BasisSet * GetBasisSet(void) const {return Basis;};
+		inline BasisSet * GetBasisSet(void) const { return Basis.get(); };
 		long GetNumBasisFunctions(void) const;
 		inline long GetNumFrames(void) const {return NumFrames;};
 		/**
@@ -332,14 +332,18 @@ class MoleculeData {
 		 * The larger of the two MaxAtoms (and its rotated coordinates) and a basis set this molecule lacks
 		 * come along. source is left without frames and must not be used except for deleting it. */
 		void ReplaceCurrentFrame(MoleculeData & source);
-		const std::vector<Annotation *> & GetAnnotations(void) const {return Annotations;}
+		const std::vector<std::unique_ptr<Annotation>> & GetAnnotations(void) const {
+			return Annotations;
+		}
 		/// The annotation at index (unchecked, as before); the molecule owns it.
-		Annotation * GetAnnotation(long index) const {return Annotations[index];}
-		/// Append an annotation; the molecule takes ownership (DeleteAllAnnotations deletes it).
-		void AddAnnotation(Annotation * annotation) {Annotations.push_back(annotation);}
-		/// Remove the annotation at index from the list and return it; the caller owns and deletes it.
-		Annotation * RemoveAnnotation(long index) {
-			Annotation * removed = Annotations[index];
+		Annotation * GetAnnotation(long index) const { return Annotations[index].get(); }
+		/// Append an annotation; the molecule takes ownership. A null one is ignored.
+		void AddAnnotation(std::unique_ptr<Annotation> annotation) {
+			if (annotation) Annotations.push_back(std::move(annotation));
+		}
+		/// Remove the annotation at index from the list and hand it to the caller.
+		std::unique_ptr<Annotation> RemoveAnnotation(long index) {
+			std::unique_ptr<Annotation> removed = std::move(Annotations[index]);
 			Annotations.erase(Annotations.begin() + index);
 			return removed;
 		}

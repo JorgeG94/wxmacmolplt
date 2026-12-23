@@ -22,6 +22,7 @@
 #include "Prefs.h"
 #include "Progress.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -41,7 +42,9 @@ class CoreAccess {
 public:
 	static const std::vector<float> & Grid(const Surf3DBase & surf) {return surf.Grid;}
 	static const std::vector<float> & Values(const Surf3DBase & surf) {return surf.List;}
-	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {return frame.Orbs;}
+	static const std::vector<std::unique_ptr<OrbitalRec>> & Orbitals(const Frame & frame) {
+		return frame.Orbs;
+	}
 	static long NumVertices(const Surf3DBase & surf) {return surf.NumVertices;}
 };
 
@@ -73,7 +76,7 @@ void AddGrid(std::vector<Record> & records, const char * name, const Surf3DBase 
 }
 
 int RunChild(const char * prefs, const char * input, const char * output) {
-	if (!InitCorePreferences(prefs)) {
+	if (!LoadTestPreferences(prefs)) {
 		std::fprintf(stderr, "cannot load preferences\n");
 		return 2;
 	}

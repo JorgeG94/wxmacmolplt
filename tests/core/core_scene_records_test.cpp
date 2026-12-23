@@ -14,6 +14,7 @@
 #include "Progress.h"
 #include "Scene.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -46,11 +47,11 @@ public:
 		return surface;
 	}
 	static void AddAnnotations(MoleculeData & data) {
-		data.Annotations.push_back(new AnnotationMarker(0));
-		data.Annotations.push_back(new AnnotationLength(0, 1));
-		data.Annotations.push_back(new AnnotationAngle(0, 1, 2));
-		data.Annotations.push_back(new AnnotationLength(0, 99));	// no such atom
-		data.Annotations.push_back(new AnnotationMarker(1));
+		data.AddAnnotation(std::make_unique<AnnotationMarker>(0));
+		data.AddAnnotation(std::make_unique<AnnotationLength>(0, 1));
+		data.AddAnnotation(std::make_unique<AnnotationAngle>(0, 1, 2));
+		data.AddAnnotation(std::make_unique<AnnotationLength>(0, 99)); // no such atom
+		data.AddAnnotation(std::make_unique<AnnotationMarker>(1));
 	}
 };
 
@@ -269,7 +270,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input> <input with modes>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) return 2;
+	if (!LoadTestPreferences(argv[1])) return 2;
 	MoleculeData data(NULL);
 	Progress progress;
 	FileReader reader(&data, gPreferences, &progress);

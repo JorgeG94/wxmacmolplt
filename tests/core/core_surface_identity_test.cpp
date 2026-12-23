@@ -15,6 +15,7 @@
 #include "Progress.h"
 #include "Scene.h"
 #include "SurfaceTypes.h"
+#include "TestPrefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -75,7 +76,7 @@ int main(int argc, char ** argv) {
 		std::fprintf(stderr, "usage: %s <preferences> <input>\n", argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "unable to load preferences\n");
 		return 2;
 	}

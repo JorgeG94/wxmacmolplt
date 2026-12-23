@@ -11,6 +11,7 @@
 #include "mmp_gl.h"
 #include "main.h"
 #include "Prefs.h"
+#include "AppPrefs.h"
 #include "setPreference.h"
 #include "aboutwxmacmolplt.h"
 #include <wx/cmdline.h>
@@ -37,7 +38,8 @@
 #include "SurfaceTypes.h"
 
 //The global preferences settings
-extern WinPrefs *  gPreferences, * gPrefDefaults;	// MMPPrefs.cpp
+WinPrefs * gPreferences = NULL;
+WinPrefs * gPrefDefaults = NULL;
 extern WindowData	gWindowDefault;
 
 BuilderInterface * BuilderTool;
@@ -86,9 +88,8 @@ static const long kRenderSurfaceGridPoints = 40;
 template <class SurfaceT>
 static SurfaceT * AddOrbitalSurface(MoleculeData * data, WinPrefs * prefs, bool beta) {
 	Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
-	const std::vector<OrbitalRec *> * orbSets = frame ? frame->GetOrbitalSetVector() : NULL;
-	if (!orbSets || orbSets->empty() || !data->GetBasisSet()) return NULL;
-	const OrbitalRec * orbs = (*orbSets)[0];
+	if (!frame || frame->GetOrbitalSetVector().empty() || !data->GetBasisSet()) return NULL;
+	const OrbitalRec * orbs = frame->GetOrbitalSetVector()[0].get();
 	const long homo = (beta ? orbs->NumOccupiedBetaOrbs : orbs->NumOccupiedAlphaOrbs) - 1;
 	if (homo < 0) return NULL;
 	SurfaceT * surface = frame->AppendSurface(std::make_unique<SurfaceT>(prefs));

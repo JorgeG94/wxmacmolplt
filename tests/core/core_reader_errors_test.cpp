@@ -19,6 +19,7 @@
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "TestPrefs.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -167,7 +168,7 @@ int main(int argc, char ** argv) {
 					 argv[0]);
 		return 2;
 	}
-	if (!InitCorePreferences(argv[1])) {
+	if (!LoadTestPreferences(argv[1])) {
 		std::fprintf(stderr, "core_reader_errors_test: unable to load preferences\n");
 		return 2;
 	}

@@ -1730,23 +1730,20 @@ void InputBuilderWindow::OnCloseWindow( wxCloseEvent& /*event*/ )
 
 bool InputBuilderWindow::ShowBasis() const {
 
-	return TmpInputRec->Control->GetRunType() != G3MP2;
-
+	return TmpInputRec->Control->GetRunType() != TypeOfRun::G3MP2;
 }
 
 bool InputBuilderWindow::ShowStatPoint() const {
 
-	return TmpInputRec->Control->GetRunType() == OptimizeRun ||
-		   TmpInputRec->Control->GetRunType() == SadPointRun ||
-		   TmpInputRec->Control->GetRunType() == G3MP2;
-
+	return TmpInputRec->Control->GetRunType() == TypeOfRun::OptimizeRun ||
+		   TmpInputRec->Control->GetRunType() == TypeOfRun::SadPointRun ||
+		   TmpInputRec->Control->GetRunType() == TypeOfRun::G3MP2;
 }
 
 bool InputBuilderWindow::ShowMP2Opts() const {
 
 	return TmpInputRec->Control->GetMPLevel() == 2 ||
-		   TmpInputRec->Control->GetRunType() == G3MP2;
-
+		   TmpInputRec->Control->GetRunType() == TypeOfRun::G3MP2;
 }
 
 bool InputBuilderWindow::ShowHessOpts() const {
@@ -1756,8 +1753,7 @@ bool InputBuilderWindow::ShowHessOpts() const {
 
 bool InputBuilderWindow::ShowSCFOpts() const {
 
-	return TmpInputRec->Control->GetSCFType() <= 4;
-
+	return TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_GVB;
 }
 
 void InputBuilderWindow::SetupItems() {
@@ -1810,9 +1806,11 @@ void InputBuilderWindow::SetupBasisItems() {
         ecpTypeLabel->Enable(true);
         itemValue = TmpInputRec->Basis->GetECPPotential();
         if(itemValue == 0) {
-            if(BasisValue == GAMESS_BS_SBKJC) itemValue = GAMESS_BS_ECP_SBKJC;
-            else itemValue = GAMESS_BS_ECP_HW;
-        }
+			if (BasisValue == GAMESS_BS_SBKJC)
+				itemValue = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
+			else
+				itemValue = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
+		}
         ecpTypeChoice->SetSelection(itemValue);
     }
     else {
@@ -1831,16 +1829,22 @@ void InputBuilderWindow::SetupBasisItems() {
 		if(testValue) {
 			polarChoice->Enable(true);
 			polarLabel->Enable(true);
-			itemValue = TmpInputRec->Basis->GetPolar();
-			if(itemValue == 0) {
-				if(BasisValue == GAMESS_BS_N311 || BasisValue == GAMESS_BS_MC) itemValue = GAMESS_BS_PopN311_Polar;
-				else if(BasisValue == GAMESS_BS_DZV || BasisValue == GAMESS_BS_DH) itemValue = GAMESS_BS_Dunning_Polar;
-				else if(BasisValue <= GAMESS_BS_MIDI) itemValue = GAMESS_BS_Huzinaga_Polar;
-				else if(BasisValue == GAMESS_BS_TZV) itemValue = GAMESS_BS_Hondo7_Polar;
-				else if(BasisValue == GAMESS_BS_N31) itemValue = GAMESS_BS_PopN31_Polar;
-				else itemValue = GAMESS_BS_Common_Polar;
+			GAMESS_BS_Polarization polar = TmpInputRec->Basis->GetPolar();
+			if (polar == GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
+				if (BasisValue == GAMESS_BS_N311 || BasisValue == GAMESS_BS_MC)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_PopN311_Polar;
+				else if (BasisValue == GAMESS_BS_DZV || BasisValue == GAMESS_BS_DH)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Dunning_Polar;
+				else if (BasisValue <= GAMESS_BS_MIDI)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Huzinaga_Polar;
+				else if (BasisValue == GAMESS_BS_TZV)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Hondo7_Polar;
+				else if (BasisValue == GAMESS_BS_N31)
+					polar = GAMESS_BS_Polarization::GAMESS_BS_PopN31_Polar;
+				else
+					polar = GAMESS_BS_Polarization::GAMESS_BS_Common_Polar;
 			}
-			polarChoice->SetSelection(itemValue - 1);
+			polarChoice->SetSelection(EnumValue(polar) - 1);
 		}
 		else {
 			polarChoice->Enable(false);
@@ -1887,18 +1891,18 @@ void InputBuilderWindow::SetupControlItems() {
         
     short mp2 = TmpInputRec->Control->GetMPLevel();
     bool dft = TmpInputRec->Control->UseDFT();
-    short ci = TmpInputRec->Control->GetCIType();
-    CCRunType cc = TmpInputRec->Control->GetCCType();
-    int scft = TmpInputRec->Control->GetSCFType();
-    long NumElectrons = parent->GetData()->GetNumElectrons();
+	short ci = EnumValue(TmpInputRec->Control->GetCIType());
+	int cc = EnumValue(TmpInputRec->Control->GetCCType());
+	int scft = EnumValue(TmpInputRec->Control->GetSCFType());
+	long NumElectrons = parent->GetData()->GetNumElectrons();
     
     int itemValue = 0;
     
 	TypeOfRun runType = TmpInputRec->Control->GetRunType();
-    if(runType == InvalidRunType) runType = Energy;
-    runChoice->SetSelection(runType - 1);
+	if (runType == TypeOfRun::InvalidRunType) runType = TypeOfRun::Energy;
+	runChoice->SetSelection(EnumValue(runType) - 1);
 
-	if (runType == G3MP2) {
+	if (runType == TypeOfRun::G3MP2) {
 		scfChoice->SetSelection(0);	//G3MP2 only supports RHF
 		scfChoice->Enable(false);
 	} else {
@@ -1912,7 +1916,7 @@ void InputBuilderWindow::SetupControlItems() {
 		}
 		scfChoice->SetSelection(scft - 1);
 	}
-	
+
 	setPaneVisible(GVB_PANE, (scft == GVB));
 
     // mp2Check
@@ -1927,7 +1931,7 @@ void InputBuilderWindow::SetupControlItems() {
 	}
     
     // dftCheck
-	if(ci || cc || (mp2 > 0) || (scft > 3) || (runType == G3MP2)) {
+	if (ci || cc || (mp2 > 0) || (scft > 3) || (runType == TypeOfRun::G3MP2)) {
 		dftCheck->SetValue(false);
 		dftCheck->Enable(false);
 		setPaneVisible(DFT_PANE, false);
@@ -1937,9 +1941,9 @@ void InputBuilderWindow::SetupControlItems() {
 		if(dft) setPaneVisible(DFT_PANE, true);
 		else setPaneVisible(DFT_PANE, false);
 	}
-    
-    // ciChoice
-	if((mp2 > 0) || dft || cc || scft == 2 || (runType == G3MP2)) {
+
+	// ciChoice
+	if ((mp2 > 0) || dft || cc || scft == 2 || (runType == TypeOfRun::G3MP2)) {
 		ciChoice->SetSelection(0);
 		ciChoice->Enable(false);
 		ciLabel->Enable(false);
@@ -1948,10 +1952,13 @@ void InputBuilderWindow::SetupControlItems() {
 		ciLabel->Enable(true);
 		ciChoice->SetSelection(ci);
 	}
-    
-    // ccChoice - coupled cluster is only availble for RHF and ROHF. There is a much more limited
+
+	// ccChoice - coupled cluster is only availble for RHF and ROHF. There is a much more limited
 	//				set of options for ROHF, not sure how to handle that here.
-	if((mp2 > 0) || dft || ci || ((scft > GAMESS_RHF)&&(scft != GAMESS_ROHF)) || (runType == G3MP2)) {
+	if ((mp2 > 0) || dft || ci ||
+		((scft > EnumValue(GAMESS_SCFType::GAMESS_RHF)) &&
+		 (scft != EnumValue(GAMESS_SCFType::GAMESS_ROHF))) ||
+		(runType == TypeOfRun::G3MP2)) {
 		ccChoice->SetSelection(0);
 		ccChoice->Enable(false);
 		ccLabel->Enable(false);
@@ -1960,23 +1967,23 @@ void InputBuilderWindow::SetupControlItems() {
 		ccLabel->Enable(true);
 		ccChoice->SetSelection(cc);
 	}
-    
-    // scfIterText
+
+	// scfIterText
     itemValue = TmpInputRec->Control->GetMaxIt();
     if(itemValue <= 0) itemValue = 30;
     scfIterText->SetValue(wxString::Format(wxT("%d"), itemValue));
     
 	// exeChoice
 	exeChoice->SetSelection(TmpInputRec->Control->GetExeType());
-	if(TmpInputRec->Control->GetFriend() != Friend_None) {
-	//The friend keyword choices force a check run type
+	if (TmpInputRec->Control->GetFriend() != FriendType::Friend_None) {
+		//The friend keyword choices force a check run type
 		exeChoice->Enable(false);
 		exeChoice->SetSelection(1);
 	} else {
 		exeChoice->Enable(true);
 	}
-    
-    // mchargeText
+
+	// mchargeText
 	mchargeText->SetValue(wxString::Format(wxT("%hd"), TmpInputRec->Control->GetCharge()));
     
     // multText
@@ -1988,7 +1995,7 @@ void InputBuilderWindow::SetupControlItems() {
 	multText->SetValue(wxString::Format(wxT("%d"), itemValue));
     
     // localChoice
-	localChoice->SetSelection(TmpInputRec->Control->GetLocal());
+	localChoice->SetSelection(EnumValue(TmpInputRec->Control->GetLocal()));
 }
 
 void InputBuilderWindow::SetupDataItems() {
@@ -2001,8 +2008,8 @@ void InputBuilderWindow::SetupDataItems() {
 		titleText->SetValue(wxString(_T("Title")));
     
     // coordTypeChoice
-    itemValue = TmpInputRec->Data->GetCoordType();
-    if(itemValue == 0) itemValue = 1;
+	itemValue = EnumValue(TmpInputRec->Data->GetCoordType());
+	if(itemValue == 0) itemValue = 1;
     coordTypeChoice->SetSelection(itemValue - 1);
     
     // unitChoice
@@ -2052,24 +2059,25 @@ void InputBuilderWindow::SetupSystemItems() {
 	timeLimitText->SetValue(time);
 	
     // timeLimitUnitChoice
-	timeLimitUnitChoice->SetSelection(TmpInputRec->System->GetTimeUnits() - 1);
-	
-    // memoryText
+	timeLimitUnitChoice->SetSelection(EnumValue(TmpInputRec->System->GetTimeUnits()) - 1);
+
+	// memoryText
 	wxString mem;
 	mem.Printf(wxT("%.2f"), TmpInputRec->System->GetConvertedMem());
 	memoryText->SetValue(mem);
 	
     // memoryUnitChoice
-	memoryUnitChoice->SetSelection(TmpInputRec->System->GetMemUnits() - 1);
-	
-    // memDDI edit
+	memoryUnitChoice->SetSelection(EnumValue(TmpInputRec->System->GetMemUnits()) - 1);
+
+	// memDDI edit
 	mem.Printf(wxT("%.2f"), TmpInputRec->System->GetConvertedMemDDI());
 	memddiText->SetValue(mem);
 	
     // memDDIUnitChoice
-	memddiUnitChoice->SetSelection(TmpInputRec->System->GetMemDDIUnits() - megaWordsUnit);
+	memddiUnitChoice->SetSelection(EnumValue(TmpInputRec->System->GetMemDDIUnits()) -
+								   EnumValue(MemoryUnit::megaWordsUnit));
 
-    // diagChoice
+	// diagChoice
 	diagChoice->SetSelection(TmpInputRec->System->GetDiag());
 	
     // coreCheck
@@ -2184,10 +2192,13 @@ void InputBuilderWindow::SetupMOGuessItems() {
 	short GuessType = TmpInputRec->Guess->GetGuess();
 	MoleculeData * MainData = parent->GetData();
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+	const auto & Orbs = lFrame->GetOrbitalSetVector();
 	if (GuessType == 0) {
 		GuessType = 1;
-		if (Orbs->size() > 0) {GuessType = 3; TmpInputRec->Guess->SetGuess(GuessType);}
+		if (Orbs.size() > 0) {
+			GuessType = 3;
+			TmpInputRec->Guess->SetGuess(GuessType);
+		}
 	}
 	initGuessChoice->SetSelection(GuessType-1);
 	
@@ -2196,18 +2207,18 @@ void InputBuilderWindow::SetupMOGuessItems() {
 		mMOSourceChoice->Clear();
 		mVecOrbCountText->Enable(true);
 		mMOSourceChoice->Append(wxString(_("By Hand Later")));
-		//1 (by hand later, the only choice without orbital sets) to Orbs->size() + 1
-		const short tempVec = TmpInputRec->Guess->EffectiveVecSource(Orbs->size());
-		for (const OrbitalRec * OrbSet : *Orbs) { //Build the popup menu
+		//1 (by hand later, the only choice without orbital sets) to Orbs.size() + 1
+		const short tempVec = TmpInputRec->Guess->EffectiveVecSource(Orbs.size());
+		for (const auto & OrbSet : Orbs) { //Build the popup menu
 			mMOSourceChoice->Append(wxString(OrbSet->getOrbitalTypeText(), wxConvUTF8));
 		}
 		mMOSourceChoice->SetSelection(tempVec-1);
 
 		long numOrbs = TmpInputRec->Guess->GetNumOrbs();
 		if (!numOrbs) {	//Obtain the # of orbs if from a local set
-			if (Orbs->size() > 0) {
+			if (Orbs.size() > 0) {
 				if (tempVec > 1) {
-					OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
+					OrbitalRec * OrbSet = Orbs[tempVec - 2].get();
 					numOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
 					if (numOrbs <= 0) numOrbs = OrbSet->getNumAlphaOrbitals();
 				}
@@ -2224,8 +2235,8 @@ void InputBuilderWindow::SetupMOGuessItems() {
 	printInitGuessCheck->SetValue(TmpInputRec->Guess->GetPrintMO());
 	
 	rotOrbitalsCheck->SetValue(TmpInputRec->Guess->GetMix());
-	rotOrbitalsCheck->Enable(((TmpInputRec->Control->GetSCFType() == 2)&&
-							  ((TmpInputRec->Control->GetMultiplicity() == 1)||
+	rotOrbitalsCheck->Enable(((TmpInputRec->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF) &&
+							  ((TmpInputRec->Control->GetMultiplicity() == 1) ||
 							   (TmpInputRec->Control->GetMultiplicity() == 0))));
 }
 
@@ -2270,7 +2281,8 @@ void InputBuilderWindow::SetupMiscPrefsItems() {
 	mPltOrbCheck->SetValue(TmpInputRec->Control->GetPlotOrb());
 	
 	//aimpac and rpac require normal run type, but the others below require a check run
-	if ((TmpInputRec->Control->GetExeType()!=1)&&(TmpInputRec->Control->GetFriend()==Friend_None)) {
+	if ((TmpInputRec->Control->GetExeType() != 1) &&
+		(TmpInputRec->Control->GetFriend() == FriendType::Friend_None)) {
 		aimpacCheck->Enable(true);
 		aimpacCheck->SetValue(TmpInputRec->Control->GetAIMPAC());
 		
@@ -2283,8 +2295,8 @@ void InputBuilderWindow::SetupMiscPrefsItems() {
 		rpacCheck->Enable(false);
 		rpacCheck->SetValue(false);
 	}
-	
-	mMiscProgRadio->SetSelection(TmpInputRec->Control->GetFriend());
+
+	mMiscProgRadio->SetSelection(EnumValue(TmpInputRec->Control->GetFriend()));
 }
 
 void InputBuilderWindow::SetupMP2OptsItems() {
@@ -2309,10 +2321,10 @@ void InputBuilderWindow::SetupMP2OptsItems() {
 	temp.Printf(wxT("%g"), tempf);
 	mMP2IntCutoffEdit->SetValue(temp);
 	//LMOMP2
-	mLMOMP2Check->Enable((1>=TmpInputRec->Control->GetSCFType()));
+	mLMOMP2Check->Enable((TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_RHF));
 	mLMOMP2Check->SetValue(TmpInputRec->MP2->GetLMOMP2());
 	//MP2 Prop
-	mMP2PropCheck->Enable((Energy==TmpInputRec->Control->GetRunType()));
+	mMP2PropCheck->Enable((TypeOfRun::Energy == TmpInputRec->Control->GetRunType()));
 	mMP2PropCheck->SetValue(TmpInputRec->MP2->GetMP2Prop());
 	//Trans. method
 	if (TmpInputRec->MP2->GetLMOMP2()) {	//LMOMP2 forces method = 3
@@ -2335,14 +2347,15 @@ void InputBuilderWindow::SetupMP2OptsItems() {
 void InputBuilderWindow::SetupSCFOptsItems() {
 	if (!TmpInputRec->SCF) TmpInputRec->SCF.reset(new SCFGroup);
 	mDirectSCFCheck->SetValue(TmpInputRec->SCF->GetDirectSCF());
-	if ((TmpInputRec->SCF->GetDirectSCF() && (3>=TmpInputRec->Control->GetSCFType()))) {
+	if ((TmpInputRec->SCF->GetDirectSCF() &&
+		 (TmpInputRec->Control->GetSCFType() <= GAMESS_SCFType::GAMESS_ROHF))) {
 		mFDiffCheck->SetValue(TmpInputRec->SCF->GetFockDiff());
 		mFDiffCheck->Enable(true);
 	} else {
 		mFDiffCheck->SetValue(false);
 		mFDiffCheck->Enable(false);
 	}
-	if (TmpInputRec->Control->GetSCFType() == GAMESS_UHF) {
+	if (TmpInputRec->Control->GetSCFType() == GAMESS_SCFType::GAMESS_UHF) {
 		mUHFNOCheck->SetValue(TmpInputRec->SCF->GetUHFNO());
 		mUHFNOCheck->Enable(true);
 	} else {
@@ -2356,7 +2369,7 @@ void InputBuilderWindow::SetupSCFOptsItems() {
 }
 
 void InputBuilderWindow::SetupStatPointItems() {
-	short RunType = TmpInputRec->Control->GetRunType();
+	TypeOfRun RunType = TmpInputRec->Control->GetRunType();
 
 	wxString temp;
 	//max steps
@@ -2379,7 +2392,8 @@ void InputBuilderWindow::SetupStatPointItems() {
 		float tempf = TmpInputRec->StatPt->GetInitRadius();
 		if (tempf == 0.0) {
 			if (OptMethod == 5) tempf = 0.1f;
-			else if (RunType == 6) tempf = 0.2f;
+			else if (RunType == TypeOfRun::SadPointRun)
+				tempf = 0.2f;
 			else tempf = 0.3f;
 		}
 		temp.Printf(wxT("%g"), tempf);
@@ -2391,7 +2405,8 @@ void InputBuilderWindow::SetupStatPointItems() {
 	//max step size
 	float tempf = TmpInputRec->StatPt->GetMaxRadius();
 	if (tempf == 0.0) {
-		if (RunType == 6) tempf = 0.3f;
+		if (RunType == TypeOfRun::SadPointRun)
+			tempf = 0.3f;
 		else tempf = 0.5;
 	}
 	temp.Printf(wxT("%g"), tempf);
@@ -2404,7 +2419,8 @@ void InputBuilderWindow::SetupStatPointItems() {
 	//Init Hess
 	short HessType = TmpInputRec->StatPt->GetHessMethod();
 	if (!HessType) {
-		if ((RunType == OptimizeRun)||(RunType == G3MP2)) HessType = 1;
+		if ((RunType == TypeOfRun::OptimizeRun) || (RunType == TypeOfRun::G3MP2))
+			HessType = 1;
 		else HessType = 2;
 	}
 	mInitHessRadio->SetSelection(HessType-1);
@@ -2424,7 +2440,7 @@ void InputBuilderWindow::SetupStatPointItems() {
 		mStatPtJumpSizeEdit->Enable(false);
 	}
 	//mode to follow
-	if (RunType == 6) {
+	if (RunType == TypeOfRun::SadPointRun) {
 		mStatPtModeEdit->Enable(true);
 		temp.Printf(wxT("%ld"), TmpInputRec->StatPt->GetModeFollow());
 		mStatPtModeEdit->SetValue(temp);
@@ -2460,7 +2476,7 @@ void InputBuilderWindow::SetupSummaryItems() {
 			t.Printf(wxT(", # F funcs = %d"), TmpInputRec->Basis->GetNumFFuncs());
 			temp.Append(t);
 		}
-		if (TmpInputRec->Basis->GetPolar() > GAMESS_BS_No_Polarization) {
+		if (TmpInputRec->Basis->GetPolar() > GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
 			wxString t;
 			wxString t1(TmpInputRec->Basis->GetPolarText(), wxConvUTF8);
 			t.Printf(wxT(", Polar = "));
@@ -2473,9 +2489,10 @@ void InputBuilderWindow::SetupSummaryItems() {
     wxString temp(ControlGroup::GetGAMESSRunText(TmpInputRec->Control->GetRunType()), wxConvUTF8);
 	mRunTypeText->SetValue(temp);
 
-	if (TmpInputRec->Control->GetSCFType()) {
+	if (TmpInputRec->Control->GetSCFType() != GAMESS_SCFType::GAMESSDefaultSCFType) {
 		mSCFTypeText->SetValue(wxString(TmpInputRec->Control->GetSCFTypeText(), wxConvUTF8));
-	} else mSCFTypeText->Clear();
+	} else
+		mSCFTypeText->Clear();
 	{
 		wxString pg;
 		const char * pgt = TmpInputRec->Data->GetPointGroupText();
@@ -2497,10 +2514,10 @@ void InputBuilderWindow::SetupSummaryItems() {
 	wxString eclevel;
 	if (TmpInputRec->Control->GetMPLevel() == 2)
 		eclevel.Printf(wxT("MP2"));
-	else if (TmpInputRec->Control->GetCCType()) {
+	else if (TmpInputRec->Control->GetCCType() != CCRunType::CC_None) {
 		wxString t(TmpInputRec->Control->GetGAMESSCCType(TmpInputRec->Control->GetCCType()), wxConvUTF8);
 		eclevel = t;
-	} else if (TmpInputRec->Control->GetCIType()) {
+	} else if (TmpInputRec->Control->GetCIType() != CIRunType::CI_None) {
 		wxString t(TmpInputRec->Control->GetCIType(TmpInputRec->Control->GetCIType()), wxConvUTF8);
 		eclevel = t;
 	}
@@ -3464,12 +3481,12 @@ void InputBuilderWindow::OnRpacCheckClick( wxCommandEvent& event )
 void InputBuilderWindow::OnMiscProgRadioSelected( wxCommandEvent& event )
 {
 	int val = mMiscProgRadio->GetSelection();
-	if (val != TmpInputRec->Control->GetFriend()) {
+	if (val != EnumValue(TmpInputRec->Control->GetFriend())) {
 		TmpInputRec->Control->SetFriend((FriendType) val);
 		SetupMiscPrefsItems();
 		SetupControlItems();
 	}
-    event.Skip();
+	event.Skip();
 }
 
 
@@ -3610,7 +3627,8 @@ void InputBuilderWindow::OnInitstepsizeEditUpdated( wxCommandEvent& event )
 		//test against the default
 		double def = 0.3;
 		if (TmpInputRec->StatPt->GetMethod() == 5) def = 0.1;
-		else if (TmpInputRec->Control->GetRunType() == 6) def = 0.2;
+		else if (TmpInputRec->Control->GetRunType() == TypeOfRun::SadPointRun)
+			def = 0.2;
 		if (fabs(t-def) < 1.0e-10) t = 0.0;
 		TmpInputRec->StatPt->SetInitRadius(t);
 	}
@@ -3655,7 +3673,7 @@ void InputBuilderWindow::OnMaxstepsizeEditUpdated( wxCommandEvent& event )
 	if (temp.ToDouble(&t)) {
 		//test against the default
 		double def=0.5;
-		if (TmpInputRec->Control->GetRunType() == 6) def = 0.3;
+		if (TmpInputRec->Control->GetRunType() == TypeOfRun::SadPointRun) def = 0.3;
 		if (fabs(t-def) < 1.0e-10) t = 0.0;
 		TmpInputRec->StatPt->SetMaxRadius(t);
 	}
@@ -3955,7 +3973,8 @@ void InputBuilderWindow::OnHessfreqscaleEditUpdated( wxCommandEvent& event )
 
 void InputBuilderWindow::OnMemddichoiceSelected( wxCommandEvent& event )
 {
-	TmpInputRec->System->SetMemDDIUnits((MemoryUnit) (memddiUnitChoice->GetSelection()+megaWordsUnit));
+	TmpInputRec->System->SetMemDDIUnits(
+		(MemoryUnit)(memddiUnitChoice->GetSelection() + EnumValue(MemoryUnit::megaWordsUnit)));
 	wxString mem;
 	mem.Printf(wxT("%.2f"), TmpInputRec->System->GetConvertedMemDDI());
 	memddiText->SetValue(mem);

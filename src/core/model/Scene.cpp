@@ -1141,7 +1141,7 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 	if (!frame) return annotations;
 
 	for (long i = 0; i < static_cast<long>(data.Annotations.size()); i++) {
-		const Annotation * annotation = data.Annotations[static_cast<size_t>(i)];
+		const Annotation * annotation = data.Annotations[static_cast<size_t>(i)].get();
 		if (!annotation) continue;
 
 		SceneAnnotation built;

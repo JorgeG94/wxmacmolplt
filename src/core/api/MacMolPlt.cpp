@@ -78,7 +78,9 @@ public:
 		return f;
 	}
 
-	static const std::vector<OrbitalRec *> & Orbitals(::Frame * f) { return f->Orbs; }
+	static const std::vector<std::unique_ptr<OrbitalRec>> & Orbitals(::Frame * f) {
+		return f->Orbs;
+	}
 
 	static mmp::Frame Convert(::Frame * f) {
 		mmp::Frame out;
@@ -113,7 +115,7 @@ public:
 			}
 		}
 		if (f->Vibs) {
-			const VibRec * v = f->Vibs;
+			const VibRec * v = f->Vibs.get();
 			mmp::Vibrations & o = out.vibrations;
 			out.has_vibrations = true;
 			o.num_modes = v->NumModes;
@@ -134,7 +136,7 @@ public:
 				o.normal_modes.push_back(p.z);
 			}
 		}
-		for (const OrbitalRec * orb : f->Orbs) out.orbital_sets.push_back(Convert(orb));
+		for (const auto & orb : f->Orbs) out.orbital_sets.push_back(Convert(orb.get()));
 		return out;
 	}
 
@@ -191,16 +193,18 @@ public:
 
 namespace mmp {
 
+/// The API's preferences: built-in values until Initialize reads a file.
+static PreferenceSet & Preferences() {
+	static PreferenceSet preferences;
+	return preferences;
+}
+
 void Initialize(const std::string & defaultPreferencesFile) {
-	if (!InitCorePreferences(defaultPreferencesFile.c_str()))
+	if (!Preferences().Load(defaultPreferencesFile.c_str()))
 		throw Error("unable to read the default preferences file " + defaultPreferencesFile);
 }
 
-/// Preferences for code that didn't call Initialize: built-in values only.
-static WinPrefs * Prefs() {
-	if (!gPreferences) InitCorePreferences(NULL);
-	return gPreferences;
-}
+static WinPrefs * Prefs() { return &Preferences().current; }
 
 Molecule::Molecule() : data(new MoleculeData(NULL)) {}
 Molecule::~Molecule() {}
@@ -251,9 +255,10 @@ static void UseFrame(MoleculeData * data, long frame, long points) {
 
 Grid Molecule::OrbitalGrid(long frame, long orbitalSet, long orbital, long points, bool beta) {
 	UseFrame(data.get(), frame, points);
-	const std::vector<OrbitalRec *> & orbs = CoreAccess::Orbitals(data->GetCurrentFramePtr());
+	const std::vector<std::unique_ptr<OrbitalRec>> & orbs =
+		CoreAccess::Orbitals(data->GetCurrentFramePtr());
 	if (orbitalSet < 0 || orbitalSet >= (long) orbs.size()) throw Error("no such orbital set");
-	const OrbitalRec * o = orbs[orbitalSet];
+	const OrbitalRec * o = orbs[orbitalSet].get();
 	long count = beta ? o->NumBetaOrbs : o->NumAlphaOrbs;
 	if (orbital < 0 || orbital >= count) throw Error("no such orbital");
 	if ((beta ? o->VectorsB : o->Vectors).empty()) throw Error("this orbital set has no coefficients");
