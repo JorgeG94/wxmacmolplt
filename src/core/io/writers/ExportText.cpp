@@ -35,29 +35,37 @@ void WriteGamessData(BufferFile & out, MoleculeData & data, WinPrefs & prefs, bo
 	if (!AllFrames) {
 		lInputOptions->Data->WriteToFile(Buffer, MainData, Prefs, basisTest);
 	} else {
-		long savedFrame	= MainData->GetCurrentFrame();
-		MainData->SetCurrentFrame(1);
-		for (int iframe=0; iframe<MainData->GetNumFrames(); ++iframe) {
-			Buffer->WriteLine(mmp::Format("! Frame # %d", iframe+1), true);
+		const long savedFrame = MainData->GetCurrentFrame();
+		auto restoreFrame = [&]() {
+			MainData->SetCurrentFrame(savedFrame);
 
-			lInputOptions->Data->WriteToFile(Buffer, MainData, Prefs, basisTest);
-			
-			MainData->AdvanceFrame();
-		}
-		MainData->SetCurrentFrame(savedFrame);
-
-		if ((lInputOptions->Data->GetCoordType() == CoordinateType::ZMTCoordType) ||
-			(lInputOptions->Data->GetCoordType() == CoordinateType::ZMTMPCCoordType)) {
-			//If we are using internals update their values after restoring the frame
-			Internals * IntCoords = MainData->GetInternalCoordinates();
-			MOPacInternals * mInts = NULL;
-			if (IntCoords)
-				mInts = IntCoords->GetMOPacStyle();
-			if (mInts) {
-				mInts->CartesiansToInternals(MainData);
+			if ((lInputOptions->Data->GetCoordType() == CoordinateType::ZMTCoordType) ||
+				(lInputOptions->Data->GetCoordType() == CoordinateType::ZMTMPCCoordType)) {
+				//If we are using internals update their values after restoring the frame
+				Internals * IntCoords = MainData->GetInternalCoordinates();
+				MOPacInternals * mInts = NULL;
+				if (IntCoords) mInts = IntCoords->GetMOPacStyle();
+				if (mInts) {
+					mInts->CartesiansToInternals(MainData);
+				}
 			}
+		};
+		try {
+			MainData->SetCurrentFrame(1);
+			for (int iframe = 0; iframe < MainData->GetNumFrames(); ++iframe) {
+				Buffer->WriteLine(mmp::Format("! Frame # %d", iframe + 1), true);
+
+				lInputOptions->Data->WriteToFile(Buffer, MainData, Prefs, basisTest);
+
+				MainData->AdvanceFrame();
+			}
+		} catch (...) { // a write failed: put the molecule back, then report it
+			restoreFrame();
+			throw;
 		}
+		restoreFrame();
 	}
+	out.Flush();
 }
 void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs, bool allFrames) {
 	BufferFile * Buffer = &out;
@@ -140,6 +148,7 @@ void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs
 		}
 		Buffer->WriteLine("", true);
 	}
+	out.Flush();
 }
 void WriteFrequencies(BufferFile & out, const MoleculeData & data) {
 	BufferFile * Buffer = &out;
@@ -168,6 +177,7 @@ void WriteFrequencies(BufferFile & out, const MoleculeData & data) {
 		}
 		Buffer->WriteLine("", true);
 	}
+	out.Flush();
 }
 void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & prefs,
 			  bool allFrames, bool allModes, bool animateMode) {
@@ -268,6 +278,7 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 			}
 		}
 	}
+	out.Flush();
 }
 void WriteMDLMol(BufferFile & out, const MoleculeData & data, const WinPrefs & prefs) {
 	BufferFile * Buffer = &out;
@@ -317,6 +328,7 @@ void WriteMDLMol(BufferFile & out, const MoleculeData & data, const WinPrefs & p
 	}
 		//Final line needs to be end line to terminate properties block
 	Buffer->WriteLine("M  END", true);
+	out.Flush();
 }
 
 }	// namespace mmp

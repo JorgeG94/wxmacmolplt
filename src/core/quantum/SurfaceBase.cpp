@@ -86,6 +86,7 @@ void Surface::Update(MoleculeData * /*lData*/) {
 }
 void Surface::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	Buffer->Write("Export not supported for the chosen surface type", true);
+	Buffer->Flush();
 }
 void Surface::RotateSurface(Matrix4D /*RotationMatrix*/) {
 }
@@ -343,12 +344,14 @@ void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 		}
 	}
 	if (ival) 	Buffer->WriteLine("", true);
+	Buffer->Flush();
 }
 
 void Surf2DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	const float * lGrid = Grid.data();
 	const char * label = GetLabel();
 	Surface::Export2D(lGrid, NumGridPoints, &Origin, &XInc, &YInc, label, Buffer);
+	Buffer->Flush();
 }
 void Surf2DBase::Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale) {
 	if (Visible) {
@@ -640,7 +643,8 @@ void Surf3DBase::Export(BufferFile * Buffer, exportFileType eft) {
 		Surface::Export3DCNS(lGrid, NumXGridPoints, NumYGridPoints, NumZGridPoints, &Origin,
 			XGridInc, YGridInc, ZGridInc, label, Buffer);
 	}
-		
+
+	Buffer->Flush();
 }
 //Call to define the 3D volume (meaning the origin, x,y,z increments and
 //the number of grid points along each axis

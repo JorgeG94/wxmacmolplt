@@ -246,8 +246,14 @@ class BufferFile {
  		void AbnormalCleanup(void);
 		/** Call to close the file and delete this object.
 		 * This will flush the buffers and close the file pointer.
+		 * A failure to write is only logged: call Flush() first.
 		 */
- 		void CloseFile(void);
+		void CloseFile(void);
+		/** Writes what is buffered to the file and flushes the stream. Throws
+		 * FileError if that, or an earlier write to the stream, failed. A writer
+		 * calls this when done: the destructor cannot report a failure.
+		 * Does nothing to a BufferFile that is not writing a file. */
+		void Flush(void);
 		///Set a block length to restrict searchs to a subset of the file.
  		void SetBlockLength(long length);
 		///Pop the current block length restriction off the list.

@@ -1080,7 +1080,13 @@ class InputData {
 		~InputData(void);
 		//! Write out an input file for another program (GAMESS etc)
 		/// Writes the input deck to filePath. The app asks the user for the path first.
+		/// Returns 1, or 0 after telling the user that the file could not be written.
 		long WriteInputFile(const std::string & filePath, MoleculeData * lData, WinPrefs * prefs);
+
+	private:
+		void WriteDeck(FILE * file, MoleculeData * lData, WinPrefs * prefs);
+
+	public:
 		void WriteXML(XMLElement * parent, MoleculeData * p) const;
 		void ReadXML(XMLElement * parent, MoleculeData * p);
 };

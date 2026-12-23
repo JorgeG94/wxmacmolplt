@@ -11,6 +11,7 @@
 #include "mmp_gl.h"
 #include "WxCoreConvert.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
 #include "ExportWriters.h"
 #include "MolDisplayWin.h"
 #include "FileReader.h"
@@ -1107,6 +1108,9 @@ void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 					}
 				} catch (const MemoryError &) {
 					MessageAlert("Not enough memory to open the file for writing.");
+				} catch (const FileError & e) {
+					MMP_LOG_ERROR("Export: %s", e.what());
+					MessageAlert("Error attempting to write file.");
 				}
 				if(buffer) {
 					delete buffer;
@@ -1216,8 +1220,14 @@ void MolDisplayWin::menuFileSave(wxCommandEvent &event) {
 
 		if(buffer) {
 			UpdateWindowData();
-			MainData->WriteCMLFile(buffer, Prefs, &winData, true, true);
-			Dirtify(false);
+			try {
+				MainData->WriteCMLFile(buffer, Prefs, &winData, true, true);
+				buffer->Flush();
+				Dirtify(false);
+			} catch (const FileError & e) {
+				MMP_LOG_ERROR("Saving: %s", e.what());
+				MessageAlert("Error attempting to write file.");
+			}
 			delete buffer;
 		}
 		fclose(currFile);
@@ -1238,6 +1248,7 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 							  this);
 
 	if(!filePath.IsEmpty()) {
+		bool written = true;
 		if((currFile = fopen(filePath.mb_str(wxConvUTF8), "wb")) == NULL) {
 			MessageAlert("Unable to access the file.");
 			return;
@@ -1246,6 +1257,7 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 			UpdateWindowData();
 			buffer = new BufferFile(currFile, true);
 			MainData->WriteCMLFile(buffer, Prefs, &winData, true, true);
+			buffer->Flush();
 			Dirtify(false);
 		}
 		//catch (std::bad_alloc) {//Out of memory error
@@ -1254,6 +1266,10 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		//}
 		catch (const MemoryError &) {
 			MessageAlert("Not enough memory to open the file for writing.");
+		} catch (const FileError & e) {
+			MMP_LOG_ERROR("Saving: %s", e.what());
+			MessageAlert("Error attempting to write file.");
+			written = false;
 		}
 		//catch (UserCancel) {
 			//if (!append)
@@ -1275,6 +1291,10 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		//}
 		if(buffer) {
 			delete buffer;
+		}
+		if (!written) { // keep the old name and the unsaved changes
+			fclose(currFile);
+			return;
 		}
 		currFilePath = filePath;
 		wxFileName fn(filePath);

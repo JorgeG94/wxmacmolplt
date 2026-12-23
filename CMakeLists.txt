@@ -413,6 +413,16 @@ if(MMP_BUILD_TESTS)
         COMMAND core_deck_options_test
             ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
 
+    # A failed write (unwritable path, full disk) is reported; so is a damaged $DATA group.
+    add_executable(core_write_errors_test tests/core/core_write_errors_test.cpp)
+    target_link_libraries(core_write_errors_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_write_errors_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/write-errors
+        COMMAND core_write_errors_test
+            ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml ${PROJECT_SOURCE_DIR})
+
     # Export writers (GAMESS $DATA, energies, frequencies, XYZ, MDL, VRML, POV) byte for byte.
     add_executable(core_export_writers_test tests/core/core_export_writers_test.cpp)
     target_link_libraries(core_export_writers_test PRIVATE macmolplt_core)

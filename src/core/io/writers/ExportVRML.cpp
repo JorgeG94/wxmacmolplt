@@ -176,10 +176,12 @@ void WriteVRML(BufferFile & out, const MoleculeData & data, const WinPrefs & pre
 		Buffer->PutText("\t]\n");
 		Buffer->PutText("}\n");
 	}
+	out.Flush();
 }
 
 void WritePOVRay(BufferFile & out, MoleculeData & data, WinPrefs & prefs) {
 	data.ExportPOV(&out, &prefs);
+	out.Flush();
 }
 
 }	// namespace mmp

@@ -2977,7 +2977,9 @@ void InputBuilderWindow::OnEnqueueButtonClick( wxCommandEvent& /*event*/ )
 	file.SetExt(wxT("inp"));
 	SaveData();
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-	TmpInputRec->WriteInputFile(std::string(file.GetFullPath().mb_str(wxConvUTF8)), parent->GetData(), parent->GetPrefs());
+	if (!TmpInputRec->WriteInputFile(std::string(file.GetFullPath().mb_str(wxConvUTF8)),
+									 parent->GetData(), parent->GetPrefs()))
+		return; // the user has been told
 
 #ifdef __WXMAC__
 	pid_t pid = fork();

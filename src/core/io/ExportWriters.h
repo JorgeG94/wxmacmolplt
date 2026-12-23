@@ -6,6 +6,9 @@
  * Each writes to a BufferFile and reads only the molecule and the
  * preferences, so they run without a window. They were MolDisplayWin methods.
  *
+ * Each writer flushes the BufferFile when done and throws FileError if the
+ * file could not be written.
+ *
  * The writers take the current frame (and, for XYZ, the draw mode) from the
  * molecule; a caller that wants another frame selects it first.
  */

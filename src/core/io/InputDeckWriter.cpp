@@ -15,6 +15,8 @@
 #include "Frame.h"
 #include "myFiles.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
+#include <memory>
 #include "BasisSet.h"
 #include "Internals.h"
 #include "Prefs.h"
@@ -154,40 +156,47 @@ void OrbitalRec::WriteVecGroup(BufferFile * File, const long & NumBasisFuncs, co
 	File->WriteLine(" $END", true);
 }
 
-/// Writes the GAMESS input deck for lData to filePath. Returns 1 on success.
-long InputData::WriteInputFile(const std::string & filePath, MoleculeData * lData, WinPrefs * prefs) {
+/// Writes the deck to an open file. Throws FileError if it cannot be written.
+void InputData::WriteDeck(FILE * file, MoleculeData * lData, WinPrefs * prefs) {
+	lData->PruneUnusedFragments();
+	BufferFile buffer(file, true);
+	long BasisTest = 0;
+	buffer.WriteLine("!   File created by MacMolPlt " wxMacMolPlt_VERSION, true);
+	if (Control) Control->WriteToFile(&buffer, this, lData->GetNumElectrons());
+	DFT.WriteToFile(&buffer, this);
+	if (System) System->WriteToFile(&buffer);
+	if (Basis && (Control->GetRunType() != TypeOfRun::G3MP2))
+		BasisTest = Basis->WriteToFile(&buffer, lData);
+	if (Guess) Guess->WriteToFile(&buffer, this, lData);
+	if (SCF) SCF->WriteToFile(&buffer, this);
+	if (MP2) MP2->WriteToFile(&buffer, this);
+	if (StatPt) StatPt->WriteToFile(&buffer, this);
+	if (Hessian) Hessian->WriteToFile(&buffer, this);
+	FMO.WriteToFile(&buffer, lData);
+	if (Data) Data->WriteToFile(&buffer, lData, prefs, BasisTest);
+	if (Guess) Guess->WriteVecGroup(&buffer, lData);
+	buffer.Flush();
+}
 
-    FILE *currFile = NULL;
-    BufferFile *buffer = NULL;
-	
-    if((currFile = fopen(filePath.c_str(), "wb")) == NULL) {
-        MessageAlert("Unable to open the file for output.");
-        return 0;
-    }
-    try {
-		lData->PruneUnusedFragments();
-        buffer = new BufferFile(currFile, true);
-		long BasisTest=0;
-		buffer->WriteLine("!   File created by MacMolPlt " wxMacMolPlt_VERSION, true);
-		if (Control) Control->WriteToFile(buffer, this, lData->GetNumElectrons());
-		DFT.WriteToFile(buffer, this);
-		if (System) System->WriteToFile(buffer);
-		if (Basis && (Control->GetRunType() != TypeOfRun::G3MP2))
-			BasisTest = Basis->WriteToFile(buffer, lData);
-		if (Guess) Guess->WriteToFile(buffer, this, lData);
-		if (SCF) SCF->WriteToFile(buffer, this);
-		if (MP2) MP2->WriteToFile(buffer, this);
-		if (StatPt) StatPt->WriteToFile(buffer, this);
-		if (Hessian) Hessian->WriteToFile(buffer, this);
-		FMO.WriteToFile(buffer, lData);
-		if (Data) Data->WriteToFile(buffer, lData, prefs, BasisTest);
-		if (Guess) Guess->WriteVecGroup(buffer, lData);
+/// Writes the GAMESS input deck for lData to filePath. Returns 1 on success;
+/// on failure the user is told and 0 returned.
+long InputData::WriteInputFile(const std::string & filePath, MoleculeData * lData,
+							   WinPrefs * prefs) {
+	std::unique_ptr<FILE, int (*)(FILE *)> file(fopen(filePath.c_str(), "wb"), &fclose);
+	if (!file) {
+		MessageAlert("Unable to open the file for output.");
+		return 0;
+	}
+	try {
+		WriteDeck(file.get(), lData, prefs);
+		if (fclose(file.release()) != 0) throw FileError();
 	} catch (const MemoryError &) {
 		MessageAlert("Not enough memory to open the file for writing.");
+		return 0;
+	} catch (const FileError & e) {
+		MMP_LOG_ERROR("Writing %s: %s", filePath.c_str(), e.what());
+		MessageAlert("Error attempting to write file.");
+		return 0;
 	}
-	if(buffer) {
-		delete buffer;
-	}
-	fclose(currFile);
 	return 1;
 }

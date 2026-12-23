@@ -17,10 +17,13 @@
 #include "Globals.h"
 #include "BFiles.h"
 #include "GlobalExceptions.h"
+#include "Log.h"
 #include "MyTypes.h"
 #include "Prefs.h"
 #include "readers/StructuredFormats.h"
 #include <algorithm>
+#include <cerrno>
+#include <cstring>
 #include <string>
 #include <string_view>
 #include <string.h>
@@ -227,12 +230,42 @@ BufferFile::BufferFile(char * Data, long DataSize)
 	ByteCount = DataSize;
 	BlockLengths.assign(1, ByteCount);
 }
+/// The failure of a write, with the system's reason.
+static FileError WriteFailure(void) {
+	const int reason = errno;
+	return FileError(reason, std::string("writing the file failed: ") + std::strerror(reason));
+}
+
+void BufferFile::Flush(void) {
+	if (IOType != 1) return;
+	AdvanceBuffer();
+	if (myFile && (fflush(myFile) != 0 || ferror(myFile))) throw WriteFailure();
+}
+
 BufferFile::~BufferFile(void) {
-	if (IOType == 1) AdvanceBuffer();
+	// A destructor must not throw; a writer that cares has called Flush().
+	if (IOType == 1) {
+		try {
+			AdvanceBuffer();
+		} catch (const FileError & e) {
+			MMP_LOG_ERROR("Closing a written file: %s", e.what());
+		}
+	}
 	//FileBuffer (if any) frees itself; a caller-supplied buffer is not ours.
 }
 void BufferFile::CloseFile(void) {
-	if (myFile) fclose(myFile);
+	const bool writing = IOType == 1;
+	// Write what is buffered while the file is still open.
+	if (writing && myFile) {
+		try {
+			Flush();
+		} catch (const FileError & e) {
+			MMP_LOG_ERROR("Closing a written file: %s", e.what());
+		}
+	}
+	IOType = 0;
+	if (myFile && fclose(myFile) != 0 && writing)
+		MMP_LOG_ERROR("Closing a written file failed: %s", std::strerror(errno));
 	myFile = NULL;
 	delete this;
 }
@@ -425,9 +458,9 @@ void BufferFile::AdvanceBuffer(void) {
 		long BytesToWrite = std::min(BufferSize, BufferPos);
 		if (BytesToWrite > 0) {
 			if (!myFile) throw FileError(0);
-			if (FileSeek(myFile, BufferStart) != 0) throw FileError();
+			if (FileSeek(myFile, BufferStart) != 0) throw WriteFailure();
 			long written = (long) fwrite(Buffer, 1, BytesToWrite, myFile);
-			if (written != BytesToWrite) throw FileError();
+			if (written != BytesToWrite) throw WriteFailure();
 			ByteCount = BufferStart += BufferPos;
 			BufferPos = 0;
 		}
