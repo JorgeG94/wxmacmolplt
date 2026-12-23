@@ -4,6 +4,7 @@
  * every bond must name atoms of the structure. Built from BuilderCML.cpp with
  * stubs for the two Structure members that live in the builder dialog code,
  * so it needs wxWidgets (wxString) but no display. Run under AddressSanitizer.
+ * Writes a temporary file into the working directory.
  *
  * Usage: app_structure_xml_test <source directory>
  */
@@ -23,6 +24,11 @@
 // Defined in build_palette.cpp with the dialog; not needed to read a structure.
 Structure::Structure() : atom_to_prune(-1), link_atom(-1), link_site(0) {}
 void Structure::SetPruneAtom(long) {}
+StructureGroup::StructureGroup(const wxString & fn, bool custom)
+	: filename(fn), is_custom(custom) {}
+StructureGroup::~StructureGroup(void) {
+	for (Structure * s : structures) delete s;
+}
 
 static int gFailures = 0;
 
@@ -128,6 +134,24 @@ static void CheckShipped(const std::string & src) {
 	}
 }
 
+/// Reading a structure library file: a missing one is fine, an empty one is an
+/// error that must not crash, and a shipped one reads.
+static void CheckFiles(const std::string & src) {
+	StructureGroup missing(wxString::FromUTF8("structure_xml_test_missing.cml"), true);
+	Check(missing.ReadCMLFile() == 0 && missing.structures.empty(),
+		  "a missing library file is not an error");
+
+	const char * emptyName = "structure_xml_test_empty.cml";
+	std::ofstream(emptyName, std::ios::binary).close();
+	StructureGroup empty(wxString::FromUTF8(emptyName), true);
+	Check(empty.ReadCMLFile() != 0 && empty.structures.empty(), "an empty library file is refused");
+	std::remove(emptyName);
+
+	StructureGroup shipped(wxString::FromUTF8((src + "/resources/organics.cml").c_str()), false);
+	Check(shipped.ReadCMLFile() == 0 && shipped.structures.size() == 11,
+		  "a shipped library file reads");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <source directory>\n", argv[0]);
@@ -135,5 +159,6 @@ int main(int argc, char ** argv) {
 	}
 	CheckSynthetic();
 	CheckShipped(argv[1]);
+	CheckFiles(argv[1]);
 	return gFailures ? 1 : 0;
 }

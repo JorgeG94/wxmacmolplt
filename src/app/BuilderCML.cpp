@@ -18,6 +18,7 @@
 #include "Gradient.h"
 #include "BasisSet.h"
 #include "GlobalExceptions.h"
+#include <memory>
 #include <string>
 #include <sstream>
 #include <string.h>
@@ -71,14 +72,17 @@ long StructureGroup::ReadCMLFile(void) {
 	// don't do anything.  (There used to be an error message here, but
 	// there's a strong chance that the file might not exist, which is
 	// a perfectly legal thing.)
-	FILE * load_file = fopen(filename.mb_str(wxConvUTF8), "rb");
-	if (load_file == NULL) {
+	// Declared before Buffer, which reads from it, so that it is closed last.
+	const auto closeFile = [](FILE * f) { fclose(f); };
+	std::unique_ptr<FILE, decltype(closeFile)> load_file(fopen(filename.mb_str(wxConvUTF8), "rb"),
+														 closeFile);
+	if (!load_file) {
 		return false;
 	}
-	
-	BufferFile *Buffer = NULL;
+
+	std::unique_ptr<BufferFile> Buffer;
 	try {
-		Buffer = new BufferFile(load_file, false);
+		Buffer = std::make_unique<BufferFile>(load_file.get(), false);
 	} catch (const std::bad_alloc &) {
 		MessageAlert("Insufficient memory to read in the file.");
 	} catch (const MemoryError &) {
@@ -88,7 +92,8 @@ long StructureGroup::ReadCMLFile(void) {
 	} catch (const FileError &) {
 		MessageAlert("File System error, read aborted.");
 	}
-	
+	if (!Buffer) return 1; // the user has been told why
+
 	short errors = 0;
 	long fsize = Buffer->GetFileSize();
 
@@ -160,9 +165,6 @@ long StructureGroup::ReadCMLFile(void) {
 		MessageAlert("XML Exception");
 		errors++;
 	}
-
-	delete Buffer;
-	fclose(load_file);
 
 	return errors;
 
