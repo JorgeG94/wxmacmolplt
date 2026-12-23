@@ -541,9 +541,16 @@ time as the named stages without sharing a file.
   unknown CML element is no longer read as one it was not, Edit Input does
   not open an unwritten deck, and the surface export offers only text (the
   CCP4 and CNS writers were never written; `Export3DCCP4`/`Export3DCNS` are
-  unused stubs). Open: the CML readers assign a null `const char *` to a
-  `std::string` for some self-closing elements; `ReadDefaultPrefs` returns
-  true for a file that does not parse.
+  unused stubs). Since fixed too (round 21): self-closing CML elements no
+  longer give a `std::string` a null pointer; `ReadDefaultPrefs` reports a
+  file that does not parse; CML1 bonds given as two `atomRef` strings are
+  read; the CML readers check every count read from the file before they
+  allocate or index with it. Open: `FrameVibrations.cpp` reads an
+  uninitialised value on a damaged frequency list; the Molekel reader sizes
+  normal modes by the mode count, not the atom count; the app indexes
+  `Frequencies[CurrentMode]` and `NormMode` without checking for zero modes;
+  z-matrix connection indices are not validated and `AddInternalCoordinate`
+  can write one row past its array.
 
 ### 6. Macros, constants and Mac-era types (small to medium, parallel)
 
@@ -586,7 +593,10 @@ time as the named stages without sharing a file.
   needed about 50 casts, half in the input builder, for little safety while
   `SetBasis(short)` stays. `GAMESS_BasisSet` is scoped too (2026-12-23), so
   all 19 `InputData.h` enums are; `BasisGroup` still stores a `short`. Open:
-  the `MyTypes.h` enums and `-Wswitch-default`. Survey of `MyTypes.h`:
+  the remaining `MyTypes.h` enums and `-Wswitch-default`. Round 21 deleted
+  the three unused ones and scoped `AnnotationType`, `SurfaceType`,
+  `TypeOfOrbital` and `TypeOfWavefunction`; left are `EnergyUnit`,
+  `TypeOfEnergy`, `GAMESSPointGroup` and `BondOrder`. Survey of `MyTypes.h`:
   `TypeOfPointGroup`, `OrbitalGeometry` and `OrbitalHybridization` are unused;
   then, from fewest to most users, `AnnotationType`, `EnergyUnit` (saved in
   prefs as a boolean), `TypeOfEnergy`, `SurfaceType`, `TypeOfOrbital`,
