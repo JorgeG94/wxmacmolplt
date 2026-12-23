@@ -112,7 +112,7 @@ long StructureGroup::ReadCMLFile(void) {
 			if (CML_convert(root->getName(), rootname)) {
 
 				if (rootname != CMLElement) {
-					throw 1;
+					throw DataError();
 				}
 
 				XMLElement *child = root->getFirstChild();
@@ -120,7 +120,7 @@ long StructureGroup::ReadCMLFile(void) {
 				CML_convert(child->getName(), elName);
 
 				if (elName != MetaDataListElement) {
-					throw 1;
+					throw DataError();
 				}
 
 				XMLElement * mdchild = child->getFirstChild();
@@ -130,7 +130,7 @@ long StructureGroup::ReadCMLFile(void) {
 						MMP_MetadataNamespace attr;
 						CML_convert(name, attr);
 						if (attr != MMP_Structures) {
-							throw 1;
+							throw DataError();
 						}
 
 						XMLElement *struc_el = mdchild->getFirstChild();
@@ -158,6 +158,7 @@ long StructureGroup::ReadCMLFile(void) {
 			MessageAlert("An error occurred in parsing the structures file.");
 		}
 	} catch (...) {
+		MMP_LOG_CAUGHT("Reading the structures file");
 		MessageAlert("XML Exception");
 		errors++;
 	}

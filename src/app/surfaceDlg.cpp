@@ -25,6 +25,7 @@
 #include "BasisSet.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "Log.h"
 #include "MolDisplayWin.h"
 #include "surfaceswindow.h"
 #include "setscreenplane.h"
@@ -332,6 +333,7 @@ void BaseSurfacePane::OnExport(wxCommandEvent &/*event*/) {
 			}
 		}
 		catch (...) {
+			MMP_LOG_CAUGHT("Exporting the surface");
 			MessageAlert("Error attempting to write file.");
 		}
 		if(buffer) {
@@ -2195,6 +2197,7 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				MessageAlert("Error: Unable to allocate enough memory to update surface.");
 			}
 			catch (...) {
+				MMP_LOG_CAUGHT("Updating the surface");
 				MessageAlert("Error: unknown exception occured while attempting to update surface.");
 			}
 		} else {
@@ -3679,6 +3682,7 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				MessageAlert("Error: Unable to allocate enough memory to update surface.");
 			}
 			catch (...) {
+				MMP_LOG_CAUGHT("Updating the surface");
 				MessageAlert("Error: unknown exception occured while attempting to update surface.");
 			}
 		} else {
@@ -4074,6 +4078,8 @@ void MEP2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					try {
 						lFrame->AppendSurface(std::make_unique<MEP2DSurface>(mTarget));
 					} catch (...) {
+						// This frame goes without the surface; the others still get it.
+						MMP_LOG_CAUGHT("Adding the MEP surface to a frame");
 					}
 				}
 			}
@@ -4306,6 +4312,8 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 						try {
 							lSurf->CalculateMEPGrid(data, lProgress.get());
 						} catch (...) {
+							// This frame is left without a grid; the others are still computed.
+							MMP_LOG_CAUGHT("Calculating the MEP grid of a frame");
 						}
 					}
 					lProgress->ChangeText("Contouring grid...");
@@ -4330,6 +4338,7 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				lProgress->SetScaleFactor(0.05);
 				if (updateContour) mTarget->Contour3DGrid(lProgress.get());
 			} catch (...) {
+				MMP_LOG_CAUGHT("Calculating the MEP");
 				MessageAlert("MEP Calculation failed.");
 			}
 		} else {
