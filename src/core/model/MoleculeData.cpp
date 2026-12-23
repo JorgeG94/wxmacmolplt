@@ -76,6 +76,21 @@ bool MoleculeData::SetupFrameMemory(long NumAtoms, long NumBonds) {
 	}
 	return true;
 }
+const Frame * MoleculeData::GetFrame(long index) const {
+	if (index < 0) return NULL;
+	const Frame * frame = Frames;
+	while (frame && index-- > 0) frame = frame->GetNextFrame();
+	return frame;
+}
+Frame * MoleculeData::GetFrame(long index) {
+	return const_cast<Frame *>(static_cast<const MoleculeData *>(this)->GetFrame(index));
+}
+const Frame * MoleculeData::GetPreviousFramePtr(void) const {
+	return cFrame->PreviousFrame;
+}
+Frame * MoleculeData::GetNextFramePtr(void) {
+	return cFrame->NextFrame;
+}
 /*Call to position a frame in the frame list according to the xcoord (time or IRC value)
   routine returns a new empty frame ptr in the frame list*/
 Frame * MoleculeData::LocateNewFrame(float XPosition)

@@ -1509,30 +1509,29 @@ void Orbital2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	if (OrbSurfacePane::UpdateEvent()) updateGrid = true;
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long	SurfaceID;
-		Frame *	lFrame = data->GetFirstFrame();
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+				Frame * lFrame = data->GetFrame(iframe);
 				if (lFrame != data->GetCurrentFramePtr()) {
 					lFrame->AppendSurface(std::make_unique<Orb2DSurface>(mTarget));
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} 
 		else 
 		{			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+				Frame * lFrame = data->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	} 
 	else if (AllFrames) {
 		long SurfaceID = mTarget->GetSurfaceID();
-		Frame * lFrame = data->GetFirstFrame();
-		while (lFrame) {
+		for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+			Frame * lFrame = data->GetFrame(iframe);
 			if (lFrame != data->GetCurrentFramePtr()) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				Orb2DSurface * lSurf = NULL;
@@ -1544,7 +1543,6 @@ void Orbital2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					if (updateGrid) mTarget->FreeGrid();
 				}
 			}
-			lFrame = lFrame->GetNextFrame();
 		}
 	}
 	if (updateGrid) mTarget->FreeGrid();
@@ -2115,22 +2113,21 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	//update this surface's data on all frames if necessary
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long	SurfaceID;
-		Frame *	lFrame = mData->GetFirstFrame();
 		updateGrid = updateContour = true;
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				if (lFrame != mData->GetCurrentFramePtr()) {
 					lFrame->AppendSurface(std::make_unique<Orb3DSurface>(mTarget));
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} else {			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	}
@@ -3156,27 +3153,26 @@ void TEDensity1DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	MoleculeData * mData = owner->GetMoleculeData();
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long SurfaceID;
-		Frame *	lFrame = mData->GetFirstFrame();
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				if (lFrame != mData->GetCurrentFramePtr()) {
 					lFrame->AppendSurface(std::make_unique<TEDensity1DSurface>(mTarget));
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} else {			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	} else if (AllFrames) {
 		long SurfaceID = mTarget->GetSurfaceID();
-		Frame * lFrame = mData->GetFirstFrame();
-		while (lFrame) {
+		for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+			Frame * lFrame = mData->GetFrame(iframe);
 			if (lFrame != mData->GetCurrentFramePtr()) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				TEDensity1DSurface * lSurf = NULL;
@@ -3188,7 +3184,6 @@ void TEDensity1DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					if (updateGrid) lSurf->FreeGrid();
 				}
 			}
-			lFrame = lFrame->GetNextFrame();
 		}
 	}	//if the grid needs updating, release the current grid to mark it for recalc.
 	if (updateGrid) mTarget->FreeGrid();
@@ -3378,27 +3373,26 @@ void TEDensity2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	MoleculeData * mData = owner->GetMoleculeData();
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long	SurfaceID;
-		Frame *	lFrame = mData->GetFirstFrame();
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				if (lFrame != mData->GetCurrentFramePtr()) {
 					lFrame->AppendSurface(std::make_unique<TEDensity2DSurface>(mTarget));
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} else {			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	} else if (AllFrames) {
 		long SurfaceID = mTarget->GetSurfaceID();
-		Frame * lFrame = mData->GetFirstFrame();
-		while (lFrame) {
+		for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+			Frame * lFrame = mData->GetFrame(iframe);
 			if (lFrame != mData->GetCurrentFramePtr()) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				TEDensity2DSurface * lSurf = NULL;
@@ -3410,7 +3404,6 @@ void TEDensity2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					if (updateGrid) lSurf->FreeGrid();
 				}
 			}
-			lFrame = lFrame->GetNextFrame();
 		}
 	}	//if the grid needs updating, release the current grid to mark it for recalc.
 	if (updateGrid) mTarget->FreeGrid();
@@ -3590,22 +3583,21 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	//update this surface's data on all frames if necessary
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long	SurfaceID;
-		Frame *	lFrame = data->GetFirstFrame();
 		updateGrid = updateContour = true;
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+				Frame * lFrame = data->GetFrame(iframe);
 				if (lFrame != data->GetCurrentFramePtr()) {
 					lFrame->AppendSurface(std::make_unique<TEDensity3DSurface>(Prefs))->SetSurfaceID(SurfaceID);
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} else {			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+				Frame * lFrame = data->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	}
@@ -4074,30 +4066,29 @@ void MEP2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	MoleculeData * mData = owner->GetMoleculeData();
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long	SurfaceID;
-		Frame *	lFrame = mData->GetFirstFrame();
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				if (lFrame != mData->GetCurrentFramePtr()) {
 					try {
 						lFrame->AppendSurface(std::make_unique<MEP2DSurface>(mTarget));
 					} catch (...) {
 					}
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} else {			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+				Frame * lFrame = mData->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	} else if (AllFrames) {
 		long SurfaceID = mTarget->GetSurfaceID();
-		Frame * lFrame = mData->GetFirstFrame();
-		while (lFrame) {
+		for (long iframe = 0; iframe < mData->GetNumFrames(); iframe++) {
+			Frame * lFrame = mData->GetFrame(iframe);
 			if (lFrame != mData->GetCurrentFramePtr()) {
 				Surface * temp = lFrame->GetSurfaceWithID(SurfaceID);
 				MEP2DSurface * lSurf = NULL;
@@ -4109,7 +4100,6 @@ void MEP2DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					if (updateGrid) lSurf->FreeGrid();
 				}
 			}
-			lFrame = lFrame->GetNextFrame();
 		}
 	}
 	if (updateGrid) mTarget->FreeGrid();
@@ -4271,22 +4261,21 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	//update this surface's data on all frames if necessary
 	if (AllFrames != (mTarget->GetSurfaceID() != 0)) {	//update all frames
 		long	SurfaceID;
-		Frame *	lFrame = data->GetFirstFrame();
 		updateGrid = updateContour = true;
 		if (AllFrames) {	//adding the surface to all frames
 			SurfaceID = mTarget->SetSurfaceID();
-			while (lFrame) {
+			for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+				Frame * lFrame = data->GetFrame(iframe);
 				if (lFrame != data->GetCurrentFramePtr()) {
 					lFrame->AppendSurface(std::make_unique<MEP3DSurface>(Prefs))->SetSurfaceID(SurfaceID);
 				}
-				lFrame = lFrame->GetNextFrame();
 			}
 		} else {			//deleting the surface from other frames
 			SurfaceID = mTarget->GetSurfaceID();
 			mTarget->SetSurfaceID(0);	//Unmark this frames surface so it doesn't get deleted
-			while (lFrame) {
+			for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+				Frame * lFrame = data->GetFrame(iframe);
 				lFrame->DeleteSurfaceWithID(SurfaceID);
-				lFrame = lFrame->GetNextFrame();
 			}
 		}
 	}

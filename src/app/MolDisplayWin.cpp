@@ -768,7 +768,7 @@ void MolDisplayWin::OnMoleculeCreateLLMPathUpdate( wxUpdateUIEvent& event ) {
 	if (MainData->GetNumFrames() > 1 ) {
 		if (MainData->GetCurrentFrame() < MainData->GetNumFrames()) {
 			Frame * lFrame = MainData->GetCurrentFramePtr();
-			Frame * lnFrame = lFrame->GetNextFrame();
+			Frame * lnFrame = MainData->GetNextFramePtr();
 			if (lFrame->GetNumAtoms() == lnFrame->GetNumAtoms()) {
 				bool good = true;
 				for (long i=0; i<lFrame->GetNumAtoms(); i++) {

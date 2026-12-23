@@ -70,11 +70,10 @@ static_assert((int) mmp::OrbitalType::VB2000Molecular + 1 == (int) NumOrbitalTyp
 class CoreAccess {
 public:
 	static ::Frame * GetFrame(MoleculeData * data, long index) {
-		if (index < 0 || index >= data->NumFrames)
+		if (index < 0 || index >= data->GetNumFrames())
 			throw mmp::Error("frame index " + std::to_string(index) + " out of range (" +
-							 std::to_string(data->NumFrames) + " frames)");
-		::Frame * f = data->Frames;
-		for (long i = 0; i < index; i++) f = f->NextFrame;
+							 std::to_string(data->GetNumFrames()) + " frames)");
+		::Frame * f = data->GetFrame(index);
 		return f;
 	}
 

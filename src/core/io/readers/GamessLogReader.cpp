@@ -135,7 +135,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		if (TypeOfRun::DRCRun == MainData->InputOptions->Control->GetRunType())
 			return this->OpenGAMESSDRC(Buffer, true, Append, flip,offset);
 		else
-			while (lFrame->NextFrame) lFrame = lFrame->NextFrame;
+			lFrame = MainData->GetFrame(MainData->GetNumFrames() - 1);
 		if (MainData->InputOptions->Control->GetRunType() == TypeOfRun::GLOBOPRun)
 			return OpenGAMESSGlobOpLog(Buffer, NumOccAlpha, NumOccBeta, NumFragmentAtoms);
 	} else {
@@ -936,7 +936,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 
 		if (KeyWordFound) {
 				//Let the user know we are still making progress
-			ProgressInd->ChangeText(mmp::Format("Reading Coordinates: frame %ld", MainData->NumFrames).c_str());
+			ProgressInd->ChangeText(mmp::Format("Reading Coordinates: frame %ld", MainData->GetNumFrames()).c_str());
 			if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 				{ throw UserCancel();}
 			EnergyPos = Buffer->GetFilePos();

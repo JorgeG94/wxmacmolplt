@@ -22,7 +22,7 @@ static void Check(bool ok, const std::string & what) {
 /// The frames in order.
 static std::vector<const Frame *> Frames(MoleculeData & data) {
 	std::vector<const Frame *> result;
-	for (Frame * f = data.GetFirstFrame(); f; f = f->GetNextFrame()) result.push_back(f);
+	for (long i = 0; i < data.GetNumFrames(); i++) result.push_back(data.GetFrame(i));
 	return result;
 }
 

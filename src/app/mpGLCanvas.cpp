@@ -2881,9 +2881,8 @@ void MpGLCanvas::On_Apply_All(wxCommandEvent& event) {
 	(void)event;
 	Frame *  lFrame = mMainData->GetCurrentFramePtr();
 
-	Frame * cFrame = mMainData->GetFirstFrame();
-
 	for (int i = 0; i < mMainData->GetNumFrames(); i++) {
+		Frame * cFrame = mMainData->GetFrame(i);
 		if (mMainData->GetCurrentFrame()-1 != i) {
 			if (selected >= cFrame->GetNumAtoms()) {
 				mMainData->NewAtom(lFrame->GetAtom(selected).Type, lFrame->GetAtom(selected).Position);
@@ -2891,8 +2890,6 @@ void MpGLCanvas::On_Apply_All(wxCommandEvent& event) {
 			} else
 				cFrame->GetAtom(selected) = lFrame->GetAtom(selected);
 		}
-
-		cFrame = cFrame->GetNextFrame();
 	}
 
 	MolWin->UpdateModelDisplay();
@@ -2938,16 +2935,15 @@ void MpGLCanvas::On_Delete_All_Frames(wxCommandEvent& event) {
 	(void)event;
 
 	MolWin->CreateFrameSnapShot();
-	Frame * lFrame = mMainData->GetFirstFrame();
 
 	if (selected_type == MMP_ATOM)
 		mMainData->DeleteAtom(selected, true);
 
 	else if (selected_type == MMP_BOND) {
-		while (lFrame) {
+		for (long iframe = 0; iframe < mMainData->GetNumFrames(); iframe++) {
+			Frame * lFrame = mMainData->GetFrame(iframe);
 			if (selected < lFrame->GetNumBonds())
 				lFrame->DeleteBond(selected);
-			lFrame = lFrame->GetNextFrame();
 		}
 	}
 

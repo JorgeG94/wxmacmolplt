@@ -195,11 +195,8 @@ long MoleculeData::WriteCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowDat
 		}
 	}
 	if (allFrames) {
-		Frame * lFrame;
-		lFrame = Frames;
-		while (lFrame != NULL) {
-			lFrame->WriteCMLFrame(xmlRoot, AllData);
-			lFrame = lFrame->NextFrame;
+		for (long iframe = 0; iframe < GetNumFrames(); iframe++) {
+			GetFrame(iframe)->WriteCMLFrame(xmlRoot, AllData);
 		}
 	} else {
 		cFrame->WriteCMLFrame(xmlRoot, AllData);

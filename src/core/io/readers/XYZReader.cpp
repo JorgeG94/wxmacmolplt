@@ -91,8 +91,9 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 			lFrame->SetEnergy(temp);
 		}
 	}
-	if (lFrame->PreviousFrame)
-		lFrame->time = lFrame->PreviousFrame->time + 1;
+	//lFrame is the current frame here and below
+	if (MainData->GetPreviousFramePtr())
+		lFrame->time = MainData->GetPreviousFramePtr()->GetTime() + 1;
 	else
 		lFrame->time = 0;
 	long DRCnSkip = Prefs->GetDRCSkip(), nSkip=0;
@@ -158,7 +159,7 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 						RdPoint = true;
 						lFrame = MainData->AddFrame(nAtoms,0);
 						if (!lFrame) throw MemoryError();
-						lFrame->time = lFrame->PreviousFrame->time + 1;
+						lFrame->time = MainData->GetPreviousFramePtr()->GetTime() + 1;
 						Buffer->GetLine(Line);
 						//Attempt to parse an energy from the title line, first as the first part of the line
 						c = sscanf(Line,"%lf", &temp);

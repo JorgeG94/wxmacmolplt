@@ -66,10 +66,9 @@ struct TextBuffer {
 
 class CoreAccess {
 public:
-	static const Frame * Next(const Frame & frame) {return frame.NextFrame;}
 	static std::vector<long> IRCPoints(MoleculeData & data) {
 		std::vector<long> points;
-		for (const Frame * f = data.GetFirstFrame(); f; f = f->NextFrame) points.push_back(f->IRCPt);
+		for (long i = 0; i < data.GetNumFrames(); i++) points.push_back(data.GetFrame(i)->IRCPt);
 		return points;
 	}
 };
@@ -198,7 +197,7 @@ static void CheckVibrations(const std::string & src) {
 	}
 	Check(status == 1, "log with an over-long frequency token reads");
 	const VibRec * vibs = NULL;
-	for (const Frame * f = data.GetFirstFrame(); f && !vibs; f = CoreAccess::Next(*f)) vibs = f->GetFrequencies();
+	for (long i = 0; i < data.GetNumFrames() && !vibs; i++) vibs = data.GetFrame(i)->GetFrequencies();
 	Check(vibs && !vibs->Frequencies.empty(), "the frequencies are kept");
 	if (vibs && !vibs->Frequencies.empty()) {
 		const std::string & first = vibs->Frequencies[0];

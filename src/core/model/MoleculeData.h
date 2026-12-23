@@ -207,8 +207,13 @@ class MoleculeData {
 		inline Frame* GetCurrentFramePtr(void) {return cFrame;};
 		inline const Frame* GetCurrentFramePtr(void) const {return cFrame;};
 		/// Return a pointer to the first frame in a series.
-		inline Frame * GetFirstFrame(void) {return Frames;};
-		inline const Frame * GetFirstFrame(void) const {return Frames;};
+		/// The frame at a 0-based position in the list, or NULL when there is none.
+		/// A Frame keeps its address until it is deleted or replaced.
+		Frame * GetFrame(long index);
+		const Frame * GetFrame(long index) const;
+		/// The frames before and after GetCurrentFramePtr, or NULL at either end.
+		const Frame * GetPreviousFramePtr(void) const;
+		Frame * GetNextFramePtr(void);
 		/// Increment the frame to the next one
 		void AdvanceFrame(void);
 		/**

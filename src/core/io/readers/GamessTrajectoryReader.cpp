@@ -156,7 +156,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 			xvalue += offset;
 			Frame * lFrame = NULL;
 			if (!Append && FirstFrame) {	
-				lFrame = MainData->Frames;
+				lFrame = MainData->GetFrame(0);
 				lFrame->time = xvalue;
 				FirstFrame = false;
 			} else
@@ -722,10 +722,8 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 		KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
 	}
 
-	lFrame = MainData->Frames;
-	for (long iframe=0; iframe<MainData->NumFrames; ++iframe) {
-		lFrame->IRCPt = iframe + 1;
-		lFrame = lFrame->NextFrame;
+	for (long iframe=0; iframe<MainData->GetNumFrames(); ++iframe) {
+		MainData->GetFrame(iframe)->IRCPt = iframe + 1;
 	}
 	MainData->cFrame = MainData->Frames;
 	MainData->CurrentFrame = 1;

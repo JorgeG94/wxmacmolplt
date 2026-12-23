@@ -236,7 +236,8 @@ void EnergyPlotDialog::RegenData(void) {
 
     epGraph->reset();
     
-    for(currFrame = mData->GetFirstFrame(), i = 0; currFrame != NULL; currFrame = currFrame->GetNextFrame(), i++) {
+    for(i = 0; i < mData->GetNumFrames(); i++) {
+        currFrame = mData->GetFrame(i);
         xSetData.push_back((double)(currFrame->GetTime()));
         totalEnergyData.push_back(make_pair(i, currFrame->GetEnergy()*UnitFactor));
         potentialEnergyData.push_back(make_pair(i, (currFrame->GetEnergy() - currFrame->GetKineticEnergy())*UnitFactor));

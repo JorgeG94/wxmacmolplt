@@ -251,11 +251,11 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 	fprintf(out, "open_result: %ld\n", openResult);
 	if (openResult <= 0 || !data) return;
 
-	fprintf(out, "num_frames: %ld\n", data->NumFrames);
+	fprintf(out, "num_frames: %ld\n", data->GetNumFrames());
 	DumpBasis(out, data->GetBasisSet());
 
-	Frame * frame = data->Frames;
-	for (long iframe = 0; frame; iframe++, frame = frame->NextFrame) {
+	for (long iframe = 0; iframe < data->GetNumFrames(); iframe++) {
+		Frame * frame = data->GetFrame(iframe);
 		fprintf(out, "\nframe %ld:\n", iframe);
 		fprintf(out, "energy: %.15g\n", frame->Energy);
 		for (size_t i = 0; i < frame->Energies.size(); i++) {

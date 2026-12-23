@@ -93,15 +93,12 @@ void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs
 	}
 	Buffer->WriteLine("", true);
 
-	Frame * lFrame = MainData->GetFirstFrame();
 	float	UnitFactor = 1.0f;
 	if (lEOpts->GetDisplayUnits() == kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
 	long NumFrames = MainData->GetNumFrames();
-	if (!AllFrames) {
-		lFrame = MainData->GetCurrentFramePtr();
-		NumFrames = 1;
-	}
+	if (!AllFrames) NumFrames = 1;
 	for (long i=0; i<NumFrames; ++i) {
+		Frame * lFrame = AllFrames ? MainData->GetFrame(i) : MainData->GetCurrentFramePtr();
 		text = mmp::Format("%f", lFrame->GetTime());
 		Buffer->PutText(text.c_str());
 		if (PlotTE) {
@@ -143,9 +140,6 @@ void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs
 			} Buffer->PutText("\t");
 		}
 		Buffer->WriteLine("", true);
-
-		lFrame = lFrame->GetNextFrame();
-		if (!lFrame) break;
 	}
 }
 void WriteFrequencies(BufferFile & out, const MoleculeData & data) {
@@ -185,7 +179,7 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 	std::string text;
 
 	const Frame * lFrame;
-	lFrame = MainData->GetFirstFrame();
+	lFrame = MainData->GetFrame(0);
 	long NumFrames = MainData->GetNumFrames();
 	if (!AllFrames) {
 		lFrame = MainData->GetCurrentFramePtr();
@@ -252,6 +246,7 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 		}
 	} else {	
 		for (long i=0; i<NumFrames; ++i) {
+				if (AllFrames) lFrame = MainData->GetFrame(i);
 				const mpAtom * lAtoms = lFrame->GetAtomData();
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
@@ -272,8 +267,6 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 				}
 				Buffer->WriteLine("", true);
 			}
-			lFrame = lFrame->GetNextFrame();
-			if (!lFrame) break;
 		}
 	}
 }

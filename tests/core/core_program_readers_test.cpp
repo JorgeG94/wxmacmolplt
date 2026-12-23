@@ -96,8 +96,9 @@ struct Loaded {
 	}
 	std::string Message() const { return reader.AbortMessage() ? reader.AbortMessage() : ""; }
 	Frame & At(long index) {
-		Frame * frame = data.GetFirstFrame();
-		while (index-- > 0 && frame->GetNextFrame()) frame = frame->GetNextFrame();
+		long last = data.GetNumFrames() - 1;
+		if (index < last) last = index < 0 ? 0 : index;
+		Frame * frame = data.GetFrame(last);
 		return *frame;
 	}
 	/// Refused, with a message that holds text.
