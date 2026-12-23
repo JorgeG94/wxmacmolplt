@@ -738,6 +738,21 @@ static void CheckCMLBasisCounts() {
 	}
 }
 
+/// A gradient matrix with more rows than its text can hold gives no vectors;
+/// nothing is allocated for them and the file is read.
+static void CheckCMLGradientRows() {
+	MoleculeData data(NULL);
+	const long status =
+		ReadCML(std::string("<molecule>") + kTwoAtoms +
+					"<list><Gradient><matrix title=\"Cartesian Gradient\" columns=\"3\" "
+					"rows=\"1000000000000000\">0 0 0 0 0 0</matrix></Gradient></list>"
+					"</molecule>",
+				data);
+	const GradientData * gradient = status > 0 ? CoreAccess::Gradient(data) : NULL;
+	Check(status > 0 && (!gradient || !gradient->GradientVectorAvailable(2)),
+		  "a gradient with impossible rows is left out (status " + std::to_string(status) + ")");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -765,5 +780,6 @@ int main(int argc, char ** argv) {
 	CheckCMLShortRotationMatrix();
 	CheckCMLOrbitalCounts();
 	CheckCMLBasisCounts();
+	CheckCMLGradientRows();
 	return gFailures ? 1 : 0;
 }

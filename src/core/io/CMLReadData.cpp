@@ -312,7 +312,7 @@ void GradientData::ReadXML(XMLElement * grad) {
 										if (cols == 3) {	//should always be exactly 3 cols
 											if (child->getAttributeValue(CML_convert(rowsAttr), rows)) {
 												const char * value = child->getValue();
-												if (rows > 0 && value) {
+												if (rows > 0 && CountFitsText(*child, rows)) {
 													CartesianGradient.assign(static_cast<size_t>(rows), CPoint3D());
 													int pos = 0, nchar;
 													for (int j=0; j<rows; j++) {
@@ -320,11 +320,11 @@ void GradientData::ReadXML(XMLElement * grad) {
 																		   &(CartesianGradient[j].x),
 																		   &(CartesianGradient[j].y),
 																		   &(CartesianGradient[j].z), &nchar);
-														pos += nchar;
-														if (count != 3) {
+														if (count != 3) { //%n is then not stored
 															CartesianGradient.clear();
 															break;
 														}
+														pos += nchar;
 													}
 													DeriveSummaryFromVectors();
 												}
