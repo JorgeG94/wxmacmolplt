@@ -216,16 +216,16 @@ void MoleculeData::StickCoordinates(void) {
 	InitRotationMatrix(TotalRotation);
 }
 
-// Rotate the current frame's vectors, surfaces and normal modes, and move its
-// atoms from p to transform applied to (p - pivot).
+// Move the current frame's atoms and surfaces from p to transform applied to
+// (p - pivot), and rotate its MO vectors and normal modes.
 void MoleculeData::TransformCurrentFrame(Matrix4D transform, const CPoint3D & pivot) {
 	if (cFrame->Orbs.size() > 0) {	// rotate any MO vectors and update the surface list
 		for (const auto & OrbSet : cFrame->Orbs)
 			OrbSet->RotateVectors(transform, Basis.get(), cFrame->GetNumAtoms());
-		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces)
-			lSurface->RotateSurface(transform);
 	}
-		// rotate any frequencies
+	for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces)
+		lSurface->RotateSurface(transform, pivot);
+	// rotate any frequencies
 	if (cFrame->Vibs) {
 		std::vector<CPoint3D> & Modes = cFrame->Vibs->NormMode;
 		CPoint3D NMode;

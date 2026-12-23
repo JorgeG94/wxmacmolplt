@@ -137,7 +137,7 @@ static void TestContourGrowth() {
 		  && Access::Values(surface).empty(), "FreeContour releases every contour array");
 	Check(surface.GridAvailable(), "FreeContour keeps the grid");
 	Matrix4D identity = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
-	surface.RotateSurface(identity);
+	surface.RotateSurface(identity, CPoint3D(0.0f, 0.0f, 0.0f));
 	Check(!surface.GridAvailable(), "rotating discards the grid");
 }
 

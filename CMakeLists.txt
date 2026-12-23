@@ -175,6 +175,15 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/frame-path
         COMMAND core_frame_path_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_surface_move_test tests/core/core_surface_move_test.cpp)
+    target_link_libraries(core_surface_move_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_surface_move_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/surface-move
+        COMMAND core_surface_move_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/samples/water.log)
+
     add_executable(core_geometries_test tests/core/core_geometries_test.cpp)
     target_link_libraries(core_geometries_test PRIVATE macmolplt_core)
     if(MSVC)

@@ -89,6 +89,7 @@ class Surf1DBase : public Surface {
 		 * @param eft File type selector (currently unused)
 		 */
 		virtual void Export(BufferFile * Buffer, exportFileType eft);
+		virtual void RotateSurface(const Matrix4D transform, const CPoint3D & pivot);
 		inline bool ContourBothPosNeg(void) const {return (SurfOptions & 1) != 0;};
 		inline void SetContourBothPosNeg(bool NewVal) { SurfOptions = (SurfOptions & ~(1 << 1)) | (((int) NewVal) << 1); }
 		inline float GetMaxValue(void) const { return MaxContourValue; }
@@ -159,7 +160,7 @@ class Surf2DBase : public Surface {
 		virtual bool Needs2DPlane(void) const;
 		virtual bool NeedsUpdateDuringRotation(void) const {return ((SurfOptions&2)!=0);};
 		virtual void RotateEvent(MoleculeData * MainData);
-		virtual void RotateSurface(Matrix4D RotationMatrix);
+		virtual void RotateSurface(const Matrix4D transform, const CPoint3D & pivot);
 		inline bool GridAvailable(void) const {return !Grid.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
 		virtual void Export(BufferFile * Buffer, exportFileType eft);
@@ -292,7 +293,10 @@ class Surf3DBase : public Surface {
 		inline bool ContourAvail(void) const {return !ContourHndl.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
 		virtual void Export(BufferFile * Buffer, exportFileType eft);
-		virtual void RotateSurface(Matrix4D RotationMatrix);
+		/// A shift takes the grid and mesh along. Otherwise (a rotation, which the
+		/// grid's fixed axes cannot follow, or no movement) they are dropped and
+		/// only the centre of the box moves.
+		virtual void RotateSurface(const Matrix4D transform, const CPoint3D & pivot);
 		void SetSurfaceColor(const float & surfaceValue, const RGBColor * pColor, const RGBColor * nColor, float & red, float & green, float & blue) const; //Pass the value/Max, does not need to between 1 and -1
 			virtual long getTriangleCount(void) const {return (NumPosContourTriangles+NumNegContourTriangles);};
 		/* virtual long ExportPOV(MoleculeData *lData, WinPrefs *Prefs, BufferFile *Buffer) { */

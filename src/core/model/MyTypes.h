@@ -710,7 +710,12 @@ class Surface {
 			return 0;
 		}
 	//	void ExportToFile(void);
-		virtual void RotateSurface(Matrix4D RotationMatrix);
+		/**
+		 * The molecule's coordinates were moved for good, a position p going to
+		 * transform applied to (p - pivot): move what the surface places in the
+		 * molecule in the same way.
+		 */
+		virtual void RotateSurface(const Matrix4D transform, const CPoint3D & pivot);
 		virtual bool ExportPossible(void) const {return false;};
 		virtual bool NeedsUpdateDuringRotation(void) const {return false;};
 		virtual void Draw2D(MoleculeData * lData, long hoffset, long voffset, float scale);

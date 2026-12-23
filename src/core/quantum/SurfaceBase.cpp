@@ -88,8 +88,28 @@ void Surface::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	Buffer->Write("Export not supported for the chosen surface type", true);
 	Buffer->Flush();
 }
-void Surface::RotateSurface(Matrix4D /*RotationMatrix*/) {
+void Surface::RotateSurface(const Matrix4D /*transform*/, const CPoint3D & /*pivot*/) {}
+
+namespace {
+
+// Where a position goes under Surface::RotateSurface.
+CPoint3D MovedPoint(const Matrix4D transform, const CPoint3D & point, const CPoint3D & pivot) {
+	CPoint3D result;
+	Rotate3DPt(transform, point - pivot, &result);
+	return result;
 }
+
+// Whether the transform turns nothing, so that it is at most a shift.
+bool IsTranslation(const Matrix4D transform) {
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			if (std::fabs(transform[i][j] - (i == j ? 1.0f : 0.0f)) > 1.0e-5f) return false;
+		}
+	}
+	return true;
+}
+
+} // namespace
 /**
   * Exports surface data to our text file type	
   * This can effectively only be called by Surf3DBase objects
@@ -313,14 +333,21 @@ void Surf2DBase::RotateEvent(MoleculeData * MainData) {
 			FreeGrid();
 	}
 }
-void Surf2DBase::RotateSurface(Matrix4D RotationMatrix) {
-		CPoint3D temp;
-	Rotate3DPt(RotationMatrix, Origin, &temp);
-	Origin = temp;
-	Rotate3DOffset(RotationMatrix, XInc, &temp);
+// The grid values go with the plane, so they stay valid.
+void Surf2DBase::RotateSurface(const Matrix4D transform, const CPoint3D & pivot) {
+	Origin = MovedPoint(transform, Origin, pivot);
+	CPoint3D temp;
+	Rotate3DOffset(transform, XInc, &temp);
 	XInc = temp;
-	Rotate3DOffset(RotationMatrix, YInc, &temp);
+	Rotate3DOffset(transform, YInc, &temp);
 	YInc = temp;
+	MeshChanged();
+}
+
+void Surf1DBase::RotateSurface(const Matrix4D transform, const CPoint3D & pivot) {
+	Start = MovedPoint(transform, Start, pivot);
+	End = MovedPoint(transform, End, pivot);
+	MeshChanged();
 }
 
 void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
@@ -620,6 +647,10 @@ Surf3DBase::Surf3DBase(WinPrefs * Prefs) {
 	MaxMEPValue = 0.1f;
 }
 Surf3DBase::Surf3DBase(void) : Surface() {
+	//ReadXML replaces these
+	Origin = CPoint3D(0.0f, 0.0f, 0.0f);
+	XGridInc = YGridInc = ZGridInc = 0.0f;
+	NumGridPoints = NumXGridPoints = NumYGridPoints = NumZGridPoints = 0;
 	NumVertices = NumPosContourTriangles = NumNegContourTriangles = 0;
 	GridMin = GridMax = 0;
 	Mode = 0;
@@ -741,7 +772,19 @@ void Surf3DBase::AllocateNormals(long NumPoints) {
 };
 //The grid and contour are not rotated, just cleared. Thus the
 //surface must be manually updated later.
-void Surf3DBase::RotateSurface(Matrix4D /*RotationMatrix*/) {
+void Surf3DBase::RotateSurface(const Matrix4D transform, const CPoint3D & pivot) {
+	const CPoint3D shift = MovedPoint(transform, CPoint3D(0.0f, 0.0f, 0.0f), pivot);
+	if (IsTranslation(transform) && (shift.x != 0.0f || shift.y != 0.0f || shift.z != 0.0f)) {
+		Origin += shift;
+		for (CPoint3D & vertex : ContourHndl) vertex += shift;
+		MeshChanged();
+		return;
+	}
+	//A grid that was fixed by the user is recalculated where Origin says
+	const CPoint3D half(0.5f * XGridInc * std::max(NumXGridPoints - 1, 0L),
+						0.5f * YGridInc * std::max(NumYGridPoints - 1, 0L),
+						0.5f * ZGridInc * std::max(NumZGridPoints - 1, 0L));
+	Origin = MovedPoint(transform, Origin + half, pivot) - half;
 	FreeContour();
 	FreeGrid();
 }
