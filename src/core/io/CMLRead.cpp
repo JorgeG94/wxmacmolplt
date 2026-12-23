@@ -1023,8 +1023,8 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 				id2 = it->second;
 			}
 			BondOrder b = kSingleBond;
-			if (ordrref) {
-				sscanf(&(ordrref[ordpos]), "%s%n", ordr.data(), &nchar);
+			//Bonds beyond the end of the order list are single, as without one.
+			if (ordrref && sscanf(&(ordrref[ordpos]), "%s%n", ordr.data(), &nchar) == 1) {
 				ordpos += nchar;
 				if (! CML_convert(ordr.data(), b)) {
 					if (b == kUnknownBond) continue;

@@ -602,6 +602,36 @@ static void CheckCMLShortAtomIds() {
 		  "a short atom id list leaves the other atoms unnamed");
 }
 
+/// Bonds given as attribute lists, with fewer orders than bonds: the list is
+/// not read past its end (valgrind), and the bonds without one are single.
+static void CheckCMLShortBondOrders() {
+	std::string atoms = "<atomArray>";
+	std::string first, second;
+	for (int i = 0; i < 20; i++) {
+		const std::string id = "the-hydrogen-atom-" + std::to_string(i);
+		atoms += "<atom id=\"" + id + "\" elementType=\"H\" x3=\"" + std::to_string(i) +
+				 "\" y3=\"0\" z3=\"0\"/>";
+		if (i > 0) {
+			first += "the-hydrogen-atom-0 ";
+			second += id + " ";
+		}
+	}
+	MoleculeData data(NULL);
+	const long status =
+		ReadCML("<molecule>" + atoms + "</atomArray><bondArray atomRef1=\"" + first +
+					"\" atomRef2=\"" + second + "\" order=\"D\"/></molecule>",
+				data);
+	const Frame * frame = data.GetFrame(0);
+	bool ok = status > 0 && frame->GetNumBonds() == 19;
+	if (ok) {
+		ok = frame->GetBondOrder(0) == kDoubleBond;
+		for (long i = 1; i < frame->GetNumBonds(); i++)
+			ok = ok && frame->GetBondOrder(i) == kSingleBond;
+	}
+	Check(ok, "a short bond order list leaves the other bonds single (" +
+				  std::to_string(frame->GetNumBonds()) + " bonds)");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -625,5 +655,6 @@ int main(int argc, char ** argv) {
 	CheckCMLZMatrix();
 	CheckCMLFragmentIdCount();
 	CheckCMLShortAtomIds();
+	CheckCMLShortBondOrders();
 	return gFailures ? 1 : 0;
 }
