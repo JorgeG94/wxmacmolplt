@@ -156,7 +156,8 @@ class MOPacInternals {
 		/**
 		 * Add an internal coordinate with a specific value. 
 		 * @param whichAtom The target atom.
-		 * @param connectedAtom The index of the reference atom
+		 * @param connectedAtom The index of the reference atom; ignored unless it is
+		 *		an atom before whichAtom.
 		 * @param type 0 for bond atom, 1 for bond angle atom, 2 for dihedral atom.
 		 * @param value The coordinate value.
 		 */

@@ -37,6 +37,15 @@ namespace {
 const char * const kFramesDiffer = "Sorry each frame must have the same number and order of atoms "
 								   "in order to fit an animation path.";
 
+/// Whether the connections a z-matrix line needs (none for the first atom, one
+/// more for each of the next three) all name an atom above it.
+bool ConnectionsAreEarlier(int atom, int con1, int con2, int con3) {
+	const auto earlier = [atom](int connection) {
+		return (connection >= 0) && (connection < atom);
+	};
+	return earlier(con1) && ((atom < 2) || earlier(con2)) && ((atom < 3) || earlier(con3));
+}
+
 } // namespace
 
 #if defined(WIN32)
@@ -810,15 +819,17 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 			con1--;
 			con2--;
 			con3--;
-			if (con1 >= iline) break;
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
+				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
+								"it and the atoms after it are ignored.",
+								iline + 1);
+				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
+				break;
+			}
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength*unitConversion);
 			if (iline > 1) {
-				if (con2 >= iline) break;
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
-				if (iline > 2) {
-					if (con3 >= iline) break;
-					mInts->AddInternalCoordinate(iline, con3, 2, bondDihedral);
-				}
+				if (iline > 2) mInts->AddInternalCoordinate(iline, con3, 2, bondDihedral);
 			}
 		}
 		iline++;
@@ -964,15 +975,17 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 			con1--;
 			con2--;
 			con3--;
-			if (con1 >= iline) break;
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
+				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
+								"it and the atoms after it are ignored.",
+								iline + 1);
+				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
+				break;
+			}
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength);
 			if (iline > 1) {
-				if (con2 >= iline) break;
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
-				if (iline > 2) {
-					if (con3 >= iline) break;
-					mInts->AddInternalCoordinate(iline, con3, 2, bondDihedral);
-				}
+				if (iline > 2) mInts->AddInternalCoordinate(iline, con3, 2, bondDihedral);
 			}
 		}
 		iline++;
@@ -1002,7 +1015,9 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		char		token[kMaxLineLength], Line[kMaxLineLength];
 		float		bondLength, bondAngle, bondDihedral;
 		int			AtomType;
-		int			j1, j2, j3, con1, con2, con3;
+		int j1, j2, j3 = 1; //j3 is the default second connection of the third atom
+		//A connection the line does not give is refused below
+		int con1 = 0, con2 = 0, con3 = 0;
 		Buffer->GetLine(Line);
 		int readCount = sscanf(Line, "%s %f %d %f %d %f %d %d %d %d", token, &bondLength, &j1, &bondAngle, &j2,
 			   &bondDihedral, &j3, &con1, &con2, &con3);
@@ -1029,7 +1044,13 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 			con1--;
 			con2--;
 			con3--;
-			if (con1 >= iline) break;
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
+				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
+								"it and the atoms after it are ignored.",
+								iline + 1);
+				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
+				break;
+			}
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength*unitConversion);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);

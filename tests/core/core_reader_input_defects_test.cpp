@@ -897,6 +897,57 @@ static void CheckCurrentMode() {
 	Check(vibs->NormMode.empty(), "inverting with no modes does nothing");
 }
 
+/// A z-matrix line may only refer to atoms above it. Any other index ends the
+/// z-matrix there: the atoms before the line are kept, none is placed from it.
+static void CheckZMatrixConnections() {
+	enum Format { kGaussianStyle, kGamessUK, kMopac };
+	const auto read = [](Format format, const std::string & lines) {
+		const std::string text = format == kGaussianStyle ? lines + " $END\n"
+								 : format == kGamessUK    ? "ZMAT\n" + lines + "END\n"
+														  : lines;
+		MoleculeData data(NULL);
+		TextBuffer buffer(text);
+		if (format == kGaussianStyle)
+			data.ParseZMatrix(&buffer.file, 4, gPreferences);
+		else if (format == kGamessUK)
+			data.ParseGAMESSUKZMatrix(&buffer.file, gPreferences);
+		else
+			data.ParseMOPACZMatrix(&buffer.file, 4, gPreferences);
+		return data.GetCurrentFramePtr()->GetNumAtoms();
+	};
+	const std::string two = "O\nH 1 0.96\n";
+	const std::string three = two + "H 1 0.96 2 104.5\n";
+	for (const Format format : {kGaussianStyle, kGamessUK}) {
+		const std::string name = format == kGaussianStyle ? "z-matrix: " : "GAMESS-UK z-matrix: ";
+		Check(read(format, three + "H 1 0.96 2 104.5 3 120\n") == 4,
+			  name + "four good lines are read");
+		Check(read(format, "O\nH 0 0.96\n") == 1, name + "bond to atom 0");
+		for (const char * bond : {"0", "-7", "3", "9"}) {
+			Check(read(format, two + "H " + bond + " 0.96 1 104.5\n") == 2,
+				  name + "third atom bonded to atom " + bond);
+		}
+		Check(read(format, two + "H 1 0.96 0 104.5\n") == 2, name + "angle to atom 0");
+		Check(read(format, three + "H 1 0.96 2 104.5 -1 120\n") == 3, name + "dihedral to atom -1");
+		Check(read(format, three + "H 1 0.96 2 104.5 4 120\n") == 3, name + "dihedral to itself");
+	}
+	const std::string mopac = "O\nH 0.96\nH 0.96 1 104.5 1 2 1\n";
+	Check(read(kMopac, mopac + "H 0.96 1 104.5 1 90 1 1 2 3\n") == 4,
+		  "MOPAC z-matrix: four good lines are read");
+	Check(read(kMopac, "O\nH 0.96\nH 0.96 1 104.5 1 0 1\n") == 2,
+		  "MOPAC z-matrix: third atom bonded to atom 0");
+	Check(read(kMopac, mopac + "H 0.96 1 104.5 1 90 1 1 2 -1\n") == 3,
+		  "MOPAC z-matrix: dihedral to atom -1");
+	Check(read(kMopac, mopac + "H 0.96 1 104.5 1 90\n") == 3,
+		  "MOPAC z-matrix: connections missing");
+
+	// The same rule holds for any caller of the storage itself.
+	MOPacInternals internals(12);
+	for (const long connection : {-1L, 2L, 3L})
+		internals.AddInternalCoordinate(2, connection, 0, 1.0f);
+	Check(internals.GetConnection(2, 0) == 0,
+		  "a connection that is not an earlier atom is not stored");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -929,5 +980,6 @@ int main(int argc, char ** argv) {
 	CheckFrequencyLineEnd();
 	CheckMKLModes();
 	CheckCurrentMode();
+	CheckZMatrixConnections();
 	return gFailures ? 1 : 0;
 }
