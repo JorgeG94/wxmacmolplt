@@ -226,6 +226,8 @@ const char * OrbitalRec::getOrbitalTypeText(void) const {
 			return "VB2000 Localized Molecular Orbitals";
 		case VB2000MolecularOrbital:
 			return "VB2000 Molecular Orbitals";
+		case unknownOrbitalType: // a Molden file does not say what its orbitals are
+			return "Molecular Orbitals";
 		default:
 			LogMessage("Unhandled orbital type in GetOrbitalTypeText");
 			break;

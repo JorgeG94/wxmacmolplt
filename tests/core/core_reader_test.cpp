@@ -14,6 +14,7 @@
 #include "Internals.h"
 #include "Prefs.h"
 #include "BasisSet.h"
+#include "Messages.h"
 #include "Progress.h"
 #include "BFiles.h"
 #include "FileReader.h"
@@ -711,6 +712,16 @@ static void CheckLongOrbitalLabels() {
 		return orbs.SymType == expected && orbs.SymTypeB == expected;
 	};
 	Check(read && labelled(data), "long Molden orbital labels are read and cut at the limit");
+
+	static long messages = 0;
+	messages = 0;
+	SetMessageSink([](MessageLevel, const char *) { messages++; });
+	const std::string type =
+		labelled(data) ? data.GetCurrentFramePtr()->GetOrbitalSetVector()[0]->getOrbitalTypeText()
+					   : "";
+	SetMessageSink(nullptr);
+	Check(type == "Molecular Orbitals" && messages == 0,
+		  "Molden orbitals have a name without a message");
 	MoleculeData copy(NULL);
 	const bool back = read && CMLRoundTrip(data, copy);
 	if (back) copy.SetCurrentFrame(1);
