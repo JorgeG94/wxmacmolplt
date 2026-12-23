@@ -7,6 +7,10 @@ rewrite of MacMolPlt by Brett Bode's research group at Iowa State University.
 The source code is released under the terms of the LICENSE file in this
 directory.
 
+*Subwindow > Metalquicha and terco Input* writes input files for metalquicha
+(`.json`) and terco (`.toml` with its `.xyz`) from the molecule on show, with a
+live preview and a list of what the program would refuse.
+
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.
 

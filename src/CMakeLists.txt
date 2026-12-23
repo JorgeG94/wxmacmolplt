@@ -199,6 +199,7 @@ set(MMP_SOURCES
     app/myPrefs.cpp
     app/preview_canvas.cpp
     app/printoptions.cpp
+    app/programinputdialog.cpp
     app/selectfiletype.cpp
     app/setPreference.cpp
     app/setbondlength.cpp
@@ -290,6 +291,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/MolDisplayWin.h
             app/mpGLCanvas.cpp
             app/mpGLCanvas.h
+            app/programinputdialog.cpp
+            app/programinputdialog.h
             app/WindowProjection.cpp
             render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")
