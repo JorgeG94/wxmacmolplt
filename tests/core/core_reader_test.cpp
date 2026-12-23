@@ -13,12 +13,14 @@
 #include "Gradient.h"
 #include "Internals.h"
 #include "Prefs.h"
+#include "BasisSet.h"
 #include "Progress.h"
 #include "BFiles.h"
 #include "FileReader.h"
 #include "Scene.h"
 #include "MyTypes.h"
 #include "GlobalExceptions.h"
+#include "OrbitalsInternal.h"
 #include "TestPrefs.h"
 
 #include <cmath>
@@ -537,6 +539,149 @@ static void CheckFile(const std::string & dir, const char * file, long frames, l
 			  name + " energy == " + std::to_string(energy));
 }
 
+/// The powers of x, y and z of a Cartesian function.
+struct Powers {
+	int x, y, z;
+};
+
+/// The s, p, d, f and g functions in the order the Molden format defines.
+static const std::vector<Powers> & MolDenShell(int l) {
+	static const std::vector<Powers> kShells[5] = {
+		{{0, 0, 0}},
+		{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}},
+		{{2, 0, 0}, {0, 2, 0}, {0, 0, 2}, {1, 1, 0}, {1, 0, 1}, {0, 1, 1}},
+		{{3, 0, 0},
+		 {0, 3, 0},
+		 {0, 0, 3},
+		 {1, 2, 0},
+		 {2, 1, 0},
+		 {2, 0, 1},
+		 {1, 0, 2},
+		 {0, 1, 2},
+		 {0, 2, 1},
+		 {1, 1, 1}},
+		{{4, 0, 0},
+		 {0, 4, 0},
+		 {0, 0, 4},
+		 {3, 1, 0},
+		 {3, 0, 1},
+		 {1, 3, 0},
+		 {0, 3, 1},
+		 {1, 0, 3},
+		 {0, 1, 3},
+		 {2, 2, 0},
+		 {2, 0, 2},
+		 {0, 2, 2},
+		 {2, 1, 1},
+		 {1, 2, 1},
+		 {1, 1, 2}}};
+	return kShells[l];
+}
+
+/// The individually normalized primitive Gaussian x^i y^j z^k exp(-a r^2).
+static double CartesianGaussian(const Powers & p, double a, double x, double y, double z) {
+	auto oddFactorial = [](int n) {
+		double result = 1.0;
+		for (int k = 2 * n - 1; k > 1; k -= 2) result *= k;
+		return result;
+	};
+	const double norm = std::pow(2.0 * a / std::acos(-1.0), 0.75) *
+						std::sqrt(std::pow(4.0 * a, p.x + p.y + p.z) /
+								  (oddFactorial(p.x) * oddFactorial(p.y) * oddFactorial(p.z)));
+	return norm * std::pow(x, p.x) * std::pow(y, p.y) * std::pow(z, p.z) *
+		   std::exp(-a * (x * x + y * y + z * z));
+}
+
+/// The coefficients of a Molden file come in the Molden order of the Cartesian functions and are
+/// stored in the internal one, which differs for f shells.
+static void CheckMolDenFunctionOrder() {
+	// Where each Molden f function (in Molden order) goes in the internal order.
+	const long kInternalF[10] = {0, 1, 2, 5, 3, 4, 7, 8, 6, 9};
+	const double exponent = 0.8;
+	// Two atoms, so that the second f shell does not start where the first one does.
+	const std::vector<std::vector<int>> atomShells = {{0, 1, 2, 3, 4}, {0, 3}};
+	std::string gto = "[GTO]\n";
+	std::vector<long> internal; // the internal position of each function of the file
+	for (size_t atom = 0; atom < atomShells.size(); atom++) {
+		gto += std::to_string(atom + 1) + " 0\n";
+		for (int l : atomShells[atom]) {
+			gto += std::string(1, "spdfg"[l]) + " 1 1.00\n 0.8 1.0\n";
+			const long start = static_cast<long>(internal.size());
+			for (long f = 0; f < static_cast<long>(MolDenShell(l).size()); f++)
+				internal.push_back(start + (l == 3 ? kInternalF[f] : f));
+		}
+		gto += "\n";
+	}
+	const long nBasis = static_cast<long>(internal.size());
+
+	std::string mo = "[MO]\n";
+	auto orbital = [&](const char * spin, const std::vector<float> & coefficients) {
+		mo += std::string(" Sym= A\n Ene= -1.0\n Spin= ") + spin + "\n Occup= 1.0\n";
+		for (long i = 0; i < nBasis; i++)
+			mo += std::to_string(i + 1) + " " + std::to_string(coefficients[i]) + "\n";
+	};
+	std::vector<float> alpha(nBasis), beta(nBasis);
+	for (long i = 0; i < nBasis; i++) {
+		alpha[i] = static_cast<float>(i + 1);
+		beta[i] = -static_cast<float>(i + 1);
+	}
+	orbital("Alpha", alpha);
+	orbital("Beta", beta);
+	// Then one orbital for each d, f and g function of the first atom (functions 4 to 34).
+	const long firstUnit = 4, units = 31;
+	for (long i = 0; i < units; i++) {
+		std::vector<float> unit(nBasis, 0.0f);
+		unit[firstUnit + i] = 1.0f;
+		orbital("Alpha", unit);
+	}
+
+	const std::string path = "core_reader_test_order.molden";
+	std::ofstream(path, std::ios::binary)
+		<< "[Molden Format]\n[Atoms] Angs\nO 1 8 0.0 0.0 0.0\nH 2 1 0.0 0.0 1.0\n"
+		<< gto << mo;
+	MoleculeData data(NULL);
+	const bool read = Read(path, data);
+	std::remove(path.c_str());
+	const Frame * frame = read ? data.GetCurrentFramePtr() : nullptr;
+	if (!frame || frame->GetOrbitalSetVector().empty() || !data.GetBasisSet()) {
+		Check(false, "Molden s to g orbitals read");
+		return;
+	}
+	const OrbitalRec & orbs = *frame->GetOrbitalSetVector()[0];
+	Check(orbs.NumBasisFunctions == nBasis && orbs.NumAlphaOrbs == units + 1 &&
+			  orbs.NumBetaOrbs == 1,
+		  "Molden s to g orbitals read");
+	if (orbs.NumBasisFunctions != nBasis || orbs.NumAlphaOrbs != units + 1 || orbs.NumBetaOrbs != 1)
+		return;
+
+	bool alphaOrdered = true, betaOrdered = true;
+	for (long i = 0; i < nBasis; i++) {
+		alphaOrdered = alphaOrdered && orbs.Vectors[internal[i]] == alpha[i];
+		betaOrdered = betaOrdered && orbs.VectorsB[internal[i]] == beta[i];
+	}
+	Check(alphaOrdered, "Molden alpha coefficients are stored in the internal function order");
+	Check(betaOrdered, "Molden beta coefficients are stored in the internal function order");
+
+	// Each unit orbital is its Molden function, at points off every axis and plane (Bohr).
+	const float points[][3] = {{0.3f, -0.5f, 0.7f}, {-0.9f, 0.4f, 0.2f}, {0.6f, 0.8f, -0.4f}};
+	long unit = 1;
+	for (int l = 2; l <= 4; l++) {
+		for (const Powers & p : MolDenShell(l)) {
+			bool same = true;
+			for (const float * r : points) {
+				const float value = CalculateMOAmplitude(
+					r[0], r[1], r[2], frame->GetAtomData(), data.GetBasisSet(),
+					orbs.Vectors.data() + unit * nBasis, frame->GetNumAtoms(), false);
+				same = same &&
+					   std::fabs(value - CartesianGaussian(p, exponent, r[0], r[1], r[2])) < 1.0e-5;
+			}
+			Check(same, "Molden function x" + std::to_string(p.x) + " y" + std::to_string(p.y) +
+							" z" + std::to_string(p.z) + " has its value");
+			unit++;
+		}
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -549,6 +694,7 @@ int main(int argc, char ** argv) {
 	CheckEmptyFileBufferThrows();
 	CheckOrbitalResize();
 	CheckOrbitalOwnership();
+	CheckMolDenFunctionOrder();
 	CheckFrameMemorySetup();
 	CheckDefaultConstructedMembers();
 	std::string src(argv[2]);

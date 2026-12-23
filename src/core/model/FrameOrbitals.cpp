@@ -16,6 +16,7 @@
 #include "MyTypes.h"
 #include "myFiles.h"
 #include "Frame.h"
+#include "BasisSet.h"
 #include "Progress.h"
 #include "Prefs.h"
 #include "Gradient.h"
@@ -542,7 +543,23 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	}
 	return NULL;
 }
-void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
+/// Puts the Cartesian f coefficients of a Molden vector (xxx yyy zzz xyy xxy xxz xzz yzz yyz xyz) in
+/// the internal order (xxx yyy zzz xxy xxz xyy yyz xzz yzz xyz, see ShellAngularF). The Molden order
+/// of the s, p, d and g functions is the internal one; it defines none for h and i.
+static void OrderMolDenFFunctions(const BasisSet & basis, float * vector) {
+	constexpr int kSource[10] = {0, 1, 2, 4, 5, 3, 8, 6, 7, 9};
+	long start = 0;
+	for (const BasisShell & shell : basis.Shells) {
+		if (shell.ShellType == FShell) {
+			float molden[10];
+			std::copy_n(vector + start, 10, molden);
+			for (int i = 0; i < 10; i++) vector[start + i] = molden[kSource[i]];
+		}
+		start += shell.GetNumFuncs(false);
+	}
+}
+void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis) {
+	const long NumFuncs = basis.GetNumBasisFuncs(false);
 	//We don't have a lot of information about the orbitals so assume the largest case
 
 	std::unique_ptr<OrbitalRec> OrbSet;
@@ -620,6 +637,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					vector[i] = vec;
 				} else throw DataError();
 			}
+			OrderMolDenFFunctions(basis, vector);
 			if (alphaSpin) alphaCount++;
 			else betaCount++;
 		}
