@@ -363,8 +363,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 	
 	XMLShutdown();
 	SetCurrentFrame(targetFrameNum);
-	if (errors > 0){
-//		MessageAlert("A xerces error occured parseing cml file");
+	if (errors > 0) {
 		result = 0;
 	}
 	return result;
