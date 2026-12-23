@@ -29,10 +29,6 @@
 #include <string>
 #include <string_view>
 
-/// The number an enumerator stands for: what menus index by, what a group stores
-/// in a narrower member and what a loop over the enumerators counts with.
-template <class Enum> constexpr int EnumValue(Enum value) { return static_cast<int>(value); }
-
 /** enum for the set of GAMESS run types. */
 enum class TypeOfRun : int {
 	InvalidRunType = 0,

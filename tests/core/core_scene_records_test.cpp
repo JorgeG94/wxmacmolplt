@@ -202,13 +202,18 @@ static void CheckVectorStart(MoleculeData & data) {
 }
 
 static void CheckAnnotationTypes(MoleculeData & data) {
-	Check(ToSceneAnnotationType(MP_ANNOTATION_MARKER) == SceneAnnotationType::Marker &&
-		  ToSceneAnnotationType(MP_ANNOTATION_LENGTH) == SceneAnnotationType::Length &&
-		  ToSceneAnnotationType(MP_ANNOTATION_ANGLE) == SceneAnnotationType::Angle &&
-		  ToSceneAnnotationType(MP_ANNOTATION_DIHEDRAL) == SceneAnnotationType::Dihedral,
+	Check(ToSceneAnnotationType(AnnotationType::MP_ANNOTATION_MARKER) ==
+				  SceneAnnotationType::Marker &&
+			  ToSceneAnnotationType(AnnotationType::MP_ANNOTATION_LENGTH) ==
+				  SceneAnnotationType::Length &&
+			  ToSceneAnnotationType(AnnotationType::MP_ANNOTATION_ANGLE) ==
+				  SceneAnnotationType::Angle &&
+			  ToSceneAnnotationType(AnnotationType::MP_ANNOTATION_DIHEDRAL) ==
+				  SceneAnnotationType::Dihedral,
 		  "annotation types convert one to one");
-	Check(ToSceneAnnotationType(MP_ANNOTATION) == SceneAnnotationType::Unknown &&
-		  ToSceneAnnotationType(99) == SceneAnnotationType::Unknown,
+	Check(ToSceneAnnotationType(AnnotationType::MP_ANNOTATION) == SceneAnnotationType::Unknown &&
+			  ToSceneAnnotationType(static_cast<AnnotationType>(99)) ==
+				  SceneAnnotationType::Unknown,
 		  "the generic and unknown annotation types are Unknown");
 	SceneBuilderTestAccess::AddAnnotations(data);
 	const std::vector<SceneAnnotation> annotations =

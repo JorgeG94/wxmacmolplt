@@ -494,7 +494,7 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 		// only the magnitude of the vector can change.  We do this by
 		// project the mouse's position in object space onto the vector between
 		// the two atoms.
-		case MP_ANNOTATION_LENGTH: {
+		case AnnotationType::MP_ANNOTATION_LENGTH: {
 
 			long shifter_id;		// The id of the atom being moved
 			CPoint3D shifter_pos;    //   and its position.
@@ -558,7 +558,6 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 			}
 
 			break;
-
 		}
 
 		// If we're dealing with an angle annotation, we confine translation to
@@ -570,7 +569,7 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 		// projecting the mouse's position in object space onto the plane
 		// defined by the three atoms, and projecting that plane position onto
 		// the circle.
-		case MP_ANNOTATION_ANGLE: {
+		case AnnotationType::MP_ANNOTATION_ANGLE: {
 
 			long atom1_id;         // ID of one non-vertex atom
 			CPoint3D atom1_pos;   //   and its position.
@@ -685,7 +684,6 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 			}
 
 			break;
-
 		}
 
 		// If we're dealing with a dihedral annotation, we confine translation
@@ -694,7 +692,7 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 		// central axis and with the radius determined by the atom's distance
 		// to this projection.  Effectively, this allows only the angle of
 		// the dihedral to change, with all other lengths preserved.
-		case MP_ANNOTATION_DIHEDRAL: {
+		case AnnotationType::MP_ANNOTATION_DIHEDRAL: {
 
 			CPoint3D shifted_pos;
 			long atom1_id;
@@ -829,6 +827,10 @@ void MpGLCanvas::ConstrainPosition(const long anno_id, double x, double y,
 
 			break;
 		}
+
+		// Markers and generic annotations constrain nothing.
+		default:
+			break;
 	}
 }
 
@@ -2521,8 +2523,8 @@ void MpGLCanvas::annoPopupMenu(int x, int y) {
 	mpAtom *lAtoms = mMainData->GetCurrentFramePtr()->GetAtomData();
 
 	if (MolWin->InEditMode() &&
-	    mMainData->GetAnnotation(selected)->getType() != MP_ANNOTATION_MARKER &&
-	    !mMainData->GetAnnotation(selected)->containsFragment(lAtoms)) {
+		mMainData->GetAnnotation(selected)->getType() != AnnotationType::MP_ANNOTATION_MARKER &&
+		!mMainData->GetAnnotation(selected)->containsFragment(lAtoms)) {
 		item = menu.AppendCheckItem(GL_Popup_Lock_To_Annotation,
 				                    wxT("Constrain Annotation"));
 		if (selected == mMainData->GetConstrainAnnotation()) {
@@ -2530,14 +2532,16 @@ void MpGLCanvas::annoPopupMenu(int x, int y) {
 		}
 
 		switch (mMainData->GetAnnotation(selected)->getType()) {
-			case MP_ANNOTATION_LENGTH:
+			case AnnotationType::MP_ANNOTATION_LENGTH:
 				menu.Append(GL_Popup_Set_Anno_Param, wxT("Set Length"));
 				break;
-			case MP_ANNOTATION_ANGLE:
+			case AnnotationType::MP_ANNOTATION_ANGLE:
 				menu.Append(GL_Popup_Set_Anno_Param, wxT("Set Angle"));
 				break;
-			case MP_ANNOTATION_DIHEDRAL:
+			case AnnotationType::MP_ANNOTATION_DIHEDRAL:
 				menu.Append(GL_Popup_Set_Anno_Param, wxT("Set Angle"));
+				break;
+			default:
 				break;
 		}
 	}
@@ -2557,18 +2561,20 @@ void MpGLCanvas::SetAnnotationParameter(wxCommandEvent& event) {
 	Annotation *anno = mMainData->GetAnnotation(selected);
 
 	// Markers have no parameter.
-	if (anno->getType() == MP_ANNOTATION_MARKER) {
+	if (anno->getType() == AnnotationType::MP_ANNOTATION_MARKER) {
 		return;
 	}
 
 	// Set an appropriate prompt.
 	switch (anno->getType()) {
-		case MP_ANNOTATION_LENGTH:
+		case AnnotationType::MP_ANNOTATION_LENGTH:
 			prompt.Printf(wxT("Enter length:"));
 			break;
-		case MP_ANNOTATION_ANGLE:
-		case MP_ANNOTATION_DIHEDRAL:
+		case AnnotationType::MP_ANNOTATION_ANGLE:
+		case AnnotationType::MP_ANNOTATION_DIHEDRAL:
 			prompt.Printf(wxT("Enter angle:"));
+			break;
+		default:
 			break;
 	}
 

@@ -17,19 +17,19 @@ Annotation::Annotation(const unsigned int natoms,
 
 	switch (natoms) {
 		case 1:
-			type = MP_ANNOTATION_MARKER;
+			type = AnnotationType::MP_ANNOTATION_MARKER;
 			break;
 		case 2:
-			type = MP_ANNOTATION_LENGTH;
+			type = AnnotationType::MP_ANNOTATION_LENGTH;
 			break;
 		case 3:
-			type = MP_ANNOTATION_ANGLE;
+			type = AnnotationType::MP_ANNOTATION_ANGLE;
 			break;
 		case 4:
-			type = MP_ANNOTATION_DIHEDRAL;
+			type = AnnotationType::MP_ANNOTATION_DIHEDRAL;
 			break;
 		default:
-			type = MP_ANNOTATION;
+			type = AnnotationType::MP_ANNOTATION;
 	}
 
 }
@@ -70,9 +70,7 @@ long Annotation::getAtom(const long index) const {
 
 /* ------------------------------------------------------------------------- */
 
-int Annotation::getType() const {
-	return type;
-}
+AnnotationType Annotation::getType() const { return type; }
 
 /* ------------------------------------------------------------------------- */
 

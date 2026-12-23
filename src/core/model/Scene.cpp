@@ -470,12 +470,16 @@ std::string Scene::Dump(void) const {
 	return out.str();
 }
 
-SceneAnnotationType ToSceneAnnotationType(int annotationType) {
+SceneAnnotationType ToSceneAnnotationType(AnnotationType annotationType) {
 	switch (annotationType) {
-		case MP_ANNOTATION_MARKER: return SceneAnnotationType::Marker;
-		case MP_ANNOTATION_LENGTH: return SceneAnnotationType::Length;
-		case MP_ANNOTATION_ANGLE: return SceneAnnotationType::Angle;
-		case MP_ANNOTATION_DIHEDRAL: return SceneAnnotationType::Dihedral;
+		case AnnotationType::MP_ANNOTATION_MARKER:
+			return SceneAnnotationType::Marker;
+		case AnnotationType::MP_ANNOTATION_LENGTH:
+			return SceneAnnotationType::Length;
+		case AnnotationType::MP_ANNOTATION_ANGLE:
+			return SceneAnnotationType::Angle;
+		case AnnotationType::MP_ANNOTATION_DIHEDRAL:
+			return SceneAnnotationType::Dihedral;
 		default: return SceneAnnotationType::Unknown;
 	}
 }

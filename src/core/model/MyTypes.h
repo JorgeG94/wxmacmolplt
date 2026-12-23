@@ -23,6 +23,9 @@ Added OpenGL version of Draw3D to Surface 6/2001 BMB
 /// data() of an empty vector returns, and the numeric code uses a NULL pointer for "absent".
 template <class V>
 inline auto DataOrNull(V & v) -> decltype(v.data()) {return v.empty() ? nullptr : v.data();}
+/// The number an enumerator stands for: what menus index by, what is stored in a
+/// narrower member and what a loop over the enumerators counts with.
+template <class Enum> constexpr int EnumValue(Enum value) { return static_cast<int>(value); }
 /* General Use Types independant of my data structures */
 inline constexpr int kMaxAtomTypes = 130;
 inline constexpr int kMaxBondTypes = 4;
@@ -80,7 +83,7 @@ public:
 	TypeOfEnergy GetType(void) const {return type;};
 };
 
-enum AnnotationType {
+enum class AnnotationType : int {
 	MP_ANNOTATION,
 	MP_ANNOTATION_MARKER,
 	MP_ANNOTATION_LENGTH,
@@ -101,7 +104,7 @@ public:
 		return false;
 	}
 	virtual long getAtom(const long index) const;
-	virtual int getType() const;
+	virtual AnnotationType getType() const;
 
 	// Define these in subclasses.
 	virtual void WriteXML(XMLElement *parent) const = 0;
@@ -112,7 +115,7 @@ public:
 protected:
 	long atoms[4];
 	unsigned int natoms;
-	int type;
+	AnnotationType type;
 };
 
 class AnnotationLength : public Annotation {

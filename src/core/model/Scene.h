@@ -167,15 +167,17 @@ enum class SceneAnnotationType : int {
 	Dihedral = 4
 };
 
-static_assert(static_cast<int>(SceneAnnotationType::Marker) == MP_ANNOTATION_MARKER &&
-			  static_cast<int>(SceneAnnotationType::Length) == MP_ANNOTATION_LENGTH &&
-			  static_cast<int>(SceneAnnotationType::Angle) == MP_ANNOTATION_ANGLE &&
-			  static_cast<int>(SceneAnnotationType::Dihedral) == MP_ANNOTATION_DIHEDRAL,
-			  "SceneAnnotationType must follow AnnotationType");
+static_assert(
+	EnumValue(SceneAnnotationType::Marker) == EnumValue(AnnotationType::MP_ANNOTATION_MARKER) &&
+		EnumValue(SceneAnnotationType::Length) == EnumValue(AnnotationType::MP_ANNOTATION_LENGTH) &&
+		EnumValue(SceneAnnotationType::Angle) == EnumValue(AnnotationType::MP_ANNOTATION_ANGLE) &&
+		EnumValue(SceneAnnotationType::Dihedral) ==
+			EnumValue(AnnotationType::MP_ANNOTATION_DIHEDRAL),
+	"SceneAnnotationType must follow AnnotationType");
 
 /// Converts the type of a model annotation; one this scene does not know is
 /// Unknown.
-SceneAnnotationType ToSceneAnnotationType(int annotationType);
+SceneAnnotationType ToSceneAnnotationType(AnnotationType annotationType);
 
 struct SceneAnnotation {
 	/// Index in the model's list of annotations (MoleculeData::Annotations);
