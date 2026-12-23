@@ -297,7 +297,8 @@ std::string ScfTypeDecks() {
 
 std::string BasisSetDecks() {
 	std::string all;
-	for (int basis = GAMESS_BS_None + 1; basis < NumGAMESSBasisSetsItem; basis++) {
+	for (int basis = EnumValue(GAMESS_BasisSet::GAMESS_BS_None) + 1;
+		 basis < EnumValue(GAMESS_BasisSet::NumGAMESSBasisSetsItem); basis++) {
 		all += Section(BasisGroup::GAMESSBasisSetToText(static_cast<GAMESS_BasisSet>(basis)),
 			WaterDeck([basis](MoleculeData &, InputData & input) {
 				input.Basis->SetBasis(static_cast<short>(basis));
@@ -308,36 +309,41 @@ std::string BasisSetDecks() {
 
 std::string BasisOptionDecks() {
 	std::string all;
-	all += Section("N31 with 6 gaussians, d and f functions", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Basis->SetBasis(static_cast<short>(GAMESS_BS_N31));
-		input.Basis->SetNumGauss(6);
-		input.Basis->SetNumDFuncs(2);
-		input.Basis->SetNumFFuncs(1);
-		input.Basis->SetNumPFuncs(1);
-	}));
+	all += Section("N31 with 6 gaussians, d and f functions",
+				   WaterDeck([](MoleculeData &, InputData & input) {
+					   input.Basis->SetBasis(static_cast<short>(GAMESS_BasisSet::GAMESS_BS_N31));
+					   input.Basis->SetNumGauss(6);
+					   input.Basis->SetNumDFuncs(2);
+					   input.Basis->SetNumFFuncs(1);
+					   input.Basis->SetNumPFuncs(1);
+				   }));
 	all += Section("N311 diffuse s and sp", WaterDeck([](MoleculeData &, InputData & input) {
-		input.Basis->SetBasis(static_cast<short>(GAMESS_BS_N311));
-		input.Basis->SetNumGauss(6);
-		input.Basis->SetDiffuseSP(true);
-		input.Basis->SetDiffuseS(true);
-	}));
+					   input.Basis->SetBasis(static_cast<short>(GAMESS_BasisSet::GAMESS_BS_N311));
+					   input.Basis->SetNumGauss(6);
+					   input.Basis->SetDiffuseSP(true);
+					   input.Basis->SetDiffuseS(true);
+				   }));
 	for (int polar = EnumValue(GAMESS_BS_Polarization::GAMESS_BS_Common_Polar);
 		 polar < EnumValue(GAMESS_BS_Polarization::NumGAMESSBSPolarItems); polar++) {
-		all += Section(std::string("polarization ") + BasisGroup::PolarToText(static_cast<GAMESS_BS_Polarization>(polar)),
-			WaterDeck([polar](MoleculeData &, InputData & input) {
-				input.Basis->SetBasis(static_cast<short>(GAMESS_BS_N31));
-				input.Basis->SetNumGauss(6);
-				input.Basis->SetNumDFuncs(1);
-				input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(polar));
-			}));
+		all +=
+			Section(std::string("polarization ") +
+						BasisGroup::PolarToText(static_cast<GAMESS_BS_Polarization>(polar)),
+					WaterDeck([polar](MoleculeData &, InputData & input) {
+						input.Basis->SetBasis(static_cast<short>(GAMESS_BasisSet::GAMESS_BS_N31));
+						input.Basis->SetNumGauss(6);
+						input.Basis->SetNumDFuncs(1);
+						input.Basis->SetPolar(static_cast<GAMESS_BS_Polarization>(polar));
+					}));
 	}
 	for (int ecp = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None);
 		 ecp < EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems); ecp++) {
-		all += Section(std::string("ECP ") + BasisGroup::GAMESSECPToText(static_cast<GAMESS_BS_ECPotential>(ecp)),
-			WaterDeck([ecp](MoleculeData &, InputData & input) {
-				input.Basis->SetBasis(static_cast<short>(GAMESS_BS_SBKJC));
-				input.Basis->SetECPPotential(static_cast<short>(ecp));
-			}));
+		all +=
+			Section(std::string("ECP ") +
+						BasisGroup::GAMESSECPToText(static_cast<GAMESS_BS_ECPotential>(ecp)),
+					WaterDeck([ecp](MoleculeData &, InputData & input) {
+						input.Basis->SetBasis(static_cast<short>(GAMESS_BasisSet::GAMESS_BS_SBKJC));
+						input.Basis->SetECPPotential(static_cast<short>(ecp));
+					}));
 	}
 	return all;
 }

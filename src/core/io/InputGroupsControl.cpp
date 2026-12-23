@@ -746,8 +746,10 @@ void ControlGroup::WriteToFile(BufferFile *File, InputData *IData, long NumElect
 		{"ISPHER",
 		 [](const Context & c) { //the correlation consistent and PC sets need it
 			 const BasisGroup * basis = c.input.Basis.get();
-			 const bool sphericalSet = basis && basis->GetBasis() >= GAMESS_BS_CC_PVDZ &&
-									   basis->GetBasis() <= GAMESS_BS_APC4;
+			 const GAMESS_BasisSet set = basis ? static_cast<GAMESS_BasisSet>(basis->GetBasis())
+											   : GAMESS_BasisSet::GAMESS_BS_None;
+			 const bool sphericalSet = set >= GAMESS_BasisSet::GAMESS_BS_CC_PVDZ &&
+									   set <= GAMESS_BasisSet::GAMESS_BS_APC4;
 			 return Flag(c.control.UseSphericalHarmonics() || sphericalSet, "1");
 		 }},
 		{"COORD",

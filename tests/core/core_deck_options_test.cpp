@@ -284,6 +284,12 @@ Setting BasisSets(const std::vector<int> & sets) {
 					 [](State & s, int v) { s.input->Basis->SetBasis(static_cast<short>(v)); });
 }
 
+Setting BasisSets(const std::vector<GAMESS_BasisSet> & sets) {
+	std::vector<int> values;
+	for (GAMESS_BasisSet set : sets) values.push_back(EnumValue(set));
+	return BasisSets(values);
+}
+
 // ---------------------------------------------------------------------------
 // $CONTRL
 
@@ -334,9 +340,11 @@ std::string ControlCases() {
 		Flag("spherical", [](State & s) { s.input->Control->UseSphericalHarmonics(true); }),
 		Flag("normf", [](State & s) { s.input->Control->SetNormF(true); }),
 		Flag("normp", [](State & s) { s.input->Control->SetNormP(true); }),
-		BasisSets({GAMESS_BS_STO, GAMESS_BS_CC_PVDZ, GAMESS_BS_APC4, GAMESS_BW_SPK_DZP,
-				   GAMESS_BS_SBKJC, GAMESS_BS_HW, GAMESS_BS_MCP_DZP, GAMESS_BS_IMCP_NR2,
-				   GAMESS_BS_ZFK3_DK3, GAMESS_BS_MNDO}),
+		BasisSets({GAMESS_BasisSet::GAMESS_BS_STO, GAMESS_BasisSet::GAMESS_BS_CC_PVDZ,
+				   GAMESS_BasisSet::GAMESS_BS_APC4, GAMESS_BasisSet::GAMESS_BW_SPK_DZP,
+				   GAMESS_BasisSet::GAMESS_BS_SBKJC, GAMESS_BasisSet::GAMESS_BS_HW,
+				   GAMESS_BasisSet::GAMESS_BS_MCP_DZP, GAMESS_BasisSet::GAMESS_BS_IMCP_NR2,
+				   GAMESS_BasisSet::GAMESS_BS_ZFK3_DK3, GAMESS_BasisSet::GAMESS_BS_MNDO}),
 		Each<int>("ecp",
 				  Range(EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_Read),
 						EnumValue(GAMESS_BS_ECPotential::NumGAMESSBSECPItems) - 1),
@@ -416,7 +424,7 @@ std::string BasisCases(const std::string & source) {
 	Matrix m(WriteBasisGroup);
 	const Settings settings = {
 		// -1 is accepted by the setter; NumGAMESSBasisSetsItem is one past the end.
-		BasisSets(Range(-1, NumGAMESSBasisSetsItem)),
+		BasisSets(Range(-1, EnumValue(GAMESS_BasisSet::NumGAMESSBasisSetsItem))),
 		Each<int>("ngauss", Range(2, 6),
 				  [](State & s, int v) { s.input->Basis->SetNumGauss(static_cast<short>(v)); }),
 		Each<int>("dfunc", {1, 3},
@@ -436,7 +444,7 @@ std::string BasisCases(const std::string & source) {
 	};
 	m.Singles("basis", Nothing, settings);
 	const Apply n31 = [](State & s) {
-		s.input->Basis->SetBasis(static_cast<short>(GAMESS_BS_N31));
+		s.input->Basis->SetBasis(static_cast<short>(GAMESS_BasisSet::GAMESS_BS_N31));
 	};
 	m.Singles("N31", n31, Settings(settings.begin() + 1, settings.end()));
 	m.Sweep(400, Nothing, settings);
@@ -666,7 +674,9 @@ std::string HessianCases() {
 		ScfTypes(),
 		MPLevel(),
 		UseDft(),
-		BasisSets({GAMESS_BS_STO, GAMESS_BS_MNDO, GAMESS_BS_AM1, GAMESS_BS_PM3, GAMESS_BS_RM1}),
+		BasisSets({GAMESS_BasisSet::GAMESS_BS_STO, GAMESS_BasisSet::GAMESS_BS_MNDO,
+				   GAMESS_BasisSet::GAMESS_BS_AM1, GAMESS_BasisSet::GAMESS_BS_PM3,
+				   GAMESS_BasisSet::GAMESS_BS_RM1}),
 		Flag("numeric", [group](State & s) { group(s).SetAnalyticMethod(false); }),
 		Flag("nvib2", [group](State & s) { group(s).SetDoubleDiff(true); }),
 		Flag("purify", [group](State & s) { group(s).SetPurify(true); }),
@@ -944,7 +954,8 @@ std::string DeckCases() {
 				 s.input->Control->UseDFT(true);
 				 s.input->DFT.SetMethodGrid(false);
 			 }),
-		BasisSets({GAMESS_BS_N31, GAMESS_BS_CC_PVDZ, GAMESS_BS_SBKJC}),
+		BasisSets({GAMESS_BasisSet::GAMESS_BS_N31, GAMESS_BasisSet::GAMESS_BS_CC_PVDZ,
+				   GAMESS_BasisSet::GAMESS_BS_SBKJC}),
 		Flag("guess",
 			 [](State & s) {
 				 s.input->Guess->SetGuess(static_cast<short>(TypeOfGuess::MOREADGuessType));

@@ -1781,47 +1781,51 @@ void InputBuilderWindow::SetupItems() {
 }
 
 void InputBuilderWindow::SetupBasisItems() {
-    short BasisValue = TmpInputRec->Basis->GetBasis();
-	if (BasisValue == GAMESS_BS_BC) BasisValue = GAMESS_BS_DZV;
-    short NumGauss = TmpInputRec->Basis->GetNumGauss();
-    int itemValue = 0;
-    int testValue = 0;
-    
-    // basisChoice
-    itemValue = BasisValue;
-    if(itemValue == 0) itemValue = 1;
-    else if(itemValue == GAMESS_BS_STO) itemValue = NumGauss + 1;
-    else if(itemValue == GAMESS_BS_N21) {
-        itemValue += 4;
-        if(NumGauss == 6) itemValue++;
-    }
-    else if(itemValue == GAMESS_BS_N31) itemValue = NumGauss + 6;
-    else if(itemValue >= GAMESS_BS_N311) itemValue += 7;
-    basisChoice->SetSelection(itemValue - 1);
-    CheckBasisMenu();
-    
-    // ecpTypeChoice
-    if(BasisValue == GAMESS_BS_SBKJC || BasisValue == GAMESS_BS_HW) {
-        ecpTypeChoice->Enable(true);
-        ecpTypeLabel->Enable(true);
-        itemValue = TmpInputRec->Basis->GetECPPotential();
-        if(itemValue == 0) {
-			if (BasisValue == GAMESS_BS_SBKJC)
+	GAMESS_BasisSet BasisValue = static_cast<GAMESS_BasisSet>(TmpInputRec->Basis->GetBasis());
+	if (BasisValue == GAMESS_BasisSet::GAMESS_BS_BC) BasisValue = GAMESS_BasisSet::GAMESS_BS_DZV;
+	short NumGauss = TmpInputRec->Basis->GetNumGauss();
+	int itemValue = 0;
+	int testValue = 0;
+
+	// basisChoice
+	itemValue = EnumValue(BasisValue);
+	if (itemValue == 0)
+		itemValue = 1;
+	else if (BasisValue == GAMESS_BasisSet::GAMESS_BS_STO)
+		itemValue = NumGauss + 1;
+	else if (BasisValue == GAMESS_BasisSet::GAMESS_BS_N21) {
+		itemValue += 4;
+		if (NumGauss == 6) itemValue++;
+	} else if (BasisValue == GAMESS_BasisSet::GAMESS_BS_N31)
+		itemValue = NumGauss + 6;
+	else if (BasisValue >= GAMESS_BasisSet::GAMESS_BS_N311)
+		itemValue += 7;
+	basisChoice->SetSelection(itemValue - 1);
+	CheckBasisMenu();
+
+	// ecpTypeChoice
+	if (BasisValue == GAMESS_BasisSet::GAMESS_BS_SBKJC ||
+		BasisValue == GAMESS_BasisSet::GAMESS_BS_HW) {
+		ecpTypeChoice->Enable(true);
+		ecpTypeLabel->Enable(true);
+		itemValue = TmpInputRec->Basis->GetECPPotential();
+		if (itemValue == 0) {
+			if (BasisValue == GAMESS_BasisSet::GAMESS_BS_SBKJC)
 				itemValue = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
 			else
 				itemValue = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
 		}
-        ecpTypeChoice->SetSelection(itemValue);
-    }
-    else {
-        ecpTypeChoice->Enable(false);
-        ecpTypeLabel->Enable(false);
-    }
-    
+		ecpTypeChoice->SetSelection(itemValue);
+	} else {
+		ecpTypeChoice->Enable(false);
+		ecpTypeLabel->Enable(false);
+	}
+
 	spherHarmCheck->Enable(true);
 	spherHarmCheck->SetValue(TmpInputRec->Control->UseSphericalHarmonics());
-	if ((BasisValue < GAMESS_BS_CC_PVDZ)||(BasisValue ==  GAMESS_BS_SBKJC) ||
-		(BasisValue == GAMESS_BS_HW)) {
+	if ((BasisValue < GAMESS_BasisSet::GAMESS_BS_CC_PVDZ) ||
+		(BasisValue == GAMESS_BasisSet::GAMESS_BS_SBKJC) ||
+		(BasisValue == GAMESS_BasisSet::GAMESS_BS_HW)) {
 		// polarChoice
 		testValue = TmpInputRec->Basis->GetNumPFuncs() +
 					TmpInputRec->Basis->GetNumDFuncs() +
@@ -1831,15 +1835,17 @@ void InputBuilderWindow::SetupBasisItems() {
 			polarLabel->Enable(true);
 			GAMESS_BS_Polarization polar = TmpInputRec->Basis->GetPolar();
 			if (polar == GAMESS_BS_Polarization::GAMESS_BS_No_Polarization) {
-				if (BasisValue == GAMESS_BS_N311 || BasisValue == GAMESS_BS_MC)
+				if (BasisValue == GAMESS_BasisSet::GAMESS_BS_N311 ||
+					BasisValue == GAMESS_BasisSet::GAMESS_BS_MC)
 					polar = GAMESS_BS_Polarization::GAMESS_BS_PopN311_Polar;
-				else if (BasisValue == GAMESS_BS_DZV || BasisValue == GAMESS_BS_DH)
+				else if (BasisValue == GAMESS_BasisSet::GAMESS_BS_DZV ||
+						 BasisValue == GAMESS_BasisSet::GAMESS_BS_DH)
 					polar = GAMESS_BS_Polarization::GAMESS_BS_Dunning_Polar;
-				else if (BasisValue <= GAMESS_BS_MIDI)
+				else if (BasisValue <= GAMESS_BasisSet::GAMESS_BS_MIDI)
 					polar = GAMESS_BS_Polarization::GAMESS_BS_Huzinaga_Polar;
-				else if (BasisValue == GAMESS_BS_TZV)
+				else if (BasisValue == GAMESS_BasisSet::GAMESS_BS_TZV)
 					polar = GAMESS_BS_Polarization::GAMESS_BS_Hondo7_Polar;
-				else if (BasisValue == GAMESS_BS_N31)
+				else if (BasisValue == GAMESS_BasisSet::GAMESS_BS_N31)
 					polar = GAMESS_BS_Polarization::GAMESS_BS_PopN31_Polar;
 				else
 					polar = GAMESS_BS_Polarization::GAMESS_BS_Common_Polar;
@@ -1878,8 +1884,9 @@ void InputBuilderWindow::SetupBasisItems() {
 		numDChoice->Enable(false);
 		numFChoice->Enable(false);
 		numPChoice->Enable(false);
-		if ((BasisValue < GAMESS_BS_SBKJC)||((BasisValue >= GAMESS_BS_MCP_DZP)&&
-											 (BasisValue <= GAMESS_BS_IMCP_NR2))) {
+		if ((BasisValue < GAMESS_BasisSet::GAMESS_BS_SBKJC) ||
+			((BasisValue >= GAMESS_BasisSet::GAMESS_BS_MCP_DZP) &&
+			 (BasisValue <= GAMESS_BasisSet::GAMESS_BS_IMCP_NR2))) {
 			spherHarmCheck->SetValue(true);
 			spherHarmCheck->Enable(false);
 		}
@@ -2539,27 +2546,24 @@ void InputBuilderWindow::OnBasisChoiceSelected( wxCommandEvent& /*event*/ )
         BasisValue = itemValue + 1;
     }
     else if(itemValue < 7) {
-        BasisValue = GAMESS_BS_STO;
-        NumGauss = itemValue;
-    }
-    else if(itemValue < 9) {
-        BasisValue = GAMESS_BS_N21;
-        NumGauss = ((itemValue==7) ? 3 : 6);
-    }
-    else if(itemValue < 12) {
-        BasisValue = GAMESS_BS_N31;
-        NumGauss = itemValue - 5;
-    }
-    else if(itemValue < 18) {
-        BasisValue = itemValue - 6;
-        if(itemValue == 12) NumGauss = 6;
-    } else {
-        BasisValue = itemValue - 6;
-    }
-    
-    TmpInputRec->Basis->SetBasis(BasisValue);
-    TmpInputRec->Basis->SetNumGauss(NumGauss);
-    SetupItems();
+		BasisValue = EnumValue(GAMESS_BasisSet::GAMESS_BS_STO);
+		NumGauss = itemValue;
+	} else if (itemValue < 9) {
+		BasisValue = EnumValue(GAMESS_BasisSet::GAMESS_BS_N21);
+		NumGauss = ((itemValue == 7) ? 3 : 6);
+	} else if (itemValue < 12) {
+		BasisValue = EnumValue(GAMESS_BasisSet::GAMESS_BS_N31);
+		NumGauss = itemValue - 5;
+	} else if (itemValue < 18) {
+		BasisValue = itemValue - 6;
+		if (itemValue == 12) NumGauss = 6;
+	} else {
+		BasisValue = itemValue - 6;
+	}
+
+	TmpInputRec->Basis->SetBasis(BasisValue);
+	TmpInputRec->Basis->SetNumGauss(NumGauss);
+	SetupItems();
 }
 
 

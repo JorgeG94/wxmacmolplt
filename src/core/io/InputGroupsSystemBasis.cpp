@@ -464,175 +464,175 @@ void BasisGroup::InitData(void) {
 }
 const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
 	switch (bs) {
-		case GAMESS_BS_None:
+		case GAMESS_BasisSet::GAMESS_BS_None:
 			break; //Let this one fall through and return invalid
-		case GAMESS_BS_MINI:
+		case GAMESS_BasisSet::GAMESS_BS_MINI:
 			return "MINI";
-		case GAMESS_BS_MIDI:
+		case GAMESS_BasisSet::GAMESS_BS_MIDI:
 			return "MIDI";
-		case GAMESS_BS_STO:
+		case GAMESS_BasisSet::GAMESS_BS_STO:
 			return "STO";
-		case GAMESS_BS_N21:
+		case GAMESS_BasisSet::GAMESS_BS_N21:
 			return "N21";
-		case GAMESS_BS_N31:
+		case GAMESS_BasisSet::GAMESS_BS_N31:
 			return "N31";
-		case GAMESS_BS_N311:
+		case GAMESS_BasisSet::GAMESS_BS_N311:
 			return "N311";
-		case GAMESS_BS_DZV:
+		case GAMESS_BasisSet::GAMESS_BS_DZV:
 			return "DZV";
-		case GAMESS_BS_DH:
+		case GAMESS_BasisSet::GAMESS_BS_DH:
 			return "DH";
-		case GAMESS_BS_BC:
+		case GAMESS_BasisSet::GAMESS_BS_BC:
 			return "BC";
-		case GAMESS_BS_TZV:
+		case GAMESS_BasisSet::GAMESS_BS_TZV:
 			return "TZV";
-		case GAMESS_BS_MC:
+		case GAMESS_BasisSet::GAMESS_BS_MC:
 			return "MC";
-		case GAMESS_BS_CC_PVDZ:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PVDZ:
 			return "CCD";
-		case GAMESS_BS_CC_PVTZ:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PVTZ:
 			return "CCT";
-		case GAMESS_BS_CC_PVQZ:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PVQZ:
 			return "CCQ";
-		case GAMESS_BS_CC_PV5Z:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PV5Z:
 			return "CC5";
-		case GAMESS_BS_CC_PV6Z:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PV6Z:
 			return "CC6";
-		case GAMESS_BS_AUG_CC_PVDZ:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PVDZ:
 			return "ACCD";
-		case GAMESS_BS_AUG_CC_PVTZ:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PVTZ:
 			return "ACCT";
-		case GAMESS_BS_AUG_CC_PVQZ:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PVQZ:
 			return "ACCQ";
-		case GAMESS_BS_AUG_CC_PV5Z:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PV5Z:
 			return "ACC5";
-		case GAMESS_BS_AUG_CC_PV6Z:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PV6Z:
 			return "ACC6";
-		case GAMESS_BS_CC_PCVDZ:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PCVDZ:
 			return "CCDC";
-		case GAMESS_BS_CC_PCVTZ:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PCVTZ:
 			return "CCTC";
-		case GAMESS_BS_CC_PCVQZ:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PCVQZ:
 			return "CCQC";
-		case GAMESS_BS_CC_PCV5Z:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PCV5Z:
 			return "CC5C";
-		case GAMESS_BS_CC_PCV6Z:
+		case GAMESS_BasisSet::GAMESS_BS_CC_PCV6Z:
 			return "CC6C";
-		case GAMESS_BS_AUG_CC_PCVDZ:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PCVDZ:
 			return "ACCDC";
-		case GAMESS_BS_AUG_CC_PCVTZ:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PCVTZ:
 			return "ACCTC";
-		case GAMESS_BS_AUG_CC_PCVQZ:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PCVQZ:
 			return "ACCQC";
-		case GAMESS_BS_AUG_CC_PCV5Z:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PCV5Z:
 			return "ACC5C";
-		case GAMESS_BS_AUG_CC_PCV6Z:
+		case GAMESS_BasisSet::GAMESS_BS_AUG_CC_PCV6Z:
 			return "ACC6C";
-		case GAMESS_BS_PC0:
+		case GAMESS_BasisSet::GAMESS_BS_PC0:
 			return "PC0";
-		case GAMESS_BS_PC1:
+		case GAMESS_BasisSet::GAMESS_BS_PC1:
 			return "PC1";
-		case GAMESS_BS_PC2:
+		case GAMESS_BasisSet::GAMESS_BS_PC2:
 			return "PC2";
-		case GAMESS_BS_PC3:
+		case GAMESS_BasisSet::GAMESS_BS_PC3:
 			return "PC3";
-		case GAMESS_BS_PC4:
+		case GAMESS_BasisSet::GAMESS_BS_PC4:
 			return "PC4";
-		case GAMESS_BS_APC0:
+		case GAMESS_BasisSet::GAMESS_BS_APC0:
 			return "APC0";
-		case GAMESS_BS_APC1:
+		case GAMESS_BasisSet::GAMESS_BS_APC1:
 			return "APC1";
-		case GAMESS_BS_APC2:
+		case GAMESS_BasisSet::GAMESS_BS_APC2:
 			return "APC2";
-		case GAMESS_BS_APC3:
+		case GAMESS_BasisSet::GAMESS_BS_APC3:
 			return "APC3";
-		case GAMESS_BS_APC4:
+		case GAMESS_BasisSet::GAMESS_BS_APC4:
 			return "APC4";
-		case GAMESS_BW_SPK_DZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPK_DZP:
 			return "SPK-DZP";
-		case GAMESS_BW_SPK_TZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPK_TZP:
 			return "SPK-TZP";
-		case GAMESS_BW_SPK_QZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPK_QZP:
 			return "SPK-QZP";
-		case GAMESS_BW_SPK_ADZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPK_ADZP:
 			return "SPK-ADZP";
-		case GAMESS_BW_SPK_ATZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPK_ATZP:
 			return "SPK-ATZP";
-		case GAMESS_BW_SPK_AQZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPK_AQZP:
 			return "SPK-AQZP";
-		case GAMESS_BW_SPKRDZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPKRDZP:
 			return "SPKRDZP";
-		case GAMESS_BW_SPKRTZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPKRTZP:
 			return "SPKRTZP";
-		case GAMESS_BW_SPKRQZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPKRQZP:
 			return "SPKRQZP";
-		case GAMESS_BW_SPKRADZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPKRADZP:
 			return "SPKRADZP";
-		case GAMESS_BW_SPKRATZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPKRATZP:
 			return "SPKRATZP";
-		case GAMESS_BW_SPKRAQZP:
+		case GAMESS_BasisSet::GAMESS_BW_SPKRAQZP:
 			return "SPKRAQZP";
-		case GAMESS_BW_KTZV:
+		case GAMESS_BasisSet::GAMESS_BW_KTZV:
 			return "KTZV";
-		case GAMESS_BW_KTZVP:
+		case GAMESS_BasisSet::GAMESS_BW_KTZVP:
 			return "KTZVP";
-		case GAMESS_BW_KTZVPP:
+		case GAMESS_BasisSet::GAMESS_BW_KTZVPP:
 			return "KTZVPP";
-			
-		case GAMESS_BS_SBKJC:
+
+		case GAMESS_BasisSet::GAMESS_BS_SBKJC:
 			return "SBKJC";
-		case GAMESS_BS_HW:
+		case GAMESS_BasisSet::GAMESS_BS_HW:
 			return "HW";
-		case GAMESS_BS_MCP_DZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCP_DZP:
 			return "MCP-DZP";
-		case GAMESS_BS_MCP_TZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCP_TZP:
 			return "MCP-TZP";
-		case GAMESS_BS_MCP_QZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCP_QZP:
 			return "MCP-QZP";
-		case GAMESS_BS_MCP_ATZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCP_ATZP:
 			return "MCP-ATZP";
-		case GAMESS_BS_MCP_AQZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCP_AQZP:
 			return "MCP-AQZP";
-		case GAMESS_BS_MCPCDZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCPCDZP:
 			return "MCPCDZP";
-		case GAMESS_BS_MCPCTZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCPCTZP:
 			return "MCPCTZP";
-		case GAMESS_BS_MCPCQZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCPCQZP:
 			return "MCPCQZP";
-		case GAMESS_BS_MCPACDZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCPACDZP:
 			return "MCPACDZP";
-		case GAMESS_BS_MCPACTZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCPACTZP:
 			return "MCPACTZP";
-		case GAMESS_BS_MCPACQZP:
+		case GAMESS_BasisSet::GAMESS_BS_MCPACQZP:
 			return "MCPACQZP";
-		case GAMESS_BS_IMCP_SR1:
+		case GAMESS_BasisSet::GAMESS_BS_IMCP_SR1:
 			return "IMCP-SR1";
-		case GAMESS_BS_IMCP_SR2:
+		case GAMESS_BasisSet::GAMESS_BS_IMCP_SR2:
 			return "IMCP-SR2";
-		case GAMESS_BS_IMCP_NR1:
+		case GAMESS_BasisSet::GAMESS_BS_IMCP_NR1:
 			return "IMCP-NR1";
-		case GAMESS_BS_IMCP_NR2:
+		case GAMESS_BasisSet::GAMESS_BS_IMCP_NR2:
 			return "IMCP-NR2";
-		case GAMESS_BS_ZFK3_DK3:
+		case GAMESS_BasisSet::GAMESS_BS_ZFK3_DK3:
 			return "ZFK3-DK3";
-		case GAMESS_BS_ZFK4_DK3:
+		case GAMESS_BasisSet::GAMESS_BS_ZFK4_DK3:
 			return "ZFK4-DK3";
-		case GAMESS_BS_ZFK5_DK3:
+		case GAMESS_BasisSet::GAMESS_BS_ZFK5_DK3:
 			return "ZFK5-DK3";
-		case GAMESS_BS_ZFK3LDK3:
+		case GAMESS_BasisSet::GAMESS_BS_ZFK3LDK3:
 			return "ZFK3LDK3";
-		case GAMESS_BS_ZFK4LDK3:
+		case GAMESS_BasisSet::GAMESS_BS_ZFK4LDK3:
 			return "ZFK4LDK3";
-		case GAMESS_BS_ZFK5LDK3:
-			return "ZFK5LDK3";			
-			
-		case GAMESS_BS_MNDO:
+		case GAMESS_BasisSet::GAMESS_BS_ZFK5LDK3:
+			return "ZFK5LDK3";
+
+		case GAMESS_BasisSet::GAMESS_BS_MNDO:
 			return "MNDO";
-		case GAMESS_BS_AM1:
+		case GAMESS_BasisSet::GAMESS_BS_AM1:
 			return "AM1";
-		case GAMESS_BS_PM3:
+		case GAMESS_BasisSet::GAMESS_BS_PM3:
 			return "PM3";
-		case GAMESS_BS_RM1:
+		case GAMESS_BasisSet::GAMESS_BS_RM1:
 			return "RM1";
 		default:
 			LogMessage("Unknown basis set encountered in GAMESSBasisSetToText");
@@ -642,7 +642,8 @@ const char * BasisGroup::GAMESSBasisSetToText(GAMESS_BasisSet bs) {
 short BasisGroup::SetBasis(std::string_view BasisText) {
 	short NewBasis = -1;
 
-	for (int i=GAMESS_BS_None; i<NumGAMESSBasisSetsItem; i++) {
+	for (int i = EnumValue(GAMESS_BasisSet::GAMESS_BS_None);
+		 i < EnumValue(GAMESS_BasisSet::NumGAMESSBasisSetsItem); i++) {
 		if (mmp::deck::IsKeyword(BasisText, GAMESSBasisSetToText((GAMESS_BasisSet)i))) {
 			NewBasis = i;
 			break;
@@ -654,8 +655,9 @@ short BasisGroup::SetBasis(std::string_view BasisText) {
 	return Basis;
 }
 short BasisGroup::SetBasis(short NewBasis) {
-	if ((NewBasis<-1)||(NewBasis>=NumGAMESSBasisSetsItem)) return -1;
-	
+	if ((NewBasis < -1) || (NewBasis >= EnumValue(GAMESS_BasisSet::NumGAMESSBasisSetsItem)))
+		return -1;
+
 	Basis = NewBasis;
 	return Basis;
 }
@@ -807,10 +809,14 @@ GAMESS_BS_ECPotential BasisGroup::SetECPPotential(std::string_view ECPText) {
 }
 short BasisGroup::GetECPPotential(void) const {
 	short value = ECPPotential;
+	const GAMESS_BasisSet set = static_cast<GAMESS_BasisSet>(Basis);
 	if (value <= EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_None)) {
-		if (Basis == GAMESS_BS_SBKJC) value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
-		if (Basis == GAMESS_BS_HW) value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
-		if ((Basis >= GAMESS_BS_MCP_DZP)&&(Basis <= GAMESS_BS_IMCP_NR2))
+		if (set == GAMESS_BasisSet::GAMESS_BS_SBKJC)
+			value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_SBKJC);
+		if (set == GAMESS_BasisSet::GAMESS_BS_HW)
+			value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_HW);
+		if ((set >= GAMESS_BasisSet::GAMESS_BS_MCP_DZP) &&
+			(set <= GAMESS_BasisSet::GAMESS_BS_IMCP_NR2))
 			value = EnumValue(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP);
 	}
 	return value;

@@ -581,9 +581,11 @@ bool HessianGroup::IsAnalyticHessianPossible(const InputData * IData) {
 					(IData->Control->GetSCFType() == GAMESS_SCFType::GAMESSDefaultSCFType)) &&
 				   (IData->Control->GetMPLevel() <= 0) && (!IData->Control->UseDFT()));
 	//Analytic hessians are not available for semi-emperical basis sets
-	if ((IData->Basis->GetBasis() == GAMESS_BS_MNDO)||(IData->Basis->GetBasis() == GAMESS_BS_AM1)||
-		(IData->Basis->GetBasis() == GAMESS_BS_PM3)) return false;
-	
+	const GAMESS_BasisSet basis = static_cast<GAMESS_BasisSet>(IData->Basis->GetBasis());
+	if (basis == GAMESS_BasisSet::GAMESS_BS_MNDO || basis == GAMESS_BasisSet::GAMESS_BS_AM1 ||
+		basis == GAMESS_BasisSet::GAMESS_BS_PM3)
+		return false;
+
 	return result;
 }
 bool HessianGroup::IsHessianGroupNeeded(const InputData * IData) {

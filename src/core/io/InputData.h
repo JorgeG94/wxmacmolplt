@@ -318,7 +318,8 @@ class SystemGroup {
 		void ReadXML(XMLElement * parent);
 		void ReadSystemOptions(BufferFile * Buffer);
 };
-enum GAMESS_BasisSet {
+// clang-format off: one row per basis set family
+enum class GAMESS_BasisSet : int {
 	GAMESS_BS_None=0,
 	GAMESS_BS_MINI,
 	GAMESS_BS_MIDI,
@@ -363,6 +364,7 @@ enum GAMESS_BasisSet {
 	GAMESS_BS_BC,	//Old basis name - appears to be rolled into DZ basis today
 	NumGAMESSBasisSetsItem
 };
+// clang-format on
 enum class GAMESS_BS_Polarization : int {
 	GAMESS_BS_Pople_Polar = -2, //old one, should not be output
 	GAMESS_BS_Invalid_Polar = -1,

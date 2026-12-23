@@ -59,9 +59,9 @@ void CheckEnumRanges() {
 		  "SetCCType rejects values outside the CC types");
 
 	BasisGroup basis;
-	basis.SetBasis(static_cast<short>(GAMESS_BS_BC));
-	Check(basis.SetBasis(static_cast<short>(NumGAMESSBasisSetsItem)) == -1 &&
-			  basis.GetBasis() == GAMESS_BS_BC,
+	basis.SetBasis(static_cast<short>(GAMESS_BasisSet::GAMESS_BS_BC));
+	Check(basis.SetBasis(static_cast<short>(GAMESS_BasisSet::NumGAMESSBasisSetsItem)) == -1 &&
+			  basis.GetBasis() == EnumValue(GAMESS_BasisSet::GAMESS_BS_BC),
 		  "SetBasis rejects NumGAMESSBasisSetsItem");
 	basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECPotential::GAMESS_BS_ECP_MCP));
 	Check(basis.SetECPPotential(static_cast<short>(GAMESS_BS_ECPotential::NumGAMESSBSECPItems)) ==
