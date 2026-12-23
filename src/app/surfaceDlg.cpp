@@ -2132,7 +2132,7 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 		}
 	}
 
-	Progress * lProgress = Progress::Create();
+	std::unique_ptr<Progress> lProgress = Progress::Create();
 
 	if (AllFrames) {	//compute the contour for each frame, no grid is kept
 		long SurfaceID = mTarget->GetSurfaceID();
@@ -2164,13 +2164,13 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					lProgress->SetBaseValue(100*i/NumFrames);
 					lProgress->SetScaleFactor((float) 0.9/NumFrames);
 					if (updateGrid) {
-						lSurf->CalculateMOGrid(mData, lProgress);
+						lSurf->CalculateMOGrid(mData, lProgress.get());
 					}
 					lProgress->ChangeText("Contouring grid...");
 					lProgress->SetBaseValue((long)(100*i/NumFrames + 90.0/NumFrames));
 					lProgress->SetScaleFactor((float) 0.1/NumFrames);
 					if (updateContour) {
-						lSurf->Contour3DGrid(lProgress);
+						lSurf->Contour3DGrid(lProgress.get());
 					}
 					lSurf->FreeGrid();
 				} else {
@@ -2185,11 +2185,11 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			try {
 				lProgress->ChangeText("Calculating 3D Grid...");
 				lProgress->SetScaleFactor(0.9);
-				if (updateGrid) mTarget->CalculateMOGrid(mData, lProgress);
+				if (updateGrid) mTarget->CalculateMOGrid(mData, lProgress.get());
 				lProgress->ChangeText("Contouring grid...");
 				lProgress->SetBaseValue(90);
 				lProgress->SetScaleFactor(0.1);
-				if (updateContour) mTarget->Contour3DGrid(lProgress);
+				if (updateContour) mTarget->Contour3DGrid(lProgress.get());
 			}
 			catch (bad_alloc & ba) {
 				MessageAlert("Error: Unable to allocate enough memory to update surface.");
@@ -2202,7 +2202,7 @@ void Orbital3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			if (updateContour) mTarget->FreeContour();
 		}
 	}
-	if (lProgress) delete lProgress;
+	lProgress.reset();
 
 	if (mTarget->GridAvailable())
 		mFreeMemBut->Enable();
@@ -2546,22 +2546,22 @@ void General3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 	MoleculeData * data = owner->GetMoleculeData();
 	float MEPScale = 1.0;
 	if (updateMEP) MEPScale = 0.5;
-	Progress * lProgress = Progress::Create();
+	std::unique_ptr<Progress> lProgress = Progress::Create();
 	if (updateContour && mTarget->GridAvailable()) {
 		lProgress->ChangeText("Contouring grid...");
 		lProgress->SetBaseValue((long)(90*MEPScale));
 		lProgress->SetScaleFactor(0.1*MEPScale);
-		mTarget->Contour3DGrid(lProgress);
+		mTarget->Contour3DGrid(lProgress.get());
 	}
 	if (updateMEP && data->MEPCalculationPossible()) {
 		lProgress->ChangeText("Calculating MEP values...");
 		lProgress->SetBaseValue(50);
 		lProgress->SetScaleFactor(0.5);
 		owner->GetParent()->Freeze();
-		mTarget->CalculateSurfaceValues(data, lProgress);
+		mTarget->CalculateSurfaceValues(data, lProgress.get());
 		owner->GetParent()->Thaw();
 	}
-	delete lProgress;
+	lProgress.reset();
 	//Setup the contour value and grid max text items
 	float GridMax = mTarget->GetGridMax();
 	float GridMin = mTarget->GetGridMin();
@@ -3601,7 +3601,7 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			}
 		}
 	}
-	Progress * lProgress = Progress::Create();
+	std::unique_ptr<Progress> lProgress = Progress::Create();
 	//	if (!lProgress) throw MemoryError();
 	if (AllFrames) {	//compute the contour for each frame, no grid is kept
 		long SurfaceID = mTarget->GetSurfaceID();
@@ -3628,17 +3628,17 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					lProgress->ChangeText("Calculating 3D Grid...");
 					lProgress->SetBaseValue((long)(100*i*MEPScale/NumFrames));
 					lProgress->SetScaleFactor((float) 0.9*MEPScale/NumFrames);
-					if (updateGrid) lSurf->CalculateMOGrid(data, lProgress);
+					if (updateGrid) lSurf->CalculateMOGrid(data, lProgress.get());
 					lProgress->ChangeText("Contouring grid...");
 					lProgress->SetBaseValue((long)(100*i/NumFrames + 90.0*MEPScale/NumFrames));
 					lProgress->SetScaleFactor((float) 0.1*MEPScale/NumFrames);
-					if (updateContour) lSurf->Contour3DGrid(lProgress);
+					if (updateContour) lSurf->Contour3DGrid(lProgress.get());
 					if (updateMEP && data->MEPCalculationPossible()) {
 						lProgress->ChangeText("Calculating MEP values...");
 						lProgress->SetBaseValue(100*i/NumFrames + 50/NumFrames);
 						lProgress->SetScaleFactor(0.5/NumFrames);
 						owner->GetParent()->Freeze();
-						mTarget->CalculateSurfaceValues(data, lProgress);
+						mTarget->CalculateSurfaceValues(data, lProgress.get());
 						owner->GetParent()->Thaw();
 					}
 					lSurf->FreeGrid();
@@ -3658,20 +3658,20 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 				if (updateGrid) {
 					lProgress->ChangeText("Calculating 3D Grid...");
 					lProgress->SetScaleFactor(0.9*MEPScale);
-					mTarget->CalculateMOGrid(data, lProgress);
+					mTarget->CalculateMOGrid(data, lProgress.get());
 				}
 				if (updateContour) {
 					lProgress->ChangeText("Contouring grid...");
 					lProgress->SetBaseValue((long)(90*MEPScale));
 					lProgress->SetScaleFactor(0.1*MEPScale);
-					mTarget->Contour3DGrid(lProgress);
+					mTarget->Contour3DGrid(lProgress.get());
 				}
 				if (updateMEP && data->MEPCalculationPossible()) {
 					lProgress->ChangeText("Calculating MEP values...");
 					lProgress->SetBaseValue(50);
 					lProgress->SetScaleFactor(0.5);
 					owner->GetParent()->Freeze();
-					mTarget->CalculateSurfaceValues(data, lProgress);
+					mTarget->CalculateSurfaceValues(data, lProgress.get());
 					owner->GetParent()->Thaw();
 				}
 			}
@@ -3689,7 +3689,7 @@ void TEDensity3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			if (updateMEP) mTarget->FreeList();
 		}
 	}
-	if (lProgress) delete lProgress;
+	lProgress.reset();
 
 	if (mTarget->GridAvailable())
 		mFreeMemBut->Enable();
@@ -4279,7 +4279,7 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			}
 		}
 	}
-	Progress * lProgress = Progress::Create();
+	std::unique_ptr<Progress> lProgress = Progress::Create();
 	if (AllFrames) {	//compute the contour for each frame, no grid is kept
 		long SurfaceID = mTarget->GetSurfaceID();
 		long CurrentFrame = data->GetCurrentFrame();
@@ -4304,14 +4304,14 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 					lProgress->SetScaleFactor((float) 0.9/NumFrames);
 					if (updateGrid) {
 						try {
-							lSurf->CalculateMEPGrid(data, lProgress);
+							lSurf->CalculateMEPGrid(data, lProgress.get());
 						} catch (...) {
 						}
 					}
 					lProgress->ChangeText("Contouring grid...");
 					lProgress->SetBaseValue((long)(100*i/NumFrames + 90.0/NumFrames));
 					lProgress->SetScaleFactor((float) 0.1/NumFrames);
-					if (updateContour) lSurf->Contour3DGrid(lProgress);
+					if (updateContour) lSurf->Contour3DGrid(lProgress.get());
 					lSurf->FreeGrid();
 				} else {
 					if (updateContour) lSurf->FreeContour();
@@ -4324,11 +4324,11 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			lProgress->ChangeText("Calculating 3D Grid...");
 			lProgress->SetScaleFactor(0.95);
 			try {
-				if (updateGrid) mTarget->CalculateMEPGrid(data, lProgress);
+				if (updateGrid) mTarget->CalculateMEPGrid(data, lProgress.get());
 				lProgress->ChangeText("Contouring grid...");
 				lProgress->SetBaseValue(95);
 				lProgress->SetScaleFactor(0.05);
-				if (updateContour) mTarget->Contour3DGrid(lProgress);
+				if (updateContour) mTarget->Contour3DGrid(lProgress.get());
 			} catch (...) {
 				MessageAlert("MEP Calculation failed.");
 			}
@@ -4337,7 +4337,7 @@ void MEP3DSurfPane::OnUpdate(wxCommandEvent &/*event*/) {
 			if (updateContour) mTarget->FreeContour();
 		}
 	}
-	if (lProgress) delete lProgress;
+	lProgress.reset();
 
 	if (mTarget->GridAvailable())
 		mFreeMemBut->Enable();

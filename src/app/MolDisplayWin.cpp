@@ -3235,7 +3235,7 @@ void MolDisplayWin::ResetAllWindows(void) {
 	
 }
 void MolDisplayWin::BeginOperation(void) {
-	ProgressInd = Progress::Create();
+	ProgressInd = Progress::Create().release(); //deleted by FinishOperation
 	if (!ProgressInd) throw MemoryError();
 	OperationInProgress = true;
 }

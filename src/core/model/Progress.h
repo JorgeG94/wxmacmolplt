@@ -6,6 +6,7 @@
 #ifndef __Progress__
 #define __Progress__
 
+#include <memory>
 #include <string>
 
 /**
@@ -22,13 +23,13 @@
  */
 class Progress {
 public:
-	typedef Progress * (*Factory)(void);
+	typedef std::unique_ptr<Progress> (*Factory)(void);
 
 	Progress(void) : BaseValue(0), ScaleFactor(1.0f) {}
 	virtual ~Progress(void) {}
 
 	/// Makes a progress indicator using the installed factory (UI-less by default).
-	static Progress * Create(void);
+	static std::unique_ptr<Progress> Create(void);
 	/// Installs the factory used by Create(); NULL restores the UI-less default.
 	static void SetFactory(Factory f);
 

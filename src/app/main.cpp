@@ -426,7 +426,8 @@ bool MpApp::OnInit() {
 	// Interactive pieces of the core (progress, questions, fitting saved
 	// window positions to the displays) use the UI, except when headless.
 	if (!gGoldenDumpMode && !gRenderImageMode) {
-		Progress::SetFactory([]() -> Progress * { return new ProgressDialog; });
+		Progress::SetFactory(
+			[]() -> std::unique_ptr<Progress> { return std::make_unique<ProgressDialog>(); });
 		SetQuestionHandlers(WxAskYesNo, WxChooseFileToOpen);
 		WindowData::RectValidator = [](WindowRect & r) {
 			wxRect w = ToWx(r);

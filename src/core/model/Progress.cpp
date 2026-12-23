@@ -5,12 +5,10 @@
 
 #include "Progress.h"
 
-static Progress * MakePlainProgress(void) { return new Progress; }
+static std::unique_ptr<Progress> MakePlainProgress(void) { return std::make_unique<Progress>(); }
 static Progress::Factory gProgressFactory = MakePlainProgress;
 
-Progress * Progress::Create(void) {
-	return gProgressFactory();
-}
+std::unique_ptr<Progress> Progress::Create(void) { return gProgressFactory(); }
 
 void Progress::SetFactory(Factory f) {
 	gProgressFactory = f ? f : MakePlainProgress;

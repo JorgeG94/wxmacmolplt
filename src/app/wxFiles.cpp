@@ -76,7 +76,7 @@ void MolDisplayWin::WriteGIFMovie(wxString & filepath, ExportOptionsDialog * dlg
 	long saveFrame = MainData->GetCurrentFrame();
 
 	try {
-		ProgressInd = Progress::Create();
+		ProgressInd = Progress::Create().release(); //deleted at the end
 		if (!ProgressInd) throw MemoryError();
 		ProgressInd->ChangeText("Creating Animated GIF... Patience...");
 			//Setup a memory draw context to buffer each image at the full resolution
