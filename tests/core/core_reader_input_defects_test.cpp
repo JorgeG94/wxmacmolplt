@@ -798,6 +798,34 @@ static void CheckCMLModeCounts() {
 	}
 }
 
+/// A frequency line that ends right after its last number: the check for the
+/// trailing "I" of an imaginary mode must not look past the end of the line,
+/// at what an earlier, longer line left in the buffer.
+static void CheckFrequencyLineEnd() {
+	// One atom, so three modes, one per block. The last line of the first
+	// block leaves an 'I' just past where the second frequency line ends
+	// (the reader takes a line from the keyword on).
+	const std::string xyz = "                     0.1\n                     0.2\n";
+	const std::string text = " NORMAL COORDINATE ANALYSIS\n"
+							 "  FREQUENCY:    100.00 I\n\n" +
+							 xyz +
+							 "                    1I\n"
+							 "  FREQUENCY:    200.00\n\n" +
+							 xyz +
+							 "                     0.3\n"
+							 "  FREQUENCY:    300.00\n\n" +
+							 xyz + "                     0.3\n";
+	MoleculeData data(NULL);
+	Frame & frame = *data.GetCurrentFramePtr();
+	frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 0.0f));
+	Progress progress;
+	TextBuffer buffer(text);
+	frame.ParseNormalModes(&buffer.file, &progress, gPreferences);
+	const VibRec * vibs = frame.GetFrequencies();
+	Check(vibs && vibs->Frequencies == std::vector<std::string>({"100.00i", "200.00", "300.00"}),
+		  "a frequency at the end of its line is not marked imaginary by stale text");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -827,5 +855,6 @@ int main(int argc, char ** argv) {
 	CheckCMLBasisCounts();
 	CheckCMLGradientRows();
 	CheckCMLModeCounts();
+	CheckFrequencyLineEnd();
 	return gFailures ? 1 : 0;
 }

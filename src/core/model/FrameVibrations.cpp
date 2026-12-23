@@ -81,7 +81,7 @@ void Frame::ParseNormalModes(BufferFile * Buffer, Progress * ProgressInd, WinPre
 						LinePos += nchar;
 						long tokenlength = strlen(token);
 						if ((iscan>0)&&(nchar>0)&&(tokenlength>0)) {
-							if (LineText[LinePos+1] == 'I') {
+							if ((LinePos + 1 < LineLength) && (LineText[LinePos + 1] == 'I')) {
 								token[tokenlength] = 'i';
 								tokenlength++;
 								token[tokenlength]=0;
