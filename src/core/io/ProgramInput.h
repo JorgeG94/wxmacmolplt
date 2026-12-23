@@ -1,0 +1,153 @@
+/*
+ * Input files for metalquicha (JSON) and terco (TOML and an xyz file) from a
+ * molecule and a set of options, and what the program would refuse of them.
+ * Pure functions; nothing is read from or written to disk.
+ *
+ * Call CheckProgramInput first and show its sentences; write only when none of
+ * them blocks.
+ */
+#ifndef MMP_PROGRAMINPUT_H
+#define MMP_PROGRAMINPUT_H
+
+#include <optional>
+#include <string>
+#include <vector>
+
+class Frame;
+
+namespace mmp {
+
+enum class InputProgram { Metalquicha, Terco };
+enum class InputTask { Energy, Gradient, Optimize, Frequencies, OptimizeAndFrequencies };
+enum class InputMethod {
+	HartreeFock,
+	Dft,
+	Mp2,
+	RiMp2,
+	Ccsd,
+	RiCcsd,
+	CcsdT,
+	RiCcsdT,
+	Gfn1Xtb,
+	Gfn2Xtb
+};
+enum class InputSolvation { None, Cpcm, Iefpcm };
+enum class ExcitedStateMethod { Tda, Rpa };
+enum class ExcitedStateSpin { Singlet, Triplet, Both };
+
+/// Everything a user can choose. Options that do not apply to the program,
+/// method or task are ignored, neither checked nor written.
+struct ProgramInput {
+	struct Scf {
+		bool densityFitted = false;
+		std::string fittingBasis = "def2-universal-jkfit";
+		std::optional<long> maxIterations;     ///< unset: the program's default
+		std::optional<double> energyTolerance; ///< hartree
+	};
+	struct Correlation {
+		std::string fittingBasis = "cc-pvdz-rifit"; ///< of the RI methods
+		bool frozenCore = true;
+	};
+	struct Solvation {
+		InputSolvation model = InputSolvation::None;
+		double dielectric = 78.3553;
+	};
+	struct Optimization {
+		std::optional<long> maxSteps;
+		std::optional<double> gradientTolerance; ///< hartree/bohr
+	};
+	/// Of a frequency calculation. metalquicha has no symmetry number.
+	struct Thermochemistry {
+		double temperature = 298.15; ///< K
+		double pressure = 1.0;       ///< atm
+		long symmetryNumber = 1;
+	};
+	struct ExcitedStates {
+		bool enabled = false;
+		long count = 3;
+		ExcitedStateMethod method = ExcitedStateMethod::Tda;
+		ExcitedStateSpin spin = ExcitedStateSpin::Singlet;
+		long target = 1; ///< the state terco's gradient and optimization follow, from 1
+	};
+	struct Properties {
+		bool nmrShielding = false;
+		bool spinSpinCoupling = false;
+		bool polarizability = false;
+		bool raman = false;
+	};
+
+	InputProgram program = InputProgram::Metalquicha;
+	InputTask task = InputTask::Energy;
+	InputMethod method = InputMethod::HartreeFock;
+	std::string title;
+	std::string functional = "b3lyp"; ///< of InputMethod::Dft
+	std::string basis = "def2-svp";
+	bool cartesianBasis = false;
+	long charge = 0;
+	long multiplicity = 1;
+	Scf scf;
+	Correlation correlation;
+	Solvation solvation;
+	Optimization optimization;
+	Thermochemistry thermochemistry;
+	ExcitedStates excitedStates;
+	Properties properties;
+};
+
+struct InputGeometry {
+	std::vector<int> elements;       ///< atomic numbers
+	std::vector<double> coordinates; ///< 3 per atom, Angstrom
+
+	std::size_t Atoms() const { return elements.size(); }
+};
+
+/**
+ * The quantum mechanical atoms of a frame: effective fragment and SIMOMM (MM)
+ * atoms are left out. The frame holds floats; each coordinate is the shortest
+ * decimal that gives the same float back.
+ */
+InputGeometry InputGeometryOf(const Frame & frame);
+
+/// Whether the program has the task or method at all.
+bool Offers(InputProgram program, InputTask task);
+bool Offers(InputProgram program, InputMethod method);
+
+/*
+ * Names to offer, the usual ones first; a user may type any other. The basis
+ * lists are sets the program ships.
+ */
+const std::vector<std::string> & OfferedFunctionals(InputProgram program);
+const std::vector<std::string> & OfferedBases(InputProgram program);
+/// Fitting sets for ProgramInput::Correlation (RI).
+const std::vector<std::string> & OfferedCorrelationFittingBases(InputProgram program);
+/// Fitting sets for ProgramInput::Scf (J and K).
+const std::vector<std::string> & OfferedScfFittingBases(InputProgram program);
+
+struct InputIssue {
+	bool blocks;      ///< the program would refuse or crash; otherwise a remark
+	std::string text; ///< says what to change
+};
+
+/// Every problem with the input, blocking or not.
+std::vector<InputIssue> CheckProgramInput(const ProgramInput & input,
+										  const InputGeometry & geometry);
+
+struct InputFile {
+	std::string name;
+	std::string text;
+};
+
+/**
+ * The files of the calculation: stem.json for metalquicha; stem.toml and
+ * stem.xyz for terco.
+ *
+ * @pre CheckProgramInput gives no blocking issue. The files are syntactically
+ *      valid even when it does.
+ * @param stem file name without directory or extension.
+ */
+std::vector<InputFile> WriteProgramInput(const ProgramInput & input, const InputGeometry & geometry,
+										 const std::string & stem);
+
+} // namespace mmp
+
+#endif
