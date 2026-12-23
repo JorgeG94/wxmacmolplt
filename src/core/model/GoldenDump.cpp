@@ -186,7 +186,7 @@ void GoldenDump::DumpGrids(FILE * out, MoleculeData * data, WinPrefs * prefs) {
 	}
 
 	// HOMO and LUMO of the first orbital set.
-	const OrbitalRec * orbs = frame->Orbs[0];
+	const OrbitalRec * orbs = frame->Orbs[0].get();
 	const long homo = orbs->NumOccupiedAlphaOrbs - 1;
 	const long targets[2] = {homo, homo + 1};
 	const char * names[2] = {"homo", "lumo"};
@@ -315,7 +315,8 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 		DumpSpectra(out, frame->Spectra);
 
 		fprintf(out, "orbital_sets: %ld\n", (long) frame->Orbs.size());
-		for (size_t i = 0; i < frame->Orbs.size(); i++) DumpOrbitals(out, frame->Orbs[i], (long) i);
+		for (size_t i = 0; i < frame->Orbs.size(); i++)
+			DumpOrbitals(out, frame->Orbs[i].get(), (long)i);
 	}
 
 	fprintf(out, "\ncurrent_frame: %ld\n", data->CurrentFrame);

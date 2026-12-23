@@ -507,10 +507,10 @@ short GuessGroup::EffectiveVecSource(std::size_t numOrbitalSets) const {
 static long MOReadOrbitalCount(const GuessGroup & guess, const Frame & frame) {
 	long nOrbs = guess.GetNumOrbs();
 	if (nOrbs) return nOrbs;
-	const std::vector<OrbitalRec *> * Orbs = frame.GetOrbitalSetVector();
-	const short tempVec = guess.EffectiveVecSource(Orbs->size());
+	const auto & Orbs = frame.GetOrbitalSetVector();
+	const short tempVec = guess.EffectiveVecSource(Orbs.size());
 	if (tempVec <= 1) return 0;
-	const OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
+	const OrbitalRec * OrbSet = Orbs[tempVec - 2].get();
 	nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
 	if (nOrbs <= 0) nOrbs = OrbSet->getNumAlphaOrbitals();
 	return nOrbs;
@@ -551,13 +551,13 @@ void GuessGroup::WriteVecGroup(BufferFile *File, MoleculeData * lData) {
 	if (GetGuess() == 3) {
 		Frame * lFrame = lData->GetCurrentFramePtr();
 		BasisSet * lBasis = lData->GetBasisSet();
-		const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+		const auto & Orbs = lFrame->GetOrbitalSetVector();
 		// Without a basis set the number of basis functions is unknown, so no $VEC
 		// group can be written: leave the same reminder as for a missing orbital set.
-		const short tempVec = EffectiveVecSource(Orbs->size());
+		const short tempVec = EffectiveVecSource(Orbs.size());
 		if (lBasis && tempVec > 1) {
 			long NumBasisFuncs = lBasis->GetNumBasisFuncs(false);
-			OrbitalRec * OrbSet = (*Orbs)[tempVec - 2];
+			OrbitalRec * OrbSet = Orbs[tempVec - 2].get();
 			long nOrbs = GetNumOrbs();
 			if (nOrbs <= 0) { //Setup the default value for the orbital count
 				nOrbs = OrbSet->getNumOccupiedAlphaOrbitals();

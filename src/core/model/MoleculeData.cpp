@@ -226,11 +226,8 @@ void MoleculeData::StickCoordinates(void) {
 	//Clean up the rotation matrix before making permenant changes
 	OrthogonalizeRotationMatrix(TotalRotation);
 	if (cFrame->Orbs.size() > 0) {	// rotate any MO vectors and update the surface list
-		std::vector<OrbitalRec *>::const_iterator OrbSet = cFrame->Orbs.begin();
-		while (OrbSet != cFrame->Orbs.end()) {
-			(*OrbSet)->RotateVectors(TotalRotation, Basis.get(), cFrame->GetNumAtoms());
-			OrbSet++;
-		}
+		for (const auto & OrbSet : cFrame->Orbs)
+			OrbSet->RotateVectors(TotalRotation, Basis.get(), cFrame->GetNumAtoms());
 		for (const std::unique_ptr<Surface> & lSurface : cFrame->Surfaces) lSurface->RotateSurface(TotalRotation);
 	}
 		// rotate any frequencies
@@ -587,13 +584,11 @@ bool MoleculeData::TotalDensityPossible(void) const {
 	bool result = false;
 	if (Basis) {
 		if (cFrame->Orbs.size() > 0) {//Currently TE density is based on eigenvectors only
-			std::vector<OrbitalRec *>::const_iterator OrbSet = cFrame->Orbs.begin();
-			while (OrbSet != cFrame->Orbs.end()) {
-				if ((*OrbSet)->TotalDensityPossible()) {	//Is this a good enough test?
+			for (const auto & OrbSet : cFrame->Orbs) {
+				if (OrbSet->TotalDensityPossible()) { //Is this a good enough test?
 					result = true;
 					break;
 				}
-				OrbSet++;
 			}
 		}
 	}

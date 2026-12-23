@@ -965,17 +965,15 @@ AODensity * Frame::GetAODensity(BasisSet * basis, const long & targetOrbSet) {
 	if (Orbs.size() > 0) {
 		OrbitalRec * t=NULL;
 		if (targetOrbSet < 0) {	//pick a default
-			std::vector<OrbitalRec *>::const_iterator OrbSet = Orbs.begin();
-			while (OrbSet != Orbs.end()) {
-				if ((*OrbSet)->getNumOccupiedAlphaOrbitals() > 0) {
-					t = (*OrbSet);
+			for (const auto & OrbSet : Orbs) {
+				if (OrbSet->getNumOccupiedAlphaOrbitals() > 0) {
+					t = OrbSet.get();
+					break;
 				}
-				if (t != NULL) break;
-				OrbSet++;
 			}
 		}
 		if ((targetOrbSet >= 0)&&(targetOrbSet < static_cast<long>(Orbs.size()))) {
-			t = Orbs[targetOrbSet];
+			t = Orbs[targetOrbSet].get();
 			if (t->getNumOccupiedAlphaOrbitals() <= 0) t = NULL;
 		}
 		if (t != NULL) {

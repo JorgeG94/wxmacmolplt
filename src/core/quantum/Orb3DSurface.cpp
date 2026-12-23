@@ -103,7 +103,7 @@ void Orb3DSurface::CalculateMOGrid(MoleculeData *lData, Progress * lProgress) {
 		MOVector = aoVector.data();
 	} else {
 		if ((TargetSet >= 0) && (TargetSet < static_cast<long>(lFrame->Orbs.size()))) {
-			MOs = lFrame->Orbs[TargetSet];
+			MOs = lFrame->Orbs[TargetSet].get();
 			if (MOs != NULL) {	//They should never be NULL!
 				if (UseBetaSet()) {
 					if (PlotOrb>=MOs->NumBetaOrbs) {

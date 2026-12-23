@@ -632,10 +632,10 @@ std::string VecDeck(const std::string & source, const std::string & input, bool 
 		return std::string();
 	}
 	Frame * frame = data.GetCurrentFramePtr();
-	const std::vector<OrbitalRec *> * orbitals = frame->GetOrbitalSetVector();
-	Check(!orbitals->empty(), input + " has orbitals");
-	if (!orbitals->empty())
-		Check(((*orbitals)[0]->getOrbitalWavefunctionType() == UHF) == expectUHF,
+	const auto & orbitals = frame->GetOrbitalSetVector();
+	Check(!orbitals.empty(), input + " has orbitals");
+	if (!orbitals.empty())
+		Check((orbitals[0]->getOrbitalWavefunctionType() == UHF) == expectUHF,
 			  input + " has the expected wavefunction type");
 	InputData * options = data.GetInputData();
 	options->Guess->SetGuess(static_cast<short>(MOREADGuessType));

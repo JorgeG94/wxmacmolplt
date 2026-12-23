@@ -498,7 +498,7 @@ std::string GuessCases(const std::string & source) {
 		return s;
 	});
 	// Sources 2 to sets + 1 name an orbital set; anything above falls back to 2.
-	const int sets = static_cast<int>(loaded.GetCurrentFramePtr()->GetOrbitalSetVector()->size());
+	const int sets = static_cast<int>(loaded.GetCurrentFramePtr()->GetOrbitalSetVector().size());
 	for (int source2 : Range(0, sets + 3)) {
 		orbitals.One("MOREAD from orbitals, vecsource " + std::to_string(source2),
 					 [source2](State & s) {

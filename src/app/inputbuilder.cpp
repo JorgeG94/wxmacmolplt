@@ -2184,10 +2184,13 @@ void InputBuilderWindow::SetupMOGuessItems() {
 	short GuessType = TmpInputRec->Guess->GetGuess();
 	MoleculeData * MainData = parent->GetData();
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	const std::vector<OrbitalRec *> * Orbs = lFrame->GetOrbitalSetVector();
+	const auto & Orbs = lFrame->GetOrbitalSetVector();
 	if (GuessType == 0) {
 		GuessType = 1;
-		if (Orbs->size() > 0) {GuessType = 3; TmpInputRec->Guess->SetGuess(GuessType);}
+		if (Orbs.size() > 0) {
+			GuessType = 3;
+			TmpInputRec->Guess->SetGuess(GuessType);
+		}
 	}
 	initGuessChoice->SetSelection(GuessType-1);
 	
@@ -2196,18 +2199,18 @@ void InputBuilderWindow::SetupMOGuessItems() {
 		mMOSourceChoice->Clear();
 		mVecOrbCountText->Enable(true);
 		mMOSourceChoice->Append(wxString(_("By Hand Later")));
-		//1 (by hand later, the only choice without orbital sets) to Orbs->size() + 1
-		const short tempVec = TmpInputRec->Guess->EffectiveVecSource(Orbs->size());
-		for (const OrbitalRec * OrbSet : *Orbs) { //Build the popup menu
+		//1 (by hand later, the only choice without orbital sets) to Orbs.size() + 1
+		const short tempVec = TmpInputRec->Guess->EffectiveVecSource(Orbs.size());
+		for (const auto & OrbSet : Orbs) { //Build the popup menu
 			mMOSourceChoice->Append(wxString(OrbSet->getOrbitalTypeText(), wxConvUTF8));
 		}
 		mMOSourceChoice->SetSelection(tempVec-1);
 
 		long numOrbs = TmpInputRec->Guess->GetNumOrbs();
 		if (!numOrbs) {	//Obtain the # of orbs if from a local set
-			if (Orbs->size() > 0) {
+			if (Orbs.size() > 0) {
 				if (tempVec > 1) {
-					OrbitalRec * OrbSet = (*Orbs)[tempVec-2];
+					OrbitalRec * OrbSet = Orbs[tempVec - 2].get();
 					numOrbs = OrbSet->getNumOccupiedAlphaOrbitals();
 					if (numOrbs <= 0) numOrbs = OrbSet->getNumAlphaOrbitals();
 				}

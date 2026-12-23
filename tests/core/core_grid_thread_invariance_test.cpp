@@ -42,8 +42,8 @@ class CoreAccess {
 public:
 	static const std::vector<float> & Grid(const Surf3DBase & surf) {return surf.Grid;}
 	static const std::vector<float> & Values(const Surf3DBase & surf) {return surf.List;}
-	static const std::vector<OrbitalRec *> & Orbitals(const Frame & frame) {
-		return frame.Orbs.View();
+	static const std::vector<std::unique_ptr<OrbitalRec>> & Orbitals(const Frame & frame) {
+		return frame.Orbs;
 	}
 	static long NumVertices(const Surf3DBase & surf) {return surf.NumVertices;}
 };

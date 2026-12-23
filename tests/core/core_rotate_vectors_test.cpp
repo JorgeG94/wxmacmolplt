@@ -187,15 +187,15 @@ static void CheckLog(const std::string & src, const char * file) {
 	MoleculeData data(NULL);
 	const std::string path = src + "/tests/golden/inputs/gamess/" + file;
 	const BasisSet * basis = ReadLog(path, data) ? data.GetBasisSet() : nullptr;
-	const std::vector<OrbitalRec *> * orbSets = data.GetCurrentFramePtr()->GetOrbitalSetVector();
-	if (!basis || orbSets->empty()) {
+	const auto & orbSets = data.GetCurrentFramePtr()->GetOrbitalSetVector();
+	if (!basis || orbSets.empty()) {
 		Check(false, std::string(file) + " reads with a basis and orbitals");
 		return;
 	}
 	Check(HasShell(*basis, DShell), std::string(file) + " has d shells");
 	const std::vector<mpAtom> atoms = SceneBuilderTestAccess::Atoms(*data.GetCurrentFramePtr());
-	for (size_t set = 0; set < orbSets->size(); set++) {
-		OrbitalRec & orbs = *(*orbSets)[set];
+	for (size_t set = 0; set < orbSets.size(); set++) {
+		OrbitalRec & orbs = *orbSets[set];
 		if (orbs.Vectors.empty()) continue;
 		const std::string label = std::string(file) + " orbital set " + std::to_string(set);
 		Check(static_cast<long>(orbs.Vectors.size()) == orbs.NumAlphaOrbs * basis->GetNumBasisFuncs(false),

@@ -221,7 +221,7 @@ static void CheckMKL() {
 		FileReader reader(&data, gPreferences, &progress);
 		TextBuffer buffer(intact ? good : damaged);
 		const long status = reader.Read(&buffer.file, MolekelFile);
-		const size_t sets = data.GetCurrentFramePtr()->GetOrbitalSetVector()->size();
+		const size_t sets = data.GetCurrentFramePtr()->GetOrbitalSetVector().size();
 		Check(status == 1 && sets == (intact ? 1u : 0u),
 			  intact ? "MKL file reads one orbital set"
 					 : "MKL file with unreadable coefficients has no orbital set");

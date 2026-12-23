@@ -363,7 +363,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		}
 		if (error) {
 			// discard the incomplete set
-			lFrame->Orbs.RemoveLast();
+			lFrame->Orbs.pop_back();
 			MessageAlert("Error while reading. No orbital set created.");
 		}
 		else

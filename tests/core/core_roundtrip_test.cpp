@@ -233,13 +233,13 @@ void CompareVibrations(const std::string & name, long index, const Frame & fa, c
 
 void CompareOrbitals(const std::string & name, long index, const Frame & a, const Frame & b) {
 	const std::string where = Describe(name, index);
-	const std::vector<OrbitalRec *> & oa = *a.GetOrbitalSetVector();
-	const std::vector<OrbitalRec *> & ob = *b.GetOrbitalSetVector();
+	const auto & oa = a.GetOrbitalSetVector();
+	const auto & ob = b.GetOrbitalSetVector();
 	Check("orbitals", oa.size() == ob.size(), where + ": orbital set count");
 	if (oa.size() != ob.size()) return;
 	for (size_t s = 0; s < oa.size(); s++) {
-		const OrbitalRec * x = oa[s];
-		const OrbitalRec * y = ob[s];
+		const OrbitalRec * x = oa[s].get();
+		const OrbitalRec * y = ob[s].get();
 		const std::string set = where + " orbital set " + std::to_string(s);
 		Check("orbitals", x->NumAlphaOrbs == y->NumAlphaOrbs && x->NumBetaOrbs == y->NumBetaOrbs &&
 				x->NumOccupiedAlphaOrbs == y->NumOccupiedAlphaOrbs &&
@@ -564,7 +564,7 @@ void CheckSymmetryListParsing(const std::string & source) {
 		edited.replace(open + 1, close - open - 1, list);
 		MoleculeData copy(NULL);
 		if (!ReadCML(edited, copy, false)) return false;
-		const std::vector<OrbitalRec *> & sets = *copy.GetCurrentFramePtr()->GetOrbitalSetVector();
+		const auto & sets = copy.GetCurrentFramePtr()->GetOrbitalSetVector();
 		if (sets.empty()) return false;
 		symbols = sets[0]->SymType;
 		return symbols.size() == static_cast<size_t>(5 * count);

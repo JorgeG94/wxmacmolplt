@@ -14,7 +14,6 @@
 #define __Frame__
 
 #include "MyTypes.h"
-#include "OrbitalSetList.h"
 #include "SpectrumData.h"
 /* #include "MolDisplayWin.h" */
 
@@ -70,7 +69,8 @@ class Frame {
 		/// AddAtom and DeleteAtom (so an offset stays with its atom).
 		std::vector<CPoint3D> SpecialAtoms;
 		std::unique_ptr<VibRec> Vibs; ///< null when the frame has no normal modes
-		OrbitalSetList Orbs;
+		/// Owned orbital sets, in the order they were added; no entry is null.
+		std::vector<std::unique_ptr<OrbitalRec>> Orbs;
 		/// Owned surfaces in display order (the order they were appended in).
 		std::vector<std::unique_ptr<Surface>> Surfaces;
 		std::unique_ptr<GradientData> Gradient;	///< null when the frame has no gradient data
@@ -104,11 +104,15 @@ class Frame {
 		Surface * GetSurface(long SurfaceNum);
 		const Surface * GetSurface(long SurfaceNum) const;
 		Surface * GetSurfaceWithID(long SurfaceID);
-		const std::vector<OrbitalRec *> * GetOrbitalSetVector(void) const { return &Orbs.View(); }
+		const std::vector<std::unique_ptr<OrbitalRec>> & GetOrbitalSetVector(void) const {
+			return Orbs;
+		}
 		/// The frame takes ownership of the set and returns it (non-owning, valid
 		/// until the orbitals are deleted). A null set is ignored.
 		OrbitalRec * AddOrbitalSet(std::unique_ptr<OrbitalRec> orbitals) {
-			return Orbs.Append(std::move(orbitals));
+			OrbitalRec * result = orbitals.get();
+			if (result) Orbs.push_back(std::move(orbitals));
+			return result;
 		}
 		void DeleteSurface(long SurfaceNum);
 		void DeleteSurfaceWithID(long SurfaceID);
