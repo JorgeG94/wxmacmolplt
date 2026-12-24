@@ -1223,6 +1223,40 @@ static void CheckCMLZMatrixConnections() {
 	}
 }
 
+/// A .mop file whose line names an atom that is not above it ends the z-matrix
+/// there, with a warning, rather than placing the atom from a default.
+static void CheckMOPACConnections() {
+	const std::string start = "title\n\n\n"
+							  "O 0 0 0 0 0 0 0 0 0\n"
+							  "H 0.96 1 0 0 0 0 1 0 0\n"
+							  "H 0.96 1 104.5 1 0 0 1 2 0\n";
+	const auto read = [](const std::string & mop, long * warnings) {
+		*warnings = 0;
+		mmp::SetLogSink([warnings](const mmp::LogRecord & record) {
+			if (record.level == mmp::LogLevel::Warning &&
+				std::strstr(record.message, "Z-matrix atom 4"))
+				++*warnings;
+		});
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(mop);
+		const long status = reader.Read(&buffer.file, MOPACmopFile);
+		mmp::SetLogSink(mmp::LogSink());
+		return status == 1 ? data.GetCurrentFramePtr()->GetNumAtoms() : -1L;
+	};
+	long warnings = 0;
+	Check(read(start + "H 0.96 1 104.5 1 90 1 1 2 3\n", &warnings) == 4 && warnings == 0,
+		  "MOPAC file: four good lines are read");
+	// Each connection of the fourth line: to atom 0, below, and to itself.
+	for (const char * connections :
+		 {"0 2 3", "-1 2 3", "1 0 3", "1 4 3", "1 2 0", "1 2 -1", "1 2 4"}) {
+		const long atoms = read(start + "H 0.96 1 104.5 1 90 1 " + connections + "\n", &warnings);
+		Check(atoms == 3 && warnings == 1,
+			  std::string("MOPAC file: connections ") + connections + " are refused");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1264,5 +1298,6 @@ int main(int argc, char ** argv) {
 	CheckZMatrixHalfReadAtom();
 	CheckZMatrixUpdatePastEnd();
 	CheckCMLZMatrixConnections();
+	CheckMOPACConnections();
 	return gFailures ? 1 : 0;
 }

@@ -24,6 +24,7 @@
 //#include "mat2quat.h"
 #include "InputData.h"
 #include "Prefs.h"
+#include "Log.h"
 #include <string.h>
 #include <string>
 #include <stdio.h>
@@ -159,8 +160,17 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 			con1--;
 			con2--;
 			con3--;
-			if (con1 >= iLine) 
+			//each connection the line needs has to name an atom above it
+			const auto earlier = [iLine](int connection) {
+				return (connection >= 0) && (connection < iLine);
+			};
+			if (!earlier(con1) || ((iLine > 1) && !earlier(con2)) ||
+				((iLine > 2) && !earlier(con3))) {
+				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
+								"it and the atoms after it are ignored.",
+								iLine + 1);
 				break;
+			}
 			// store connections and coordinates
 			mInts->AddInternalCoordinate(iLine, con1, 0, bondLength*unitConversion);
 			if (iLine > 1) {
