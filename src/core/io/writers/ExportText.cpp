@@ -166,7 +166,7 @@ void WriteFrequencies(BufferFile & out, const MoleculeData & data) {
 	if (haveRaman) Buffer->PutText("\tRaman Intensity");
 	Buffer->WriteLine("", true);
 	for (long i=0; i<lFrame->GetFrequencies()->GetNumModes(); ++i) {
-		Buffer->PutText(lFrame->GetFrequencies()->Frequencies[i].c_str());
+		Buffer->PutText(lFrame->GetFrequencies()->GetFrequencyText(i).c_str());
 		if (haveInten) {
 			text = mmp::Format("\t%f", lFrame->GetFrequencies()->GetIntensity(i));
 			Buffer->PutText(text.c_str());
@@ -197,16 +197,18 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 
 	if (AnimateMode) {	//One geometry with all normal modes
 		if (!lFrame->GetFrequencies()) return;
+		const VibRec * lVibs = lFrame->GetFrequencies();
+		const CPoint3D * lModes = lVibs->GetModeVectors(lVibs->CurrentMode, lFrame->GetNumAtoms());
+		if (!lModes) return;
 		const mpAtom * lAtoms = lFrame->GetAtomData();
-		long	i, iatm;
-		long cmode = (lFrame->GetNumAtoms())*(lFrame->GetFrequencies()->CurrentMode);
+		long i, iatm;
 		std::vector<CPoint3D> ModeOffset(lFrame->GetNumAtoms());
 		std::vector<CPoint3D> tempAtoms(lFrame->GetNumAtoms());
 		float	VectorScale = Prefs->GetVectorScale();
 		float offsetFactor = 1.0/40.0;
 		for (iatm=0; iatm<(lFrame->GetNumAtoms()); ++iatm) {
 			tempAtoms[iatm] = lAtoms[iatm].Position;
-			ModeOffset[iatm] = lFrame->GetFrequencies()->NormMode[iatm+cmode];
+			ModeOffset[iatm] = lModes[iatm];
 			ModeOffset[iatm] *= VectorScale;
 		}
 		for (i=0; i<20; ++i) {
@@ -220,15 +222,15 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 			}	//Now punch out the XYZ frame
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
-			text = mmp::Format("Frequency %s Frame %ld", 
-					lFrame->GetFrequencies()->Frequencies[lFrame->GetFrequencies()->CurrentMode].c_str(), i+1);
+			text = mmp::Format("Frequency %s Frame %ld",
+							   lVibs->GetFrequencyText(lVibs->CurrentMode).c_str(), i + 1);
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
 				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].Type-1);
 				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), tempAtoms[j].x,
 					tempAtoms[j].y, tempAtoms[j].z);
 				Buffer->PutText(text.c_str());
-				const CPoint3D * lMode = &(lFrame->GetFrequencies()->NormMode[(j + cmode)]);
+				const CPoint3D * lMode = &lModes[j];
 				text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 				Buffer->WriteLine(text, true);
 			}
@@ -237,18 +239,20 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 		if (!lFrame->GetFrequencies()) return;
 			const mpAtom * lAtoms = lFrame->GetAtomData();
 		for (long i=0; i<lFrame->GetFrequencies()->GetNumModes(); ++i) {
+			const CPoint3D * lModes =
+				lFrame->GetFrequencies()->GetModeVectors(i, lFrame->GetNumAtoms());
+			if (!lModes) continue;
 			text = mmp::Format("%ld", lFrame->GetNumAtoms());
 			Buffer->WriteLine(text, true);
-			text = mmp::Format("Frequency %s", 
-					lFrame->GetFrequencies()->Frequencies[i].c_str());
+			text =
+				mmp::Format("Frequency %s", lFrame->GetFrequencies()->GetFrequencyText(i).c_str());
 			Buffer->WriteLine(text, true);
 			for (long j=0; j<lFrame->GetNumAtoms(); ++j) {
 				const std::string Label = Prefs->GetAtomLabel(lAtoms[j].Type-1);
 				text = mmp::Format("%s %.4f %.4f %.4f", Label.c_str(), lAtoms[j].Position.x,
 					lAtoms[j].Position.y, lAtoms[j].Position.z);
 				Buffer->PutText(text.c_str());
-				long cmode = (lFrame->GetNumAtoms())*i;
-				const CPoint3D * lMode = &(lFrame->GetFrequencies()->NormMode[(j + cmode)]);
+				const CPoint3D * lMode = &lModes[j];
 				text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
 				Buffer->WriteLine(text, true);
 			}
@@ -268,10 +272,14 @@ void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & pref
 				Buffer->PutText(text.c_str());
 				if (lFrame->GetFrequencies()) {	//There are normal modes with this frame so setup drawing parameters
 					if (MainData->GetDrawMode()) {	//Are we supposed to show the normal mode?
-						long cmode = (lFrame->GetNumAtoms())*(lFrame->GetFrequencies()->CurrentMode);
-						const CPoint3D * lMode = &(lFrame->GetFrequencies()->NormMode[(j + cmode)]);
-						text = mmp::Format(" %.4f %.4f %.4f", lMode->x, lMode->y, lMode->z);
-						Buffer->PutText(text.c_str());
+						const VibRec * lVibs = lFrame->GetFrequencies();
+						const CPoint3D * lModes =
+							lVibs->GetModeVectors(lVibs->CurrentMode, lFrame->GetNumAtoms());
+						if (lModes) {
+							text = mmp::Format(" %.4f %.4f %.4f", lModes[j].x, lModes[j].y,
+											   lModes[j].z);
+							Buffer->PutText(text.c_str());
+						}
 					}
 				}
 				Buffer->WriteLine("", true);

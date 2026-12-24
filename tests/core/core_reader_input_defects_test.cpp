@@ -15,6 +15,7 @@
 
 #include "Globals.h"
 #include "BFiles.h"
+#include "ExportWriters.h"
 #include "FileReader.h"
 #include "GlobalExceptions.h"
 #include "Log.h"
@@ -32,6 +33,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <string>
@@ -970,6 +972,69 @@ static void CheckZMatrixCapacity() {
 	Check(internals.GetValue(1, 0) == 3.0f, "the last atom's bond length is updated");
 }
 
+/// Runs a writer into a temporary file and returns what it wrote.
+static std::string Written(const std::function<void(BufferFile &)> & write) {
+	std::unique_ptr<FILE, int (*)(FILE *)> file(std::tmpfile(), std::fclose);
+	if (!file) return "<tmpfile failed>";
+	{
+		BufferFile buffer(file.get(), true);
+		write(buffer);
+	}
+	std::fflush(file.get());
+	std::rewind(file.get());
+	std::string text;
+	for (int c = std::fgetc(file.get()); c != EOF; c = std::fgetc(file.get()))
+		text += static_cast<char>(c);
+	return text;
+}
+
+static long CountOf(const std::string & text, const std::string & what) {
+	long count = 0;
+	for (size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1))
+		count++;
+	return count;
+}
+
+/// The exports that write normal modes use only what is stored: a current mode
+/// outside the modes, or modes without vectors or labels, are left out.
+static void CheckExportModes() {
+	const std::string text = "$COORD\n1 0.0 0.0 0.0\n1 0.0 0.0 1.0\n$END\n"
+							 "$FREQ\na a\n100.0 200.0\n1 2 3 4 5 6\n7 8 9 10 11 12\n$END\n";
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer buffer(text);
+	reader.Read(&buffer.file, MolekelFile);
+	VibRec * vibs = data.GetCurrentFramePtr()->GetFrequencies();
+	Check(vibs && vibs->NumModes == 2 && vibs->NormMode.size() == 4, "two modes to export");
+	if (!vibs || vibs->NormMode.size() != 4) return;
+	data.SetDrawMode(true);
+
+	const auto xyz = [&data](bool allModes, bool animate) {
+		return Written([&](BufferFile & out) {
+			mmp::WriteXYZ(out, data, *gPreferences, false, allModes, animate);
+		});
+	};
+	// The atom lines end in the z coordinate unless a mode's vector follows.
+	const std::string bare = "0.0000 0.0000 1.0000\n";
+	vibs->CurrentMode = 1;
+	Check(CountOf(xyz(false, false), bare) == 0 &&
+			  CountOf(xyz(false, true), "Frequency 200.0 ") == 20,
+		  "the current mode is exported");
+	for (const long mode : {-1L, 2L, 1000000L}) {
+		vibs->CurrentMode = mode;
+		Check(CountOf(xyz(false, false), bare) == 1 && xyz(false, true).empty(),
+			  "no vectors are exported for current mode " + std::to_string(mode));
+	}
+	// Vectors for the first mode only, and then a label for the first only.
+	vibs->NormMode = std::vector<CPoint3D>(vibs->NormMode.begin(), vibs->NormMode.begin() + 2);
+	Check(CountOf(xyz(true, false), "Frequency ") == 1, "a mode without vectors is not exported");
+	vibs->Frequencies = std::vector<std::string>({"100.0"});
+	const std::string table = Written([&](BufferFile & out) { mmp::WriteFrequencies(out, data); });
+	Check(CountOf(table, "\n") == 3 && CountOf(table, "100.0\t") == 1,
+		  "a mode without a label has an empty one in the table");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1004,5 +1069,6 @@ int main(int argc, char ** argv) {
 	CheckCurrentMode();
 	CheckZMatrixConnections();
 	CheckZMatrixCapacity();
+	CheckExportModes();
 	return gFailures ? 1 : 0;
 }
