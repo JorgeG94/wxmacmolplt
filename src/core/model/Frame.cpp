@@ -27,6 +27,7 @@
 #include <string.h>
 #include <new>
 #include <algorithm>
+#include <cmath>
 #include <ctype.h>
 #include "MoleculeOwner.h"
 
@@ -273,6 +274,103 @@ void Frame::SetBondOrder(long BondNum, BondOrder NewOrder) {
 	bond.Order = NewOrder;
 	const std::vector<int> after = ExtraValences(Bonds);
 	for (long atom : {bond.Atom1, bond.Atom2}) FollowBondOrders(atom, before[atom], after[atom]);
+}
+
+namespace {
+
+/// Whether atoms of elements iType and jType, the square root of distance2 apart, are
+/// automatically bonded, and if so the order of that bond.
+bool GuessBond(const WinPrefs & prefs, int iType, int jType, float distance2, BondOrder & order) {
+	float maxLength = prefs.GetMaxBondLength();
+	maxLength *= maxLength;
+	if (distance2 <= maxLength) {
+		order = BondOrder::kSingleBond;
+		return true;
+	}
+	if (!prefs.GetAutoBond()) return false;
+	float autoDist = prefs.GetAutoBondScale() *
+					 ((float)(prefs.GetAtomSize(iType - 1) + prefs.GetAtomSize(jType - 1)));
+	autoDist *= autoDist;
+	if (!(distance2 <= autoDist)) return false;
+	order = BondOrder::kSingleBond;
+	//See if this might qualify as a multiple bond
+	if (prefs.DetermineBondOrder() && (iType != 1) && (jType != 1)) {
+		if (distance2 <= (.725 * .725 * autoDist))
+			order = BondOrder::kTripleBond;
+		else if (distance2 <= (0.80 * 0.80 * autoDist))
+			order = BondOrder::kDoubleBond;
+	}
+	return true;
+}
+
+} // namespace
+
+bool Frame::SetBondLength(long ibond, float length, const WinPrefs & prefs) {
+	if ((ibond < 0) || (ibond >= GetNumBonds())) return false;
+	if (!std::isfinite(length) || !(length > 0.0f)) return false;
+	const long atom1 = Bonds[ibond].Atom1, atom2 = Bonds[ibond].Atom2;
+	const long count = GetNumAtoms();
+	if ((atom1 < 0) || (atom1 >= count) || (atom2 < 0) || (atom2 >= count)) return false;
+	CPoint3D axis = Atoms[atom1].Position - Atoms[atom2].Position; //towards atom1
+	const float oldLength = axis.Magnitude();
+	if (!(oldLength > 0.0f)) return false;
+
+	//Who is bonded to whom, leaving out hydrogen bonds and the bond being set
+	std::vector<std::vector<long>> neighbours(count);
+	for (const Bond & bond : Bonds) {
+		const long a = bond.Atom1, b = bond.Atom2;
+		if ((bond.Order == BondOrder::kHydrogenBond) || (a < 0) || (a >= count) || (b < 0) ||
+			(b >= count))
+			continue;
+		if (((a == atom1) && (b == atom2)) || ((a == atom2) && (b == atom1))) continue;
+		neighbours[a].push_back(b);
+		neighbours[b].push_back(a);
+	}
+	//The atoms reached from start
+	auto side = [&](long start) {
+		std::vector<bool> reached(count, false);
+		std::vector<long> atoms(1, start);
+		reached[start] = true;
+		for (size_t next = 0; next < atoms.size(); next++) {
+			for (long atom : neighbours[atoms[next]]) {
+				if (!reached[atom]) {
+					reached[atom] = true;
+					atoms.push_back(atom);
+				}
+			}
+		}
+		return atoms;
+	};
+	std::vector<long> moving = side(atom1);
+	bool moveAtom1 = true;
+	if (std::find(moving.begin(), moving.end(), atom2) != moving.end()) {
+		//A ring, which has no sides
+		moveAtom1 = neighbours[atom1].size() <= neighbours[atom2].size();
+		moving.assign(1, moveAtom1 ? atom1 : atom2);
+	} else {
+		std::vector<long> other = side(atom2);
+		if (other.size() < moving.size()) {
+			moving.swap(other);
+			moveAtom1 = false;
+		}
+	}
+	float shift = (length - oldLength) / oldLength;
+	if (!moveAtom1) shift = -shift;
+	const CPoint3D offset = axis * shift;
+	for (long atom : moving) Atoms[atom].Position += offset;
+
+	const BondOrder order = Bonds[ibond].Order;
+	const int iType = Atoms[atom1].GetType(), jType = Atoms[atom2].GetType();
+	if (((order == BondOrder::kSingleBond) || (order == BondOrder::kDoubleBond) ||
+		 (order == BondOrder::kTripleBond)) &&
+		prefs.GetAutoBond() && prefs.DetermineBondOrder() && (iType <= 115) && (jType <= 115)) {
+		const CPoint3D apart = Atoms[atom1].Position - Atoms[atom2].Position;
+		BondOrder guess = BondOrder::kSingleBond; //the bond stays when it is too long for one
+		GuessBond(prefs, iType, jType, apart.x * apart.x + apart.y * apart.y + apart.z * apart.z,
+				  guess);
+		SetBondOrder(ibond, guess);
+	}
+	return true;
 }
 
 bool Frame::GetBondLength(long atom1, long atom2, float * length) {
@@ -586,9 +684,6 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 	float AutoScale = Prefs->GetAutoBondScale();
 	bool AutoBond = Prefs->GetAutoBond();
 	bool HHBondFlag = Prefs->GetHHBondFlag();
-	bool GuessBondOrder = Prefs->DetermineBondOrder();
-	float MaxBondLength = Prefs->GetMaxBondLength();
-	MaxBondLength *= MaxBondLength;
 	BondOrder lOrder;
 	int iType, jType;
 	if (GetNumAtoms() <= 0) {
@@ -606,7 +701,6 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 		}
 		iType = Atoms[iatm].GetType();
 		if (iType > 115) continue;
-		long iSize = Prefs->GetAtomSize(iType-1);
 		CPoint3D iPos = Atoms[iatm].Position;
 		bool iSelectState = !Atoms[iatm].GetSelectState();
 		for (jatm=iatm+1; jatm<GetNumAtoms(); jatm++) {
@@ -620,26 +714,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 			//We'll compare the squares of the distances to avoid the sqrt
 	//		distance = offset.Magnitude();
-			newBond = false;
-			if (distance <= MaxBondLength) {
-				newBond = true;
-				lOrder = BondOrder::kSingleBond;
-			} else if (AutoBond && !newBond) {
-				AutoDist = AutoScale*((float) (iSize + Prefs->GetAtomSize(jType-1)));
-				AutoDist *= AutoDist;
-				if (distance <= AutoDist) {
-					newBond = true;
-					lOrder = BondOrder::kSingleBond;
-				}
-				if (newBond && GuessBondOrder) {//See if this might qualify as a multiple bond
-					if ((iType != 1) && (jType != 1)) {
-						if (distance <= (.725 * .725 * AutoDist))
-							lOrder = BondOrder::kTripleBond;
-						else if (distance <= (0.80 * 0.80 * AutoDist))
-							lOrder = BondOrder::kDoubleBond;
-					}
-				}
-			}
+			newBond = GuessBond(*Prefs, iType, jType, distance, lOrder);
 			if (newBond) {
 				if (KeepOldBonds) {
 					if (BondExists(iatm, jatm) >= 0) newBond = false;

@@ -198,6 +198,14 @@ class Frame {
 		inline long GetNumAtoms(void) const {return static_cast<long>(Atoms.size());};
 		inline Bond * GetBondLoc(long ibond) {return &(Bonds[ibond]);};
 		float GetBondLength(long ibond);
+		/**
+		 * Set a bond's length by moving the atoms on one side of it (the side with fewer atoms)
+		 * rigidly along the bond; in a ring, only one of its two atoms. A single, double or triple
+		 * bond takes the order SetBonds would guess for the new length, if the preferences ask for
+		 * that. No other bond changes. False, with nothing changed, for a bad bond index, a length
+		 * that is not positive and finite, or atoms in the same place.
+		 */
+		bool SetBondLength(long ibond, float length, const WinPrefs & prefs);
 		long GetNumMMAtoms(void);
 		/** Toggle the visibility of MM atoms (ie in SiMOMM runs).
 		 */

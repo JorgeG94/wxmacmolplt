@@ -235,6 +235,184 @@ static void TestChosenCoordination() {
 	Check(Coordination(raised, 0) == 5, "and up again");
 }
 
+static std::vector<CPoint3D> Positions(Frame & frame) {
+	std::vector<CPoint3D> positions(frame.GetNumAtoms());
+	for (long i = 0; i < frame.GetNumAtoms(); i++) frame.GetAtomPosition(i, positions[i]);
+	return positions;
+}
+
+static bool Same(const CPoint3D & a, const CPoint3D & b) {
+	return Near(a.x, b.x) && Near(a.y, b.y) && Near(a.z, b.z);
+}
+
+/// Exactly the atoms listed moved since before, all by the same nonzero offset.
+static bool OnlyMoved(Frame & frame, const std::vector<CPoint3D> & before,
+					  const std::vector<long> & moved) {
+	const std::vector<CPoint3D> after = Positions(frame);
+	const CPoint3D offset = after[moved[0]] - before[moved[0]];
+	if (Near(Dot(offset, offset), 0.0f)) return false;
+	for (long i = 0; i < frame.GetNumAtoms(); i++) {
+		bool listed = false;
+		for (long atom : moved) listed = listed || atom == i;
+		if (!Same(after[i], listed ? before[i] + offset : before[i])) return false;
+	}
+	return true;
+}
+
+static float Distance(Frame & frame, long a, long b) {
+	float length = -1.0f;
+	frame.GetBondLength(a, b, &length);
+	return length;
+}
+
+static long Add(Frame & frame, int element, float x, float y = 0.0f, float z = 0.0f) {
+	frame.AddAtom(element, CPoint3D(x, y, z));
+	return frame.GetNumAtoms() - 1;
+}
+
+static void TestSetBondLength() {
+	const WinPrefs & prefs = *gPreferences;
+	Frame frame(nullptr);
+	Build(frame, {6, 6});
+	frame.AddBond(0, 1);
+	const struct {
+		float length;
+		BondOrder order;
+		short coordination;
+	} steps[] = {{1.33f, BondOrder::kDoubleBond, 3},
+				 {1.20f, BondOrder::kTripleBond, 2},
+				 {1.54f, BondOrder::kSingleBond, 4}};
+	for (const auto & step : steps) {
+		const std::vector<CPoint3D> before = Positions(frame);
+		Check(frame.SetBondLength(0, step.length, prefs) &&
+				  Near(Distance(frame, 0, 1), step.length) && frame.GetBondOrder(0) == step.order &&
+				  Coordination(frame, 0) == step.coordination &&
+				  Coordination(frame, 1) == step.coordination && OnlyMoved(frame, before, {1}) &&
+				  frame.GetNumAtomsSelected() == 0,
+			  "set C-C to " + std::to_string(step.length) +
+				  ": order and sites follow, the higher atom moves");
+	}
+
+	// A methyl (0 to 3) on an ethyl (4 to 10)
+	Frame chain(nullptr);
+	Add(chain, 6, 0.0f);
+	for (float z : {-0.9f, 0.0f, 0.9f}) Add(chain, 1, -0.4f, 1.0f, z);
+	Add(chain, 6, 1.54f);
+	Add(chain, 1, 1.54f, -1.0f, 0.4f);
+	Add(chain, 1, 1.54f, -1.0f, -0.4f);
+	Add(chain, 6, 3.08f);
+	for (float z : {-0.9f, 0.0f, 0.9f}) Add(chain, 1, 3.5f, 1.0f, z);
+	for (long h = 1; h <= 3; h++) chain.AddBond(0, h);
+	chain.AddBond(4, 0);
+	chain.AddBond(4, 5);
+	chain.AddBond(4, 6);
+	chain.AddBond(4, 7);
+	for (long h = 8; h <= 10; h++) chain.AddBond(7, h);
+	std::vector<CPoint3D> before = Positions(chain);
+	const float ch = Distance(chain, 0, 1);
+	Check(chain.SetBondLength(3, 2.0f, prefs) && Near(Distance(chain, 0, 4), 2.0f) &&
+			  OnlyMoved(chain, before, {0, 1, 2, 3}) && Near(Distance(chain, 0, 1), ch),
+		  "the smaller side, here the lower-numbered one, moves as a rigid group");
+	before = Positions(chain);
+	Check(chain.SetBondLength(6, 1.4f, prefs) && Near(Distance(chain, 4, 7), 1.4f) &&
+			  OnlyMoved(chain, before, {7, 8, 9, 10}),
+		  "the smaller side, here the higher-numbered one, moves");
+
+	Frame ring(nullptr);
+	Add(ring, 6, 0.0f);
+	Add(ring, 6, 1.5f);
+	Add(ring, 6, 0.75f, 1.3f);
+	ring.AddBond(0, 1);
+	ring.AddBond(1, 2);
+	ring.AddBond(2, 0);
+	before = Positions(ring);
+	Check(ring.SetBondLength(0, 1.6f, prefs) && Near(Distance(ring, 0, 1), 1.6f) &&
+			  OnlyMoved(ring, before, {1}),
+		  "in a ring with equal ends only the higher atom moves");
+	Add(ring, 1, 2.3f, -0.6f);
+	ring.AddBond(3, 1);
+	before = Positions(ring);
+	Check(ring.SetBondLength(0, 1.5f, prefs) && Near(Distance(ring, 0, 1), 1.5f) &&
+			  OnlyMoved(ring, before, {0}),
+		  "in a ring the end with fewer bonds moves");
+
+	// Hand-set orders, at lengths that would not give them
+	Frame orders(nullptr);
+	Build(orders, {6, 6, 6, 6});
+	orders.AddBond(0, 1);
+	orders.SetBondOrder(0, BondOrder::kDoubleBond);
+	orders.AddBond(1, 2);
+	orders.SetBondOrder(1, BondOrder::kAromaticBond);
+	orders.AddBond(2, 3);
+	Check(orders.SetBondLength(1, 1.20f, prefs) &&
+			  orders.GetBondOrder(1) == BondOrder::kAromaticBond,
+		  "an aromatic bond stays aromatic");
+	Check(orders.SetBondLength(2, 1.33f, prefs) && orders.GetNumBonds() == 3 &&
+			  orders.GetBondOrder(0) == BondOrder::kDoubleBond &&
+			  orders.GetBondOrder(1) == BondOrder::kAromaticBond &&
+			  orders.GetBondOrder(2) == BondOrder::kDoubleBond,
+		  "only the bond that is set changes");
+
+	// Water (O0, H1, H5) donating to water (O2, H3, H4)
+	Frame water(nullptr);
+	Add(water, 8, 0.0f);
+	Add(water, 1, 0.96f);
+	Add(water, 8, 2.8f);
+	Add(water, 1, 3.4f, 0.77f);
+	Add(water, 1, 3.4f, -0.77f);
+	Add(water, 1, -0.24f, 0.93f);
+	water.AddBond(0, 1);
+	water.AddBond(1, 2, BondOrder::kHydrogenBond);
+	water.AddBond(2, 3);
+	water.AddBond(2, 4);
+	water.AddBond(0, 5);
+	before = Positions(water);
+	Check(water.SetBondLength(0, 1.1f, prefs) && OnlyMoved(water, before, {1}),
+		  "a hydrogen bond is not walked across");
+	before = Positions(water);
+	Check(water.SetBondLength(1, 1.2f, prefs) &&
+			  water.GetBondOrder(1) == BondOrder::kHydrogenBond &&
+			  Near(Distance(water, 1, 2), 1.2f) && OnlyMoved(water, before, {2, 3, 4}),
+		  "a hydrogen bond keeps its order; on a tie the higher side moves");
+
+	Frame pair(nullptr);
+	Build(pair, {6, 6});
+	pair.AddBond(0, 1);
+	pair.SetBondOrder(0, BondOrder::kDoubleBond);
+	Check(pair.SetBondLength(0, 10.0f, prefs) && pair.GetNumBonds() == 1 &&
+			  pair.GetBondOrder(0) == BondOrder::kSingleBond && Coordination(pair, 0) == 4,
+		  "too long for a bond leaves a single bond");
+
+	before = Positions(pair);
+	bool refused = !pair.SetBondLength(-1, 1.2f, prefs) && !pair.SetBondLength(1, 1.2f, prefs);
+	for (float bad : {0.0f, -1.2f, std::nanf(""), HUGE_VALF})
+		refused = refused && !pair.SetBondLength(0, bad, prefs);
+	refused = refused && Same(Positions(pair)[0], before[0]) &&
+			  Same(Positions(pair)[1], before[1]) && pair.GetBondOrder(0) == BondOrder::kSingleBond;
+	pair.SetAtomPosition(1, before[0]);
+	refused = refused && !pair.SetBondLength(0, 1.2f, prefs) &&
+			  Same(Positions(pair)[1], before[0]) && pair.GetBondOrder(0) == BondOrder::kSingleBond;
+	Check(refused, "bad index, length or coincident atoms are refused and change nothing");
+
+	WinPrefs & settings = *gPreferences;
+	pair.SetAtomPosition(1, CPoint3D(1.54f, 0.0f, 0.0f));
+	pair.SetBondOrder(0, BondOrder::kDoubleBond); //hand-set: no guess would give it below
+	settings.DetermineBondOrder(false);
+	Check(pair.SetBondLength(0, 1.20f, prefs) && pair.GetBondOrder(0) == BondOrder::kDoubleBond,
+		  "with bond order guessing off the order stays");
+	settings.DetermineBondOrder(true);
+	const bool autoBond = settings.GetAutoBond();
+	settings.SetAutoBond(false);
+	Check(pair.SetBondLength(0, 1.54f, prefs) && pair.GetBondOrder(0) == BondOrder::kDoubleBond,
+		  "with automatic bonding off the order stays");
+	settings.SetAutoBond(autoBond);
+	const float maxLength = settings.GetMaxBondLength();
+	settings.SetMaxBondLength(2.0f);
+	Check(pair.SetBondLength(0, 1.20f, prefs) && pair.GetBondOrder(0) == BondOrder::kSingleBond,
+		  "within the maximum bond length the guess is single, as in SetBonds");
+	settings.SetMaxBondLength(maxLength);
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 2) {
 		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
@@ -331,6 +509,7 @@ int main(int argc, char ** argv) {
 	TestDeleteAtom();
 	TestOtherElements();
 	TestChosenCoordination();
+	TestSetBondLength();
 
 	std::printf("%s\n", gFailures == 0 ? "PASS" : "FAILED");
 	return gFailures == 0 ? 0 : 1;
