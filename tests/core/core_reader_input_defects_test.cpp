@@ -1076,6 +1076,34 @@ static void CheckCurrentModeRead() {
 	}
 }
 
+/// A Molekel $FREQ group with more modes than three per atom: the first three
+/// per atom are kept and the rest are not stored.
+static void CheckMKLExtraModes() {
+	// One atom, so three modes: four in one block, then two blocks of two.
+	const std::string atom = "$COORD\n1 0.0 0.0 0.0\n$END\n$FREQ\n";
+	const std::string oneBlock =
+		atom + "a a a a\n100.0 200.0 300.0 400.0\n1 2 3 4 5 6 7 8 9 10 11 12\n$END\n";
+	const std::string twoBlocks = atom + "a a\n100.0 200.0\n1 2 3 4 5 6\n"
+										 "a a\n300.0 400.0\n7 8 9 10 11 12\n$END\n";
+	for (const std::string & text : {oneBlock, twoBlocks}) {
+		std::vector<std::string> warnings;
+		mmp::SetLogSink([&warnings](const mmp::LogRecord & record) {
+			if (record.level == mmp::LogLevel::Warning) warnings.push_back(record.message);
+		});
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(text);
+		const long status = reader.Read(&buffer.file, MolekelFile);
+		mmp::SetLogSink(mmp::LogSink());
+		const VibRec * vibs = data.GetCurrentFramePtr()->GetFrequencies();
+		Check(status == 1 && vibs && vibs->NumModes == 3 && vibs->Frequencies.size() == 3 &&
+				  vibs->NormMode.size() == 3 && vibs->NormMode.back().z == 9.0f,
+			  "MKL modes past three per atom are left out");
+		Check(warnings.size() == 1, "and that is logged");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1112,5 +1140,6 @@ int main(int argc, char ** argv) {
 	CheckZMatrixCapacity();
 	CheckExportModes();
 	CheckCurrentModeRead();
+	CheckMKLExtraModes();
 	return gFailures ? 1 : 0;
 }

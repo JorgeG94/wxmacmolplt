@@ -24,6 +24,7 @@
 //#include "mat2quat.h"
 #include "InputData.h"
 #include "Prefs.h"
+#include "Log.h"
 #include <string.h>
 #include <string>
 #include <stdio.h>
@@ -570,6 +571,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 		lFrame->Vibs = std::make_unique<VibRec>(3 * lFrame->GetNumAtoms(), lFrame->GetNumAtoms());
 		{
 			long nModes=0;
+			const long maxModes = 3 * lFrame->GetNumAtoms(); //what was allocated for
 			char freq[kMaxLineLength];
 			bool error = false;	//Use the error flag to bail out once we hit an error
 			while ((Buffer->GetFilePos())<(Buffer->GetFileSize())&&!error) {
@@ -592,6 +594,8 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 						} else
 							break;
 					}
+					const bool excess = lineModes > maxModes - nModes;
+					if (excess) lineModes = maxModes - nModes;
 					//Next come the vibrational offsets
 					for (long iatm=0; iatm<lFrame->GetNumAtoms(); ++iatm) {
 						Buffer->GetLine(Line);
@@ -613,6 +617,12 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 						if (error) break;
 					}
 					nModes += lineModes;
+					if (excess) {
+						MMP_LOG_WARNING("$FREQ holds more than %ld normal modes (three per atom); "
+										"the rest are ignored.",
+										maxModes);
+						break;
+					}
 				} else
 					break;
 			}// end while in file and not error
