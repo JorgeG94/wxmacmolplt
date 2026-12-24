@@ -1035,6 +1035,47 @@ static void CheckExportModes() {
 		  "a mode without a label has an empty one in the table");
 }
 
+/// A file's current mode that is not one of its modes is read as the first.
+static void CheckCurrentModeRead() {
+	const auto cml = [](const std::string & current) {
+		return std::string("<molecule>") + kTwoAtoms +
+			   "<list><NormalModes NumberModes=\"2\">"
+			   "<scalar title=\"Current Mode\">" +
+			   current +
+			   "</scalar><array title=\"Frequencies\">100|200</array>"
+			   "<matrix title=\"Normal Modes\" columns=\"3\" rows=\"4\">"
+			   "1 0 0 0 1 0 0 0 1 1 1 1</matrix></NormalModes></list></molecule>";
+	};
+	const auto molplt = [](const std::string & mode) {
+		return "NATOMS=2 MODE=" + mode +
+			   "\ntitle\nH 0.0 0.0 0.0\nH 0.0 0.0 0.7\n"
+			   "MODE1= 100.0\n1 0 0\n0 1 0\nMODE2= 200.0\n0 0 1\n1 1 1\n";
+	};
+	const struct {
+		const char * value;
+		long cmlMode, molpltMode; // molplt counts from 1
+	} cases[] = {{"1", 1, 0}, {"2", 0, 1}, {"3", 0, 0}, {"1000000", 0, 0}, {"-5", 0, 0}};
+	for (const auto & c : cases) {
+		MoleculeData data(NULL);
+		const long status = ReadCML(cml(c.value), data);
+		const VibRec * vibs = status > 0 ? data.GetFrame(0)->GetFrequencies() : NULL;
+		Check(vibs && vibs->NumModes == 2 && vibs->CurrentMode == c.cmlMode,
+			  std::string("CML current mode ") + c.value);
+
+		MoleculeData plt(NULL);
+		Progress progress;
+		FileReader reader(&plt, gPreferences, &progress);
+		TextBuffer buffer(molplt(c.value));
+		reader.Read(&buffer.file, kMolType);
+		const VibRec * modes = plt.GetCurrentFramePtr()->GetFrequencies();
+		// MODE below 1 means no mode list to the MolPlt reader.
+		Check(c.value[0] == '-'
+				  ? !modes
+				  : modes && modes->NumModes == 2 && modes->CurrentMode == c.molpltMode,
+			  std::string("MolPlt current mode ") + c.value);
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1070,5 +1111,6 @@ int main(int argc, char ** argv) {
 	CheckZMatrixConnections();
 	CheckZMatrixCapacity();
 	CheckExportModes();
+	CheckCurrentModeRead();
 	return gFailures ? 1 : 0;
 }

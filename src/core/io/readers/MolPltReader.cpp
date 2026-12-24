@@ -249,7 +249,8 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 	}
 	if (lFrame->Vibs) {
 		lFrame->Vibs->CurrentMode = Mode - 1;
-		if (lFrame->Vibs->CurrentMode < 0) lFrame->Vibs->CurrentMode = 0;
+		if (lFrame->Vibs->CurrentMode < 0 || lFrame->Vibs->CurrentMode >= lFrame->Vibs->NumModes)
+			lFrame->Vibs->CurrentMode = 0;
 		MainData->SetDrawMode(true);
 	}
 	if (!lFrame->SpecialAtoms.empty())	MainData->SetSpecialAtomDrawMode(true);

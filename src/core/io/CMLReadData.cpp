@@ -553,6 +553,8 @@ void VibRec::ReadXML(XMLElement * vibs, const long & NumAtoms) {
 		 (static_cast<long>(Frequencies.size()) < NumModes ||
 		  (NumAtoms > 0 && static_cast<long>(NormMode.size()) / NumAtoms < NumModes))))
 		NumModes = -1;
+	//The current mode is one of the modes, or the first.
+	if (CurrentMode < 0 || CurrentMode >= NumModes) CurrentMode = 0;
 }
 /// Reads the space separated symmetry labels of CML into count fixed slots of 5 chars, as the
 /// rest of the program stores them. A label is cut to 4 characters (the writer and the %4s
