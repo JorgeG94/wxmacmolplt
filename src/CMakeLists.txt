@@ -61,6 +61,7 @@ add_library(macmolplt_core STATIC
     core/io/InputGroupsDFTFragments.cpp
     core/io/InputGroupsSolver.cpp
     core/io/InputGroupsSystemBasis.cpp
+    core/io/ProgramRunPlan.cpp
     core/io/writers/ExportText.cpp
     core/io/writers/ExportVRML.cpp
     core/io/writers/MqcInputWriter.cpp
@@ -125,6 +126,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
             core/io/StringFormat.cpp
+            core/io/ProgramRunPlan.cpp
             core/io/writers/ExportText.cpp
             core/io/writers/ExportVRML.cpp
             core/io/writers/MqcInputWriter.cpp
@@ -200,6 +202,7 @@ set(MMP_SOURCES
     app/preview_canvas.cpp
     app/printoptions.cpp
     app/programinputdialog.cpp
+    app/programrunner.cpp
     app/selectfiletype.cpp
     app/setPreference.cpp
     app/setbondlength.cpp
@@ -293,6 +296,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/mpGLCanvas.h
             app/programinputdialog.cpp
             app/programinputdialog.h
+            app/programrunner.cpp
+            app/programrunner.h
             app/WindowProjection.cpp
             render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")

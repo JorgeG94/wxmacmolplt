@@ -1367,6 +1367,11 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 			}
 		}
 	}
+	//A calculation started from the input window may keep the window open
+	if (programInputWindow && !programInputWindow->ConfirmClose(canVeto)) {
+		event.Veto(true);
+		return;
+	}
 	//Close all of the subwindows before the main window
 	if (bondsWindow) {
 		CloseBondsWindow();

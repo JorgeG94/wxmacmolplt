@@ -111,6 +111,13 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/program-input
         COMMAND core_program_input_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+    # How metalquicha and terco are run and their output shown.
+    add_executable(core_program_run_test tests/core/core_program_run_test.cpp)
+    target_link_libraries(core_program_run_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_program_run_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/program-run COMMAND core_program_run_test)
     # Compile-only: each header listed is the first include of its own file.
     add_executable(core_headers_test tests/core/headers/main.cpp
         tests/core/headers/first_xml.cpp tests/core/headers/first_gradient.cpp
