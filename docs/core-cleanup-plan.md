@@ -545,12 +545,22 @@ time as the named stages without sharing a file.
   longer give a `std::string` a null pointer; `ReadDefaultPrefs` reports a
   file that does not parse; CML1 bonds given as two `atomRef` strings are
   read; the CML readers check every count read from the file before they
-  allocate or index with it. Open: `FrameVibrations.cpp` reads an
-  uninitialised value on a damaged frequency list; the Molekel reader sizes
-  normal modes by the mode count, not the atom count; the app indexes
-  `Frequencies[CurrentMode]` and `NormMode` without checking for zero modes;
-  z-matrix connection indices are not validated and `AddInternalCoordinate`
-  can write one row past its array.
+  allocate or index with it. Round 22: normal modes are reached through
+  `VibRec::GetModeVectors`/`GetFrequencyText`, which return nothing for a
+  mode that is not stored, so the app, the exporters and the readers no
+  longer index past them; the GAMESS frequency line, Molekel `$FREQ` and an
+  empty frequency label are read within bounds; a z-matrix (GAMESS, MOPAC,
+  CML) whose connection does not name an earlier atom ends there (CML: is
+  dropped), with a warning, and a half-read atom is removed;
+  `AddInternalCoordinate` and `UpdateInternalValuesAtom` stay inside the
+  arrays, which also brings the last z-matrix atom into the count. Open:
+  the coordinates window lets an atom refer to itself
+  (`coordinateswindow.cpp` `newid > row`); `ChangeAtomIndex` leaves stale
+  connections when it moves one of the first three atoms later;
+  `InternalsToCartesians` trusts that the `Internals` holds every atom;
+  `VibRec::WriteXML` writes `NumModes*NumAtoms` vectors without checking
+  `NormMode`; MOPAC third-atom lines with 10 fields, or 5-7 in a MOPAC file,
+  are refused; z-matrix readers do not check for an unknown element.
 
 ### 6. Macros, constants and Mac-era types (small to medium, parallel)
 
@@ -595,8 +605,8 @@ time as the named stages without sharing a file.
   all 19 `InputData.h` enums are; `BasisGroup` still stores a `short`. Open:
   the remaining `MyTypes.h` enums and `-Wswitch-default`. Round 21 deleted
   the three unused ones and scoped `AnnotationType`, `SurfaceType`,
-  `TypeOfOrbital` and `TypeOfWavefunction`; left are `EnergyUnit`,
-  `TypeOfEnergy`, `GAMESSPointGroup` and `BondOrder`. Survey of `MyTypes.h`:
+  `TypeOfOrbital` and `TypeOfWavefunction`; round 22 scoped `TypeOfEnergy`,
+  `EnergyUnit` and `BondOrder`, leaving `GAMESSPointGroup`. Survey of `MyTypes.h`:
   `TypeOfPointGroup`, `OrbitalGeometry` and `OrbitalHybridization` are unused;
   then, from fewest to most users, `AnnotationType`, `EnergyUnit` (saved in
   prefs as a boolean), `TypeOfEnergy`, `SurfaceType`, `TypeOfOrbital`,
