@@ -144,14 +144,13 @@ public:
 		if (!v.empty()) out.assign(v.data(), v.data() + n);
 	}
 
-	static void Symmetries(std::vector<std::string> & out, const std::vector<char> & symbols, long n) {
-		// Stored as fixed-width (5 char) blocks.
+	static void Symmetries(std::vector<std::string> & out, const std::vector<std::string> & symbols,
+						   long n) {
 		if (symbols.empty()) return;
-		const char * s = symbols.data();
 		for (long i = 0; i < n; i++) {
 			std::string label;
-			for (int c = 0; c < 5 && s[5*i + c]; c++)
-				if (s[5*i + c] != ' ') label += s[5*i + c];
+			for (char c : symbols[i])
+				if (c != ' ') label += c;
 			out.push_back(label);
 		}
 	}

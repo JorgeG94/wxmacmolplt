@@ -537,6 +537,9 @@ typedef enum TypeOfOrbital {
 const char * ConvertTypeOfOrbital(const TypeOfOrbital & t);
 bool ConvertTypeOfOrbital(const char * s, TypeOfOrbital & t);
 
+/// Longest orbital symmetry label that the Molden and CML readers keep; longer ones are cut.
+inline constexpr int kMaxSymLabelLength = 31;
+
 class OrbitalRec {
 	public:
 		std::vector<float>	Vectors;			///< Eigenvectors (Alpha set in UHF, Natural Orbs in MCSCF)
@@ -545,8 +548,10 @@ class OrbitalRec {
 		std::vector<float>	EnergyB;			///< Orbital Energies (Beta set in UHF, Optimized MOs in MCSCF)
 		std::vector<float>	OrbOccupation;		///< Orbital occupation numbers
 		std::vector<float>	OrbOccupationB;		///< Orbital occupation numbers for Beta set
-		std::vector<char>	SymType;			///< 5 chars per MO, not NUL-terminated: symmetry of each MO (Alpha set in UHF, Natural Orbs in MCSCF)
-		std::vector<char>	SymTypeB;			///< 5 chars per MO, not NUL-terminated: symmetry of each MO (Beta set in UHF, Optimized MOs in MCSCF)
+		std::vector<std::string>
+			SymType; ///< One label per MO: symmetry of each MO (Alpha set in UHF, Natural Orbs in MCSCF)
+		std::vector<std::string>
+			SymTypeB; ///< One label per MO: symmetry of each MO (Beta set in UHF, Optimized MOs in MCSCF)
 		std::unique_ptr<AODensity>	TotalAODensity;	///< (owned, built on demand) AO Density corresponding to these orbitals
 		long			NumAlphaOrbs;		///< # alpha orbitals (or total # of orbitals)
 		long			NumBetaOrbs;		///< # beta orbitals or MCSCF optimized orbs, 0 otherwise

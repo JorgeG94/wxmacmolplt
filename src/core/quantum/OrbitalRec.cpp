@@ -34,12 +34,12 @@ OrbitalRec::OrbitalRec(long nAlphaOrbs, long nBetaOrbs, long nBasis) {
 	if (nAlphaOrbs>0) {
 		Vectors.resize(nAlphaOrbs*nBasis);
 		Energy.resize(nAlphaOrbs);
-		SymType.resize(nAlphaOrbs*5);
+		SymType.resize(nAlphaOrbs);
 	}
 	if (nBetaOrbs > 0) {
 		VectorsB.resize(nBetaOrbs*nBasis);
 		EnergyB.resize(nBetaOrbs);
-		SymTypeB.resize(nBetaOrbs*5);
+		SymTypeB.resize(nBetaOrbs);
 	}
 	NumAlphaOrbs = nAlphaOrbs;
 	NumBetaOrbs = nBetaOrbs;
@@ -134,7 +134,7 @@ void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 			ResizeExact(Vectors, nAlphaOrbs*NumBasisFunctions);
 			if (!Energy.empty()) ResizeExact(Energy, nAlphaOrbs);
 			if (!SymType.empty()) {	//MC natural orbitals don't have sym labels
-				ResizeExact(SymType, nAlphaOrbs*5);
+				ResizeExact(SymType, nAlphaOrbs);
 			}
 		}
 		NumAlphaOrbs = nAlphaOrbs;
@@ -148,7 +148,7 @@ void OrbitalRec::ReSize(long nAlphaOrbs, long nBetaOrbs) {
 			ResizeExact(VectorsB, nBetaOrbs*NumBasisFunctions);
 			if (!EnergyB.empty()) ResizeExact(EnergyB, nBetaOrbs);
 			if (!SymTypeB.empty()) {
-				ResizeExact(SymTypeB, nBetaOrbs*5);
+				ResizeExact(SymTypeB, nBetaOrbs);
 			}
 		}
 		NumBetaOrbs = nBetaOrbs;
@@ -226,6 +226,8 @@ const char * OrbitalRec::getOrbitalTypeText(void) const {
 			return "VB2000 Localized Molecular Orbitals";
 		case VB2000MolecularOrbital:
 			return "VB2000 Molecular Orbitals";
+		case unknownOrbitalType: // a Molden file does not say what its orbitals are
+			return "Molecular Orbitals";
 		default:
 			LogMessage("Unhandled orbital type in GetOrbitalTypeText");
 			break;

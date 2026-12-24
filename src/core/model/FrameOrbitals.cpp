@@ -16,6 +16,7 @@
 #include "MyTypes.h"
 #include "myFiles.h"
 #include "Frame.h"
+#include "BasisSet.h"
 #include "Progress.h"
 #include "Prefs.h"
 #include "Gradient.h"
@@ -84,6 +85,13 @@ void Frame::ParseGAMESSGuessVectors(BufferFile * Buffer, long NumFuncs, TypeOfWa
 		}
 	}
 }
+/// Reads one GAMESS symmetry label (at most 4 characters) at text and returns what sscanf returns.
+static int ScanSymLabel(const char * text, std::string & label, int & nChar) {
+	char field[5] = "";
+	const int result = sscanf(text, "%4s%n", field, &nChar);
+	if (result > 0) label = field;
+	return result;
+}
 //Handle MCSCF vectors (Natural and Optimized)
 void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 		long NumOrbs, Progress * lProgress) {
@@ -91,7 +99,8 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 			ScanErr, LinePos, jorb;
 	int		nChar;
 	float	*Vectors, *lEnergy, *OccNums;
-	char	*SymType, Line[kMaxLineLength+1];
+	std::string * SymType;
+	char Line[kMaxLineLength + 1];
 
 	long StartPos = Buffer->GetFilePos(), NOrbPos = StartPos, OptOrbPos = StartPos;
 		//Look for the MCSCF Natural Orbitals, really should only read them in
@@ -178,7 +187,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 				if (!IsBlank(Line)) {
 					LinePos = 0;
 					for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-						ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+						ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 						if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 						LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 					}
@@ -246,7 +255,7 @@ void Frame::ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs,
 				Buffer->GetLine(Line);
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-					ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+					ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 					if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 					LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 				}
@@ -273,8 +282,9 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 	ScanErr, LinePos, jorb;
 	int		nChar;
 	float	*Vectors, *lEnergy, *OccNums;
-	char	*SymType, Line[kMaxLineLength+1];
-	
+	std::string * SymType;
+	char Line[kMaxLineLength + 1];
+
 	long maxfuncs = NumFuncs;	//Always true
 	std::unique_ptr<OrbitalRec> OrbSet;
 	NumNOrbs = NumOrbs;
@@ -335,7 +345,7 @@ void Frame::ParseGAMESSMCSCFDiabaticVectors(BufferFile * Buffer, long NumFuncs,
 			if (!IsBlank(Line)) {
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-					ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+					ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 					if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 					LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 				}
@@ -369,7 +379,8 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	long	iorb=0, imaxorb, maxfuncs, TestOrb, LinePos, ScanErr, jorb, OrbitalOffset=0;
 	int		nChar;
 	float	*Vectors, *lEnergy;
-	char	*SymType, Line[kMaxLineLength+1];
+	std::string * SymType;
+	char Line[kMaxLineLength + 1];
 
 	maxfuncs = NumFuncs;	//Always true
 	std::unique_ptr<OrbitalRec> OrbSet;
@@ -439,7 +450,7 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 				if ((strlen(Line) > 0)&&SymType) {
 					LinePos = 0;
 					for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-						ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+						ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 						if (ScanErr <= 0) throw DataError();	//Looks like the MO's are not complete
 						LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 					}
@@ -512,7 +523,7 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 					if ((strlen(Line) > 0)&&SymType) {
 						LinePos = 0;
 						for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-							ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+							ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 							if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 							LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 						}
@@ -542,7 +553,23 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	}
 	return NULL;
 }
-void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
+/// Puts the Cartesian f coefficients of a Molden vector (xxx yyy zzz xyy xxy xxz xzz yzz yyz xyz) in
+/// the internal order (xxx yyy zzz xxy xxz xyy yyz xzz yzz xyz, see ShellAngularF). The Molden order
+/// of the s, p, d and g functions is the internal one; it defines none for h and i.
+static void OrderMolDenFFunctions(const BasisSet & basis, float * vector) {
+	constexpr int kSource[10] = {0, 1, 2, 4, 5, 3, 8, 6, 7, 9};
+	long start = 0;
+	for (const BasisShell & shell : basis.Shells) {
+		if (shell.ShellType == FShell) {
+			float molden[10];
+			std::copy_n(vector + start, 10, molden);
+			for (int i = 0; i < 10; i++) vector[start + i] = molden[kSource[i]];
+		}
+		start += shell.GetNumFuncs(false);
+	}
+}
+void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis) {
+	const long NumFuncs = basis.GetNumBasisFuncs(false);
 	//We don't have a lot of information about the orbitals so assume the largest case
 
 	std::unique_ptr<OrbitalRec> OrbSet;
@@ -557,7 +584,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 		while (!done && (Buffer->GetFilePos()<Buffer->GetFileSize())) {
 			float * vector = NULL, energy=0.0, occ=-1;
 			bool header=true, good=true, alphaSpin=true;
-			char symLabel[5]="";
+			char symLabel[kMaxSymLabelLength + 1] = "";
 			while (header) {
 				Buffer->GetLine(Line);
 				if (FindKeyWord(Line,"[",1)>=0) {
@@ -575,7 +602,8 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					ConvertExponentStyle(Line);
 					sscanf(&(Line[p+6]),"%f", &occ);
 				} else if ((p=FindKeyWord(Line, "SYM=", 4))>=0) {
-					sscanf(&(Line[p+4]),"%4s", symLabel);
+					static_assert(kMaxSymLabelLength == 31, "the width below is the label length");
+					sscanf(&(Line[p + 4]), "%31s", symLabel);
 				} else {
 					int test;
 					float junk;
@@ -597,7 +625,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					}
 					OrbSet->OrbOccupation[alphaCount] = occ;
 				}
-				strncpy(&(OrbSet->SymType[alphaCount*5]), symLabel, 5);
+				OrbSet->SymType[alphaCount] = symLabel;
 			} else {
 				vector = &(OrbSet->VectorsB[betaCount*NumFuncs]);
 				OrbSet->EnergyB[betaCount] = energy;
@@ -607,7 +635,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					}
 					OrbSet->OrbOccupationB[betaCount] = occ;
 				}
-				strncpy(&(OrbSet->SymTypeB[betaCount*5]), symLabel, 5);
+				OrbSet->SymTypeB[betaCount] = symLabel;
 			}
 			
 			for (int i=0; i<NumFuncs; i++) {	//loop over the vector itself
@@ -620,6 +648,7 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, long NumFuncs) {
 					vector[i] = vec;
 				} else throw DataError();
 			}
+			OrderMolDenFFunctions(basis, vector);
 			if (alphaSpin) alphaCount++;
 			else betaCount++;
 		}
@@ -640,7 +669,8 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			ScanErr, LinePos;
 	int		nChar;
 	float	*Vectors, *OccNums;
-	char	Line[kMaxLineLength+1], *SymType=NULL;
+	char Line[kMaxLineLength + 1];
+	std::string * SymType = NULL;
 	std::unique_ptr<OrbitalRec> OrbSet;
 
 	if (Buffer->LocateKeyWord("NATURAL ORBITALS", 16)) {
@@ -663,7 +693,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 			OrbSet->Energy = {};
 			if (Style) {
 				if (OrbSet->SymType.empty()) {
-					OrbSet->SymType.assign(NumFuncs*5, 0);
+					OrbSet->SymType.assign(NumFuncs, std::string());
 				}
 				SymType = DataOrNull(OrbSet->SymType);
 			} else {
@@ -709,7 +739,7 @@ void Frame::ParseGAMESSCIVectors(BufferFile * Buffer, long NumFuncs, Progress * 
 					if (strlen(Line) > 0) {
 						LinePos = 0;
 						for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-							ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+							ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 							if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 							LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 						}
@@ -739,7 +769,8 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 	ScanErr, LinePos;
 	int		nChar;
 	float	*Vectors, *OccNums;
-	char	Line[kMaxLineLength+1], *SymType=NULL;
+	char Line[kMaxLineLength + 1];
+	std::string * SymType = NULL;
 	std::unique_ptr<OrbitalRec> OrbSet;
 
 	if (Buffer->LocateKeyWord("NATURAL ORBITALS", 16)) {
@@ -755,7 +786,7 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 			Vectors = DataOrNull(OrbSet->Vectors);
 			OrbSet->Energy = {};
 			if (OrbSet->SymType.empty()) {
-				OrbSet->SymType.assign(NumFuncs*5, 0);
+				OrbSet->SymType.assign(NumFuncs, std::string());
 			}
 			SymType = DataOrNull(OrbSet->SymType);
 			OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
@@ -796,7 +827,7 @@ void Frame::ParseGAMESSEOM_CC_Vectors(BufferFile * Buffer, long NumFuncs, Progre
 				if (strlen(Line) > 0) {
 					LinePos = 0;
 					for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-						ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+						ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 						if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 						LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 					}
@@ -824,7 +855,8 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 	ScanErr, LinePos;
 	int		nChar;
 	float	*Vectors, *OccNums;
-	char	Line[kMaxLineLength+1], *SymType=NULL;
+	char Line[kMaxLineLength + 1];
+	std::string * SymType = NULL;
 	std::unique_ptr<OrbitalRec> OrbSet;
 
 	try {
@@ -838,7 +870,7 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 		Vectors = DataOrNull(OrbSet->Vectors);
 		OrbSet->Energy = {};
 		if (OrbSet->SymType.empty()) {
-			OrbSet->SymType.assign(NumFuncs*5, 0);
+			OrbSet->SymType.assign(NumFuncs, std::string());
 		}
 		SymType = DataOrNull(OrbSet->SymType);
 		OrbSet->OrbOccupation.assign(NumFuncs, 0.0f);
@@ -879,7 +911,7 @@ void Frame::ParseUHFNOs(BufferFile * Buffer, long NumFuncs, Progress * lProgress
 			if (strlen(Line) > 0) {
 				LinePos = 0;
 				for (jorb=0; jorb<imaxorb; jorb++) {	//Get the orbital symmetries
-					ScanErr = sscanf(&(Line[LinePos]), "%4s%n", &(SymType[(iorb+jorb)*5]),&nChar);
+					ScanErr = ScanSymLabel(&(Line[LinePos]), SymType[iorb + jorb], nChar);
 					if (ScanErr<=0) throw DataError();	//Looks like the MO's are not complete
 					LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 				}
