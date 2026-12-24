@@ -528,8 +528,8 @@ struct Picture {
 					 ToLinear(Clamp01(options.background.b))},
 		  light(towardsLight), neighbors(shapes, std::max(0.0f, style.occlusionReach)),
 		  shadows(shapes, light),
-		  outline(std::max(0.0, std::min(64.0, static_cast<double>(style.outlineWidth) * height /
-												   1000.0)) *
+		  outline(std::max(0.0, std::min(64.0, static_cast<double>(style.outlineWidth) *
+												   std::min(width, height) / 1000.0)) *
 				  samples) {
 		bounds.reserve(shapes.size());
 		for (const Primitive & shape : shapes) bounds.push_back(view.Bounds(shape));

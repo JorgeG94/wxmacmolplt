@@ -40,8 +40,8 @@ struct PublicationStyle {
 	float occlusionReach = 0.0f;     ///< how far an occluder acts, model units
 	float shadow = 0.0f;             ///< how much of the key light a shadow takes, 0 to 1
 	float shadowSoftness = 0.0f;     ///< penumbra width per unit distance to the occluder
-	/// Outline width in pixels of an image 1000 pixels high; it scales with
-	/// the image's height.
+	/// Outline width in pixels of an image whose shorter side is 1000 pixels; it
+	/// scales with the shorter side.
 	float outlineWidth = 0.0f;
 	float outlineDarkness = 0.0f; ///< 0: the surface's colour, 1: black
 	/// Also outline where a bond meets an atom, which shading shows otherwise.

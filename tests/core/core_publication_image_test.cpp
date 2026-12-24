@@ -326,6 +326,27 @@ void TestWhiteOnWhite() {
 	}
 }
 
+/// The outline follows the shorter side: turning the picture from landscape to
+/// portrait at the same scale leaves it as wide.
+void TestOutlineInPortrait() {
+	Scene scene;
+	scene.atoms.push_back(Atom(0, 0.0f, 0.0f, 0.0f, 0.6f, kWhite));
+	// The camera fits its angle to the longer side, so both show the atom as large.
+	const auto darkAcross = [&scene](int width, int height) {
+		PublicationImageOptions options = Options(width, height);
+		options.style = MakePublicationStyle(PublicationPreset::Flat);
+		options.style.outlineWidth = 30.0f; // 6 pixels here
+		const RenderedImage image = Draw(scene, options);
+		int dark = 0;
+		for (int x = 0; image.IsValid() && x < width; x++)
+			dark += Pixel(image, x, height / 2)[0] < 128;
+		return dark;
+	};
+	const int landscape = darkAcross(400, 200);
+	CHECK(landscape >= 8); // there is an outline to measure, on both sides
+	CHECK(darkAcross(200, 400) == landscape);
+}
+
 void TestShadowAndOcclusion() {
 	// A small atom up and to the left, towards the light, over a large one.
 	Scene scene;
@@ -430,6 +451,7 @@ int main() {
 	TestBondOrders();
 	TestHiddenAndWireframe();
 	TestWhiteOnWhite();
+	TestOutlineInPortrait();
 	TestShadowAndOcclusion();
 	TestCancelAndProgress();
 	TestSizesAndEmpty();
