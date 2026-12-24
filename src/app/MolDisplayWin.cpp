@@ -34,6 +34,7 @@
 #include "exportoptionsdialog.h"
 #include "frequenciesdialog.h"
 #include "spectradialog.h"
+#include "programinputdialog.h"
 #include "inputbuilder.h"
 #include "surfaceswindow.h"
 #include "choosevecgroup.h"
@@ -152,6 +153,7 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	energyPlotWindow = NULL;
 	frequenciesWindow = NULL;
 	spectraWindow = NULL;
+	programInputWindow = NULL;
 	surfacesWindow = NULL;
 	inputBuilderWindow = NULL;
 	prefsDlg = NULL;
@@ -515,6 +517,8 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
 	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"), _T("Generate a GAMESS input file"));
+	menuWindow->Append(MMP_PROGRAMINPUTWINDOW, wxT("&Metalquicha and terco Input"),
+					   _("Generate a metalquicha or terco input file"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
 	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
 	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
@@ -1304,6 +1308,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
+		if (programInputWindow) {
+			programInputWindow->UpdateWindowTitle();
+		}
 		if (surfacesWindow) {
 			surfacesWindow->UpdateWindowTitle();
 		}
@@ -1365,6 +1372,9 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	}
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
+	}
+	if (programInputWindow) {
+		CloseProgramInputWindow();
 	}
 	if (surfacesWindow) {
 		CloseSurfacesWindow();
@@ -2924,6 +2934,21 @@ void MolDisplayWin::CloseInputBuilderWindow(void) {
 	}
 	winData.InputBWindowVisible(false);
 }
+
+void MolDisplayWin::menuWindowProgramInput(wxCommandEvent & /*event*/) {
+	if (programInputWindow) {
+		programInputWindow->Raise();
+	} else {
+		programInputWindow = new ProgramInputDialog(this);
+		programInputWindow->Show();
+	}
+}
+void MolDisplayWin::CloseProgramInputWindow(void) {
+	if (programInputWindow) {
+		programInputWindow->Destroy();
+		programInputWindow = NULL;
+	}
+}
 void MolDisplayWin::menuWindowSurfaces(wxCommandEvent &/*event*/) {
 	if(surfacesWindow) { // need to bring it to the front...
 	  surfacesWindow->Raise();
@@ -3025,8 +3050,10 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 	if (bondsWindow) bondsWindow->ResetList();
 	if (surfacesWindow) surfacesWindow->Reset();
 	if (updateDisplay) FrameChanged();
-	else if (spectraWindow)
-		spectraWindow->FrameChanged();
+	else {
+		if (spectraWindow) spectraWindow->FrameChanged();
+		if (programInputWindow) programInputWindow->FrameChanged();
+	}
 
 	Dirtify();
 
@@ -3046,6 +3073,7 @@ void MolDisplayWin::FrameChanged(void) {
 	Dirtify();
 	AdjustMenus();
 	if (spectraWindow) spectraWindow->FrameChanged();
+	if (programInputWindow) programInputWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
 	if ((NewFrame>0)&&(NewFrame<=MainData->GetNumFrames())) {
@@ -3204,6 +3232,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 
 	glCanvas->Draw();
 	if (spectraWindow) spectraWindow->FrameChanged();
+	if (programInputWindow) programInputWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
 	// when the scene is definitely not dirty.
@@ -3382,6 +3411,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	}
 
 	if (test && !append) {//Note test is left 0 if any exception occurs(which causes Window to be deleted)
+		openedPath = fileName; // before ResetModel, which tells the subwindows
 		if ((type != CMLFile) || (test < 10)) ResetModel(true);
 		else ResetModel(false);
 
@@ -4215,6 +4245,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU(MMP_SPECTRAWINDOW, MolDisplayWin::menuWindowSpectra)
 	EVT_UPDATE_UI(MMP_SPECTRAWINDOW, MolDisplayWin::OnSpectraWindowUpdate)
 	EVT_MENU (MMP_INPUTBUILDERWINDOW,	MolDisplayWin::menuWindowInput_builder)
+	EVT_MENU(MMP_PROGRAMINPUTWINDOW, MolDisplayWin::menuWindowProgramInput)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)
 	EVT_MENU (MMP_ZMATRIXCALC,			MolDisplayWin::menuWindowZMatrixCalc)
