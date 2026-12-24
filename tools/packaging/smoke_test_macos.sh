@@ -33,6 +33,7 @@ trap restore EXIT
 ditto -x -k "$zip" "$work"
 app=$work/wxMacMolPlt.app
 codesign --verify --deep --strict "$app"
+"$python" -B "$repo/tools/packaging/check_manual.py" "$app/Contents/Resources"
 
 grep -q '^wxwidgets' "$formulae" || die "no wxwidgets library was bundled"
 grep -qx 'glew' "$formulae" || die "no glew library was bundled"

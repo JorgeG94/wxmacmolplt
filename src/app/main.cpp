@@ -16,6 +16,7 @@
 #include "aboutwxmacmolplt.h"
 #include <wx/cmdline.h>
 #include <wx/filename.h>
+#include <wx/filesys.h>
 #include <wx/image.h>
 #include <wx/splash.h>
 #include <wx/config.h>
@@ -757,14 +758,15 @@ void MpApp::menuHelpAbout(wxCommandEvent & WXUNUSED(event)) {
 void MpApp::menuHelp(wxCommandEvent & WXUNUSED(event)) {
 	//It seems possible to throw up a basic html viewer within the app, or just call out to the users
 	//default browser.
-	wxStandardPathsBase& gStdPaths = wxStandardPaths::Get();
-	wxString pathname = gStdPaths.GetResourcesDir();
-#ifdef __WXMAC__
-	pathname.Remove(pathname.Length() - 34);
-#endif
-	pathname += wxT("/MacMolPlt_Manual.html");
-	wxString url = wxT("file://") + pathname;
-	wxLaunchDefaultBrowser(url, 0);
+	const wxFileName manual(wxStandardPaths::Get().GetResourcesDir(),
+							wxT("MacMolPlt_Manual.html"));
+	if (!manual.FileExists()) {
+		wxLogError(_("The manual was not found at %s"), manual.GetFullPath());
+		return;
+	}
+	// FileNameToURL escapes spaces and other characters a URL cannot hold.
+	// A failure to start the browser is reported by wx.
+	wxLaunchDefaultBrowser(wxFileSystem::FileNameToURL(manual));
 }
 void MpApp::menuPreferences(wxCommandEvent & WXUNUSED(event)) {
 	//Default application preferences

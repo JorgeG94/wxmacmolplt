@@ -28,3 +28,7 @@ python3 -B /repo/tests/golden/run_goldens.py --app /tmp/app samples/water.log
 test -s /out/water-default.png
 python3 -B /repo/tests/golden/run_render_goldens.py --app /tmp/app \
 	samples/water.log default water-default
+
+# The packaged manual and everything it links to.
+(cd /tmp && /pkg/wxMacMolPlt.AppImage --appimage-extract >/dev/null)
+python3 -B /repo/tools/packaging/check_manual.py /tmp/squashfs-root/usr/share/wxmacmolplt
