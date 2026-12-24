@@ -101,7 +101,7 @@ void WriteTabbedEnergies(BufferFile & out, MoleculeData & data, WinPrefs & prefs
 	Buffer->WriteLine("", true);
 
 	float	UnitFactor = 1.0f;
-	if (lEOpts->GetDisplayUnits() == kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
+	if (lEOpts->GetDisplayUnits() == EnergyUnit::kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
 	long NumFrames = MainData->GetNumFrames();
 	if (!AllFrames) NumFrames = 1;
 	for (long i=0; i<NumFrames; ++i) {

@@ -3125,7 +3125,7 @@ void MolDisplayWin::UpdateFrameText(void) {
 		EnergyOptions * lEOpts = Prefs->GetEnergyOptions();
 		GraphOptions * lPOpts = Prefs->GetGraphOptions();
 		float   UnitFactor = 1.0;
-		if (lEOpts->GetDisplayUnits() == kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
+		if (lEOpts->GetDisplayUnits() == EnergyUnit::kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
 		if (lEOpts->PlotMPEnergy())
 			Energy = (MainData->GetCurrentFramePtr()->GetMP2Energy()-lEOpts->GetY1Zero())*UnitFactor;
 		else if (lEOpts->PlotEnergy())

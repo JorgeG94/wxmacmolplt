@@ -632,9 +632,9 @@ void EnergyPrefsPane::SetupPaneItems(MolDisplayWin* /*targetWindow*/) {
 
 		mRdoUnit = new wxRadioBox(this, ID_UNIT_RADIOBOX, _T("Energy Unit"), wxDefaultPosition, wxDefaultSize, WXSIZEOF(choices), choices, 1, wxRA_SPECIFY_COLS);
 
-		if (lunit == kDefault)
+		if (lunit == EnergyUnit::kDefault)
 			mRdoUnit->SetSelection(0);
-		else if (lunit == kKCalPerMole)
+		else if (lunit == EnergyUnit::kKCalPerMole)
 			mRdoUnit->SetSelection(1);
 
 		wxString choices2[] = {_T("None"), _T("Kinetic Energy"), _T("RMS Grad"), _T("Max. Grad"), _T("Bond Length"), _T("Bond Angle") };
@@ -799,12 +799,12 @@ void EnergyPrefsPane::OnRadio(wxCommandEvent& event) {
 	GraphOptions * lPOpts = mTargetPrefs->GetGraphOptions();
 
 	if (event.GetId() == ID_UNIT_RADIOBOX) {
-		EnergyUnit lunit=kDefault;
+		EnergyUnit lunit = EnergyUnit::kDefault;
 
 		if (tmpStr.Cmp(_T("Default")) == 0)
-			lunit = kDefault;
+			lunit = EnergyUnit::kDefault;
 		else if (tmpStr.Cmp(_T("kcal/mol")) == 0)
-			lunit = kKCalPerMole;
+			lunit = EnergyUnit::kKCalPerMole;
 
 		lEOpts->SetDisplayUnits(lunit);
 	}

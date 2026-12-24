@@ -215,7 +215,7 @@ void EnergyPlotDialog::RegenData(void) {
     EnergyOptions *eOpts = parent->GetPrefs()->GetEnergyOptions();
     GraphOptions  *gOpts = parent->GetPrefs()->GetGraphOptions();
 	float   UnitFactor = 1.0;
-	if (eOpts->GetDisplayUnits() == kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
+	if (eOpts->GetDisplayUnits() == EnergyUnit::kKCalPerMole) UnitFactor = kHartreeTokCalPMol;
 
     vector< double > xSetData;
     vector< pair< int, double > > totalEnergyData;

@@ -684,7 +684,7 @@ long WinPrefs::ReadMMPPrefs(XMLElement * root) {
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_PlotPE), boolVal))
 					EnergyPlotOptions.SetPlotPEnergy(boolVal);
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_Plotkcal), boolVal))
-					if (boolVal) EnergyPlotOptions.SetDisplayUnits(kKCalPerMole);
+					if (boolVal) EnergyPlotOptions.SetDisplayUnits(EnergyUnit::kKCalPerMole);
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_PlotRMSGrad), boolVal))
 					PlotOptions.SetPlotRMSGradient(boolVal);
 				if (child->getAttributeValue(MMPPref_convert(MMPEnergyOpt_PlotMaxGrad), boolVal))
@@ -1027,7 +1027,9 @@ long WinPrefs::WriteMMPPrefs(XMLElement * root) const {
 	EWinElement->addAttribute(MMPPref_convert(MMPEnergyOpt_PlotKE), (EnergyPlotOptions.PlotKEnergy()?trueXML:falseXML));
 	EWinElement->addAttribute(MMPPref_convert(MMPEnergyOpt_PlotPE), (EnergyPlotOptions.PlotPEnergy()?trueXML:falseXML));
 	//ok this may not be the right way to deal with units.
-	EWinElement->addAttribute(MMPPref_convert(MMPEnergyOpt_Plotkcal), (EnergyPlotOptions.GetDisplayUnits()?trueXML:falseXML));
+	EWinElement->addAttribute(
+		MMPPref_convert(MMPEnergyOpt_Plotkcal),
+		((EnergyPlotOptions.GetDisplayUnits() != EnergyUnit::kDefault) ? trueXML : falseXML));
 	EWinElement->addAttribute(MMPPref_convert(MMPEnergyOpt_PlotRMSGrad), (PlotOptions.PlotRMSGradient()?trueXML:falseXML));
 	EWinElement->addAttribute(MMPPref_convert(MMPEnergyOpt_PlotMaxGrad), (PlotOptions.PlotMaxGradient()?trueXML:falseXML));
 	EWinElement->addAttribute(MMPPref_convert(MMPEnergyOpt_PlotBondLength), (PlotOptions.PlotBondLength()?trueXML:falseXML));

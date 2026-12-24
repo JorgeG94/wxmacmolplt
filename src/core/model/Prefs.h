@@ -59,7 +59,11 @@ class SurfaceOptions {
 
 class EnergyOptions {
 	public:
-	EnergyOptions(void) {nDigits=4; eUnits=kDefault; PlotFlag=0;};
+		EnergyOptions(void) {
+			nDigits = 4;
+			eUnits = EnergyUnit::kDefault;
+			PlotFlag = 0;
+		};
 		bool PlotEnergy(void) const {return (PlotFlag & 1);};
 		bool PlotMPEnergy(void) const {return ((PlotFlag & 2)?true:false);};
 		bool PlotKEnergy(void) const {return ((PlotFlag & 4)?true:false);};

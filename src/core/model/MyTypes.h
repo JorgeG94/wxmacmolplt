@@ -67,10 +67,7 @@ enum class TypeOfEnergy : int {
 	NumberEnergyTypes
 };
 
-enum EnergyUnit {
-	kDefault,
-	kKCalPerMole
-};
+enum class EnergyUnit : int { kDefault, kKCalPerMole };
 
 class EnergyValue {
 public:
