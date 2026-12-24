@@ -81,7 +81,7 @@ struct SceneBond {
 	/// Model indices of the two atoms (SceneAtom::index).
 	long atom1 = -1;
 	long atom2 = -1;
-	BondOrder order = kSingleBond;
+	BondOrder order = BondOrder::kSingleBond;
 	float radius = 0.0f;
 	SceneColor color1;
 	SceneColor color2;

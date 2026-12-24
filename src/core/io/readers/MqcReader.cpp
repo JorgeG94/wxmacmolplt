@@ -103,7 +103,9 @@ std::vector<ListedBond> Connectivity(const Json & molecule, std::size_t atoms) {
 			throw Error(Format("The connectivity entry [%ld, %ld, %ld] is not a bond of %ld atoms "
 							   "(atoms are counted from 0).",
 							   i, j, order, count));
-		const BondOrder kind = order == 2 ? kDoubleBond : order == 3 ? kTripleBond : kSingleBond;
+		const BondOrder kind = order == 2   ? BondOrder::kDoubleBond
+							   : order == 3 ? BondOrder::kTripleBond
+											: BondOrder::kSingleBond;
 		bonds.push_back({i, j, kind});
 	}
 	return bonds;

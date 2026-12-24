@@ -2619,9 +2619,8 @@ void MolDisplayWin::menuBuilderAddHydrogens(wxCommandEvent &/*event*/) {
 		short coordination = lFrame->GetAtom(iatom).GetCoordinationNumber();
 		int bondCount = 0;
 		for (long i=0; i<lFrame->GetNumBonds(); i++) {
-			if ((iatom == lFrame->GetBond(i).Atom1 ||
-			     iatom == lFrame->GetBond(i).Atom2) &&
-			     lFrame->GetBond(i).Order > kHydrogenBond) {
+			if ((iatom == lFrame->GetBond(i).Atom1 || iatom == lFrame->GetBond(i).Atom2) &&
+				lFrame->GetBond(i).Order > BondOrder::kHydrogenBond) {
 				bondCount++;
 			}
 		}
@@ -2637,7 +2636,7 @@ void MolDisplayWin::menuBuilderAddHydrogens(wxCommandEvent &/*event*/) {
 			MainData->NewAtom(1, origin + vector * 0.01 *
 			                  (Prefs->GetAtomSize(lFrame->GetAtomType(iatom)-1) + Prefs->GetAtomSize(0)));
 			lFrame->GetAtom(lFrame->GetNumAtoms()-1).SetCoordinationNumber(1);
-			lFrame->AddBond(iatom,lFrame->GetNumAtoms()-1,kSingleBond);
+			lFrame->AddBond(iatom, lFrame->GetNumAtoms() - 1, BondOrder::kSingleBond);
 		}
 	}
 	if (snapshotCreated) {
@@ -2659,9 +2658,8 @@ void MolDisplayWin::menuBuilderDeleteHydrogens(wxCommandEvent &/*event*/) {
 			if (lFrame->GetAtom(iatom).IsEffectiveFragment() || lFrame->GetAtom(iatom).IsSIMOMMAtom()) continue;
 			bool hasBonds=false;
 			for (long i=0; i<lFrame->GetNumBonds(); i++) {
-				if ((iatom == lFrame->GetBond(i).Atom1 ||
-				     iatom == lFrame->GetBond(i).Atom2) &&
-				    lFrame->GetBond(i).Order > kHydrogenBond) {
+				if ((iatom == lFrame->GetBond(i).Atom1 || iatom == lFrame->GetBond(i).Atom2) &&
+					lFrame->GetBond(i).Order > BondOrder::kHydrogenBond) {
 					hasBonds = true;
 					break;
 				}

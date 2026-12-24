@@ -551,20 +551,20 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			newBond = false;
 			if (distance <= MaxBondLength) {
 				newBond = true;
-				lOrder = kSingleBond;
+				lOrder = BondOrder::kSingleBond;
 			} else if (AutoBond && !newBond) {
 				AutoDist = AutoScale*((float) (iSize + Prefs->GetAtomSize(jType-1)));
 				AutoDist *= AutoDist;
 				if (distance <= AutoDist) {
 					newBond = true;
-					lOrder = kSingleBond;
+					lOrder = BondOrder::kSingleBond;
 				}
 				if (newBond && GuessBondOrder) {//See if this might qualify as a multiple bond
 					if ((iType != 1) && (jType != 1)) {
 						if (distance <= (.725 * .725 * AutoDist))
-							lOrder = kTripleBond;
+							lOrder = BondOrder::kTripleBond;
 						else if (distance <= (0.80 * 0.80 * AutoDist))
-							lOrder = kDoubleBond;
+							lOrder = BondOrder::kDoubleBond;
 					}
 				}
 			}
@@ -647,7 +647,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 							long ib = bondTo(bondsToI, iatm, i);
 							//Don't filter on preexisting hydrogen bonds
 							if (ib >= 0)
-								if (Bonds[ib].Order == kHydrogenBond) {
+								if (Bonds[ib].Order == BondOrder::kHydrogenBond) {
 									//already a H-bond to this H. This is ok if the H
 									//is between the heavy atoms. However, if one distance
 									//is much bigger than the other the longer one should
@@ -674,7 +674,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 								}
 							long jb = bondTo(bondsToJ, jatm, i);
 							if (jb >= 0)
-								if (Bonds[jb].Order == kHydrogenBond) jb = -1;
+								if (Bonds[jb].Order == BondOrder::kHydrogenBond) jb = -1;
 							if ((ib>=0) && (jb>=0)) {
 								//Both atoms have an existing single (or higher) bond
 								//and it thus doesn't make sense for them to have an H bond
@@ -684,7 +684,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 							if (!newBond) break;
 						}
 						if (newBond) {
-							if (! AddBond(iatm, jatm, kHydrogenBond)) {
+							if (!AddBond(iatm, jatm, BondOrder::kHydrogenBond)) {
 								MessageAlert("Insufficient Memory for Set Bond\nLength operation. Old Bonds left untouched.");
 								Bonds = std::move(OldBonds);
 								return;
@@ -811,7 +811,7 @@ long Frame::GetAtomNumBonds(long atom_id) const {
 
 	for (long i = 0; i < GetNumBonds(); i++) {
 		if (Bonds[i].Atom1 == atom_id || Bonds[i].Atom2 == atom_id) {
-			if (Bonds[i].Order > kHydrogenBond) num_bonds++;
+			if (Bonds[i].Order > BondOrder::kHydrogenBond) num_bonds++;
 		}
 	}
 

@@ -383,10 +383,11 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 				// <bond id="b1" atomRefs2="a1 a2" order="S"/>
 				//CML only specifies single, double, triple, and aromatic bonds
 				//Need to handle hydrogen bonds as an extension
-			if ((Bonds[j].Order == kHydrogenBond)||(Bonds[j].Order > kAromaticBond)) {
-				NonCMLBonds = true;
-				continue;
-			}
+				if ((Bonds[j].Order == BondOrder::kHydrogenBond) ||
+					(Bonds[j].Order > BondOrder::kAromaticBond)) {
+					NonCMLBonds = true;
+					continue;
+				}
 			XMLElement * bondEle = bondArrayEle->addChildElement(CML_convert(BondElement));
 			snprintf(line, kMaxLineLength, "b%d", j);
 			bondEle->addAttribute(CML_convert(IdAttr), line);
@@ -443,7 +444,8 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 				// <bond id="b1" atomRefs2="a1 a2" order="S"/>
 				//CML only specifies single, double, triple, and aromatic bonds
 				//Need to handle hydrogen bonds as an extension
-				if ((Bonds[j].Order >= kSingleBond)&&(Bonds[j].Order <= kTripleBond)) {
+				if ((Bonds[j].Order >= BondOrder::kSingleBond) &&
+					(Bonds[j].Order <= BondOrder::kTripleBond)) {
 					continue;
 				}
 				XMLElement * bondEle = bondArrayEle->addChildElement(CML_convert(BondElement));

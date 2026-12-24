@@ -138,18 +138,18 @@ const char * CML_convert(BondOrder t)
 {       
     switch(t)
     {   //CML only maps to the three basic bond types
-        case kHydrogenBond:
-            return "H";
-        case kSingleBond:
-            return "S";
-        case kDoubleBond:
-            return "D";
-        case kTripleBond:
-            return "T";
-        case kAromaticBond:
-            return "A";
-        case kMixedBonds:
-            return "M";
+		case BondOrder::kHydrogenBond:
+			return "H";
+		case BondOrder::kSingleBond:
+			return "S";
+		case BondOrder::kDoubleBond:
+			return "D";
+		case BondOrder::kTripleBond:
+			return "T";
+		case BondOrder::kAromaticBond:
+			return "A";
+		case BondOrder::kMixedBonds:
+			return "M";
 		default:
             return "invalid";
     }
@@ -1111,30 +1111,30 @@ bool CML_convert(const char * s, BondOrder & b) {
 	switch (s[0]) {
 		case '1':
 		case 'S':
-			b = kSingleBond;
+			b = BondOrder::kSingleBond;
 			break;
 		case '2':
 		case 'D':
-			b = kDoubleBond;
+			b = BondOrder::kDoubleBond;
 			break;
 		case '3':
 		case 'T':
-			b = kTripleBond;
+			b = BondOrder::kTripleBond;
 			break;
 		case '\0':
-			b = kUnknownBond;
+			b = BondOrder::kUnknownBond;
 			break;
 		case 'H':
-			b = kHydrogenBond;
+			b = BondOrder::kHydrogenBond;
 			break;
 		case 'A':
-			b = kAromaticBond;
+			b = BondOrder::kAromaticBond;
 			break;
 		case 'M':
-			b = kMixedBonds;
+			b = BondOrder::kMixedBonds;
 			break;
 		default:
-			b = kUnknownBond;
+			b = BondOrder::kUnknownBond;
 			return false;
 	}
 	return true;

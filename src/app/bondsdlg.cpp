@@ -243,19 +243,19 @@ void BondsDlg::ResetList(void) {
 			bondGrid->SetCellValue((int)i, 2, buf);
 			bondGrid->SetReadOnly((int)i, 2, true);
 			switch (lFrame->GetBondOrder(i)) {
-				case kHydrogenBond:
+				case BondOrder::kHydrogenBond:
 					buf.Printf(wxT("%s"), _T("Hydrogen"));
 					break;
-				case kSingleBond:
+				case BondOrder::kSingleBond:
 					buf.Printf(wxT("%s"), _T("Single"));
 					break;
-				case kDoubleBond:
+				case BondOrder::kDoubleBond:
 					buf.Printf(wxT("%s"), _T("Double"));
 					break;
-				case kTripleBond:
+				case BondOrder::kTripleBond:
 					buf.Printf(wxT("%s"), _T("Triple"));
 					break;
-				case kAromaticBond:
+				case BondOrder::kAromaticBond:
 					buf.Printf(wxT("%s"), _T("Aromatic"));
 					break;
 				default: ;// unknown and mixed are not applied to individual bonds
@@ -276,7 +276,7 @@ void BondsDlg::UpdateControls(void) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 	long nbonds = lFrame->GetNumBonds();
 	bool selectionActive = false;
-	BondOrder selectedOrder=kUnknownBond;
+	BondOrder selectedOrder = BondOrder::kUnknownBond;
 	for (long i=0; i<nbonds; i++) {
 		Bond * b = lFrame->GetBondLoc(i);
 		if (b->GetSelectState()) {
@@ -285,12 +285,13 @@ void BondsDlg::UpdateControls(void) {
 				selectedOrder = lFrame->GetBondOrder(i);
 			} else {
 				if (selectedOrder != lFrame->GetBondOrder(i))
-					selectedOrder = kMixedBonds;
+					selectedOrder = BondOrder::kMixedBonds;
 			}
 		}
 	}
 	DeleteBtn->Enable(selectionActive);
-	if (selectedOrder < kMixedBonds) BondOrderCtl->SetSelection(selectedOrder);
+	if (selectedOrder < BondOrder::kMixedBonds)
+		BondOrderCtl->SetSelection(EnumValue(selectedOrder));
 	BondOrderCtl->Enable(selectionActive);
 	bondText->Enable(selectionActive);
 }
@@ -350,19 +351,19 @@ void BondsDlg::OnAddClick( wxCommandEvent& event )
 		bondGrid->SetCellValue((int)nbonds, 2, buf);
 		bondGrid->SetReadOnly((int)nbonds, 2, true);
 		switch (lFrame->GetBondOrder(nbonds)) {
-			case kHydrogenBond:
+			case BondOrder::kHydrogenBond:
 				buf.Printf(wxT("%s"), _T("Hydrogen"));
 				break;
-			case kSingleBond:
+			case BondOrder::kSingleBond:
 				buf.Printf(wxT("%s"), _T("Single"));
 				break;
-			case kDoubleBond:
+			case BondOrder::kDoubleBond:
 				buf.Printf(wxT("%s"), _T("Double"));
 				break;
-			case kTripleBond:
+			case BondOrder::kTripleBond:
 				buf.Printf(wxT("%s"), _T("Triple"));
 				break;
-			case kAromaticBond:
+			case BondOrder::kAromaticBond:
 				buf.Printf(wxT("%s"), _T("Aromatic"));
 				break;
 			default: ;// unknown and mixed are not applied to individual bonds
@@ -419,25 +420,25 @@ void BondsDlg::OnChoiceSelected( wxCommandEvent& event )
 	for (int i=0; i<nbonds; i++) {
 		if (lFrame->GetBondSelectState(i)) {
 			wxString order;
-			switch (choice) {
-				case kHydrogenBond:
-					lFrame->SetBondOrder(i, kHydrogenBond);
+			switch (static_cast<BondOrder>(choice)) {
+				case BondOrder::kHydrogenBond:
+					lFrame->SetBondOrder(i, BondOrder::kHydrogenBond);
 					order.Printf(wxT("%s"), _T("Hydrogen"));
 					break;
-				case kSingleBond:
-					lFrame->SetBondOrder(i, kSingleBond);
+				case BondOrder::kSingleBond:
+					lFrame->SetBondOrder(i, BondOrder::kSingleBond);
 					order.Printf(wxT("%s"), _T("Single"));
 					break;
-				case kDoubleBond:
-					lFrame->SetBondOrder(i, kDoubleBond);
+				case BondOrder::kDoubleBond:
+					lFrame->SetBondOrder(i, BondOrder::kDoubleBond);
 					order.Printf(wxT("%s"), _T("Double"));
 					break;
-				case kTripleBond:
-					lFrame->SetBondOrder(i, kTripleBond);
+				case BondOrder::kTripleBond:
+					lFrame->SetBondOrder(i, BondOrder::kTripleBond);
 					order.Printf(wxT("%s"), _T("Triple"));
 					break;
-				case kAromaticBond:
-					lFrame->SetBondOrder(i, kAromaticBond);
+				case BondOrder::kAromaticBond:
+					lFrame->SetBondOrder(i, BondOrder::kAromaticBond);
 					order.Printf(wxT("%s"), _T("Aromatic"));
 					break;
 				default: ;// unknown and mixed are not applied to individual bonds

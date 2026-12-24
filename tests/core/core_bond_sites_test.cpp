@@ -97,7 +97,7 @@ int main(int argc, char ** argv) {
 	// A hydrogen bonded along +x takes one site; the rest are tetrahedral to it.
 	data.NewAtom(1, CPoint3D(1.0f, 0.0f, 0.0f));
 	frame = data.GetCurrentFramePtr();
-	frame->AddBond(0, 1, kSingleBond);
+	frame->AddBond(0, 1, BondOrder::kSingleBond);
 	Scene bonded = SceneBuilder::BuildMolecularGeometry(data, *gPreferences, editing);
 	std::vector<const SceneBondSite *> carbon = SitesOf(bonded, 0);
 	Check(carbon.size() == 3, "bonding one atom leaves three sites on the carbon");

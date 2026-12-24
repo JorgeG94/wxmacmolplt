@@ -178,9 +178,9 @@ void TestBond(const Scene & scene, const View & view, const SceneBond & bond,
 	const ScenePickId id = bond.PickId();
 
 	const double bondSize = bond.radius * 0.5;
-	int logicalOrder = static_cast<int>(bond.order);
-	if (bond.order == kAromaticBond) logicalOrder = kDoubleBond;
-	if (!scene.colorBondHalves) logicalOrder = kSingleBond;
+	int logicalOrder = EnumValue(bond.order);
+	if (bond.order == BondOrder::kAromaticBond) logicalOrder = EnumValue(BondOrder::kDoubleBond);
+	if (!scene.colorBondHalves) logicalOrder = EnumValue(BondOrder::kSingleBond);
 	const int pipes = std::max(logicalOrder, 1);
 	double pipeRadius = bondSize / pipes;
 	if (logicalOrder > 1) pipeRadius *= 1.5;
@@ -202,7 +202,8 @@ void TestBond(const Scene & scene, const View & view, const SceneBond & bond,
 		const Vec3 v1 = Vec3(atom1->position) + shift;
 		const Vec3 v2 = Vec3(atom2->position) + shift;
 		if (Length(v2 - v1) <= 0.00001) continue;
-		if (bond.order == kHydrogenBond || (bond.order == kAromaticBond && pipe == 1)) {
+		if (bond.order == BondOrder::kHydrogenBond ||
+			(bond.order == BondOrder::kAromaticBond && pipe == 1)) {
 			TestSphereChain(view, v1, v2, bondSize, id, nearest);
 			continue;
 		}

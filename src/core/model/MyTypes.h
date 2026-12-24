@@ -241,14 +241,14 @@ class mpAtom {
 /**
  * The BondOrder defines the accepted bond orders within the program. Most self-explanatory.
  */
-enum BondOrder {
+enum class BondOrder : int {
 	kHydrogenBond,
 	kSingleBond,
 	kDoubleBond,
 	kTripleBond,
 	kAromaticBond,
-	kMixedBonds,	///< This one should only apply to the selecion of multiple bonds.
-	kUnknownBond	///< Fallback, should be unused
+	kMixedBonds, ///< This one should only apply to the selecion of multiple bonds.
+	kUnknownBond ///< Fallback, should be unused
 };
 
 class Bond {
@@ -263,7 +263,7 @@ class Bond {
 		Bond(void) {
 			Atom1 = -1;
 			Atom2 = -1;
-			Order = kSingleBond;
+			Order = BondOrder::kSingleBond;
 			Highlite = 0;
 		}
 

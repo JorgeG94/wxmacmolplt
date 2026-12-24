@@ -569,7 +569,7 @@ SceneBond MakeBond(long index, long atom1Id, long atom2Id, const Bond & bond,
 		built.color1 = FromRGB(*prefs.GetAtomColorLoc(atom1.GetType() - 1));
 		built.color2 = FromRGB(*prefs.GetAtomColorLoc(atom2.GetType() - 1));
 	} else {
-		built.color1 = FromRGB(*prefs.GetBondColorLoc(bond.Order));
+		built.color1 = FromRGB(*prefs.GetBondColorLoc(EnumValue(bond.Order)));
 		built.color2 = built.color1;
 	}
 	built.selected = bond.GetSelectState();
@@ -577,7 +577,7 @@ SceneBond MakeBond(long index, long atom1Id, long atom2Id, const Bond & bond,
 	built.subdued = state.highlightSelection && !built.selected;
 	built.pickable = !state.symmetryEdit ||
 		(sceneAtom1.symmetryUnique && sceneAtom2.symmetryUnique);
-	built.sphereColor = FromRGB65536(*prefs.GetBondColorLoc(kHydrogenBond));
+	built.sphereColor = FromRGB65536(*prefs.GetBondColorLoc(EnumValue(BondOrder::kHydrogenBond)));
 	built.splitFraction = SplitFraction(sceneAtom1, sceneAtom2);
 	const bool wireframe = prefs.DrawWireFrame();
 	const bool efpWireframe = prefs.ShowEFPWireFrame();
@@ -1178,7 +1178,7 @@ std::vector<SceneAnnotation> SceneBuilder::BuildAnnotations(const MoleculeData &
 			built.bondWidth = prefs.GetQD3DBondWidth();
 			const long bondId = frame->BondExists(built.atomIds[0], built.atomIds[1]);
 			if (bondId >= 0) {
-				const float order = frame->GetBondOrder(bondId);
+				const float order = EnumValue(frame->GetBondOrder(bondId));
 				built.bondOffset = built.bondWidth / std::max(order, 1.0f) *
 					3.5f * order / 2.0f;
 				if (order > 1.0f) built.bondOffset *= 1.5f;

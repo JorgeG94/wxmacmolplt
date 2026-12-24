@@ -319,7 +319,7 @@ void WriteMDLMol(BufferFile & out, const MoleculeData & data, const WinPrefs & p
 	if (lFrame->GetNumBonds() > 0) {
 		const Bond * lBonds = lFrame->GetBondData();
 		for (i=0; i<lFrame->GetNumBonds(); ++i) {
-			int	type = lBonds[i].Order;
+			int type = EnumValue(lBonds[i].Order);
 			if (type>3 || type<=0) type = 1;
 			Line = mmp::Format("%3ld%3ld%3d  0  0  0  0", lBonds[i].Atom1+1,
 				lBonds[i].Atom2+1, type);

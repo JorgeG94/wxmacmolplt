@@ -1040,12 +1040,12 @@ void Frame::ParseBondArrayXML(XMLElement * arrayXML, const std::map<std::string,
 			if (it != idList.end()) {
 				id2 = it->second;
 			}
-			BondOrder b = kSingleBond;
+			BondOrder b = BondOrder::kSingleBond;
 			//Bonds beyond the end of the order list are single, as without one.
 			if (ordrref && sscanf(&(ordrref[ordpos]), "%s%n", ordr.data(), &nchar) == 1) {
 				ordpos += nchar;
 				if (! CML_convert(ordr.data(), b)) {
-					if (b == kUnknownBond) continue;
+					if (b == BondOrder::kUnknownBond) continue;
 				}
 			}
 			if (BondExists(id1, id2) < 0) {	//avoid duplicate bonds
@@ -1063,9 +1063,9 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 		size_t len = strlen(et);
 		if (len > 0) {
 			const char * order = bondXML->getAttributeValue(CML_convert(orderAttr));
-			BondOrder b = kSingleBond;
+			BondOrder b = BondOrder::kSingleBond;
 			CML_convert(order, b);
-			if (b != kUnknownBond) {
+			if (b != BondOrder::kUnknownBond) {
 				std::vector<char> atm1(len+1);	// zeroed, so a failed sscanf leaves empty strings
 				std::vector<char> atm2(len+1);
 				sscanf(et, "%s %s", atm1.data(), atm2.data());
@@ -1094,7 +1094,7 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 		XMLElementList strList = bondXML->getElementsByName("string");
 		if (strList.length() > 0) {
 			long id1, id2, nrefs=0;
-			BondOrder b=kSingleBond;
+			BondOrder b = BondOrder::kSingleBond;
 			for (int i=0; i<strList.length(); i++) {
 				XMLElement * child = strList.item(i);
 				if (child != NULL) {

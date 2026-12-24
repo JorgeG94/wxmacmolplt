@@ -168,7 +168,7 @@ class Frame {
 		long BondExists(long atom1, long atom2) const;
 		void DeleteAtom(long AtomNum);
 		//AddBond validates the two atom references, but does not check the uniqueness of the bond
-		bool AddBond(long Atom1, long Atom2, const BondOrder& b=kSingleBond);
+		bool AddBond(long Atom1, long Atom2, const BondOrder & b = BondOrder::kSingleBond);
 		void DeleteBond(long BondNum);
 			/**
 			 * Autmatically determines bonds based in atomic radii and interatomic distances

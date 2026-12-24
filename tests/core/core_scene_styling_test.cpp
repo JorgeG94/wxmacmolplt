@@ -57,7 +57,7 @@ int main(int argc, char ** argv) {
 	Check(!plain.atoms.empty() && !plain.bonds.empty() && allPlain,
 		  "without display state nothing is subdued, ghosted or capped");
 
-	const RGBColor * hydrogen = gPreferences->GetBondColorLoc(kHydrogenBond);
+	const RGBColor * hydrogen = gPreferences->GetBondColorLoc(EnumValue(BondOrder::kHydrogenBond));
 	Check(Near(plain.bonds[0].sphereColor.r, static_cast<float>(hydrogen->red / 65536.0)),
 		  "sphere colour is the hydrogen-bond colour");
 	const RGBColor * back = gPreferences->GetBackgroundColorLoc();

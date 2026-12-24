@@ -513,9 +513,8 @@ std::ostream& operator<<(std::ostream& stream, const mpAtom& a) {
 // --------------------------------------------------------------------------- 
 
 std::ostream& operator<<(std::ostream& stream, const Bond& b) {
-	
-	stream << "Atom1: " << b.Atom1 << ", Atom2: " << b.Atom2 <<
-			  ", Order: " << b.Order;
+
+	stream << "Atom1: " << b.Atom1 << ", Atom2: " << b.Atom2 << ", Order: " << EnumValue(b.Order);
 	return stream;
 
 }

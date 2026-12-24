@@ -28,7 +28,7 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 	// the atom is either full or overfull.
 	for (long ib = 0; ib < NumBonds; ib++) {
 		if (((iatom == lBonds[ib].Atom1) || (iatom == lBonds[ib].Atom2)) &&
-			(lBonds[ib].Order > kHydrogenBond)) {
+			(lBonds[ib].Order > BondOrder::kHydrogenBond)) {
 			bonds.push_back(&lBonds[ib]);
 		}
 	}
@@ -128,12 +128,14 @@ std::vector<BondSite> SceneBuilder::BondSiteDirections(const Frame & frame, long
 						bool test = false;
 						CPoint3D OtherBondVector;
 						for (long ib=0; ib<NumBonds; ib++) {
-							if ((bonded_atoms[0] == lBonds[ib].Atom1)&&(lBonds[ib].Order > kHydrogenBond)&&
+							if ((bonded_atoms[0] == lBonds[ib].Atom1) &&
+								(lBonds[ib].Order > BondOrder::kHydrogenBond) &&
 								(lBonds[ib].Atom2 != iatom)) {
 								OtherBondVector = lAtoms[lBonds[ib].Atom2].Position - lAtoms[bonded_atoms[0]].Position;
 								test = true;
 								break;
-							} else if ((bonded_atoms[0] == lBonds[ib].Atom2)&&(lBonds[ib].Order > kHydrogenBond)&&
+							} else if ((bonded_atoms[0] == lBonds[ib].Atom2) &&
+									   (lBonds[ib].Order > BondOrder::kHydrogenBond) &&
 									   (lBonds[ib].Atom1 != iatom)) {
 								OtherBondVector = lAtoms[lBonds[ib].Atom1].Position - lAtoms[bonded_atoms[0]].Position;
 								test = true;

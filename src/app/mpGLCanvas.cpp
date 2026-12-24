@@ -1211,7 +1211,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetCoordinationNumber(BuilderTool->GetSelectedCoordination());
 					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).SetLonePairCount(BuilderTool->GetSelectedLonePairCount());
 					lFrame->GetAtom(lFrame->GetNumAtoms() - 1).IsSymmetryUnique(MolWin->InSymmetryEditMode());
-					lFrame->AddBond(selected,lFrame->GetNumAtoms()-1,kSingleBond);
+					lFrame->AddBond(selected, lFrame->GetNumAtoms() - 1, BondOrder::kSingleBond);
 					MolWin->ShowStatusText(wxT("Added new atom."));
 
 					// Let's select the new atom.
@@ -1268,9 +1268,8 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 												  structure->link_site - 1,
 												  selected, selected_site);
 
-							lFrame->AddBond(selected,
-											prev_natoms + structure->link_atom + offset,
-											kSingleBond);
+							lFrame->AddBond(selected, prev_natoms + structure->link_atom + offset,
+											BondOrder::kSingleBond);
 
 							MolWin->AtomsChanged(true, false);
 							MolWin->SelectionChanged(true);
@@ -1444,8 +1443,8 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 				long ibond = lFrame->BondExists(first_atom_clicked, selected);
 				MolWin->CreateFrameSnapShot();
 				if (ibond >= 0) {
-					int t = lFrame->GetBondOrder(ibond);
-					if (t <= kTripleBond) t++;
+					int t = EnumValue(lFrame->GetBondOrder(ibond));
+					if (t <= EnumValue(BondOrder::kTripleBond)) t++;
 					lFrame->SetBondOrder(ibond, (BondOrder) t);
 				} else {
 					lFrame->AddBond(first_atom_clicked, selected);
@@ -2178,7 +2177,7 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 	wxMenuItem *item;
 	wxMenu *submenu = NULL;
 	Frame *lFrame = mMainData->GetCurrentFramePtr();
-	int bond_order;
+	BondOrder bond_order;
 	wxString length_label;
 
 	if (isAtom) {
@@ -2264,23 +2263,23 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 		bond_order = lFrame->GetBond(selected).Order;
 		item = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 			wxT("Hydrogen"));
-		if (bond_order == kHydrogenBond) {
+		if (bond_order == BondOrder::kHydrogenBond) {
 			item->Check(true);
 		}
 		item = submenu->AppendRadioItem(GL_Popup_To_Single_Bond, wxT("Single"));
-		if (bond_order == kSingleBond) {
+		if (bond_order == BondOrder::kSingleBond) {
 			item->Check(true);
 		}
 		item = submenu->AppendRadioItem(GL_Popup_To_Double_Bond, wxT("Double"));
-		if (bond_order == kDoubleBond) {
+		if (bond_order == BondOrder::kDoubleBond) {
 			item->Check(true);
 		}
 		item = submenu->AppendRadioItem(GL_Popup_To_Triple_Bond, wxT("Triple"));
-		if (bond_order == kTripleBond) {
+		if (bond_order == BondOrder::kTripleBond) {
 			item->Check(true);
 		}
 		item = submenu->AppendRadioItem(GL_Popup_To_Aromatic_Bond, wxT("Aromatic"));
-		if (bond_order == kAromaticBond) {
+		if (bond_order == BondOrder::kAromaticBond) {
 			item->Check(true);
 		}
 		menu.Append(wxID_ANY, wxT("Bond Order"), submenu);
@@ -2438,33 +2437,33 @@ void MpGLCanvas::insertAnnotationMenuItems(wxMenu& menu) {
 					menu.Append(wxID_ANY, wxT("Add bond"), submenu);
 				} else {
 					wxMenuItem *lItem;
-					int bond_order = lFrame->GetBond(bond_id).Order;
+					BondOrder bond_order = lFrame->GetBond(bond_id).Order;
 					lItem = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 													wxT("Hydrogen"));
-					if (bond_order == kHydrogenBond) {
+					if (bond_order == BondOrder::kHydrogenBond) {
 						lItem->Check(true);
 					}
 					lItem = submenu->AppendRadioItem(GL_Popup_To_Single_Bond,
 													wxT("Single"));
-					if (bond_order == kSingleBond) {
+					if (bond_order == BondOrder::kSingleBond) {
 						lItem->Check(true);
 					}
 					lItem = submenu->AppendRadioItem(GL_Popup_To_Double_Bond,
 													wxT("Double"));
-					if (bond_order == kDoubleBond) {
+					if (bond_order == BondOrder::kDoubleBond) {
 						lItem->Check(true);
 					}
 					lItem = submenu->AppendRadioItem(GL_Popup_To_Triple_Bond,
 													wxT("Triple"));
-					if (bond_order == kTripleBond) {
+					if (bond_order == BondOrder::kTripleBond) {
 						lItem->Check(true);
 					}
 					lItem = submenu->AppendRadioItem(GL_Popup_To_Aromatic_Bond,
 													wxT("Aromatic"));
-					if (bond_order == kAromaticBond) {
+					if (bond_order == BondOrder::kAromaticBond) {
 						lItem->Check(true);
 					}
-					
+
 					menu.Append(wxID_ANY, wxT("Change bond"), submenu);
 				}
 			}
@@ -2710,7 +2709,7 @@ void MpGLCanvas::bondPopupMenu(int x, int y) {
 	wxMenuItem *item;
 	wxMenu *submenu;
 	Frame *lFrame = mMainData->GetCurrentFramePtr();
-	int bond_order;
+	BondOrder bond_order;
 	submenu = new wxMenu();
 	wxString length_label;
 
@@ -2721,23 +2720,23 @@ void MpGLCanvas::bondPopupMenu(int x, int y) {
 	bond_order = lFrame->GetBond(selected).Order;
 	item = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 								wxT("Hydrogen"));
-	if (bond_order == kHydrogenBond) {
+	if (bond_order == BondOrder::kHydrogenBond) {
 		item->Check(true);
 	}
 	item = submenu->AppendRadioItem(GL_Popup_To_Single_Bond, wxT("Single"));
-	if (bond_order == kSingleBond) {
+	if (bond_order == BondOrder::kSingleBond) {
 		item->Check(true);
 	}
 	item = submenu->AppendRadioItem(GL_Popup_To_Double_Bond, wxT("Double"));
-	if (bond_order == kDoubleBond) {
+	if (bond_order == BondOrder::kDoubleBond) {
 		item->Check(true);
 	}
 	item = submenu->AppendRadioItem(GL_Popup_To_Triple_Bond, wxT("Triple"));
-	if (bond_order == kTripleBond) {
+	if (bond_order == BondOrder::kTripleBond) {
 		item->Check(true);
 	}
 	item = submenu->AppendRadioItem(GL_Popup_To_Aromatic_Bond, wxT("Aromatic"));
-	if (bond_order == kAromaticBond) {
+	if (bond_order == BondOrder::kAromaticBond) {
 		item->Check(true);
 	}
 	menu.Append(wxID_ANY, wxT("Bond Order"), submenu);
@@ -2758,8 +2757,9 @@ void MpGLCanvas::ChangeBonding(wxCommandEvent& event) {
 	
 	Bond *bond;
 	Frame *lFrame = mMainData->GetCurrentFramePtr();
-	BondOrder order = (BondOrder) ((event.GetId() - GL_Popup_To_Hydrogen_Bond) + kHydrogenBond);
-	
+	BondOrder order = (BondOrder)((event.GetId() - GL_Popup_To_Hydrogen_Bond) +
+								  EnumValue(BondOrder::kHydrogenBond));
+
 	if (selected_type == MMP_BOND) {	//existing bond, change order
 		bond = &(lFrame->GetBond(selected));
 		bond->Order = order;
@@ -2769,9 +2769,9 @@ void MpGLCanvas::ChangeBonding(wxCommandEvent& event) {
 		lFrame->SetAtomSelection(bond->Atom2, true);
 		//If one of the atoms has no additional bonds adjust its position for the new bond order
 		float scale = 0.01;
-		if (order == kDoubleBond) scale = 0.0087;
-		if (order == kTripleBond) scale = 0.0079;
-		if (order == kAromaticBond) scale = 0.0093;
+		if (order == BondOrder::kDoubleBond) scale = 0.0087;
+		if (order == BondOrder::kTripleBond) scale = 0.0079;
+		if (order == BondOrder::kAromaticBond) scale = 0.0093;
 		if (lFrame->GetAtomNumBonds(bond->Atom2) == 1) {
 			CPoint3D offset = lFrame->GetAtom(bond->Atom2).Position - lFrame->GetAtom(bond->Atom1).Position;
 			Normalize3D(&offset);

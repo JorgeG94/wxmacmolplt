@@ -155,9 +155,9 @@ void TestMqcDeck() {
 	CHECK(deck.data.GetNumFrames() == 2);
 	CHECK(deck.At(0).GetNumAtoms() == 3);
 	CHECK(deck.At(0).GetNumBonds() == 3);
-	CHECK(BondsOfOrder(deck.At(0), kSingleBond) == 1);
-	CHECK(BondsOfOrder(deck.At(0), kDoubleBond) == 1);
-	CHECK(BondsOfOrder(deck.At(0), kTripleBond) == 1);
+	CHECK(BondsOfOrder(deck.At(0), BondOrder::kSingleBond) == 1);
+	CHECK(BondsOfOrder(deck.At(0), BondOrder::kDoubleBond) == 1);
+	CHECK(BondsOfOrder(deck.At(0), BondOrder::kTripleBond) == 1);
 	CHECK(deck.At(1).GetNumAtoms() == 2);
 	CHECK(deck.Charge() == -1);
 	CHECK(deck.Multiplicity() == 2);

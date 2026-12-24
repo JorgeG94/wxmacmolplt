@@ -257,7 +257,7 @@ static void TestHandMadeScenes() {
 	triple.atoms.push_back(MakeAtom(0, -2.0f, 0.0f, 0.0f, 0.3f));
 	triple.atoms.push_back(MakeAtom(1, 2.0f, 0.0f, 0.0f, 0.3f));
 	SceneBond bond = MakeBond(0, 0, 1, 0.3f);
-	bond.order = kTripleBond;
+	bond.order = BondOrder::kTripleBond;
 	triple.bonds.push_back(bond);
 	// Pipe radius 0.15 / 3 * 1.5 = 0.075; pipes 0.075 * 3.5 = 0.2625 apart, centred.
 	Check(rig.PickAt(triple, CPoint3D(0, 0, 0)) == ScenePickId::Bond(0), "scene: the middle pipe of a triple bond picks");
@@ -271,7 +271,7 @@ static void TestHandMadeScenes() {
 	hbond.atoms.push_back(MakeAtom(0, -2.0f, 0.0f, 0.0f, 0.2f));
 	hbond.atoms.push_back(MakeAtom(1, 2.0f, 0.0f, 0.0f, 0.2f));
 	SceneBond chain = MakeBond(0, 0, 1, 0.4f);
-	chain.order = kHydrogenBond;
+	chain.order = BondOrder::kHydrogenBond;
 	hbond.bonds.push_back(chain);
 	// Spheres of radius 0.2, the first at 0.15 from atom 0, then every 0.5.
 	Check(rig.PickAt(hbond, CPoint3D(-2 + 0.15f, 0, 0)) == ScenePickId::Bond(0), "scene: a sphere of a hydrogen bond picks");
@@ -494,7 +494,7 @@ static void TestInput(const char * label, const char * path, bool needBonds, boo
 		for (const SceneBond & bond : scene.bonds) {
 			const SceneAtom * a1 = scene.FindAtom(bond.atom1);
 			const SceneAtom * a2 = scene.FindAtom(bond.atom2);
-			if (!a1 || !a2 || bond.order == kHydrogenBond) continue;
+			if (!a1 || !a2 || bond.order == BondOrder::kHydrogenBond) continue;
 			const CPoint3D point = a1->position + (a2->position - a1->position) * bond.splitFraction;
 			float x, y, depth;
 			if (!camera.ProjectToWindow(viewport, point, x, y, depth)) continue;

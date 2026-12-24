@@ -61,13 +61,15 @@ static void TestHydrogenBond() {
 	Frame frame(nullptr);
 	AddWaterDimer(frame);
 	frame.SetBonds(&prefs, false, nullptr, false);
-	Check(CountBonds(frame, kSingleBond) == 5, "the dimer has five covalent bonds");
-	Check(CountBonds(frame, kHydrogenBond) == 1, "the dimer has one hydrogen bond");
-	Check(HasBond(frame, 3, 4, kHydrogenBond), "the hydrogen bond joins the donor H and the other oxygen");
-	Check(HasBond(frame, 0, 3, kSingleBond), "the donor H keeps its covalent bond");
+	Check(CountBonds(frame, BondOrder::kSingleBond) == 5, "the dimer has five covalent bonds");
+	Check(CountBonds(frame, BondOrder::kHydrogenBond) == 1, "the dimer has one hydrogen bond");
+	Check(HasBond(frame, 3, 4, BondOrder::kHydrogenBond),
+		  "the hydrogen bond joins the donor H and the other oxygen");
+	Check(HasBond(frame, 0, 3, BondOrder::kSingleBond), "the donor H keeps its covalent bond");
 	// Run again keeping the bonds: the existing hydrogen bond must be recognised, not doubled
 	frame.SetBonds(&prefs, true, nullptr, false);
-	Check(CountBonds(frame, kHydrogenBond) == 1, "bonding again keeps one hydrogen bond");
+	Check(CountBonds(frame, BondOrder::kHydrogenBond) == 1,
+		  "bonding again keeps one hydrogen bond");
 	Check(frame.GetNumBonds() == 6, "bonding again adds no bond");
 }
 
@@ -81,7 +83,8 @@ static void TestSecondAcceptorReplacesLongerBond() {
 	AddWaterDimer(frame);
 	frame.AddAtom(8, CPoint3D(1.8f, 1.4f, 0.0f));	//7 O, also within reach of H3, not bonded
 	frame.SetBonds(&prefs, false, nullptr, false);
-	Check(HasBond(frame, 3, 4, kHydrogenBond), "the donor H keeps its hydrogen bond to the first acceptor");
+	Check(HasBond(frame, 3, 4, BondOrder::kHydrogenBond),
+		  "the donor H keeps its hydrogen bond to the first acceptor");
 	for (long i = 0; i < frame.GetNumBonds(); i++) {
 		long a = frame.GetBondAtom(i, 1), b = frame.GetBondAtom(i, 2);
 		Check(a >= 0 && a < frame.GetNumAtoms() && b >= 0 && b < frame.GetNumAtoms() && a != b,

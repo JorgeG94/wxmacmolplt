@@ -2449,11 +2449,13 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 	
 	BondOrder logical_order = bond.order;
 
-	if (logical_order == kAromaticBond) logical_order = kDoubleBond;
-	if (!scene.colorBondHalves) logical_order = kSingleBond;	//only generate multiple pipes when colored by atom color
+	if (logical_order == BondOrder::kAromaticBond) logical_order = BondOrder::kDoubleBond;
+	if (!scene.colorBondHalves)
+		logical_order =
+			BondOrder::kSingleBond; //only generate multiple pipes when colored by atom color
 
 	GLdouble tmpBondSize = BondSize / std::max(static_cast<int>(logical_order), 1);
-	if (logical_order > 1) tmpBondSize *= 1.5;
+	if (EnumValue(logical_order) > 1) tmpBondSize *= 1.5;
 	GLdouble baseBondOffset = -1.75 * tmpBondSize * (std::max(static_cast<int>(logical_order), 1) - 1);
 
 	if (!bond.visible) return;
@@ -2462,7 +2464,7 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 	// to be shifted in screen space so that all pipes are visible all the
 	// time.
 	CPoint3D offset_vec;     // Direction to shift bond cylinders
-	if (logical_order > 1) {
+	if (EnumValue(logical_order) > 1) {
 		GLdouble scr_coords1[3]; // Screen coordinates of atom1
 		GLdouble scr_coords2[3]; // Screen coordinates of atom2
 		CPoint3D scr_vec;        // Screen space vector between atoms
@@ -2501,7 +2503,7 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 					 atom1.position;
 		offset_vec *= 1.0f / offset_vec.Magnitude();
 	}
-	
+
 	// If there's only one pipe, we need no offset.
 	else {
 		offset_vec = CPoint3D(0.0f, 0.0f, 0.0f);
@@ -2534,14 +2536,14 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 
 		// Both hydrogen bonds and one part of the aromatic bond and drawn
 		// as a line of spheres.
-		if (bond.order == kHydrogenBond ||
-			(bond.order == kAromaticBond && ipipe == 1)) {
+		if (bond.order == BondOrder::kHydrogenBond ||
+			(bond.order == BondOrder::kAromaticBond && ipipe == 1)) {
 			DrawPipeSpheres(bond.sphereColor, length, BondSize, bond.subdued,
 							sphere_list);
 			glPopMatrix(); // bond pipe
 			continue;
 		}
-		
+
 		// Now, if a bond is selected but not this one, we need to draw an
 		// encapsulating cylinder to mask it out.
 		if (bond.subdued) {

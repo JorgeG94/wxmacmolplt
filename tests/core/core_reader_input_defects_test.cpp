@@ -492,7 +492,8 @@ static void CheckCML1Bonds() {
 			   content + "</bond></molecule>";
 	};
 	const std::pair<const char *, BondOrder> cases[] = {
-		{"", kSingleBond}, {"<string builtin=\"order\">2</string>", kDoubleBond}};
+		{"", BondOrder::kSingleBond},
+		{"<string builtin=\"order\">2</string>", BondOrder::kDoubleBond}};
 	for (const auto & [content, order] : cases) {
 		MoleculeData data(NULL);
 		const long status = ReadCML(bond(content), data);
@@ -632,9 +633,9 @@ static void CheckCMLShortBondOrders() {
 	const Frame * frame = data.GetFrame(0);
 	bool ok = status > 0 && frame->GetNumBonds() == 19;
 	if (ok) {
-		ok = frame->GetBondOrder(0) == kDoubleBond;
+		ok = frame->GetBondOrder(0) == BondOrder::kDoubleBond;
 		for (long i = 1; i < frame->GetNumBonds(); i++)
-			ok = ok && frame->GetBondOrder(i) == kSingleBond;
+			ok = ok && frame->GetBondOrder(i) == BondOrder::kSingleBond;
 	}
 	Check(ok, "a short bond order list leaves the other bonds single (" +
 				  std::to_string(frame->GetNumBonds()) + " bonds)");
