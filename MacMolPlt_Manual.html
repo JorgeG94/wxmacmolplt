@@ -11,7 +11,7 @@
 	<font face="Zapf Chancery">by Brett Bode</font></center> </h1>
 	<p>&nbsp;</p>
 <p>wxMacMolPlt is an open-source, cross-platform (Mac OS X, Linux and Windows) gui for preparing, submitting and visualizing input and
-output for the GAMESS quantum chemistry package. Features include a graphical molecule builder, GAMESS input generation, animation of output and visualization of molecules, normal modes, orbitals and other properties.</p>
+output for the GAMESS quantum chemistry package. It also reads and writes files for metalquicha and terco. Features include a graphical molecule builder, GAMESS input generation, animation of output and visualization of molecules, normal modes, orbitals and other properties.</p>
 <h3>Key Features:</h3>
 <ul>
 	<li>Input using:
@@ -23,6 +23,8 @@ output for the GAMESS quantum chemistry package. Features include a graphical mo
 
 		<li>MolDen format files
 		<li>Protein Data Bank (pdb) file
+		<li>MDL molfile, Molekel (mkl) and MOPAC (mop, arc) files
+		<li>metalquicha input decks and JSON results, terco TOML inputs and JSON results
 
 		<li>Chemical Markup Language (CML) files
 
@@ -43,7 +45,9 @@ output for the GAMESS quantum chemistry package. Features include a graphical mo
 		<li>Density differences
 		<li>Molecular Electrostatic Potentials (MEPMaps)
 	</ul>
+	<li>UV-vis and NMR spectra from metalquicha and terco results
 	<li>Basic input file generator for GAMESS
+	<li>Input file generator for metalquicha and terco
 	<li>OpenGL used for high-quality 3D rendering
 
 	<li>Support for molecular symmetry
@@ -56,7 +60,7 @@ output for the GAMESS quantum chemistry package. Features include a graphical mo
 		<LI>Edit while enforcing symmetry
 	</ul>
 	<li>Publication quality output (color or black and white) via direct printing or Copy and Paste into another Application.
-	<li>Output in a variety of forms including Windows bitmap, JPEG, GIF, PNG, CML, XMol XYZ, MDL molfile, animated GIF, Flash Movies and QuickTime movies.
+	<li>Output in a variety of forms including Windows bitmap, JPEG, GIF, PNG, TIFF, CML, XMol XYZ, MDL molfile, POV-Ray, VRML and animated GIF.
 </ul>
 <hr>
 <h3>Online Manual Sections:</h3>
@@ -88,17 +92,13 @@ output for the GAMESS quantum chemistry package. Features include a graphical mo
 	<dd>OpenGL
 	<dd><a href="http://www.wxwidgets.org/">wxWidgets</a> install with OpenGL enabled. (either from a vendor supplied library or source install).
 </dl>
-<p><b>Requirements for MacOS X:</b></p>
+<p><b>Packages of version 8.0.0:</b></p>
 <dl>
-	<dd>10.11 and newer for the 64 bit (x86_64 or ARM) version.
-	<dd>10.4 and newer for the 32 bit build available for v7.7. No longer built by default.
+	<dd>macOS on Apple silicon (arm64), built on macOS 15.
+	<dd>Linux on x86_64, as an AppImage. It needs GTK 3, OpenGL and an X server (XWayland on Wayland).
+	<dd>There is no Windows package.
 </dl>
-<p><b>Requirements for Windows:</b></p>
-<dl>
-	<dd>The 64 bit version is built on Windows 10, but should work on all 64 bit Windows OS's
-	<dd>The 32 bit version is built on Windows 7, but is believed to
-	work correctly on older Windows versions such as XP. (depricated as of v7.7.1)
-</dl>
+<p>Version 8.0.0 is a modified version of MacMolPlt, maintained at <a href="https://github.com/JorgeG94/wxmacmolplt">https://github.com/JorgeG94/wxmacmolplt</a>.</p>
 <p>MacMolplt (all versions) is available via the WWW at URL:</p>
 	<p><a href="http://brettbode.github.io/wxmacmolplt/">http://brettbode.github.io/wxmacmolplt/</a></p>
 
