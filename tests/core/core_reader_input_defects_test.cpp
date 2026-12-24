@@ -1177,6 +1177,52 @@ static void CheckZMatrixUpdatePastEnd() {
 	Check(internals.GetValue(1, 0) == 2.0f, "the last atom in use is updated");
 }
 
+/// The connections of a CML z-matrix that are in use must name an atom above
+/// the line, or the z-matrix is dropped. The unused ones hold anything.
+static void CheckCMLZMatrixConnections() {
+	// Four atoms: the unused slots of the first three hold nonsense.
+	const std::vector<long> good = {7, -1, 9, 0, 5, -3, 1, 0, 99, 2, 1, 0};
+	const std::string zeros = "0 0 0 0 0 0 0 0 0 0 0 0";
+	const auto read = [&zeros](const std::vector<long> & connections, MoleculeData & data) {
+		std::string list;
+		for (const long connection : connections) list += std::to_string(connection) + " ";
+		std::string atoms = "<molecule><atomArray>";
+		for (int i = 0; i < 4; i++)
+			atoms += "<atom id=\"a" + std::to_string(i) + "\" elementType=\"H\" x3=\"" +
+					 std::to_string(i) + "\" y3=\"0\" z3=\"0\"/>";
+		return ReadCML(atoms +
+						   "</atomArray></molecule><metadataList>"
+						   "<metadata name=\"InternalCoordinates\">"
+						   "<MOPacInternalCoordinates count=\"12\">"
+						   "<array title=\"ConnectionList\">" +
+						   list + "</array><array title=\"Values\">" + zeros +
+						   "</array><array title=\"Types\">" + zeros +
+						   "</array></MOPacInternalCoordinates></metadata></metadataList>",
+					   data);
+	};
+	{
+		MoleculeData data(NULL);
+		const long status = read(good, data);
+		Check(status > 0 && data.GetInternalCoordinates() &&
+				  data.GetInternalCoordinates()->GetMOPacStyle(),
+			  "unused connections of a z-matrix are not checked");
+	}
+	// Bond of the second atom, angle of the third, dihedral of the fourth.
+	for (const int slot : {3, 7, 11}) {
+		for (const long connection : {-1L, static_cast<long>(slot / 3), 1000000L}) {
+			std::vector<long> connections = good;
+			connections[slot] = connection;
+			MoleculeData data(NULL);
+			const long status = read(connections, data);
+			Internals * internals = data.GetInternalCoordinates();
+			Check(status > 0 && data.GetFrame(0)->GetNumAtoms() == 4 &&
+					  !(internals && internals->GetMOPacStyle()),
+				  "a z-matrix with connection " + std::to_string(connection) + " in slot " +
+					  std::to_string(slot) + " is dropped");
+		}
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1217,5 +1263,6 @@ int main(int argc, char ** argv) {
 	CheckEmptyFrequency();
 	CheckZMatrixHalfReadAtom();
 	CheckZMatrixUpdatePastEnd();
+	CheckCMLZMatrixConnections();
 	return gFailures ? 1 : 0;
 }

@@ -45,8 +45,8 @@ void Internals::ReadXML(XMLElement * parent) {
 					try {
 						MOPacStyle = std::make_unique<MOPacInternals>(child);
 					} catch (const DataError &) {
-						MMP_LOG_WARNING("The internal coordinates do not fit their count "
-										"and were dropped.");
+						MMP_LOG_WARNING("The internal coordinates do not fit their count or "
+										"refer to an atom that is not above, and were dropped.");
 					}
 				}
 			}
@@ -103,6 +103,13 @@ MOPacInternals::MOPacInternals(XMLElement * parent) {
 	const size_t size = static_cast<size_t>(count);
 	if (ConnectionAtoms.size() != size || Values.size() != size || Type.size() != size)
 		throw DataError();
+	//The connections in use (none for the first atom, one more for each of the next three) are
+	//used as atom indexes, and each has to name an atom above the line.
+	for (long i = 3; i < count; i++) {
+		const long atom = i / 3;
+		if (i % 3 < atom && (ConnectionAtoms[i] < 0 || ConnectionAtoms[i] >= atom))
+			throw DataError();
+	}
 	Count = count;
 }
 
