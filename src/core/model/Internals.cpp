@@ -210,7 +210,7 @@ void MOPacInternals::CartesiansToInternals(MoleculeData * MainData) {
 }
 void MOPacInternals::UpdateInternalValuesAtom(MoleculeData * MainData, long theAtom) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	if ((theAtom <= 0)||(theAtom*3 > Count)) return;	//sanity check
+	if ((theAtom <= 0) || (theAtom * 3 >= Count)) return; //sanity check
 	long BondedAtom, AngleAtom, DihedralAtom;
 	float BondLength, BondAngle, Dihedral=0.0;
 	CPoint3D BondVector, offset2, offset3;

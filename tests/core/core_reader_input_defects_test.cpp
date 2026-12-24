@@ -1164,6 +1164,19 @@ static void CheckZMatrixHalfReadAtom() {
 			  std::to_string(data.GetCurrentFramePtr()->GetNumAtoms()) + " atoms)");
 }
 
+/// Updating the values of the atom one past those in use does nothing.
+static void CheckZMatrixUpdatePastEnd() {
+	MOPacInternals internals(12); // room for four atoms, two in use
+	internals.AddInternalCoordinate(1, 0, 0, 1.5f);
+	MoleculeData data(NULL);
+	Frame & frame = *data.GetCurrentFramePtr();
+	for (int i = 0; i < 3; i++) frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 2.0f * i));
+	internals.UpdateInternalValuesAtom(&data, 2);
+	Check(internals.GetValue(2, 0) == 0.0f, "an atom past the coordinates in use is not updated");
+	internals.UpdateInternalValuesAtom(&data, 1);
+	Check(internals.GetValue(1, 0) == 2.0f, "the last atom in use is updated");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1203,5 +1216,6 @@ int main(int argc, char ** argv) {
 	CheckMKLExtraModes();
 	CheckEmptyFrequency();
 	CheckZMatrixHalfReadAtom();
+	CheckZMatrixUpdatePastEnd();
 	return gFailures ? 1 : 0;
 }
