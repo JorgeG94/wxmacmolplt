@@ -158,20 +158,6 @@ FrameOptions MpGLCanvas::MakeFrameOptions() const {
 	return frame;
 }
 
-/// The pixels of a rendered image as a wxImage (without the alpha channel).
-static wxImage ToWxImage(const RenderedImage & image) {
-	if (!image.IsValid()) return wxImage();
-	wxImage result(image.width, image.height, false);
-	unsigned char * rgb = result.GetData();
-	const size_t pixels = static_cast<size_t>(image.width) * image.height;
-	for (size_t i = 0; i < pixels; i++) {
-		rgb[3 * i] = image.rgba[4 * i];
-		rgb[3 * i + 1] = image.rgba[4 * i + 1];
-		rgb[3 * i + 2] = image.rgba[4 * i + 2];
-	}
-	return result;
-}
-
 /// The camera for one tile of a view `scaleX` times as wide as the canvas
 /// (the same factor for the height keeps the aspect ratio): the part that
 /// starts `tileX` tiles from the left and `tileY` tiles from the top. The

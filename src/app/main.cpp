@@ -418,14 +418,7 @@ static int RunPublicationImage(std::list<MolDisplayWin *> & windows) {
 				(const char *)gRenderInput.mb_str(wxConvUTF8));
 		return 4;
 	}
-	const size_t pixels = static_cast<size_t>(rendered.width) * rendered.height;
-	wxImage image(rendered.width, rendered.height, false);
-	if (options.transparentBackground) image.InitAlpha();
-	for (size_t i = 0; i < pixels; i++) {
-		for (int channel = 0; channel < 3; channel++)
-			image.GetData()[3 * i + channel] = rendered.rgba[4 * i + channel];
-		if (options.transparentBackground) image.GetAlpha()[i] = rendered.rgba[4 * i + 3];
-	}
+	const wxImage image = ToWxImage(rendered, options.transparentBackground);
 	if (!image.SaveFile(gRenderOutput, wxBITMAP_TYPE_PNG)) {
 		fprintf(stderr, "publication-image: cannot write %s\n",
 				(const char *)gRenderOutput.mb_str(wxConvUTF8));
