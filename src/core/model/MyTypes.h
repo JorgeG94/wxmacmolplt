@@ -235,6 +235,8 @@ class mpAtom {
 		inline long GetFragmentNumber(void) const {return fragmentId;};
 		inline long GetNuclearCharge(void) const {return (GetType());};	//NOT correct for ECP's!!!!!
 		void SetDefaultCoordinationNumber(void);
+		/// The coordination number of this element before any bonds or user choice.
+		short DefaultCoordinationNumber(void) const;
 		void SetDefaultLonePairCount(void);
 };
 

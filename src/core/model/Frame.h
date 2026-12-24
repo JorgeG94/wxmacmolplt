@@ -87,6 +87,12 @@ class Frame {
 		/// (normal modes, orbitals, surfaces, excited states and NMR data).
 		mpAtom * InsertAtom(const mpAtom & atom, long index);
 
+		/// For each atom, the valences its multiple bonds in bonds use up (see FollowBondOrders)
+		std::vector<int> ExtraValences(const std::vector<Bond> & bonds) const;
+		/// Adjust a p-block atom's coordination number, and so its open bonding sites, when the
+		/// valences used by its multiple bonds change from before to after.
+		void FollowBondOrders(long iatom, int before, int after);
+
 	public:
 		Frame(MoleculeOwner *MolWin);
 		~Frame(void);
@@ -168,6 +174,8 @@ class Frame {
 		long BondExists(long atom1, long atom2) const;
 		void DeleteAtom(long AtomNum);
 		//AddBond validates the two atom references, but does not check the uniqueness of the bond
+		//It leaves the atoms' coordination numbers alone (unlike SetBondOrder, DeleteBond, DeleteAtom,
+		//ChangeBond and SetBonds): CML files and builder prototypes give their atoms' numbers themselves.
 		bool AddBond(long Atom1, long Atom2, const BondOrder & b = BondOrder::kSingleBond);
 		void DeleteBond(long BondNum);
 			/**
@@ -209,7 +217,8 @@ class Frame {
 			{if (BondNum<GetNumBonds()) Bonds[BondNum].SetSelectState(state);};
 		inline BondOrder GetBondOrder(long BondNum) const {return Bonds[BondNum].Order;};
 		long GetNumElectrons(void) const;
-		inline void SetBondOrder(long BondNum, BondOrder NewOrder) {Bonds[BondNum].Order = NewOrder;};
+		/// Change a bond's order; the coordination numbers of its two atoms follow. No-op if out of range.
+		void SetBondOrder(long BondNum, BondOrder NewOrder);
 		void ParseGAMESSGuessVectors(BufferFile * Buffer, long NumFuncs, TypeOfWavefunction t, Progress * lProgress);
 		void ParseGAMESSMCSCFVectors(BufferFile * Buffer, long NumFuncs, long NumOrbs, Progress * lProgress);
 		/** Parse the GAMESS CAS-SCF Diabatic Molecular Orbitals

@@ -219,6 +219,62 @@ bool Frame::AddBond(long Atom1, long Atom2, const BondOrder & b) {
 	return result;
 }
 
+std::vector<int> Frame::ExtraValences(const std::vector<Bond> & bonds) const {
+	//One for a double bond, two for a triple, and one in total for any number of aromatic bonds
+	std::vector<int> extra(Atoms.size(), 0);
+	std::vector<bool> aromatic(Atoms.size(), false);
+	for (const Bond & bond : bonds) {
+		for (long atom : {bond.Atom1, bond.Atom2}) {
+			if ((atom < 0) || (atom >= GetNumAtoms())) continue;
+			if (bond.Order == BondOrder::kDoubleBond) {
+				extra[atom] += 1;
+			} else if (bond.Order == BondOrder::kTripleBond) {
+				extra[atom] += 2;
+			} else if ((bond.Order == BondOrder::kAromaticBond) && !aromatic[atom]) {
+				extra[atom] += 1;
+				aromatic[atom] = true;
+			}
+		}
+	}
+	return extra;
+}
+
+void Frame::FollowBondOrders(long iatom, int before, int after) {
+	//Only a change counts, so a number chosen by the user, a prototype or a file otherwise survives
+	if ((before == after) || (iatom < 0) || (iatom >= GetNumAtoms())) return;
+	mpAtom & atom = Atoms[iatom];
+	const short z = atom.GetType();
+	const bool pBlock = ((z >= 5) && (z <= 9)) || ((z >= 13) && (z <= 17)) ||
+						((z >= 31) && (z <= 35)) || ((z >= 49) && (z <= 53)) ||
+						((z >= 81) && (z <= 85));
+	if (!pBlock) return;
+	const int element = atom.DefaultCoordinationNumber();
+	int coordination = atom.GetCoordinationNumber();
+	if (coordination <= element)
+		coordination = element - after;
+	else
+		coordination -= after - before; //raised by the user: keep the difference
+	atom.SetCoordinationNumber(static_cast<short>(std::max(coordination, 0)));
+}
+
+void Frame::SetBondOrder(long BondNum, BondOrder NewOrder) {
+	if ((BondNum < 0) || (BondNum >= GetNumBonds())) return;
+	Bond & bond = Bonds[BondNum];
+	//Readers set orders bond by bond; don't count valences when nothing can change
+	const auto multiple = [](BondOrder o) {
+		return (o == BondOrder::kDoubleBond) || (o == BondOrder::kTripleBond) ||
+			   (o == BondOrder::kAromaticBond);
+	};
+	if ((bond.Order == NewOrder) || (!multiple(bond.Order) && !multiple(NewOrder))) {
+		bond.Order = NewOrder;
+		return;
+	}
+	const std::vector<int> before = ExtraValences(Bonds);
+	bond.Order = NewOrder;
+	const std::vector<int> after = ExtraValences(Bonds);
+	for (long atom : {bond.Atom1, bond.Atom2}) FollowBondOrders(atom, before[atom], after[atom]);
+}
+
 bool Frame::GetBondLength(long atom1, long atom2, float * length) {
 
 	bool result = false;
@@ -335,8 +391,14 @@ float Frame::GetBondLength(long ibond) {
 }
 void Frame::ChangeBond(long theBond, short whichPart, long theAtom) {
 	if ((theBond >= 0)&&(theBond < GetNumBonds())&&(theAtom>=0)&&(theAtom<GetNumAtoms())) {
+		const long oldAtom = GetBondAtom(theBond, whichPart);
+		if ((oldAtom < 0) || (oldAtom == theAtom)) return;
+		const std::vector<int> before = ExtraValences(Bonds);
 		if (whichPart == 1) Bonds[theBond].Atom1 = theAtom;
-		else if (whichPart == 2) Bonds[theBond].Atom2 = theAtom;
+		else
+			Bonds[theBond].Atom2 = theAtom;
+		const std::vector<int> after = ExtraValences(Bonds);
+		for (long atom : {oldAtom, theAtom}) FollowBondOrders(atom, before[atom], after[atom]);
 	}
 }
 long Frame::GetBondAtom(long theBond, short thePart) {
@@ -347,13 +409,20 @@ long Frame::GetBondAtom(long theBond, short thePart) {
 	return -1;
 }
 void Frame::DeleteBond(long BondNum) {
-	if ((BondNum >= 0)&&(BondNum < GetNumBonds())) Bonds.erase(Bonds.begin() + BondNum);
+	if ((BondNum >= 0) && (BondNum < GetNumBonds())) {
+		const long atom1 = Bonds[BondNum].Atom1, atom2 = Bonds[BondNum].Atom2;
+		const std::vector<int> before = ExtraValences(Bonds);
+		Bonds.erase(Bonds.begin() + BondNum);
+		const std::vector<int> after = ExtraValences(Bonds);
+		for (long atom : {atom1, atom2}) FollowBondOrders(atom, before[atom], after[atom]);
+	}
 }
 void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any higher atoms
 	if ((AtomNum>=0)&&(AtomNum<GetNumAtoms())) {
 		if (GetAtomSelection(AtomNum)) {
 			natoms_selected--;
 		}
+		const std::vector<int> before = ExtraValences(Bonds); //by the old atom numbers
 		Atoms.erase(Atoms.begin() + AtomNum);
 		if (AtomNum < static_cast<long>(SpecialAtoms.size())) SpecialAtoms.erase(SpecialAtoms.begin() + AtomNum);
 
@@ -367,7 +436,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		/* for (long ii=0; ii<GetNumBonds(); ii++) { */
 		for (long ii = GetNumBonds() - 1; ii >= 0; ii--) {
 			if (Bonds[ii].Atom1 == AtomNum || Bonds[ii].Atom2 == AtomNum) {
-				DeleteBond(ii);
+				Bonds.erase(Bonds.begin() + ii);
 			} else {
 				if (Bonds[ii].Atom1 > AtomNum) {
 					Bonds[ii].Atom1--;
@@ -377,6 +446,9 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 				}
 			}
 		}
+		const std::vector<int> after = ExtraValences(Bonds);
+		for (long i = 0; i < GetNumAtoms(); i++)
+			FollowBondOrders(i, before[(i < AtomNum) ? i : i + 1], after[i]);
 
 		// Delete any orbitals and normal modes
 		Vibs.reset();
@@ -663,7 +735,8 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 												newBond = false;
 												break;
 											} else {	//delete the other bond
-												DeleteBond(ib);
+												//A hydrogen bond, so no coordination number changes
+												Bonds.erase(Bonds.begin() + ib);
 												//Bonds after the deleted one moved down
 												collectBonds(iatm, bondsToI);
 												collectBonds(jatm, bondsToJ);
@@ -696,6 +769,10 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			}
 		}
 	}
+	//Open bonding sites follow the bond orders that differ from the old ones
+	const std::vector<int> before = ExtraValences(OldBonds);
+	const std::vector<int> after = ExtraValences(Bonds);
+	for (iatm = 0; iatm < GetNumAtoms(); iatm++) FollowBondOrders(iatm, before[iatm], after[iatm]);
 	//Give back the room reserved for bonds that were not found
 	if (Bonds.capacity() > Bonds.size()+50) Bonds.shrink_to_fit();
 } /* SetBonds */
