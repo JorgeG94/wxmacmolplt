@@ -178,6 +178,7 @@ set(MMP_SOURCES
     app/InputWizard.cpp
     app/MolDisplayWin.cpp
     app/ProgressDialog.cpp
+    app/PublicationImageDialog.cpp
     app/aboutwxmacmolplt.cpp
     app/appendframesoptions.cpp
     app/bondsdlg.cpp
@@ -295,6 +296,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/mpGLCanvas.h
             app/programinputdialog.cpp
             app/programinputdialog.h
+            app/PublicationImageDialog.cpp
+            app/PublicationImageDialog.h
             app/WindowProjection.cpp
             render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")

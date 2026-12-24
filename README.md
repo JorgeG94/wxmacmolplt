@@ -74,7 +74,9 @@ mol.total_density_grid(), mol.mep_grid()
 
 A still picture of the atoms and bonds, drawn on the CPU with soft shadows and
 thin outlines (no OpenGL; surfaces, labels and arrows are not drawn yet and are
-listed on stderr). From the command line:
+listed). In the app, File > Export Publication Image... shows a preview of the
+current view and saves it as PNG or TIFF at the size and DPI you choose, on a
+white or transparent background. From the command line:
 
 ```sh
 wxmacmolplt --publication-image <input> <preset> <out.png> [WIDTHxHEIGHT]
@@ -82,7 +84,7 @@ wxmacmolplt --publication-image <input> <preset> <out.png> [WIDTHxHEIGHT]
 
 The presets are `soft`, `flat` and `glossy`; add `+wireframe` for a stick
 picture and `+transparent` for a transparent background (the default is white).
-The view is the one the file opens with. A display is still needed (`xvfb-run`
+The view is the one the file opens with, not one you turned in the app. A display is still needed (`xvfb-run`
 on a Linux machine without one).
 
 ## Tests

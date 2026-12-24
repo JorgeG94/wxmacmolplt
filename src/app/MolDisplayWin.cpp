@@ -32,6 +32,7 @@
 #include "llmdialog.h"
 #include "setbondlength.h"
 #include "appendframesoptions.h"
+#include "PublicationImageDialog.h"
 #include "exportoptionsdialog.h"
 #include "frequenciesdialog.h"
 #include "spectradialog.h"
@@ -366,6 +367,8 @@ void MolDisplayWin::createMenuBar(void) {
 	menuFile->AppendSeparator();
 	menuFile->Append(MMP_IMPORTMENU, wxT("Import..."), wxT("Import a $VEC group from a GAMESS dat file"));
 	menuFile->Append(MMP_EXPORT, wxT("Export..."), wxT("Export this window to one of a variety of formats"));
+	menuFile->Append(MMP_EXPORT_PUBLICATION, wxT("Export Publication Image..."),
+					 wxT("Save a ray traced picture of the atoms and bonds"));
 	menuFile->AppendSeparator();
 	menuFile->Append(wxID_PRINT_SETUP, wxT("Page Set&up ..."));
 	menuFile->Append(MMP_PRINTOPTIONS, wxT("Print Options ..."));
@@ -538,7 +541,8 @@ void MolDisplayWin::ClearMenus(void) {
 	menuFile->Enable(wxID_SAVE, false);
 	menuFile->Enable(MMP_DELETEFRAME, false);
 	menuFile->Enable(MMP_EXPORT, false);
-	
+	menuFile->Enable(MMP_EXPORT_PUBLICATION, false);
+
 	menuEdit->Enable(wxID_CUT, false);
 	/* menuEdit->Enable(wxID_COPY, false); */
 	menuEdit->Enable(MMP_COPYCOORDS, false);
@@ -899,6 +903,22 @@ enum {
 	mmp_qt,
 	mmp_ming
 };
+void MolDisplayWin::menuFileExportPublication(wxCommandEvent & /*event*/) {
+	StopAnimations();
+	// The picture shows the view as it is now; a turning molecule waits.
+	const bool rotating = rotate_timer.IsRunning();
+	if (rotating) rotate_timer.Stop();
+	{
+		const Scene scene = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
+		PublicationImageDialog dialog(
+			this, scene,
+			[this](int width, int height) { return glCanvas->MakeCamera(width, height); },
+			glCanvas->GetClientSize());
+		dialog.ShowModal();
+	}
+	if (rotating) rotate_timer.Start(33, false);
+}
+
 void MolDisplayWin::menuFileExport(wxCommandEvent &/*event*/) {
 	wxFileDialog        *fileDlg = NULL;
 	ExportOptionsDialog *exportOptionsDlg = NULL;
@@ -4129,6 +4149,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (MMP_DELETEFRAME,      MolDisplayWin::menuFileDeleteFrame)
 	EVT_MENU (MMP_IMPORTMENU,       MolDisplayWin::menuFileImport)
 	EVT_MENU (MMP_EXPORT,           MolDisplayWin::menuFileExport)
+	EVT_MENU(MMP_EXPORT_PUBLICATION, MolDisplayWin::menuFileExportPublication)
 	EVT_MENU (wxID_PRINT_SETUP,     MolDisplayWin::menuFilePage_setup)
 	EVT_MENU (MMP_PRINTOPTIONS,     MolDisplayWin::menuFilePrintOptions)
 	EVT_MENU (wxID_PREVIEW,         MolDisplayWin::menuFilePrint_preview)
