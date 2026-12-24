@@ -930,7 +930,7 @@ std::vector<Rule> TercoRules() {
 						 "does not have this method",
 						 [](Job & j) { Method(j, InputMethod::RiMp2); }});
 	const auto add = [&rules](const char * name, Change refused, const char * sentence,
-								 Change allowed) {
+							  Change allowed) {
 		rules.push_back({name, p, std::move(refused), sentence, std::move(allowed)});
 	};
 	const Change none = [](Job &) {};

@@ -687,6 +687,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void OnMenuOpen(wxMenuEvent & event);
 		void OnKillFocus(wxFocusEvent & event);
 		void StopAnimations();
+		/// True while the atoms are displaced to animate a normal mode.
+		bool IsModeAnimating() const { return ModeAnimationData != NULL; }
 		void LassoStart(const int x, const int y);
 		void LassoGrown(const int x, const int y);
 		void LassoEnd();

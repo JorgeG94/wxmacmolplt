@@ -809,6 +809,8 @@ void ProgramInputDialog::ShowIssues(const Settings & settings,
 }
 
 void ProgramInputDialog::FrameChanged() {
+	// A mode animation displaces the atoms on every tick; keep the geometry at rest.
+	if (parent_->IsModeAnimating()) return;
 	MoleculeData * data = parent_->GetData();
 	const Frame & frame = *data->GetCurrentFramePtr();
 	mmp::InputGeometry geometry = mmp::InputGeometryOf(frame);
@@ -844,6 +846,7 @@ wxTextCtrl * ProgramInputDialog::CurrentPreview() const {
 }
 
 void ProgramInputDialog::Save() {
+	parent_->StopAnimations(); // puts the atoms back at rest
 	const Settings settings = ReadSettings();
 	const std::vector<mmp::InputIssue> issues = mmp::CheckProgramInput(settings.input, geometry_);
 	if (!settings.problems.empty() ||

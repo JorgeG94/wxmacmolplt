@@ -2951,6 +2951,7 @@ void MolDisplayWin::CloseInputBuilderWindow(void) {
 }
 
 void MolDisplayWin::menuWindowProgramInput(wxCommandEvent & /*event*/) {
+	StopAnimations(); // the input takes the geometry at rest
 	if (programInputWindow) {
 		programInputWindow->Raise();
 	} else {
