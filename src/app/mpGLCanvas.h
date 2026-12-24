@@ -47,6 +47,7 @@
 #define GL_Popup_Delete_Angle 30025
 #define GL_Popup_Delete_Dihedral 30026
 #define GL_Popup_Delete_Bond 30027
+#define GL_Popup_Set_Bond_Length 30052
 #define GL_Popup_Lock_To_Annotation 30028
 #define GL_Popup_Fit_To_Plane 30029
 #define GL_Popup_Change_Atom 30030
@@ -320,6 +321,7 @@ class MpGLCanvas : public wxGLCanvas {
 		void AddAnnotation(wxCommandEvent& event);
 		void DeleteAnnotation(wxCommandEvent& event);
 		void DeleteBond(wxCommandEvent& event);
+		void SetBondLength(wxCommandEvent & event);
 		//implementation of the correspondent popup-menu selection
 			
 		/// Sets selected, selected_type and selected_site for what is at the

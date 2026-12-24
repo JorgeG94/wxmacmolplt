@@ -22,6 +22,7 @@
 #include <iostream>
 #include <sstream>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -2260,6 +2261,7 @@ void MpGLCanvas::interactPopupMenu(int x, int y, bool isAtom) {
 			lFrame->GetBondLength(selected));
 		item = menu.Append(wxID_ANY, length_label);
 		item->Enable(false);
+		menu.Append(GL_Popup_Set_Bond_Length, wxT("Set Length"));
 		bond_order = lFrame->GetBond(selected).Order;
 		item = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 			wxT("Hydrogen"));
@@ -2723,6 +2725,7 @@ void MpGLCanvas::bondPopupMenu(int x, int y) {
 					lFrame->GetBondLength(selected));
 	item = menu.Append(wxID_ANY, length_label);
 	item->Enable(false);
+	menu.Append(GL_Popup_Set_Bond_Length, wxT("Set Length"));
 	bond_order = lFrame->GetBond(selected).Order;
 	item = submenu->AppendRadioItem(GL_Popup_To_Hydrogen_Bond,
 								wxT("Hydrogen"));
@@ -2821,6 +2824,38 @@ void MpGLCanvas::DeleteBond(wxCommandEvent& event) {
 		MolWin->BondsChanged();
 	}
 
+}
+
+void MpGLCanvas::SetBondLength(wxCommandEvent & event) {
+	(void)event;
+
+	if (selected_type != MMP_BOND) return;
+	const long bond = selected;
+	Frame * lFrame = mMainData->GetCurrentFramePtr();
+	if (bond < 0 || bond >= lFrame->GetNumBonds()) return;
+
+	wxTextEntryDialog dlg(this, wxT("Enter length:"), wxT("Edit Bond"),
+						  wxString::Format(wxT("%f"), lFrame->GetBondLength(bond)));
+	if (dlg.ShowModal() != wxID_OK) return;
+
+	// The dialog ran an event loop, so look again.
+	lFrame = mMainData->GetCurrentFramePtr();
+	if (bond >= lFrame->GetNumBonds()) return;
+
+	double value = 0.0;
+	const bool number = dlg.GetValue().ToDouble(&value);
+	const float length = static_cast<float>(value);
+	// Checked before the undo snapshot, so a refused edit leaves none.
+	if (!number || !std::isfinite(length) || !(length > 0.0f)) {
+		MolWin->ShowStatusText(_("Enter a length greater than zero."));
+		return;
+	}
+	if (!(lFrame->GetBondLength(bond) > 0.0f)) {
+		MolWin->ShowStatusText(_("The bonded atoms are in the same place."));
+		return;
+	}
+	MolWin->CreateFrameSnapShot();
+	if (lFrame->SetBondLength(bond, length, *Prefs)) MolWin->AtomsChanged(true, true);
 }
 
 void MpGLCanvas::AddPlaneNormal(wxCommandEvent& event) {
@@ -3103,6 +3138,7 @@ BEGIN_EVENT_TABLE(MpGLCanvas, wxGLCanvas)
 	EVT_MENU(GL_Popup_To_Aromatic_Bond, MpGLCanvas::ChangeBonding)
 	EVT_MENU(GL_Popup_To_Hydrogen_Bond, MpGLCanvas::ChangeBonding)
 	EVT_MENU(GL_Popup_Delete_Bond, MpGLCanvas::DeleteBond)
+	EVT_MENU(GL_Popup_Set_Bond_Length, MpGLCanvas::SetBondLength)
 	EVT_MENU(GL_Popup_Add_Plane_Normal, MpGLCanvas::AddPlaneNormal)
 	EVT_MENU(GL_Popup_Measure_Length, MpGLCanvas::AddAnnotation)
 	EVT_MENU(GL_Popup_Measure_Angle, MpGLCanvas::AddAnnotation)
