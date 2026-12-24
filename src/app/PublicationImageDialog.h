@@ -23,7 +23,7 @@ class wxTextCtrl;
 
 class PublicationImageDialog : public wxDialog {
 public:
-	/// The camera that shows the view in an image of this size.
+	/// The camera that shows all of the view in an image of this size.
 	using CameraMaker = std::function<Camera(int width, int height)>;
 
 	/**

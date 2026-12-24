@@ -84,6 +84,22 @@ void Camera::SetViewSize(float aspectRatio, float windowSize, float fovDegrees) 
 	}
 }
 
+void Camera::WidenToAspect(float aspectRatio) {
+	if (!(aspectRatio > 0.0f) || !std::isfinite(aspectRatio)) return;
+	// The diagonal holds the scale from view to clip coordinates, so for every
+	// kind of projection here the aspect ratio is their quotient.
+	const float current = std::fabs(projection[5] / projection[0]);
+	if (!(current > 0.0f) || !std::isfinite(current)) return;
+	const float widening = aspectRatio / current;
+	// Rounding alone must not move anything.
+	if (std::fabs(widening - 1.0f) < 1e-6f) return;
+	// Shrinking a row of the (column major) matrix about the centre of the
+	// window: x to widen, y to heighten.
+	const int row = widening > 1.0f ? 0 : 1;
+	const float factor = widening > 1.0f ? 1.0f / widening : widening;
+	for (int column = 0; column < 4; column++) projection[column * 4 + row] *= factor;
+}
+
 float Camera::ZoomFromWheel(float currentWindowSize, int wheelRotation, int wheelDelta) {
 	if (wheelDelta == 0) return currentWindowSize;
 	return currentWindowSize *

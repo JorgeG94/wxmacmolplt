@@ -910,10 +910,15 @@ void MolDisplayWin::menuFileExportPublication(wxCommandEvent & /*event*/) {
 	if (rotating) rotate_timer.Stop();
 	{
 		const Scene scene = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
-		PublicationImageDialog dialog(
-			this, scene,
-			[this](int width, int height) { return glCanvas->MakeCamera(width, height); },
-			glCanvas->GetClientSize());
+		// The camera of the window, widened to the picture's proportions, so
+		// that the picture never cuts off what the window shows.
+		const wxSize view = glCanvas->GetClientSize();
+		const auto makeCamera = [this, view](int width, int height) {
+			Camera camera = glCanvas->MakeCamera(view.x, view.y);
+			camera.WidenToAspect(static_cast<float>(width) / height);
+			return camera;
+		};
+		PublicationImageDialog dialog(this, scene, makeCamera, view);
 		dialog.ShowModal();
 	}
 	if (rotating) rotate_timer.Start(33, false);
