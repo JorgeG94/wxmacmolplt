@@ -716,6 +716,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
 	int iline=0;
+	const long firstAtom = cFrame->GetNumAtoms();
 	long StartPos = Buffer->GetFilePos();
 	Buffer->LocateKeyWord("$END", 4);
 	long EndPos = Buffer->GetFilePos();
@@ -835,7 +836,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 		iline++;
 	}
 	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (iline > cFrame->GetNumAtoms()) cFrame->DeleteAtom(iline-1);
+	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }
@@ -910,6 +911,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	}
 	
 	int iline=0;
+	const long firstAtom = cFrame->GetNumAtoms();
 	while ((Buffer->GetFilePos() < LastAtomPos)&&(iline<atmCount)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
 		char		token[kMaxLineLength], bondText[kMaxLineLength],
@@ -991,7 +993,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		iline++;
 	}
 	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (iline > cFrame->GetNumAtoms()) cFrame->DeleteAtom(iline-1);
+	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 	Buffer->SetFilePos(EndPos);
@@ -1009,6 +1011,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
 	int iline=0;
+	const long firstAtom = cFrame->GetNumAtoms();
 	long EndPos = Buffer->GetFileSize();
 	while ((Buffer->GetFilePos() < EndPos)&&(iline<nAtoms)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
@@ -1061,7 +1064,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		iline++;
 	}
 		//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (iline > cFrame->GetNumAtoms()) cFrame->DeleteAtom(iline-1);
+	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }

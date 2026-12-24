@@ -1116,6 +1116,54 @@ static void CheckEmptyFrequency() {
 	Check(vibs.GetFrequency(0) == 0.0f, "an empty frequency label is zero");
 }
 
+/// A z-matrix that ends part way through a line (a variable without a value, a
+/// line cut short, a bad bond) keeps the atoms above it: the atom of that line
+/// has no coordinates and is removed.
+static void CheckZMatrixHalfReadAtom() {
+	enum Format { kGaussianStyle, kGamessUK, kMopac };
+	const auto read = [](Format format, const std::string & lines) {
+		const std::string text = format == kGaussianStyle ? lines + " $END\n"
+								 : format == kGamessUK    ? "ZMAT\n" + lines + "END\n"
+														  : lines;
+		MoleculeData data(NULL);
+		TextBuffer buffer(text);
+		if (format == kGaussianStyle)
+			data.ParseZMatrix(&buffer.file, 4, gPreferences);
+		else if (format == kGamessUK)
+			data.ParseGAMESSUKZMatrix(&buffer.file, gPreferences);
+		else
+			data.ParseMOPACZMatrix(&buffer.file, 4, gPreferences);
+		return data.GetCurrentFramePtr()->GetNumAtoms();
+	};
+	const std::string two = "O\nH 1 0.96\n";
+	for (const Format format : {kGaussianStyle, kGamessUK}) {
+		const std::string name = format == kGaussianStyle ? "z-matrix: " : "GAMESS-UK z-matrix: ";
+		Check(read(format, "O\nH 1 r\nH 1 0.96 2 104.5\n") == 1, name + "bond without a value");
+		Check(read(format, two + "H 1 0.96 2 a\n") == 2, name + "angle without a value");
+		Check(read(format, two + "H 1 0.96\n") == 2, name + "line cut short");
+		Check(read(format, two + "H 1 0.96 2 104.5\nH 1 0.96 2 104.5 3 d\n") == 3,
+			  name + "dihedral without a value");
+		Check(read(format, two + "H 1 -1.0 2 104.5\n") == 2, name + "negative bond length");
+	}
+	Check(read(kMopac, "O\nH -0.96\n") == 1, "MOPAC z-matrix: negative bond length");
+	Check(read(kMopac, "O\nH 0.96\nH 0.96\n") == 2, "MOPAC z-matrix: line cut short");
+
+	// A .mop file whose fourth atom is bonded to an atom below it.
+	const std::string mop = "title\n\n\n"
+							"O 0 0 0 0 0 0 0 0 0\n"
+							"H 0.96 1 0 0 0 0 1 0 0\n"
+							"H 0.96 1 104.5 1 0 0 1 2 0\n"
+							"H 0.96 1 104.5 1 90 1 9 2 3\n";
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer buffer(mop);
+	const long status = reader.Read(&buffer.file, MOPACmopFile);
+	Check(status == 1 && data.GetCurrentFramePtr()->GetNumAtoms() == 3,
+		  "MOPAC file: the atom bonded to a later one is removed (" +
+			  std::to_string(data.GetCurrentFramePtr()->GetNumAtoms()) + " atoms)");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1154,5 +1202,6 @@ int main(int argc, char ** argv) {
 	CheckCurrentModeRead();
 	CheckMKLExtraModes();
 	CheckEmptyFrequency();
+	CheckZMatrixHalfReadAtom();
 	return gFailures ? 1 : 0;
 }
