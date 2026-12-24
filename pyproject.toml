@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "macmolplt"
-version = "7.7.3"
+version = "8.0.0"
 description = "Read quantum chemistry output files and compute orbital, density and MEP grids (wxMacMolPlt core)"
 readme = "README.md"
 requires-python = ">=3.9"

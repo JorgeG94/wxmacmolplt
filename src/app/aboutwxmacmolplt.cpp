@@ -92,6 +92,9 @@ void AboutwxMacMolPlt::CreateControls()
 	mVersionText = new wxStaticText( itemDialog1, wxID_STATIC, _("MacMolPlt v6.0\nBy Brett Bode"), wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE );
 	itemBoxSizer2->Add(mVersionText, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
 
+	wxHyperlinkCtrl* modifiedLink = new wxHyperlinkCtrl( itemDialog1, ID_HYPERLINKCTRL2, _("This is a modified version"), _T("https://github.com/JorgeG94/wxmacmolplt"), wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
+	itemBoxSizer2->Add(modifiedLink, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
+
 	wxBoxSizer* itemBoxSizer4 = new wxBoxSizer(wxHORIZONTAL);
 	itemBoxSizer2->Add(itemBoxSizer4, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
 
@@ -146,7 +149,7 @@ void AboutwxMacMolPlt::CreateControls()
 	itemBoxSizer2->Add(itemButton18, 0, wxALIGN_CENTER_HORIZONTAL|wxALL, 5);
 
 ////@end AboutwxMacMolPlt content construction
-    mVersionText->SetLabel(_("MacMolPlt v" wxMacMolPlt_VERSION "\nBy Brett Bode"));
+    mVersionText->SetLabel(_("MacMolPlt v" wxMacMolPlt_VERSION "\nBased on wxMacMolPlt by Brett Bode"));
 }
 
 /*!
