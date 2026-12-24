@@ -2586,6 +2586,12 @@ void MpGLCanvas::SetAnnotationParameter(wxCommandEvent& event) {
 	if (dlg->ShowModal() == wxID_OK && dlg->GetValue().ToDouble(&new_value)) {
 		MolWin->CreateFrameSnapShot();
 		anno->setParam(*lFrame, new_value);
+		//A new length can mean another bond order: find the bonds again as after a drag. Angle and
+		//dihedral edits keep the lengths, and re-detecting would lose orders set by hand.
+		if (anno->getType() == AnnotationType::MP_ANNOTATION_LENGTH) {
+			lFrame->SetBonds(Prefs, true, NULL, true);
+			MolWin->AtomsChanged(true, true);
+		}
 	}
 
 	delete dlg;
@@ -2761,8 +2767,8 @@ void MpGLCanvas::ChangeBonding(wxCommandEvent& event) {
 								  EnumValue(BondOrder::kHydrogenBond));
 
 	if (selected_type == MMP_BOND) {	//existing bond, change order
+		lFrame->SetBondOrder(selected, order);
 		bond = &(lFrame->GetBond(selected));
-		bond->Order = order;
 		lFrame->resetAllSelectState();
 		bond->SetSelectState(true);
 		lFrame->SetAtomSelection(bond->Atom1, true);
@@ -2789,10 +2795,10 @@ void MpGLCanvas::ChangeBonding(wxCommandEvent& event) {
 	} else if (select_stack_top == 2) { //new bond
 		long bond_id = lFrame->BondExists(select_stack[0], select_stack[1]);
 		if (bond_id >= 0) {
-			bond = &(lFrame->GetBond(bond_id));
-			bond->Order = order;
-		} else {
-			lFrame->AddBond(select_stack[0], select_stack[1], order);
+			lFrame->SetBondOrder(bond_id, order);
+		} else if (lFrame->AddBond(select_stack[0], select_stack[1])) {
+			//Added single and then changed, so the atoms' bonding sites follow
+			lFrame->SetBondOrder(lFrame->GetNumBonds() - 1, order);
 		}
 		lFrame->resetAllSelectState();
 		lFrame->GetBond(lFrame->GetNumBonds() - 1).SetSelectState(true);
