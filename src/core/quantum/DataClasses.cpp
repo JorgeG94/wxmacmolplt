@@ -427,9 +427,8 @@ float VibRec::GetFrequency(long Mode) const {
 	float result = 0.0f;
 	if ((Mode >= 0) && (Mode < static_cast<long>(Frequencies.size()))) {
 		sscanf(Frequencies[Mode].c_str(), "%f", &result);
-		if (((Frequencies[Mode])[Frequencies[Mode].length()-1] == 'i') ||
-			((Frequencies[Mode])[Frequencies[Mode].length()-1] == 'I'))
-			result *= -1.0f;
+		const std::string & text = Frequencies[Mode];
+		if (!text.empty() && (text.back() == 'i' || text.back() == 'I')) result *= -1.0f;
 	}
 	return result;
 }

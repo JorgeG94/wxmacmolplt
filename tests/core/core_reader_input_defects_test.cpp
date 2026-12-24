@@ -1104,6 +1104,18 @@ static void CheckMKLExtraModes() {
 	}
 }
 
+/// An empty frequency label (a CML list can hold one) reads as zero, without
+/// looking before its start for the imaginary mark.
+static void CheckEmptyFrequency() {
+	VibRec vibs;
+	// A label with room of its own on the heap, so that AddressSanitizer sees
+	// a read before it.
+	std::string empty;
+	empty.reserve(100);
+	vibs.Frequencies.push_back(std::move(empty));
+	Check(vibs.GetFrequency(0) == 0.0f, "an empty frequency label is zero");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1141,5 +1153,6 @@ int main(int argc, char ** argv) {
 	CheckExportModes();
 	CheckCurrentModeRead();
 	CheckMKLExtraModes();
+	CheckEmptyFrequency();
 	return gFailures ? 1 : 0;
 }
