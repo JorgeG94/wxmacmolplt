@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+# wxGLCanvas with GLEW (GLX) can fail to initialise GL on Wayland.
+export GDK_BACKEND=x11
+# wx would look for the resources under this prefix instead of next to the program.
+unset WXPREFIX
+exec "$here/usr/bin/wxmacmolplt" "$@"

@@ -41,6 +41,40 @@ On Linux the build tree mirrors the install layout (`bin/` and
 `share/wxmacmolplt/`), so the program finds its resources when run from it.
 `cmake --install build --prefix <dir>` installs it.
 
+## Releases
+
+Packaged builds of this fork (version 8.0.0, based on Brett Bode's wxMacMolPlt)
+come as a macOS zip (Apple silicon, macOS 15 or later) and a Linux x86_64
+AppImage. They are unofficial and not notarized.
+
+To cut one, set the version in `CMakeLists.txt`, `src/core/model/Globals.h` and
+`pyproject.toml` (they must agree), then tag the commit and push the tag:
+
+```sh
+git tag v8.0.0          # or a suffix, such as v8.0.0-rc1
+git push origin v8.0.0
+```
+
+`.github/workflows/release.yml` builds, tests and packages both, and creates a
+*draft* release; check it and publish it on GitHub. Pushing a `feat/release-*`
+branch builds the packages as workflow artifacts without a release.
+
+**macOS.** Unzip and move `wxMacMolPlt.app` to Applications. macOS blocks it the
+first time: open it once, then choose *Open Anyway* in *System Settings >
+Privacy & Security*. Or remove the download mark:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/wxMacMolPlt.app
+```
+
+**Linux.** Needs glibc 2.39 or later (Ubuntu 24.04 or newer), GTK 3, OpenGL and
+an X server (XWayland on Wayland):
+
+```sh
+chmod +x wxMacMolPlt-*-linux-x86_64.AppImage
+./wxMacMolPlt-*-linux-x86_64.AppImage   # without FUSE: add --appimage-extract-and-run
+```
+
 ## Core library only
 
 The science core (readers, orbitals, grids, GAMESS input model) builds on its own,

@@ -1,0 +1,145 @@
+name: Release
+
+# A v* tag packages the app and creates a draft release. A push to a
+# feat/release-* branch, or a manual run, only uploads the packages as
+# workflow artifacts.
+on:
+  push:
+    tags: ['v*']
+    branches: ['feat/release-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check versions
+    runs-on: ubuntu-24.04
+    outputs:
+      label: ${{ steps.check.outputs.label }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # Tags are checked against the project version before anything is built.
+      - name: Check the version numbers and the tag
+        id: check
+        run: |
+          set -euo pipefail
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            tools/packaging/check_version.sh "$GITHUB_REF_NAME" >/dev/null
+            label=$GITHUB_REF_NAME
+          else
+            version=$(tools/packaging/check_version.sh)
+            label=v$version-${GITHUB_SHA:0:7}
+          fi
+          echo "label=$label" >>"$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux x86_64 AppImage
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PACKAGE: wxMacMolPlt-${{ needs.version.outputs.label }}-linux-x86_64.AppImage
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libwxgtk3.2-dev libglew-dev libglu1-mesa-dev xvfb \
+            patchelf file desktop-file-utils
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Tests
+        working-directory: build
+        run: xvfb-run -a ctest --output-on-failure
+
+      - name: Package
+        run: tools/packaging/package_linux.sh build "dist/$PACKAGE"
+
+      - name: Smoke-test the package
+        timeout-minutes: 15
+        run: tools/packaging/smoke_test_linux.sh "dist/$PACKAGE" "$RUNNER_TEMP/smoke"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: package-linux
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  macos:
+    name: macOS arm64 zip
+    needs: version
+    # Homebrew's libraries require the macOS they were built for, so the oldest
+    # suitable runner gives the widest reach.
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      PACKAGE: wxMacMolPlt-${{ needs.version.outputs.label }}-macos-arm64.zip
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: brew install wxwidgets glew ninja
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Tests
+        working-directory: build
+        run: ctest --output-on-failure
+
+      - name: Package
+        run: tools/packaging/package_macos.sh build "dist/$PACKAGE" "$RUNNER_TEMP/formulae.txt"
+
+      - name: Smoke-test the package
+        timeout-minutes: 15
+        run: tools/packaging/smoke_test_macos.sh "dist/$PACKAGE" "$RUNNER_TEMP/formulae.txt" "$RUNNER_TEMP/smoke"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: package-macos
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: [version, linux, macos]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tools/packaging/check_version.sh "$GITHUB_REF_NAME" >/dev/null
+          (cd dist && sha256sum -- *.AppImage *.zip >SHA256SUMS)
+          tools/packaging/release_notes.sh "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_REPOSITORY" >notes.md
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "wxMacMolPlt $GITHUB_REF_NAME (unofficial build)" \
+            --notes-file notes.md dist/*
