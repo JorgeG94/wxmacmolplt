@@ -110,8 +110,8 @@ and UBSan, and the Python package on both. For another branch, start it by hand:
 7. **No status files.** Do not add SUMMARY.md, NOTES.md, TODO lists or
    progress logs. Git history is the record: what changed and why goes in
    commit messages; stage status goes in `docs/renderer-plan.md`.
-8. **Git:** never push to `main`, force-push, or rewrite pushed history
-   without the owner's go-ahead. Work on a branch.
+8. **Git:** never push to `main`, force-push or rewrite pushed history without
+   the owner's OK. Always name branches like `feat/input-builder`, not `claude/x`.
 9. **Diagnostics use `MMP_LOG_*`** (`src/core/model/Log.h`), not `cout`/`cerr`/
    `stderr`; what the user must see uses `Messages.h`; CLI output is neither.
 

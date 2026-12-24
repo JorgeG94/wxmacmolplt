@@ -96,28 +96,22 @@ bool NearArrays(const float * a, const float * b, long n) {
 	return true;
 }
 
-/// Symmetry labels are fixed 5 character blocks; compare them trimmed.
-std::string SymLabel(const char * s, long i) {
-	std::string label;
-	for (int c = 0; s && c < 5 && s[5*i + c]; c++) label += s[5*i + c];
+/// Symmetry labels are compared without trailing spaces.
+std::string SymLabel(std::string label) {
 	while (!label.empty() && label.back() == ' ') label.pop_back();
 	return label;
 }
 
-bool SameSymmetry(const char * a, const char * b, long n) {
-	if ((a == nullptr) != (b == nullptr)) return false;
-	for (long i = 0; a && i < n; i++)
-		if (SymLabel(a, i) != SymLabel(b, i)) return false;
+bool SameSymmetry(const std::vector<std::string> & a, const std::vector<std::string> & b, long n) {
+	if (a.empty() != b.empty()) return false;
+	for (long i = 0; !a.empty() && i < n; i++)
+		if (SymLabel(a[i]) != SymLabel(b[i])) return false;
 	return true;
 }
 
 /// Orbital arrays are std::vectors; an empty one is "absent" for the comparison.
 bool NearArrays(const std::vector<float> & a, const std::vector<float> & b, long n) {
 	return NearArrays(a.empty() ? nullptr : a.data(), b.empty() ? nullptr : b.data(), n);
-}
-
-bool SameSymmetry(const std::vector<char> & a, const std::vector<char> & b, long n) {
-	return SameSymmetry(a.empty() ? nullptr : a.data(), b.empty() ? nullptr : b.data(), n);
 }
 
 std::string Describe(const std::string & input, long frame) {
@@ -538,10 +532,9 @@ void CheckLegacySymmetryTitle(const std::string & source) {
 }
 
 /// The symmetry list of an orbital set read from hand-edited CML: more entries than
-/// orbitals, a label longer than the 4 characters a slot holds, and a list that ends early
-/// or without the trailing space the writer adds. Excess entries are ignored and labels
-/// are cut to 4 characters; the other slots stay empty. Under the ASan build a write past
-/// the end of the array fails this test.
+/// orbitals, a label longer than kMaxSymLabelLength, and a list that ends early or without the
+/// trailing space the writer adds. Excess entries are ignored and long labels are cut; the other
+/// labels stay empty.
 void CheckSymmetryListParsing(const std::string & source) {
 	MoleculeData data(NULL);
 	if (!ReadInput(source + "/samples/water.log", data)) {
@@ -559,7 +552,7 @@ void CheckSymmetryListParsing(const std::string & source) {
 	Check("orbital-symmetry-list", count >= 3, "the orbital set has at least 3 orbitals");
 	if (count < 3) return;
 
-	auto parse = [&](const std::string & list, std::vector<char> & symbols) {
+	auto parse = [&](const std::string & list, std::vector<std::string> & symbols) {
 		std::string edited(text);
 		edited.replace(open + 1, close - open - 1, list);
 		MoleculeData copy(NULL);
@@ -567,31 +560,31 @@ void CheckSymmetryListParsing(const std::string & source) {
 		const auto & sets = copy.GetCurrentFramePtr()->GetOrbitalSetVector();
 		if (sets.empty()) return false;
 		symbols = sets[0]->SymType;
-		return symbols.size() == static_cast<size_t>(5 * count);
+		return symbols.size() == static_cast<size_t>(count);
 	};
-	auto slot = [](const std::vector<char> & symbols, long i) {
-		return std::string(&symbols[5 * i], strnlen(&symbols[5 * i], 5));
-	};
-	std::vector<char> symbols;
+	std::vector<std::string> symbols;
+	const std::string longLabel(kMaxSymLabelLength + 5, 'L');
+	const std::string cut(kMaxSymLabelLength, 'L');
 
 	// More entries than orbitals, the first one too long.
-	std::string list = "ABCDEF";
+	std::string list = longLabel;
 	for (long i = 1; i < count + 3; i++) list += " B" + std::to_string(i) + " ";
-	Check("orbital-symmetry-list", parse(list, symbols) && slot(symbols, 0) == "ABCD" &&
-			slot(symbols, 1) == "B1" && slot(symbols, count - 1) == "B" + std::to_string(count - 1),
-		  "excess entries are ignored and a 6 character label is cut to 4");
+	Check("orbital-symmetry-list",
+		  parse(list, symbols) && symbols[0] == cut && symbols[1] == "B1" &&
+			  symbols[count - 1] == "B" + std::to_string(count - 1),
+		  "excess entries are ignored and a label over the limit is cut");
 
 	// Exactly as many entries as orbitals, the last one too long and not followed by a space.
 	list.clear();
 	for (long i = 0; i < count - 1; i++) list += "A" + std::to_string(i) + " ";
-	list += "ABCDEF";
-	Check("orbital-symmetry-list", parse(list, symbols) && slot(symbols, 0) == "A0" &&
-			slot(symbols, count - 1) == "ABCD",
-		  "a long last label without a trailing space is cut to 4");
+	list += longLabel;
+	Check("orbital-symmetry-list",
+		  parse(list, symbols) && symbols[0] == "A0" && symbols[count - 1] == cut,
+		  "a long last label without a trailing space is cut");
 
 	// Fewer entries than orbitals.
-	Check("orbital-symmetry-list", parse("A1 B2", symbols) && slot(symbols, 1) == "B2" &&
-			slot(symbols, 2).empty(),
+	Check("orbital-symmetry-list",
+		  parse("A1 B2", symbols) && symbols[1] == "B2" && symbols[2].empty(),
 		  "a short list leaves the remaining labels empty");
 }
 

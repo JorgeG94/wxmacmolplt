@@ -68,16 +68,15 @@ void PrintFloatVector(FILE * out, const char * key, const std::vector<T> & v) {
 	fprintf(out, "\n");
 }
 
-void PrintChars(FILE * out, const char * key, const char * s, long n) {
-	// Symmetry labels are stored as fixed-width (5 char) blocks.
+void PrintLabels(FILE * out, const char * key, const std::vector<std::string> & labels, long n) {
 	fprintf(out, "%s:", key);
-	if (!s) { fprintf(out, " none\n"); return; }
+	if (labels.empty()) {
+		fprintf(out, " none\n");
+		return;
+	}
 	for (long i = 0; i < n; i++) {
 		fprintf(out, " ");
-		for (int c = 0; c < 5 && s[5*i + c]; c++) {
-			char ch = s[5*i + c];
-			fputc(ch == ' ' ? '_' : ch, out);
-		}
+		for (char ch : labels[i]) fputc(ch == ' ' ? '_' : ch, out);
 	}
 	fprintf(out, "\n");
 }
@@ -114,8 +113,8 @@ void DumpOrbitals(FILE * out, const OrbitalRec * o, long index) {
 	if (!o->EnergyB.empty()) PrintFloats(out, "  energy_beta", o->EnergyB.data(), o->NumBetaOrbs);
 	if (!o->OrbOccupation.empty()) PrintFloats(out, "  occupation_alpha", o->OrbOccupation.data(), o->NumAlphaOrbs);
 	if (!o->OrbOccupationB.empty()) PrintFloats(out, "  occupation_beta", o->OrbOccupationB.data(), o->NumBetaOrbs);
-	PrintChars(out, "  symmetry_alpha", DataOrNull(o->SymType), o->NumAlphaOrbs);
-	if (!o->SymTypeB.empty()) PrintChars(out, "  symmetry_beta", o->SymTypeB.data(), o->NumBetaOrbs);
+	PrintLabels(out, "  symmetry_alpha", o->SymType, o->NumAlphaOrbs);
+	if (!o->SymTypeB.empty()) PrintLabels(out, "  symmetry_beta", o->SymTypeB, o->NumBetaOrbs);
 	if (!o->Vectors.empty()) PrintFloats(out, "  vectors_alpha", o->Vectors.data(), o->NumAlphaOrbs * o->NumBasisFunctions);
 	if (!o->VectorsB.empty()) PrintFloats(out, "  vectors_beta", o->VectorsB.data(), o->NumBetaOrbs * o->NumBasisFunctions);
 }

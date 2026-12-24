@@ -1,0 +1,1571 @@
+/*
+ * The metalquicha and terco input writers (ProgramInput.h): the exact text of
+ * a few files, what is left out, what the programs refuse next to what they
+ * accept, escaping, numbers under a comma locale, and reading the files back.
+ *
+ * Usage: core_program_input_test <MacMolPlt.Prefs.xml>
+ */
+
+#include "Globals.h"
+#include "FileReader.h"
+#include "Frame.h"
+#include "InputData.h"
+#include "MoleculeData.h"
+#include "Prefs.h"
+#include "ProgramInput.h"
+#include "Progress.h"
+#include "TestPrefs.h"
+
+#include <clocale>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <limits>
+#include <locale>
+#include <string>
+#include <vector>
+
+#ifdef _WIN32
+#include <process.h>
+#define MMP_GETPID _getpid
+#else
+#include <unistd.h>
+#define MMP_GETPID getpid
+#endif
+
+namespace fs = std::filesystem;
+using namespace mmp;
+
+namespace {
+
+int failures = 0;
+
+#define CHECK(condition)                                                                           \
+	do {                                                                                           \
+		if (!(condition)) {                                                                        \
+			std::printf("FAIL  line %d: %s\n", __LINE__, #condition);                              \
+			failures++;                                                                            \
+		}                                                                                          \
+	} while (false)
+
+struct Job {
+	ProgramInput input;
+	InputGeometry geometry;
+};
+using Change = std::function<void(Job &)>;
+
+InputGeometry Water() {
+	return {{8, 1, 1}, {0.0, 0.0, 0.1173, 0.0, 0.757, -0.4692, 0.0, -0.757, -0.4692}};
+}
+
+Job Make(InputProgram program) {
+	Job job;
+	job.input.program = program;
+	job.geometry = Water();
+	return job;
+}
+
+std::string Text(const Job & job, std::size_t file = 0) {
+	const std::vector<InputFile> files = WriteProgramInput(job.input, job.geometry, "water");
+	return file < files.size() ? files[file].text : std::string();
+}
+
+bool Has(const std::string & text, const std::string & what) {
+	return text.find(what) != std::string::npos;
+}
+
+void Same(const std::string & got, const std::string & expected, int line) {
+	if (got == expected) return;
+	std::printf("FAIL  line %d: text differs; got:\n%s---- expected:\n%s----\n", line, got.c_str(),
+				expected.c_str());
+	failures++;
+}
+
+/// The blocking (or remark) sentences of a job, one per line.
+std::string Sentences(const Job & job, bool blocking) {
+	std::string all;
+	for (const InputIssue & issue : CheckProgramInput(job.input, job.geometry))
+		if (issue.blocks == blocking) all += issue.text + "\n";
+	return all;
+}
+
+// --- Exact text ----------------------------------------------------------------
+
+const char * const kMqcPlain = R"({
+  "schema": {
+    "name": "mqc-frag",
+    "version": "1.0"
+  },
+  "molecules": [
+    {
+      "symbols": [
+        "O",
+        "H",
+        "H"
+      ],
+      "geometry": [
+        0.0,
+        0.0,
+        0.1173,
+        0.0,
+        0.757,
+        -0.4692,
+        0.0,
+        -0.757,
+        -0.4692
+      ],
+      "molecular_charge": 0,
+      "molecular_multiplicity": 1
+    }
+  ],
+  "model": {
+    "method": "hf",
+    "basis": "def2-svp"
+  },
+  "driver": "Energy"
+}
+)";
+
+const char * const kTercoPlain = R"([molecule]
+geometry = "water.xyz"
+charge = 0
+unpaired = 0
+
+[basis]
+main = "def2-svp"
+
+[output]
+json = "water_out.json"
+)";
+
+const char * const kXyz = "3\n\n"
+						  "O 0.00000000 0.00000000 0.11730000\n"
+						  "H 0.00000000 0.75700000 -0.46920000\n"
+						  "H 0.00000000 -0.75700000 -0.46920000\n";
+
+Job FullMqc() {
+	Job job = Make(InputProgram::Metalquicha);
+	ProgramInput & in = job.input;
+	in.task = InputTask::Frequencies;
+	in.method = InputMethod::Dft;
+	in.functional = "pbe0";
+	in.title = "water \"test\"";
+	in.cartesianBasis = true;
+	in.scf.densityFitted = true;
+	in.scf.maxIterations = 50;
+	in.scf.energyTolerance = 1e-8;
+	in.thermochemistry.temperature = 310.0;
+	return job;
+}
+
+Job FullTerco() {
+	Job job = Make(InputProgram::Terco);
+	ProgramInput & in = job.input;
+	in.task = InputTask::Optimize;
+	in.method = InputMethod::Dft;
+	in.functional = "b2plyp";
+	in.title = "water dimer\nsecond line";
+	in.correlation.frozenCore = false;
+	in.scf.maxIterations = 50;
+	in.scf.energyTolerance = 1e-8;
+	in.optimization.maxSteps = 20;
+	in.optimization.gradientTolerance = 1e-4;
+	return job;
+}
+
+void TestExactText() {
+	Same(Text(Make(InputProgram::Metalquicha)), kMqcPlain, __LINE__);
+	Same(Text(Make(InputProgram::Terco)), kTercoPlain, __LINE__);
+	Same(Text(Make(InputProgram::Terco), 1), kXyz, __LINE__);
+
+	std::string full = Text(FullMqc());
+	const std::size_t at = full.find("  \"model\"");
+	CHECK(at != std::string::npos);
+	Same(full.substr(at == std::string::npos ? 0 : at), R"(  "model": {
+    "method": "dft",
+    "basis": "def2-svp",
+    "functional": "pbe0",
+    "aux_basis": "def2-universal-jkfit",
+    "cartesian": true
+  },
+  "keywords": {
+    "scf": {
+      "maxiter": 50,
+      "tolerance": 1e-08,
+      "density_fitting": true
+    },
+    "hessian": {
+      "temperature": 310.0
+    }
+  },
+  "driver": "Hessian"
+}
+)",
+		 __LINE__);
+	CHECK(Has(full, "  \"title\": \"water \\\"test\\\"\",\n  \"molecules\""));
+
+	Same(Text(FullTerco()), R"(# water dimer second line
+[molecule]
+geometry = "water.xyz"
+charge = 0
+unpaired = 0
+
+[basis]
+main = "def2-svp"
+auxiliary = "cc-pvdz-rifit"
+
+[scf]
+functional = "b2plyp"
+max_iterations = 50
+energy_tol = 1e-08
+
+[correlation]
+frozen_core = 0
+
+[driver]
+optimize = true
+
+[opt]
+max_steps = 20
+gradient_tol = 0.0001
+
+[output]
+json = "water_out.json"
+)",
+		 __LINE__);
+
+	// The rest of the sections.
+	Job job = Make(InputProgram::Terco);
+	job.input.method = InputMethod::RiCcsdT;
+	job.input.scf.densityFitted = true;
+	job.input.solvation.model = InputSolvation::Iefpcm;
+	job.input.solvation.dielectric = 78.0;
+	std::string toml = Text(job);
+	CHECK(Has(toml, "jk_auxiliary = \"def2-universal-jkfit\"\n"));
+	CHECK(Has(toml, "[scf]\ndensity_fitted = true\n"));
+	CHECK(Has(toml, "[solvation]\nmodel = \"iefpcm\"\nepsilon = 78.0\n"));
+	CHECK(Has(toml, "[correlation]\nmethod = \"ri-ccsd(t)\"\n"));
+
+	job = Make(InputProgram::Terco);
+	job.input.task = InputTask::Gradient;
+	job.input.excitedStates.enabled = true;
+	job.input.excitedStates.count = 4;
+	job.input.excitedStates.target = 2;
+	job.input.excitedStates.method = ExcitedStateMethod::Rpa;
+	CHECK(Has(Text(job), "[tddft]\nenabled = true\nroots = 4\ntarget_root = 2\n"
+						 "approximation = \"rpa\"\n\n[driver]\ngradient = true\n"));
+	job.input.task = InputTask::Energy;
+	CHECK(!Has(Text(job), "target_root"));
+
+	job = Make(InputProgram::Terco);
+	job.input.task = InputTask::OptimizeAndFrequencies;
+	job.input.thermochemistry.pressure = 2.0;
+	job.input.thermochemistry.symmetryNumber = 2;
+	CHECK(Has(Text(job), "[driver]\nhessian = true\noptimize = true\n\n[thermo]\n"
+						 "pressure = 2.0\nsymmetry_number = 2\n"));
+
+	// metalquicha's solvation and excited states.
+	job = Make(InputProgram::Metalquicha);
+	job.input.method = InputMethod::RiMp2;
+	job.input.solvation.model = InputSolvation::Iefpcm;
+	job.input.correlation.frozenCore = false;
+	std::string json = Text(job);
+	CHECK(Has(json, "\"aux_basis\": \"cc-pvdz-rifit\""));
+	CHECK(Has(json, "\"correlation\": {\n      \"freeze_core\": false"));
+	CHECK(Has(json, "\"pcm\": {\n      \"method\": \"iefpcm\",\n      \"dielectric\": 78.3553,\n"
+					"      \"correlation\": \"pte\""));
+	job.input.method = InputMethod::HartreeFock;
+	CHECK(!Has(Text(job), "pte"));
+
+	job = Make(InputProgram::Metalquicha);
+	job.input.method = InputMethod::Gfn2Xtb;
+	job.input.solvation.model = InputSolvation::Cpcm;
+	job.input.scf.densityFitted = true;
+	job.input.cartesianBasis = true;
+	job.input.correlation.frozenCore = false;
+	json = Text(job);
+	CHECK(Has(json, "\"model\": {\n    \"method\": \"gfn2\"\n  }"));
+	CHECK(Has(json, "\"xtb\": {\n      \"solvation_model\": \"cpcm\",\n      \"dielectric\""));
+	for (const char * absent : {"basis", "functional", "density_fitting", "cartesian", "\"pcm\"",
+								"freeze_core", "\"scf\""})
+		CHECK(!Has(json, absent));
+
+	job = Make(InputProgram::Metalquicha);
+	job.input.excitedStates.enabled = true;
+	job.input.excitedStates.spin = ExcitedStateSpin::Both;
+	CHECK(Has(Text(job), "\"excited_states\": {\n      \"n_states\": 3,\n      \"method\": "
+						 "\"tda\",\n      \"spin\": \"both\""));
+	job.input.multiplicity = 3;
+	CHECK(!Has(Text(job), "\"spin\""));
+
+	job = Make(InputProgram::Metalquicha);
+	job.input.task = InputTask::Frequencies;
+	job.input.properties = {true, true, true, true};
+	CHECK(Has(Text(job), "\"properties\": {\n    \"nmr\": {},\n    \"spin_spin_coupling\": {},\n"
+						 "    \"polarizability\": {},\n    \"raman\": {}\n  },\n"
+						 "  \"driver\": \"Hessian\""));
+}
+
+InputGeometry HydrogenIodide() { return {{53, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.609}}; }
+
+/// XH, or XH2 when the element has an even number of electrons.
+InputGeometry Hydride(int element) {
+	if (element % 2 != 0) return {{element, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.6}};
+	return {{element, 1, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.6, 0.0, 0.0, -1.6}};
+}
+
+void TestEcpText() {
+	Job job = Make(InputProgram::Metalquicha);
+	job.geometry = HydrogenIodide();
+	const auto block = [](const Job & of) {
+		const std::string json = Text(of);
+		const std::size_t from = json.find("  \"model\""), to = json.find("  \"driver\"");
+		return from < to && to != std::string::npos ? json.substr(from, to - from) : json;
+	};
+	Same(block(job), R"(  "model": {
+    "method": "hf",
+    "basis": "def2-svp",
+    "ecp": "def2-ecp"
+  },
+)",
+		 __LINE__);
+	job.input.method = InputMethod::RiMp2;
+	job.input.correlation.frozenCore = false;
+	Same(block(job), R"(  "model": {
+    "method": "ri-mp2",
+    "basis": "def2-svp",
+    "ecp": "def2-ecp",
+    "aux_basis": "cc-pvdz-rifit"
+  },
+  "keywords": {
+    "correlation": {
+      "freeze_core": false,
+      "n_frozen_core": 0
+    }
+  },
+)",
+		 __LINE__);
+	job.input.basis = "DEF2-TZVP";
+	CHECK(Has(Text(job), "\"ecp\": \"def2-ecp\""));
+
+	// No potential: another basis, nothing beyond Kr, or xTB.
+	job.input.basis = "3-21g";
+	CHECK(!Has(Text(job), "ecp"));
+	CHECK(Has(Text(job), "\"freeze_core\": false\n    }"));
+	job.input.basis = "def2-svp";
+	job.geometry = Hydride(36);
+	CHECK(!Has(Text(job), "ecp") && !Has(Text(job), "n_frozen_core"));
+	job.geometry = Hydride(37);
+	CHECK(Has(Text(job), "def2-ecp"));
+	job.input.method = InputMethod::Gfn2Xtb;
+	CHECK(!Has(Text(job), "ecp"));
+
+	// terco attaches the potential itself.
+	job = Make(InputProgram::Terco);
+	job.geometry = HydrogenIodide();
+	CHECK(!Has(Text(job), "ecp"));
+}
+
+void TestElementRemarks() {
+	const auto remarks = [](InputProgram program, const char * basis, int element) {
+		Job job = Make(program);
+		job.input.basis = basis;
+		job.geometry = Hydride(element);
+		return Sentences(job, false);
+	};
+	const std::vector<std::pair<const char *, int>> highest = {{"6-31G", 36},
+															   {"6-31g*", 36},
+															   {"6-31g**", 36},
+															   {"6-31+g*", 18},
+															   {"6-31++g**", 18},
+															   {"6-31g(2df,p)", 18},
+															   {"6-311++g(3df,3pd)", 18},
+															   {"6-311+g*", 20},
+															   {"6-311++g(2d,2p)", 20},
+															   {"6-311g**", 53},
+															   {"cc-pvdz", 36},
+															   {"aug-cc-pvtz", 36},
+															   {"sto-3g", 54},
+															   {"3-21g", 55},
+															   {"def2-mtzvpp", 103},
+															   {"def2-svp", 86}};
+	for (InputProgram program : {InputProgram::Metalquicha, InputProgram::Terco})
+		for (const auto & [basis, z] : highest) {
+			CHECK(!Has(remarks(program, basis, z), "may not cover"));
+			CHECK(Has(remarks(program, basis, z + 1), "may not cover"));
+		}
+	CHECK(remarks(InputProgram::Metalquicha, "my-basis", 92).empty());
+}
+
+/// terco's angular momentum limits, by element; metalquicha has none.
+void TestAngularMomentumRemarks() {
+	const auto remarks = [](InputProgram program, const char * basis, int element) {
+		Job job = Make(program);
+		job.input.basis = basis;
+		job.geometry = Hydride(element);
+		return Sentences(job, false);
+	};
+	// Basis, an element with functions beyond d, and one without.
+	struct Sample {
+		const char * basis;
+		int inside;
+		const char * symbol;
+		int outside;
+	};
+	const Sample orbital[] = {{"def2-svp", 26, "Fe", 31}, // the gap after Zn
+							  {"DEF2-SVP", 48, "Cd", 49},  {"def2-sv(p)", 54, "Xe", 55},
+							  {"def2-tzvp", 8, "O", 11},   {"cc-pvdz", 21, "Sc", 20},
+							  {"6-31g*", 30, "Zn", 31},    {"cc-pvtz", 6, "C", 19},
+							  {"6-31g(2df,p)", 3, "Li", 2}};
+	for (const Sample & sample : orbital) {
+		const std::string got = remarks(InputProgram::Terco, sample.basis, sample.inside);
+		CHECK(Has(got, std::string("functions for ") + sample.symbol + "."));
+		CHECK(Has(got, "TERCO_LMAX"));
+		CHECK(!Has(remarks(InputProgram::Terco, sample.basis, sample.outside), "TERCO_LMAX"));
+		CHECK(!Has(remarks(InputProgram::Metalquicha, sample.basis, sample.inside), "TERCO"));
+	}
+	CHECK(!Has(remarks(InputProgram::Terco, "def2-tzvp", 1), "TERCO"));
+
+	// Fitting sets: of the correlation step, and of the density-fitted SCF.
+	const Sample fitting[] = {
+		{"def2-universal-jkfit", 53, "I", 37}, {"def2-universal-jkfit", 36, "Kr", 20},
+		{"cc-pvqz-jkfit", 8, "O", 10},         {"cc-pvtz-rifit", 26, "Fe", 8},
+		{"cc-pvqz-rifit", 8, "O", 19},         {"def2-qzvpp-rifit", 6, "C", 11}};
+	for (const bool correlation : {false, true})
+		for (const Sample & sample : fitting) {
+			const auto with = [&](int element) {
+				Job job = Make(InputProgram::Terco);
+				job.input.basis = "3-21g";
+				job.geometry = Hydride(element);
+				if (correlation) {
+					job.input.method = InputMethod::RiMp2;
+					job.input.correlation.fittingBasis = sample.basis;
+				} else {
+					job.input.scf.densityFitted = true;
+					job.input.scf.fittingBasis = sample.basis;
+				}
+				return Sentences(job, false);
+			};
+			const std::string got = with(sample.inside);
+			CHECK(Has(got, std::string("functions for ") + sample.symbol + "."));
+			CHECK(Has(got, "TERCO_DF_LMAX_AUX"));
+			CHECK(!Has(with(sample.outside), "TERCO"));
+		}
+	// Never beyond g, and a fit that does not run.
+	Job job = Make(InputProgram::Terco);
+	job.input.basis = "3-21g";
+	job.geometry = Hydride(26);
+	job.input.correlation.fittingBasis = "cc-pvtz-rifit";
+	job.input.scf.fittingBasis = "cc-pvtz-jkfit";
+	CHECK(!Has(Sentences(job, false), "TERCO"));
+	job.input.scf.densityFitted = true;
+	CHECK(!Has(Sentences(job, false), "TERCO"));
+
+	// Each element once.
+	job = Make(InputProgram::Terco);
+	job.geometry = {{26, 26, 8}, {0, 0, 0, 0, 0, 2, 0, 0, 4}};
+	CHECK(Has(Sentences(job, false), "functions for Fe."));
+}
+
+/// Options set but not applicable must not appear.
+void TestAbsent() {
+	for (InputProgram program : {InputProgram::Metalquicha, InputProgram::Terco}) {
+		Job job = Make(program);
+		ProgramInput & in = job.input;
+		in.optimization.maxSteps = 5;
+		in.optimization.gradientTolerance = 1e-3;
+		in.thermochemistry = {400.0, 3.0, 4};
+		in.excitedStates.count = 9;
+		in.correlation.frozenCore = false;
+		in.solvation.dielectric = 10.0;
+		const std::string text = Text(job);
+		Same(text, program == InputProgram::Terco ? kTercoPlain : kMqcPlain, __LINE__);
+		for (const char * absent :
+			 {"functional", "max_steps", "temperature", "excited", "tddft", "correlation",
+			  "auxiliary", "aux_basis", "pcm", "solvation", "properties", "keywords"})
+			CHECK(!Has(text, absent));
+	}
+}
+
+// --- Rules -----------------------------------------------------------------
+
+struct Rule {
+	const char * name;
+	InputProgram program;
+	Change refused;        ///< gives a blocking issue ...
+	const char * sentence; ///< ... containing this
+	Change allowed;        ///< the nearest change that blocks nothing
+};
+
+const double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+void Dft(Job & j, const char * functional) {
+	j.input.method = InputMethod::Dft;
+	j.input.functional = functional;
+}
+void Solvate(Job & j) { j.input.solvation.model = InputSolvation::Cpcm; }
+void Open(Job & j) { j.input.multiplicity = 3; }
+void Excite(Job & j) { j.input.excitedStates.enabled = true; }
+void Task(Job & j, InputTask task) { j.input.task = task; }
+void Method(Job & j, InputMethod method) { j.input.method = method; }
+void Gradient(Job & j) { Task(j, InputTask::Gradient); }
+void Frequencies(Job & j) { Task(j, InputTask::Frequencies); }
+
+std::vector<Rule> CommonRules(InputProgram p) {
+	const auto none = [](Job &) {};
+	return {
+		{"no atoms", p, [](Job & j) { j.geometry = {}; }, "no atoms", none},
+		{"element 0", p, [](Job & j) { j.geometry.elements[1] = 0; }, "not a chemical element",
+		 none},
+		{"element 110", p, [](Job & j) { j.geometry.elements[0] = 110; }, "not a chemical element",
+		 [](Job & j) { j.geometry.elements[0] = 108; }},
+		{"short geometry", p, [](Job & j) { j.geometry.coordinates.pop_back(); },
+		 "three coordinates", none},
+		{"NaN coordinate", p, [](Job & j) { j.geometry.coordinates[0] = kNaN; }, "not a number",
+		 none},
+		{"parity", p, [](Job & j) { j.input.multiplicity = 2; }, "cannot have multiplicity",
+		 [](Job & j) {
+			 j.input.multiplicity = 2;
+			 j.input.charge = 1;
+		 }},
+		{"multiplicity 0", p, [](Job & j) { j.input.multiplicity = 0; }, "1 (singlet)", none},
+		{"too many unpaired", p, [](Job & j) { j.input.multiplicity = 13; },
+		 "more unpaired electrons", [](Job & j) { j.input.multiplicity = 11; }},
+		{"no electrons", p, [](Job & j) { j.input.charge = 10; }, "no electrons",
+		 [](Job & j) { j.input.charge = 8; }},
+		{"absurd anion", p, [](Job & j) { j.input.charge = std::numeric_limits<long>::min(); },
+		 "more electrons", [](Job & j) { j.input.charge = -10; }},
+		{"empty basis", p, [](Job & j) { j.input.basis.clear(); }, "Choose a basis",
+		 [](Job & j) { j.input.basis = "x"; }},
+		{"empty functional", p, [](Job & j) { Dft(j, ""); }, "Choose a density functional",
+		 [](Job & j) { Dft(j, "pbe"); }},
+		{"scf iterations", p, [](Job & j) { j.input.scf.maxIterations = 0; }, "SCF iterations",
+		 [](Job & j) { j.input.scf.maxIterations = 1; }},
+		{"scf tolerance", p, [](Job & j) { j.input.scf.energyTolerance = 0.0; },
+		 "SCF energy tolerance", [](Job & j) { j.input.scf.energyTolerance = 1e-12; }},
+		{"scf tolerance NaN", p, [](Job & j) { j.input.scf.energyTolerance = kNaN; },
+		 "SCF energy tolerance", none},
+		{"dielectric", p,
+		 [](Job & j) {
+			 Solvate(j);
+			 j.input.solvation.dielectric = 0.9;
+		 },
+		 "dielectric",
+		 [](Job & j) {
+			 Solvate(j);
+			 j.input.solvation.dielectric = 1.0;
+		 }},
+		{"dielectric NaN", p,
+		 [](Job & j) {
+			 Solvate(j);
+			 j.input.solvation.dielectric = kNaN;
+		 },
+		 "dielectric", [](Job & j) { j.input.solvation.dielectric = kNaN; }},
+		{"opt steps", p,
+		 [](Job & j) {
+			 Task(j, InputTask::Optimize);
+			 j.input.optimization.maxSteps = 0;
+		 },
+		 "optimization steps", [](Job & j) { j.input.optimization.maxSteps = 0; }},
+		{"opt tolerance", p,
+		 [](Job & j) {
+			 Task(j, InputTask::Optimize);
+			 j.input.optimization.gradientTolerance = -1.0;
+		 },
+		 "gradient tolerance",
+		 [](Job & j) {
+			 Task(j, InputTask::Optimize);
+			 j.input.optimization.gradientTolerance = 1e-5;
+		 }},
+		{"temperature", p,
+		 [](Job & j) {
+			 Frequencies(j);
+			 j.input.thermochemistry.temperature = 0.0;
+		 },
+		 "temperature", [](Job & j) { j.input.thermochemistry.temperature = 0.0; }},
+		{"pressure", p,
+		 [](Job & j) {
+			 Frequencies(j);
+			 j.input.thermochemistry.pressure = kNaN;
+		 },
+		 "pressure", Frequencies},
+		{"symmetry number", p,
+		 [](Job & j) {
+			 Frequencies(j);
+			 j.input.thermochemistry.symmetryNumber = 0;
+		 },
+		 "symmetry number", Frequencies},
+		{"state count", p,
+		 [](Job & j) {
+			 Excite(j);
+			 j.input.excitedStates.count = 0;
+		 },
+		 "at least one excited",
+		 [](Job & j) {
+			 Excite(j);
+			 j.input.excitedStates.count = 1;
+		 }},
+		{"RI fitting basis", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::RiMp2);
+			 j.input.correlation.fittingBasis.clear();
+		 },
+		 "auxiliary basis", [](Job & j) { Method(j, InputMethod::RiMp2); }},
+		{"SCF fitting basis", p,
+		 [](Job & j) {
+			 j.input.scf.densityFitted = true;
+			 j.input.scf.fittingBasis.clear();
+		 },
+		 "fitting basis", [](Job & j) { j.input.scf.fittingBasis.clear(); }},
+	};
+}
+
+std::vector<Rule> MqcRules() {
+	const InputProgram p = InputProgram::Metalquicha;
+	const auto none = [](Job &) {};
+	std::vector<Rule> rules = {
+		{"opt+freq", p, [](Job & j) { Task(j, InputTask::OptimizeAndFrequencies); },
+		 "optimization first", [](Job & j) { Task(j, InputTask::Optimize); }},
+		{"ccsd gradient", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::Ccsd);
+			 Gradient(j);
+		 },
+		 "conventional coupled cluster", [](Job & j) { Method(j, InputMethod::Ccsd); }},
+		{"ccsd(t) gradient", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::CcsdT);
+			 Gradient(j);
+		 },
+		 "conventional coupled cluster",
+		 [](Job & j) {
+			 Method(j, InputMethod::RiCcsdT);
+			 Gradient(j);
+		 }},
+		{"ri-ccsd open", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::RiCcsd);
+			 Open(j);
+		 },
+		 "closed shell", [](Job & j) { Method(j, InputMethod::RiCcsd); }},
+		{"ri-ccsd(t) df gradient", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::RiCcsdT);
+			 Gradient(j);
+			 j.input.scf.densityFitted = true;
+		 },
+		 "density-fitted SCF",
+		 [](Job & j) {
+			 Method(j, InputMethod::RiCcsdT);
+			 j.input.scf.densityFitted = true;
+		 }},
+		{"mp2 open gradient", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::Mp2);
+			 Open(j);
+			 Gradient(j);
+		 },
+		 "open-shell MP2",
+		 [](Job & j) {
+			 Method(j, InputMethod::RiMp2);
+			 Open(j);
+			 Gradient(j);
+		 }},
+		{"solvated gradient", p,
+		 [](Job & j) {
+			 Solvate(j);
+			 Gradient(j);
+		 },
+		 "only energies in solvent", [](Job & j) { Solvate(j); }},
+		{"solvated cc", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::RiCcsd);
+			 Solvate(j);
+		 },
+		 "solvate coupled cluster",
+		 [](Job & j) {
+			 Method(j, InputMethod::RiMp2);
+			 Solvate(j);
+		 }},
+		{"solvated double hybrid", p,
+		 [](Job & j) {
+			 Dft(j, "B2PLYP");
+			 Solvate(j);
+		 },
+		 "solvate a double hybrid",
+		 [](Job & j) {
+			 Dft(j, "b3lyp");
+			 Solvate(j);
+		 }},
+		{"GFN iefpcm", p,
+		 [](Job & j) {
+			 Method(j, InputMethod::Gfn2Xtb);
+			 j.input.solvation.model = InputSolvation::Iefpcm;
+		 },
+		 "IEF-PCM",
+		 [](Job & j) {
+			 Method(j, InputMethod::Gfn1Xtb);
+			 Solvate(j);
+			 Task(j, InputTask::Optimize);
+		 }},
+		{"double hybrid open gradient", p,
+		 [](Job & j) {
+			 Dft(j, "mpw2-plyp");
+			 Gradient(j);
+			 Open(j);
+			 j.input.correlation.frozenCore = false;
+		 },
+		 "open-shell double hybrid",
+		 [](Job & j) {
+			 Dft(j, "mpw2-plyp");
+			 Gradient(j);
+			 j.input.correlation.frozenCore = false;
+		 }},
+		{"double hybrid frozen core", p,
+		 [](Job & j) {
+			 Dft(j, "b2gp-plyp");
+			 Gradient(j);
+		 },
+		 "all electrons", [](Job & j) { Dft(j, "b2gp-plyp"); }},
+		{"meta open gradient", p,
+		 [](Job & j) {
+			 Dft(j, "TPSS");
+			 Open(j);
+			 Gradient(j);
+		 },
+		 "open shells with meta-GGA",
+		 [](Job & j) {
+			 Dft(j, "TPSS");
+			 Open(j);
+		 }},
+		{"range separated open gradient", p,
+		 [](Job & j) {
+			 Dft(j, "CAM-B3LYP");
+			 Open(j);
+			 Gradient(j);
+		 },
+		 "range-separated",
+		 [](Job & j) {
+			 Dft(j, "b3lyp");
+			 Open(j);
+			 Gradient(j);
+		 }},
+		{"excited gradient", p,
+		 [](Job & j) {
+			 Excite(j);
+			 Gradient(j);
+		 },
+		 "Energy run", Excite},
+		{"excited mp2", p,
+		 [](Job & j) {
+			 Excite(j);
+			 Method(j, InputMethod::Mp2);
+		 },
+		 "Hartree-Fock or DFT", Excite},
+		{"excited df", p,
+		 [](Job & j) {
+			 Excite(j);
+			 j.input.scf.densityFitted = true;
+		 },
+		 "density fitting", Excite},
+		{"excited solvated", p,
+		 [](Job & j) {
+			 Excite(j);
+			 Solvate(j);
+		 },
+		 "solvation", Excite},
+	};
+	for (const char * name : {"tpssh", "m062x", "bp86", "cam_b3lyp", "svwn_rpa"})
+		rules.push_back({"functional metalquicha does not know", p,
+						 [name](Job & j) { Dft(j, name); }, "by that name",
+						 [](Job & j) { Dft(j, "BH&HLYP"); }});
+	// Open shells over a density-fitted SCF.
+	const auto openFitted = [](Job & j) {
+		Open(j);
+		j.input.scf.densityFitted = true;
+	};
+	for (InputMethod method : {InputMethod::Ccsd, InputMethod::CcsdT})
+		rules.push_back({"open df coupled cluster", p,
+						 [openFitted, method](Job & j) {
+							 openFitted(j);
+							 Method(j, method);
+						 },
+						 "open-shell coupled cluster with a density-fitted",
+						 [method](Job & j) {
+							 Open(j);
+							 Method(j, method);
+						 }});
+	rules.push_back({"open df double hybrid", p,
+					 [openFitted](Job & j) {
+						 openFitted(j);
+						 Dft(j, "b2plyp");
+					 },
+					 "open-shell double hybrid with a density-fitted",
+					 [](Job & j) {
+						 Open(j);
+						 Dft(j, "b2plyp");
+					 }});
+	rules.push_back({"open df ri-mp2 gradient", p,
+					 [openFitted](Job & j) {
+						 openFitted(j);
+						 Method(j, InputMethod::RiMp2);
+						 Gradient(j);
+					 },
+					 "Open-shell RI-MP2",
+					 [openFitted](Job & j) {
+						 openFitted(j);
+						 Method(j, InputMethod::RiMp2);
+					 }});
+	for (InputMethod method : {InputMethod::HartreeFock, InputMethod::Dft, InputMethod::Mp2})
+		rules.push_back({"open df allowed", p,
+						 [openFitted](Job & j) {
+							 openFitted(j);
+							 Method(j, InputMethod::CcsdT);
+						 },
+						 "density-fitted",
+						 [openFitted, method](Job & j) {
+							 openFitted(j);
+							 Method(j, method);
+							 if (method != InputMethod::Mp2) Gradient(j);
+						 }});
+	for (const char * functional : {"b2plyp", "m06l", "wb97x-v", "b97mv"}) {
+		rules.push_back({"excited functional", p,
+						 [functional](Job & j) {
+							 Excite(j);
+							 Dft(j, functional);
+						 },
+						 "meta-GGA or VV10",
+						 [](Job & j) {
+							 Excite(j);
+							 Dft(j, "wb97x");
+						 }});
+	}
+	const std::vector<std::pair<Change, const char *>> properties = {
+		{[](Job & j) { j.input.properties.nmrShielding = true; }, "NMR shielding"},
+		{[](Job & j) { j.input.properties.spinSpinCoupling = true; }, "Spin-spin"},
+		{[](Job & j) { j.input.properties.polarizability = true; }, "Polarizability"},
+		{[](Job & j) {
+			 j.input.properties.raman = true;
+			 Frequencies(j);
+		 },
+		 "Raman"}};
+	for (const auto & [ask, name] : properties) {
+		const Change set = ask;
+		const Change dft = [set](Job & j) {
+			set(j);
+			Dft(j, "pbe");
+		};
+		for (InputMethod method : {InputMethod::Mp2, InputMethod::Gfn2Xtb})
+			rules.push_back({"property method", p,
+							 [set, method](Job & j) {
+								 set(j);
+								 Method(j, method);
+							 },
+							 name, dft});
+		rules.push_back({"property open shell", p,
+						 [set](Job & j) {
+							 set(j);
+							 Open(j);
+						 },
+						 name, set});
+		rules.push_back({"property df", p,
+						 [set](Job & j) {
+							 set(j);
+							 j.input.scf.densityFitted = true;
+						 },
+						 name, set});
+	}
+	rules.push_back({"polarizability solvated", p,
+					 [](Job & j) {
+						 j.input.properties.polarizability = true;
+						 Solvate(j);
+					 },
+					 "Polarizability does not work with solvation",
+					 [](Job & j) {
+						 j.input.properties.nmrShielding = true;
+						 Solvate(j);
+					 }});
+	const Change raman = [](Job & j) {
+		j.input.properties.raman = true;
+		Frequencies(j);
+	};
+	rules.push_back({"raman energy", p, [](Job & j) { j.input.properties.raman = true; },
+					 "frequency calculation", raman});
+	rules.push_back({"raman double hybrid", p,
+					 [raman](Job & j) {
+						 raman(j);
+						 Dft(j, "b2plyp");
+						 j.input.correlation.frozenCore = false;
+					 },
+					 "Raman intensities do not work with a double hybrid", raman});
+	rules.push_back({"raman solvated", p,
+					 [raman](Job & j) {
+						 raman(j);
+						 Solvate(j);
+					 },
+					 "Raman intensities do not work with solvation", raman});
+	rules.push_back({"DF with RI", p,
+					 [](Job & j) {
+						 Method(j, InputMethod::RiMp2);
+						 j.input.correlation.fittingBasis.clear();
+					 },
+					 "auxiliary",
+					 [none](Job & j) {
+						 Method(j, InputMethod::RiMp2);
+						 j.input.scf.densityFitted = true;
+						 j.input.scf.fittingBasis.clear(); // one aux_basis: the RI one
+						 none(j);
+					 }});
+	return rules;
+}
+
+std::vector<Rule> TercoRules() {
+	const InputProgram p = InputProgram::Terco;
+	std::vector<Rule> rules;
+	for (InputMethod method : {InputMethod::Mp2, InputMethod::Ccsd, InputMethod::CcsdT,
+							   InputMethod::Gfn1Xtb, InputMethod::Gfn2Xtb})
+		rules.push_back({"method not offered", p, [method](Job & j) { Method(j, method); },
+						 "does not have this method",
+						 [](Job & j) { Method(j, InputMethod::RiMp2); }});
+	const auto add = [&rules](const char * name, Change refused, const char * sentence,
+								 Change allowed) {
+		rules.push_back({name, p, std::move(refused), sentence, std::move(allowed)});
+	};
+	const Change none = [](Job &) {};
+	add("nmr", [](Job & j) { j.input.properties.nmrShielding = true; }, "NMR", none);
+	add(
+		"spin-spin", [](Job & j) { j.input.properties.spinSpinCoupling = true; }, "spin-spin",
+		none);
+	add("raman", [](Job & j) { j.input.properties.raman = true; }, "Raman", none);
+	for (ExcitedStateSpin spin : {ExcitedStateSpin::Triplet, ExcitedStateSpin::Both})
+		add(
+			"spin",
+			[spin](Job & j) {
+				Excite(j);
+				j.input.excitedStates.spin = spin;
+			},
+			"singlet", Excite);
+	for (const char * name : {"cam-b3lyp", "M06-L", "m06-2x", "b97m-v", "hse06", "wb97xd"})
+		add(
+			"functional terco refuses", [name](Job & j) { Dft(j, name); }, "terco",
+			[](Job & j) { Dft(j, "m06l"); });
+
+	// Open shells: energies only with a correlation step.
+	const std::vector<Change> correlated = {[](Job & j) { Method(j, InputMethod::RiMp2); },
+											[](Job & j) { Method(j, InputMethod::RiCcsd); },
+											[](Job & j) { Method(j, InputMethod::RiCcsdT); },
+											[](Job & j) { Dft(j, "b2plyp"); }};
+	for (const Change & set : correlated) {
+		add(
+			"open correlated gradient",
+			[set](Job & j) {
+				set(j);
+				Open(j);
+				Gradient(j);
+			},
+			"open shells",
+			[set](Job & j) {
+				set(j);
+				Open(j);
+			});
+		add(
+			"solvated correlated gradient",
+			[set](Job & j) {
+				set(j);
+				Solvate(j);
+				Gradient(j);
+			},
+			"energies in solvent",
+			[set](Job & j) {
+				set(j);
+				Solvate(j);
+			});
+	}
+	// RI coupled cluster over a density-fitted SCF gives energies only, however
+	// large the basis; RI-MP2 and double hybrids are in TestFittedCorrelation.
+	for (InputMethod method : {InputMethod::RiCcsd, InputMethod::RiCcsdT})
+		for (InputTask task : {InputTask::Gradient, InputTask::Optimize})
+			add(
+				"df coupled cluster",
+				[method, task](Job & j) {
+					Method(j, method);
+					j.input.scf.densityFitted = true;
+					Task(j, task);
+				},
+				"density fitting",
+				[method](Job & j) {
+					Method(j, method);
+					j.input.scf.densityFitted = true;
+				});
+	for (InputMethod method : {InputMethod::RiCcsd, InputMethod::RiCcsdT})
+		add(
+			"cc frequencies",
+			[method](Job & j) {
+				Method(j, method);
+				Frequencies(j);
+			},
+			"coupled cluster frequencies",
+			[method](Job & j) {
+				Method(j, method);
+				Task(j, InputTask::Optimize);
+			});
+	add(
+		"solvated frequencies",
+		[](Job & j) {
+			Solvate(j);
+			Task(j, InputTask::OptimizeAndFrequencies);
+		},
+		"frequencies in solvent",
+		[](Job & j) {
+			Solvate(j);
+			Task(j, InputTask::Optimize);
+		});
+	add(
+		"df open",
+		[](Job & j) {
+			Open(j);
+			j.input.scf.densityFitted = true;
+		},
+		"closed shell", Open);
+	add(
+		"df range separated",
+		[](Job & j) {
+			Dft(j, "wb97x-v");
+			j.input.scf.densityFitted = true;
+		},
+		"range-separated",
+		[](Job & j) {
+			Dft(j, "pbe");
+			j.input.scf.densityFitted = true;
+		});
+
+	const Change polar = [](Job & j) {
+		j.input.properties.polarizability = true;
+		j.input.basis = "6-31g*";
+	};
+	const auto polarRule = [&add, polar](const char * name, Change extra, const char * sentence) {
+		add(
+			name,
+			[polar, extra](Job & j) {
+				polar(j);
+				extra(j);
+			},
+			sentence, polar);
+	};
+	polarRule("polar correlated", [](Job & j) { Method(j, InputMethod::RiMp2); }, "Hartree-Fock");
+	for (const char * name : {"b2plyp", "wb97x", "tpss"})
+		polarRule("polar functional", [name](Job & j) { Dft(j, name); }, "no polarizability");
+	polarRule("polar df", [](Job & j) { j.input.scf.densityFitted = true; }, "density fitting");
+	polarRule("polar solvated", Solvate, "solvation");
+	polarRule(
+		"polar open dft",
+		[](Job & j) {
+			Dft(j, "pbe");
+			Open(j);
+		},
+		"open-shell");
+	add(
+		"polar open hf",
+		[](Job & j) {
+			j.input.properties.polarizability = true;
+			j.input.basis = "def2-svp";
+			Open(j);
+		},
+		"Cartesian",
+		[polar](Job & j) {
+			polar(j);
+			Open(j);
+		});
+	for (const char * basis : {"def2-svp", "cc-pvdz", "6-31g(2df,p)", "6-311g"})
+		add(
+			"polar spherical",
+			[basis](Job & j) {
+				j.input.properties.polarizability = true;
+				j.input.basis = basis;
+			},
+			"tick Cartesian",
+			[basis](Job & j) {
+				j.input.properties.polarizability = true;
+				j.input.basis = basis;
+				j.input.cartesianBasis = true;
+			});
+	for (const char * basis :
+		 {"STO-3G", "3-21g", "6-31g", "6-31+g*", "6-31++G**", "6-31g**", "6-31++g"})
+		add(
+			"polar stored cartesian",
+			[](Job & j) {
+				j.input.properties.polarizability = true;
+				j.input.basis = "def2-svp";
+			},
+			"Cartesian",
+			[basis](Job & j) {
+				j.input.properties.polarizability = true;
+				j.input.basis = basis;
+			});
+
+	add(
+		"excited open",
+		[](Job & j) {
+			Excite(j);
+			Open(j);
+		},
+		"closed shell", Excite);
+	add(
+		"excited correlated",
+		[](Job & j) {
+			Excite(j);
+			Method(j, InputMethod::RiMp2);
+		},
+		"correlated", Excite);
+	for (const char * name : {"b2plyp", "tpss", "wb97x", "wb97m-v"})
+		add(
+			"excited functional",
+			[name](Job & j) {
+				Excite(j);
+				Dft(j, name);
+			},
+			"global hybrid",
+			[](Job & j) {
+				Excite(j);
+				Dft(j, "b3lyp");
+			});
+	add(
+		"excited solvated",
+		[](Job & j) {
+			Excite(j);
+			Solvate(j);
+		},
+		"solvent", Excite);
+	add(
+		"excited frequencies",
+		[](Job & j) {
+			Excite(j);
+			Frequencies(j);
+		},
+		"excited-state frequencies",
+		[](Job & j) {
+			Excite(j);
+			Task(j, InputTask::Optimize);
+		});
+	add(
+		"excited df gradient",
+		[](Job & j) {
+			Excite(j);
+			j.input.scf.densityFitted = true;
+			Gradient(j);
+		},
+		"energies only",
+		[](Job & j) {
+			Excite(j);
+			j.input.scf.densityFitted = true;
+		});
+	for (long target : {0L, 4L})
+		add(
+			"target root",
+			[target](Job & j) {
+				Excite(j);
+				Gradient(j);
+				j.input.excitedStates.target = target;
+			},
+			"state to follow",
+			[](Job & j) {
+				Excite(j);
+				Gradient(j);
+				j.input.excitedStates.target = 3;
+			});
+	return rules;
+}
+
+std::vector<Rule> HeavyElementRules() {
+	std::vector<Rule> rules;
+	const InputProgram mqc = InputProgram::Metalquicha, terco = InputProgram::Terco;
+	const Change hi = [](Job & j) { j.geometry = HydrogenIodide(); };
+	// HI with a correlated method: the neighbours have the frozen core off, or
+	// an element below the potential.
+	const auto frozen = [&rules, hi](InputProgram p, const Change & set, InputTask task) {
+		const Change with = [set, task](Job & j) {
+			set(j);
+			Task(j, task);
+		};
+		const Change heavy = [hi, with](Job & j) {
+			hi(j);
+			with(j);
+		};
+		rules.push_back({"ECP frozen core", p, heavy, "frozen core off", [heavy](Job & j) {
+							 heavy(j);
+							 j.input.correlation.frozenCore = false;
+						 }});
+		// metalquicha's double hybrid gradient rules apply with any element.
+		if (task == InputTask::Energy)
+			rules.push_back(
+				{"frozen core without ECP", p, heavy, "frozen core off", [with](Job & j) {
+					 j.geometry = Hydride(35);
+					 with(j);
+				 }});
+	};
+	for (InputMethod method : {InputMethod::Mp2, InputMethod::RiMp2, InputMethod::Ccsd,
+							   InputMethod::RiCcsd, InputMethod::CcsdT, InputMethod::RiCcsdT})
+		frozen(mqc, [method](Job & j) { Method(j, method); }, InputTask::Energy);
+	frozen(mqc, [](Job & j) { Dft(j, "b2plyp"); }, InputTask::Energy);
+	frozen(mqc, [](Job & j) { Method(j, InputMethod::RiMp2); }, InputTask::Gradient);
+	frozen(terco, [](Job & j) { Method(j, InputMethod::RiMp2); }, InputTask::Energy);
+	frozen(terco, [](Job & j) { Dft(j, "b2plyp"); }, InputTask::Energy);
+
+	const std::vector<Change> properties = {
+		[](Job & j) { j.input.properties.nmrShielding = true; },
+		[](Job & j) { j.input.properties.spinSpinCoupling = true; },
+		[](Job & j) { j.input.properties.polarizability = true; },
+		[](Job & j) {
+			j.input.properties.raman = true;
+			Frequencies(j);
+		}};
+	for (const Change & set : properties)
+		rules.push_back({"ECP property", mqc,
+						 [hi, set](Job & j) {
+							 hi(j);
+							 set(j);
+						 },
+						 "with an effective core potential",
+						 [set](Job & j) {
+							 j.geometry = Hydride(35);
+							 set(j);
+						 }});
+
+	for (InputMethod method : {InputMethod::RiCcsd, InputMethod::RiCcsdT})
+		rules.push_back({"ECP coupled cluster", terco,
+						 [hi, method](Job & j) {
+							 hi(j);
+							 Method(j, method);
+							 j.input.correlation.frozenCore = false;
+						 },
+						 "coupled cluster with an effective core",
+						 [method](Job & j) {
+							 j.geometry = Hydride(35);
+							 Method(j, method);
+						 }});
+	for (InputTask task : {InputTask::Gradient, InputTask::Optimize})
+		rules.push_back({"ECP excited gradient", terco,
+						 [hi, task](Job & j) {
+							 hi(j);
+							 Excite(j);
+							 Task(j, task);
+						 },
+						 "excited-state gradient",
+						 [hi](Job & j) {
+							 hi(j);
+							 Excite(j);
+						 }});
+
+	const auto solvated = [](int element) {
+		return Change([element](Job & j) {
+			j.geometry = Hydride(element);
+			Solvate(j);
+		});
+	};
+	rules.push_back({"radius mqc", mqc, solvated(19), "radius for K", solvated(18)});
+	rules.push_back({"radius terco", terco, solvated(21), "radius for Sc", solvated(20)});
+	rules.push_back({"radius xtb", mqc, solvated(53), "radius for I", [](Job & j) {
+						 j.geometry = HydrogenIodide();
+						 Solvate(j);
+						 Method(j, InputMethod::Gfn2Xtb);
+					 }});
+	return rules;
+}
+
+/// terco's memory error with a density-fitted RI-MP2 or double hybrid when there
+/// are more electrons than basis functions (its issue 376).
+void TestFittedCorrelation() {
+	const InputGeometry water = Water();
+	const InputGeometry hf = {{9, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 0.92}};
+	const InputGeometry hcl = {{17, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.27}};
+	const InputGeometry cl2 = {{17, 17}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.99}};
+	const InputGeometry hbr = {{35, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.41}};
+	const InputGeometry f2 = {{9, 9}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.41}};
+	const InputGeometry ge2h2 = {{32, 32, 1, 1},
+								 {0.0, 0.0, 0.0, 0.0, 0.0, 2.3, 0.0, 1.5, 0.0, 0.0, 1.5, 2.3}};
+	const auto blocked = [](const InputGeometry & geometry, const char * basis,
+							const Change & change) {
+		Job job = Make(InputProgram::Terco);
+		job.geometry = geometry;
+		job.input.basis = basis;
+		job.input.method = InputMethod::RiMp2;
+		job.input.scf.densityFitted = true;
+		job.input.task = InputTask::Gradient;
+		change(job);
+		const std::string got = Sentences(job, true);
+		if (!got.empty()) CHECK(Has(got, "issue 376"));
+		return !got.empty();
+	};
+	const Change riMp2 = [](Job &) {};
+	const Change doubleHybrid = [](Job & j) { Dft(j, "b2plyp"); };
+
+	struct Sample {
+		const InputGeometry & geometry;
+		const char * basis;
+		bool crashes;
+	};
+	const Sample samples[] = {
+		{water, "sto-3g", true},    {hf, "sto-3g", true},      {hcl, "6-31g", true},
+		{cl2, "6-31g", true},       {cl2, "3-21g", true},      {hbr, "cc-pvdz", true},
+		{water, "def2-svp", false}, {f2, "6-31g", false},      {hcl, "6-31g*", false},
+		{cl2, "def2-svp", false},   {cl2, "cc-pvdz", false},   {hbr, "def2-svp", false},
+		{water, "STO-3G", true},    {water, "my-basis", false}};
+	for (const Sample & sample : samples)
+		for (const Change & method : {riMp2, doubleHybrid})
+			if (blocked(sample.geometry, sample.basis, method) != sample.crashes) {
+				std::printf("FAIL  fitted correlation, %s with element %d: expected %s\n",
+							sample.basis, sample.geometry.elements.front(),
+							sample.crashes ? "a refusal" : "none");
+				failures++;
+			}
+
+	for (InputTask task :
+		 {InputTask::Optimize, InputTask::Frequencies, InputTask::OptimizeAndFrequencies}) {
+		const Change run = [task](Job & j) { Task(j, task); };
+		CHECK(blocked(water, "sto-3g", run));
+		CHECK(!blocked(water, "def2-svp", run));
+	}
+	const Change energy = [](Job & j) { Task(j, InputTask::Energy); };
+	CHECK(!blocked(water, "sto-3g", energy));
+	CHECK(!blocked(water, "sto-3g", [](Job & j) { j.input.scf.densityFitted = false; }));
+	CHECK(!blocked(water, "sto-3g", [](Job & j) { Method(j, InputMethod::HartreeFock); }));
+
+	// 18 electrons in 18 functions; the dianion has 20.
+	CHECK(!blocked(f2, "6-31g", riMp2));
+	CHECK(blocked(f2, "6-31g", [](Job & j) { j.input.charge = -2; }));
+	// 66 electrons: 64 spherical functions, 68 Cartesian ones.
+	CHECK(blocked(ge2h2, "cc-pvdz", riMp2));
+	CHECK(!blocked(ge2h2, "cc-pvdz", [](Job & j) { j.input.cartesianBasis = true; }));
+	// An element the basis does not have.
+	CHECK(!blocked({{53, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.6}}, "6-31g", riMp2));
+}
+
+/// A named Cartesian basis is spherical as soon as one atom's shells are.
+void TestPolarizabilityFunctions() {
+	const InputGeometry hcl = {{17, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.27}};
+	const InputGeometry hbr = {{35, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.41}};
+	const InputGeometry znh2 = {{30, 1, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 1.53, 0.0, 0.0, -1.53}};
+	const auto blocked = [](const InputGeometry & geometry, const char * basis, bool cartesian) {
+		Job job = Make(InputProgram::Terco);
+		job.geometry = geometry;
+		job.input.basis = basis;
+		job.input.cartesianBasis = cartesian;
+		job.input.properties.polarizability = true;
+		const std::string got = Sentences(job, true);
+		if (!got.empty()) CHECK(Has(got, "tick Cartesian"));
+		return !got.empty();
+	};
+	CHECK(blocked(hbr, "sto-3g", false));
+	CHECK(!blocked(hbr, "sto-3g", true));
+	CHECK(blocked(znh2, "6-31g*", false));
+	CHECK(blocked(znh2, "6-31G**", false));
+	CHECK(!blocked(hcl, "sto-3g", false));
+	CHECK(!blocked(hcl, "6-31g*", false));
+	CHECK(!blocked(hbr, "6-31g*", false));
+	CHECK(!blocked(znh2, "3-21g", false));
+}
+
+void RunRules(const std::vector<Rule> & rules) {
+	for (const Rule & rule : rules) {
+		Job refused = Make(rule.program);
+		rule.refused(refused);
+		const std::string got = Sentences(refused, true);
+		if (!Has(got, rule.sentence)) {
+			std::printf("FAIL  %s: expected a refusal with \"%s\", got:\n%s\n", rule.name,
+						rule.sentence, got.c_str());
+			failures++;
+		}
+		// Writing a refused input must not crash.
+		CHECK(!WriteProgramInput(refused.input, refused.geometry, "x").empty());
+		Job allowed = Make(rule.program);
+		rule.allowed(allowed);
+		const std::string blockers = Sentences(allowed, true);
+		if (!blockers.empty()) {
+			std::printf("FAIL  %s: the neighbour is refused:\n%s\n", rule.name, blockers.c_str());
+			failures++;
+		}
+	}
+}
+
+void TestRemarksAndOffers() {
+	Job job = Make(InputProgram::Terco);
+	CHECK(Sentences(job, false).empty() && Sentences(job, true).empty());
+	Dft(job, "mystery");
+	CHECK(Has(Sentences(job, false), "program decides"));
+	CHECK(Sentences(job, true).empty());
+	Dft(job, "r2SCAN");
+	CHECK(Sentences(job, false).empty());
+	Task(job, InputTask::Optimize);
+	CHECK(Has(Sentences(job, false), "DL-FIND"));
+	Frequencies(job);
+	CHECK(Has(Sentences(job, false), "symmetry number 1"));
+	job.input.thermochemistry.symmetryNumber = 2;
+	CHECK(Sentences(job, false).empty());
+
+	job = Make(InputProgram::Metalquicha);
+	Excite(job);
+	CHECK(Sentences(job, false).empty());
+	Open(job);
+	CHECK(Has(Sentences(job, false), "no spin label"));
+
+	for (InputProgram program : {InputProgram::Metalquicha, InputProgram::Terco}) {
+		const bool mqc = program == InputProgram::Metalquicha;
+		CHECK(Offers(program, InputTask::Frequencies));
+		CHECK(Offers(program, InputTask::OptimizeAndFrequencies) == !mqc);
+		CHECK(Offers(program, InputMethod::Ccsd) == mqc);
+		CHECK(Offers(program, InputMethod::Mp2) == mqc);
+		CHECK(Offers(program, InputMethod::Gfn1Xtb) == mqc);
+		CHECK(Offers(program, InputMethod::RiCcsdT));
+		CHECK(!OfferedBases(program).empty());
+		CHECK(!OfferedCorrelationFittingBases(program).empty());
+		CHECK(!OfferedScfFittingBases(program).empty());
+		// Every offered functional is in the family table and terco accepts it.
+		for (const std::string & functional : OfferedFunctionals(program)) {
+			Job named = Make(program);
+			Dft(named, functional.c_str());
+			CHECK(Sentences(named, false).empty());
+			CHECK(Sentences(named, true).empty());
+		}
+	}
+}
+
+// --- Text safety and numbers -----------------------------------------------
+
+void TestEscaping() {
+	Job job = Make(InputProgram::Terco);
+	job.input.title = "a \"b\" \\ \xc3\xa9\n[x]\x7f\x01";
+	Dft(job, "p\"b\\e\n\x7f");
+	const std::string toml = Text(job);
+	CHECK(Has(toml, "# a \"b\" \\ \xc3\xa9 [x]  \n[molecule]\n"));
+	CHECK(Has(toml, "functional = \"p\\\"b\\\\e\\n\\u007F\"\n"));
+	CHECK(Has(Text(job, 1), "3\na \"b\" \\ \xc3\xa9 [x]  \nO "));
+
+	const std::vector<InputFile> files = WriteProgramInput(job.input, job.geometry, "a \"b\"");
+	CHECK(files.size() == 2 && files[0].name == "a \"b\".toml" && files[1].name == "a \"b\".xyz");
+	CHECK(Has(files[0].text, "geometry = \"a \\\"b\\\".xyz\"\n"));
+	CHECK(Has(files[0].text, "json = \"a \\\"b\\\"_out.json\"\n"));
+
+	job.input.program = InputProgram::Metalquicha;
+	job.input.title = "q\"\\\nz \xff";
+	const std::string json = Text(job);
+	CHECK(Has(json, "\"title\": \"q\\\"\\\\\\nz \xef\xbf\xbd\""));
+	CHECK(!json.empty() && json.back() == '\n');
+}
+
+struct CommaNumbers : std::numpunct<char> {
+	char do_decimal_point() const override { return ','; }
+	char do_thousands_sep() const override { return '.'; }
+	std::string do_grouping() const override { return "\1"; }
+};
+
+void TestCommaLocale() {
+	Job job = Make(InputProgram::Terco);
+	job.input.scf.energyTolerance = 2.5e-9;
+	Solvate(job);
+	const std::string toml = Text(job), xyz = Text(job, 1);
+	Job mqc = Make(InputProgram::Metalquicha);
+	const std::string json = Text(mqc);
+
+	const std::locale before = std::locale::global(std::locale(std::locale(), new CommaNumbers));
+	bool system = false;
+	for (const char * name : {"de_DE.UTF-8", "de_DE.utf8", "fr_FR.UTF-8", "German"})
+		if (std::setlocale(LC_NUMERIC, name)) {
+			system = true;
+			break;
+		}
+	if (!system) std::printf("note: no comma C locale here; only the C++ locale is changed\n");
+	Same(Text(job), toml, __LINE__);
+	Same(Text(job, 1), xyz, __LINE__);
+	Same(Text(mqc), json, __LINE__);
+
+	Frame frame(nullptr);
+	frame.AddAtom(1, CPoint3D(0.757f, -12.5f, 1234.5f));
+	const InputGeometry geometry = InputGeometryOf(frame);
+	CHECK(geometry.coordinates == (std::vector<double>{0.757, -12.5, 1234.5}));
+	std::setlocale(LC_NUMERIC, "C");
+	std::locale::global(before);
+}
+
+void TestGeometryOfFrame() {
+	Frame frame(nullptr);
+	frame.AddAtom(8, CPoint3D(0.0f, 0.0f, 0.1173f));
+	frame.AddAtom(1, CPoint3D(1.0f, 0.0f, 0.0f));
+	frame.AddAtom(1, CPoint3D(0.0f, 0.757f, -0.4692f));
+	frame.AddAtom(1, CPoint3D(2.0f, 0.0f, 0.0f));
+	frame.GetAtom(1).IsEffectiveFragment(true);
+	frame.GetAtom(3).IsSIMOMMAtom(true);
+	const InputGeometry geometry = InputGeometryOf(frame);
+	CHECK(geometry.elements == (std::vector<int>{8, 1}));
+	CHECK(geometry.coordinates == (std::vector<double>{0.0, 0.0, 0.1173, 0.0, 0.757, -0.4692}));
+}
+
+// --- Read back -----------------------------------------------------------------
+
+void TestRoundTrip() {
+	const fs::path scratch =
+		fs::temp_directory_path() /
+		("mmp_program_input_" + std::to_string(static_cast<unsigned long>(MMP_GETPID())));
+	fs::create_directories(scratch);
+	for (InputProgram program : {InputProgram::Metalquicha, InputProgram::Terco}) {
+		Job job = Make(program);
+		job.input.title = "round \"trip\"";
+		job.input.charge = 1;
+		job.input.multiplicity = 2;
+		job.geometry.coordinates[0] = -0.123456;
+		const std::vector<InputFile> files = WriteProgramInput(job.input, job.geometry, "trip");
+		for (const InputFile & file : files)
+			std::ofstream(scratch / file.name, std::ios::binary) << file.text;
+
+		MoleculeData data{NULL};
+		Progress progress;
+		FileReader reader{&data, gPreferences, &progress};
+		const bool read =
+			!files.empty() && reader.ReadFile((scratch / files.front().name).string()) > 0;
+		CHECK(read);
+		if (!read) continue;
+		const InputGeometry back = InputGeometryOf(*data.GetCurrentFramePtr());
+		CHECK(back.elements == job.geometry.elements);
+		CHECK(back.coordinates.size() == job.geometry.coordinates.size());
+		for (std::size_t i = 0; i < back.coordinates.size() && i < job.geometry.coordinates.size();
+			 i++)
+			CHECK(std::fabs(back.coordinates[i] - job.geometry.coordinates[i]) < 1e-6);
+		CHECK(data.GetInputData()->Control->GetCharge() == 1);
+		CHECK(data.GetInputData()->Control->GetMultiplicity() == 2);
+	}
+	std::error_code ignored;
+	fs::remove_all(scratch, ignored);
+}
+
+} // namespace
+
+int main(int argc, char ** argv) {
+	if (argc != 2) {
+		std::fprintf(stderr, "usage: %s <preferences>\n", argv[0]);
+		return 2;
+	}
+	if (!LoadTestPreferences(argv[1])) {
+		std::fprintf(stderr, "core_program_input_test: unable to load preferences\n");
+		return 2;
+	}
+	TestExactText();
+	TestEcpText();
+	TestElementRemarks();
+	TestAngularMomentumRemarks();
+	TestFittedCorrelation();
+	TestPolarizabilityFunctions();
+	RunRules(HeavyElementRules());
+	TestAbsent();
+	RunRules(CommonRules(InputProgram::Metalquicha));
+	RunRules(CommonRules(InputProgram::Terco));
+	RunRules(MqcRules());
+	RunRules(TercoRules());
+	TestRemarksAndOffers();
+	TestEscaping();
+	TestCommaLocale();
+	TestGeometryOfFrame();
+	TestRoundTrip();
+	std::printf("%d failures\n", failures);
+	return failures ? 1 : 0;
+}

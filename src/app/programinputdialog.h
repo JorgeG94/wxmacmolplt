@@ -1,0 +1,166 @@
+/*
+ * The "Metalquicha and terco Input" window of a document: the options of a
+ * calculation, a live preview of the input files for the current frame and
+ * what CheckProgramInput says about them. Which options are shown follows from
+ * the program, the calculation and the method; only shown options reach the
+ * files. Nothing of it is saved with the preferences.
+ */
+
+#ifndef PROGRAMINPUTDIALOG_H
+#define PROGRAMINPUTDIALOG_H
+
+#include "ProgramInput.h"
+
+#include <wx/wx.h>
+
+#include <optional>
+#include <string>
+#include <vector>
+
+class MolDisplayWin;
+class wxNotebook;
+class wxScrolledWindow;
+class wxSpinCtrl;
+class wxStaticBoxSizer;
+
+class ProgramInputDialog : public wxFrame {
+public:
+	/// parent owns the window and must outlive it.
+	explicit ProgramInputDialog(MolDisplayWin * parent);
+
+	/// Takes the geometry, charge and multiplicity of the current frame again.
+	/// Call after anything that changes the frame or its atoms.
+	void FrameChanged();
+	void UpdateWindowTitle();
+
+private:
+	/// Which of the options that do not always apply are shown.
+	struct Shown {
+		bool functional = false;
+		bool basis = false; ///< and the Cartesian functions
+		bool densityFitting = false;
+		bool scfFittingBasis = false;
+		bool correlation = false;
+		bool correlationFittingBasis = false;
+		bool excitedStates = false;
+		bool excitedSpin = false;
+		bool excitedTarget = false;
+		bool properties = false;
+		bool magneticAndRaman = false;
+		bool optimization = false;
+		bool thermochemistry = false;
+		bool symmetryNumber = false;
+	};
+	/// The controls read into the library's settings.
+	struct Settings {
+		mmp::ProgramInput input;
+		std::vector<wxString> problems; ///< fields that do not hold a number
+	};
+
+	void CreateMenus();
+	void CreateControls();
+	void CreateOptions(wxWindow * parent, wxSizer * sizer);
+	/// Fills the choices and lists that depend on the program.
+	void ShowProgram();
+	/// Shows the options that apply, then the preview and the issues.
+	void Rebuild();
+	void ShowOptions();
+	Shown Applicable() const;
+	Settings ReadSettings() const;
+	void ShowFiles(const std::vector<mmp::InputFile> & files);
+	void ShowIssues(const Settings & settings, const std::vector<mmp::InputIssue> & issues);
+	void Save();
+	/// The text of the file on show.
+	wxTextCtrl * CurrentPreview() const;
+
+	mmp::InputProgram Program() const;
+	mmp::InputTask Task() const;
+	mmp::InputMethod Method() const;
+
+	void OnChange(wxCommandEvent & event);
+	void OnProgram(wxCommandEvent & event);
+	void OnTask(wxCommandEvent & event);
+	void OnMethod(wxCommandEvent & event);
+	void OnFunctional(wxCommandEvent & event);
+	void OnSave(wxCommandEvent & event);
+	void OnCopy(wxCommandEvent & event);
+	void OnUpdateSave(wxUpdateUIEvent & event);
+	void OnUpdateCopy(wxUpdateUIEvent & event);
+	void OnClose(wxCommandEvent & event);
+	void OnCloseWindow(wxCloseEvent & event);
+
+	MolDisplayWin * parent_;
+
+	mmp::InputGeometry geometry_;
+	/// The molecule's values last put into the spin controls.
+	std::optional<long> moleculeCharge_;
+	std::optional<long> moleculeMultiplicity_;
+	/// What the user picked, kept while another program cannot do it.
+	mmp::InputTask wantedTask_ = mmp::InputTask::Energy;
+	mmp::InputMethod wantedMethod_ = mmp::InputMethod::HartreeFock;
+	wxString wantedFunctional_;
+	std::vector<mmp::InputTask> tasks_;     ///< the entries of taskChoice_
+	std::vector<mmp::InputMethod> methods_; ///< the entries of methodChoice_
+	std::vector<std::string> pageTexts_;    ///< the text of each preview page
+	bool blocked_ = true;
+
+	wxScrolledWindow * options_ = nullptr;
+	wxChoice * programChoice_ = nullptr;
+	wxChoice * taskChoice_ = nullptr;
+	wxChoice * methodChoice_ = nullptr;
+	wxStaticText * functionalLabel_ = nullptr;
+	wxComboBox * functionalCombo_ = nullptr;
+	wxStaticText * basisLabel_ = nullptr;
+	wxComboBox * basisCombo_ = nullptr;
+	wxCheckBox * cartesianCheck_ = nullptr;
+	wxSpinCtrl * chargeSpin_ = nullptr;
+	wxSpinCtrl * multiplicitySpin_ = nullptr;
+	wxTextCtrl * titleText_ = nullptr;
+
+	wxStaticBoxSizer * scfBox_ = nullptr;
+	wxCheckBox * densityFittingCheck_ = nullptr;
+	wxStaticText * scfFittingLabel_ = nullptr;
+	wxComboBox * scfFittingCombo_ = nullptr;
+	wxTextCtrl * scfIterationsText_ = nullptr;
+	wxTextCtrl * scfToleranceText_ = nullptr;
+
+	wxStaticBoxSizer * correlationBox_ = nullptr;
+	wxStaticText * correlationFittingLabel_ = nullptr;
+	wxComboBox * correlationFittingCombo_ = nullptr;
+	wxCheckBox * frozenCoreCheck_ = nullptr;
+
+	wxChoice * solvationChoice_ = nullptr;
+	wxTextCtrl * dielectricText_ = nullptr;
+
+	wxStaticBoxSizer * excitedBox_ = nullptr;
+	wxCheckBox * excitedCheck_ = nullptr;
+	wxSpinCtrl * excitedCountSpin_ = nullptr;
+	wxChoice * excitedMethodChoice_ = nullptr;
+	wxStaticText * excitedSpinLabel_ = nullptr;
+	wxChoice * excitedSpinChoice_ = nullptr;
+	wxStaticText * excitedTargetLabel_ = nullptr;
+	wxSpinCtrl * excitedTargetSpin_ = nullptr;
+
+	wxStaticBoxSizer * propertiesBox_ = nullptr;
+	wxCheckBox * nmrCheck_ = nullptr;
+	wxCheckBox * couplingCheck_ = nullptr;
+	wxCheckBox * polarizabilityCheck_ = nullptr;
+	wxCheckBox * ramanCheck_ = nullptr;
+
+	wxStaticBoxSizer * optimizationBox_ = nullptr;
+	wxTextCtrl * stepsText_ = nullptr;
+	wxTextCtrl * gradientText_ = nullptr;
+
+	wxStaticBoxSizer * thermoBox_ = nullptr;
+	wxTextCtrl * temperatureText_ = nullptr;
+	wxTextCtrl * pressureText_ = nullptr;
+	wxStaticText * symmetryLabel_ = nullptr;
+	wxSpinCtrl * symmetrySpin_ = nullptr;
+
+	wxNotebook * preview_ = nullptr;
+	wxTextCtrl * issuesText_ = nullptr;
+	wxButton * saveButton_ = nullptr;
+	wxButton * copyButton_ = nullptr;
+};
+
+#endif

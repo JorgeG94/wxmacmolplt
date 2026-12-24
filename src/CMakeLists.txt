@@ -63,6 +63,9 @@ add_library(macmolplt_core STATIC
     core/io/InputGroupsSystemBasis.cpp
     core/io/writers/ExportText.cpp
     core/io/writers/ExportVRML.cpp
+    core/io/writers/MqcInputWriter.cpp
+    core/io/writers/ProgramInput.cpp
+    core/io/writers/TercoInputWriter.cpp
     core/io/readers/GamessInputReader.cpp
     core/io/readers/GamessLogHelpers.cpp
     core/io/readers/GamessLogReader.cpp
@@ -124,6 +127,9 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/StringFormat.cpp
             core/io/writers/ExportText.cpp
             core/io/writers/ExportVRML.cpp
+            core/io/writers/MqcInputWriter.cpp
+            core/io/writers/ProgramInput.cpp
+            core/io/writers/TercoInputWriter.cpp
             core/io/InputGroupsControl.cpp
             core/io/InputGroupsDataGuess.cpp
             core/io/InputGroupsDFTFragments.cpp
@@ -193,6 +199,7 @@ set(MMP_SOURCES
     app/myPrefs.cpp
     app/preview_canvas.cpp
     app/printoptions.cpp
+    app/programinputdialog.cpp
     app/selectfiletype.cpp
     app/setPreference.cpp
     app/setbondlength.cpp
@@ -284,6 +291,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/MolDisplayWin.h
             app/mpGLCanvas.cpp
             app/mpGLCanvas.h
+            app/programinputdialog.cpp
+            app/programinputdialog.h
             app/WindowProjection.cpp
             render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")

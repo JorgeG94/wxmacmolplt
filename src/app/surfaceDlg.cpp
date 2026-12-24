@@ -490,7 +490,7 @@ void OrbSurfacePane::makeMOList() {
 		if (lMOs) {
 			bool Alpha = !(OrbOptions & 16);
 			long	NumMOs;
-			const char * SymLabel;	//NULL if the set has none
+			const std::string * SymLabel; //NULL if the set has none
 			const float * Energy;
 			const float * OccNum;
 
@@ -509,7 +509,6 @@ void OrbSurfacePane::makeMOList() {
 			}
 			int OrbOffset = (int) lMOs->getStartingOrbitalOffset();
 
-			const char* oneSymLabel;
 			if ((lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::RHF) ||
 				(lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::UHF) ||
 				(lMOs->getOrbitalWavefunctionType() == TypeOfWavefunction::ROHF))
@@ -532,22 +531,32 @@ void OrbSurfacePane::makeMOList() {
 				tmpStr.Append(wxT("<td width=\"40%%\">"));
 				if (SymLabel) {	//Add the symetry of the orb, if known
 
-					oneSymLabel = &(SymLabel[theCell*5]);	
+					const std::string & oneSymLabel = SymLabel[theCell];
 					//offset to the label for this orb
 
-					for (int ichar=0; ichar<4; ichar++) {
-						if ((oneSymLabel[ichar])=='\0') break;
-
-						if ((oneSymLabel[ichar]>='0')&&(oneSymLabel[ichar]<='9')) {
+					//GAMESS style irrep names get sub- and superscripts, longer labels are shown as they are
+					const bool irrep = oneSymLabel.size() <= 4;
+					for (size_t ichar = 0; ichar < oneSymLabel.size(); ichar++) {
+						//wxHTML breaks lines only at blanks, so a long label would push the energy out of the list
+						if (ichar > 0 && ichar % 14 == 0) tmpStr.Append(_T("<br>"));
+						if (oneSymLabel[ichar] == '<') {
+							tmpStr.Append(_T("&lt;"));
+						} else if (oneSymLabel[ichar] == '>') {
+							tmpStr.Append(_T("&gt;"));
+						} else if (oneSymLabel[ichar] == '&') {
+							tmpStr.Append(_T("&amp;"));
+						} else if (!irrep) {
+							tmpStr.Append(oneSymLabel[ichar]);
+						} else if ((oneSymLabel[ichar] >= '0') && (oneSymLabel[ichar] <= '9')) {
 							tmpStr.Append(_T("<sub>"));
 							tmpStr.Append(oneSymLabel[ichar]);
 							tmpStr.Append(_T("</sub>"));
-						} else if ((oneSymLabel[ichar]=='U')||(oneSymLabel[ichar]=='u')) {
+						} else if ((oneSymLabel[ichar] == 'U') || (oneSymLabel[ichar] == 'u')) {
 							tmpStr.Append(_T("<sub>u</sub>"));
-						} else if ((oneSymLabel[ichar]=='G')||(oneSymLabel[ichar]=='g')) {
+						} else if ((oneSymLabel[ichar] == 'G') || (oneSymLabel[ichar] == 'g')) {
 							tmpStr.Append(_T("<sub>g</sub>"));
 						} else {
-							if (oneSymLabel[ichar] == '\'' && ichar < 3 &&
+							if (oneSymLabel[ichar] == '\'' && ichar + 1 < oneSymLabel.size() &&
 								oneSymLabel[ichar + 1] == '\'') {
 								tmpStr.Append(_T("<sup>\"</sup>"));
 								++ichar;

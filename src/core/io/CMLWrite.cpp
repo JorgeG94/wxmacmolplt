@@ -668,15 +668,8 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 	}
 	if (!SymType.empty()) {
 		std::ostringstream sbuf;
-		long pos = 0;
 		for (int i=0; i<NumAlphaOrbs; i++) {
-			pos = 5*i;
-			while (SymType[pos] != '\0') {
-				sbuf << SymType[pos];
-				pos++;
-				if (pos >= (5*(i+1))) break;
-			}
-			sbuf << " ";
+			sbuf << SymType[i] << " ";
 		}
 		XMLElement * vectors = orbElem->addChildElement(CML_convert(ArrayElement), sbuf.str().c_str());
 		vectors->addAttribute(CML_convert(dataTypeAttr), "xsd:string"); //required for the matrix XML element
@@ -686,15 +679,8 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 	}
 	if (!SymTypeB.empty()) {
 		std::ostringstream sbuf;
-		long pos = 0;
 		for (int i=0; i<NumBetaOrbs; i++) {
-			pos = 5*i;
-			while (SymTypeB[pos] != '\0') {
-				sbuf << SymTypeB[pos];
-				pos++;
-				if (pos >= (5*(i+1))) break;
-			}
-			sbuf << " ";
+			sbuf << SymTypeB[i] << " ";
 		}
 		XMLElement * vectors = orbElem->addChildElement(CML_convert(ArrayElement), sbuf.str().c_str());
 		vectors->addAttribute(CML_convert(dataTypeAttr), "xsd:string"); //required for the matrix XML element
