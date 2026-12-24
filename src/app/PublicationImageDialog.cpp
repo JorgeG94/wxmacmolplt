@@ -35,6 +35,8 @@ namespace {
 constexpr int kStartWidth = 2400;
 constexpr int kStartDpi = 300;
 constexpr int kMaxDpi = 10000;
+/// The TIFF code for LZW, lossless and widely read.
+constexpr int kTiffLzw = 5;
 /// The preview's area, in device independent pixels.
 constexpr int kPreviewWidth = 480;
 constexpr int kPreviewHeight = 360;
@@ -406,6 +408,7 @@ bool PublicationImageDialog::RenderAndWrite(const wxString & path, const ImageSi
 	image.SetOption(wxIMAGE_OPTION_RESOLUTIONUNIT, wxIMAGE_RESOLUTION_INCHES);
 	image.SetOption(wxIMAGE_OPTION_RESOLUTIONX, size.dpi);
 	image.SetOption(wxIMAGE_OPTION_RESOLUTIONY, size.dpi);
+	if (tiff) image.SetOption(wxIMAGE_OPTION_COMPRESSION, kTiffLzw);
 	if (!WriteImageFile(image, path, tiff ? wxBITMAP_TYPE_TIFF : wxBITMAP_TYPE_PNG)) {
 		LogWarning("Could not write the picture to %s", ToStd(path).c_str());
 		return false;
