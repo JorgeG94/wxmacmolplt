@@ -5,7 +5,8 @@
 
 Copies every library the program needs from outside the system into
 Contents/Frameworks, following dependencies (including @rpath and @loader_path
-references), rewrites the load paths, and copies the Homebrew license files.
+references), rewrites the load paths, and copies the license files of the
+Homebrew formulae. A formula without one is an error.
 The names of the Homebrew formulae copied from go to FORMULAE_FILE. Signatures
 are invalid afterwards: the caller must sign the bundle again.
 """
@@ -19,6 +20,10 @@ import sys
 SYSTEM_PREFIXES = ("/usr/lib/", "/System/")
 BUNDLED_PREFIX = "@executable_path/../Frameworks/"
 MACHO_MAGICS = (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xce\xfa\xed\xfe")
+# License texts for formulae whose kegs have none. wxwidgets/licence.txt and
+# lgpl.txt, which it refers to, are docs/licence.txt and docs/lgpl.txt of the
+# wxWidgets source, unchanged: github.com/wxWidgets/wxWidgets, tag v3.3.1.
+OWN_LICENSES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "licenses")
 
 
 def tool(*args):
@@ -139,8 +144,8 @@ def verify(app, executable):
 
 
 def copy_licenses(app, sources):
-    """Copies the license files at the top of each Homebrew keg used.
-    Returns the formula names."""
+    """Copies the license files at the top of each Homebrew keg used, or else
+    those kept in OWN_LICENSES. Returns the formula names."""
     destination = os.path.join(app, "Contents", "Resources", "licenses", "bundled")
     os.makedirs(destination, exist_ok=True)
     kegs = {}
@@ -151,14 +156,19 @@ def copy_licenses(app, sources):
         kegs[match.group(2)] = (match.group(1), match.group(3))
     listing = []
     for formula, (keg, version) in sorted(kegs.items()):
-        found = [f for f in sorted(os.listdir(keg))
+        found = [os.path.join(keg, f) for f in sorted(os.listdir(keg))
                  if re.match(r"(LICEN[CS]E|COPYING|COPYRIGHT|NOTICE)", f, re.IGNORECASE)
                  and os.path.isfile(os.path.join(keg, f))]
-        for file in found:
-            shutil.copyfile(os.path.join(keg, file),
-                            os.path.join(destination, "%s-%s" % (formula, file)))
+        # A versioned formula, such as wxwidgets@3.2, has the same license.
+        own = os.path.join(OWN_LICENSES, formula.split("@")[0])
+        if not found and os.path.isdir(own):
+            found = [os.path.join(own, f) for f in sorted(os.listdir(own))]
         if not found:
-            print("bundle_macos: warning: no license file in the %s keg" % formula)
+            sys.exit("bundle_macos: no license file in the %s keg (%s) and none in %s"
+                     % (formula, keg, own))
+        for path in found:
+            shutil.copyfile(path, os.path.join(destination, "%s-%s"
+                                               % (formula, os.path.basename(path))))
         listing.append("%s %s" % (formula, version))
     with open(os.path.join(destination, "libraries.txt"), "w") as stream:
         stream.write("Libraries from Homebrew in Contents/Frameworks:\n"
