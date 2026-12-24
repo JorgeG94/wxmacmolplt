@@ -379,6 +379,13 @@ if(MMP_BUILD_TESTS)
             ${PROJECT_SOURCE_DIR}/samples/water.log
             ${PROJECT_SOURCE_DIR}/tests/golden/inputs/ethanol.pdb)
 
+    add_executable(core_publication_image_test tests/core/core_publication_image_test.cpp)
+    target_link_libraries(core_publication_image_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_publication_image_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/publication-image COMMAND core_publication_image_test)
+
     add_executable(core_scene_records_test tests/core/core_scene_records_test.cpp)
     target_link_libraries(core_scene_records_test PRIVATE macmolplt_core)
     if(MSVC)

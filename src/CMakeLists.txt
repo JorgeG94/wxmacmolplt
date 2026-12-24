@@ -28,6 +28,7 @@ add_library(macmolplt_core STATIC
     core/model/MoleculeData.cpp
     core/model/MyTypes.cpp
     core/model/Progress.cpp
+    core/model/PublicationImage.cpp
     core/model/VirtualSphere.cpp
     core/model/WorkerThread.cpp
     core/quantum/BasisSet.cpp
@@ -120,6 +121,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/TercoReader.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
+            core/model/PublicationImage.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
