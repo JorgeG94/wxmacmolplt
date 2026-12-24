@@ -59,13 +59,14 @@ The CTest names say what kind of test it is:
 | `golden/` | Everything read and computed from each input | `core_dump` (core only) | `tests/golden/expected/*.dump` |
 | `golden-app/` | The same dumps from the app, so both agree | app `--golden-dump` | the same |
 | `render/` | Pixels of the legacy renderer | app `--render-image` | `tests/golden/render_expected/*.png` |
+| `publication/` | Pixels of the CPU publication renderer | app `--publication-image` | `tests/golden/publication_expected/*.png` |
 
-Run one test with `ctest -R '^render/water-default$'`. The headless modes are
-also useful on their own:
+Run one test with `ctest -R '^render/water-default$'`. The headless modes also run alone:
 
 ```sh
 build/bin/wxmacmolplt --golden-dump <input> <out.dump>
 build/bin/wxmacmolplt --render-image <input> <style> <out.png> [WxH]
+build/bin/wxmacmolplt --publication-image <input> soft|flat|glossy <out.png> [WxH]
 ```
 
 Render styles are the ones `ApplyRenderStyle` in `src/app/main.cpp` accepts

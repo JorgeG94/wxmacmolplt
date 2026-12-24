@@ -1,0 +1,6 @@
+# input|preset|reference name|optional WIDTHxHEIGHT, for --publication-image
+tests/golden/inputs/ethanol.pdb|soft|ethanol-soft|480x360
+# A double bond and hydrogen bonds
+tests/golden/inputs/gamess/exam30.log|flat|exam30-flat|480x360
+tests/golden/inputs/gamess/exam30.log|soft+wireframe|exam30-wireframe|480x360
+tests/golden/inputs/ethanol.mol|glossy+transparent|ethanol-glossy-transparent|480x360

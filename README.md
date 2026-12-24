@@ -70,6 +70,21 @@ grid.values, grid.origin, grid.spacing
 mol.total_density_grid(), mol.mep_grid()
 ```
 
+## Publication images
+
+A still picture of the atoms and bonds, drawn on the CPU with soft shadows and
+thin outlines (no OpenGL; surfaces, labels and arrows are not drawn yet and are
+listed on stderr). From the command line:
+
+```sh
+wxmacmolplt --publication-image <input> <preset> <out.png> [WIDTHxHEIGHT]
+```
+
+The presets are `soft`, `flat` and `glossy`; add `+wireframe` for a stick
+picture and `+transparent` for a transparent background (the default is white).
+The view is the one the file opens with. A display is still needed (`xvfb-run`
+on a Linux machine without one).
+
 ## Tests
 
 Golden-output regression tests check what the program reads from files and

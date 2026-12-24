@@ -265,6 +265,10 @@ value is non-zero. The steps:
   on Linux CI with lavapipe.
 - You check: everything in the parity list, plus speed on msn.xyz.
 
+Beside this stage there is already a CPU ray tracer for still pictures of
+atoms and bonds (`src/core/model/PublicationImage.cpp`); it does not implement
+`RenderBackend` and does not replace either backend.
+
 ### 9. Switch and delete
 
 - WebGPU becomes the default after a period of use; then delete the legacy

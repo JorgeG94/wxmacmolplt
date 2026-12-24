@@ -104,9 +104,7 @@ class MpGLCanvas : public wxGLCanvas {
 		void initGL(void);
 		/// Shows the error of a failed offscreen render.
 		void ReportRenderFailure() const;
-		int mShaderMode;	///< what the renderer was last configured with
-		/// The camera of the view the canvas shows on a canvas of this size.
-		Camera MakeCamera(int viewWidth, int viewHeight) const;
+		int mShaderMode; ///< what the renderer was last configured with
 		/// The camera for one tile of a view `scale` times the canvas' size.
 		Camera MakeTileCamera(int tileWidth, int tileHeight, double scale,
 							  int tileX, int tileY) const;
@@ -210,6 +208,8 @@ class MpGLCanvas : public wxGLCanvas {
 		void ReleaseRenderResources();
 
 		MolDisplayWin *GetParent(void) { return MolWin; }
+		/// The camera of the view the canvas shows on a canvas of this size.
+		Camera MakeCamera(int viewWidth, int viewHeight) const;
 
 		// HUH: I don't know why this needs scope resolved, but it does.
 		void SetCurrent() { wxGLCanvas::SetCurrent(*context); }

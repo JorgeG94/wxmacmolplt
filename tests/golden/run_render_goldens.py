@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and compare legacy OpenGL PNG baselines."""
+"""Generate and compare PNG baselines: legacy OpenGL and publication images."""
 
 import argparse
 import os
@@ -303,9 +303,9 @@ def save_failure(name, actual_path, expected_path, mismatched):
     write_png(os.path.join(directory, name + ".diff.png"), width, height, faded)
 
 
-def run(app, entry, output):
+def run(app, mode, entry, output):
     input_rel, style, name, size = entry
-    command = [app, "--render-image", os.path.join(REPO, input_rel), style, output, size]
+    command = [app, mode, os.path.join(REPO, input_rel), style, output, size]
     process = subprocess.run(command, capture_output=True, text=True, timeout=600)
     return process.returncode, process.stderr
 
@@ -315,8 +315,17 @@ def main():
     parser.add_argument("--app", required=True)
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--publication", action="store_true",
+                        help="the publication images (--publication-image; publication_manifest.txt)")
     parser.add_argument("entry", nargs="*", help="optional input style name size")
     args = parser.parse_args()
+
+    global MANIFEST, EXPECTED
+    mode = "--render-image"
+    if args.publication:
+        mode = "--publication-image"
+        MANIFEST = os.path.join(HERE, "publication_manifest.txt")
+        EXPECTED = os.path.join(HERE, "publication_expected")
 
     entries = read_manifest()
     if args.entry:
@@ -335,7 +344,7 @@ def main():
         for entry in entries:
             name = entry[2]
             output = os.path.join(tmp, name + ".png")
-            status, stderr = run(args.app, entry, output)
+            status, stderr = run(args.app, mode, entry, output)
             if status != 0 or not os.path.exists(output):
                 print("FAIL    %s/%s: exit %d\n%s" % (entry[0], entry[1], status, stderr))
                 failures += 1
