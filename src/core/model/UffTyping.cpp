@@ -58,7 +58,9 @@ private:
 	bool TrigonalNitrogen(std::size_t atom) const;
 	bool SharesOxygens(std::size_t atom) const;
 
+	void CompleteRings();
 	void FindAromaticRings();
+	std::vector<Ring> RingsOf(const std::vector<bool> & candidate) const;
 	void ExtendRing(Ring & path, const std::vector<bool> & candidate,
 					std::vector<Ring> & rings) const;
 	int PiElectrons(std::size_t atom, const Ring & ring,
@@ -195,6 +197,7 @@ void Perception::FindShapes() {
 		}
 	for (std::size_t i = 0; i < count; i++)
 		if (elements_[i] == C) trigonal_[i] = TrigonalCarbon(i);
+	CompleteRings();
 	// After the carbons, which it depends on
 	for (std::size_t i = 0; i < count; i++)
 		if (elements_[i] == N) trigonal_[i] = TrigonalNitrogen(i);
@@ -220,6 +223,40 @@ void Perception::ExtendRing(Ring & path, const std::vector<bool> & candidate,
 	}
 }
 
+std::vector<Perception::Ring> Perception::RingsOf(const std::vector<bool> & candidate) const {
+	std::vector<Ring> rings;
+	for (std::size_t i = 0; i < candidate.size(); i++) {
+		if (!candidate[i]) continue;
+		Ring path(1, i);
+		ExtendRing(path, candidate, rings);
+	}
+	return rings;
+}
+
+/// In a badly drawn aromatic ring a carbon can be neither flat nor near enough to a
+/// neighbour for a double bond. With three neighbours, in a ring where every carbon has
+/// three and at least half of them are trigonal, it is trigonal as well.
+void Perception::CompleteRings() {
+	const std::size_t count = elements_.size();
+	std::vector<bool> candidate(count, false);
+	for (std::size_t i = 0; i < count; i++)
+		candidate[i] = (elements_[i] == C && (trigonal_[i] || Count(i) == 3)) ||
+					   (elements_[i] == N && !linear_[i] && Count(i) < 4) ||
+					   ((elements_[i] == O || elements_[i] == S) && Count(i) == 2);
+	std::vector<std::size_t> found;
+	for (const Ring & ring : RingsOf(candidate)) {
+		std::size_t carbons = 0, trigonal = 0;
+		for (std::size_t atom : ring) {
+			if (elements_[atom] == C) carbons++;
+			if (trigonal_[atom]) trigonal++;
+		}
+		if (trigonal > 0 && 2 * trigonal >= carbons)
+			found.insert(found.end(), ring.begin(), ring.end());
+	}
+	for (std::size_t atom : found)
+		if (elements_[atom] == C) trigonal_[atom] = true;
+}
+
 int Perception::PiElectrons(std::size_t atom, const Ring & ring,
 							const std::set<std::size_t> & ringLinks) const {
 	if (elements_[atom] == O || elements_[atom] == S) return 2;
@@ -242,12 +279,7 @@ void Perception::FindAromaticRings() {
 	std::vector<bool> candidate(count, false);
 	for (std::size_t i = 0; i < count; i++)
 		candidate[i] = trigonal_[i] || ((elements_[i] == O || elements_[i] == S) && Count(i) == 2);
-	std::vector<Ring> rings;
-	for (std::size_t i = 0; i < count; i++) {
-		if (!candidate[i]) continue;
-		Ring path(1, i);
-		ExtendRing(path, candidate, rings);
-	}
+	const std::vector<Ring> rings = RingsOf(candidate);
 
 	const auto linksOf = [this](const Ring & ring) {
 		std::vector<std::size_t> links;
