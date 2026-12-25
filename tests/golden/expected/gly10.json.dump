@@ -153,6 +153,27 @@ bonds: 72
   67 66 2
   71 66 1
   72 71 1
+fragments: 10 caps hydrogen
+  charge 0 multiplicity 1 formula CH4N atoms 0 1 4 5 6 7
+  charge 0 multiplicity 1 formula C2H3NO atoms 2 3 8 9 12 13 14
+  charge 0 multiplicity 1 formula C2H3NO atoms 10 11 15 16 19 20 21
+  charge 0 multiplicity 1 formula C2H3NO atoms 17 18 22 23 26 27 28
+  charge 0 multiplicity 1 formula C2H3NO atoms 24 25 29 30 33 34 35
+  charge 0 multiplicity 1 formula C2H3NO atoms 31 32 36 37 40 41 42
+  charge 0 multiplicity 1 formula C2H3NO atoms 38 39 43 44 47 48 49
+  charge 0 multiplicity 1 formula C2H3NO atoms 45 46 50 51 54 55 56
+  charge 0 multiplicity 1 formula C2H3NO atoms 52 53 57 58 61 62 63
+  charge 0 multiplicity 1 formula C3H4NO3 atoms 59 60 64 65 66 67 68 69 70 71 72
+listed_bonds: 9
+  1 2
+  9 10
+  16 17
+  23 24
+  30 31
+  37 38
+  44 45
+  51 52
+  58 59
 orbital_sets: 0
 
 current_frame: 1

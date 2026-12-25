@@ -13,9 +13,11 @@ ProgressDialog::ProgressDialog(void) {
 }
 
 ProgressDialog::~ProgressDialog(void) {
-	if (progDlg) {
-		progDlg->Destroy();
-	}
+	// Deleted now, not with Destroy(). With no event loop running yet (a file
+	// named on the command line) the dialog makes its own, and it must be gone
+	// before the main loop starts: wx asserts, and resets the active loop, if
+	// it is deleted from there.
+	delete progDlg;
 }
 
 bool ProgressDialog::Report(int PercentDone, const std::string & label) {

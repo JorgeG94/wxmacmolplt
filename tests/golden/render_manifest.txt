@@ -29,3 +29,10 @@ samples/water.log|symmetry-edit|water-symmetry-edit|800x600
 tests/golden/inputs/gamess/exam30.log|hbonds|exam30-hbonds|800x600
 # Edit mode with the builder's bonding sites: a lone carbon added beside water (red rods are its free sites)
 samples/water.log|bond-sites|water-bond-sites|800x600
+# Fragment colouring: gaps at the cut bonds; the second fragment picked, with
+# hydrogen caps (also in wireframe)
+tests/golden/inputs/metalquicha/gly10.json|fragments+rotated|gly10-fragments|800x600
+tests/golden/inputs/metalquicha/gly10.json|fragment-picked+rotated|gly10-fragment-picked|800x600
+tests/golden/inputs/metalquicha/overlapping_gly3.json|fragments+rotated|gly3-fragments|800x600
+tests/golden/inputs/metalquicha/overlapping_gly3.json|fragment-picked+rotated|gly3-fragment-picked|800x600
+tests/golden/inputs/metalquicha/overlapping_gly3.json|fragment-picked+wireframe|gly3-fragment-picked-wireframe|800x600

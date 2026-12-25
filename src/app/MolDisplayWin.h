@@ -39,9 +39,9 @@ class CoordinatesWindow;
 class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
-class ProgramInputDialog;
+class FragmentsDialog;
 class SurfacesWindow;
-class InputBuilderWindow;
+class InputBuilderFrame;
 class ModeAnimation;
 class ZMatrixCalculator;
 class setPreference;
@@ -63,6 +63,7 @@ enum MMP_EventID {
 	MMP_NEXTMODE,
 	MMP_SHOWGRADIENT,
 	MMP_SHOWAXIS,
+	MMP_COLORFRAGMENTS,
 	MMP_SHOWBUILDTOOLS,
 	MMP_SHOWSYMMETRYOPERATOR,
 	MMP_ATOMLABELSSUBMENU,
@@ -123,8 +124,8 @@ enum MMP_EventID {
 	MMP_ENERGYPLOTWINDOW,
 	MMP_FREQUENCIESWINDOW,
 	MMP_SPECTRAWINDOW,
+	MMP_FRAGMENTSWINDOW,
 	MMP_INPUTBUILDERWINDOW,
-	MMP_PROGRAMINPUTWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
 	MMP_FRAMESCROLLBAR,
@@ -210,6 +211,8 @@ private:
 	std::vector<Bond> Bonds;	///< Saved bond list
 	std::vector<CPoint3D> SpecialAtoms;	///< Saved special atom offsets, empty or one per atom
 	std::vector<std::string> FragmentNames;	///< Effective Fragment name for each fragment (FRAGNAME)
+	mmp::Fragmentation Fragments;           ///< Saved fragments of the frame
+	std::vector<long> FMOFragmentIds;       ///< Saved FMO fragment id of each atom
 	std::unique_ptr<Internals> IntCoords;	///< Set of internal coordinate definitions, null if none
 };
 
@@ -294,9 +297,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		EnergyPlotDialog	*energyPlotWindow;
 		FrequenciesDialog	*frequenciesWindow;
 		SpectraDialog * spectraWindow;
-		ProgramInputDialog * programInputWindow;
+		FragmentsDialog * fragmentsWindow = nullptr;
 		SurfacesWindow		*surfacesWindow;
-		InputBuilderWindow	*inputBuilderWindow;
+		InputBuilderFrame * inputBuilderWindow;
 		setPreference		*prefsDlg;
 		ZMatrixCalculator	*zMatCalcDlg;
 		
@@ -306,6 +309,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		wxPrintData           *printData;
 
 		bool mHighliteState;
+		/// How fragments are shown: view state, not part of the document.
+		bool mColorByFragment = false;
+		std::vector<long> mPickedFragments;
 		bool stale_click;
 		wxToolBar *toolbar;
 		bool mAltModifyingToolBar;
@@ -568,11 +574,14 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowBonds(wxCommandEvent &event);
 		void menuWindowCoordinates(wxCommandEvent &event);
 		void menuWindowEnergy_plot(wxCommandEvent &event);
-		void menuWindowFrequencies(wxCommandEvent &event);
-		void menuWindowProgramInput(wxCommandEvent & event);
+		void menuWindowFrequencies(wxCommandEvent & event);
 		void menuWindowSpectra(wxCommandEvent & event);
 		/// Enables the Spectra item when the current frame has such data.
 		void OnSpectraWindowUpdate(wxUpdateUIEvent & event);
+		void menuViewColorFragments(wxCommandEvent & event);
+		void OnColorFragmentsUpdate(wxUpdateUIEvent & event);
+		void menuWindowFragments(wxCommandEvent & event);
+		void OnFragmentsWindowUpdate(wxUpdateUIEvent & event);
 		void menuWindowInput_builder(wxCommandEvent &event);
 		void menuWindowSurfaces(wxCommandEvent &event);
 		void menuWindowZMatrixCalc(wxCommandEvent &event);
@@ -587,7 +596,13 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseEnergy_plotWindow();
 		void CloseFrequenciesWindow();
 		void CloseSpectraWindow();
-		void CloseProgramInputWindow();
+		/// Closes the Fragments window; all fragments are shown again.
+		void CloseFragmentsWindow();
+		/// SetFragmentView, and redraws. View state: the document does not
+		/// become changed and nothing goes on the undo stack.
+		void ShowFragments(bool colorByFragment, const std::vector<long> & picked);
+		/// Call after changing fragments without changing atoms or bonds.
+		void FragmentsChanged();
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();
 		void CloseZMatrixCalc();
@@ -677,6 +692,13 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// Prints the view; false when it could not be rendered.
 		bool PrintGL(wxDC * dc, const float & scaleFactor);
 		void SetHighliteMode(bool state) { mHighliteState = state; }
+		/// Colour by fragment and pick fragments to look at alone (see
+		/// SceneDisplayState). The next draw shows it.
+		void SetFragmentView(bool colorByFragment, const std::vector<long> & picked);
+		bool ColorsByFragment() const { return mColorByFragment; }
+		const std::vector<long> & PickedFragments() const { return mPickedFragments; }
+		/// The fragment part of the display state, for pictures of the view.
+		SceneDisplayState FragmentDisplayState() const;
 		void SelectionChanged(bool mode);
 		/// Tells the Spectra window alone that the selected atoms changed, for
 		/// the Coordinates window, whose grid SelectionChanged would rewrite.

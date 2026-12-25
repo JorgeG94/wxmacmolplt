@@ -67,6 +67,8 @@ tests/golden/inputs/gamess/exam49.log   # molecular dynamics
 # unless noted:
 # input decks, the outputs mqc wrote from them and their companions.
 tests/golden/inputs/metalquicha/gly10.json                          # deck: inline geometry, 9 of its bonds listed
+tests/golden/inputs/metalquicha/overlapping_gly3.json
+tests/golden/inputs/metalquicha/afo3_gly3.json
 tests/golden/inputs/metalquicha/multi.json                          # deck: three molecules in xyz files
 tests/golden/inputs/metalquicha/output_multi.json                   # three energies, one frame per molecule
 tests/golden/inputs/metalquicha/output_oh_grad.json                 # doublet gradient

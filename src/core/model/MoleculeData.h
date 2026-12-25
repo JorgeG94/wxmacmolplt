@@ -16,6 +16,8 @@
 #include "MyTypes.h"
 #endif
 
+#include "Fragmentation.h"
+
 #include <memory>
 #include <optional>
 #include <string>
@@ -73,6 +75,7 @@ class MoleculeData {
 			cFrame = Frames[index].get();
 		}
 		void SelectFirstFrame(void) { SelectFrame(0); }
+		void InsertFMOId(long index, long atomsBefore);
 		long		MaxAtoms;				///< The maximum number of atoms in any frame
 		float		MaxSize;				///< The maximum side length of any frame
 		float		WindowSize;				///< The Window size in the molecule coordinate space (ie  or Bohrs) user adjustable to change the window scaling
@@ -414,6 +417,13 @@ class MoleculeData {
 		 @param AtomId the index of the desired atom
 		 */
 		long GetFMOFragmentId(const long & AtomId) const;
+		/// The current frame's fragments: those of its file, else those of the FMO
+		/// ids when an FMO calculation is set up. Empty when there are neither.
+		mmp::Fragmentation GetFragmentation(void) const;
+		/// Whether GetFragmentation is not empty, without building it.
+		bool HasFragmentation(void) const;
+		const std::vector<long> & GetFMOFragmentIds(void) const { return FMOFragmentIds; }
+		void SetFMOFragmentIds(const std::vector<long> & ids) { FMOFragmentIds = ids; }
 		/**
 		 Set the FragmentId for atom index AtomId. This routine will initialize the fragment id
 		 array if it is empty.

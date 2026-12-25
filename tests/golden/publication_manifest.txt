@@ -4,3 +4,8 @@ tests/golden/inputs/ethanol.pdb|soft|ethanol-soft|480x360
 tests/golden/inputs/gamess/exam30.log|flat|exam30-flat|480x360
 tests/golden/inputs/gamess/exam30.log|soft+wireframe|exam30-wireframe|480x360
 tests/golden/inputs/ethanol.mol|glossy+transparent|ethanol-glossy-transparent|480x360
+# Fragment colouring
+tests/golden/inputs/metalquicha/gly10.json|soft+fragments+rotated|gly10-fragments|480x360
+tests/golden/inputs/metalquicha/gly10.json|soft+fragment-picked+rotated|gly10-fragment-picked|480x360
+tests/golden/inputs/metalquicha/overlapping_gly3.json|soft+fragments+rotated|gly3-fragments|480x360
+tests/golden/inputs/metalquicha/overlapping_gly3.json|soft+fragment-picked+rotated|gly3-fragment-picked|480x360

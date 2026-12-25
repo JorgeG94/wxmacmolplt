@@ -499,6 +499,51 @@ mmp::SpectrumData ReadSpectraXML(XMLElement * element) {
 	return spectra;
 }
 
+/// The atom indices of an element's text, separated by spaces. Empty if one of
+/// them is not an index.
+std::vector<long> AtomIndices(const XMLElement & element) {
+	std::vector<long> result;
+	const char * text = element.getValue();
+	while (text && *text) {
+		char * end;
+		const long value = strtol(text, &end, 10);
+		if (end == text || (*end && *end != ' ')) return {};
+		result.push_back(value);
+		text = end;
+		while (*text == ' ') text++;
+	}
+	return result;
+}
+
+/// What Frame::WriteCMLFrame wrote. Damage drops all of it: a fragmentation with
+/// a part missing would cut other bonds than the calculation did. The indices
+/// are checked against the atoms by Frame::SetFragmentation.
+mmp::Fragmentation ReadFragmentsXML(XMLElement * element) {
+	mmp::Fragmentation fragmentation;
+	const char * caps = element->getAttributeValue("caps");
+	fragmentation.hydrogenCaps = caps && std::string(caps) == "hydrogen";
+	XMLElementList children = element->getChildren();
+	for (int i = 0; i < children.length(); i++) {
+		const XMLElement * child = children.item(i);
+		const std::string name = child->getName();
+		const std::vector<long> indices = AtomIndices(*child);
+		if (name == "fragment" && !indices.empty()) {
+			mmp::Fragment fragment;
+			fragment.atoms = indices;
+			child->getAttributeValue("charge", fragment.charge);
+			child->getAttributeValue("multiplicity", fragment.multiplicity);
+			fragmentation.fragments.push_back(std::move(fragment));
+		} else if (name == "listedBonds" && !indices.empty() && indices.size() % 2 == 0) {
+			for (std::size_t j = 0; j < indices.size(); j += 2)
+				fragmentation.listedBonds.emplace_back(indices[j], indices[j + 1]);
+		} else {
+			LogMessage("Damaged fragment data was dropped.");
+			return {};
+		}
+	}
+	return fragmentation;
+}
+
 } // namespace
 
 bool Frame::ReadCMLMolecule(XMLElement * mol) {
@@ -639,6 +684,11 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 										LogMessage("The spectrum data does not fit the atoms and "
 												   "was dropped.");
 								} break;
+								case MMP_Fragments:
+									if (!SetFragmentation(ReadFragmentsXML(listChild)))
+										LogMessage("The fragments do not fit the atoms and were "
+												   "dropped.");
+									break;
 								case MMP_OrbitalSet:
 								{
 									auto orbset = std::make_unique<OrbitalRec>();

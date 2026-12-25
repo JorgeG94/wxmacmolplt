@@ -36,6 +36,17 @@ const InputMethod kMethods[] = {
 	InputMethod::HartreeFock, InputMethod::Dft,    InputMethod::Mp2,   InputMethod::RiMp2,
 	InputMethod::Ccsd,        InputMethod::RiCcsd, InputMethod::CcsdT, InputMethod::RiCcsdT,
 	InputMethod::Gfn1Xtb,     InputMethod::Gfn2Xtb};
+/*
+ * The entries of the population and scheme choices, in their order.
+ */
+const mmp::PopulationScheme kChargeSchemes[] = {
+	mmp::PopulationScheme::Mulliken, mmp::PopulationScheme::Lowdin, mmp::PopulationScheme::Chelpg,
+	mmp::PopulationScheme::Hirshfeld, mmp::PopulationScheme::Mbis};
+const mmp::PopulationScheme kFukuiSchemes[] = {mmp::PopulationScheme::Hirshfeld,
+											   mmp::PopulationScheme::Chelpg,
+											   mmp::PopulationScheme::Mulliken};
+/// Where the settings of a property start, past the box of its check.
+const int kIndent = 26;
 const long kMostCharge = 999;
 const long kMostCount = 999;
 /// The log drops its first half when it grows longer than this.
@@ -264,72 +275,52 @@ struct Group {
 
 } // namespace
 
-ProgramInputDialog::ProgramInputDialog(MolDisplayWin * parent)
-	: wxFrame(parent, wxID_ANY, _("Metalquicha and terco Input"), wxDefaultPosition, wxDefaultSize,
-			  wxCAPTION | wxRESIZE_BORDER | wxSYSTEM_MENU | wxCLOSE_BOX),
-	  parent_(parent), elapsedTimer_(this),
-	  pathWatch_([this](InputProgram program) { OnPathChanged(program); }),
+ProgramInputDialog::ProgramInputDialog(wxWindow * host, MolDisplayWin * molecule,
+									   InputProgram program)
+	: wxPanel(host), molecule_(molecule), program_(program), elapsedTimer_(this),
+	  pathWatch_([this](InputProgram changed) { OnPathChanged(changed); }),
 	  runner_([this](const wxString & text) { AppendLog(text); },
 			  [this](int status, bool stopped) { RunFinished(status, stopped); }) {
-	CreateMenus();
 	CreateControls();
-	Bind(wxEVT_CLOSE_WINDOW, &ProgramInputDialog::OnCloseWindow, this);
 	Bind(wxEVT_TIMER, &ProgramInputDialog::OnElapsed, this, elapsedTimer_.GetId());
 	ShowExecutable();
 	ShowProgram();
 	FrameChanged();
-	UpdateWindowTitle();
-	Centre();
-}
-
-void ProgramInputDialog::CreateMenus() {
-	wxMenuBar * menuBar = new wxMenuBar;
-	wxMenu * file = new wxMenu;
-	file->Append(wxID_NEW, _("&New\tCtrl+N"));
-	file->Append(wxID_OPEN, _("&Open ...\tCtrl+O"));
-	file->Append(wxID_SAVE, _("&Save Input ...\tCtrl+S"));
-	file->Append(wxID_CLOSE, _("&Close Window\tCtrl+W"));
-	file->AppendSeparator();
-	file->Append(wxID_EXIT, _("&Quit\tCtrl+Q"));
-	menuBar->Append(file, _("&File"));
-	wxMenu * edit = new wxMenu;
-	edit->Append(wxID_COPY, _("&Copy\tCtrl+C"));
-	edit->AppendSeparator();
-	edit->Append(wxID_PREFERENCES, _("Global Pr&eferences"));
-	menuBar->Append(edit, _("&Edit"));
-	wxMenu * window = new wxMenu;
-	window->Append(MMP_MOLECULEDISPLAYWINDOW, _("&Molecule Display"));
-	window->Append(MMP_COORDSWINDOW, _("&Coordinates"));
-	menuBar->Append(window, _("&Subwindow"));
-	SetMenuBar(menuBar);
-
-	// These would otherwise reach the molecule window, which has its own.
-	Bind(wxEVT_MENU, &ProgramInputDialog::OnSave, this, wxID_SAVE);
-	Bind(wxEVT_MENU, &ProgramInputDialog::OnCopy, this, wxID_COPY);
-	Bind(wxEVT_MENU, &ProgramInputDialog::OnClose, this, wxID_CLOSE);
-	Bind(wxEVT_UPDATE_UI, &ProgramInputDialog::OnUpdateSave, this, wxID_SAVE);
-	Bind(wxEVT_UPDATE_UI, &ProgramInputDialog::OnUpdateCopy, this, wxID_COPY);
 }
 
 void ProgramInputDialog::CreateControls() {
-	wxPanel * panel = new wxPanel(this);
+	wxPanel * panel = this;
 	wxBoxSizer * outer = new wxBoxSizer(wxVERTICAL);
 	panel->SetSizer(outer);
 	wxBoxSizer * middle = new wxBoxSizer(wxHORIZONTAL);
 	outer->Add(middle, 1, wxEXPAND);
 
-	options_ = new wxScrolledWindow(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-									wxVSCROLL | wxTAB_TRAVERSAL);
-	wxBoxSizer * options = new wxBoxSizer(wxVERTICAL);
-	CreateOptions(options_, options);
-	options_->SetSizer(options);
-	options_->SetScrollRate(0, 10);
-	ScrollInsteadOfChanging(options_, options_);
+	// Two pages side by side with the preview, so that the properties are one
+	// click away at any window size.
+	pages_ = new wxNotebook(panel, wxID_ANY);
+	int width = 0;
+	const auto page = [this, &width](const wxString & title,
+									 void (ProgramInputDialog::*create)(wxWindow *, wxSizer *)) {
+		wxScrolledWindow * result = new wxScrolledWindow(
+			pages_, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxTAB_TRAVERSAL);
+		wxBoxSizer * sizer = new wxBoxSizer(wxVERTICAL);
+		(this->*create)(result, sizer);
+		result->SetSizer(sizer);
+		result->SetScrollRate(0, 10);
+		ScrollInsteadOfChanging(result, result);
+		width = std::max(width, sizer->GetMinSize().x);
+		pages_->AddPage(result, title);
+		return result;
+	};
+	options_ = page(_("Setup"), &ProgramInputDialog::CreateOptions);
+	properties_ = page(_("Properties"), &ProgramInputDialog::CreateProperties);
 	// As wide as the widest group, so that showing and hiding does not move the preview.
-	const int width = options->GetMinSize().x +
-					  std::max(0, wxSystemSettings::GetMetric(wxSYS_VSCROLL_X, this)) + 6;
+	width += std::max(0, wxSystemSettings::GetMetric(wxSYS_VSCROLL_X, this)) + 6;
 	options_->SetMinSize(wxSize(width, 100));
-	middle->Add(options_, 0, wxEXPAND);
+	properties_->SetMinSize(wxSize(width, 100));
+	// Else it asks for the height of its tallest page, and the pages scroll.
+	pages_->SetMinSize(wxSize(width + 4, 160));
+	middle->Add(pages_, 0, wxEXPAND | wxLEFT | wxTOP, 6);
 
 	wxBoxSizer * right = new wxBoxSizer(wxVERTICAL);
 	middle->Add(right, 1, wxEXPAND | wxALL, 6);
@@ -337,31 +328,20 @@ void ProgramInputDialog::CreateControls() {
 	preview_->SetMinSize(wxSize(320, 120));
 	right->Add(preview_, 3, wxEXPAND);
 	right->Add(new wxStaticText(panel, wxID_ANY, _("Checks")), 0, wxTOP | wxBOTTOM, 4);
-	issuesText_ = new wxTextCtrl(panel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(320, 70),
+	issuesText_ = new wxTextCtrl(panel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(320, 40),
 								 wxTE_MULTILINE | wxTE_READONLY | wxTE_WORDWRAP);
 	right->Add(issuesText_, 1, wxEXPAND);
 	CreateRunControls(panel, right);
 
 	wxBoxSizer * buttons = new wxBoxSizer(wxHORIZONTAL);
 	outer->Add(buttons, 0, wxALIGN_RIGHT | wxALL, 6);
-	// Not wxID_SAVE and wxID_COPY: their update events reach the molecule window.
+	// Not wxID_SAVE and wxID_COPY: their update events reach the window's menus.
 	copyButton_ = new wxButton(panel, wxID_ANY, _("Copy"));
 	copyButton_->SetToolTip(_("Copy the text of the file on show"));
 	saveButton_ = new wxButton(panel, wxID_ANY, _("Save..."));
 	buttons->Add(copyButton_, 0, wxRIGHT, 8);
 	buttons->Add(saveButton_);
 
-	wxBoxSizer * frameSizer = new wxBoxSizer(wxVERTICAL);
-	frameSizer->Add(panel, 1, wxEXPAND);
-	SetSizer(frameSizer);
-	const wxSize smallest = frameSizer->ComputeFittingWindowSize(this);
-	SetMinSize(smallest);
-	wxSize size(1000, 860);
-	size.DecTo(wxGetClientDisplayRect().GetSize());
-	size.IncTo(smallest);
-	SetSize(size);
-
-	programChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnProgram, this);
 	taskChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnTask, this);
 	methodChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnMethod, this);
 	functionalCombo_->Bind(wxEVT_TEXT, &ProgramInputDialog::OnFunctional, this);
@@ -380,9 +360,13 @@ void ProgramInputDialog::CreateControls() {
 	}
 	for (wxCheckBox * check :
 		 {cartesianCheck_, densityFittingCheck_, frozenCoreCheck_, excitedCheck_, nmrCheck_,
-		  couplingCheck_, polarizabilityCheck_, ramanCheck_})
+		  couplingCheck_, polarizabilityCheck_, ramanCheck_, chargesCheck_, bondOrdersCheck_,
+		  fukuiCheck_, naturalCheck_, intrinsicCheck_, bondingCheck_, bondingEnergyCheck_,
+		  bondingMoldenCheck_, bondingCubeCheck_, relaxedCheck_})
 		check->Bind(wxEVT_CHECKBOX, &ProgramInputDialog::OnChange, this);
-	for (wxChoice * choice : {solvationChoice_, excitedMethodChoice_, excitedSpinChoice_})
+	for (wxChoice * choice :
+		 {solvationChoice_, excitedMethodChoice_, excitedSpinChoice_, chargeSchemeChoice_,
+		  bondOrderSchemeChoice_, fukuiChoice_, localizationChoice_})
 		choice->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnChange, this);
 	saveButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnSave, this);
 	copyButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnCopy, this);
@@ -463,11 +447,6 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	};
 
 	Group calculation(parent, sizer, _("Calculation"));
-	wxArrayString programs;
-	programs.Add(wxT("metalquicha"));
-	programs.Add(wxT("terco"));
-	programChoice_ = choice(calculation.Parent(), programs);
-	calculation.Row(_("Program"), programChoice_);
 	taskChoice_ = choice(calculation.Parent(), wxArrayString());
 	calculation.Row(_("Calculation"), taskChoice_);
 	methodChoice_ = choice(calculation.Parent(), wxArrayString());
@@ -537,17 +516,6 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	excitedTargetSpin_ = spin(excited.Parent(), 1, kMostCount, defaults.excitedStates.target);
 	excitedTargetLabel_ = excited.Row(_("State to follow"), excitedTargetSpin_);
 
-	Group properties(parent, sizer, _("Properties"));
-	propertiesBox_ = properties.box;
-	nmrCheck_ = check(properties.Parent(), _("NMR shielding"), false);
-	properties.Row(nmrCheck_);
-	couplingCheck_ = check(properties.Parent(), _("Spin-spin coupling"), false);
-	properties.Row(couplingCheck_);
-	polarizabilityCheck_ = check(properties.Parent(), _("Polarizability"), false);
-	properties.Row(polarizabilityCheck_);
-	ramanCheck_ = check(properties.Parent(), _("Raman intensities"), false);
-	properties.Row(ramanCheck_);
-
 	Group optimization(parent, sizer, _("Optimization"));
 	optimizationBox_ = optimization.box;
 	stepsText_ = optional(optimization.Parent());
@@ -566,9 +534,103 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	sizer->AddSpacer(6);
 }
 
-InputProgram ProgramInputDialog::Program() const {
-	return programChoice_->GetSelection() == 1 ? InputProgram::Terco : InputProgram::Metalquicha;
+void ProgramInputDialog::CreateProperties(wxWindow * parent, wxSizer * sizer) {
+	const auto group = [parent, sizer](const wxString & title) {
+		wxStaticBoxSizer * box = new wxStaticBoxSizer(wxVERTICAL, parent, title);
+		sizer->Add(box, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6);
+		return box;
+	};
+	const auto check = [](wxStaticBoxSizer * box, const wxString & name, const wxString & tip,
+						  int indent = 0) {
+		wxCheckBox * result = new wxCheckBox(box->GetStaticBox(), wxID_ANY, name);
+		result->SetToolTip(tip);
+		wxBoxSizer * row = new wxBoxSizer(wxHORIZONTAL);
+		row->AddSpacer(indent);
+		row->Add(result);
+		box->Add(row, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4);
+		return result;
+	};
+	// A setting of the property above it.
+	const auto choice = [](wxStaticBoxSizer * box, const wxString & name,
+						   const wxArrayString & entries, wxStaticText *& label) {
+		wxWindow * owner = box->GetStaticBox();
+		wxBoxSizer * row = new wxBoxSizer(wxHORIZONTAL);
+		label = new wxStaticText(owner, wxID_ANY, name);
+		wxChoice * result =
+			new wxChoice(owner, wxID_ANY, wxDefaultPosition, wxDefaultSize, entries);
+		result->SetSelection(0);
+		row->AddSpacer(kIndent);
+		row->Add(label, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+		row->Add(result, 1);
+		box->Add(row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4);
+		return result;
+	};
+	const auto entries = [](std::initializer_list<wxString> names) {
+		wxArrayString result;
+		for (const wxString & name : names) result.Add(name);
+		return result;
+	};
+
+	noPropertiesText_ = new wxStaticText(parent, wxID_ANY, wxEmptyString);
+	sizer->Add(noPropertiesText_, 0, wxALL, 8);
+
+	spectroscopyBox_ = group(_("Spectroscopy"));
+	nmrCheck_ = check(spectroscopyBox_, _("NMR shielding"),
+					  _("Nuclear magnetic shieldings, for chemical shifts"));
+	couplingCheck_ = check(spectroscopyBox_, _("Spin-spin (J) coupling"),
+						   _("Coupling constants between the nuclei"));
+	polarizabilityCheck_ =
+		check(spectroscopyBox_, _("Polarizability"), _("Static dipole polarizability"));
+	ramanCheck_ = check(spectroscopyBox_, _("Raman intensities"),
+						_("Raman activity of each vibration; needs a frequency calculation"));
+
+	atomsBox_ = group(_("Charges and reactivity"));
+	chargesCheck_ = check(atomsBox_, _("Atomic charges"), _("Partial charge of each atom"));
+	chargeSchemeChoice_ =
+		choice(atomsBox_, _("Scheme"),
+			   entries({wxT("Mulliken"), wxT("Lowdin"), _("CHELPG (fits the potential)"),
+						wxT("Hirshfeld"), wxT("MBIS")}),
+			   chargeSchemeLabel_);
+	bondOrdersCheck_ =
+		check(atomsBox_, _("Bond orders"), _("How many electron pairs each two atoms share"));
+	bondOrderSchemeChoice_ =
+		choice(atomsBox_, _("Scheme"), entries({wxT("Mayer"), _("Wiberg (Lowdin basis)")}),
+			   bondOrderSchemeLabel_);
+	fukuiCheck_ = check(atomsBox_, _("Fukui indices (reactive sites)"),
+						_("Which atoms are open to nucleophilic and electrophilic attack; "
+						  "also runs the cation and the anion"));
+	fukuiChoice_ = choice(atomsBox_, _("Populations"),
+						  entries({wxT("Hirshfeld"), wxT("CHELPG"), wxT("Mulliken")}), fukuiLabel_);
+
+	orbitalsBox_ = group(_("Orbitals and bonding"));
+	naturalCheck_ = check(orbitalsBox_, _("Natural orbital occupations"),
+						  _("Occupation numbers of the natural orbitals"));
+	intrinsicCheck_ = check(orbitalsBox_, _("Intrinsic bond orbitals (IBO)"),
+							_("Charges in intrinsic atomic orbitals and localised orbitals "
+							  "that read as bonds and lone pairs"));
+	localizationChoice_ =
+		choice(orbitalsBox_, _("Localise by"),
+			   entries({_("4th power"), _("2nd power (Pipek-Mezey)")}), localizationLabel_);
+	bondingCheck_ = check(orbitalsBox_, _("Bonding analysis (QUAO)"),
+						  _("Quasi-atomic orbitals: their occupations and which of them bond"));
+	bondingEnergyCheck_ = check(orbitalsBox_, _("Energy decomposition"),
+								_("Splits the energy among atoms and bonds; needs much memory "
+								  "for more than a few atoms"),
+								kIndent);
+	bondingMoldenCheck_ = check(orbitalsBox_, _("Write the orbitals to a Molden file"),
+								_("output_<name>_quao.molden, beside the result"), kIndent);
+	bondingCubeCheck_ =
+		check(orbitalsBox_, _("Write occupied orbitals to a cube file"),
+			  _("output_<name>_quao_orbitals.cube, all of them in one file"), kIndent);
+
+	densityBox_ = group(_("Correlated density"));
+	relaxedCheck_ = check(densityBox_, _("Use the relaxed MP2 density"),
+						  _("For the charges, bond orders and bonding analysis; otherwise "
+							"they describe the Hartree-Fock reference"));
+	sizer->AddSpacer(6);
 }
+
+InputProgram ProgramInputDialog::Program() const { return program_; }
 
 InputTask ProgramInputDialog::Task() const {
 	const int chosen = taskChoice_->GetSelection();
@@ -636,8 +698,15 @@ ProgramInputDialog::Shown ProgramInputDialog::Applicable() const {
 	shown.excitedStates = scfOnly;
 	shown.excitedSpin = !terco;
 	shown.excitedTarget = terco && (optimizes || task == InputTask::Gradient);
-	shown.properties = scfOnly;
-	shown.magneticAndRaman = !terco;
+	shown.polarizability = scfOnly;
+	shown.magneticAndRaman = !terco && scfOnly;
+	// What metalquicha does with each method; GFN methods report nothing.
+	shown.analyses = !terco && !xtb;
+	shown.naturalOrbitals = !terco && (scfOnly || method == InputMethod::RiMp2);
+	shown.intrinsicOrbitals = !terco && scfOnly;
+	// Defined on a Hartree-Fock reference.
+	shown.bondingAnalysis = shown.analyses && !dft;
+	shown.relaxedDensity = !terco && method == InputMethod::RiMp2;
 	shown.optimization = optimizes;
 	shown.thermochemistry =
 		task == InputTask::Frequencies || task == InputTask::OptimizeAndFrequencies;
@@ -652,7 +721,6 @@ void ProgramInputDialog::ShowOptions() {
 	options->Show(scfBox_, true, true);
 	options->Show(correlationBox_, shown.correlation, true);
 	options->Show(excitedBox_, shown.excitedStates, true);
-	options->Show(propertiesBox_, shown.properties, true);
 	options->Show(optimizationBox_, shown.optimization, true);
 	options->Show(thermoBox_, shown.thermochemistry, true);
 	if (correlationBox_->GetStaticBox()->IsShown())
@@ -676,11 +744,6 @@ void ProgramInputDialog::ShowOptions() {
 		row(excitedSpinLabel_, excitedSpinChoice_, shown.excitedSpin);
 		row(excitedTargetLabel_, excitedTargetSpin_, shown.excitedTarget);
 	}
-	if (shown.properties) {
-		nmrCheck_->Show(shown.magneticAndRaman);
-		couplingCheck_->Show(shown.magneticAndRaman);
-		ramanCheck_->Show(shown.magneticAndRaman);
-	}
 	if (shown.thermochemistry) row(symmetryLabel_, symmetrySpin_, shown.symmetryNumber);
 
 	// Disabled: waits for another option of its group.
@@ -690,9 +753,92 @@ void ProgramInputDialog::ShowOptions() {
 			 excitedCountSpin_, excitedMethodChoice_, excitedSpinChoice_, excitedTargetSpin_})
 		control->Enable(excitedCheck_->GetValue());
 
-	options_->FitInside();
-	options_->Layout();
-	options_->Refresh();
+	ShowPropertyOptions(shown);
+	for (wxScrolledWindow * page : {options_, properties_}) {
+		page->FitInside();
+		page->Layout();
+		page->Refresh();
+	}
+}
+
+void ProgramInputDialog::ShowPropertyOptions(const Shown & shown) {
+	wxSizer * sizer = properties_->GetSizer();
+	const bool spectroscopy = shown.polarizability || shown.magneticAndRaman;
+	// Groups first: showing a group shows all that is in it.
+	sizer->Show(spectroscopyBox_, spectroscopy, true);
+	sizer->Show(atomsBox_, shown.analyses, true);
+	sizer->Show(orbitalsBox_, shown.analyses, true);
+	sizer->Show(densityBox_, shown.relaxedDensity, true);
+	const bool none = !spectroscopy && !shown.analyses;
+	noPropertiesText_->Show(none);
+	if (none)
+		noPropertiesText_->SetLabel(Program() == InputProgram::Terco
+										? _("No properties for this method.")
+										: _("GFN methods report no properties.\n"
+											"Choose Hartree-Fock or DFT."));
+	if (spectroscopy) {
+		polarizabilityCheck_->Show(shown.polarizability);
+		nmrCheck_->Show(shown.magneticAndRaman);
+		couplingCheck_->Show(shown.magneticAndRaman);
+		ramanCheck_->Show(shown.magneticAndRaman);
+	}
+	if (shown.analyses) {
+		const auto setting = [](wxWindow * label, wxWindow * control, bool show) {
+			label->Show(show);
+			control->Show(show);
+		};
+		setting(chargeSchemeLabel_, chargeSchemeChoice_, chargesCheck_->GetValue());
+		setting(bondOrderSchemeLabel_, bondOrderSchemeChoice_, bondOrdersCheck_->GetValue());
+		setting(fukuiLabel_, fukuiChoice_, fukuiCheck_->GetValue());
+		naturalCheck_->Show(shown.naturalOrbitals);
+		intrinsicCheck_->Show(shown.intrinsicOrbitals);
+		setting(localizationLabel_, localizationChoice_,
+				shown.intrinsicOrbitals && intrinsicCheck_->GetValue());
+		bondingCheck_->Show(shown.bondingAnalysis);
+		for (wxCheckBox * check : {bondingEnergyCheck_, bondingMoldenCheck_, bondingCubeCheck_})
+			check->Show(shown.bondingAnalysis && bondingCheck_->GetValue());
+	}
+	relaxedCheck_->Enable(chargesCheck_->GetValue() || bondOrdersCheck_->GetValue() ||
+						  (shown.bondingAnalysis && bondingCheck_->GetValue()));
+
+	// The tab says how many are asked for.
+	mmp::ProgramInput::Properties asked;
+	ReadProperties(shown, asked);
+	const int count = asked.nmrShielding + asked.spinSpinCoupling + asked.polarizability +
+					  asked.raman + asked.fukui + asked.charges + asked.bondOrders +
+					  asked.naturalOrbitals + asked.intrinsicOrbitals + asked.bondingAnalysis;
+	pages_->SetPageText(1, count ? wxString::Format(_("Properties (%d)"), count)
+								 : wxString(_("Properties")));
+}
+
+void ProgramInputDialog::ReadProperties(const Shown & shown,
+										mmp::ProgramInput::Properties & asked) const {
+	const auto ticked = [](bool show, const wxCheckBox * check) {
+		return show && check->GetValue();
+	};
+	asked.polarizability = ticked(shown.polarizability, polarizabilityCheck_);
+	asked.nmrShielding = ticked(shown.magneticAndRaman, nmrCheck_);
+	asked.spinSpinCoupling = ticked(shown.magneticAndRaman, couplingCheck_);
+	asked.raman = ticked(shown.magneticAndRaman, ramanCheck_);
+
+	asked.charges = ticked(shown.analyses, chargesCheck_);
+	asked.chargeScheme = kChargeSchemes[std::clamp(chargeSchemeChoice_->GetSelection(), 0, 4)];
+	asked.bondOrders = ticked(shown.analyses, bondOrdersCheck_);
+	asked.bondOrderScheme = bondOrderSchemeChoice_->GetSelection() == 1
+								? mmp::BondOrderScheme::WibergLowdin
+								: mmp::BondOrderScheme::Mayer;
+	asked.fukui = ticked(shown.analyses, fukuiCheck_);
+	asked.fukuiPopulation = kFukuiSchemes[std::clamp(fukuiChoice_->GetSelection(), 0, 2)];
+	asked.naturalOrbitals = ticked(shown.naturalOrbitals, naturalCheck_);
+	asked.intrinsicOrbitals = ticked(shown.intrinsicOrbitals, intrinsicCheck_);
+	asked.intrinsicLocalization = localizationChoice_->GetSelection() == 1
+									  ? mmp::IntrinsicLocalization::PipekMezey
+									  : mmp::IntrinsicLocalization::FourthPower;
+	asked.bondingAnalysis = ticked(shown.bondingAnalysis, bondingCheck_);
+	asked.bondingEnergy = ticked(asked.bondingAnalysis, bondingEnergyCheck_);
+	asked.bondingMolden = ticked(asked.bondingAnalysis, bondingMoldenCheck_);
+	asked.bondingCube = ticked(asked.bondingAnalysis, bondingCubeCheck_);
+	asked.relaxedDensity = ticked(shown.relaxedDensity, relaxedCheck_);
 }
 
 ProgramInputDialog::Settings ProgramInputDialog::ReadSettings() const {
@@ -778,14 +924,7 @@ ProgramInputDialog::Settings ProgramInputDialog::ReadSettings() const {
 		if (shown.excitedTarget) whole(excitedTargetSpin_, _("State to follow"), states.target);
 	}
 
-	if (shown.properties) {
-		input.properties.polarizability = polarizabilityCheck_->GetValue();
-		if (shown.magneticAndRaman) {
-			input.properties.nmrShielding = nmrCheck_->GetValue();
-			input.properties.spinSpinCoupling = couplingCheck_->GetValue();
-			input.properties.raman = ramanCheck_->GetValue();
-		}
-	}
+	ReadProperties(shown, input.properties);
 	if (shown.optimization) {
 		optionalWhole(stepsText_, _("Max optimization steps"), input.optimization.maxSteps);
 		optionalReal(gradientText_, _("Gradient tolerance"), input.optimization.gradientTolerance);
@@ -804,7 +943,7 @@ void ProgramInputDialog::Rebuild() {
 	const Settings settings = ReadSettings();
 	const std::vector<mmp::InputIssue> issues = mmp::CheckProgramInput(settings.input, geometry_);
 	ShowFiles(mmp::WriteProgramInput(settings.input, geometry_,
-									 ToStd(StemFromPath(parent_->GetFilePath()))));
+									 ToStd(StemFromPath(molecule_->GetFilePath()))));
 	ShowIssues(settings, issues);
 	blocked_ = !settings.problems.empty() ||
 			   std::any_of(issues.begin(), issues.end(),
@@ -866,8 +1005,8 @@ void ProgramInputDialog::ShowIssues(const Settings & settings,
 
 void ProgramInputDialog::FrameChanged() {
 	// A mode animation displaces the atoms on every tick; keep the geometry at rest.
-	if (parent_->IsModeAnimating()) return;
-	MoleculeData * data = parent_->GetData();
+	if (molecule_->IsModeAnimating()) return;
+	MoleculeData * data = molecule_->GetData();
 	const Frame & frame = *data->GetCurrentFramePtr();
 	mmp::InputGeometry geometry = mmp::InputGeometryOf(frame);
 	const long charge = frame.GetNumElectrons() - data->GetNumElectrons();
@@ -891,11 +1030,7 @@ void ProgramInputDialog::FrameChanged() {
 	if (changed) Rebuild();
 }
 
-void ProgramInputDialog::UpdateWindowTitle() {
-	SetTitle(parent_->GetTitle() + wxT(" ") + _("Metalquicha and terco Input"));
-	// The file names follow the molecule's.
-	Rebuild();
-}
+void ProgramInputDialog::FileNameChanged() { Rebuild(); }
 
 wxTextCtrl * ProgramInputDialog::CurrentPreview() const {
 	return static_cast<wxTextCtrl *>(preview_->GetCurrentPage());
@@ -1042,9 +1177,9 @@ bool ProgramInputDialog::ConfirmClose(bool canVeto) {
 	if (canVeto) {
 		if (asking_) return false;
 		asking_ = true;
-		const int answer =
-			wxMessageBox(_("A calculation is still running. Stop it and close?"),
-						 _("Calculation running"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this);
+		const int answer = wxMessageBox(
+			_("A calculation is still running. Stop it and close?"), _("Calculation running"),
+			wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, wxGetTopLevelParent(this));
 		asking_ = false;
 		if (answer != wxYES) {
 			if (!resultToOpen_.empty()) {
@@ -1063,7 +1198,7 @@ bool ProgramInputDialog::ConfirmClose(bool canVeto) {
 
 std::optional<ProgramInputDialog::SavedInput>
 ProgramInputDialog::Save(const wxString & executable) {
-	parent_->StopAnimations(); // puts the atoms back at rest
+	molecule_->StopAnimations(); // puts the atoms back at rest
 	const Settings settings = ReadSettings();
 	const std::vector<mmp::InputIssue> issues = mmp::CheckProgramInput(settings.input, geometry_);
 	if (!settings.problems.empty() ||
@@ -1073,14 +1208,14 @@ ProgramInputDialog::Save(const wxString & executable) {
 
 	const bool terco = settings.input.program == InputProgram::Terco;
 	const wxString extension = terco ? wxT("toml") : wxT("json");
-	wxFileName molecule(parent_->GetFilePath());
+	wxFileName molecule(molecule_->GetFilePath());
 	if (molecule.IsOk()) molecule.MakeAbsolute();
 	const bool toRun = !executable.empty();
 	const wxString heading =
 		toRun ? (terco ? _("Save terco input and run") : _("Save metalquicha input and run"))
 			  : (terco ? _("Save terco input") : _("Save metalquicha input"));
 	wxFileDialog dialog(this, heading, molecule.GetPath(),
-						StemFromPath(parent_->GetFilePath()) + wxT(".") + extension,
+						StemFromPath(molecule_->GetFilePath()) + wxT(".") + extension,
 						terco ? _("terco input (*.toml)|*.toml|All files|*")
 							  : _("metalquicha input (*.json)|*.json|All files|*"),
 						wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
@@ -1099,7 +1234,8 @@ ProgramInputDialog::Save(const wxString & executable) {
 	SavedInput saved{settings.input.program,
 					 directory,
 					 mmp::PlanProgramRun(settings.input.program, settings.input.task,
-										 ToStd(executable), ToStd(stem), ToStd(directory)),
+										 ToStd(executable), ToStd(stem), ToStd(directory),
+										 settings.input.properties),
 					 {}};
 	const auto inDirectory = [&directory](const std::string & name) {
 		return wxFileName(directory, wxString::FromUTF8(name.c_str()));
@@ -1169,7 +1305,9 @@ ProgramInputDialog::Save(const wxString & executable) {
 
 void ProgramInputDialog::OnChange(wxCommandEvent & WXUNUSED(event)) { Rebuild(); }
 
-void ProgramInputDialog::OnProgram(wxCommandEvent & WXUNUSED(event)) {
+void ProgramInputDialog::SetProgram(InputProgram program) {
+	if (program == program_) return;
+	program_ = program;
 	ShowExecutable();
 	ShowProgram();
 	Rebuild();
@@ -1190,7 +1328,9 @@ void ProgramInputDialog::OnFunctional(wxCommandEvent & WXUNUSED(event)) {
 	Rebuild();
 }
 
-void ProgramInputDialog::OnSave(wxCommandEvent & WXUNUSED(event)) { Save(); }
+void ProgramInputDialog::OnSave(wxCommandEvent & WXUNUSED(event)) { SaveInput(); }
+
+void ProgramInputDialog::SaveInput() { Save(); }
 
 void ProgramInputDialog::OnExecutable(wxCommandEvent & WXUNUSED(event)) {
 	// Saved as typed: an unfinished path only keeps Run off.
@@ -1214,33 +1354,12 @@ void ProgramInputDialog::OnStop(wxCommandEvent & WXUNUSED(event)) {
 
 void ProgramInputDialog::OnElapsed(wxTimerEvent & WXUNUSED(event)) { ShowElapsed(); }
 
-void ProgramInputDialog::OnCopy(wxCommandEvent & event) {
-	// From the menu or Ctrl+C, a selection in a text field is what is meant.
-	if (event.GetEventType() == wxEVT_MENU) {
-		wxTextEntry * entry = dynamic_cast<wxTextEntry *>(FindFocus());
-		if (entry && entry->CanCopy()) {
-			entry->Copy();
-			return;
-		}
-	}
+void ProgramInputDialog::OnCopy(wxCommandEvent & WXUNUSED(event)) { CopyPreview(); }
+
+void ProgramInputDialog::CopyPreview() const {
 	const wxTextCtrl * preview = CurrentPreview();
 	if (preview && wxTheClipboard->Open()) {
 		wxTheClipboard->SetData(new wxTextDataObject(preview->GetValue())); // takes ownership
 		wxTheClipboard->Close();
 	}
-}
-
-void ProgramInputDialog::OnUpdateSave(wxUpdateUIEvent & event) { event.Enable(!blocked_); }
-
-void ProgramInputDialog::OnUpdateCopy(wxUpdateUIEvent & event) { event.Enable(true); }
-
-void ProgramInputDialog::OnClose(wxCommandEvent & WXUNUSED(event)) {
-	if (ConfirmClose(true)) parent_->CloseProgramInputWindow();
-}
-
-void ProgramInputDialog::OnCloseWindow(wxCloseEvent & event) {
-	if (ConfirmClose(event.CanVeto()))
-		parent_->CloseProgramInputWindow();
-	else
-		event.Veto();
 }

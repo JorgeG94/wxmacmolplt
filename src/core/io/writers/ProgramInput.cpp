@@ -411,6 +411,12 @@ InputGeometry InputGeometryOf(const Frame & frame) {
 	return geometry;
 }
 
+bool RelaxedDensityApplies(const ProgramInput & input) {
+	return input.program == InputProgram::Metalquicha && input.method == InputMethod::RiMp2 &&
+		   (input.properties.charges || input.properties.bondOrders ||
+			input.properties.bondingAnalysis);
+}
+
 bool Offers(InputProgram program, InputTask task) {
 	return program == InputProgram::Terco || task != InputTask::OptimizeAndFrequencies;
 }

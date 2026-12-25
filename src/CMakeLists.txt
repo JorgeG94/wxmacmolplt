@@ -10,6 +10,7 @@ add_library(macmolplt_core STATIC
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
     core/model/EnergyMinimizer.cpp
+    core/model/Fragmentation.cpp
     core/model/Frame.cpp
     core/model/FrameOrbitals.cpp
     core/model/FrameVibrations.cpp
@@ -119,6 +120,7 @@ if(MMP_WERROR_CHANGED_FILES)
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
             core/model/EnergyMinimizer.cpp
+            core/model/Fragmentation.cpp
             core/model/HessianModes.cpp
             core/model/Spectrum.cpp
             core/model/UffParameters.cpp
@@ -207,6 +209,7 @@ set(MMP_SOURCES
     app/frameenergy.cpp
     app/frequenciesdialog.cpp
     app/inputbuilder.cpp
+    app/inputbuilderframe.cpp
     app/inputfileeditor.cpp
     app/llmdialog.cpp
     app/main.cpp
@@ -222,6 +225,7 @@ set(MMP_SOURCES
     app/setbondlength.cpp
     app/setscreenplane.cpp
     app/spectradialog.cpp
+    app/fragmentsdialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
     app/symmetrypointgroupdlg.cpp
@@ -303,11 +307,15 @@ if(MMP_WERROR_CHANGED_FILES)
         set_source_files_properties(
             core/model/Camera.cpp
             app/main.cpp
+            app/fragmentsdialog.cpp
+            app/fragmentsdialog.h
             app/main.h
             app/MolDisplayWin.cpp
             app/MolDisplayWin.h
             app/mpGLCanvas.cpp
             app/mpGLCanvas.h
+            app/inputbuilderframe.cpp
+            app/inputbuilderframe.h
             app/programinputdialog.cpp
             app/programinputdialog.h
             app/PublicationImageDialog.cpp

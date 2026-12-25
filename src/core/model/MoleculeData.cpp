@@ -264,7 +264,9 @@ void MoleculeData::TransformCurrentFrame(Matrix4D transform, const CPoint3D & pi
 }
 
 void MoleculeData::NewAtom(const mpAtom& atom, bool updateGlobal, long index, const CPoint3D *pos) {
+	const long atomsBefore = cFrame->GetNumAtoms();
 	cFrame->AddAtom(atom, index, pos);
+	InsertFMOId(index, atomsBefore);
 
 	// Adjust annotations that connect higher-numbered atoms.
 	if (index >= 0 && index < cFrame->GetNumAtoms() - 1) {
@@ -281,7 +283,9 @@ void MoleculeData::NewAtom(const mpAtom& atom, bool updateGlobal, long index, co
 }
 
 void MoleculeData::NewAtom(int AtomType, const CPoint3D & AtomPosition, bool updateGlobal, long index) {
+	const long atomsBefore = cFrame->GetNumAtoms();
 	cFrame->AddAtom(AtomType, AtomPosition, index);
+	InsertFMOId(index, atomsBefore);
 
 	// Adjust annotations that connect higher-numbered atoms.
 	if (index >= 0 && index < cFrame->GetNumAtoms() - 1) {
@@ -295,6 +299,25 @@ void MoleculeData::NewAtom(int AtomType, const CPoint3D & AtomPosition, bool upd
 		if (mInts) mInts->AppendAtom(this);
 	}
 	if (updateGlobal) AtomAdded();
+}
+
+/// Keeps the FMO ids, one per atom, in step with an atom inserted before index.
+void MoleculeData::InsertFMOId(long index, long atomsBefore) {
+	if (index >= 0 && index < atomsBefore &&
+		static_cast<long>(FMOFragmentIds.size()) == atomsBefore)
+		FMOFragmentIds.insert(FMOFragmentIds.begin() + index, 1);
+}
+
+bool MoleculeData::HasFragmentation(void) const {
+	return !cFrame->Fragments.Empty() ||
+		   (InputOptions && InputOptions->FMO.IsFMOActive() && !FMOFragmentIds.empty());
+}
+
+mmp::Fragmentation MoleculeData::GetFragmentation(void) const {
+	if (!cFrame->Fragments.Empty() || !HasFragmentation()) return cFrame->Fragments;
+	std::vector<long> ids = FMOFragmentIds;
+	ids.resize(static_cast<std::size_t>(cFrame->GetNumAtoms()), 0);
+	return mmp::FragmentationFromIds(ids);
 }
 
 void MoleculeData::AtomAdded(void) {
@@ -657,7 +680,11 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 					if ((tempL > 0)&&(tempL<=AtomCount)) {
 						FMOFragmentIds[tempL-1] = ifragment+1;
 						lastatom = tempL;
-					} else if (tempL<0) {
+					} else if (tempL > AtomCount) {
+						LogMessage(
+							"Error: Atom %ld in the INDAT array does not exist. Skipping it.",
+							tempL);
+					} else if (tempL < 0) {
 						if (lastatom==0) {
 							LogMessage("Error: Encountered %ld not preceeded by a valid atom id. Skipping rest of INDAT.",
 									   tempL);
@@ -1588,6 +1615,7 @@ void MoleculeData::CreateLLM(long NumPts, WinPrefs * Prefs) {
 			NewFrame->Atoms[iatm].Position.y = NewFrame2->Atoms[iatm].Position.y + offset[iatm].y;
 			NewFrame->Atoms[iatm].Position.z = NewFrame2->Atoms[iatm].Position.z + offset[iatm].z;
 		}
+		NewFrame->SetFragmentation(lFrame->GetFrameFragmentation());
 		if (Prefs->GetAutoBond()) {
 			Progress lProg;
 			NewFrame->SetBonds(Prefs, false, &lProg);
@@ -1664,6 +1692,7 @@ void MoleculeData::CreateInternalLLM(long NumPts, WinPrefs * Prefs) {
 			NewFrame->Atoms[iatm].Position.y = NewFrame2->Atoms[iatm].Position.y;
 			NewFrame->Atoms[iatm].Position.z = NewFrame2->Atoms[iatm].Position.z;
 		}
+		NewFrame->SetFragmentation(lFrame->GetFrameFragmentation());
 		//Now set the internals to their proper values (AddFrame made NewFrame current)
 		for (i=1; i<NumAtoms; i++) {
 			StartValues[3*i] += OffsetValues[3*i];
@@ -1788,6 +1817,12 @@ void MoleculeData::ReorderAtomList(long index1, long targetindex) {
 		(targetindex >= cFrame->GetNumAtoms())||(index1 == targetindex)) return;
 	//This should really remove basis set, orbitals, etc unless they are also updated
 	cFrame->DiscardSpectrumData(); //its per-atom lists are in the old order
+	cFrame->Fragments.MoveAtom(index1, targetindex);
+	if (static_cast<long>(FMOFragmentIds.size()) == cFrame->GetNumAtoms()) {
+		const long id = FMOFragmentIds[index1];
+		FMOFragmentIds.erase(FMOFragmentIds.begin() + index1);
+		FMOFragmentIds.insert(FMOFragmentIds.begin() + targetindex, id);
+	}
 	//Move the atom
 	mpAtom temp;
 	if (targetindex > index1) {
