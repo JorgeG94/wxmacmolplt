@@ -17,6 +17,8 @@
 #include "FragmenterChemistry.h"
 #include "FragmenterElements.h"
 #include "FragmenterGraph.h"
+#include "FragmenterPartition.h"
+#include "FragmenterRepair.h"
 #include "FragmenterSets.h"
 #include "FragmenterSpatial.h"
 
@@ -50,6 +52,29 @@ struct Molecule {
 		at.push_back({x, y, zz});
 	}
 };
+
+/// A chain of n nodes; costs[k] is the cost of the edge from k to k + 1.
+SparseGraph PathGraph(const std::vector<double> & costs) {
+	std::vector<Edge> edges;
+	for (int k = 0; k < static_cast<int>(costs.size()); ++k) {
+		edges.push_back({k, k + 1, costs[k]});
+		edges.push_back({k + 1, k, costs[k]});
+	}
+	return BuildSparseGraph(static_cast<int>(costs.size()) + 1, edges);
+}
+
+/// A bare bond graph of n atoms in a row, enough for the repair to walk.
+BondGraph ChainGraph(int atoms) {
+	std::vector<std::array<int, 2>> bonds;
+	for (int k = 0; k + 1 < atoms; ++k) bonds.push_back({k, k + 1});
+	return MakeBondGraph(atoms, bonds);
+}
+
+std::vector<int> Iota(int n) {
+	std::vector<int> values;
+	for (int k = 0; k < n; ++k) values.push_back(k);
+	return values;
+}
 
 // --- The generic pieces -------------------------------------------------------
 
@@ -114,6 +139,60 @@ void TestSparseGraph() {
 	CHECK((ShortestDistances(graph, 0) == std::vector<double>{0.0, 1.0, 2.0}));
 }
 
+void TestTreeEven() {
+	// Ten unit nodes, at most four to a part: three parts is the fewest, and
+	// 3 + 3 + 4 the most even way to make them.
+	const SparseGraph graph = PathGraph(std::vector<double>(9, 1000.0));
+	const Partition partition = PartitionTree(graph, std::vector<int>(10, 1), 4);
+	CHECK(partition.count == 3);
+	CHECK(CutCost(graph, partition.part) == 2000);
+	std::vector<long> sizes;
+	for (int p = 0; p < 3; ++p) {
+		sizes.push_back(std::count(partition.part.begin(), partition.part.end(), p));
+	}
+	CHECK(*std::max_element(sizes.begin(), sizes.end()) == 4);
+	CHECK(*std::min_element(sizes.begin(), sizes.end()) == 3);
+}
+
+void TestTreeCheapEdge() {
+	// Six nodes, at most four to a part. The even split cuts the middle edge,
+	// but the edge after the second node is cheaper, and cost comes first.
+	const SparseGraph graph = PathGraph({3000.0, 1000.0, 3000.0, 3000.0, 3000.0});
+	const Partition partition = PartitionTree(graph, std::vector<int>(6, 1), 4);
+	CHECK((partition.part == std::vector<int>{0, 0, 1, 1, 1, 1}));
+}
+
+void TestTreeOversized() {
+	// The middle node alone outweighs the bound: it stands by itself and the
+	// rest are partitioned around it.
+	const SparseGraph graph = PathGraph(std::vector<double>(4, 1000.0));
+	const Partition partition = PartitionTree(graph, {1, 1, 9, 1, 1}, 3);
+	CHECK((partition.part == std::vector<int>{0, 0, 1, 2, 2}));
+}
+
+void TestGreedyRing() {
+	const int n = 12;
+	std::vector<Edge> edges;
+	for (int k = 0; k < n; ++k) {
+		edges.push_back({k, (k + 1) % n, 1000.0});
+		edges.push_back({(k + 1) % n, k, 1000.0});
+	}
+	const BestPartition best =
+		PartitionGraph(BuildSparseGraph(n, edges), std::vector<int>(n, 1), 4, nullptr);
+	const std::vector<int> & part = best.partition.part;
+	CHECK(!best.exact);
+	CHECK(best.partition.count == 3);
+	for (int p = 0; p < best.partition.count; ++p) {
+		CHECK(std::count(part.begin(), part.end(), p) <= 4);
+	}
+	// On a ring, connected parts mean the label changes exactly once per part.
+	int changes = 0;
+	for (int k = 0; k < n; ++k) {
+		if (part[k] != part[(k + 1) % n]) ++changes;
+	}
+	CHECK(changes == best.partition.count);
+}
+
 // --- Chemistry ----------------------------------------------------------------
 
 void TestRingBonds() {
@@ -167,6 +246,56 @@ void TestLongAugmentingPath() {
 	CHECK(std::count(chemistry.piBonds.begin(), chemistry.piBonds.begin() + carbons, 1) == carbons);
 }
 
+// --- One cut bond per atom ----------------------------------------------------
+
+void TestRepairLoneUnit() {
+	// Three atoms, three fragments. The middle atom has two cut bonds and its
+	// fragment is that one atom, so the only cure is for a fragment to cease to
+	// exist. Refusing to empty a fragment once left this unrepaired, and the
+	// deck it produced gave an energy of 4.5e15 Hartree.
+	std::vector<int> fragment{0, 1, 2};
+	const RepairResult repair = LimitCutsPerAtom(ChainGraph(3), Iota(3), 3, fragment, false);
+	CHECK(repair.atomsLeft == 0);
+	CHECK(fragment[1] == fragment[0] || fragment[1] == fragment[2]);
+}
+
+void TestRepairBranch() {
+	// Five atoms in a row cut as 2 + 1 + 2: the middle atom carries two cuts.
+	// One atom changing sides cures it, either the middle one joining a side or
+	// a neighbour joining the middle, and no fragment may pass three.
+	std::vector<int> fragment{0, 0, 1, 2, 2};
+	const RepairResult repair = LimitCutsPerAtom(ChainGraph(5), Iota(5), 3, fragment, false);
+	CHECK(repair.atomsLeft == 0);
+	for (int k = 1; k <= 3; ++k) {
+		CHECK(fragment[k] == fragment[k - 1] || fragment[k] == fragment[k + 1]);
+	}
+	CHECK(repair.atomsMoved == 1);
+	for (int f = 0; f < 3; ++f) CHECK(std::count(fragment.begin(), fragment.end(), f) <= 3);
+}
+
+void TestCutsApart() {
+	// Six atoms in a row cut as 2 + 2 + 2. The middle fragment's two atoms are
+	// bonded to each other and each carries a cut. With hydrogen caps that is
+	// allowed: no atom has two cuts.
+	const BondGraph graph = ChainGraph(6);
+	std::vector<int> fragment{0, 0, 1, 1, 2, 2};
+	RepairResult repair = LimitCutsPerAtom(graph, Iota(6), 4, fragment, false);
+	CHECK(repair.atomsLeft == 0 && repair.atomsMoved == 0);
+	// With frozen orbitals it is not: metalquicha's two-body expansion then
+	// omits a term of the order of a hartree.
+	repair = LimitCutsPerAtom(graph, Iota(6), 4, fragment, true);
+	CHECK(repair.atomsLeft == 0);
+	for (int k = 1; k < 4; ++k) {
+		// Three atoms in a row in three different fragments would be two cuts
+		// in a row, and a pair in one fragment cut on both sides two at
+		// bonded atoms.
+		CHECK(!(fragment[k] != fragment[k - 1] && fragment[k + 1] != fragment[k] &&
+				fragment[k + 2] != fragment[k + 1]));
+		CHECK(!(fragment[k] != fragment[k - 1] && fragment[k + 1] == fragment[k] &&
+				fragment[k + 2] != fragment[k + 1]));
+	}
+}
+
 } // namespace
 
 int main() {
@@ -177,6 +306,13 @@ int main() {
 	TestRingBonds();
 	TestAngleExclusion();
 	TestLongAugmentingPath();
+	TestTreeEven();
+	TestTreeCheapEdge();
+	TestTreeOversized();
+	TestGreedyRing();
+	TestRepairLoneUnit();
+	TestRepairBranch();
+	TestCutsApart();
 	if (failures) {
 		std::printf("%d checks failed\n", failures);
 		return 1;
