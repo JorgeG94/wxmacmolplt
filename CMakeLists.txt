@@ -94,6 +94,14 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_hessian_modes_test PRIVATE /WX)
     endif()
     add_test(NAME core/hessian-modes COMMAND core_hessian_modes_test)
+    # The Universal Force Field: atom types, energies and gradients.
+    add_executable(core_force_field_test tests/core/core_force_field_test.cpp)
+    target_link_libraries(core_force_field_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_force_field_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/force-field
+        COMMAND core_force_field_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
     # metalquicha and terco files, and the trajectory xyz both write.
     add_executable(core_program_readers_test tests/core/core_program_readers_test.cpp)
     target_link_libraries(core_program_readers_test PRIVATE macmolplt_core)

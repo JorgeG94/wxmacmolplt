@@ -29,6 +29,9 @@ add_library(macmolplt_core STATIC
     core/model/MyTypes.cpp
     core/model/Progress.cpp
     core/model/PublicationImage.cpp
+    core/model/UffParameters.cpp
+    core/model/UffTyping.cpp
+    core/model/UniversalForceField.cpp
     core/model/VirtualSphere.cpp
     core/model/WorkerThread.cpp
     core/quantum/BasisSet.cpp
@@ -115,6 +118,9 @@ if(MMP_WERROR_CHANGED_FILES)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
             core/model/HessianModes.cpp
             core/model/Spectrum.cpp
+            core/model/UffParameters.cpp
+            core/model/UffTyping.cpp
+            core/model/UniversalForceField.cpp
             core/io/readers/JsonValues.cpp
             core/io/readers/MqcReader.cpp
             core/io/readers/ProgramData.cpp
