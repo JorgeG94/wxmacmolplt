@@ -74,6 +74,16 @@ std::vector<long> CutBondCounts(const Fragmentation & fragmentation,
 								const FragmentMembership & membership,
 								const std::vector<Bond> & bonds);
 
+/**
+ * A colour (0 to colors - 1) for each fragment, the same for fragments joined
+ * by a cut bond only when they have more neighbours than there are colours.
+ * Each takes, in order, the first free colour from its own number on, so a
+ * chain goes through the whole palette.
+ */
+std::vector<std::size_t> FragmentColorIndices(const Fragmentation & fragmentation,
+											  const FragmentMembership & membership,
+											  const std::vector<Bond> & bonds, std::size_t colors);
+
 /// A hydrogen cap: at the atom kept, standing in for the bond to the atom gone.
 struct FragmentCap {
 	long kept;

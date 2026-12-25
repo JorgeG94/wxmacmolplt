@@ -95,6 +95,11 @@ int main(int argc, char ** argv) {
 		gPreferences->DisplayGradient(true);
 	} else if (style == "axes") {
 		data.SetShowAxis(true);
+	} else if (style == "fragments" || style == "fragment-picked") {
+		if (!data.HasFragmentation()) {
+			std::fprintf(stderr, "scene_dump: input has no fragments\n");
+			return 3;
+		}
 	} else if (style == "scene-fixture") {
 		Frame *frame = data.GetCurrentFramePtr();
 		if (!frame) {
@@ -121,9 +126,13 @@ int main(int argc, char ** argv) {
 		overlays.push_back(overlay);
 	}
 	data.UpdateSurfacesForDisplay();
-	const Scene scene = overlays.empty()
-		? SceneBuilder::Build(data, *gPreferences)
-		: SceneBuilder::Build(data, *gPreferences, overlays);
+	SceneDisplayState display;
+	display.colorByFragment = style == "fragments" || style == "fragment-picked";
+	if (style == "fragment-picked") display.pickedFragments = {1};
+	const Scene scene = display.colorByFragment
+							? SceneBuilder::BuildForDisplay(data, *gPreferences, display)
+						: overlays.empty() ? SceneBuilder::Build(data, *gPreferences)
+										   : SceneBuilder::Build(data, *gPreferences, overlays);
 	std::cout << scene.Dump();
 	return std::cout.good() ? 0 : 4;
 }

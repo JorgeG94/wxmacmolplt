@@ -15,6 +15,7 @@
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "Scene.h"
 #include "TestPrefs.h"
 
 #include <cstdio>
@@ -388,6 +389,80 @@ void TestInterpolation() {
 	}
 }
 
+bool SameColor(const SceneColor & a, const SceneColor & b) {
+	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+}
+
+void TestColors(const fs::path & inputs) {
+	// A chain goes through the palette, and neighbours never share a colour
+	// even when there are only two.
+	Loaded gly10((inputs / "metalquicha/gly10.json").string());
+	const std::size_t atoms = static_cast<std::size_t>(gly10.frame().GetNumAtoms());
+	const mmp::FragmentMembership membership = mmp::MembershipOf(gly10.Fragments(), atoms);
+	const auto ten =
+		mmp::FragmentColorIndices(gly10.Fragments(), membership, gly10.frame().GetBonds(), 10);
+	const auto two =
+		mmp::FragmentColorIndices(gly10.Fragments(), membership, gly10.frame().GetBonds(), 2);
+	for (std::size_t i = 0; i < ten.size(); i++) CHECK(ten[i] == i);
+	for (std::size_t i = 1; i < two.size(); i++) CHECK(two[i] != two[i - 1]);
+
+	// The whole fragment takes its colour, whatever the element; an atom in no
+	// fragment keeps its element colour.
+	Loaded file(Write("colors.json", Deck(R"(, "fragments": [[0, 4, 1, 5], [1, 2, 5, 6]])")));
+	const Scene plain = SceneBuilder::BuildForDisplay(file.data, *gPreferences);
+	SceneDisplayState state;
+	state.colorByFragment = true;
+	const std::vector<SceneColor> colors = SceneBuilder::FragmentColors(file.data);
+	const Scene all = SceneBuilder::BuildForDisplay(file.data, *gPreferences, state);
+	CHECK(colors.size() == 2 && all.atoms.size() == 8);
+	CHECK(SameColor(all.atoms[0].color, colors[0]) && SameColor(all.atoms[4].color, colors[0]));
+	CHECK(SameColor(all.atoms[2].color, colors[1]) && SameColor(all.atoms[6].color, colors[1]));
+	CHECK(SameColor(all.atoms[1].color, all.atoms[5].color));
+	CHECK(!SameColor(all.atoms[1].color, colors[0]) && !SameColor(all.atoms[1].color, colors[1]));
+	CHECK(SameColor(all.atoms[3].color, plain.atoms[3].color));
+	CHECK(all.fragmentCaps.empty());
+
+	// Picked: shared atoms take the picked colour, the rest is grey, and the
+	// bonds inside the picked union are whole.
+	state.pickedFragments = {1};
+	const Scene one = SceneBuilder::BuildForDisplay(file.data, *gPreferences, state);
+	CHECK(SameColor(one.atoms[1].color, colors[1]) && SameColor(one.atoms[2].color, colors[1]));
+	CHECK(SameColor(one.atoms[0].color, one.atoms[3].color));
+	CHECK(one.fragmentCaps.size() == 2);
+	for (const SceneBond & bond : one.bonds) {
+		const bool cut = (bond.atom1 == 0 || bond.atom2 == 0 || bond.atom1 == 3 || bond.atom2 == 3);
+		if (bond.atom1 < 4 && bond.atom2 < 4) CHECK(bond.cut == cut);
+	}
+	state.pickedFragments = {0, 1};
+	const Scene both = SceneBuilder::BuildForDisplay(file.data, *gPreferences, state);
+	CHECK(both.fragmentCaps.size() == 1); // only the bond to the uncovered atom 3
+}
+
+/// With "color bond halves" off the renderers draw a bond in one colour, so a
+/// bond between two colours has to say so.
+void TestTwoColorBonds() {
+	Loaded file(Write("halves.json", Deck(R"(, "fragments": [[0, 4, 1, 5], [2, 6, 3, 7]])")));
+	WinPrefs prefs = *gPreferences;
+	for (bool halves : {false, true}) {
+		prefs.ColorBondHalves(halves);
+		SceneDisplayState state;
+		const Scene plain = SceneBuilder::BuildForDisplay(file.data, prefs, state);
+		for (const SceneBond & bond : plain.bonds) CHECK(!bond.twoColors);
+		state.colorByFragment = true;
+		state.pickedFragments = {0, 1};
+		const Scene both = SceneBuilder::BuildForDisplay(file.data, prefs, state);
+		const auto first = [](long atom) { return atom % 4 < 2; }; // fragment 0
+		int joined = 0;
+		for (const SceneBond & bond : both.bonds) {
+			const bool joins = first(bond.atom1) != first(bond.atom2);
+			CHECK(bond.twoColors == joins);
+			CHECK(!bond.cut);
+			if (joins) joined++;
+		}
+		CHECK(joined == 1);
+	}
+}
+
 void TestFmoIds() {
 	const Fragmentation f = mmp::FragmentationFromIds({2, 2, 5, 0, 5});
 	CHECK(f.fragments.size() == 2 && !f.hydrogenCaps);
@@ -506,8 +581,10 @@ int main(int argc, char ** argv) {
 	TestOutputs();
 	TestEdits();
 	TestInterpolation();
+	TestTwoColorBonds();
 	TestFmoIds();
 	TestCML();
+	TestColors(argv[2]);
 	std::error_code ec;
 	fs::remove_all(scratch, ec);
 	if (failures) std::printf("%d check(s) failed\n", failures);

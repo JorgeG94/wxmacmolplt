@@ -1,0 +1,177 @@
+scene_version: 1
+atom_style: ball-and-stick
+symbol_labels: false
+number_labels: false
+show_atom_patterns: false
+color_bond_halves: true
+show_efp_wireframe: false
+show_axes: false
+show_symmetry_elements: false
+foreground: 0 0 0 1
+highlight_selection: false
+symmetry_edit: false
+atoms: 73
+atom 0 type 7 pos 0 0 0 radius 0.349999994 color 0.159999996 0.620000005 0.600000024 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 1 type 6 pos 1.44675004 0 0 radius 0.38499999 color 0.159999996 0.620000005 0.600000024 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 2 type 6 pos 1.96825004 0 1.43350005 radius 0.38499999 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 3 type 8 pos 1.23854995 0 2.42186999 radius 0.36499998 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 4 type 1 pos 1.79886997 -0.895990014 -0.522379994 radius 0.185000002 color 0.159999996 0.620000005 0.600000024 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 5 type 1 pos 1.79972994 0.89301002 -0.523559988 radius 0.185000002 color 0.159999996 0.620000005 0.600000024 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 6 type 1 pos -0.472229987 -0.0025200001 0.899649978 radius 0.185000002 color 0.159999996 0.620000005 0.600000024 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 7 type 1 pos -0.508000016 0.0766900033 -0.876529992 radius 0.185000002 color 0.159999996 0.620000005 0.600000024 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 8 type 7 pos 3.2878499 -0 1.66638994 radius 0.349999994 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 9 type 6 pos 3.78245997 0.000220000002 3.02596998 radius 0.38499999 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 10 type 6 pos 5.30786991 0.000169999999 3.02596998 radius 0.38499999 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 11 type 8 pos 5.98721981 -1.99999995e-05 2.00234008 radius 0.36499998 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 12 type 1 pos 3.4119699 0.896309972 3.53531003 radius 0.185000002 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 13 type 1 pos 3.4110899 -0.892690003 3.53682995 radius 0.185000002 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 14 type 1 pos 3.97185993 0.00236999989 0.915040016 radius 0.185000002 color 0.949999988 0.600000024 0.180000007 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 15 type 7 pos 5.97786999 0.000349999988 4.18645 radius 0.349999994 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 16 type 6 pos 7.42462015 9.00000014e-05 4.18645 radius 0.38499999 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 17 type 6 pos 7.94611979 0.000369999994 5.6199398 radius 0.38499999 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 18 type 8 pos 7.21641016 0.000750000007 6.60831022 radius 0.36499998 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 19 type 1 pos 7.77657986 -0.896099985 3.66429996 radius 0.185000002 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 20 type 1 pos 7.77776003 0.89289999 3.66265011 radius 0.185000002 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 21 type 1 pos 5.50563002 -0.00185 5.0861001 radius 0.185000002 color 0.550000012 0.400000006 0.75 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 22 type 7 pos 9.26572037 0.000190000006 5.85283995 radius 0.349999994 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 23 type 6 pos 9.7603302 0.000669999979 7.21241999 radius 0.38499999 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 24 type 6 pos 11.2857304 0.000339999999 7.21241999 radius 0.38499999 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 25 type 8 pos 11.9650898 -0.000239999994 6.18878984 radius 0.36499998 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 26 type 1 pos 9.39000034 0.896950006 7.72151995 radius 0.185000002 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 27 type 1 pos 9.38879013 -0.892040014 7.72350979 radius 0.185000002 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 28 type 1 pos 9.94972038 0.00224000006 5.10149002 radius 0.185000002 color 0.519999981 0.74000001 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 29 type 7 pos 11.9557304 0.000699999975 8.37289047 radius 0.349999994 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 30 type 6 pos 13.4024897 0.000180000003 8.37289047 radius 0.38499999 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 31 type 6 pos 13.9239798 0.000730000029 9.80638981 radius 0.38499999 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 32 type 8 pos 13.1942797 0.00150999997 10.7947598 radius 0.36499998 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 33 type 1 pos 13.7542801 -0.896210015 7.8509798 radius 0.185000002 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 34 type 1 pos 13.7557898 0.89279002 7.8488698 radius 0.185000002 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 35 type 1 pos 11.4834995 -0.00118000002 9.27254963 radius 0.185000002 color 0.899999976 0.449999988 0.680000007 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 36 type 7 pos 15.2435904 0.000369999994 10.0392904 radius 0.349999994 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 37 type 6 pos 15.7381897 0.00112000003 11.3988705 radius 0.38499999 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 38 type 6 pos 17.2635994 0.000520000001 11.3988705 radius 0.38499999 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 39 type 8 pos 17.9429493 -0.00046000001 10.3752298 radius 0.36499998 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 40 type 1 pos 15.3680296 0.897599995 11.9077396 radius 0.185000002 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 41 type 1 pos 15.3664999 -0.891390026 11.9101801 radius 0.185000002 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 42 type 1 pos 15.9275904 0.00211 9.28794003 radius 0.185000002 color 0.300000012 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 43 type 7 pos 17.9335995 0.00104999996 12.5593395 radius 0.349999994 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 44 type 6 pos 19.3803596 0.00026999999 12.5593395 radius 0.38499999 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 45 type 6 pos 19.9018497 0.00109999999 13.9928398 radius 0.38499999 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 46 type 8 pos 19.1721497 0.00225999998 14.9812098 radius 0.36499998 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 47 type 1 pos 19.7319908 -0.896319985 12.0376596 radius 0.185000002 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 48 type 1 pos 19.73382 0.892669976 12.03508 radius 0.185000002 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 49 type 1 pos 17.4613705 -0.000509999983 13.4589996 radius 0.185000002 color 0.720000029 0.519999981 0.300000012 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 50 type 7 pos 21.2214603 0.000560000015 14.2257299 radius 0.349999994 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 51 type 6 pos 21.7160606 0.00156999996 15.58531 radius 0.38499999 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 52 type 6 pos 23.2414703 0.000690000015 15.58531 radius 0.38499999 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 53 type 8 pos 23.9208202 -0.000669999979 14.5616798 radius 0.36499998 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 54 type 1 pos 21.3460598 0.898249984 16.0939503 radius 0.185000002 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 55 type 1 pos 21.3442097 -0.890739977 16.0968609 radius 0.185000002 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 56 type 1 pos 21.9054604 0.00197999994 13.4743795 radius 0.185000002 color 0.930000007 0.800000012 0.25 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 57 type 7 pos 23.9114704 0.00141000003 16.7457905 radius 0.349999994 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 58 type 6 pos 25.3582191 0.000360000005 16.7457905 radius 0.38499999 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 59 type 6 pos 25.8797207 0.00146000006 18.1792793 radius 0.38499999 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 60 type 8 pos 25.1500206 0.00301999995 19.1676502 radius 0.36499998 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 61 type 1 pos 25.7096901 -0.896430016 16.2243404 radius 0.185000002 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 62 type 1 pos 25.7118492 0.892560005 16.2213001 radius 0.185000002 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 63 type 1 pos 23.43923 0.000159999996 17.6454391 radius 0.185000002 color 0.200000003 0.479999989 0.319999993 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 64 type 7 pos 27.1993198 0.000750000007 18.4121799 radius 0.349999994 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 8 label "N"
+atom 65 type 6 pos 27.6939297 0.00202000001 19.7717609 radius 0.38499999 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 66 type 6 pos 29.2193394 0.000859999971 19.7717609 radius 0.38499999 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "C"
+atom 67 type 8 pos 29.8986893 -0.000890000025 18.7481308 radius 0.36499998 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 68 type 1 pos 27.3240891 0.898899972 20.2801704 radius 0.185000002 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 69 type 1 pos 27.3219109 -0.890089989 20.2835407 radius 0.185000002 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 70 type 1 pos 27.8833294 0.00184000004 17.6608295 radius 0.185000002 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+atom 71 type 8 pos 29.8206501 0.00187000004 20.9815598 radius 0.36499998 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 37 label "O"
+atom 72 type 1 pos 29.2322998 0.00338999997 21.8680897 radius 0.185000002 color 0.660000026 0.660000026 0.899999976 visible true selected false symmetry_unique false efp false pattern 0 label "H"
+bonds: 72
+bond 0 1 0 order 1 radius 0.0680000037 color1 0.159999996 0.620000005 0.600000024 color2 0.159999996 0.620000005 0.600000024 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 1 6 0 order 1 radius 0.0680000037 color1 0.159999996 0.620000005 0.600000024 color2 0.159999996 0.620000005 0.600000024 selected false visible true split 0.41880399 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 2 7 0 order 1 radius 0.0680000037 color1 0.159999996 0.620000005 0.600000024 color2 0.159999996 0.620000005 0.600000024 selected false visible true split 0.418798983 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 3 2 1 order 1 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.159999996 0.620000005 0.600000024 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 4 4 1 order 1 radius 0.0680000037 color1 0.159999996 0.620000005 0.600000024 color2 0.159999996 0.620000005 0.600000024 selected false visible true split 0.408700258 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 5 5 1 order 1 radius 0.0680000037 color1 0.159999996 0.620000005 0.600000024 color2 0.159999996 0.620000005 0.600000024 selected false visible true split 0.408567131 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 6 3 2 order 2 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 7 8 2 order 1 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.486940235 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 8 9 8 order 1 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 9 14 8 order 1 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.418804973 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 10 10 9 order 1 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 11 12 9 order 1 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.408700258 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 12 13 9 order 1 radius 0.0680000037 color1 0.949999988 0.600000024 0.180000007 color2 0.949999988 0.600000024 0.180000007 selected false visible true split 0.408567339 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 13 11 10 order 2 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 14 15 10 order 1 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.486940354 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 15 16 15 order 1 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 16 21 15 order 1 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.418804318 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 17 17 16 order 1 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 18 19 16 order 1 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.408700466 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 19 20 16 order 1 radius 0.0680000037 color1 0.550000012 0.400000006 0.75 color2 0.550000012 0.400000006 0.75 selected false visible true split 0.408567399 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 20 18 17 order 2 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.49186036 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 21 22 17 order 1 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.486940265 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 22 23 22 order 1 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 23 28 22 order 1 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.418804377 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 24 24 23 order 1 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 25 26 23 order 1 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.408699393 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 26 27 23 order 1 radius 0.0680000037 color1 0.519999981 0.74000001 0.25 color2 0.519999981 0.74000001 0.25 selected false visible true split 0.408567488 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 27 25 24 order 2 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.49186036 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 28 29 24 order 1 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.486940265 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 29 30 29 order 1 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.512095988 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 30 35 29 order 1 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.418804586 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 31 31 30 order 1 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 32 33 30 order 1 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.408700079 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 33 34 30 order 1 radius 0.0680000037 color1 0.899999976 0.449999988 0.680000007 color2 0.899999976 0.449999988 0.680000007 selected false visible true split 0.408566922 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 34 32 31 order 2 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 35 36 31 order 1 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.486940354 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 36 37 36 order 1 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 37 42 36 order 1 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.418804348 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 38 38 37 order 1 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 39 40 37 order 1 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.408699334 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 40 41 37 order 1 radius 0.0680000037 color1 0.300000012 0.660000026 0.899999976 color2 0.300000012 0.660000026 0.899999976 selected false visible true split 0.408566684 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 41 39 38 order 2 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.49186039 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 42 43 38 order 1 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.486940265 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 43 44 43 order 1 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.512095988 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 44 49 43 order 1 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.418804526 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 45 45 44 order 1 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 46 47 44 order 1 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.408700287 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 47 48 44 order 1 radius 0.0680000037 color1 0.720000029 0.519999981 0.300000012 color2 0.720000029 0.519999981 0.300000012 selected false visible true split 0.408566505 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 48 46 45 order 2 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 49 50 45 order 1 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.486940324 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 50 51 50 order 1 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 51 56 50 order 1 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.418804288 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 52 52 51 order 1 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 53 54 51 order 1 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.408699632 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 54 55 51 order 1 radius 0.0680000037 color1 0.930000007 0.800000012 0.25 color2 0.930000007 0.800000012 0.25 selected false visible true split 0.408567071 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 55 53 52 order 2 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 56 57 52 order 1 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.486940384 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 57 58 57 order 1 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.512096107 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 58 63 57 order 1 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.418804109 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 59 59 58 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 60 61 58 order 1 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.408700526 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 61 62 58 order 1 radius 0.0680000037 color1 0.200000003 0.479999989 0.319999993 color2 0.200000003 0.479999989 0.319999993 selected false visible true split 0.408566713 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 62 60 59 order 2 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 63 64 59 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.486940265 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 64 65 64 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.512096047 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 65 70 64 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.418804795 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 66 66 65 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.5 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 67 68 65 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.408699811 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 68 69 65 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.408567131 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 69 67 66 order 2 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.49186033 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 70 71 66 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.492598057 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+bond 71 72 71 order 1 radius 0.0680000037 color1 0.660000026 0.660000026 0.899999976 color2 0.660000026 0.660000026 0.899999976 selected false visible true split 0.415413439 caps 0 0 sphere_color 0.260864258 0.260864258 0.260864258
+vectors: 0
+annotations: 0
+surfaces: 0
+symmetry_elements: 0
+axes: 0
+symmetry_primitives: 0
+overlays: 0
+picked_fragments:
+cut_bond 3 gap 0.381147534 0.618852496
+cut_bond 10 gap 0.381147742 0.618852258
+cut_bond 17 gap 0.381148279 0.618851721
+cut_bond 24 gap 0.381148517 0.618851483
+cut_bond 31 gap 0.381147832 0.618852139
+cut_bond 38 gap 0.381147772 0.618852198
+cut_bond 45 gap 0.381147742 0.618852258
+cut_bond 52 gap 0.381147742 0.618852258
+cut_bond 59 gap 0.381148279 0.618851721
+fragment_caps: 0

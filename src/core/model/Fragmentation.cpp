@@ -129,6 +129,37 @@ std::vector<long> CutBondCounts(const Fragmentation & fragmentation,
 	return counts;
 }
 
+std::vector<std::size_t> FragmentColorIndices(const Fragmentation & fragmentation,
+											  const FragmentMembership & membership,
+											  const std::vector<Bond> & bonds, std::size_t colors) {
+	const std::size_t count = fragmentation.fragments.size();
+	std::vector<std::size_t> result(count, 0);
+	if (!colors) return result;
+	std::vector<std::vector<long>> neighbors(count);
+	for (const Bond & bond : bonds) {
+		if (!IsCutBond(membership, bond.Atom1, bond.Atom2, bond.Order)) continue;
+		for (long a : membership[static_cast<std::size_t>(bond.Atom1)])
+			for (long b : membership[static_cast<std::size_t>(bond.Atom2)])
+				if (a != b) {
+					neighbors[static_cast<std::size_t>(a)].push_back(b);
+					neighbors[static_cast<std::size_t>(b)].push_back(a);
+				}
+	}
+	std::vector<bool> used(colors);
+	for (std::size_t i = 0; i < count; i++) {
+		std::fill(used.begin(), used.end(), false);
+		for (long other : neighbors[i])
+			if (other < static_cast<long>(i)) used[result[static_cast<std::size_t>(other)]] = true;
+		result[i] = i % colors;
+		for (std::size_t step = 0; step < colors; step++)
+			if (!used[(i + step) % colors]) {
+				result[i] = (i + step) % colors;
+				break;
+			}
+	}
+	return result;
+}
+
 std::vector<bool> UnionOfFragments(const Fragmentation & fragmentation, std::size_t atoms,
 								   const std::vector<long> & picked) {
 	std::vector<bool> inside(atoms, false);
