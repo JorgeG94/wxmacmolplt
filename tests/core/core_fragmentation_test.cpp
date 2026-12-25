@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -405,6 +406,87 @@ void TestFmoIds() {
 	CHECK(file.data.GetFragmentation().fragments[0].atoms == List({0, 3, 4, 5}));
 }
 
+std::string WriteCML(MoleculeData & data) {
+	std::unique_ptr<FILE, int (*)(FILE *)> file(std::tmpfile(), std::fclose);
+	if (!file) return std::string();
+	{
+		BufferFile buffer(file.get(), true);
+		data.WriteCMLFile(&buffer, gPreferences, NULL, true, true);
+	}
+	std::fflush(file.get());
+	const long size = std::ftell(file.get());
+	if (size <= 0) return std::string();
+	std::rewind(file.get());
+	std::string text(static_cast<size_t>(size), '\0');
+	if (std::fread(&text[0], 1, text.size(), file.get()) != text.size()) return std::string();
+	return text;
+}
+
+bool Same(const Fragmentation & a, const Fragmentation & b) {
+	if (a.hydrogenCaps != b.hydrogenCaps || a.listedBonds != b.listedBonds ||
+		a.fragments.size() != b.fragments.size())
+		return false;
+	for (std::size_t i = 0; i < a.fragments.size(); i++)
+		if (a.fragments[i].atoms != b.fragments[i].atoms ||
+			a.fragments[i].charge != b.fragments[i].charge ||
+			a.fragments[i].multiplicity != b.fragments[i].multiplicity)
+			return false;
+	return true;
+}
+
+/// The fragments of the first frame after text is read as CML.
+Fragmentation ReadBack(std::string text) {
+	MoleculeData copy(NULL);
+	BufferFile buffer(text.data(), static_cast<long>(text.size()));
+	Progress progress;
+	CHECK(copy.OpenCMLFile(&buffer, gPreferences, NULL, &progress, false) > 0);
+	copy.SetCurrentFrame(1);
+	return copy.GetCurrentFramePtr()->GetFrameFragmentation();
+}
+
+std::string Replaced(std::string text, const std::string & what, const std::string & with) {
+	const std::size_t at = text.find(what);
+	CHECK(at != std::string::npos);
+	if (at != std::string::npos) text.replace(at, what.size(), with);
+	return text;
+}
+
+void TestCML() {
+	Loaded file(Write("cml.json", Deck(kPair)));
+	// A second frame without fragments: nothing may leak into it.
+	file.data.AddFrame(1, 0)->AddAtom(2, CPoint3D(0.0f, 0.0f, 0.0f));
+	file.data.SetCurrentFrame(1);
+	const Fragmentation original = file.Fragments();
+	const std::string text = WriteCML(file.data);
+	CHECK(Same(ReadBack(text), original));
+
+	MoleculeData copy(NULL);
+	std::string buffered = text;
+	BufferFile buffer(buffered.data(), static_cast<long>(buffered.size()));
+	Progress progress;
+	CHECK(copy.OpenCMLFile(&buffer, gPreferences, NULL, &progress, false) > 0);
+	CHECK(copy.GetNumFrames() == 2);
+	copy.SetCurrentFrame(2);
+	CHECK(copy.GetCurrentFramePtr()->GetFrameFragmentation().Empty());
+	copy.SetCurrentFrame(1);
+	// Saved again, the fragments are written as they were.
+	const auto block = [](const std::string & cml) {
+		const std::size_t from = cml.find("<Fragments"), to = cml.find("</Fragments>");
+		return from == std::string::npos || to == std::string::npos ? std::string()
+																	: cml.substr(from, to - from);
+	};
+	CHECK(!block(text).empty() && block(WriteCML(copy)) == block(text));
+
+	// Damaged data is dropped, the molecule is read.
+	CHECK(ReadBack(Replaced(text, "0 1 4 5<", "0 1 4 x<")).Empty());
+	CHECK(ReadBack(Replaced(text, "0 1 4 5<", "0 1 4 80<")).Empty());
+	CHECK(ReadBack(Replaced(text, "0 1 4 5<", "4 1 0 5<")).Empty());
+	CHECK(ReadBack(Replaced(text, "0 1 1 2 2 3<", "0 1 1<")).Empty());
+
+	Loaded plain(Write("plain.json", Deck("")));
+	CHECK(WriteCML(plain.data).find("<Fragments") == std::string::npos);
+}
+
 } // namespace
 
 int main(int argc, char ** argv) {
@@ -425,6 +507,7 @@ int main(int argc, char ** argv) {
 	TestEdits();
 	TestInterpolation();
 	TestFmoIds();
+	TestCML();
 	std::error_code ec;
 	fs::remove_all(scratch, ec);
 	if (failures) std::printf("%d check(s) failed\n", failures);

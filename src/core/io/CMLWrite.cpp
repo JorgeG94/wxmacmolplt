@@ -348,6 +348,29 @@ void WriteSpectraXML(XMLElement * parent, const mmp::SpectrumData & spectra) {
 	}
 }
 
+/// The atom indices are in the order of the atom array.
+void WriteFragmentsXML(XMLElement * parent, const mmp::Fragmentation & fragmentation) {
+	XMLElement * element = parent->addChildElement(CML_convert(MMP_Fragments));
+	if (fragmentation.hydrogenCaps) element->addAttribute("caps", "hydrogen");
+	for (const mmp::Fragment & fragment : fragmentation.fragments) {
+		std::ostringstream atoms;
+		for (std::size_t i = 0; i < fragment.atoms.size(); i++)
+			atoms << (i ? " " : "") << fragment.atoms[i];
+		XMLElement * child = element->addChildElement("fragment", atoms.str().c_str());
+		child->addAttribute("charge", fragment.charge);
+		child->addAttribute("multiplicity", fragment.multiplicity);
+	}
+	if (!fragmentation.listedBonds.empty()) {
+		std::ostringstream bonds;
+		const char * separator = "";
+		for (const mmp::AtomPair & bond : fragmentation.listedBonds) {
+			bonds << separator << bond.first << " " << bond.second;
+			separator = " ";
+		}
+		element->addChildElement("listedBonds", bonds.str().c_str());
+	}
+}
+
 /// A missing coordination number is read back as the element's default, so a zero (from bond orders
 /// or the user) must be written unless the default is zero too.
 bool StoresCoordination(const mpAtom & atom) {
@@ -408,7 +431,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		XMLElement * listElement = NULL;
 		if ((Orbs.size() > 0) || (Energy != 0.0) || (Energies.size() > 0) || (time != 0.0) ||
 			(IRCPt != 0) || Gradient || Vibs || !Surfaces.empty() || NonCMLBonds ||
-			AtomAttributes || !Spectra.Empty()) {
+			AtomAttributes || !Spectra.Empty() || !Fragments.Empty()) {
 			listElement = molElement->addChildElement(CML_convert(ListElement));
 		}
 		if (AtomAttributes) {
@@ -548,6 +571,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		if (Gradient) Gradient->WriteXML(listElement);
 		if (Vibs) Vibs->WriteXML(listElement, GetNumAtoms());
 		if (!Spectra.Empty()) WriteSpectraXML(listElement, Spectra);
+		if (!Fragments.Empty()) WriteFragmentsXML(listElement, Fragments);
 		//MOVectors  put this in a list element
 		if (Orbs.size() > 0) {
 			for (const auto & OrbSet : Orbs) OrbSet->WriteXML(listElement);
