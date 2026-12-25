@@ -19,7 +19,8 @@ For fragmented calculations, *Subwindow > Fragments* divides the molecule: one
 fragment per molecule, a limit on the size, or a number of fragments, cutting
 bonds where it must. It lists the fragments, also those of metalquicha decks and
 outputs and of GAMESS FMO inputs, and shows the selected ones alone. *View >
-Color by Fragment* colours them and marks the bonds they cut.
+Color by Fragment* colours them and marks the bonds they cut. The Input Builder
+writes them into a metalquicha input, for a many-body expansion or FMO.
 
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.

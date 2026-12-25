@@ -25,6 +25,7 @@
 #include <limits>
 #include <locale>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -1785,6 +1786,258 @@ void TestGeometryOfFrame() {
 	const InputGeometry geometry = InputGeometryOf(frame);
 	CHECK(geometry.elements == (std::vector<int>{8, 1}));
 	CHECK(geometry.coordinates == (std::vector<double>{0.0, 0.0, 0.1173, 0.0, 0.757, -0.4692}));
+	CHECK(geometry.fragments.Empty());
+
+	// Fragments are renumbered to the atoms that are left.
+	Fragmentation fragments;
+	fragments.fragments = {{{0, 1}, 0, 1}, {{2}, 1, 1}, {{3}, 0, 1}};
+	fragments.listedBonds = {{0, 2}};
+	CHECK(frame.SetFragmentation(fragments));
+	Fragmentation left;
+	left.fragments = {{{0}, 0, 1}, {{1}, 1, 1}};
+	left.listedBonds = {{0, 1}};
+	CHECK(InputGeometryOf(frame).fragments == left);
+}
+
+// --- Fragments ---------------------------------------------------------------
+
+/// Two waters, each a fragment.
+void TwoWaters(Job & j) {
+	j.geometry = {{8, 1, 1, 8, 1, 1},
+				  {0.0, 0.0, 0.1173, 0.0, 0.757, -0.4692, 0.0, -0.757, -0.4692, 0.0, 0.0, 3.1173,
+				   0.0, 0.757, 2.5308, 0.0, -0.757, 2.5308}};
+	j.geometry.fragments.fragments = {{{0, 1, 2}, 0, 1}, {{3, 4, 5}, 0, 1}};
+	j.geometry.fragments.hydrogenCaps = true;
+	j.input.fragments.enabled = true;
+}
+
+/// Ethane cut in the middle.
+void Ethane(Job & j) {
+	j.geometry = {{6, 1, 1, 1, 6, 1, 1, 1},
+				  {0.0, 0.0, 0.0, -0.4, 1.0, 0.0, -0.4, -0.5, 0.9, -0.4, -0.5, -0.9,
+				   1.5, 0.0, 0.0, 1.9,  1.0, 0.0, 1.9,  -0.5, 0.9, 1.9,  -0.5, -0.9}};
+	j.geometry.fragments.fragments = {{{0, 1, 2, 3}, 0, 1}, {{4, 5, 6, 7}, 0, 1}};
+	j.geometry.fragments.listedBonds = {{0, 4}};
+	j.geometry.fragments.hydrogenCaps = true;
+	j.input.fragments.enabled = true;
+}
+
+void Fmo(Job & j) { j.input.fragments.expansion = FragmentExpansion::Fmo; }
+void FrozenEthane(Job & j) {
+	Ethane(j);
+	j.geometry.fragments.hydrogenCaps = false;
+	Fmo(j);
+}
+
+/// Propane as two ethane-like fragments that share the middle carbon.
+void Overlapping(Job & j) {
+	j.geometry = {{6, 1, 1, 1, 6, 1, 1, 6, 1, 1, 1}, std::vector<double>(33, 0.0)};
+	for (std::size_t i = 0; i < 11; i++) j.geometry.coordinates[3 * i] = static_cast<double>(i);
+	j.geometry.fragments.fragments = {{{0, 1, 2, 3, 4, 5, 6}, 0, 1},
+									  {{4, 5, 6, 7, 8, 9, 10}, 0, 1}};
+	j.geometry.fragments.listedBonds = {{0, 4}, {4, 7}};
+	j.geometry.fragments.hydrogenCaps = true;
+	j.input.fragments.enabled = true;
+}
+
+Change With(const Change & first, const Change & second) {
+	return [first, second](Job & j) {
+		first(j);
+		second(j);
+	};
+}
+
+void TestFragmentText() {
+	const auto text = [](const Change & change) {
+		Job job = Make(InputProgram::Metalquicha);
+		change(job);
+		CHECK(Sentences(job, true).empty());
+		return Packed(Text(job));
+	};
+	std::string got = text(TwoWaters);
+	CHECK(Has(got, R"("molecular_multiplicity":1,"fragments":[[0,1,2],[3,4,5]],)"
+				   R"("fragment_charges":[0,0],"fragment_multiplicities":[1,1]}])"));
+	CHECK(Has(got, R"("keywords":{"fragmentation":{"method":"mbe","level":2}})"));
+	CHECK(!Has(got, "connectivity"));
+
+	got = text(With(TwoWaters, Fmo));
+	CHECK(Has(got, R"("fragmentation":{"method":"fmo","level":2})"));
+
+	got = text(Ethane);
+	CHECK(Has(got, R"("connectivity":[[0,4,1]],"fragments":[[0,1,2,3],[4,5,6,7]])"));
+	CHECK(Has(got, R"("fragmentation":{"method":"mbe","bond_breaking":"caps","level":2})"));
+
+	got = text(FrozenEthane);
+	CHECK(Has(got, R"("fragmentation":{"method":"fmo","bond_breaking":"afo","level":2})"));
+
+	// A deck for frozen orbitals need not say what it cuts.
+	got = text(With(FrozenEthane, [](Job & j) { j.geometry.fragments.listedBonds.clear(); }));
+	CHECK(Has(got, R"("bond_breaking":"afo")") && !Has(got, "connectivity"));
+
+	got = text(With(Overlapping, [](Job & j) { j.input.fragments.level = 1; }));
+	CHECK(Has(got, R"("fragmentation":{"method":"gmbe","bond_breaking":"caps","level":1})"));
+
+	// Not asked for, or not the program's.
+	got = text(With(Ethane, [](Job & j) { j.input.fragments.enabled = false; }));
+	CHECK(!Has(got, "fragment") && !Has(got, "connectivity"));
+	Job terco = Make(InputProgram::Terco);
+	Ethane(terco);
+	CHECK(Sentences(terco, true).empty());
+	CHECK(!Has(Text(terco), "fragment"));
+	Job none = Make(InputProgram::Metalquicha);
+	none.input.fragments.enabled = true;
+	Same(Text(none), kMqcPlain, __LINE__);
+
+	Job solvated = Make(InputProgram::Metalquicha);
+	TwoWaters(solvated);
+	Solvate(solvated);
+	CHECK(Has(Sentences(solvated, false), "cavity of its own"));
+}
+
+std::vector<Rule> FragmentRules() {
+	const InputProgram p = InputProgram::Metalquicha;
+	const auto rule = [p](const char * name, const Change & base, const Change & change,
+						  const char * sentence, const Change & allowed) {
+		return Rule{name, p, With(base, change), sentence, allowed};
+	};
+	const auto fragments = [](Job & j) -> std::vector<Fragment> & {
+		return j.geometry.fragments.fragments;
+	};
+	const Change fmoWaters = With(TwoWaters, Fmo);
+	std::vector<Rule> rules = {
+		rule(
+			"index out of range", TwoWaters, [=](Job & j) { fragments(j)[1].atoms.back() = 6; },
+			"do not fit the atoms", TwoWaters),
+		rule(
+			"atom left out", TwoWaters, [=](Job & j) { fragments(j)[1].atoms.pop_back(); },
+			"Atom 6 is in no fragment", TwoWaters),
+		rule(
+			"fragment parity", TwoWaters, [=](Job & j) { fragments(j)[1].charge = 1; },
+			"Fragment 2 cannot have charge 1", TwoWaters),
+		rule(
+			"cap not listed", Ethane, [](Job & j) { j.geometry.fragments.listedBonds.clear(); },
+			"Fragment 1 cannot have charge 0", Ethane),
+		rule(
+			"charge sum", TwoWaters,
+			[=](Job & j) {
+				fragments(j)[0].charge = 1;
+				fragments(j)[1].charge = 1;
+				fragments(j)[0].multiplicity = fragments(j)[1].multiplicity = 2;
+				j.input.multiplicity = 3;
+			},
+			"add up to 2, not to the charge 0",
+			With(TwoWaters,
+				 [=](Job & j) {
+					 fragments(j)[0].charge = 1;
+					 fragments(j)[1].charge = -1;
+					 fragments(j)[0].multiplicity = fragments(j)[1].multiplicity = 2;
+					 j.input.multiplicity = 3;
+				 })),
+		rule("multiplicity sum", TwoWaters, Open, "add up to multiplicity 1",
+			 With(TwoWaters,
+				  [=](Job & j) {
+					  fragments(j)[0].multiplicity = 3;
+					  Open(j);
+				  })),
+		rule(
+			"level 0", TwoWaters, [](Job & j) { j.input.fragments.level = 0; }, "between 1 and 10",
+			With(TwoWaters, [](Job & j) { j.input.fragments.level = 10; })),
+		rule(
+			"cuts not known", Ethane,
+			[](Job & j) {
+				j.geometry.fragments.listedBonds.clear();
+				j.geometry.fragments.hydrogenCaps = false;
+			},
+			"which bonds they cut", Ethane),
+		rule("FMO overlap", Overlapping, Fmo, "share no atoms", Overlapping),
+		rule(
+			"FMO one fragment", fmoWaters,
+			[=](Job & j) { fragments(j) = {{{0, 1, 2, 3, 4, 5}, 0, 1}}; }, "at least two fragments",
+			fmoWaters),
+		rule("FMO caps", Ethane, Fmo, "cut for hydrogen caps", FrozenEthane),
+		rule(
+			"FMO GFN2", fmoWaters, [](Job & j) { Method(j, InputMethod::Gfn2Xtb); }, "FMO runs",
+			With(TwoWaters, [](Job & j) { Method(j, InputMethod::Gfn2Xtb); })),
+		rule(
+			"FMO double hybrid", fmoWaters, [](Job & j) { Dft(j, "b2plyp"); }, "FMO runs",
+			With(fmoWaters, [](Job & j) { Dft(j, "pbe"); })),
+		rule(
+			"FMO MP2 cuts", FrozenEthane, [](Job & j) { Method(j, InputMethod::RiMp2); },
+			"Hartree-Fock or DFT only",
+			With(fmoWaters, [](Job & j) { Method(j, InputMethod::RiMp2); })),
+		rule("FMO gradient", fmoWaters, Gradient, "energies only", With(TwoWaters, Gradient)),
+		rule(
+			"FMO open shell", fmoWaters,
+			[=](Job & j) {
+				fragments(j)[0].multiplicity = 3;
+				Open(j);
+			},
+			"closed-shell fragments", fmoWaters),
+		rule("FMO solvation", fmoWaters, Solvate, "Turn solvation off", With(TwoWaters, Solvate)),
+		rule(
+			"NMR frequencies", TwoWaters,
+			[](Job & j) {
+				j.input.properties.nmrShielding = true;
+				Frequencies(j);
+			},
+			"NMR shielding of fragments",
+			With(TwoWaters, [](Job & j) { j.input.properties.nmrShielding = true; })),
+		rule("excited states", TwoWaters, Excite, "Excited states: metalquicha reports none",
+			 With(TwoWaters,
+				  [](Job & j) {
+					  Excite(j);
+					  j.input.fragments.enabled = false;
+				  })),
+	};
+	using Properties = ProgramInput::Properties;
+	const auto ask = [](bool Properties::*property) {
+		return Change([property](Job & j) { j.input.properties.*property = true; });
+	};
+	// Never with fragments; allowed without them.
+	const std::pair<bool Properties::*, const char *> whole[] = {
+		{&Properties::spinSpinCoupling, "Spin-spin coupling: metalquicha reports none"},
+		{&Properties::polarizability, "Polarizability: metalquicha reports none"},
+		{&Properties::fukui, "Fukui indices: metalquicha reports none"},
+		{&Properties::charges, "Atomic charges: metalquicha reports none"},
+		{&Properties::naturalOrbitals, "Natural orbitals: metalquicha reports none"},
+		{&Properties::intrinsicOrbitals, "Intrinsic orbitals: metalquicha reports none"}};
+	for (const auto & [property, sentence] : whole)
+		rules.push_back(rule(sentence, TwoWaters, ask(property), sentence, ask(property)));
+	for (bool Properties::*file : {&Properties::bondingMolden, &Properties::bondingCube})
+		rules.push_back(rule("orbital files", TwoWaters,
+							 With(ask(&Properties::bondingAnalysis), ask(file)), "Orbital files",
+							 With(TwoWaters, ask(&Properties::bondingAnalysis))));
+	rules.push_back(rule("energy decomposition", TwoWaters,
+						 With(ask(&Properties::bondingAnalysis), ask(&Properties::bondingEnergy)),
+						 "Energy decomposition: metalquicha",
+						 With(TwoWaters, ask(&Properties::bondingAnalysis))));
+	// Only from the expansion over fragments that share no atoms.
+	const std::pair<bool Properties::*, const char *> expanded[] = {
+		{&Properties::bondOrders, "Bond orders: only from"},
+		{&Properties::bondingAnalysis, "Bonding analysis: only from"},
+		{&Properties::raman, "Raman: only from"}};
+	for (const auto & [property, sentence] : expanded) {
+		const Change asked =
+			property == &Properties::raman ? With(ask(property), Frequencies) : ask(property);
+		for (const Change & base : {Change(fmoWaters), Change(Overlapping)})
+			rules.push_back(rule(sentence, base, asked, sentence, With(TwoWaters, asked)));
+	}
+	rules.push_back(rule("NMR FMO", fmoWaters, ask(&Properties::nmrShielding),
+						 "NMR shielding of fragments",
+						 With(Overlapping, ask(&Properties::nmrShielding))));
+	return rules;
+}
+
+/// The heavy atoms' core potentials do not reach the fragments of FMO.
+void TestFragmentEcp() {
+	Job job = Make(InputProgram::Metalquicha);
+	job.geometry = {{53, 1, 53, 1}, {0, 0, 0, 0, 0, 1.6, 0, 0, 5, 0, 0, 6.6}};
+	job.geometry.fragments.fragments = {{{0, 1}, 0, 1}, {{2, 3}, 0, 1}};
+	job.geometry.fragments.hydrogenCaps = true;
+	job.input.fragments.enabled = true;
+	CHECK(Sentences(job, true).empty());
+	Fmo(job);
+	CHECK(Has(Sentences(job, true), "FMO does not work with an effective core potential"));
 }
 
 // --- Read back -----------------------------------------------------------------
@@ -1800,6 +2053,12 @@ void TestRoundTrip() {
 		job.input.charge = 1;
 		job.input.multiplicity = 2;
 		job.geometry.coordinates[0] = -0.123456;
+		if (program == InputProgram::Metalquicha) {
+			// OH+ beside H: a cation and a doublet, whose spins add up.
+			job.geometry.fragments.fragments = {{{0, 1}, 1, 1}, {{2}, 0, 2}};
+			job.geometry.fragments.hydrogenCaps = true;
+			job.input.fragments.enabled = true;
+		}
 		const std::vector<InputFile> files = WriteProgramInput(job.input, job.geometry, "trip");
 		for (const InputFile & file : files)
 			std::ofstream(scratch / file.name, std::ios::binary) << file.text;
@@ -1813,6 +2072,7 @@ void TestRoundTrip() {
 		if (!read) continue;
 		const InputGeometry back = InputGeometryOf(*data.GetCurrentFramePtr());
 		CHECK(back.elements == job.geometry.elements);
+		CHECK(back.fragments == job.geometry.fragments);
 		CHECK(back.coordinates.size() == job.geometry.coordinates.size());
 		for (std::size_t i = 0; i < back.coordinates.size() && i < job.geometry.coordinates.size();
 			 i++)
@@ -1854,6 +2114,9 @@ int main(int argc, char ** argv) {
 	TestEscaping();
 	TestCommaLocale();
 	TestGeometryOfFrame();
+	TestFragmentText();
+	RunRules(FragmentRules());
+	TestFragmentEcp();
 	TestRoundTrip();
 	std::printf("%d failures\n", failures);
 	return failures ? 1 : 0;

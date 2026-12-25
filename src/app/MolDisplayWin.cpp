@@ -3163,6 +3163,7 @@ void MolDisplayWin::SetFragments(const mmp::Fragmentation & fragmentation) {
 	// The picks are numbers of the old fragments.
 	SetFragmentView(true, {});
 	FragmentsChanged();
+	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 	Dirtify();
 }
 

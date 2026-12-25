@@ -3,6 +3,7 @@
  * unknown keys, so only the keys of the chosen options are written.
  */
 
+#include "MqcFragmentInput.h"
 #include "ProgramInputDetail.h"
 
 #include "nlohmann/json.hpp"
@@ -496,6 +497,7 @@ void CheckMqc(const ProgramInput & input, const InputGeometry & geometry, Issues
 	CheckProperties(input, issues);
 	CheckAnalyses(input, geometry, issues);
 	CheckEcp(input, geometry, issues);
+	CheckFragments(input, geometry, issues);
 }
 
 std::vector<InputFile> WriteMqc(const ProgramInput & input, const InputGeometry & geometry,
@@ -513,6 +515,7 @@ std::vector<InputFile> WriteMqc(const ProgramInput & input, const InputGeometry 
 	molecule["geometry"] = geometry.coordinates;
 	molecule["molecular_charge"] = input.charge;
 	molecule["molecular_multiplicity"] = input.multiplicity;
+	if (IsFragmented(input, geometry)) AddFragments(geometry.fragments, molecule);
 
 	Json model = Json::object();
 	model["method"] = MethodName(input.method);
@@ -532,7 +535,9 @@ std::vector<InputFile> WriteMqc(const ProgramInput & input, const InputGeometry 
 	if (!input.title.empty()) root["title"] = input.title;
 	root["molecules"] = Json::array({molecule});
 	root["model"] = model;
-	const Json keywords = Keywords(input, ecp);
+	Json keywords = Keywords(input, ecp);
+	if (IsFragmented(input, geometry))
+		keywords["fragmentation"] = FragmentationKeywords(input, geometry.fragments);
 	if (!keywords.empty()) root["keywords"] = keywords;
 
 	Json properties = Json::object();

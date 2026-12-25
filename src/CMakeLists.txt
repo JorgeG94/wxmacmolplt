@@ -80,6 +80,7 @@ add_library(macmolplt_core STATIC
     core/io/ProgramRunPlan.cpp
     core/io/writers/ExportText.cpp
     core/io/writers/ExportVRML.cpp
+    core/io/writers/MqcFragmentInput.cpp
     core/io/writers/MqcInputWriter.cpp
     core/io/writers/ProgramInput.cpp
     core/io/writers/TercoInputWriter.cpp
@@ -173,6 +174,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/ProgramRunPlan.cpp
             core/io/writers/ExportText.cpp
             core/io/writers/ExportVRML.cpp
+            core/io/writers/MqcFragmentInput.cpp
             core/io/writers/MqcInputWriter.cpp
             core/io/writers/ProgramInput.cpp
             core/io/writers/TercoInputWriter.cpp

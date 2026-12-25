@@ -9,6 +9,8 @@
 #ifndef MMP_PROGRAMINPUT_H
 #define MMP_PROGRAMINPUT_H
 
+#include "Fragmentation.h"
+
 #include <optional>
 #include <string>
 #include <vector>
@@ -39,6 +41,11 @@ enum class PopulationScheme { Mulliken, Lowdin, Chelpg, Hirshfeld, Mbis };
 enum class BondOrderScheme { Mayer, WibergLowdin };
 /// What the intrinsic bond orbitals are localised by.
 enum class IntrinsicLocalization { FourthPower, PipekMezey };
+
+/// How metalquicha puts the energy together from fragments: a many-body
+/// expansion (generalized when the fragments overlap), or the fragment
+/// molecular orbital method.
+enum class FragmentExpansion { ManyBody, Fmo };
 
 /// Everything a user can choose. Options that do not apply to the program,
 /// method or task are ignored, neither checked nor written.
@@ -100,6 +107,13 @@ struct ProgramInput {
 		bool bondingCube = false;   ///< write the occupied orbitals to a cube file
 	};
 
+	/// metalquicha's alone. Applies when the geometry has fragments.
+	struct Fragments {
+		bool enabled = false;
+		FragmentExpansion expansion = FragmentExpansion::ManyBody;
+		long level = 2; ///< fragments computed together at most
+	};
+
 	InputProgram program = InputProgram::Metalquicha;
 	InputTask task = InputTask::Energy;
 	InputMethod method = InputMethod::HartreeFock;
@@ -116,18 +130,20 @@ struct ProgramInput {
 	Thermochemistry thermochemistry;
 	ExcitedStates excitedStates;
 	Properties properties;
+	Fragments fragments;
 };
 
 struct InputGeometry {
 	std::vector<int> elements;       ///< atomic numbers
 	std::vector<double> coordinates; ///< 3 per atom, Angstrom
+	Fragmentation fragments = {};    ///< of these atoms; empty for none
 
 	std::size_t Atoms() const { return elements.size(); }
 };
 
 /**
- * The quantum mechanical atoms of a frame: effective fragment and SIMOMM (MM)
- * atoms are left out. The frame holds floats; each coordinate is the shortest
+ * The quantum mechanical atoms of a frame and its fragments of them: effective
+ * fragment and SIMOMM (MM) atoms are left out. The frame holds floats; each coordinate is the shortest
  * decimal that gives the same float back.
  */
 InputGeometry InputGeometryOf(const Frame & frame);
