@@ -9,7 +9,10 @@ directory.
 
 *Subwindow > Metalquicha and terco Input* writes input files for metalquicha
 (`.json`) and terco (`.toml` with its `.xyz`) from the molecule on show, with a
-live preview and a list of what the program would refuse.
+live preview and a list of what the program would refuse. Given the path of the
+`mqc` or `terco` executable it also saves and runs the calculation on this
+machine, shows the log, and opens the result (Linux and macOS; untested on
+Windows).
 
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.

@@ -19,6 +19,7 @@
 #include <wx/bookctrl.h>
 #include <wx/fontdlg.h>
 #include "MolDisplayWin.h"
+#include "programpaths.h"
 #include <wx/spinctrl.h>
 ////@end includes
 
@@ -278,6 +279,39 @@ class QD3DPrefsPane : public PrefsPane {
 		wxCheckBox* mAutoRotateCheck;
 
 		DECLARE_EVENT_TABLE()
+};
+
+/**
+ * The paths of the programs that calculations are run with, in Global
+ * Preferences only. They are not part of WinPrefs: saveToTempPrefs does
+ * nothing, and the window calls Commit to save what was edited here.
+ */
+class ProgramsPrefsPane : public PrefsPane {
+public:
+	ProgramsPrefsPane(wxBookCtrlBase * parent, WinPrefs * targetPrefs);
+	virtual void SetupPaneItems(MolDisplayWin * targetWindow);
+	virtual void saveToTempPrefs() {}
+
+	/// Saves the edited paths.
+	void Commit();
+	/// Takes the saved paths again, dropping what was edited.
+	void Reload();
+
+private:
+	struct Row {
+		mmp::InputProgram program;
+		wxTextCtrl * text = nullptr;
+		wxStaticText * note = nullptr; ///< why the path cannot be used
+		bool edited = false;           ///< typed or browsed since loaded or saved
+	};
+
+	void Load(Row & row);
+	void ShowNote(Row & row);
+	void OnChanged(mmp::InputProgram program);
+
+	Row mRows[2] = {{mmp::InputProgram::Metalquicha}, {mmp::InputProgram::Terco}};
+	/// Last, so that it goes first: its callback uses the rows.
+	ProgramPathWatch mWatch;
 };
 
 #endif
