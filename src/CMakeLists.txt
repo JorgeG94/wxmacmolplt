@@ -9,6 +9,7 @@ add_library(macmolplt_core STATIC
     core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
+    core/model/EnergyMinimizer.cpp
     core/model/Fragmentation.cpp
     core/model/Frame.cpp
     core/model/FrameOrbitals.cpp
@@ -117,6 +118,7 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/model/EnergyMinimizer.cpp
             core/model/Fragmentation.cpp
             core/model/HessianModes.cpp
             core/model/Spectrum.cpp
