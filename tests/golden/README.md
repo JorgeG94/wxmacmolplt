@@ -169,7 +169,9 @@ python3 tests/golden/run_fragmenter_goldens.py \
 Building the reference needs a Fortran compiler; building and testing this
 repository does not. Some choices turn on the last digit of a coordinate, on
 structures with a symmetry: a compiler that fuses multiply and add can split
-them differently. None of the cases here does.
+them differently. The core's fragmenter is therefore built with
+`-ffp-contract=off` on GCC and Clang (MSVC does not fuse by default). The
+Fortran, built where its compiler fuses, may still differ on such structures.
 
 ## When output changes on purpose
 
