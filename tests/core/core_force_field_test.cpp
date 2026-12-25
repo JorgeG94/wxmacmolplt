@@ -140,6 +140,16 @@ void TestBenzene() {
 	}
 }
 
+/// Carbons pulled out of the plane of their neighbours, with nothing but single bonds
+void TestPuckeredRing() {
+	Molecule ring = Benzene(1, 1);
+	for (std::size_t i : {0, 3}) ring.coordinates[3 * i + 2] = 0.45;
+	CHECK(Types(ForceFieldOf(ring)) == kBenzeneTypes);
+	// Six CH groups none of which is flat are a cyclohexane without all its hydrogens.
+	for (std::size_t i = 0; i < 6; i++) ring.coordinates[3 * i + 2] = i % 2 == 0 ? 0.3 : -0.3;
+	CHECK(Types(ForceFieldOf(ring)) == "C_3 C_3 C_3 C_3 C_3 C_3 H_ H_ H_ H_ H_ H_");
+}
+
 /// Planar and trigonal, with whatever orders are given.
 Molecule Trigonal(int centre, int a, int b, int c, int orderA, int orderB, int orderC) {
 	return {"",
@@ -336,6 +346,7 @@ int main(int argc, char ** argv) {
 		return 2;
 	}
 	TestBenzene();
+	TestPuckeredRing();
 	TestOxygens();
 	TestOtherTypes();
 	TestBondList();
