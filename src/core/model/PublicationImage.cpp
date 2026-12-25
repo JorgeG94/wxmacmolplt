@@ -119,6 +119,7 @@ public:
 	std::vector<Primitive> Build() {
 		for (const SceneAtom & atom : scene_.atoms) AddAtom(atom);
 		for (const SceneBond & bond : scene_.bonds) AddBond(bond);
+		for (const SceneFragmentCap & cap : scene_.fragmentCaps) AddCap(cap);
 		return std::move(shapes_);
 	}
 
@@ -140,6 +141,16 @@ private:
 		prim.a = prim.b = ToEye(Vec3(atom.position));
 		prim.radius = atom.drawnRadius;
 		prim.color1 = prim.color2 = StyledColor(atom.color, style_);
+		prim.sphere = true;
+		Add(prim);
+	}
+
+	void AddCap(const SceneFragmentCap & cap) {
+		if (!(cap.radius > 0.0f)) return;
+		Primitive prim;
+		prim.a = prim.b = ToEye(Vec3(cap.position));
+		prim.radius = cap.radius;
+		prim.color1 = prim.color2 = StyledColor(cap.color, style_);
 		prim.sphere = true;
 		Add(prim);
 	}
@@ -265,7 +276,21 @@ private:
 		// An end with no sphere over it is closed, so no tube is open.
 		if (bond.capAtom1 || !HasSphere(*layout.atom1)) prim.caps |= kCapAtStart;
 		if (bond.capAtom2 || !HasSphere(*layout.atom2)) prim.caps |= kCapAtEnd;
-		Add(prim);
+		if (!bond.cut) {
+			Add(prim);
+			return;
+		}
+		// Two stubs of one colour each, closed at the gap.
+		const Vec3 axis = prim.b - prim.a;
+		Primitive first = prim, second = prim;
+		first.b = prim.a + axis * bond.gapStart;
+		first.color2 = first.color1;
+		first.caps |= kCapAtEnd;
+		second.a = prim.a + axis * bond.gapEnd;
+		second.color1 = second.color2;
+		second.caps |= kCapAtStart;
+		Add(first);
+		Add(second);
 	}
 
 	/// Round ended dashes between the surfaces of the two atoms, with a gap at
@@ -293,6 +318,9 @@ private:
 		const Vec3 start = layout.end1 + layout.spread * offset;
 		for (int i = 0; i < count; i++) {
 			const double middle = from + period * (i + 0.4) + dash * 0.5;
+			if (bond.cut && middle + dash * 0.5 > length * bond.gapStart &&
+				middle - dash * 0.5 < length * bond.gapEnd)
+				continue;
 			Primitive prim;
 			prim.a = ToEye(start + axis * (middle - core * 0.5));
 			prim.b = ToEye(start + axis * (middle + core * 0.5));

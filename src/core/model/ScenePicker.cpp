@@ -99,7 +99,7 @@ void TestBond(const Scene & scene, const View & view, const SceneBond & bond,
 									   atom2->position, offsetDirection);
 
 	unsigned int caps = kCapsNone;
-	if (scene.colorBondHalves) {
+	if (scene.colorBondHalves || bond.twoColors) { // as DrawBond does
 		if (bond.capAtom1) caps |= kCapAtStart;
 		if (bond.capAtom2) caps |= kCapAtEnd;
 	} else if (bond.capAtom1 || bond.capAtom2) {
@@ -111,14 +111,23 @@ void TestBond(const Scene & scene, const View & view, const SceneBond & bond,
 		const Vec3 v1 = Vec3(atom1->position) + shift;
 		const Vec3 v2 = Vec3(atom2->position) + shift;
 		if (Length(v2 - v1) <= 0.00001) continue;
-		if (bond.order == BondOrder::kHydrogenBond ||
-			(bond.order == BondOrder::kAromaticBond && pipe == 1)) {
-			TestSphereChain(view, v1, v2, bondSize, id, nearest);
-			continue;
+		const bool chain = bond.order == BondOrder::kHydrogenBond ||
+						   (bond.order == BondOrder::kAromaticBond && pipe == 1);
+		const auto test = [&](const Vec3 & from, const Vec3 & to, unsigned int ends) {
+			if (chain) {
+				TestSphereChain(view, from, to, bondSize, id, nearest);
+				return;
+			}
+			double t = 0.0;
+			if (pipeRadius > 0.0 && Cylinder(view.ray, from, to, pipeRadius, ends, t))
+				nearest.Offer(id, t);
+		};
+		if (bond.cut) { // the gap is not the bond
+			test(v1, v1 + (v2 - v1) * bond.gapStart, caps | kCapAtEnd);
+			test(v1 + (v2 - v1) * bond.gapEnd, v2, caps | kCapAtStart);
+		} else {
+			test(v1, v2, caps);
 		}
-		double t = 0.0;
-		if (pipeRadius > 0.0 && Cylinder(view.ray, v1, v2, pipeRadius, caps, t))
-			nearest.Offer(id, t);
 	}
 }
 

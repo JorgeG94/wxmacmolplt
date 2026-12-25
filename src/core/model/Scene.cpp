@@ -467,6 +467,25 @@ std::string Scene::Dump(void) const {
 			out << "\n";
 		}
 	}
+	// Only when on, for the same reason.
+	if (colorByFragment) {
+		out << "picked_fragments:";
+		for (long index : pickedFragments) out << " " << index;
+		out << "\n";
+		for (const SceneBond & bond : bonds)
+			if (bond.cut)
+				out << "cut_bond " << bond.index << " gap " << bond.gapStart << " " << bond.gapEnd
+					<< "\n";
+		out << "fragment_caps: " << fragmentCaps.size() << "\n";
+		for (const SceneFragmentCap & cap : fragmentCaps) {
+			out << "fragment_cap atom " << cap.atomIndex << " bond " << cap.bondIndex
+				<< " position ";
+			DumpPoint(out, cap.position);
+			out << " radius " << cap.radius << " color ";
+			DumpColor(out, cap.color);
+			out << "\n";
+		}
+	}
 	return out.str();
 }
 
@@ -517,6 +536,27 @@ const double kMinimumSphereRadius = 0.01;
 /// Radius of the rod that shows a bonding site.
 const float kBondSiteRadius = 0.05f;
 
+/// Fragment colours: clear of the grey of unpicked fragments, the slate of
+/// shared atoms and the white of the caps, and readable on white and black.
+const SceneColor kFragmentPalette[] = {{0.16f, 0.62f, 0.60f, 1.0f}, {0.95f, 0.60f, 0.18f, 1.0f},
+									   {0.55f, 0.40f, 0.75f, 1.0f}, {0.52f, 0.74f, 0.25f, 1.0f},
+									   {0.90f, 0.45f, 0.68f, 1.0f}, {0.30f, 0.66f, 0.90f, 1.0f},
+									   {0.72f, 0.52f, 0.30f, 1.0f}, {0.93f, 0.80f, 0.25f, 1.0f},
+									   {0.20f, 0.48f, 0.32f, 1.0f}, {0.66f, 0.66f, 0.90f, 1.0f}};
+const std::size_t kFragmentColorCount = sizeof(kFragmentPalette) / sizeof(kFragmentPalette[0]);
+const SceneColor kSharedAtomColor{0.40f, 0.45f, 0.55f, 1.0f};
+const SceneColor kUnpickedColor{0.80f, 0.80f, 0.80f, 1.0f};
+const SceneColor kCapColor{0.97f, 0.97f, 0.97f, 1.0f};
+
+/// The half width of the gap of a cut bond, as a fraction of the part of the
+/// bond outside the two atoms; wider where caps go into it.
+const float kCutGap = 0.24f;
+const float kCappedCutGap = 0.34f;
+/// Where a cap sits between the middle of the gap (0) and the stub end (1).
+const float kCapInGap = 0.62f;
+/// Cap radius in bond radii.
+const float kCapRadius = 1.9f;
+
 SceneAtom MakeAtom(long index, const mpAtom & atom, const WinPrefs & prefs,
 				   const SceneDisplayState & state) {
 	const short atomType = atom.GetType();
@@ -544,15 +584,29 @@ SceneAtom MakeAtom(long index, const mpAtom & atom, const WinPrefs & prefs,
 	return built;
 }
 
+// Derived geometry is worked out in double and rounded to float once, when it
+// is stored: with float arithmetic, compilers that fuse multiply-add (arm64
+// clang) give other last digits, and scene dumps are compared as text.
+double Distance(const CPoint3D & from, const CPoint3D & to) {
+	const double x = static_cast<double>(to.x) - from.x;
+	const double y = static_cast<double>(to.y) - from.y;
+	const double z = static_cast<double>(to.z) - from.z;
+	return std::sqrt(x * x + y * y + z * z);
+}
+
 /// Position of the colour change along a bond, as a fraction of its length:
 /// the middle of the part between the two atom spheres. A bond too short to
 /// have a direction splits in the middle.
 float SplitFraction(const SceneAtom & atom1, const SceneAtom & atom2) {
-	const float length = (atom2.position - atom1.position).Magnitude();
+	// Float as before, but each square is rounded on its own, so that nothing
+	// can be fused (see Distance).
+	const auto square = [](float v) { return static_cast<float>(static_cast<double>(v) * v); };
+	const CPoint3D d = atom2.position - atom1.position;
+	const float length = std::sqrt(square(d.x) + square(d.y) + square(d.z));
 	if (!(length > 0.00001f)) return 0.5f;
 	const float percent1 = atom1.sphereRadius / length;
 	const float percent2 = atom2.sphereRadius / length;
-	return 0.5 + 0.5 * (percent1 - percent2);
+	return static_cast<float>(0.5 + 0.5 * (percent1 - percent2));
 }
 
 SceneBond MakeBond(long index, long atom1Id, long atom2Id, const Bond & bond,
@@ -608,6 +662,19 @@ void SetSceneStyle(const WinPrefs & prefs, const SceneDisplayState & state, Scen
 	scene.highlightSelection = state.highlightSelection;
 	scene.symmetryEdit = state.symmetryEdit;
 	scene.showBondSites = state.showBondSites;
+	scene.colorByFragment = state.colorByFragment;
+	scene.pickedFragments = state.pickedFragments;
+}
+
+bool SameColor(const SceneColor & a, const SceneColor & b) {
+	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+}
+
+CPoint3D Along(const CPoint3D & from, const CPoint3D & to, double fraction) {
+	const auto mix = [fraction](float a, float b) {
+		return static_cast<float>(a + (static_cast<double>(b) - a) * fraction);
+	};
+	return CPoint3D(mix(from.x, to.x), mix(from.y, to.y), mix(from.z, to.z));
 }
 
 } // namespace
@@ -644,6 +711,7 @@ Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinP
 									   *sceneAtom1, *sceneAtom2, prefs, state));
 	}
 
+	if (scene.colorByFragment) ColorFragments(data, *frame, scene);
 	if (scene.showBondSites) AddBondSites(*frame, scene);
 	return scene;
 }
@@ -669,6 +737,107 @@ Scene SceneBuilder::BuildForDisplay(const MoleculeData & data, const WinPrefs & 
 									const SceneDisplayState & state,
 									const Scene * previous) {
 	return BuildInternal(data, prefs, std::vector<SceneOverlay>(), state, false, previous);
+}
+
+std::vector<SceneColor> SceneBuilder::FragmentColors(const MoleculeData & data) {
+	std::vector<SceneColor> colors;
+	const Frame * frame = data.GetCurrentFramePtr();
+	if (!frame) return colors;
+	const mmp::Fragmentation fragmentation = data.GetFragmentation();
+	const std::vector<std::size_t> indices = mmp::FragmentColorIndices(
+		fragmentation,
+		mmp::MembershipOf(fragmentation, static_cast<std::size_t>(frame->GetNumAtoms())),
+		frame->Bonds, kFragmentColorCount);
+	for (std::size_t index : indices) colors.push_back(kFragmentPalette[index]);
+	return colors;
+}
+
+void SceneBuilder::ColorFragments(const MoleculeData & data, const Frame & frame, Scene & scene) {
+	const mmp::Fragmentation fragmentation = data.GetFragmentation();
+	if (fragmentation.Empty()) return;
+	const std::size_t atomCount = static_cast<std::size_t>(frame.GetNumAtoms());
+	const mmp::FragmentMembership membership = mmp::MembershipOf(fragmentation, atomCount);
+	const std::vector<std::size_t> colorOf =
+		mmp::FragmentColorIndices(fragmentation, membership, frame.Bonds, kFragmentColorCount);
+
+	std::vector<bool> isPicked(fragmentation.fragments.size(), false);
+	bool picking = false;
+	for (long index : scene.pickedFragments) {
+		if (index < 0 || index >= static_cast<long>(isPicked.size())) continue;
+		isPicked[static_cast<std::size_t>(index)] = true;
+		picking = true;
+	}
+	const std::vector<bool> inside =
+		mmp::UnionOfFragments(fragmentation, atomCount, scene.pickedFragments);
+
+	for (SceneAtom & atom : scene.atoms) {
+		const std::vector<long> & holders = membership[static_cast<std::size_t>(atom.index)];
+		if (picking) {
+			atom.color = kUnpickedColor;
+			// A shared atom takes the colour of a picked fragment that holds it.
+			for (long fragment : holders) {
+				if (!isPicked[static_cast<std::size_t>(fragment)]) continue;
+				atom.color = kFragmentPalette[colorOf[static_cast<std::size_t>(fragment)]];
+				break;
+			}
+		} else if (holders.size() > 1) {
+			atom.color = kSharedAtomColor;
+		} else if (holders.size() == 1) {
+			atom.color = kFragmentPalette[colorOf[static_cast<std::size_t>(holders.front())]];
+		}
+	}
+
+	std::vector<std::pair<long, long>> capped; // kept atom, atom gone
+	if (picking) {
+		for (const mmp::FragmentCap & cap :
+			 mmp::HydrogenCaps(fragmentation, membership, scene.pickedFragments))
+			capped.emplace_back(cap.kept, cap.gone);
+		std::sort(capped.begin(), capped.end());
+	}
+	const float halfGap = picking && fragmentation.hydrogenCaps ? kCappedCutGap : kCutGap;
+
+	for (SceneBond & bond : scene.bonds) {
+		const SceneAtom * atom1 = scene.FindAtom(bond.atom1);
+		const SceneAtom * atom2 = scene.FindAtom(bond.atom2);
+		if (!atom1 || !atom2) continue;
+		const std::size_t a = static_cast<std::size_t>(bond.atom1);
+		const std::size_t b = static_cast<std::size_t>(bond.atom2);
+		// Bonds between atoms of no fragment keep their colours until
+		// something is picked.
+		if (picking || !membership[a].empty() || !membership[b].empty()) {
+			bond.color1 = atom1->color;
+			bond.color2 = atom2->color;
+			bond.twoColors = !SameColor(bond.color1, bond.color2);
+			if (picking && !(inside[a] && inside[b])) bond.sphereColor = kUnpickedColor;
+		}
+		if (!mmp::IsCutBond(membership, bond.atom1, bond.atom2, bond.order) ||
+			(inside[a] && inside[b]))
+			continue;
+		const double length = Distance(atom1->position, atom2->position);
+		if (!(length > 0.00001)) continue;
+		// The gap is centred on the part of the bond outside the atoms.
+		const double from = atom1->drawnRadius / length;
+		const double to = 1.0 - atom2->drawnRadius / length;
+		const double middle = 0.5 * (from + to);
+		const double gap = std::max(0.0, to - from) * halfGap;
+		bond.cut = true;
+		bond.gapStart = static_cast<float>(std::clamp(middle - gap, 0.0, 1.0));
+		bond.gapEnd = static_cast<float>(std::clamp(middle + gap, 0.0, 1.0));
+
+		const bool first = std::binary_search(capped.begin(), capped.end(),
+											  std::make_pair(bond.atom1, bond.atom2));
+		const bool second = std::binary_search(capped.begin(), capped.end(),
+											   std::make_pair(bond.atom2, bond.atom1));
+		if (!bond.visible || (!first && !second)) continue;
+		SceneFragmentCap cap;
+		cap.atomIndex = first ? bond.atom1 : bond.atom2;
+		cap.bondIndex = bond.index;
+		cap.position =
+			Along(atom1->position, atom2->position, middle + (first ? -gap : gap) * kCapInGap);
+		cap.radius = bond.radius * kCapRadius;
+		cap.color = kCapColor;
+		scene.fragmentCaps.push_back(cap);
+	}
 }
 
 void SceneBuilder::AddBondSites(const Frame & frame, Scene & scene) {

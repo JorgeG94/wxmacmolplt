@@ -122,7 +122,8 @@ void TestAtomChanges() {
 	CHECK(Discards([](MoleculeData &, Frame & f) {
 		std::vector<mpAtom> atoms = f.GetAtoms();
 		atoms.pop_back();
-		f.RestoreAtomsAndBonds(atoms, f.GetBonds(), f.GetSpecialAtomOffsets());
+		f.RestoreAtomsAndBonds(atoms, f.GetBonds(), f.GetSpecialAtomOffsets(),
+							   f.GetFrameFragmentation());
 	}));
 
 	// What leaves the atom list alone keeps the data.
@@ -133,7 +134,8 @@ void TestAtomChanges() {
 	CHECK(!Discards([](MoleculeData & d, Frame &) { d.ReorderAtomList(1, 1); }));
 	CHECK(!Discards([](MoleculeData &, Frame & f) {
 		const std::vector<mpAtom> atoms = f.GetAtoms();
-		f.RestoreAtomsAndBonds(atoms, f.GetBonds(), f.GetSpecialAtomOffsets());
+		f.RestoreAtomsAndBonds(atoms, f.GetBonds(), f.GetSpecialAtomOffsets(),
+							   f.GetFrameFragmentation());
 	}));
 }
 

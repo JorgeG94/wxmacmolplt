@@ -94,6 +94,15 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_hessian_modes_test PRIVATE /WX)
     endif()
     add_test(NAME core/hessian-modes COMMAND core_hessian_modes_test)
+    # Fragments of metalquicha decks and FMO ids, and how they follow edits.
+    add_executable(core_fragmentation_test tests/core/core_fragmentation_test.cpp)
+    target_link_libraries(core_fragmentation_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_fragmentation_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/fragmentation
+        COMMAND core_fragmentation_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs)
     # metalquicha and terco files, and the trajectory xyz both write.
     add_executable(core_program_readers_test tests/core/core_program_readers_test.cpp)
     target_link_libraries(core_program_readers_test PRIVATE macmolplt_core)
