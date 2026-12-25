@@ -1402,6 +1402,18 @@ void GLRenderBackend::DrawMoleculeCoreGL(const Scene & scene, const Camera & cam
 		}
 	}
 
+	// The hydrogen caps of the picked fragments, also in wireframe.
+	for (const SceneFragmentCap & cap : scene.fragmentCaps) {
+		glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, l_specular);
+		glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, l_shininess);
+		SetSceneColor(cap.color);
+		glPushMatrix(); // cap
+		glTranslatef(cap.position.x, cap.position.y, cap.position.z);
+		glScalef(cap.radius, cap.radius, cap.radius);
+		glCallList(sphereList_);
+		glPopMatrix(); // cap
+	}
+
 	GLdouble modelview[16];
 	GLdouble proj[16];
 	GLint viewport[4];
@@ -2534,12 +2546,23 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 		glPushMatrix(); // bond pipe
 		glMultMatrixf((const GLfloat *) &rotMat);
 
+		// A cut bond is drawn as its two stubs, each closed at the gap.
+		const float gapStart = length * bond.gapStart;
+		const float gapEnd = length * bond.gapEnd;
+
 		// Both hydrogen bonds and one part of the aromatic bond and drawn
 		// as a line of spheres.
 		if (bond.order == BondOrder::kHydrogenBond ||
 			(bond.order == BondOrder::kAromaticBond && ipipe == 1)) {
-			DrawPipeSpheres(bond.sphereColor, length, BondSize, bond.subdued,
+			DrawPipeSpheres(bond.sphereColor, bond.cut ? gapStart : length, BondSize, bond.subdued,
 							sphere_list);
+			if (bond.cut) {
+				glPushMatrix(); // second stub
+				glTranslatef(0.0f, 0.0f, gapEnd);
+				DrawPipeSpheres(bond.sphereColor, length - gapEnd, BondSize, bond.subdued,
+								sphere_list);
+				glPopMatrix(); // second stub
+			}
 			glPopMatrix(); // bond pipe
 			continue;
 		}
@@ -2552,9 +2575,18 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 			glPolygonStipple(stippleMask);
 			
 			glColor3f(0.0f, 0.0f, 0.0f);
-			DrawPipeCylinder(length, quadric,
-							 scene.atomStyle == SceneAtomStyle::Wireframe ? 3 : 0,
-							 sphere_list, tmpBondSize * 1.01f, Quality);
+			const unsigned int ends = scene.atomStyle == SceneAtomStyle::Wireframe ? 3 : 0;
+			if (bond.cut) {
+				DrawPipeCylinder(gapStart, quadric, ends | 2, sphere_list, tmpBondSize * 1.01f,
+								 Quality);
+				glPushMatrix(); // second stub
+				glTranslatef(0.0f, 0.0f, gapEnd);
+				DrawPipeCylinder(length - gapEnd, quadric, ends | 1, sphere_list,
+								 tmpBondSize * 1.01f, Quality);
+				glPopMatrix(); // second stub
+			} else {
+				DrawPipeCylinder(length, quadric, ends, sphere_list, tmpBondSize * 1.01f, Quality);
+			}
 
 			glDisable(GL_POLYGON_STIPPLE);
 
@@ -2562,7 +2594,17 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 
 		// We may need to draw two cylinders if the user wants the bonds
 		// colored according to their element.
-		if (scene.colorBondHalves) {
+		if (bond.cut) {
+			SetSceneColor(bond.color1);
+			DrawPipeCylinder(gapStart, quadric, (bond.capAtom1 ? 1 : 0) | 2, sphere_list,
+							 tmpBondSize, Quality);
+			glPushMatrix(); // second stub
+			glTranslatef(0.0f, 0.0f, gapEnd);
+			SetSceneColor(bond.color2);
+			DrawPipeCylinder(length - gapEnd, quadric, (bond.capAtom2 ? 2 : 0) | 1, sphere_list,
+							 tmpBondSize, Quality);
+			glPopMatrix(); // second stub
+		} else if (scene.colorBondHalves || bond.twoColors) {
 			// Center the color change at the middle of the visible part of the
 			// bond.
 			const float centerPercent = bond.splitFraction;
@@ -2584,7 +2626,7 @@ void DrawBond(const Scene & scene, const SceneBond & bond,
 			glPopMatrix(); // halfway point
 
 		}
-		
+
 		// We only need to draw one cylinder the whole length of a bond since
 		// the user's not interested in coloring each half differently.
 		else {

@@ -167,6 +167,18 @@ static bool ApplyBaseRenderStyle(MolDisplayWin * win, const wxString & style) {
 		}
 		wxCommandEvent event;
 		win->menuBuilderSymmetryEdit(event);
+	} else if (value == "fragments" || value == "fragment-picked") {
+		prefs->DrawWireFrame(false);
+		prefs->ShowAtomicSymbolLabels(false);
+		prefs->ShowAtomNumberLabels(false);
+		prefs->DisplayGradient(false);
+		if (!data || !data->HasFragmentation()) {
+			fprintf(stderr, "render-image: style 'fragments' needs fragments\n");
+			return false;
+		}
+		// The picked style shows the second fragment, as scene_dump does.
+		win->SetFragmentView(true, value == "fragment-picked" ? std::vector<long>{1}
+															  : std::vector<long>());
 	} else if (value == "bond-sites") {
 		// The builder's edit mode with its bonding sites shown. A lone carbon
 		// is added beside the molecule, since a complete molecule has no free
@@ -371,10 +383,19 @@ static int RunRenderImage(std::list<MolDisplayWin *> & windows) {
 }
 
 /// A publication preset name, optionally followed by +wireframe (wireframe
-/// atoms, as --render-image's) and +transparent (a transparent background).
+/// atoms, as --render-image's), +transparent (a transparent background),
+/// +fragments or +fragment-picked (--render-image's styles of those names) and,
+/// last, +rotated (as --render-image's).
 static bool ParsePublicationStyle(const wxString & name, PublicationImageOptions & options,
-								  bool & wireframe) {
+								  bool & wireframe, bool & rotated, SceneDisplayState & display) {
 	wxString preset = name.Lower();
+	rotated = preset.EndsWith("+rotated", &preset);
+	if (preset.EndsWith("+fragments", &preset)) {
+		display.colorByFragment = true;
+	} else if (preset.EndsWith("+fragment-picked", &preset)) {
+		display.colorByFragment = true;
+		display.pickedFragments = {1};
+	}
 	options.transparentBackground = preset.EndsWith("+transparent", &preset);
 	wireframe = preset.EndsWith("+wireframe", &preset);
 	if (preset == "soft")
@@ -394,8 +415,9 @@ static int RunPublicationImage(std::list<MolDisplayWin *> & windows) {
 	PublicationImageOptions options;
 	options.width = gRenderWidth;
 	options.height = gRenderHeight;
-	bool wireframe = false;
-	if (!ParsePublicationStyle(gRenderStyle, options, wireframe)) {
+	bool wireframe = false, rotated = false;
+	SceneDisplayState display;
+	if (!ParsePublicationStyle(gRenderStyle, options, wireframe, rotated, display)) {
 		fprintf(stderr, "publication-image: unknown preset '%s' (soft, flat or glossy)\n",
 				(const char *)gRenderStyle.mb_str(wxConvUTF8));
 		return 3;
@@ -408,7 +430,12 @@ static int RunPublicationImage(std::list<MolDisplayWin *> & windows) {
 		return 2;
 	}
 	if (wireframe) win->GetPrefs()->DrawWireFrame(true);
-	const Scene scene = SceneBuilder::BuildForDisplay(*win->GetData(), *win->GetPrefs());
+	if (rotated) win->GetData()->RotateToPrincipleOrientation(win->GetPrefs());
+	if (display.colorByFragment && !win->GetData()->HasFragmentation()) {
+		fprintf(stderr, "publication-image: the file has no fragments\n");
+		return 3;
+	}
+	const Scene scene = SceneBuilder::BuildForDisplay(*win->GetData(), *win->GetPrefs(), display);
 	for (const std::string & name : PublicationImageOmissions(scene))
 		fprintf(stderr, "publication-image: not drawn: %s\n", name.c_str());
 	const RenderedImage rendered = RenderPublicationImage(
