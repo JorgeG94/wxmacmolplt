@@ -1508,8 +1508,8 @@ std::vector<Rule> AnalysisRules() {
 			second(j);
 		});
 	};
-	const auto add = [&rules, p](const char * name, Change refused, const char * sentence,
-								 Change allowed) {
+	const auto add = [&rules](const char * name, Change refused, const char * sentence,
+							  Change allowed) {
 		rules.push_back({name, p, std::move(refused), sentence, std::move(allowed)});
 	};
 	const Change gfn = [](Job & j) { Method(j, InputMethod::Gfn2Xtb); };
