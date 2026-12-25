@@ -77,6 +77,11 @@ private:
 		bool bondingAnalysis = false;
 		bool relaxedDensity = false;
 		bool optimization = false;
+		// Of the optimization.
+		bool minimizer = false; ///< else the transition state search
+		bool hessianUpdate = false;
+		bool initialHessian = false;
+		bool lineSearch = false;
 		bool thermochemistry = false;
 		bool symmetryNumber = false;
 	};
@@ -140,11 +145,17 @@ private:
 	mmp::InputProgram Program() const;
 	mmp::InputTask Task() const;
 	mmp::InputMethod Method() const;
+	mmp::Minimizer Minimizer() const;
+	mmp::HessianUpdate HessianUpdate() const;
+	/// The choices of the optimization; the numbers are left at their defaults.
+	mmp::ProgramInput::Optimization OptimizerChoices() const;
 
 	void OnChange(wxCommandEvent & event);
 	void OnTask(wxCommandEvent & event);
 	void OnMethod(wxCommandEvent & event);
 	void OnFunctional(wxCommandEvent & event);
+	void OnMinimizer(wxCommandEvent & event);
+	void OnHessianUpdate(wxCommandEvent & event);
 	void OnSave(wxCommandEvent & event);
 	void OnCopy(wxCommandEvent & event);
 	void OnExecutable(wxCommandEvent & event);
@@ -164,9 +175,13 @@ private:
 	mmp::InputTask wantedTask_ = mmp::InputTask::Energy;
 	mmp::InputMethod wantedMethod_ = mmp::InputMethod::HartreeFock;
 	wxString wantedFunctional_;
-	std::vector<mmp::InputTask> tasks_;     ///< the entries of taskChoice_
-	std::vector<mmp::InputMethod> methods_; ///< the entries of methodChoice_
-	std::vector<std::string> pageTexts_;    ///< the text of each preview page
+	mmp::Minimizer wantedMinimizer_ = mmp::Minimizer::Lbfgs;
+	mmp::HessianUpdate wantedUpdate_ = mmp::HessianUpdate::ProgramDefault;
+	std::vector<mmp::InputTask> tasks_;       ///< the entries of taskChoice_
+	std::vector<mmp::InputMethod> methods_;   ///< the entries of methodChoice_
+	std::vector<mmp::Minimizer> minimizers_;  ///< the entries of minimizerChoice_
+	std::vector<mmp::HessianUpdate> updates_; ///< the entries of updateChoice_
+	std::vector<std::string> pageTexts_;      ///< the text of each preview page
 	bool blocked_ = true;
 
 	wxNotebook * pages_ = nullptr;            ///< of the two pages below
@@ -239,6 +254,18 @@ private:
 	wxCheckBox * relaxedCheck_ = nullptr;
 
 	wxStaticBoxSizer * optimizationBox_ = nullptr;
+	wxChoice * targetChoice_ = nullptr;
+	wxStaticText * minimizerLabel_ = nullptr;
+	wxChoice * minimizerChoice_ = nullptr;
+	wxStaticText * saddleLabel_ = nullptr;
+	wxChoice * saddleChoice_ = nullptr;
+	wxChoice * coordinatesChoice_ = nullptr;
+	wxStaticText * initialHessianLabel_ = nullptr;
+	wxChoice * initialHessianChoice_ = nullptr;
+	wxStaticText * updateLabel_ = nullptr;
+	wxChoice * updateChoice_ = nullptr;
+	wxStaticText * lineSearchLabel_ = nullptr;
+	wxChoice * lineSearchChoice_ = nullptr;
 	wxTextCtrl * stepsText_ = nullptr;
 	wxTextCtrl * gradientText_ = nullptr;
 

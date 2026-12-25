@@ -369,6 +369,8 @@ Json Keywords(const ProgramInput & input, bool ecp) {
 		if (input.optimization.maxSteps) optimization["max_steps"] = *input.optimization.maxSteps;
 		if (input.optimization.gradientTolerance)
 			optimization["gradient_tolerance"] = *input.optimization.gradientTolerance;
+		for (const auto & [key, word] : OptimizerKeywords(input.program, input.optimization))
+			optimization[key] = word;
 		if (!optimization.empty()) keywords["optimization"] = optimization;
 	}
 
@@ -490,6 +492,13 @@ void CheckMqc(const ProgramInput & input, const InputGeometry & geometry, Issues
 			issues.Block("Open-shell RI-MP2 with a density-fitted SCF gives energies only. Turn "
 						 "density fitting off or choose Energy.");
 	}
+
+	const ProgramInput::Optimization & optimization = input.optimization;
+	if (Optimizes(input.task) && optimization.target == OptimizationTarget::TransitionState &&
+		optimization.saddleMethod == SaddleMethod::Prfo &&
+		optimization.coordinates == OptimizationCoordinates::Cartesian)
+		issues.Remark("In Cartesian coordinates metalquicha's P-RFO tends to follow a rotation of "
+					  "the molecule and not converge. Use DLC, or HDLC for several molecules.");
 
 	CheckSolvation(input, issues);
 	CheckExcitedStates(input, issues);

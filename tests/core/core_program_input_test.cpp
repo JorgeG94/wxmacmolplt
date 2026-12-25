@@ -1367,6 +1367,186 @@ void TestPolarizabilityFunctions() {
 	CHECK(!blocked(znh2, "3-21g", false));
 }
 
+// --- The optimizer -----------------------------------------------------------
+
+/// The optimization settings of the file; "" when there are none.
+std::string OptimizerText(const Job & job) {
+	const std::string text = Text(job);
+	const bool terco = job.input.program == InputProgram::Terco;
+	const std::string open = terco ? "[opt]\n" : "\"optimization\": {\n";
+	const std::size_t from = text.find(open);
+	if (from == std::string::npos) return std::string();
+	const std::size_t start = from + open.size();
+	return text.substr(start, text.find(terco ? "\n\n" : "\n    }", start) - start);
+}
+
+void TestOptimizerText() {
+	using Optimization = ProgramInput::Optimization;
+	const auto same = [](InputProgram program, const std::function<void(Optimization &)> & set,
+						 const char * expected, int line) {
+		Job job = Make(program);
+		job.input.task = InputTask::Optimize;
+		set(job.input.optimization);
+		if (!Sentences(job, true).empty()) {
+			std::printf("FAIL  line %d: refused:\n%s", line, Sentences(job, true).c_str());
+			failures++;
+		}
+		Same(OptimizerText(job), expected, line);
+		// Of an optimization only.
+		job.input.task = InputTask::Gradient;
+		Same(OptimizerText(job), "", line);
+	};
+	const InputProgram mqc = InputProgram::Metalquicha, terco = InputProgram::Terco;
+
+	for (InputProgram program : {mqc, terco}) same(program, [](Optimization &) {}, "", __LINE__);
+
+	const std::pair<Minimizer, const char *> minimizers[] = {
+		{Minimizer::ConjugateGradient, "cg"},  {Minimizer::ConjugateGradientAuto, "cg-auto"},
+		{Minimizer::SteepestDescent, "sd"},    {Minimizer::NewtonRaphson, "nr"},
+		{Minimizer::DampedDynamics, "damped"}, {Minimizer::Stochastic, "stochastic"},
+		{Minimizer::Genetic, "genetic"}};
+	for (const auto & [minimizer, word] : minimizers) {
+		const auto set = [m = minimizer](Optimization & o) { o.minimizer = m; };
+		same(terco, set, (std::string("algorithm = \"") + word + "\"").c_str(), __LINE__);
+		if (Offers(mqc, minimizer))
+			same(mqc, set, (std::string("      \"algorithm\": \"") + word + "\"").c_str(),
+				 __LINE__);
+	}
+	CHECK(!Offers(mqc, Minimizer::Stochastic) && !Offers(mqc, Minimizer::Genetic));
+
+	const std::pair<OptimizationCoordinates, const char *> coordinates[] = {
+		{OptimizationCoordinates::Hdlc, "hdlc"},
+		{OptimizationCoordinates::HdlcTc, "hdlc-tc"},
+		{OptimizationCoordinates::Dlc, "dlc"},
+		{OptimizationCoordinates::DlcTc, "dlc-tc"}};
+	for (const auto & [system, word] : coordinates) {
+		const auto set = [c = system](Optimization & o) { o.coordinates = c; };
+		same(terco, set, (std::string("coordinates = \"") + word + "\"").c_str(), __LINE__);
+		same(mqc, set, (std::string("      \"coordinates\": \"") + word + "\"").c_str(), __LINE__);
+	}
+
+	// terco refuses an algorithm beside a saddle; metalquicha needs one for P-RFO.
+	const auto prfo = [](Optimization & o) {
+		o.target = OptimizationTarget::TransitionState;
+		o.minimizer = Minimizer::SteepestDescent; // not of this target
+		o.lineSearch = LineSearch::Scaling;       // nor this
+		o.hessianUpdate = HessianUpdate::Bofill;
+		o.initialHessian = InitialHessian::DlFind; // not of metalquicha
+	};
+	same(terco, prfo,
+		 "target = \"saddle\"\ninitial_hessian = \"dlfind\"\nhessian_update = \"bofill\"",
+		 __LINE__);
+	same(mqc, prfo,
+		 "      \"target\": \"saddle\",\n      \"algorithm\": \"prfo\",\n"
+		 "      \"hessian_update\": \"bofill\"",
+		 __LINE__);
+	const auto dimer = [prfo](Optimization & o) {
+		prfo(o);
+		o.saddleMethod = SaddleMethod::Dimer;
+	};
+	same(terco, dimer, "target = \"saddle\"\nsaddle_method = \"dimer\"", __LINE__);
+	same(mqc, dimer, "      \"target\": \"saddle\",\n      \"saddle_method\": \"dimer\"", __LINE__);
+
+	const std::pair<HessianUpdate, const char *> updates[] = {{HessianUpdate::None, "none"},
+															  {HessianUpdate::Powell, "powell"},
+															  {HessianUpdate::Bfgs, "bfgs"}};
+	for (const auto & [update, word] : updates) {
+		const auto set = [u = update](Optimization & o) {
+			o.minimizer = Minimizer::NewtonRaphson;
+			o.hessianUpdate = u;
+		};
+		const std::string name = word;
+		same(terco, set, ("algorithm = \"nr\"\nhessian_update = \"" + name + "\"").c_str(),
+			 __LINE__);
+		if (Offers(mqc, update))
+			same(mqc, set,
+				 ("      \"algorithm\": \"nr\",\n      \"hessian_update\": \"" + name + "\"")
+					 .c_str(),
+				 __LINE__);
+		// L-BFGS holds none.
+		const auto unused = [u = update](Optimization & o) { o.hessianUpdate = u; };
+		for (InputProgram program : {mqc, terco}) same(program, unused, "", __LINE__);
+	}
+	CHECK(!Offers(mqc, HessianUpdate::Bfgs));
+
+	const std::pair<LineSearch, const char *> searches[] = {
+		{LineSearch::EnergyTrust, "energy-trust"},
+		{LineSearch::GradientTrust, "gradient-trust"},
+		{LineSearch::Scaling, "scaling"}};
+	for (const auto & [search, word] : searches) {
+		const auto set = [s = search](Optimization & o) { o.lineSearch = s; };
+		same(terco, set, (std::string("line_search = \"") + word + "\"").c_str(), __LINE__);
+		same(mqc, set, "", __LINE__);
+	}
+
+	same(
+		terco,
+		[](Optimization & o) {
+			o.maxSteps = 20;
+			o.coordinates = OptimizationCoordinates::Hdlc;
+		},
+		"max_steps = 20\ncoordinates = \"hdlc\"", __LINE__);
+}
+
+void TestOptimizerRules() {
+	const auto blocked = [](InputProgram program, const Change & set) {
+		Job job = Make(program);
+		job.input.task = InputTask::Optimize;
+		set(job);
+		return Sentences(job, true);
+	};
+	const auto noted = [](InputProgram program, const Change & set) {
+		Job job = Make(program);
+		job.input.task = InputTask::Optimize;
+		set(job);
+		return Sentences(job, false);
+	};
+	const InputProgram mqc = InputProgram::Metalquicha, terco = InputProgram::Terco;
+	const Change prfo = [](Job & j) {
+		j.input.optimization.target = OptimizationTarget::TransitionState;
+	};
+	const Change genetic = [](Job & j) { j.input.optimization.minimizer = Minimizer::Genetic; };
+	CHECK(Has(blocked(mqc, genetic), "optimization algorithm"));
+	CHECK(Has(noted(terco, genetic), "thousands of gradients"));
+	const Change bfgs = [prfo](Job & j) {
+		prfo(j);
+		j.input.optimization.hessianUpdate = HessianUpdate::Bfgs;
+	};
+	CHECK(Has(blocked(mqc, bfgs), "Hessian update"));
+	CHECK(blocked(terco, bfgs).empty());
+
+	// terco has no coupled cluster or excited-state Hessian to start from.
+	const Change newton = [](Job & j) {
+		j.input.optimization.minimizer = Minimizer::NewtonRaphson;
+	};
+	for (const Change & search : {prfo, newton})
+		for (const Change & method : {Change([](Job & j) { Method(j, InputMethod::RiCcsd); }),
+									  Change([](Job & j) { Excite(j); })}) {
+			const Change both = [search, method](Job & j) {
+				method(j);
+				search(j);
+			};
+			CHECK(Has(blocked(terco, both), "initial Hessian"));
+			CHECK(blocked(terco, [both](Job & j) {
+					  both(j);
+					  j.input.optimization.initialHessian = InitialHessian::DlFind;
+				  }).empty());
+			CHECK(blocked(terco, method).empty());
+		}
+
+	const auto in = [](const Change & search, OptimizationCoordinates coordinates) {
+		return Change([search, coordinates](Job & j) {
+			search(j);
+			j.input.optimization.coordinates = coordinates;
+		});
+	};
+	CHECK(Has(noted(mqc, prfo), "rotation"));
+	CHECK(!Has(noted(terco, prfo), "rotation"));
+	CHECK(noted(mqc, in(prfo, OptimizationCoordinates::Hdlc)).empty());
+	CHECK(Has(noted(mqc, in(prfo, OptimizationCoordinates::Dlc)), "single connected"));
+	CHECK(noted(mqc, newton).empty());
+}
+
 // --- The analyses of the density (metalquicha) -------------------------------
 
 /// The "properties" block of the deck; "" when there is none.
@@ -1841,6 +2021,8 @@ int main(int argc, char ** argv) {
 	TestAngularMomentumRemarks();
 	TestFittedCorrelation();
 	TestPolarizabilityFunctions();
+	TestOptimizerText();
+	TestOptimizerRules();
 	RunRules(HeavyElementRules());
 	TestAbsent();
 	RunRules(CommonRules(InputProgram::Metalquicha));

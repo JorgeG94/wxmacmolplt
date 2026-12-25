@@ -418,6 +418,21 @@ bool MoreElectronsThanFunctions(const ProgramInput & input, const InputGeometry 
 	return false;
 }
 
+/// What terco cannot do with the optimizer's settings.
+void CheckOptimizer(const ProgramInput & input, Issues & issues) {
+	if (!Optimizes(input.task)) return;
+	const ProgramInput::Optimization & optimization = input.optimization;
+	if (HoldsHessian(optimization) && optimization.initialHessian == InitialHessian::Program &&
+		(IsCoupledCluster(input.method) || input.excitedStates.enabled))
+		issues.Block("terco has no Hessian of its own to start this search with for coupled "
+					 "cluster or excited states. Set the initial Hessian to DL-FIND's.");
+	if (optimization.target == OptimizationTarget::Minimum &&
+		(optimization.minimizer == Minimizer::Stochastic ||
+		 optimization.minimizer == Minimizer::Genetic))
+		issues.Remark("A global search can take thousands of gradients.");
+	issues.Remark("Geometry optimization needs a terco built with DL-FIND.");
+}
+
 } // namespace
 
 void CheckTerco(const ProgramInput & input, const InputGeometry & geometry, Issues & issues) {
@@ -469,8 +484,7 @@ void CheckTerco(const ProgramInput & input, const InputGeometry & geometry, Issu
 	CheckEcp(input, geometry, issues);
 	if (!IsXtb(method)) CheckAngularMomentum(input, geometry, issues);
 
-	if (Optimizes(input.task))
-		issues.Remark("Geometry optimization needs a terco built with DL-FIND.");
+	CheckOptimizer(input, issues);
 	if (RunsFrequencies(input.task) && input.thermochemistry.symmetryNumber == 1)
 		issues.Remark("The entropy uses rotational symmetry number 1. Set it for a symmetric "
 					  "molecule.");
@@ -558,6 +572,8 @@ std::vector<InputFile> WriteTerco(const ProgramInput & input, const InputGeometr
 			add("max_steps", std::to_string(*input.optimization.maxSteps));
 		if (input.optimization.gradientTolerance)
 			add("gradient_tol", FloatText(*input.optimization.gradientTolerance));
+		for (const auto & [key, word] : OptimizerKeywords(input.program, input.optimization))
+			add(key, Quoted(word));
 	}
 	close("opt");
 
