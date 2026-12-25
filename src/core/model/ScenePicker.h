@@ -3,17 +3,9 @@
 
 #include "Camera.h"
 #include "Geometries.h"
+#include "RayShapes.h"
 #include "Scene.h"
 #include "ScenePick.h"
-
-/// Which ends of a cylinder carry a sphere of the cylinder's radius (the
-/// bond pipes of the renderer: DrawPipeCylinder's end caps). Combine with |.
-enum CylinderCaps : unsigned int {
-	kCapsNone = 0,
-	kCapAtStart = 1,
-	kCapAtEnd = 2,
-	kCapsBoth = 3
-};
 
 /// Picks what is under a window position with the CPU, from the scene's
 /// records alone: no OpenGL, no drawing. The shapes are those the renderer

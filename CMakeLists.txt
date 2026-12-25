@@ -111,6 +111,13 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/program-input
         COMMAND core_program_input_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+    # How metalquicha and terco are run and their output shown.
+    add_executable(core_program_run_test tests/core/core_program_run_test.cpp)
+    target_link_libraries(core_program_run_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_program_run_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/program-run COMMAND core_program_run_test)
     # Compile-only: each header listed is the first include of its own file.
     add_executable(core_headers_test tests/core/headers/main.cpp
         tests/core/headers/first_xml.cpp tests/core/headers/first_gradient.cpp
@@ -379,6 +386,13 @@ if(MMP_BUILD_TESTS)
             ${PROJECT_SOURCE_DIR}/samples/water.log
             ${PROJECT_SOURCE_DIR}/tests/golden/inputs/ethanol.pdb)
 
+    add_executable(core_publication_image_test tests/core/core_publication_image_test.cpp)
+    target_link_libraries(core_publication_image_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_publication_image_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/publication-image COMMAND core_publication_image_test)
+
     add_executable(core_scene_records_test tests/core/core_scene_records_test.cpp)
     target_link_libraries(core_scene_records_test PRIVATE macmolplt_core)
     if(MSVC)
@@ -569,6 +583,23 @@ if(MMP_BUILD_TESTS)
                         ${name})
             endif()
         endforeach()
+        file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/publication_manifest.txt
+            MMP_PUBLICATION_LINES)
+        foreach(line IN LISTS MMP_PUBLICATION_LINES)
+            string(REGEX REPLACE "#.*" "" line "${line}")
+            string(STRIP "${line}" entry)
+            if(entry)
+                string(REPLACE "|" ";" fields "${entry}")
+                list(GET fields 0 input)
+                list(GET fields 1 style)
+                list(GET fields 2 name)
+                add_test(NAME publication/${name}
+                    COMMAND Python3::Interpreter
+                        ${PROJECT_SOURCE_DIR}/tests/golden/run_render_goldens.py
+                        --app $<TARGET_FILE:wxmacmolplt> --publication
+                        --check ${input} ${style} ${name})
+            endif()
+        endforeach()
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             # --render-image must not depend on the system appearance: the same
             # image, drawn under a dark GTK theme, matches the reference
@@ -590,7 +621,7 @@ if(MMP_BUILD_TESTS)
         # test at a time; tests that need no display still run in parallel.
         get_directory_property(MMP_ALL_TESTS TESTS)
         foreach(test IN LISTS MMP_ALL_TESTS)
-            if(test MATCHES "^(golden-app|render)/")
+            if(test MATCHES "^(golden-app|publication|render)/")
                 set_tests_properties(${test} PROPERTIES RESOURCE_LOCK mmp_display)
             endif()
         endforeach()

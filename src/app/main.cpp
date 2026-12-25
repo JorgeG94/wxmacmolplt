@@ -33,6 +33,7 @@
 #include "GLTextRenderer.h"
 #include "build_palette.h"
 #include "GoldenDump.h"
+#include "PublicationImage.h"
 #include "ScenePick.h"
 #include "WxCoreConvert.h"
 #include "ProgressDialog.h"
@@ -53,6 +54,9 @@ static wxString gRenderInput, gRenderStyle, gRenderOutput;
 static int gRenderWidth = 800;
 static int gRenderHeight = 600;
 static int gRenderExitCode = 1;
+/// --publication-image: a headless run like --render-image (which gRenderImageMode
+/// is also set for), drawn by the core's ray tracer.
+static bool gPublicationImageMode = false;
 
 #ifdef __WXMAC__
 void MacIgnoreSavedWindowState(void);	// MacHeadless.mm
@@ -367,6 +371,63 @@ static int RunRenderImage(std::list<MolDisplayWin *> & windows) {
 	return 0;
 }
 
+/// A publication preset name, optionally followed by +wireframe (wireframe
+/// atoms, as --render-image's) and +transparent (a transparent background).
+static bool ParsePublicationStyle(const wxString & name, PublicationImageOptions & options,
+								  bool & wireframe) {
+	wxString preset = name.Lower();
+	options.transparentBackground = preset.EndsWith("+transparent", &preset);
+	wireframe = preset.EndsWith("+wireframe", &preset);
+	if (preset == "soft")
+		options.style = MakePublicationStyle(PublicationPreset::Soft);
+	else if (preset == "flat")
+		options.style = MakePublicationStyle(PublicationPreset::Flat);
+	else if (preset == "glossy")
+		options.style = MakePublicationStyle(PublicationPreset::Glossy);
+	else
+		return false;
+	return true;
+}
+
+/// Opens the file and writes the view its window would have as a publication
+/// image. The window is never shown and nothing uses OpenGL.
+static int RunPublicationImage(std::list<MolDisplayWin *> & windows) {
+	PublicationImageOptions options;
+	options.width = gRenderWidth;
+	options.height = gRenderHeight;
+	bool wireframe = false;
+	if (!ParsePublicationStyle(gRenderStyle, options, wireframe)) {
+		fprintf(stderr, "publication-image: unknown preset '%s' (soft, flat or glossy)\n",
+				(const char *)gRenderStyle.mb_str(wxConvUTF8));
+		return 3;
+	}
+	MolDisplayWin * win = new MolDisplayWin(gRenderInput);
+	windows.push_back(win);
+	if (win->OpenFile(gRenderInput) <= 0) {
+		fprintf(stderr, "publication-image: cannot open %s\n",
+				(const char *)gRenderInput.mb_str(wxConvUTF8));
+		return 2;
+	}
+	if (wireframe) win->GetPrefs()->DrawWireFrame(true);
+	const Scene scene = SceneBuilder::BuildForDisplay(*win->GetData(), *win->GetPrefs());
+	for (const std::string & name : PublicationImageOmissions(scene))
+		fprintf(stderr, "publication-image: not drawn: %s\n", name.c_str());
+	const RenderedImage rendered = RenderPublicationImage(
+		scene, win->GetCanvas()->MakeCamera(options.width, options.height), options);
+	if (!rendered.IsValid()) {
+		fprintf(stderr, "publication-image: cannot render %s\n",
+				(const char *)gRenderInput.mb_str(wxConvUTF8));
+		return 4;
+	}
+	const wxImage image = ToWxImage(rendered, options.transparentBackground);
+	if (!image.SaveFile(gRenderOutput, wxBITMAP_TYPE_PNG)) {
+		fprintf(stderr, "publication-image: cannot write %s\n",
+				(const char *)gRenderOutput.mb_str(wxConvUTF8));
+		return 5;
+	}
+	return 0;
+}
+
 static const wxCmdLineEntryDesc g_cmdLineDesc[] = { 
 	{ wxCMD_LINE_SWITCH, "h", "help",
 		"displays help on the command line parameters", wxCMD_LINE_VAL_NONE, 0 },
@@ -551,7 +612,8 @@ bool MpApp::OnInit() {
 		return true;	// OnRun returns the exit code without entering the event loop
 	}
 	if (gRenderImageMode) {
-		gRenderExitCode = RunRenderImage(MolWinList);
+		gRenderExitCode =
+			gPublicationImageMode ? RunPublicationImage(MolWinList) : RunRenderImage(MolWinList);
 		return true;
 	}
 	
@@ -888,8 +950,10 @@ int main(int argc, char **argv) {
 		new MpApp;
 		return wxEntry(argc, argv);
 	}
-	if ((argc == 5 || argc == 6) && !strcmp(argv[1], "--render-image")) {
+	if ((argc == 5 || argc == 6) &&
+		(!strcmp(argv[1], "--render-image") || !strcmp(argv[1], "--publication-image"))) {
 		gRenderImageMode = true;
+		gPublicationImageMode = !strcmp(argv[1], "--publication-image");
 		gRenderInput = wxString::FromUTF8(argv[2]);
 		gRenderStyle = wxString::FromUTF8(argv[3]);
 		gRenderOutput = wxString::FromUTF8(argv[4]);
@@ -909,8 +973,8 @@ int main(int argc, char **argv) {
 					}
 			}
 			if (gRenderWidth < 1 || gRenderHeight < 1) {
-				fprintf(stderr, "render-image: invalid size '%s' (use WIDTHxHEIGHT)\n",
-						(const char *) size.mb_str(wxConvUTF8));
+				fprintf(stderr, "%s: invalid size '%s' (use WIDTHxHEIGHT)\n", argv[1] + 2,
+						(const char *)size.mb_str(wxConvUTF8));
 				return 1;
 			}
 		}

@@ -30,6 +30,11 @@ public:
 	void SetOrthographic(float left, float right, float bottom, float top,
 						 float nearPlane, float farPlane);
 	void SetViewSize(float aspectRatio, float windowSize, float fovDegrees);
+	/// Gives the projection this aspect ratio (width / height) by showing more
+	/// in one direction, never less in the other: what was visible stays
+	/// visible, centred and unstretched. An aspect ratio that is not a positive
+	/// finite number changes nothing.
+	void WidenToAspect(float aspectRatio);
 
 	const float *GetProjectionMatrix(void) const { return projection; }
 

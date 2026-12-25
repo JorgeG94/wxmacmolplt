@@ -110,6 +110,7 @@ enum MMP_EventID {
 	MMP_DETERMINEPG,
 	MMP_SYMADAPTCOORDS,
 	MMP_EXPORT,
+	MMP_EXPORT_PUBLICATION,
 	MMP_ANNOTATIONSSUBMENU,
 
 	MMP_ADDFRAMES,
@@ -394,6 +395,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuFileDeleteFrame(wxCommandEvent &event);
 		void menuFileImport(wxCommandEvent &event);
 		void menuFileExport(wxCommandEvent &event);
+		void menuFileExportPublication(wxCommandEvent & event);
 		void menuFilePage_setup(wxCommandEvent &event);
 		void menuFilePrintOptions(wxCommandEvent &event);
 		void menuFilePrint_preview(wxCommandEvent &event);

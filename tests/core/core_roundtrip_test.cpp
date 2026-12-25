@@ -619,6 +619,22 @@ void CheckTypedEnergies(const std::string & source) {
 	}
 }
 
+/// A carbon set to no bonds, with no lone pairs or other attribute, must not come
+/// back with the element's four.
+void CheckZeroCoordination() {
+	MoleculeData data(NULL);
+	data.NewAtom(6, CPoint3D(0.0f, 0.0f, 0.0f));
+	data.GetCurrentFramePtr()->GetAtom(0).SetCoordinationNumber(0);
+
+	MoleculeData copy(NULL);
+	const bool read = ReadCML(WriteCML(data), copy, false);
+	Check("zero-coordination", read && copy.GetCurrentFramePtr()->GetNumAtoms() == 1,
+		  "the CML reads back");
+	if (!read || copy.GetCurrentFramePtr()->GetNumAtoms() != 1) return;
+	Check("zero-coordination", copy.GetCurrentFramePtr()->GetAtom(0).GetCoordinationNumber() == 0,
+		  "a coordination number of zero survives");
+}
+
 /// Reads CML text edited by hand so that the normal modes do not fit. The
 /// reader must give up on the modes, not on the file, and must not divide by
 /// zero or read an unset count.
@@ -777,6 +793,7 @@ int main(int argc, char ** argv) {
 	CheckLegacySymmetryTitle(source);
 	CheckSymmetryListParsing(source);
 	CheckTypedEnergies(source);
+	CheckZeroCoordination();
 	CheckBadNormalModes(source);
 	CheckLegacyModesAttribute(source);
 	CheckTitleEscaping(source);

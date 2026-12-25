@@ -28,6 +28,7 @@ add_library(macmolplt_core STATIC
     core/model/MoleculeData.cpp
     core/model/MyTypes.cpp
     core/model/Progress.cpp
+    core/model/PublicationImage.cpp
     core/model/VirtualSphere.cpp
     core/model/WorkerThread.cpp
     core/quantum/BasisSet.cpp
@@ -61,6 +62,7 @@ add_library(macmolplt_core STATIC
     core/io/InputGroupsDFTFragments.cpp
     core/io/InputGroupsSolver.cpp
     core/io/InputGroupsSystemBasis.cpp
+    core/io/ProgramRunPlan.cpp
     core/io/writers/ExportText.cpp
     core/io/writers/ExportVRML.cpp
     core/io/writers/MqcInputWriter.cpp
@@ -120,11 +122,13 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/TercoReader.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
+            core/model/PublicationImage.cpp
             core/model/ScenePicker.cpp
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
             core/io/StringFormat.cpp
+            core/io/ProgramRunPlan.cpp
             core/io/writers/ExportText.cpp
             core/io/writers/ExportVRML.cpp
             core/io/writers/MqcInputWriter.cpp
@@ -176,6 +180,7 @@ set(MMP_SOURCES
     app/InputWizard.cpp
     app/MolDisplayWin.cpp
     app/ProgressDialog.cpp
+    app/PublicationImageDialog.cpp
     app/aboutwxmacmolplt.cpp
     app/appendframesoptions.cpp
     app/bondsdlg.cpp
@@ -200,6 +205,8 @@ set(MMP_SOURCES
     app/preview_canvas.cpp
     app/printoptions.cpp
     app/programinputdialog.cpp
+    app/programpaths.cpp
+    app/programrunner.cpp
     app/selectfiletype.cpp
     app/setPreference.cpp
     app/setbondlength.cpp
@@ -320,6 +327,12 @@ if(MMP_WERROR_CHANGED_FILES)
             app/mpGLCanvas.h
             app/programinputdialog.cpp
             app/programinputdialog.h
+            app/PublicationImageDialog.cpp
+            app/PublicationImageDialog.h
+            app/programpaths.cpp
+            app/programpaths.h
+            app/programrunner.cpp
+            app/programrunner.h
             app/WindowProjection.cpp
             render/GLTextRenderer.cpp
             PROPERTIES COMPILE_OPTIONS "${MMP_WERROR_OPTION}")

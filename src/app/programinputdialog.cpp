@@ -10,6 +10,7 @@
 #include "Messages.h"
 #include "MolDisplayWin.h"
 #include "WxCoreConvert.h"
+#include "main.h"
 #include "programinputdialog.h"
 
 #include <wx/clipbrd.h>
@@ -37,6 +38,15 @@ const InputMethod kMethods[] = {
 	InputMethod::Gfn1Xtb,     InputMethod::Gfn2Xtb};
 const long kMostCharge = 999;
 const long kMostCount = 999;
+/// The log drops its first half when it grows longer than this.
+const long kMostLog = 2 * 1000 * 1000;
+
+wxString Duration(std::chrono::steady_clock::duration elapsed) {
+	const long long seconds = std::chrono::duration_cast<std::chrono::seconds>(elapsed).count();
+	if (seconds < 3600) return wxString::Format(wxT("%lld:%02lld"), seconds / 60, seconds % 60);
+	return wxString::Format(wxT("%lld:%02lld:%02lld"), seconds / 3600, seconds / 60 % 60,
+							seconds % 60);
+}
 
 wxString TaskName(InputTask task) {
 	switch (task) {
@@ -257,10 +267,15 @@ struct Group {
 ProgramInputDialog::ProgramInputDialog(MolDisplayWin * parent)
 	: wxFrame(parent, wxID_ANY, _("Metalquicha and terco Input"), wxDefaultPosition, wxDefaultSize,
 			  wxCAPTION | wxRESIZE_BORDER | wxSYSTEM_MENU | wxCLOSE_BOX),
-	  parent_(parent) {
+	  parent_(parent), elapsedTimer_(this),
+	  pathWatch_([this](InputProgram program) { OnPathChanged(program); }),
+	  runner_([this](const wxString & text) { AppendLog(text); },
+			  [this](int status, bool stopped) { RunFinished(status, stopped); }) {
 	CreateMenus();
 	CreateControls();
 	Bind(wxEVT_CLOSE_WINDOW, &ProgramInputDialog::OnCloseWindow, this);
+	Bind(wxEVT_TIMER, &ProgramInputDialog::OnElapsed, this, elapsedTimer_.GetId());
+	ShowExecutable();
 	ShowProgram();
 	FrameChanged();
 	UpdateWindowTitle();
@@ -319,12 +334,13 @@ void ProgramInputDialog::CreateControls() {
 	wxBoxSizer * right = new wxBoxSizer(wxVERTICAL);
 	middle->Add(right, 1, wxEXPAND | wxALL, 6);
 	preview_ = new wxNotebook(panel, wxID_ANY);
-	preview_->SetMinSize(wxSize(320, 160));
+	preview_->SetMinSize(wxSize(320, 120));
 	right->Add(preview_, 3, wxEXPAND);
 	right->Add(new wxStaticText(panel, wxID_ANY, _("Checks")), 0, wxTOP | wxBOTTOM, 4);
-	issuesText_ = new wxTextCtrl(panel, wxID_ANY, wxEmptyString, wxDefaultPosition,
-								 wxSize(320, 110), wxTE_MULTILINE | wxTE_READONLY | wxTE_WORDWRAP);
+	issuesText_ = new wxTextCtrl(panel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(320, 70),
+								 wxTE_MULTILINE | wxTE_READONLY | wxTE_WORDWRAP);
 	right->Add(issuesText_, 1, wxEXPAND);
+	CreateRunControls(panel, right);
 
 	wxBoxSizer * buttons = new wxBoxSizer(wxHORIZONTAL);
 	outer->Add(buttons, 0, wxALIGN_RIGHT | wxALL, 6);
@@ -340,7 +356,7 @@ void ProgramInputDialog::CreateControls() {
 	SetSizer(frameSizer);
 	const wxSize smallest = frameSizer->ComputeFittingWindowSize(this);
 	SetMinSize(smallest);
-	wxSize size(1000, 720);
+	wxSize size(1000, 860);
 	size.DecTo(wxGetClientDisplayRect().GetSize());
 	size.IncTo(smallest);
 	SetSize(size);
@@ -370,6 +386,45 @@ void ProgramInputDialog::CreateControls() {
 		choice->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnChange, this);
 	saveButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnSave, this);
 	copyButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnCopy, this);
+}
+
+void ProgramInputDialog::CreateRunControls(wxWindow * parent, wxSizer * sizer) {
+	wxBoxSizer * executable = new wxBoxSizer(wxHORIZONTAL);
+	sizer->Add(executable, 0, wxEXPAND | wxTOP, 8);
+	executableLabel_ = new wxStaticText(parent, wxID_ANY, wxEmptyString);
+	executableText_ = new wxTextCtrl(parent, wxID_ANY);
+	wxButton * browse = new wxButton(parent, wxID_ANY, _("Browse..."));
+	executable->Add(executableLabel_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+	executable->Add(executableText_, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+	executable->Add(browse, 0);
+
+	wxBoxSizer * controls = new wxBoxSizer(wxHORIZONTAL);
+	sizer->Add(controls, 0, wxEXPAND | wxTOP, 4);
+	runButton_ = new wxButton(parent, wxID_ANY, _("Run..."));
+	runButton_->SetToolTip(_("Save the input files and start the program on them"));
+	stopButton_ = new wxButton(parent, wxID_ANY, _("Stop"));
+	openCheck_ = new wxCheckBox(parent, wxID_ANY, _("Open result when finished"));
+	openCheck_->SetValue(true);
+	statusText_ = new wxStaticText(parent, wxID_ANY, wxEmptyString, wxDefaultPosition,
+								   wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
+	controls->Add(runButton_, 0, wxRIGHT, 8);
+	controls->Add(stopButton_, 0, wxRIGHT, 8);
+	controls->Add(openCheck_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+	controls->Add(statusText_, 1, wxALIGN_CENTER_VERTICAL);
+
+	reasonText_ = new wxStaticText(parent, wxID_ANY, wxEmptyString, wxDefaultPosition,
+								   wxDefaultSize, wxST_ELLIPSIZE_END | wxST_NO_AUTORESIZE);
+	sizer->Add(reasonText_, 0, wxEXPAND | wxTOP, 2);
+
+	logText_ = new wxTextCtrl(parent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(320, 100),
+							  wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP | wxTE_RICH2);
+	logText_->SetFont(wxFont(wxFontInfo().Family(wxFONTFAMILY_TELETYPE)));
+	sizer->Add(logText_, 4, wxEXPAND | wxTOP, 4);
+
+	executableText_->Bind(wxEVT_TEXT, &ProgramInputDialog::OnExecutable, this);
+	browse->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnBrowse, this);
+	runButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnRun, this);
+	stopButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnStop, this);
 }
 
 void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
@@ -759,6 +814,7 @@ void ProgramInputDialog::Rebuild() {
 									 : _("Save the input files"));
 	// A field that is not a number is missing from the text.
 	copyButton_->Enable(settings.problems.empty());
+	ShowRunState();
 }
 
 void ProgramInputDialog::ShowFiles(const std::vector<mmp::InputFile> & files) {
@@ -845,64 +901,276 @@ wxTextCtrl * ProgramInputDialog::CurrentPreview() const {
 	return static_cast<wxTextCtrl *>(preview_->GetCurrentPage());
 }
 
-void ProgramInputDialog::Save() {
+wxString ProgramInputDialog::CannotRun() const {
+	const wxString name = ProgramName(Program());
+	if (runner_.Running()) return _("A calculation is running.");
+	if (blocked_) return _("To run, solve the problems listed under Checks.");
+	switch (CheckProgramPath(executableText_->GetValue())) {
+		case ProgramPathState::Empty:
+			return wxString::Format(_("To run, choose the %s executable."), name);
+		case ProgramPathState::NotFullPath:
+			return wxString::Format(_("To run, give the full path of the %s executable."), name);
+		case ProgramPathState::NotExecutable:
+			return wxString::Format(_("To run, choose the %s executable: this is not one."), name);
+		case ProgramPathState::Usable:
+			break;
+	}
+	return wxString();
+}
+
+void ProgramInputDialog::ShowRunState() {
+	const wxString reason = CannotRun();
+	runButton_->Enable(reason.empty());
+	stopButton_->Enable(runner_.Running() && !runner_.Stopping());
+	if (reasonText_->GetLabelText() != reason) {
+		reasonText_->SetLabelText(reason);
+		reasonText_->SetToolTip(reason);
+	}
+}
+
+void ProgramInputDialog::ShowExecutable() {
+	const InputProgram program = Program();
+	executableLabel_->SetLabel(wxString::Format(_("%s executable"), ProgramName(program)));
+	executableText_->ChangeValue(ProgramPath(program));
+	executableText_->GetContainingSizer()->Layout();
+}
+
+void ProgramInputDialog::OnPathChanged(InputProgram program) {
+	if (program != Program()) return;
+	const wxString path = ProgramPath(program);
+	// Left alone when it says the same, so that the cursor stays.
+	if (Trimmed(executableText_->GetValue()) != path) executableText_->ChangeValue(path);
+	ShowRunState();
+}
+
+void ProgramInputDialog::ShowElapsed() {
+	statusText_->SetLabelText(
+		wxString::Format(runner_.Stopping() ? _("Stopping... %s") : _("Running... %s"),
+						 Duration(std::chrono::steady_clock::now() - run_.started)));
+}
+
+void ProgramInputDialog::AppendLog(const wxString & text) {
+	if (logText_->GetLastPosition() > kMostLog) {
+		logText_->Remove(0, logText_->GetLastPosition() / 2);
+		logText_->Replace(0, 0, _("[earlier output dropped]") + wxT("\n"));
+		logText_->SetInsertionPointEnd();
+	}
+	logText_->AppendText(text);
+}
+
+void ProgramInputDialog::StartRun() {
+	if (!CannotRun().empty()) return;
+	const wxString executable = Trimmed(executableText_->GetValue());
+	const std::optional<SavedInput> saved = Save(executable);
+	// A run may have started while the dialogs were up.
+	if (!saved || runner_.Running()) return;
+	run_ = Run();
+	run_.program = saved->program;
+	run_.result =
+		wxFileName(saved->directory, wxString::FromUTF8(saved->plan.result.c_str())).GetFullPath();
+	run_.files = saved->files;
+
+	logText_->Clear();
+	wxString command;
+	for (const std::string & argument : saved->plan.arguments)
+		command += wxT(" ") + wxString::FromUTF8(argument.c_str());
+	AppendLog(wxString::Format(_("In %s:"), saved->directory) + wxT("\n") + command.Mid(1) +
+			  wxT("\n\n"));
+	run_.started = std::chrono::steady_clock::now();
+	if (!runner_.Start(saved->plan)) {
+		statusText_->SetLabelText(_("The program could not be started."));
+		ShowRunState();
+		return;
+	}
+	MMP_LOG_INFO("Started %s in %s", ToStd(executable).c_str(), ToStd(saved->directory).c_str());
+	elapsedTimer_.Start(500);
+	ShowElapsed();
+	ShowRunState();
+}
+
+void ProgramInputDialog::RunFinished(int status, bool stopped) {
+	elapsedTimer_.Stop();
+	const wxString time = Duration(std::chrono::steady_clock::now() - run_.started);
+	const bool written = wxFileName::FileExists(run_.result);
+	const mmp::RunOutcome outcome = mmp::OutcomeOfExit(run_.program, status);
+	wxString message;
+	wxString open;
+	if (stopped) {
+		message = wxString::Format(_("Stopped after %s."), time);
+	} else {
+		switch (outcome) {
+			case mmp::RunOutcome::Succeeded:
+				if (!written) {
+					message = wxString::Format(_("No result was written (%s)."),
+											   wxFileName(run_.result).GetFullName());
+				} else {
+					message = wxString::Format(_("Finished in %s."), time);
+					if (openCheck_->GetValue()) open = run_.result;
+				}
+				break;
+			case mmp::RunOutcome::NotConverged:
+				message = wxString::Format(_("Did not converge (%s)."), time);
+				break;
+			case mmp::RunOutcome::Failed:
+				// Below 0 wx has no status: a signal, or nothing could be executed.
+				message = status < 0
+							  ? wxString::Format(_("Crashed or did not start (%s)."), time)
+							  : wxString::Format(_("Failed, exit status %d (%s)."), status, time);
+				break;
+		}
+	}
+	statusText_->SetLabelText(message);
+	statusText_->SetToolTip(message);
+	// The status line is short: the log also names a result left unopened.
+	AppendLog(wxT("\n") + message + wxT("\n"));
+	// Not of a run that failed or was stopped: terco writes its error there.
+	if (written && open.empty() && !stopped && outcome != mmp::RunOutcome::Failed)
+		AppendLog(wxString::Format(_("Result: %s"), run_.result) + wxT("\n"));
+	MMP_LOG_INFO("Run ended: %s", ToStd(message).c_str());
+	ShowRunState();
+	if (open.empty()) return;
+	if (asking_)
+		resultToOpen_ = open;
+	else
+		CallAfter([this, open] { OpenResult(open); });
+}
+
+void ProgramInputDialog::OpenResult(const wxString & path) { wxGetApp().createMainFrame(path); }
+
+bool ProgramInputDialog::ConfirmClose(bool canVeto) {
+	if (!runner_.Running()) return true;
+	if (canVeto) {
+		if (asking_) return false;
+		asking_ = true;
+		const int answer =
+			wxMessageBox(_("A calculation is still running. Stop it and close?"),
+						 _("Calculation running"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this);
+		asking_ = false;
+		if (answer != wxYES) {
+			if (!resultToOpen_.empty()) {
+				const wxString open = resultToOpen_;
+				CallAfter([this, open] { OpenResult(open); });
+				resultToOpen_.clear();
+			}
+			return false;
+		}
+	}
+	runner_.Kill();
+	elapsedTimer_.Stop();
+	resultToOpen_.clear();
+	return true;
+}
+
+std::optional<ProgramInputDialog::SavedInput>
+ProgramInputDialog::Save(const wxString & executable) {
 	parent_->StopAnimations(); // puts the atoms back at rest
 	const Settings settings = ReadSettings();
 	const std::vector<mmp::InputIssue> issues = mmp::CheckProgramInput(settings.input, geometry_);
 	if (!settings.problems.empty() ||
 		std::any_of(issues.begin(), issues.end(),
 					[](const mmp::InputIssue & issue) { return issue.blocks; }))
-		return;
+		return std::nullopt;
 
 	const bool terco = settings.input.program == InputProgram::Terco;
 	const wxString extension = terco ? wxT("toml") : wxT("json");
 	wxFileName molecule(parent_->GetFilePath());
 	if (molecule.IsOk()) molecule.MakeAbsolute();
-	wxFileDialog dialog(this, terco ? _("Save terco input") : _("Save metalquicha input"),
-						molecule.GetPath(),
+	const bool toRun = !executable.empty();
+	const wxString heading =
+		toRun ? (terco ? _("Save terco input and run") : _("Save metalquicha input and run"))
+			  : (terco ? _("Save terco input") : _("Save metalquicha input"));
+	wxFileDialog dialog(this, heading, molecule.GetPath(),
 						StemFromPath(parent_->GetFilePath()) + wxT(".") + extension,
 						terco ? _("terco input (*.toml)|*.toml|All files|*")
 							  : _("metalquicha input (*.json)|*.json|All files|*"),
 						wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-	if (dialog.ShowModal() != wxID_OK) return;
+	if (dialog.ShowModal() != wxID_OK) return std::nullopt;
 
 	const wxString chosen = dialog.GetPath();
 	const wxString stem = StemOfChoice(chosen);
 	if (stem.empty()) {
 		MessageAlert("The file name is empty; nothing was saved.");
-		return;
+		return std::nullopt;
 	}
 	const wxString directory = wxFileName(chosen).GetPath();
 	const std::vector<mmp::InputFile> files =
 		mmp::WriteProgramInput(settings.input, geometry_, ToStd(stem));
 
+	SavedInput saved{settings.input.program,
+					 directory,
+					 mmp::PlanProgramRun(settings.input.program, settings.input.task,
+										 ToStd(executable), ToStd(stem), ToStd(directory)),
+					 {}};
+	const auto inDirectory = [&directory](const std::string & name) {
+		return wxFileName(directory, wxString::FromUTF8(name.c_str()));
+	};
+	std::vector<wxFileName> inputs;
+	for (const mmp::InputFile & file : files) inputs.push_back(inDirectory(file.name));
+	std::vector<wxFileName> outputs;
+	for (const std::string & name : saved.plan.outputs) outputs.push_back(inDirectory(name));
+	for (const std::vector<wxFileName> * paths : {&inputs, &outputs})
+		for (const wxFileName & path : *paths) saved.files.push_back(path.GetFullPath());
+
+	// The files of the run that is going on are not to be written over.
+	if (runner_.Running())
+		for (const wxFileName & path : inputs)
+			if (std::find(run_.files.begin(), run_.files.end(), path.GetFullPath()) !=
+				run_.files.end()) {
+				MessageAlert(
+					"The running calculation uses files of this name; save under another.");
+				return std::nullopt;
+			}
+
 	// The dialog asked about the name it returned; ask about every other one.
 	wxString existing;
-	for (const mmp::InputFile & file : files) {
-		const wxFileName path(directory, wxString::FromUTF8(file.name.c_str()));
-		if (path.GetFullPath() == chosen || !path.FileExists()) continue;
+	const auto note = [&existing, &molecule](const wxFileName & path) {
 		existing += wxT("\n") + path.GetFullName();
 		if (molecule.IsOk() && path.SameAs(molecule))
 			existing += wxT(" ") + _("(the file this molecule was opened from)");
+	};
+	for (const wxFileName & path : inputs)
+		if (path.GetFullPath() != chosen && path.FileExists()) note(path);
+	bool earlierResults = false;
+	if (toRun)
+		for (const wxFileName & path : outputs)
+			if (path.FileExists()) {
+				note(path);
+				earlierResults = true;
+			}
+	if (!existing.empty()) {
+		wxString question = _("These files exist and will be replaced:") + wxT("\n") + existing;
+		if (earlierResults)
+			question +=
+				wxT("\n\n") + _("Results of an earlier run are deleted before the program starts.");
+		question += wxT("\n\n") + _("Replace them?");
+		if (wxMessageBox(question, _("Replace files"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING,
+						 this) != wxYES)
+			return std::nullopt;
 	}
-	if (!existing.empty() &&
-		wxMessageBox(_("These files exist and will be replaced:") + wxT("\n") + existing +
-						 wxT("\n\n") + _("Replace them?"),
-					 _("Replace files"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES)
-		return;
 
 	if (!WriteFiles(files, directory)) {
 		const wxString message =
 			wxString::Format(_("The input could not be saved in %s."), directory);
 		MessageAlert(message.utf8_str());
-		return;
+		return std::nullopt;
 	}
 	MMP_LOG_INFO("Input saved as %s", ToStd(chosen).c_str());
+	if (toRun)
+		for (const wxFileName & path : outputs)
+			if (path.FileExists() && !wxRemoveFile(path.GetFullPath())) {
+				const wxString message = wxString::Format(
+					_("The earlier result %s could not be deleted; the program was not started."),
+					path.GetFullPath());
+				MessageAlert(message.utf8_str());
+				return std::nullopt;
+			}
+	return saved;
 }
 
 void ProgramInputDialog::OnChange(wxCommandEvent & WXUNUSED(event)) { Rebuild(); }
 
 void ProgramInputDialog::OnProgram(wxCommandEvent & WXUNUSED(event)) {
+	ShowExecutable();
 	ShowProgram();
 	Rebuild();
 }
@@ -923,6 +1191,28 @@ void ProgramInputDialog::OnFunctional(wxCommandEvent & WXUNUSED(event)) {
 }
 
 void ProgramInputDialog::OnSave(wxCommandEvent & WXUNUSED(event)) { Save(); }
+
+void ProgramInputDialog::OnExecutable(wxCommandEvent & WXUNUSED(event)) {
+	// Saved as typed: an unfinished path only keeps Run off.
+	SetProgramPath(Program(), executableText_->GetValue(), &pathWatch_);
+	ShowRunState();
+}
+
+void ProgramInputDialog::OnBrowse(wxCommandEvent & WXUNUSED(event)) {
+	wxString path = executableText_->GetValue();
+	if (BrowseForProgram(this, Program(), path))
+		executableText_->SetValue(path); // saved by OnExecutable
+}
+
+void ProgramInputDialog::OnRun(wxCommandEvent & WXUNUSED(event)) { StartRun(); }
+
+void ProgramInputDialog::OnStop(wxCommandEvent & WXUNUSED(event)) {
+	runner_.Stop();
+	if (runner_.Running()) ShowElapsed();
+	ShowRunState();
+}
+
+void ProgramInputDialog::OnElapsed(wxTimerEvent & WXUNUSED(event)) { ShowElapsed(); }
 
 void ProgramInputDialog::OnCopy(wxCommandEvent & event) {
 	// From the menu or Ctrl+C, a selection in a text field is what is meant.
@@ -945,9 +1235,12 @@ void ProgramInputDialog::OnUpdateSave(wxUpdateUIEvent & event) { event.Enable(!b
 void ProgramInputDialog::OnUpdateCopy(wxUpdateUIEvent & event) { event.Enable(true); }
 
 void ProgramInputDialog::OnClose(wxCommandEvent & WXUNUSED(event)) {
-	parent_->CloseProgramInputWindow();
+	if (ConfirmClose(true)) parent_->CloseProgramInputWindow();
 }
 
-void ProgramInputDialog::OnCloseWindow(wxCloseEvent & WXUNUSED(event)) {
-	parent_->CloseProgramInputWindow();
+void ProgramInputDialog::OnCloseWindow(wxCloseEvent & event) {
+	if (ConfirmClose(event.CanVeto()))
+		parent_->CloseProgramInputWindow();
+	else
+		event.Veto();
 }

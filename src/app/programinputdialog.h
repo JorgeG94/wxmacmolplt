@@ -3,16 +3,21 @@
  * calculation, a live preview of the input files for the current frame and
  * what CheckProgramInput says about them. Which options are shown follows from
  * the program, the calculation and the method; only shown options reach the
- * files. Nothing of it is saved with the preferences.
+ * files. It can also run the program on them: where each program's executable
+ * is is shared by all windows (programpaths.h); nothing else is saved.
  */
 
 #ifndef PROGRAMINPUTDIALOG_H
 #define PROGRAMINPUTDIALOG_H
 
 #include "ProgramInput.h"
+#include "programpaths.h"
+#include "programrunner.h"
 
+#include <wx/timer.h>
 #include <wx/wx.h>
 
+#include <chrono>
 #include <optional>
 #include <string>
 #include <vector>
@@ -32,6 +37,12 @@ public:
 	/// Call after anything that changes the frame or its atoms.
 	void FrameChanged();
 	void UpdateWindowTitle();
+	/**
+	 * To call before the window is closed. With a program running it asks, when
+	 * canVeto, whether to stop it: false keeps the window and the run, true has
+	 * ended the run.
+	 */
+	bool ConfirmClose(bool canVeto);
 
 private:
 	/// Which of the options that do not always apply are shown.
@@ -57,7 +68,23 @@ private:
 		std::vector<wxString> problems; ///< fields that do not hold a number
 	};
 
+	/// Input files that have been written.
+	struct SavedInput {
+		mmp::InputProgram program;
+		wxString directory;
+		mmp::RunPlan plan;           ///< to run them; its executable is the one given
+		std::vector<wxString> files; ///< the inputs and the run's outputs, full paths
+	};
+	/// The run that is going on.
+	struct Run {
+		mmp::InputProgram program = mmp::InputProgram::Metalquicha;
+		wxString result;             ///< full path of the file to open
+		std::vector<wxString> files; ///< the inputs and outputs, full paths
+		std::chrono::steady_clock::time_point started;
+	};
+
 	void CreateMenus();
+	void CreateRunControls(wxWindow * parent, wxSizer * sizer);
 	void CreateControls();
 	void CreateOptions(wxWindow * parent, wxSizer * sizer);
 	/// Fills the choices and lists that depend on the program.
@@ -69,7 +96,22 @@ private:
 	Settings ReadSettings() const;
 	void ShowFiles(const std::vector<mmp::InputFile> & files);
 	void ShowIssues(const Settings & settings, const std::vector<mmp::InputIssue> & issues);
-	void Save();
+	/// Asks for a name and writes the input files. With an executable, also
+	/// asks about results of an earlier run and removes them.
+	std::optional<SavedInput> Save(const wxString & executable = wxString());
+	/// Why the program cannot be started now; empty when it can.
+	wxString CannotRun() const;
+	/// The buttons of the run and why they are off.
+	void ShowRunState();
+	void ShowElapsed();
+	/// The saved executable of the chosen program.
+	void ShowExecutable();
+	/// A path saved elsewhere.
+	void OnPathChanged(mmp::InputProgram program);
+	void StartRun();
+	void AppendLog(const wxString & text);
+	void RunFinished(int status, bool stopped);
+	void OpenResult(const wxString & path);
 	/// The text of the file on show.
 	wxTextCtrl * CurrentPreview() const;
 
@@ -86,6 +128,11 @@ private:
 	void OnCopy(wxCommandEvent & event);
 	void OnUpdateSave(wxUpdateUIEvent & event);
 	void OnUpdateCopy(wxUpdateUIEvent & event);
+	void OnExecutable(wxCommandEvent & event);
+	void OnBrowse(wxCommandEvent & event);
+	void OnRun(wxCommandEvent & event);
+	void OnStop(wxCommandEvent & event);
+	void OnElapsed(wxTimerEvent & event);
 	void OnClose(wxCommandEvent & event);
 	void OnCloseWindow(wxCloseEvent & event);
 
@@ -161,6 +208,23 @@ private:
 	wxTextCtrl * issuesText_ = nullptr;
 	wxButton * saveButton_ = nullptr;
 	wxButton * copyButton_ = nullptr;
+
+	wxStaticText * executableLabel_ = nullptr;
+	wxTextCtrl * executableText_ = nullptr;
+	wxButton * runButton_ = nullptr;
+	wxButton * stopButton_ = nullptr;
+	wxCheckBox * openCheck_ = nullptr;
+	wxStaticText * statusText_ = nullptr;
+	wxStaticText * reasonText_ = nullptr;
+	wxTextCtrl * logText_ = nullptr;
+
+	Run run_;
+	bool asking_ = false;   ///< ConfirmClose's question is on screen
+	wxString resultToOpen_; ///< of a run that ended while it was
+	wxTimer elapsedTimer_;
+	ProgramPathWatch pathWatch_;
+	/// Last, so that it goes first: its callbacks use the members above.
+	ProgramRunner runner_;
 };
 
 #endif

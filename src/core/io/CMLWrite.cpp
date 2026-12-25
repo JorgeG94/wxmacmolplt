@@ -348,6 +348,12 @@ void WriteSpectraXML(XMLElement * parent, const mmp::SpectrumData & spectra) {
 	}
 }
 
+/// A missing coordination number is read back as the element's default, so a zero (from bond orders
+/// or the user) must be written unless the default is zero too.
+bool StoresCoordination(const mpAtom & atom) {
+	return atom.GetCoordinationNumber() || atom.DefaultCoordinationNumber();
+}
+
 } // namespace
 
 long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
@@ -370,9 +376,10 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 		atomEle->addAttribute(CML_convert(Y3Attr), line);
 		snprintf(line, kMaxLineLength, "%f", Atoms[i].Position.z);
 		atomEle->addAttribute(CML_convert(Z3Attr), line);
-		if (Atoms[i].GetSelectState() || Atoms[i].IsSIMOMMAtom() || Atoms[i].IsEffectiveFragment()
-			|| Atoms[i].GetInvisibility() || Atoms[i].IsSymmetryUnique() ||
-			Atoms[i].GetCoordinationNumber() || Atoms[i].GetLonePairCount())
+		if (Atoms[i].GetSelectState() || Atoms[i].IsSIMOMMAtom() ||
+			Atoms[i].IsEffectiveFragment() || Atoms[i].GetInvisibility() ||
+			Atoms[i].IsSymmetryUnique() || StoresCoordination(Atoms[i]) ||
+			Atoms[i].GetLonePairCount())
 			AtomAttributes = true;
 	}
 	bool	NonCMLBonds = false;
@@ -408,9 +415,10 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 			//Store non-standard attributes of atoms such as selection, effective fragment id, SIMOMM type
 			XMLElement * AtomArrayElement = listElement->addChildElement(CML_convert(MMP_AtomAttrArrayElement));
 			for (int i=0; i<GetNumAtoms(); i++) {
-				if (Atoms[i].GetSelectState() || Atoms[i].IsSIMOMMAtom() || Atoms[i].IsEffectiveFragment()
-					|| Atoms[i].GetInvisibility() || Atoms[i].IsSymmetryUnique() ||
-					Atoms[i].GetCoordinationNumber() || Atoms[i].GetLonePairCount()) {
+				if (Atoms[i].GetSelectState() || Atoms[i].IsSIMOMMAtom() ||
+					Atoms[i].IsEffectiveFragment() || Atoms[i].GetInvisibility() ||
+					Atoms[i].IsSymmetryUnique() || StoresCoordination(Atoms[i]) ||
+					Atoms[i].GetLonePairCount()) {
 					XMLElement * atomEle = AtomArrayElement->addChildElement(CML_convert(AtomElement));
 					snprintf(line, kMaxLineLength, "a%d", i);
 					atomEle->addAttribute(CML_convert(IdAttr), line);
@@ -426,7 +434,7 @@ long Frame::WriteCMLFrame(XMLElement * parent, bool AllData) {
 						snprintf(line, kMaxLineLength, "%ld", Atoms[i].GetFragmentNumber());
 						atomEle->addAttribute(CML_convert(effectiveFragmentIdAttr), line);
 					}
-					if (Atoms[i].GetCoordinationNumber()) {
+					if (StoresCoordination(Atoms[i])) {
 						snprintf(line, kMaxLineLength, "%d", Atoms[i].GetCoordinationNumber());
 						atomEle->addAttribute(CML_convert(coordinationNumberAttr), line);
 					}

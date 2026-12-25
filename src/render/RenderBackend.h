@@ -18,24 +18,11 @@
 
 #include "Camera.h"
 #include "Geometries.h"
+#include "RenderedImage.h"
 #include "Scene.h"
 
 #include <string>
 #include <vector>
-
-/// An image a backend rendered offscreen.
-struct RenderedImage {
-	int width = 0;
-	int height = 0;
-	/// 4 bytes (red, green, blue, alpha) per pixel, the top row first. Empty
-	/// when the backend could not render at the requested size.
-	std::vector<unsigned char> rgba;
-
-	bool IsValid() const {
-		return width > 0 && height > 0 &&
-			rgba.size() == static_cast<size_t>(width) * static_cast<size_t>(height) * 4;
-	}
-};
 
 /// Options that change rarely: a change takes a call to Configure, which
 /// may rebuild GPU resources (so it must not run in the middle of a frame).

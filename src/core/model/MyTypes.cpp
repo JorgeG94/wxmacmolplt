@@ -452,10 +452,14 @@ static short gCoordination[] = {1,                                0,
 									3,4,5,6,5,4,3,3,3,3,3,3,3,3,3,
 									  4,0,6,0,3,0,0,0,0};
 
+short mpAtom::DefaultCoordinationNumber(void) const {
+	if ((Type > 0) && (Type <= 112)) return gCoordination[Type - 1];
+	return 0;
+}
+
 void mpAtom::SetDefaultCoordinationNumber(void) {
 	//Setup the default coordination based on the atom type
-	coordinationNumber = 0;
-	if ((Type>0)&&(Type<=112)) coordinationNumber = gCoordination[Type-1];
+	coordinationNumber = DefaultCoordinationNumber();
 }
 
 void mpAtom::SetDefaultLonePairCount(void) {

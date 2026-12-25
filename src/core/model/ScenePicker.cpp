@@ -1,112 +1,22 @@
 #include "ScenePicker.h"
 
+#include "RayShapes.h"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
 
 namespace {
 
-/// Double precision vector: the intersections subtract nearly equal numbers.
-struct Vec3 {
-	double x = 0.0;
-	double y = 0.0;
-	double z = 0.0;
-
-	Vec3() = default;
-	Vec3(double ix, double iy, double iz) : x(ix), y(iy), z(iz) {}
-	explicit Vec3(const CPoint3D & p) : x(p.x), y(p.y), z(p.z) {}
-};
-
-Vec3 operator+(const Vec3 & a, const Vec3 & b) {return {a.x + b.x, a.y + b.y, a.z + b.z};}
-Vec3 operator-(const Vec3 & a, const Vec3 & b) {return {a.x - b.x, a.y - b.y, a.z - b.z};}
-Vec3 operator*(const Vec3 & a, double s) {return {a.x * s, a.y * s, a.z * s};}
-double Dot(const Vec3 & a, const Vec3 & b) {return a.x * b.x + a.y * b.y + a.z * b.z;}
-Vec3 Cross(const Vec3 & a, const Vec3 & b) {
-	return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-double Length(const Vec3 & a) {return std::sqrt(Dot(a, a));}
-
-/// The unit vector along a, or false when a is too short to have a direction.
-bool Normalize(const Vec3 & a, Vec3 & unit) {
-	const double length = Length(a);
-	if (!(length > 1e-9)) return false;
-	unit = a * (1.0 / length);
-	return true;
-}
-
-struct RayD {
-	Vec3 origin;
-	Vec3 direction;
-};
-
-RayD ToDouble(const Ray & ray) {return {Vec3(ray.origin), Vec3(ray.direction)};}
-
-bool Sphere(const RayD & ray, const Vec3 & center, double radius, double & distance) {
-	const Vec3 offset = ray.origin - center;
-	const double a = Dot(ray.direction, ray.direction);
-	const double b = Dot(offset, ray.direction);
-	const double c = Dot(offset, offset) - radius * radius;
-	if (!(a > 0.0)) return false;
-	const double discriminant = b * b - a * c;
-	if (discriminant < 0.0) return false;
-	const double root = std::sqrt(discriminant);
-	const double entry = (-b - root) / a;
-	const double exit = (-b + root) / a;
-	if (entry >= 0.0) {
-		distance = entry;
-		return true;
-	}
-	if (exit >= 0.0) {
-		distance = exit;
-		return true;
-	}
-	return false;
-}
-
-bool Cylinder(const RayD & ray, const Vec3 & start, const Vec3 & end, double radius,
-			  unsigned int caps, double & distance) {
-	bool hit = false;
-	double best = std::numeric_limits<double>::infinity();
-	const auto consider = [&](double t) {
-		if (t < best) {
-			best = t;
-			hit = true;
-		}
-	};
-	double t = 0.0;
-	if ((caps & kCapAtStart) && Sphere(ray, start, radius, t)) consider(t);
-	if ((caps & kCapAtEnd) && Sphere(ray, end, radius, t)) consider(t);
-
-	Vec3 axis;
-	const double length = Length(end - start);
-	if (Normalize(end - start, axis)) {
-		const Vec3 offset = ray.origin - start;
-		const double dAxis = Dot(ray.direction, axis);
-		const double oAxis = Dot(offset, axis);
-		const Vec3 dPerp = ray.direction - axis * dAxis;
-		const Vec3 oPerp = offset - axis * oAxis;
-		const double a = Dot(dPerp, dPerp);
-		// A ray along the axis never meets the side.
-		if (a > 1e-12 * Dot(ray.direction, ray.direction)) {
-			const double b = Dot(oPerp, dPerp);
-			const double c = Dot(oPerp, oPerp) - radius * radius;
-			const double discriminant = b * b - a * c;
-			if (discriminant >= 0.0) {
-				const double root = std::sqrt(discriminant);
-				const double roots[2] = {(-b - root) / a, (-b + root) / a};
-				for (double candidate : roots) {
-					const double along = oAxis + candidate * dAxis;
-					if (candidate >= 0.0 && along >= 0.0 && along <= length) {
-						consider(candidate);
-						break;
-					}
-				}
-			}
-		}
-	}
-	if (hit) distance = best;
-	return hit;
-}
+using rayshapes::Cross;
+using rayshapes::Cylinder;
+using rayshapes::Dot;
+using rayshapes::Length;
+using rayshapes::Normalize;
+using rayshapes::RayD;
+using rayshapes::Sphere;
+using rayshapes::ToDouble;
+using rayshapes::Vec3;
 
 /// The nearest hit so far.
 class Nearest {
@@ -135,11 +45,8 @@ struct View {
 	const Camera * camera;
 	Viewport viewport;
 	RayD ray;
-	Vec3 eyeZ;       // the camera's view axis (towards the viewer), unit, in model space
-	double eyeZShift;  // eye space z of the model's origin
+	Vec3 eyeZ; // the camera's view axis (towards the viewer), unit, in model space
 };
-
-bool OffsetPipe(const View & view, const CPoint3D & p1, const CPoint3D & p2, Vec3 & offset);
 
 // ---------------------------------------------------------------------------
 // Atoms
@@ -187,7 +94,9 @@ void TestBond(const Scene & scene, const View & view, const SceneBond & bond,
 	const double baseOffset = -1.75 * pipeRadius * (pipes - 1);
 
 	Vec3 offsetDirection;
-	if (logicalOrder > 1) OffsetPipe(view, atom1->position, atom2->position, offsetDirection);
+	if (logicalOrder > 1)
+		rayshapes::BondSpreadDirection(*view.camera, view.viewport, atom1->position,
+									   atom2->position, offsetDirection);
 
 	unsigned int caps = kCapsNone;
 	if (scene.colorBondHalves) {
@@ -215,32 +124,6 @@ void TestBond(const Scene & scene, const View & view, const SceneBond & bond,
 
 void TestBonds(const Scene & scene, const View & view, Nearest & nearest) {
 	for (const SceneBond & bond : scene.bonds) TestBond(scene, view, bond, nearest);
-}
-
-/// The direction the pipes of a multiple bond are spread along: the one
-/// perpendicular to the bond on the screen, as DrawBond finds it by
-/// projecting. Zero (no spread) when the bond is end on or off screen.
-bool OffsetPipe(const View & view, const CPoint3D & p1, const CPoint3D & p2, Vec3 & offset) {
-	offset = Vec3();
-	float x1, y1, d1, x2, y2, d2;
-	if (!view.camera->ProjectToWindow(view.viewport, p1, x1, y1, d1) ||
-		!view.camera->ProjectToWindow(view.viewport, p2, x2, y2, d2)) return false;
-	double px = static_cast<double>(y1) - y2;
-	double py = static_cast<double>(x2) - x1;
-	const double length = std::sqrt(px * px + py * py);
-	if (!(length > 0.0)) return false;
-	px /= length;
-	py /= length;
-	Ray ray;
-	if (!view.camera->RayThroughPixel(view.viewport, static_cast<float>(x1 + px * 10.0),
-									  static_cast<float>(y1 + py * 10.0), ray)) return false;
-	// The point of that ray at atom 1's depth.
-	const RayD r = ToDouble(ray);
-	const double slope = Dot(view.eyeZ, r.direction);
-	if (std::fabs(slope) < 1e-12) return false;
-	const double wanted = -static_cast<double>(d1);
-	const double t = (wanted - view.eyeZShift - Dot(view.eyeZ, r.origin)) / slope;
-	return Normalize(r.origin + r.direction * t - Vec3(p1), offset);
 }
 
 // ---------------------------------------------------------------------------
@@ -417,7 +300,6 @@ ScenePicker::Result ScenePicker::Pick(const Scene & scene, const Camera & camera
 	view.viewport = viewport;
 	view.ray = ToDouble(ray);
 	view.eyeZ = Vec3(mv[2], mv[6], mv[10]);
-	view.eyeZShift = mv[14];
 
 	Nearest nearest;
 	TestAtoms(scene, view, nearest);

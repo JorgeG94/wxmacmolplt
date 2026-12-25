@@ -27,6 +27,7 @@
 #include <string.h>
 #include <new>
 #include <algorithm>
+#include <cmath>
 #include <ctype.h>
 #include "MoleculeOwner.h"
 
@@ -219,6 +220,159 @@ bool Frame::AddBond(long Atom1, long Atom2, const BondOrder & b) {
 	return result;
 }
 
+std::vector<int> Frame::ExtraValences(const std::vector<Bond> & bonds) const {
+	//One for a double bond, two for a triple, and one in total for any number of aromatic bonds
+	std::vector<int> extra(Atoms.size(), 0);
+	std::vector<bool> aromatic(Atoms.size(), false);
+	for (const Bond & bond : bonds) {
+		for (long atom : {bond.Atom1, bond.Atom2}) {
+			if ((atom < 0) || (atom >= GetNumAtoms())) continue;
+			if (bond.Order == BondOrder::kDoubleBond) {
+				extra[atom] += 1;
+			} else if (bond.Order == BondOrder::kTripleBond) {
+				extra[atom] += 2;
+			} else if ((bond.Order == BondOrder::kAromaticBond) && !aromatic[atom]) {
+				extra[atom] += 1;
+				aromatic[atom] = true;
+			}
+		}
+	}
+	return extra;
+}
+
+void Frame::FollowBondOrders(long iatom, int before, int after) {
+	//Only a change counts, so a number chosen by the user, a prototype or a file otherwise survives
+	if ((before == after) || (iatom < 0) || (iatom >= GetNumAtoms())) return;
+	mpAtom & atom = Atoms[iatom];
+	const short z = atom.GetType();
+	const bool pBlock = ((z >= 5) && (z <= 9)) || ((z >= 13) && (z <= 17)) ||
+						((z >= 31) && (z <= 35)) || ((z >= 49) && (z <= 53)) ||
+						((z >= 81) && (z <= 85));
+	if (!pBlock) return;
+	const int element = atom.DefaultCoordinationNumber();
+	int coordination = atom.GetCoordinationNumber();
+	if (coordination <= element)
+		coordination = element - after;
+	else
+		coordination -= after - before; //raised by the user: keep the difference
+	atom.SetCoordinationNumber(static_cast<short>(std::max(coordination, 0)));
+}
+
+void Frame::SetBondOrder(long BondNum, BondOrder NewOrder) {
+	if ((BondNum < 0) || (BondNum >= GetNumBonds())) return;
+	Bond & bond = Bonds[BondNum];
+	//Readers set orders bond by bond; don't count valences when nothing can change
+	const auto multiple = [](BondOrder o) {
+		return (o == BondOrder::kDoubleBond) || (o == BondOrder::kTripleBond) ||
+			   (o == BondOrder::kAromaticBond);
+	};
+	if ((bond.Order == NewOrder) || (!multiple(bond.Order) && !multiple(NewOrder))) {
+		bond.Order = NewOrder;
+		return;
+	}
+	const std::vector<int> before = ExtraValences(Bonds);
+	bond.Order = NewOrder;
+	const std::vector<int> after = ExtraValences(Bonds);
+	for (long atom : {bond.Atom1, bond.Atom2}) FollowBondOrders(atom, before[atom], after[atom]);
+}
+
+namespace {
+
+/// Whether atoms of elements iType and jType, the square root of distance2 apart, are
+/// automatically bonded, and if so the order of that bond.
+bool GuessBond(const WinPrefs & prefs, int iType, int jType, float distance2, BondOrder & order) {
+	float maxLength = prefs.GetMaxBondLength();
+	maxLength *= maxLength;
+	if (distance2 <= maxLength) {
+		order = BondOrder::kSingleBond;
+		return true;
+	}
+	if (!prefs.GetAutoBond()) return false;
+	float autoDist = prefs.GetAutoBondScale() *
+					 ((float)(prefs.GetAtomSize(iType - 1) + prefs.GetAtomSize(jType - 1)));
+	autoDist *= autoDist;
+	if (!(distance2 <= autoDist)) return false;
+	order = BondOrder::kSingleBond;
+	//See if this might qualify as a multiple bond
+	if (prefs.DetermineBondOrder() && (iType != 1) && (jType != 1)) {
+		if (distance2 <= (.725 * .725 * autoDist))
+			order = BondOrder::kTripleBond;
+		else if (distance2 <= (0.80 * 0.80 * autoDist))
+			order = BondOrder::kDoubleBond;
+	}
+	return true;
+}
+
+} // namespace
+
+bool Frame::SetBondLength(long ibond, float length, const WinPrefs & prefs) {
+	if ((ibond < 0) || (ibond >= GetNumBonds())) return false;
+	if (!std::isfinite(length) || !(length > 0.0f)) return false;
+	const long atom1 = Bonds[ibond].Atom1, atom2 = Bonds[ibond].Atom2;
+	const long count = GetNumAtoms();
+	if ((atom1 < 0) || (atom1 >= count) || (atom2 < 0) || (atom2 >= count)) return false;
+	CPoint3D axis = Atoms[atom1].Position - Atoms[atom2].Position; //towards atom1
+	const float oldLength = axis.Magnitude();
+	if (!(oldLength > 0.0f)) return false;
+
+	//Who is bonded to whom, leaving out hydrogen bonds and the bond being set
+	std::vector<std::vector<long>> neighbours(count);
+	for (const Bond & bond : Bonds) {
+		const long a = bond.Atom1, b = bond.Atom2;
+		if ((bond.Order == BondOrder::kHydrogenBond) || (a < 0) || (a >= count) || (b < 0) ||
+			(b >= count))
+			continue;
+		if (((a == atom1) && (b == atom2)) || ((a == atom2) && (b == atom1))) continue;
+		neighbours[a].push_back(b);
+		neighbours[b].push_back(a);
+	}
+	//The atoms reached from start
+	auto side = [&](long start) {
+		std::vector<bool> reached(count, false);
+		std::vector<long> atoms(1, start);
+		reached[start] = true;
+		for (size_t next = 0; next < atoms.size(); next++) {
+			for (long atom : neighbours[atoms[next]]) {
+				if (!reached[atom]) {
+					reached[atom] = true;
+					atoms.push_back(atom);
+				}
+			}
+		}
+		return atoms;
+	};
+	std::vector<long> moving = side(atom1);
+	bool moveAtom1 = true;
+	if (std::find(moving.begin(), moving.end(), atom2) != moving.end()) {
+		//A ring, which has no sides
+		moveAtom1 = neighbours[atom1].size() <= neighbours[atom2].size();
+		moving.assign(1, moveAtom1 ? atom1 : atom2);
+	} else {
+		std::vector<long> other = side(atom2);
+		if (other.size() < moving.size()) {
+			moving.swap(other);
+			moveAtom1 = false;
+		}
+	}
+	float shift = (length - oldLength) / oldLength;
+	if (!moveAtom1) shift = -shift;
+	const CPoint3D offset = axis * shift;
+	for (long atom : moving) Atoms[atom].Position += offset;
+
+	const BondOrder order = Bonds[ibond].Order;
+	const int iType = Atoms[atom1].GetType(), jType = Atoms[atom2].GetType();
+	if (((order == BondOrder::kSingleBond) || (order == BondOrder::kDoubleBond) ||
+		 (order == BondOrder::kTripleBond)) &&
+		prefs.GetAutoBond() && prefs.DetermineBondOrder() && (iType <= 115) && (jType <= 115)) {
+		const CPoint3D apart = Atoms[atom1].Position - Atoms[atom2].Position;
+		BondOrder guess = BondOrder::kSingleBond; //the bond stays when it is too long for one
+		GuessBond(prefs, iType, jType, apart.x * apart.x + apart.y * apart.y + apart.z * apart.z,
+				  guess);
+		SetBondOrder(ibond, guess);
+	}
+	return true;
+}
+
 bool Frame::GetBondLength(long atom1, long atom2, float * length) {
 
 	bool result = false;
@@ -335,8 +489,14 @@ float Frame::GetBondLength(long ibond) {
 }
 void Frame::ChangeBond(long theBond, short whichPart, long theAtom) {
 	if ((theBond >= 0)&&(theBond < GetNumBonds())&&(theAtom>=0)&&(theAtom<GetNumAtoms())) {
+		const long oldAtom = GetBondAtom(theBond, whichPart);
+		if ((oldAtom < 0) || (oldAtom == theAtom)) return;
+		const std::vector<int> before = ExtraValences(Bonds);
 		if (whichPart == 1) Bonds[theBond].Atom1 = theAtom;
-		else if (whichPart == 2) Bonds[theBond].Atom2 = theAtom;
+		else
+			Bonds[theBond].Atom2 = theAtom;
+		const std::vector<int> after = ExtraValences(Bonds);
+		for (long atom : {oldAtom, theAtom}) FollowBondOrders(atom, before[atom], after[atom]);
 	}
 }
 long Frame::GetBondAtom(long theBond, short thePart) {
@@ -347,13 +507,20 @@ long Frame::GetBondAtom(long theBond, short thePart) {
 	return -1;
 }
 void Frame::DeleteBond(long BondNum) {
-	if ((BondNum >= 0)&&(BondNum < GetNumBonds())) Bonds.erase(Bonds.begin() + BondNum);
+	if ((BondNum >= 0) && (BondNum < GetNumBonds())) {
+		const long atom1 = Bonds[BondNum].Atom1, atom2 = Bonds[BondNum].Atom2;
+		const std::vector<int> before = ExtraValences(Bonds);
+		Bonds.erase(Bonds.begin() + BondNum);
+		const std::vector<int> after = ExtraValences(Bonds);
+		for (long atom : {atom1, atom2}) FollowBondOrders(atom, before[atom], after[atom]);
+	}
 }
 void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any higher atoms
 	if ((AtomNum>=0)&&(AtomNum<GetNumAtoms())) {
 		if (GetAtomSelection(AtomNum)) {
 			natoms_selected--;
 		}
+		const std::vector<int> before = ExtraValences(Bonds); //by the old atom numbers
 		Atoms.erase(Atoms.begin() + AtomNum);
 		if (AtomNum < static_cast<long>(SpecialAtoms.size())) SpecialAtoms.erase(SpecialAtoms.begin() + AtomNum);
 
@@ -367,7 +534,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		/* for (long ii=0; ii<GetNumBonds(); ii++) { */
 		for (long ii = GetNumBonds() - 1; ii >= 0; ii--) {
 			if (Bonds[ii].Atom1 == AtomNum || Bonds[ii].Atom2 == AtomNum) {
-				DeleteBond(ii);
+				Bonds.erase(Bonds.begin() + ii);
 			} else {
 				if (Bonds[ii].Atom1 > AtomNum) {
 					Bonds[ii].Atom1--;
@@ -377,6 +544,9 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 				}
 			}
 		}
+		const std::vector<int> after = ExtraValences(Bonds);
+		for (long i = 0; i < GetNumAtoms(); i++)
+			FollowBondOrders(i, before[(i < AtomNum) ? i : i + 1], after[i]);
 
 		// Delete any orbitals and normal modes
 		Vibs.reset();
@@ -514,9 +684,6 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 	float AutoScale = Prefs->GetAutoBondScale();
 	bool AutoBond = Prefs->GetAutoBond();
 	bool HHBondFlag = Prefs->GetHHBondFlag();
-	bool GuessBondOrder = Prefs->DetermineBondOrder();
-	float MaxBondLength = Prefs->GetMaxBondLength();
-	MaxBondLength *= MaxBondLength;
 	BondOrder lOrder;
 	int iType, jType;
 	if (GetNumAtoms() <= 0) {
@@ -534,7 +701,6 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 		}
 		iType = Atoms[iatm].GetType();
 		if (iType > 115) continue;
-		long iSize = Prefs->GetAtomSize(iType-1);
 		CPoint3D iPos = Atoms[iatm].Position;
 		bool iSelectState = !Atoms[iatm].GetSelectState();
 		for (jatm=iatm+1; jatm<GetNumAtoms(); jatm++) {
@@ -548,26 +714,7 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 			//We'll compare the squares of the distances to avoid the sqrt
 	//		distance = offset.Magnitude();
-			newBond = false;
-			if (distance <= MaxBondLength) {
-				newBond = true;
-				lOrder = BondOrder::kSingleBond;
-			} else if (AutoBond && !newBond) {
-				AutoDist = AutoScale*((float) (iSize + Prefs->GetAtomSize(jType-1)));
-				AutoDist *= AutoDist;
-				if (distance <= AutoDist) {
-					newBond = true;
-					lOrder = BondOrder::kSingleBond;
-				}
-				if (newBond && GuessBondOrder) {//See if this might qualify as a multiple bond
-					if ((iType != 1) && (jType != 1)) {
-						if (distance <= (.725 * .725 * AutoDist))
-							lOrder = BondOrder::kTripleBond;
-						else if (distance <= (0.80 * 0.80 * AutoDist))
-							lOrder = BondOrder::kDoubleBond;
-					}
-				}
-			}
+			newBond = GuessBond(*Prefs, iType, jType, distance, lOrder);
 			if (newBond) {
 				if (KeepOldBonds) {
 					if (BondExists(iatm, jatm) >= 0) newBond = false;
@@ -663,7 +810,8 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 												newBond = false;
 												break;
 											} else {	//delete the other bond
-												DeleteBond(ib);
+												//A hydrogen bond, so no coordination number changes
+												Bonds.erase(Bonds.begin() + ib);
 												//Bonds after the deleted one moved down
 												collectBonds(iatm, bondsToI);
 												collectBonds(jatm, bondsToJ);
@@ -696,6 +844,10 @@ void Frame::SetBonds(WinPrefs *Prefs, bool KeepOldBonds, Progress * ProgressInd,
 			}
 		}
 	}
+	//Open bonding sites follow the bond orders that differ from the old ones
+	const std::vector<int> before = ExtraValences(OldBonds);
+	const std::vector<int> after = ExtraValences(Bonds);
+	for (iatm = 0; iatm < GetNumAtoms(); iatm++) FollowBondOrders(iatm, before[iatm], after[iatm]);
 	//Give back the room reserved for bonds that were not found
 	if (Bonds.capacity() > Bonds.size()+50) Bonds.shrink_to_fit();
 } /* SetBonds */

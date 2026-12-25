@@ -24,6 +24,9 @@
 
 using namespace std;
 
+/// The page after the pages of WinPrefs, in the global window only.
+static const int kProgramsPage = 9;
+
 IMPLEMENT_DYNAMIC_CLASS( setPreference, wxDialog )
 
 /*
@@ -63,6 +66,9 @@ setPreference::~setPreference( )
 
 setPreference::setPreference( MolDisplayWin* parent, bool isGlobal, wxWindowID id, const wxString& caption, const wxPoint& pos, const wxSize& size, long style )
 {
+	// Set before there are pages whose events look at them.
+	m_buttFacDef = nullptr;
+	programsPanel = nullptr;
 	mIsGlobal = isGlobal;
 
 	mParent = parent;
@@ -100,7 +106,13 @@ bool setPreference::create( MolDisplayWin* parent, wxWindowID id, const wxString
     m_panel->SetSizer(m_sizer);
 
  	RecreateBooks();
-	
+	// Last, and not one of the pages of WinPrefs.
+	if (mIsGlobal) {
+		programsPanel = new ProgramsPrefsPane(m_choiceBook, mPrefs);
+		programsPanel->SetupPaneItems(mParent);
+		m_choiceBook->AddPage(programsPanel, wxT("Programs"), false);
+	}
+
 	m_bottomSizer = new wxBoxSizer(wxHORIZONTAL);
     m_midSizer = new wxBoxSizer(wxHORIZONTAL);
     m_midLeftSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -206,6 +218,7 @@ void setPreference::OnOK( wxCommandEvent& event ) {
 	(void)event;
 
 	saveCurrPrefs(currPanel);
+	if (programsPanel) programsPanel->Commit();
 
 	if (mIsGlobal) {
 		*gPreferences = *mPrefs;
@@ -272,6 +285,8 @@ void setPreference::OnApply( wxCommandEvent& event ) {
 	} else {
 		MpApp & app = wxGetApp();
 		app.ApplyPrefsToAll(mPrefs);
+		// The paths have no copy per window: applying them saves them.
+		programsPanel->Commit();
 	}
 
 }
@@ -340,6 +355,12 @@ void setPreference::copyCurrPrefs(int panelID, WinPrefs* newPrefs) {
 }
 
 void setPreference::updatePanels(int panelID) {
+
+	// Not remade: its values do not come from the temporary preferences.
+	if (panelID == kProgramsPage) {
+		programsPanel->Reload();
+		return;
+	}
 
 	m_choiceBook->DeletePage(panelID);
 
@@ -489,4 +510,84 @@ void setPreference::OnChoicebook(wxChoicebookEvent& event) {
   
 	saveCurrPrefs(idx);
 	currPanel = event.GetSelection();
+	UpdateButtons();
+}
+
+void setPreference::UpdateButtons() {
+	// A path has no factory value, and the button must not erase it.
+	if (m_buttFacDef) m_buttFacDef->Enable(currPanel != kProgramsPage);
+}
+
+ProgramsPrefsPane::ProgramsPrefsPane(wxBookCtrlBase * parent, WinPrefs * targetPrefs)
+	: PrefsPane(nullptr, targetPrefs, 0, true, parent),
+	  mWatch([this](mmp::InputProgram program) { OnChanged(program); }) {}
+
+void ProgramsPrefsPane::SetupPaneItems(MolDisplayWin * /*targetWindow*/) {
+	wxBoxSizer * sizer = new wxBoxSizer(wxVERTICAL);
+	SetSizer(sizer);
+	sizer->Add(new wxStaticText(this, wxID_ANY, _("These paths apply to all windows.")), 0, wxALL,
+			   8);
+	for (Row & row : mRows) {
+		sizer->Add(new wxStaticText(this, wxID_ANY,
+									wxString::Format(_("%s executable"), ProgramName(row.program))),
+				   0, wxLEFT | wxRIGHT | wxTOP, 8);
+		wxBoxSizer * line = new wxBoxSizer(wxHORIZONTAL);
+		sizer->Add(line, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 8);
+		row.text = new wxTextCtrl(this, wxID_ANY);
+		wxButton * browse = new wxButton(this, wxID_ANY, _("Browse..."));
+		line->Add(row.text, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
+		line->Add(browse, 0);
+		row.note = new wxStaticText(this, wxID_ANY, wxEmptyString);
+		sizer->Add(row.note, 0, wxLEFT | wxRIGHT | wxTOP, 8);
+
+		row.text->Bind(wxEVT_TEXT, [this, &row](wxCommandEvent &) {
+			row.edited = true;
+			ShowNote(row);
+		});
+		browse->Bind(wxEVT_BUTTON, [this, &row](wxCommandEvent &) {
+			wxString path = row.text->GetValue();
+			if (BrowseForProgram(this, row.program, path)) row.text->SetValue(path);
+		});
+		Load(row);
+	}
+}
+
+void ProgramsPrefsPane::Commit() {
+	for (Row & row : mRows) {
+		if (!row.edited) continue;
+		row.edited = false;
+		SetProgramPath(row.program, row.text->GetValue(), &mWatch);
+	}
+}
+
+void ProgramsPrefsPane::Reload() {
+	for (Row & row : mRows) Load(row);
+}
+
+void ProgramsPrefsPane::Load(Row & row) {
+	row.text->ChangeValue(ProgramPath(row.program));
+	row.edited = false;
+	ShowNote(row);
+}
+
+void ProgramsPrefsPane::ShowNote(Row & row) {
+	wxString note;
+	switch (CheckProgramPath(row.text->GetValue())) {
+		case ProgramPathState::Empty:
+		case ProgramPathState::Usable:
+			break;
+		case ProgramPathState::NotFullPath:
+			note = _("Not usable: give the full path.");
+			break;
+		case ProgramPathState::NotExecutable:
+			note = _("Not usable: there is no executable file here.");
+			break;
+	}
+	row.note->SetLabelText(note);
+}
+
+void ProgramsPrefsPane::OnChanged(mmp::InputProgram program) {
+	// A path being edited here is kept; OK then saves what is shown.
+	for (Row & row : mRows)
+		if (row.program == program && row.text && !row.edited) Load(row);
 }

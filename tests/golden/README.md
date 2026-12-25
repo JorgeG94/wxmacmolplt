@@ -37,6 +37,20 @@ cmake --build build-cmake && (cd build-cmake && ctest --output-on-failure)
 python3 tests/golden/run_goldens.py --core-dump build-cmake/core_dump --prefs resources/MacMolPlt.Prefs.xml
 ```
 
+## Publication images
+
+```sh
+wxMacMolPlt --publication-image <input> <preset> <output.png> [WIDTHxHEIGHT]
+```
+
+The `publication/` CTest entries render `publication_manifest.txt` with the
+core's CPU ray tracer (`src/core/model/PublicationImage.cpp`; presets `soft`,
+`flat` and `glossy`, with `+wireframe` and `+transparent`) and compare with
+`publication_expected/`, with the strict rule of the image baselines below.
+Update them with `run_render_goldens.py --publication --app <executable>
+--update`. What the pixels must satisfy is also tested without the app by
+`core/publication-image`.
+
 ## Image baselines
 
 Stage 0 can also render fixed PNG baselines with the current legacy OpenGL

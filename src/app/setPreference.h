@@ -32,6 +32,7 @@ class ScalingPrefsPane;
 class StereoPrefsPane;
 class SurfacePrefsPane;
 class QD3DPrefsPane;
+class ProgramsPrefsPane;
 ////@end forward declarations
 
 /*!
@@ -149,6 +150,9 @@ public:
     QD3DPrefsPane* qd3dPanel;
 
     MolDisplayWin * mParent;
+	ProgramsPrefsPane * programsPanel; ///< global preferences only
+	/// Turns off the buttons that mean nothing on the current page.
+	void UpdateButtons();
 	WinPrefs* mParentPrefs;
     WinPrefs* mPrefs;
     bool mIsGlobal;

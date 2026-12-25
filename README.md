@@ -9,7 +9,10 @@ directory.
 
 *Subwindow > Metalquicha and terco Input* writes input files for metalquicha
 (`.json`) and terco (`.toml` with its `.xyz`) from the molecule on show, with a
-live preview and a list of what the program would refuse.
+live preview and a list of what the program would refuse. Given the path of the
+`mqc` or `terco` executable it also saves and runs the calculation on this
+machine, shows the log, and opens the result (Linux and macOS; untested on
+Windows).
 
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.
@@ -103,6 +106,23 @@ grid = mol.orbital_grid(orbs.num_occupied_alpha - 1, points=40)   # HOMO
 grid.values, grid.origin, grid.spacing
 mol.total_density_grid(), mol.mep_grid()
 ```
+
+## Publication images
+
+A still picture of the atoms and bonds, drawn on the CPU with soft shadows and
+thin outlines (no OpenGL; surfaces, labels and arrows are not drawn yet and are
+listed). In the app, File > Export Publication Image... shows a preview of the
+current view and saves it as PNG or TIFF at the size and DPI you choose, on a
+white or transparent background. From the command line:
+
+```sh
+wxmacmolplt --publication-image <input> <preset> <out.png> [WIDTHxHEIGHT]
+```
+
+The presets are `soft`, `flat` and `glossy`; add `+wireframe` for a stick
+picture and `+transparent` for a transparent background (the default is white).
+The view is the one the file opens with, not one you turned in the app. A display is still needed (`xvfb-run`
+on a Linux machine without one).
 
 ## Tests
 
