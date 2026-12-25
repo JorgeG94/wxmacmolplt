@@ -33,6 +33,9 @@ constexpr double kGroupFill = 0.9;
 constexpr int kSearchWindow = 16;
 /// No structure is this wide, and the neighbour grid's arithmetic stays finite.
 constexpr double kMaxCoordinate = 1.0e100;
+/// No fragment or system has a charge or multiplicity near this, and sums of
+/// such values stay far from overflow.
+constexpr long kMaxStatedValue = 1000000;
 
 struct Structure {
 	const std::vector<int> & elements;
@@ -415,9 +418,12 @@ private:
 
 	int FragmentOfStated(const StatedValue & stated, const char * what) const {
 		if (stated.atom < 0 || stated.atom >= graph_.AtomCount()) {
-			Refuse(FragmenterRefusal::NoSuchAtom,
-				   std::string("A stated fragment ") + what + " names atom " +
-					   std::to_string(stated.atom + 1) + ", which does not exist.");
+			// Numbered from 1, except where adding would overflow.
+			const long shown =
+				stated.atom < std::numeric_limits<long>::max() ? stated.atom + 1 : stated.atom;
+			Refuse(FragmenterRefusal::NoSuchAtom, std::string("A stated fragment ") + what +
+													  " names atom " + std::to_string(shown) +
+													  ", which does not exist.");
 		}
 		return assembly_.fragment[stated.atom];
 	}
@@ -565,6 +571,21 @@ private:
 	std::vector<bool> unknown_;
 };
 
+bool WithinStatedLimit(long value) { return value >= -kMaxStatedValue && value <= kMaxStatedValue; }
+
+void CheckStatedValues(const FragmenterOptions & options) {
+	bool usable = WithinStatedLimit(options.totalCharge.value_or(0));
+	for (const auto * values : {&options.fragmentCharges, &options.fragmentMultiplicities}) {
+		for (const StatedValue & stated : *values) usable &= WithinStatedLimit(stated.value);
+	}
+	if (!usable) {
+		throw FragmenterError(FragmenterRefusal::InvalidOption,
+							  "A stated charge or multiplicity must be between -" +
+								  std::to_string(kMaxStatedValue) + " and " +
+								  std::to_string(kMaxStatedValue) + ".");
+	}
+}
+
 void CheckInput(const std::vector<int> & atomicNumbers,
 				const std::vector<std::array<double, 3>> & positions,
 				const FragmenterOptions & options) {
@@ -575,6 +596,7 @@ void CheckInput(const std::vector<int> & atomicNumbers,
 							  "The size bounds and the fragment count must not be negative, and "
 							  "the contact distance and bond scale must be positive.");
 	}
+	CheckStatedValues(options);
 	// Half of int's range, so that sums of two sizes still fit.
 	if (atomicNumbers.empty() || atomicNumbers.size() != positions.size() ||
 		atomicNumbers.size() > static_cast<std::size_t>(std::numeric_limits<int>::max() / 2)) {

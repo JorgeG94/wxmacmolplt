@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -698,6 +699,24 @@ void TestBadInput() {
 	options.groupAtoms = 3;
 	CHECK(refusal({1, 1}, {{0, 0, 0}, {0.74, 0, 0}}, options) ==
 		  FragmenterRefusal::FragmentCountWithSize);
+
+	// Values whose sums would overflow, on two hydrogen molecules.
+	const std::vector<Vec3> pair = {{0, 0, 0}, {0.74, 0, 0}, {0, 9, 0}, {0.74, 9, 0}};
+	const std::vector<int> hydrogens = {1, 1, 1, 1};
+	for (long value : {std::numeric_limits<long>::min(), std::numeric_limits<long>::max()}) {
+		options = {};
+		options.totalCharge = value;
+		CHECK(refusal(hydrogens, pair, options) == FragmenterRefusal::InvalidOption);
+		options = {};
+		options.fragmentCharges = {{0, value}, {2, value}};
+		CHECK(refusal(hydrogens, pair, options) == FragmenterRefusal::InvalidOption);
+		options = {};
+		options.fragmentMultiplicities = {{0, value}};
+		CHECK(refusal(hydrogens, pair, options) == FragmenterRefusal::InvalidOption);
+		options = {};
+		options.fragmentCharges = {{value, 0}};
+		CHECK(refusal(hydrogens, pair, options) == FragmenterRefusal::NoSuchAtom);
+	}
 }
 
 } // namespace
