@@ -1,0 +1,2 @@
+refusal: BadCoordinate
+tests/golden/inputs/fragmenter/not_a_number.xyz: atom 2 has a coordinate that is not a number

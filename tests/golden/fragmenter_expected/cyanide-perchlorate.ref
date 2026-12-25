@@ -1,0 +1,27 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "cyanide_perchlorate.xyz",
+    "molecular_charge": -2,
+    "molecular_multiplicity": 1,
+    "fragments": [
+      [0, 1],
+      [2, 3, 4, 5, 6] 
+    ],
+    "fragment_charges": [-1, -1],
+    "fragment_multiplicities": [1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 7, bonds: 5, molecules: 2
+cuttable bonds: 0
+fragments: 2, atoms per fragment: 2 to 5, mean 3.5
+charged fragments: 2 (sum -2)

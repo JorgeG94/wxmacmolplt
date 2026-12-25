@@ -62,6 +62,18 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_reader_test PRIVATE /WX)
         target_compile_options(scene_dump PRIVATE /WX)
     endif()
+    add_executable(fragment_dump tests/core/fragment_dump.cpp)
+    target_link_libraries(fragment_dump PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(fragment_dump PRIVATE /WX)
+    endif()
+    # The fragmenter translated from metalquicha: its own tests.
+    add_executable(core_fragmenter_test tests/core/core_fragmenter_test.cpp)
+    target_link_libraries(core_fragmenter_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_fragmenter_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/fragmenter COMMAND core_fragmenter_test)
     add_executable(core_reader_errors_test tests/core/core_reader_errors_test.cpp)
     target_link_libraries(core_reader_errors_test PRIVATE macmolplt_core)
     if(MSVC)
@@ -550,6 +562,25 @@ if(MMP_BUILD_TESTS)
                         ${input}
                         ${style}
                         ${name})
+            endif()
+        endforeach()
+    endif()
+    # Fragmenter goldens: the core against references made by metalquicha's
+    # Fortran fragmenter.
+    if(Python3_FOUND)
+        file(STRINGS ${PROJECT_SOURCE_DIR}/tests/golden/fragmenter_manifest.txt
+            MMP_FRAGMENTER_LINES)
+        foreach(line IN LISTS MMP_FRAGMENTER_LINES)
+            string(REGEX REPLACE "#.*" "" line "${line}")
+            string(STRIP "${line}" entry)
+            if(entry)
+                string(REPLACE "|" ";" fields "${entry}")
+                list(GET fields 2 name)
+                string(STRIP "${name}" name)
+                add_test(NAME fragmenter/${name}
+                    COMMAND Python3::Interpreter
+                        ${PROJECT_SOURCE_DIR}/tests/golden/run_fragmenter_goldens.py
+                        --exe $<TARGET_FILE:fragment_dump> ${name})
             endif()
         endforeach()
     endif()

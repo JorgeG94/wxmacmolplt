@@ -1,0 +1,2 @@
+refusal: ChargeMismatch
+the formal charges found add up to -1 but the system charge is 0; one of the two is wrong. Run with -v to see which atoms were given a charge

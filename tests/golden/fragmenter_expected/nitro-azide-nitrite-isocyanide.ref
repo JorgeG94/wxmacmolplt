@@ -1,0 +1,30 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "neutral_groups.xyz",
+    "molecular_charge": -1,
+    "molecular_multiplicity": 1,
+    "fragments": [
+      [0, 1, 2, 3, 4, 5, 6],
+      [7, 8, 9],
+      [10, 11, 12, 13],
+      [14, 15, 16],
+      [17, 18, 19] 
+    ],
+    "fragment_charges": [0, 0, 0, -1, 0],
+    "fragment_multiplicities": [1, 1, 1, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 20, bonds: 15, molecules: 5
+cuttable bonds: 0
+fragments: 5, atoms per fragment: 3 to 7, mean 4.0
+charged fragments: 1 (sum -1)

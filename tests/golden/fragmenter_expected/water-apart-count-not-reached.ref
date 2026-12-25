@@ -1,0 +1,29 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "water_apart.xyz",
+    "molecular_charge": 0,
+    "molecular_multiplicity": 1,
+    "fragments": [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8] 
+    ],
+    "fragment_charges": [0, 0, 0],
+    "fragment_multiplicities": [1, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 9, bonds: 6, molecules: 3
+cuttable bonds: 0
+fragments: 3, atoms per fragment: 3 to 3, mean 3.0
+size bound found for 1 fragments: 9 atoms
+1 fragments were asked for but 3 remain: molecules are grouped only when they touch, and fragments cannot outgrow the whole system

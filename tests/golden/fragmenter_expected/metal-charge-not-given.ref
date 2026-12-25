@@ -1,0 +1,2 @@
+refusal: ChargeNotGiven
+the charge of fragment 0 (first atom 0) cannot be told from the geometry; state the system charge with --charge, the others add up to 0, or state this one with --fragment-charge

@@ -1,0 +1,28 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "iron_cyanide.xyz",
+    "molecular_charge": -4,
+    "molecular_multiplicity": 1,
+    "fragments": [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] 
+    ],
+    "fragment_charges": [-4],
+    "fragment_multiplicities": [1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 13, bonds: 12, molecules: 1
+cuttable bonds: 0
+fragments: 1, atoms per fragment: 13 to 13, mean 13.0
+1 fragments hold a transition metal or are O2 and were written as singlets; state otherwise with --fragment-multiplicity
+charged fragments: 1 (sum -4)
+the charge of fragment 0 cannot be told from the geometry; -4 is what the system charge leaves over when the others add up to 0, so an error in those lands here

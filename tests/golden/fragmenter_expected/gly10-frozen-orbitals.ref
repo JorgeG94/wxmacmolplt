@@ -1,0 +1,40 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "hf", "basis": "sto-3g"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "gly10.xyz",
+    "molecular_charge": 0,
+    "molecular_multiplicity": 1,
+    "connectivity": [
+      [16, 17, 1],
+      [30, 31, 1],
+      [51, 52, 1] 
+    ],
+    "fragments": [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21],
+      [17, 18, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 34, 35],
+      [31, 32, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 54, 55, 56],
+      [52, 53, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72] 
+    ],
+    "fragment_charges": [0, 0, 0, 0],
+    "fragment_multiplicities": [1, 1, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "fmo",
+      "embedding": "exact",
+      "bond_breaking": "afo",
+      "detached_atoms": [16, 30, 51],
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 73, bonds: 72, molecules: 1
+cuttable bonds: 10
+fragments: 4, atoms per fragment: 14 to 21, mean 18.2
+size bound: 25 atoms
+molecules cut: 1 (1 at provably lowest cost)
+bonds cut: 3, total cost 1.5
+  peptide C(alpha)-C(=O): 3

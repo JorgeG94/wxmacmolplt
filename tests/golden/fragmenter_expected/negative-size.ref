@@ -1,0 +1,2 @@
+refusal: InvalidOption
+--max-atoms, --fragments and --group-atoms must not be negative, and --level, --contact-cutoff and --bond-scale must be positive

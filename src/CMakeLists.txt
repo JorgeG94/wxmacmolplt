@@ -6,6 +6,14 @@
 
 add_library(macmolplt_core STATIC
     core/api/MacMolPlt.cpp
+    core/fragmenter/Fragmenter.cpp
+    core/fragmenter/FragmenterBonds.cpp
+    core/fragmenter/FragmenterChemistry.cpp
+    core/fragmenter/FragmenterElements.cpp
+    core/fragmenter/FragmenterGraph.cpp
+    core/fragmenter/FragmenterPartition.cpp
+    core/fragmenter/FragmenterRepair.cpp
+    core/fragmenter/FragmenterSpatial.cpp
     core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
@@ -99,7 +107,8 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/model
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io
-    ${CMAKE_CURRENT_SOURCE_DIR}/core/text)
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/text
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/fragmenter)
 # stb_truetype is used by core/text/TrueTypeFont.cpp only, nlohmann/json and toml++ by
 # the metalquicha and terco readers.
 target_include_directories(macmolplt_core SYSTEM PRIVATE
@@ -111,6 +120,17 @@ target_link_libraries(macmolplt_core PUBLIC Threads::Threads)
 
 mmp_enable_warnings(macmolplt_core)
 
+# The fragmenter breaks ties on the last bit of a distance, so a compiler that
+# fuses multiply and add could fragment a symmetric structure differently. The
+# same structure must give the same fragments on every machine. MSVC's default,
+# /fp:precise, does not fuse.
+if(NOT MSVC)
+    get_target_property(MMP_FRAGMENTER_SOURCES macmolplt_core SOURCES)
+    list(FILTER MMP_FRAGMENTER_SOURCES INCLUDE REGEX "^core/fragmenter/")
+    set_property(SOURCE ${MMP_FRAGMENTER_SOURCES}
+        APPEND PROPERTY COMPILE_OPTIONS -ffp-contract=off)
+endif()
+
 # MSVC only: GCC and Clang get -Werror on every target (MMP_WARNINGS_AS_ERRORS).
 option(MMP_WERROR_CHANGED_FILES "MSVC: treat warnings in the listed files as errors" ON)
 if(MMP_WERROR_CHANGED_FILES)
@@ -119,6 +139,14 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/fragmenter/Fragmenter.cpp
+            core/fragmenter/FragmenterBonds.cpp
+            core/fragmenter/FragmenterChemistry.cpp
+            core/fragmenter/FragmenterElements.cpp
+            core/fragmenter/FragmenterGraph.cpp
+            core/fragmenter/FragmenterPartition.cpp
+            core/fragmenter/FragmenterRepair.cpp
+            core/fragmenter/FragmenterSpatial.cpp
             core/model/EnergyMinimizer.cpp
             core/model/Fragmentation.cpp
             core/model/HessianModes.cpp
