@@ -909,7 +909,8 @@ void MolDisplayWin::menuFileExportPublication(wxCommandEvent & /*event*/) {
 	const bool rotating = rotate_timer.IsRunning();
 	if (rotating) rotate_timer.Stop();
 	{
-		const Scene scene = SceneBuilder::BuildForDisplay(*MainData, *Prefs);
+		const Scene scene =
+			SceneBuilder::BuildForDisplay(*MainData, *Prefs, FragmentDisplayState());
 		// The camera of the window, widened to the picture's proportions, so
 		// that the picture never cuts off what the window shows.
 		const wxSize view = glCanvas->GetClientSize();
@@ -4327,16 +4328,32 @@ void MolDisplayWin::ReleaseLists() {
 	if (glCanvas) glCanvas->ReleaseRenderResources();
 }
 
+SceneDisplayState MolDisplayWin::FragmentDisplayState() const {
+	SceneDisplayState state;
+	state.colorByFragment = mColorByFragment;
+	state.pickedFragments = mPickedFragments;
+	return state;
+}
+
+void MolDisplayWin::SetFragmentView(bool colorByFragment, const std::vector<long> & picked) {
+	mColorByFragment = colorByFragment;
+	mPickedFragments = picked;
+}
+
 const Scene & MolDisplayWin::CurrentScene() {
 	SceneDisplayState displayState;
 	displayState.highlightSelection = mHighliteState;
 	displayState.symmetryEdit = InSymmetryEditMode();
 	displayState.showBondSites = InEditMode() && show_bond_sites;
+	displayState.colorByFragment = mColorByFragment;
+	displayState.pickedFragments = mPickedFragments;
 	// The display state lives in the window, not the model: a change in it
 	// makes the scene stale even when nothing asked for a rebuild.
 	if (sceneValid_ && (scene_.highlightSelection != displayState.highlightSelection ||
 						scene_.symmetryEdit != displayState.symmetryEdit ||
-						scene_.showBondSites != displayState.showBondSites)) {
+						scene_.showBondSites != displayState.showBondSites ||
+						scene_.colorByFragment != displayState.colorByFragment ||
+						scene_.pickedFragments != displayState.pickedFragments)) {
 		sceneValid_ = false;
 	}
 	if (!sceneValid_) {

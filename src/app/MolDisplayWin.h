@@ -307,6 +307,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		wxPrintData           *printData;
 
 		bool mHighliteState;
+		/// How fragments are shown: view state, not part of the document.
+		bool mColorByFragment = false;
+		std::vector<long> mPickedFragments;
 		bool stale_click;
 		wxToolBar *toolbar;
 		bool mAltModifyingToolBar;
@@ -676,6 +679,13 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// Prints the view; false when it could not be rendered.
 		bool PrintGL(wxDC * dc, const float & scaleFactor);
 		void SetHighliteMode(bool state) { mHighliteState = state; }
+		/// Colour by fragment and pick fragments to look at alone (see
+		/// SceneDisplayState). The next draw shows it.
+		void SetFragmentView(bool colorByFragment, const std::vector<long> & picked);
+		bool ColorsByFragment() const { return mColorByFragment; }
+		const std::vector<long> & PickedFragments() const { return mPickedFragments; }
+		/// The fragment part of the display state, for pictures of the view.
+		SceneDisplayState FragmentDisplayState() const;
 		void SelectionChanged(bool mode);
 		/// Tells the Spectra window alone that the selected atoms changed, for
 		/// the Coordinates window, whose grid SelectionChanged would rewrite.

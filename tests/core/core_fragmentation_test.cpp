@@ -15,7 +15,10 @@
 #include "MoleculeData.h"
 #include "Prefs.h"
 #include "Progress.h"
+#include "Camera.h"
+#include "Math3D.h"
 #include "Scene.h"
+#include "ScenePicker.h"
 #include "TestPrefs.h"
 
 #include <cstdio>
@@ -463,6 +466,31 @@ void TestTwoColorBonds() {
 	}
 }
 
+/// The gap of a cut bond is not the bond: a click there picks nothing.
+void TestPicking() {
+	Loaded file(Write("pick.json", R"({"model": {}, "molecules": [{"symbols": ["C", "C"],
+		"geometry": [-0.75,0,0, 0.75,0,0], "connectivity": [[0,1,1]],
+		"fragments": [[0], [1]]}]})"));
+	Camera camera;
+	camera.SetViewSize(4.0f / 3.0f, 5.0f, 25.0f);
+	Matrix4D identity;
+	InitRotationMatrix(identity);
+	camera.SetView(identity, CPoint3D(0.0f, 0.0f, 0.0f), 5.0f);
+	const Viewport viewport{0, 0, 800, 600};
+	SceneDisplayState state;
+	const Scene whole = SceneBuilder::BuildForDisplay(file.data, *gPreferences, state);
+	state.colorByFragment = true;
+	const Scene cut = SceneBuilder::BuildForDisplay(file.data, *gPreferences, state);
+	CHECK(cut.bonds.size() == 1 && cut.bonds[0].cut);
+	CHECK(ScenePicker::Pick(whole, camera, viewport, 400.0f, 300.0f).id == whole.bonds[0].PickId());
+	CHECK(!ScenePicker::Pick(cut, camera, viewport, 400.0f, 300.0f).IsHit());
+	// Left of the gap is the first stub.
+	bool stub = false;
+	for (float x = 400.0f; x > 300.0f && !stub; x -= 1.0f)
+		stub = ScenePicker::Pick(cut, camera, viewport, x, 300.0f).id == cut.bonds[0].PickId();
+	CHECK(stub);
+}
+
 void TestFmoIds() {
 	const Fragmentation f = mmp::FragmentationFromIds({2, 2, 5, 0, 5});
 	CHECK(f.fragments.size() == 2 && !f.hydrogenCaps);
@@ -585,6 +613,7 @@ int main(int argc, char ** argv) {
 	TestFmoIds();
 	TestCML();
 	TestColors(argv[2]);
+	TestPicking();
 	std::error_code ec;
 	fs::remove_all(scratch, ec);
 	if (failures) std::printf("%d check(s) failed\n", failures);
