@@ -202,6 +202,7 @@ set(MMP_SOURCES
     app/preview_canvas.cpp
     app/printoptions.cpp
     app/programinputdialog.cpp
+    app/programpaths.cpp
     app/programrunner.cpp
     app/selectfiletype.cpp
     app/setPreference.cpp
@@ -296,6 +297,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/mpGLCanvas.h
             app/programinputdialog.cpp
             app/programinputdialog.h
+            app/programpaths.cpp
+            app/programpaths.h
             app/programrunner.cpp
             app/programrunner.h
             app/WindowProjection.cpp

@@ -4,13 +4,14 @@
  * what CheckProgramInput says about them. Which options are shown follows from
  * the program, the calculation and the method; only shown options reach the
  * files. It can also run the program on them: where each program's executable
- * is stays in wxConfig; nothing else is saved.
+ * is is shared by all windows (programpaths.h); nothing else is saved.
  */
 
 #ifndef PROGRAMINPUTDIALOG_H
 #define PROGRAMINPUTDIALOG_H
 
 #include "ProgramInput.h"
+#include "programpaths.h"
 #include "programrunner.h"
 
 #include <wx/timer.h>
@@ -103,8 +104,10 @@ private:
 	/// The buttons of the run and why they are off.
 	void ShowRunState();
 	void ShowElapsed();
-	/// The remembered executable of the chosen program.
+	/// The saved executable of the chosen program.
 	void ShowExecutable();
+	/// A path saved elsewhere.
+	void OnPathChanged(mmp::InputProgram program);
 	void StartRun();
 	void AppendLog(const wxString & text);
 	void RunFinished(int status, bool stopped);
@@ -219,6 +222,7 @@ private:
 	bool asking_ = false;   ///< ConfirmClose's question is on screen
 	wxString resultToOpen_; ///< of a run that ended while it was
 	wxTimer elapsedTimer_;
+	ProgramPathWatch pathWatch_;
 	/// Last, so that it goes first: its callbacks use the members above.
 	ProgramRunner runner_;
 };

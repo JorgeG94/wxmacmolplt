@@ -14,7 +14,6 @@
 #include "programinputdialog.h"
 
 #include <wx/clipbrd.h>
-#include <wx/config.h>
 #include <wx/file.h>
 #include <wx/filename.h>
 #include <wx/notebook.h>
@@ -41,15 +40,6 @@ const long kMostCharge = 999;
 const long kMostCount = 999;
 /// The log drops its first half when it grows longer than this.
 const long kMostLog = 2 * 1000 * 1000;
-
-/// Where the executable of a program is remembered.
-wxString ExecutableKey(InputProgram program) {
-	return program == InputProgram::Terco ? wxT("/Programs/terco") : wxT("/Programs/metalquicha");
-}
-
-wxString ProgramName(InputProgram program) {
-	return program == InputProgram::Terco ? wxT("terco") : wxT("metalquicha");
-}
 
 wxString Duration(std::chrono::steady_clock::duration elapsed) {
 	const long long seconds = std::chrono::duration_cast<std::chrono::seconds>(elapsed).count();
@@ -278,6 +268,7 @@ ProgramInputDialog::ProgramInputDialog(MolDisplayWin * parent)
 	: wxFrame(parent, wxID_ANY, _("Metalquicha and terco Input"), wxDefaultPosition, wxDefaultSize,
 			  wxCAPTION | wxRESIZE_BORDER | wxSYSTEM_MENU | wxCLOSE_BOX),
 	  parent_(parent), elapsedTimer_(this),
+	  pathWatch_([this](InputProgram program) { OnPathChanged(program); }),
 	  runner_([this](const wxString & text) { AppendLog(text); },
 			  [this](int status, bool stopped) { RunFinished(status, stopped); }) {
 	CreateMenus();
@@ -914,13 +905,16 @@ wxString ProgramInputDialog::CannotRun() const {
 	const wxString name = ProgramName(Program());
 	if (runner_.Running()) return _("A calculation is running.");
 	if (blocked_) return _("To run, solve the problems listed under Checks.");
-	const wxString path = Trimmed(executableText_->GetValue());
-	if (path.empty()) return wxString::Format(_("To run, choose the %s executable."), name);
-	const wxFileName file(path);
-	if (!file.IsAbsolute())
-		return wxString::Format(_("To run, give the full path of the %s executable."), name);
-	if (!file.FileExists() || !file.IsFileExecutable())
-		return wxString::Format(_("To run, choose the %s executable: this is not one."), name);
+	switch (CheckProgramPath(executableText_->GetValue())) {
+		case ProgramPathState::Empty:
+			return wxString::Format(_("To run, choose the %s executable."), name);
+		case ProgramPathState::NotFullPath:
+			return wxString::Format(_("To run, give the full path of the %s executable."), name);
+		case ProgramPathState::NotExecutable:
+			return wxString::Format(_("To run, choose the %s executable: this is not one."), name);
+		case ProgramPathState::Usable:
+			break;
+	}
 	return wxString();
 }
 
@@ -937,8 +931,16 @@ void ProgramInputDialog::ShowRunState() {
 void ProgramInputDialog::ShowExecutable() {
 	const InputProgram program = Program();
 	executableLabel_->SetLabel(wxString::Format(_("%s executable"), ProgramName(program)));
-	executableText_->ChangeValue(wxConfigBase::Get()->Read(ExecutableKey(program), wxEmptyString));
+	executableText_->ChangeValue(ProgramPath(program));
 	executableText_->GetContainingSizer()->Layout();
+}
+
+void ProgramInputDialog::OnPathChanged(InputProgram program) {
+	if (program != Program()) return;
+	const wxString path = ProgramPath(program);
+	// Left alone when it says the same, so that the cursor stays.
+	if (Trimmed(executableText_->GetValue()) != path) executableText_->ChangeValue(path);
+	ShowRunState();
 }
 
 void ProgramInputDialog::ShowElapsed() {
@@ -962,9 +964,6 @@ void ProgramInputDialog::StartRun() {
 	const std::optional<SavedInput> saved = Save(executable);
 	// A run may have started while the dialogs were up.
 	if (!saved || runner_.Running()) return;
-	wxConfigBase::Get()->Write(ExecutableKey(saved->program), executable);
-	wxConfigBase::Get()->Flush();
-
 	run_ = Run();
 	run_.program = saved->program;
 	run_.result =
@@ -1194,20 +1193,15 @@ void ProgramInputDialog::OnFunctional(wxCommandEvent & WXUNUSED(event)) {
 void ProgramInputDialog::OnSave(wxCommandEvent & WXUNUSED(event)) { Save(); }
 
 void ProgramInputDialog::OnExecutable(wxCommandEvent & WXUNUSED(event)) {
-	// Remembered as typed: an unfinished path only keeps Run off.
-	wxConfigBase::Get()->Write(ExecutableKey(Program()), Trimmed(executableText_->GetValue()));
+	// Saved as typed: an unfinished path only keeps Run off.
+	SetProgramPath(Program(), executableText_->GetValue(), &pathWatch_);
 	ShowRunState();
 }
 
 void ProgramInputDialog::OnBrowse(wxCommandEvent & WXUNUSED(event)) {
-	const wxFileName current(Trimmed(executableText_->GetValue()));
-	wxFileDialog dialog(this,
-						wxString::Format(_("Choose the %s executable"), ProgramName(Program())),
-						current.GetPath(), current.GetFullName(), wxFileSelectorDefaultWildcardStr,
-						wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-	if (dialog.ShowModal() != wxID_OK) return;
-	executableText_->SetValue(dialog.GetPath()); // remembered by OnExecutable
-	wxConfigBase::Get()->Flush();
+	wxString path = executableText_->GetValue();
+	if (BrowseForProgram(this, Program(), path))
+		executableText_->SetValue(path); // saved by OnExecutable
 }
 
 void ProgramInputDialog::OnRun(wxCommandEvent & WXUNUSED(event)) { StartRun(); }
