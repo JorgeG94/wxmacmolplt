@@ -584,15 +584,29 @@ SceneAtom MakeAtom(long index, const mpAtom & atom, const WinPrefs & prefs,
 	return built;
 }
 
+// Derived geometry is worked out in double and rounded to float once, when it
+// is stored: with float arithmetic, compilers that fuse multiply-add (arm64
+// clang) give other last digits, and scene dumps are compared as text.
+double Distance(const CPoint3D & from, const CPoint3D & to) {
+	const double x = static_cast<double>(to.x) - from.x;
+	const double y = static_cast<double>(to.y) - from.y;
+	const double z = static_cast<double>(to.z) - from.z;
+	return std::sqrt(x * x + y * y + z * z);
+}
+
 /// Position of the colour change along a bond, as a fraction of its length:
 /// the middle of the part between the two atom spheres. A bond too short to
 /// have a direction splits in the middle.
 float SplitFraction(const SceneAtom & atom1, const SceneAtom & atom2) {
-	const float length = (atom2.position - atom1.position).Magnitude();
+	// Float as before, but each square is rounded on its own, so that nothing
+	// can be fused (see Distance).
+	const auto square = [](float v) { return static_cast<float>(static_cast<double>(v) * v); };
+	const CPoint3D d = atom2.position - atom1.position;
+	const float length = std::sqrt(square(d.x) + square(d.y) + square(d.z));
 	if (!(length > 0.00001f)) return 0.5f;
 	const float percent1 = atom1.sphereRadius / length;
 	const float percent2 = atom2.sphereRadius / length;
-	return 0.5 + 0.5 * (percent1 - percent2);
+	return static_cast<float>(0.5 + 0.5 * (percent1 - percent2));
 }
 
 SceneBond MakeBond(long index, long atom1Id, long atom2Id, const Bond & bond,
@@ -656,8 +670,11 @@ bool SameColor(const SceneColor & a, const SceneColor & b) {
 	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 }
 
-CPoint3D Along(const CPoint3D & from, const CPoint3D & to, float fraction) {
-	return from + (to - from) * fraction;
+CPoint3D Along(const CPoint3D & from, const CPoint3D & to, double fraction) {
+	const auto mix = [fraction](float a, float b) {
+		return static_cast<float>(a + (static_cast<double>(b) - a) * fraction);
+	};
+	return CPoint3D(mix(from.x, to.x), mix(from.y, to.y), mix(from.z, to.z));
 }
 
 } // namespace
@@ -796,16 +813,16 @@ void SceneBuilder::ColorFragments(const MoleculeData & data, const Frame & frame
 		if (!mmp::IsCutBond(membership, bond.atom1, bond.atom2, bond.order) ||
 			(inside[a] && inside[b]))
 			continue;
-		const float length = (atom2->position - atom1->position).Magnitude();
-		if (!(length > 0.00001f)) continue;
+		const double length = Distance(atom1->position, atom2->position);
+		if (!(length > 0.00001)) continue;
 		// The gap is centred on the part of the bond outside the atoms.
-		const float from = atom1->drawnRadius / length;
-		const float to = 1.0f - atom2->drawnRadius / length;
-		const float middle = 0.5f * (from + to);
-		const float gap = std::max(0.0f, to - from) * halfGap;
+		const double from = atom1->drawnRadius / length;
+		const double to = 1.0 - atom2->drawnRadius / length;
+		const double middle = 0.5 * (from + to);
+		const double gap = std::max(0.0, to - from) * halfGap;
 		bond.cut = true;
-		bond.gapStart = std::clamp(middle - gap, 0.0f, 1.0f);
-		bond.gapEnd = std::clamp(middle + gap, 0.0f, 1.0f);
+		bond.gapStart = static_cast<float>(std::clamp(middle - gap, 0.0, 1.0));
+		bond.gapEnd = static_cast<float>(std::clamp(middle + gap, 0.0, 1.0));
 
 		const bool first = std::binary_search(capped.begin(), capped.end(),
 											  std::make_pair(bond.atom1, bond.atom2));

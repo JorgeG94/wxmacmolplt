@@ -67,7 +67,7 @@ axes: 0
 symmetry_primitives: 0
 overlays: 0
 picked_fragments:
-cut_bond 0 gap 0.392901897 0.631087661
+cut_bond 0 gap 0.392901868 0.631087661
 cut_bond 8 gap 0.392665744 0.631281137
 cut_bond 15 gap 0.392607033 0.631329238
 fragment_caps: 0
