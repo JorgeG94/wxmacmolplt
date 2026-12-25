@@ -1,0 +1,54 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "gly10.xyz",
+    "molecular_charge": 0,
+    "molecular_multiplicity": 1,
+    "connectivity": [
+      [1, 2, 1],
+      [9, 10, 1],
+      [16, 17, 1],
+      [23, 24, 1],
+      [30, 31, 1],
+      [37, 38, 1],
+      [44, 45, 1],
+      [51, 52, 1],
+      [58, 59, 1],
+      [65, 66, 1] 
+    ],
+    "fragments": [
+      [0, 1, 4, 5, 6, 7],
+      [2, 3, 8, 9, 12, 13, 14],
+      [10, 11, 15, 16, 19, 20, 21],
+      [17, 18, 22, 23, 26, 27, 28],
+      [24, 25, 29, 30, 33, 34, 35],
+      [31, 32, 36, 37, 40, 41, 42],
+      [38, 39, 43, 44, 47, 48, 49],
+      [45, 46, 50, 51, 54, 55, 56],
+      [52, 53, 57, 58, 61, 62, 63],
+      [59, 60, 64, 65, 68, 69, 70],
+      [66, 67, 71, 72] 
+    ],
+    "fragment_charges": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "fragment_multiplicities": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "bond_breaking": "caps",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 73, bonds: 72, molecules: 1
+cuttable bonds: 10
+fragments: 11, atoms per fragment: 4 to 7, mean 6.6
+size bound: 5 atoms
+molecules cut: 1 (1 at provably lowest cost)
+bonds cut: 10, total cost 6.0
+  C(sp3)-C(unsaturated): 1
+  peptide C(alpha)-C(=O): 9
+10 fragments exceed the size bound: no allowed cut makes them smaller, or a rule on where cuts may meet grew them

@@ -1,0 +1,28 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "methyl_water.xyz",
+    "molecular_charge": 0,
+    "molecular_multiplicity": 2,
+    "fragments": [
+      [0, 1, 2, 3],
+      [4, 5, 6] 
+    ],
+    "fragment_charges": [0, 0],
+    "fragment_multiplicities": [2, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 7, bonds: 5, molecules: 2
+cuttable bonds: 0
+fragments: 2, atoms per fragment: 3 to 4, mean 3.5
+the charge of fragment 0 cannot be told from the geometry; 0 is what the system charge leaves over when the others add up to 0, so an error in those lands here
+1 fragments are not singlets

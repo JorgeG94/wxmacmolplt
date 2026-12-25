@@ -1,0 +1,41 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "disilyl_chain.xyz",
+    "molecular_charge": 0,
+    "molecular_multiplicity": 1,
+    "connectivity": [
+      [7, 10, 1],
+      [19, 22, 1],
+      [28, 31, 1],
+      [37, 40, 1] 
+    ],
+    "fragments": [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+      [22, 23, 24, 25, 26, 27, 28, 29, 30],
+      [31, 32, 33, 34, 35, 36, 37, 38, 39],
+      [40, 41, 42, 43, 44, 45, 46] 
+    ],
+    "fragment_charges": [0, 0, 0, 0, 0],
+    "fragment_multiplicities": [1, 1, 1, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "bond_breaking": "caps",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 47, bonds: 46, molecules: 1
+cuttable bonds: 12
+fragments: 5, atoms per fragment: 7 to 12, mean 9.4
+size bound: 12 atoms
+molecules cut: 1 (1 at provably lowest cost)
+bonds cut: 4, total cost 4.5
+  Si-C(sp3): 1
+  Si-Si: 3

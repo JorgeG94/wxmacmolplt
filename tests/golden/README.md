@@ -142,6 +142,35 @@ like `orbital-wire`: an Apple GPU draws the outer tips of the thick contours one
 pixel longer or shorter (9 direct, 6 after the shift allowance). The owner
 approved this limit for these two styles only.
 
+## Fragmenter
+
+`src/core/fragmenter/` is a C++ translation of metalquicha's
+`tools/fragmenter` (Fortran) as of commit `47a9918`, built against pic
+`v0.9.2`. The Fortran is the reference: where the two disagree, the C++ is
+wrong. Each line of `fragmenter_manifest.txt` is an input, the options of the
+Fortran program and a name; the `fragmenter/` CTest entries run it through the
+core with `fragment_dump` and compare with `fragmenter_expected/<name>.ref`:
+
+- a success is the Fortran's deck and its summary lines. The deck's fields
+  (fragments, charges, multiplicities, cut bonds, detached atoms, the rest of
+  its settings) and the summary must agree exactly;
+- a refusal is the Fortran's message under the name of its kind. Only the kind
+  is compared: the core words its messages for a window.
+
+The references are written by the Fortran program only, never by the core:
+
+```sh
+cmake -S <metalquicha at 47a9918>/tools/fragmenter -B build-fragmenter
+cmake --build build-fragmenter
+python3 tests/golden/run_fragmenter_goldens.py \
+  --update --reference build-fragmenter/mqc-fragmenter
+```
+
+Building the reference needs a Fortran compiler; building and testing this
+repository does not. Some choices turn on the last digit of a coordinate, on
+structures with a symmetry: a compiler that fuses multiply and add can split
+them differently. None of the cases here does.
+
 ## When output changes on purpose
 
 Regenerate the references and review the diff before committing it:

@@ -1,0 +1,2 @@
+refusal: OddElectrons
+fragment 0 has an odd number of electrons at charge 0; pass --allow-open-shell to make it a doublet, or --fragment-charge 0:<charge> if that charge is wrong

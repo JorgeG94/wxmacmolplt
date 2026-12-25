@@ -1,0 +1,29 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "iron_water.xyz",
+    "molecular_charge": 3,
+    "molecular_multiplicity": 6,
+    "fragments": [
+      [0],
+      [1, 2, 3],
+      [4, 5, 6] 
+    ],
+    "fragment_charges": [3, 0, 0],
+    "fragment_multiplicities": [6, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 7, bonds: 4, molecules: 3
+cuttable bonds: 0
+fragments: 3, atoms per fragment: 1 to 3, mean 2.3
+charged fragments: 1 (sum 3)
+1 fragments are not singlets

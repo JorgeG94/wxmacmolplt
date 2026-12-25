@@ -1,0 +1,2 @@
+refusal: FragmentCountWithSize
+a fragment count sets the size bound and the grouping itself; give it without a maximum fragment size or a group size

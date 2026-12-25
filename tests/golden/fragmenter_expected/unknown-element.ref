@@ -1,0 +1,2 @@
+refusal: UnknownElement
+tests/golden/inputs/fragmenter/unknown_element.xyz: atom 2 has unknown element 'Qq'

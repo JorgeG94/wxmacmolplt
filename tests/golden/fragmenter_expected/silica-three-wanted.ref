@@ -1,0 +1,36 @@
+{
+  "schema": {"name": "mqc-frag", "version": "1.0"},
+  "model": {"method": "gfn2"},
+  "driver": "Energy",
+  "molecules": [{
+    "xyz": "silica_cluster.xyz",
+    "molecular_charge": 0,
+    "molecular_multiplicity": 1,
+    "connectivity": [
+      [0, 15, 1],
+      [1, 14, 1] 
+    ],
+    "fragments": [
+      [0, 3, 4, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86],
+      [1, 5, 6, 7, 11, 16, 17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 67, 68, 69, 70, 71, 72],
+      [2, 8, 9, 10, 15, 18, 19, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66] 
+    ],
+    "fragment_charges": [0, 0, 0],
+    "fragment_multiplicities": [1, 1, 1]
+  }],
+  "keywords": {
+    "fragmentation": {
+      "method": "MBE",
+      "bond_breaking": "caps",
+      "level": 2
+    }
+  }
+}
+--- summary ---
+atoms: 87, bonds: 86, molecules: 1
+cuttable bonds: 26
+fragments: 3, atoms per fragment: 26 to 31, mean 29.0
+size bound found for 3 fragments: 31 atoms
+molecules cut: 1 (1 at provably lowest cost)
+bonds cut: 2, total cost 4.0
+  Si-O: 2
