@@ -13,6 +13,8 @@
  * out neutral, and an aromatic ring that must not be read as a set of charges.
  */
 
+#include "FragmenterBonds.h"
+#include "FragmenterChemistry.h"
 #include "FragmenterElements.h"
 #include "FragmenterGraph.h"
 #include "FragmenterSets.h"
@@ -38,6 +40,16 @@ int failures = 0;
 			failures++;                                                                            \
 		}                                                                                          \
 	} while (false)
+
+struct Molecule {
+	std::vector<int> z;
+	std::vector<Vec3> at;
+
+	void Add(int element, double x, double y, double zz) {
+		z.push_back(element);
+		at.push_back({x, y, zz});
+	}
+};
 
 // --- The generic pieces -------------------------------------------------------
 
@@ -102,6 +114,59 @@ void TestSparseGraph() {
 	CHECK((ShortestDistances(graph, 0) == std::vector<double>{0.0, 1.0, 2.0}));
 }
 
+// --- Chemistry ----------------------------------------------------------------
+
+void TestRingBonds() {
+	// A six-ring with a tail of two. metalquicha refuses a frozen-orbital cut
+	// on any bond whose atoms are joined another way, so every ring bond must
+	// be told from the tail's bridges.
+	const BondGraph graph =
+		MakeBondGraph(8, {{0, 1}, {0, 5}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}});
+	const std::vector<bool> inRing = RingBonds(graph);
+	for (int b = 0; b < 6; ++b) CHECK(inRing[b]);
+	CHECK(!inRing[6]);
+	CHECK(!inRing[7]);
+}
+
+void TestAngleExclusion() {
+	// Three carbons, two bonds of 1.54 A and the third pair 1.80 A apart:
+	// inside 1.25 times the summed radii, as the bridgeheads of
+	// bicyclo[1.1.1]pentane are, and not a bond.
+	const std::vector<int> carbons{6, 6, 6};
+	CHECK(BuildBondGraph(carbons, {{0.0, 0.0, 0.0}, {1.80, 0.0, 0.0}, {0.90, 1.25, 0.0}}, 1.25)
+			  .BondCount() == 2);
+	// A real three-membered ring keeps all three.
+	CHECK(BuildBondGraph(carbons, {{0.0, 0.0, 0.0}, {1.51, 0.0, 0.0}, {0.755, 1.308, 0.0}}, 1.25)
+			  .BondCount() == 3);
+}
+
+/// Every other atom listed first, so that the first pass pairs them all one
+/// step out of phase and the last pi bond is found only by a path running back
+/// along the whole chain: as deep as the molecule is long.
+void TestLongAugmentingPath() {
+	const int pairs = 20000;
+	const int carbons = 2 * pairs;
+	std::vector<int> z(carbons, 6);
+	std::vector<Vec3> at(carbons);
+	auto place = [&](int position, int atom) {
+		at[atom] = {1.2 * position, 0.7 * (position % 2), 0.0};
+	};
+	for (int k = 0; k < pairs; ++k) {
+		place(2 * k + 1, k);
+		place(2 * k, carbons - 1 - k);
+	}
+	// One hydrogen on each carbon, two on the ends, so each lacks one bond.
+	for (int k = 0; k < carbons; ++k) {
+		const int atoms = k == 0 || k == carbons - 1 ? 2 : 1;
+		for (int h = 0; h < atoms; ++h) {
+			z.push_back(1);
+			at.push_back({1.2 * k, 0.7 * (k % 2) + (k % 2 ? 1.0 : -1.0), h * 0.9});
+		}
+	}
+	const Chemistry chemistry = AssignChemistry(z, at, BuildBondGraph(z, at, 1.25), {});
+	CHECK(std::count(chemistry.piBonds.begin(), chemistry.piBonds.begin() + carbons, 1) == carbons);
+}
+
 } // namespace
 
 int main() {
@@ -109,6 +174,9 @@ int main() {
 	TestSparseGraph();
 	TestNeighbourPairs();
 	TestDisjointSets();
+	TestRingBonds();
+	TestAngleExclusion();
+	TestLongAugmentingPath();
 	if (failures) {
 		std::printf("%d checks failed\n", failures);
 		return 1;
