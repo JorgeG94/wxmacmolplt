@@ -89,6 +89,7 @@
 			Metalquicha and terco Input<a name="programinput"></a>:</h3>
 		<p>Choose Metalquicha and terco Input in the Subwindow menu. Pick the program, the calculation, the method and the basis set. The window shows the text of the files as you change them. metalquicha gets one .json file. terco gets a .toml file and a .xyz file.</p>
 		<p>The Checks list says what the chosen program would refuse or ignore. Save... is off while something there blocks. Copy copies the text of the file on show. The charge and multiplicity start from the molecule, and the geometry is that of the current frame.</p>
+		<p>The window can also run the calculation on this computer. metalquicha and terco are not included with MacMolPlt; give the full path of the <i>mqc</i> or <i>terco</i> executable once and it is remembered for all windows. Run... saves the input files and starts the program, whose output appears in the log. If results of an earlier run with the same name exist, you are asked before they are deleted. When the calculation succeeds the result opens in a new window, unless &quot;Open result when finished&quot; is off. If it fails or does not converge, the log says why and nothing is opened. Stop ends the calculation, and closing the window during a run asks first.</p>
 		<h3>
 			<hr>
 			Surfaces<a name="Surfaces"></a>:<img src="2D_Orbital_Dialog.gif" width=630 height=586 x-sas-useimagewidth x-sas-useimageheight align=right></h3>
@@ -112,7 +113,7 @@
 			Preferences<a name="Preferences"></a>:</h3>
 		<p>A great many features in MacMolPlt are customizable including atom colors, sizes and patterns. There are three levels of preferences. The first provide the initial defaults and are placed within the application bundle. The defaults are present in any complete installation and are thus read first. Next the user modified defaults are read in. The user defaults are edited with the "Global Preferences" menu item in the Edit menu (or app menu on the Mac). Finally each file has its own set of preferences which are inherited from the user default preferences. The file specific preferences are edited using the "Preferences" menu item under the "Subwindow" menu.</p>
 <p>
-To setup the defaults as you like them to apply to future documents edit the "Global Preferences". In that preferences dialog there is a button at the bottom to apply the defaults to all open windows to make them visible. You can also restore the "factory defaults" if needed to reset an item. </p>
+To setup the defaults as you like them to apply to future documents edit the "Global Preferences". In that preferences dialog there is a button at the bottom to apply the defaults to all open windows to make them visible. You can also restore the "factory defaults" if needed to reset an item. The Programs page of the Global Preferences holds the paths of the metalquicha and terco executables, which apply to all windows. </p>
 <p>
 The preferences associated with each document are saved as part of the document. Thus you can tune the options for a specific file and give that file to others and they will see the same options rather than any defaults they might have set on their system. </p>
 	</body>
