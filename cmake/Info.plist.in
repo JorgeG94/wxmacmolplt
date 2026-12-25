@@ -99,7 +99,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLongVersionString</key>
-	<string>v 7.7.3</string>
+	<string>v ${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
 	<key>CFBundleExecutable</key>
 	<string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
 	<key>CFBundleName</key>

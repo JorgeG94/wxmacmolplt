@@ -243,6 +243,14 @@ set(MMP_RESOURCES
     ${PROJECT_SOURCE_DIR}/resources/view.png
 )
 
+# The manual, opened from the Help menu: MacMolPlt_Manual.html beside the
+# resources, its pages and images in Manual_pages/ below them.
+set(MMP_MANUAL ${PROJECT_SOURCE_DIR}/MacMolPlt_Manual.html)
+file(GLOB MMP_MANUAL_PAGES CONFIGURE_DEPENDS
+    ${PROJECT_SOURCE_DIR}/Manual_pages/*.html
+    ${PROJECT_SOURCE_DIR}/Manual_pages/*.gif
+    ${PROJECT_SOURCE_DIR}/Manual_pages/*.jpg)
+
 if(APPLE)
     set(MMP_MAC_ICONS
         ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.icns
@@ -252,8 +260,13 @@ if(APPLE)
     )
     set_source_files_properties(${MMP_RESOURCES} ${MMP_MAC_ICONS}
         PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_source_files_properties(${MMP_MANUAL}
+        PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_source_files_properties(${MMP_MANUAL_PAGES}
+        PROPERTIES MACOSX_PACKAGE_LOCATION Resources/Manual_pages)
     add_executable(wxmacmolplt MACOSX_BUNDLE
-        ${MMP_SOURCES} app/MacHeadless.mm ${MMP_RESOURCES} ${MMP_MAC_ICONS})
+        ${MMP_SOURCES} app/MacHeadless.mm ${MMP_RESOURCES} ${MMP_MAC_ICONS}
+        ${MMP_MANUAL} ${MMP_MANUAL_PAGES})
     set_target_properties(wxmacmolplt PROPERTIES
         OUTPUT_NAME "wxMacMolPlt"
         MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/cmake/Info.plist.in
@@ -275,6 +288,20 @@ else()
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MMP_RESOURCES}
             ${CMAKE_BINARY_DIR}/share/wxmacmolplt
         COMMENT "Staging resources in the build tree")
+    # The manual has its own rules, so that an edited page is staged again
+    # even when the program does not need relinking.
+    set(MMP_STAGED_MANUAL)
+    foreach(source IN LISTS MMP_MANUAL MMP_MANUAL_PAGES)
+        file(RELATIVE_PATH name ${PROJECT_SOURCE_DIR} ${source})
+        set(staged ${CMAKE_BINARY_DIR}/share/wxmacmolplt/${name})
+        add_custom_command(OUTPUT ${staged}
+            COMMAND ${CMAKE_COMMAND} -E copy ${source} ${staged}
+            DEPENDS ${source}
+            VERBATIM)
+        list(APPEND MMP_STAGED_MANUAL ${staged})
+    endforeach()
+    add_custom_target(mmp_manual DEPENDS ${MMP_STAGED_MANUAL})
+    add_dependencies(wxmacmolplt mmp_manual)
 endif()
 
 target_include_directories(wxmacmolplt PRIVATE
@@ -322,11 +349,16 @@ if(APPLE)
     install(TARGETS wxmacmolplt BUNDLE DESTINATION .)
 elseif(WIN32)
     install(TARGETS wxmacmolplt RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    install(FILES ${MMP_RESOURCES} DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${MMP_RESOURCES} ${MMP_MANUAL}
+        DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${MMP_MANUAL_PAGES}
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/Manual_pages)
 else()
     install(TARGETS wxmacmolplt RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    install(FILES ${MMP_RESOURCES}
+    install(FILES ${MMP_RESOURCES} ${MMP_MANUAL}
         DESTINATION ${CMAKE_INSTALL_DATADIR}/wxmacmolplt)
+    install(FILES ${MMP_MANUAL_PAGES}
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/wxmacmolplt/Manual_pages)
     install(FILES ${PROJECT_SOURCE_DIR}/resources/wxmacmolplt.1
         DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
     install(FILES ${PROJECT_SOURCE_DIR}/resources/wxmacmolplt.desktop

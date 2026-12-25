@@ -24,6 +24,10 @@
 		<LI><A HREF="#pdb">Protein Data Bank .pdb files</A>
 		<LI><A HREF="#molden">MolDen format files</A>
 		<LI><A HREF="#mkl">Molekel MKL format files</A>
+		<LI><A HREF="#trj">GAMESS trajectory files</A>
+		<LI><A HREF="#mopac">MOPAC files</A>
+		<LI><A HREF="#metalquicha">metalquicha files</A>
+		<LI><A HREF="#terco">terco files</A>
 	</UL> 
    <LI>Import only - through the Import file dialog
    
@@ -36,9 +40,11 @@
    <UL>
 				<LI><A HREF="#image">BMP, PNG, JPEG, GIF or TIFF image</A>
 				<li><a href="#publication">Publication images (PNG or TIFF)</a>
-				<li><a href="#movies">Animated GIF, Flash or QuickTime movies</a>
+				<li><a href="#movies">Animated GIF movies</a>
 				<li><a href="#povray">POV-Ray scene descriptions</a>
 				<LI>tab-delimited energies
+				<LI>GAMESS $DATA groups, VRML scenes and frequency tables
+				<LI><A HREF="#programinput">metalquicha and terco input files</A>
 
 			</UL>
    
@@ -60,6 +66,8 @@
 Input only formats:</H3>
 
 <P>The following text format files can be read in directly with MacMolPlt via the Open and Append menus. MacMolPlt will automatically determine the type of file by looking first for a file extension. If it finds .PDB or .XYZ then it treats the files as Protein Data Bank and XMol XYZ files. If these extenstions are not found then it searchs the file for certain phrases such as &quot;GAMESS version&quot; for log files, &quot;IRC information packet&quot; for IRC files and &quot;NATOMS=&quot; on the first line of .mol files. In general MacMolPlt automatically determines the file type based first on the file extension and then based on the file content. If MacMolPlt appears to be having trouble determining the file type try appending the appropriate file extension from the above list.</P>
+
+<P>The extensions .inp, .trj, .cml, .mkl, .mop and .arc are also used to choose the type. A .json or .toml file is identified by its content. If MacMolPlt cannot tell what a text file is, it asks you to choose the type.</P>
 
 <H3>Output only formats:</H3>
 
@@ -132,6 +140,36 @@ the selection of multiple files to append at once, but the settings for the
 offset and flip are applied uniformaly to all selected files.
 These features should make it easy to
 create a seamless IRC from one minimum to another.</P>
+
+<H4>
+<HR WIDTH="70%">
+<A NAME="trj"></A>GAMESS trajectory files</H4>
+
+<P>The .trj files that GAMESS punches for IRC, DRC and MD runs are read as a series of frames.</P>
+
+<H4>
+<HR WIDTH="70%">
+<A NAME="mopac"></A>MOPAC files</H4>
+
+<P>MOPAC input files with internal coordinates (.mop) and archive files (.arc) can be read.</P>
+
+<H4>
+<HR WIDTH="70%">
+<A NAME="metalquicha"></A>metalquicha files</H4>
+
+<P>MacMolPlt opens three kinds of metalquicha file:</P>
+<UL>
+   <LI>an input deck (.json). Each molecule becomes a frame. Keep the .xyz files it names beside it.
+   <LI>a result, output_&lt;deck&gt;.json. It holds no atoms, so keep &lt;deck&gt;.json and its .xyz files beside it.
+   <LI>an optimization record, output_&lt;deck&gt;_optimization.json.
+</UL>
+<P>Keep the files of a run in one directory. For a frequency run the normal modes are computed from the Hessian in the file. NMR shieldings, spin-spin couplings and excited states are shown in the <A HREF="MacMolPlt_Windows.html#Spectra">Spectra window</A>.</P>
+
+<H4>
+<HR WIDTH="70%">
+<A NAME="terco"></A>terco files</H4>
+
+<P>MacMolPlt opens a terco input (.toml) and the result written with --json. terco results hold no element symbols, so keep the .xyz file of the run beside them. Energies, gradients, normal modes (from the Hessian), optimization steps, NEB paths and excited states are read. Keep the _traj.xyz file too if you want the steps of an optimization.</P>
 
 <H4>
 <HR WIDTH="70%">
@@ -317,6 +355,10 @@ will automatically punch out a $ZMAT group.</P>
 
 <P>MacMolPlt can read in GAMESS input files, but does not preserve all of the GAMESS options. It does correctly handle most of the supported coordinate formats for both input and output including CART, UNIQUE, and ZMAT.</P>
 
+<H4><A NAME="programinput"></A>metalquicha and terco input files</H4>
+
+<P>To write input files for these programs use <A HREF="MacMolPlt_Windows.html#programinput">Metalquicha and terco Input</A> in the Subwindow menu.</P>
+
 <H4>
 <HR WIDTH="70%">
 <A NAME="image"></A>images</H4>
@@ -335,7 +377,7 @@ are only available in builds based on wxWidgets 2.9 and newer.
 		<h4>
 			<hr width="70%">
 			<a name="movies"></a>Movies</h4>
-		<p>The current molecular display, with an optional energy plot, can be exported to a movie suitable for use on a web site, in a presentation, etc. Currently three formats are supported. On MacOS X only you can export to a QuickTime movie (by default in mpeg4 format). On all platforms you may also choose to use the Shockwave Flash format if your build includes libming. All platforms using wxWidgets 2.9 or newer include support for animated GIF movies. Animated GIFs provide the widest support and best quality so are likely your best choice. In all cases the resulting movie will look best at the same size as the display window that created it.</p>
+		<p>The current molecular display, with an optional energy plot, can be exported to a movie suitable for use on a web site, in a presentation, etc. The movie format is animated GIF. It is offered in the Export dialog when there is more than one frame or there are normal modes. In all cases the resulting movie will look best at the same size as the display window that created it.</p>
 		<h4>
 			<hr width="70%">
 			<a name="povray"></a>POV-Ray</h4>
@@ -348,7 +390,7 @@ are only available in builds based on wxWidgets 2.9 and newer.
 <p>As of version 5.6 a signficantly extended CML format has become the sole
 supported save file format. This format has the advantage of being completely
 cross platform and is thus fully supported on various processors and operating
-systems.</p>
+systems. Saved files also keep the energies of each frame by type (RHF, UHF, DFT, MP2, CCSD, CCSD(T)) and the spectrum data.</p>
 		<h4>
 			<HR WIDTH="70%">
 			<A NAME="MDL"></A>MDL MolFiles</h4>
@@ -363,7 +405,7 @@ on <A HREF="http://en.wikipedia.org/wiki/MDL_Molfile">MDL's file format</A>.</P>
 			<HR WIDTH="70%">
 		</H4>
 		<h4><a name="molden"></a>MolDen format files</h4>
-		<p>MolDen format files are a loosely doucmented text file format supported by several applications. MacMolPlt should be able to read most information, including orbitals and multiple geometries. Note that STO type basis sets are not supported.
+		<p>MolDen format files are a loosely doucmented text file format supported by several applications. MacMolPlt should be able to read most information, including orbitals and multiple geometries. Note that STO type basis sets are not supported. Spherical harmonic basis sets are not supported either: for a file marked [5D] or [5D7F] the orbitals are skipped.
  If the label line (between the line with the atom count and the first atom) contains "done:" the following text will be parsed as a floating point energy.</p>
 		<h4><a name="mkl"></a>Molekel MKL files</h4>
 		<p>A parser for Molekel MKL (.mkl) files. Included are coordinates, basis set and orbitals.</p>
@@ -377,7 +419,7 @@ structures and can have multiple frames. The basic format is:</P>
 
 <P>1st line MUST contain the number of atoms<BR>
 
-1 line label, If this line begins with numeric text that can be parsed as a floating point number it will be assigned as the energy for the frame. Alternatively MacMolPlt will look for the output from VB2000 which is of the form "REACTOR RUN - POINT NUMBER 01    Energy =     -75.00340268". From that MacMolPlt is only looking for "Energy = #" and ignores the rest of the text.<BR>
+1 line label, If this line begins with numeric text that can be parsed as a floating point number it will be assigned as the energy for the frame. Alternatively MacMolPlt will look for the output from VB2000 which is of the form "REACTOR RUN - POINT NUMBER 01    Energy =     -75.00340268". From that MacMolPlt is only looking for "Energy = #" and ignores the rest of the text. "E = #", as written by metalquicha and terco, is read too.<BR>
 
 One line for each atom given in the format:<BR>
 
@@ -412,9 +454,9 @@ H 0.0000 0.7581 -0.5986 0.0000 -0.4331 -0.5267</PRE>
 <P>MacMolPlt implements a simple format for importing and exporting
 2D and 3D surface data. To export a surface first create a surface
 and make sure that the surface is updated so that the grid data is
-available for export. Then choose the Export menu command and the
-Surface export format. MacMolPlt will then export the surface grid
-data to the file you specify (this is useful to check the input
+available for export. Then click the Export button in the Surfaces
+window. MacMolPlt will then export the surface grid
+data, as a text file, to the file you specify (this is useful to check the input
 format as well). To import a 2D or 3D surface create a new
 <A HREF="MacMolPlt_Surfaces.html">General 2D or 3D</A> surface. From
 the surface dialog you can then choose the file containing the grid

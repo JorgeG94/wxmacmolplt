@@ -12,9 +12,12 @@
 			<li><a href="#Coords">Coordinates</a>
 			<li><a href="#Bonds">Bonds</a>
 			<li><a href="#EPlot">Energy Plot</a>
-			<li><a href="#frequencies">Frequencies</a>
+			<li><a href="#Frequencies">Frequencies</a>
+			<li><a href="#Spectra">Spectra</a>
 			<li><a href="#IB">Input Builder</a>
+			<li><a href="#programinput">Metalquicha and terco Input</a>
 			<li><a href="#Surfaces">Surfaces</a>
+			<li><a href="#ZMatrix">Z-Matrix Calculator</a>
 			<li><a href="#Preferences">Preferences</a>
 		</ul>
 		<p>Each of these windows can be opened or brought to the front (the Main Display window can not be closed without closing the file) through the subwindow menu. Each file that is opened has its own set of windows.</p>
@@ -67,10 +70,26 @@
 		<p>The frequency plot is a simple line graph showing the infrared intensity versus the frequency. If the intensity is not known then all frequencies are plotted with an intensity of 1.0. Note that you can also export the list of frequencies and intensities.</p>
 		<h3>
 			<hr>
+			Spectra<a name="Spectra"></a>:</h3>
+		<p>Choose Spectra in the Subwindow menu. It is available when the current frame has excited states, NMR shieldings or spin-spin couplings. These are read from metalquicha and terco results, not from GAMESS files.</p>
+		<ul>
+			<li>UV-vis shows one line per excited state and a Gaussian curve. The axis can be Energy (eV) or Wavelength (nm). FWHM (eV) sets the width. States with almost no intensity are marked dark.
+			<li>NMR shows one element at a time. The axis is the shielding. Enter the Reference shielding (ppm) of a standard, computed with the same method and basis, to get chemical shifts. Splittings are not drawn.
+			<li>In NMR, choosing a line selects its atoms. The spin-spin couplings of the selected atoms are listed in Hz. They are Fermi contact terms only.
+			<li>Edit, Copy puts the plot on the clipboard.
+		</ul>
+		<h3>
+			<hr>
 			Input Builder<a name="IB"></a>:<img src="IB_Win.gif" width=600 height=412 x-sas-useimagewidth x-sas-useimageheight align=bottom></h3>
 		<p>The Input Builder window allows you to setup many of the options needed to create a simple GAMESS input file. Many of the GAMESS groups and options are not yet present, especially for more advanced options. There is balloon help for most options, so the best way to get started is to turn on balloon help and then look around at the different items. All of the options which are visible are implemented, but there may be options which are unavailable in the input builder, but still needed to get a correct GAMESS run.</p>
 		<p>The basic design of the input builder window is that the most important input options (the required groups) are listed at the top left of the window. These are groups that you should always check before creating an input deck. The second list contains groups for which the defaults are generally adequate (thus they are optional). These lists are not constant. New groups are added and removed depending on options you select. For instance, if you select an MP2 wavefunction type then an optional MP2 group will be added to the optional groups list.</p>
 		<p>Once you have selected all of the options that you need you can click the &quot;write file&quot; button, which will prompt for a file name to write the GAMESS input file. All of the options which you have set will be written to the file, but options which are unchanged from their GAMESS defaults are skipped. The coordinates for the current frame will be punched out into the $DATA group. You should examine the resulting input file and make sure that all required options are present.</p>
+		<h3>
+			<hr>
+			Metalquicha and terco Input<a name="programinput"></a>:</h3>
+		<p>Choose Metalquicha and terco Input in the Subwindow menu. Pick the program, the calculation, the method and the basis set. The window shows the text of the files as you change them. metalquicha gets one .json file. terco gets a .toml file and a .xyz file.</p>
+		<p>The Checks list says what the chosen program would refuse or ignore. Save... is off while something there blocks. Copy copies the text of the file on show. The charge and multiplicity start from the molecule, and the geometry is that of the current frame.</p>
+		<p>The window can also run the calculation on this computer. metalquicha and terco are not included with MacMolPlt; give the full path of the <i>mqc</i> or <i>terco</i> executable once and it is remembered for all windows. Run... saves the input files and starts the program, whose output appears in the log. If results of an earlier run with the same name exist, you are asked before they are deleted. When the calculation succeeds the result opens in a new window, unless &quot;Open result when finished&quot; is off. If it fails or does not converge, the log says why and nothing is opened. Stop ends the calculation, and closing the window during a run asks first.</p>
 		<h3>
 			<hr>
 			Surfaces<a name="Surfaces"></a>:<img src="2D_Orbital_Dialog.gif" width=630 height=586 x-sas-useimagewidth x-sas-useimageheight align=right></h3>
@@ -80,16 +99,21 @@
 			<li>Add: prompts you for the type of surface to add and then creates a new surface.
 			<li>Delete: Deletes the surface that is currently selected.
 			<li>Update: Applies any changes to the current surface and updates the data and then the display.
+			<li>Export: Writes the grid of the current surface to a text file (see <a href="MacMolPlt_Files.html#SurfExport">the surface format</a>).
 			<li>Surface Title: This is an edit field which is a simple text label for the selected surface. This label will appear in the Surface list at the bottom of the window.
 			<li>Visible: If checked the surface will be visible in the main display window. If not the surface will not be displayed. This is useful when you want to have a surface defined, but temporarily hidden.
 			<li>All Frames: When checked the selected surface will be applied to all frames that have the correct data available. (ie you can animate orbitals when this is checked!) Note that for 3D surfaces the grid is calculated for each frame, contoured and then imediately disposed. Thus check this box after you are satisfied with all of the settings for the surface.
 		</ul>
 		<h3>
 			<hr>
+			Z-Matrix Calculator<a name="ZMatrix"></a>:</h3>
+		<p>Computes bond lengths, angles or dihedrals between any set of atoms. Open it from the Subwindow menu.</p>
+		<h3>
+			<hr>
 			Preferences<a name="Preferences"></a>:</h3>
 		<p>A great many features in MacMolPlt are customizable including atom colors, sizes and patterns. There are three levels of preferences. The first provide the initial defaults and are placed within the application bundle. The defaults are present in any complete installation and are thus read first. Next the user modified defaults are read in. The user defaults are edited with the "Global Preferences" menu item in the Edit menu (or app menu on the Mac). Finally each file has its own set of preferences which are inherited from the user default preferences. The file specific preferences are edited using the "Preferences" menu item under the "Subwindow" menu.</p>
 <p>
-To setup the defaults as you like them to apply to future documents edit the "Global Preferences". In that preferences dialog there is a button at the bottom to apply the defaults to all open windows to make them visible. You can also restore the "factory defaults" if needed to reset an item. </p>
+To setup the defaults as you like them to apply to future documents edit the "Global Preferences". In that preferences dialog there is a button at the bottom to apply the defaults to all open windows to make them visible. You can also restore the "factory defaults" if needed to reset an item. The Programs page of the Global Preferences holds the paths of the metalquicha and terco executables, which apply to all windows. </p>
 <p>
 The preferences associated with each document are saved as part of the document. Thus you can tune the options for a specific file and give that file to others and they will see the same options rather than any defaults they might have set on their system. </p>
 	</body>

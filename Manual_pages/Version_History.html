@@ -13,6 +13,45 @@ current release before reporting it.</P>
 <P>
 <HR WIDTH="80%">
 </P><BR>
+<P>Version 8.0.0:</P>
+<P>December 2026. This is a modified version based on Brett Bode's wxMacMolPlt 7.7.3, maintained at <a href="https://github.com/JorgeG94/wxmacmolplt">https://github.com/JorgeG94/wxmacmolplt</a>.</P>
+<P>New:</P>
+<UL>
+	<LI>Reads metalquicha input decks, results and optimization records, and terco inputs and results. Normal modes are computed from their Hessians.
+	<LI>A Spectra window for UV-vis and NMR data from those programs.
+	<LI>A Metalquicha and terco Input window that writes input files and checks them.
+	<LI>That window can also run the program on this computer, show its log and open the result. The paths of the programs are in the Global Preferences.
+	<LI>Export Publication Image makes ray traced PNG or TIFF pictures of atoms and bonds for print.
+	<LI>In the builder, an atom's bonding sites follow the order of its bonds, and Set Length in a bond's right-click menu gives it an exact length.
+	<LI>An energy written as "E = value" on the label line of an XYZ file is read.
+	<LI>Saved CML files keep RHF, UHF, DFT, CCSD and CCSD(T) energies and the spectrum data.
+	<LI>Packages for macOS (Apple silicon) and Linux (AppImage). The manual is included and opens from the Help menu.
+	<LI>Messages for bug reports can be collected with the MMP_LOG and MMP_LOG_FILE environment variables.
+	<LI>The file readers and grid calculations are available as a Python package, macmolplt, built from the source.
+	<LI>Bug reports go to the GitHub page above.
+</UL>
+<P>Fixed wrong results:</P>
+<UL>
+	<LI>Total electron density surfaces could come out empty.
+	<LI>The 1D total electron density of a UHF wavefunction was wrong.
+	<LI>Reverse Phase had no effect on 3D orbitals.
+	<LI>Molden files: orbitals with f functions were drawn wrong. Orbital labels are no longer cut short, and frame energies and the maximum and RMS forces are read.
+	<LI>Making a rotated orientation permanent gave wrong d, f and g orbital coefficients.
+	<LI>Rotating or fitting frames could leave surfaces and gradient vectors behind.
+	<LI>Molecule, Minimize Frame Movements shifted the frames when the view was centred.
+	<LI>Some hydrogen bonds were drawn that should not be.
+	<LI>GAMESS input files made from a file with a basis set had wrong contraction coefficients in $DATA. Check inputs made this way with earlier versions.
+	<LI>The mode number to follow (IFOLOW) was not written to GAMESS inputs.
+	<LI>Gradient vectors and vibration symmetry labels were lost when a CML file was read back.
+	<LI>Several crashes on damaged or cut short files.
+</UL>
+<P>Removed:</P>
+<UL>
+	<LI>CCP4 and CNS choices for exporting a surface, which did not write usable files.
+	<LI>The Flash and QuickTime movie code. Animated GIF movies remain.
+	<LI>The autotools, Xcode and Visual Studio builds. The program is now built with CMake. There is no Windows package.
+</UL>
+<P>Internal: the program was reorganised into a core library and a new drawing layer, with automatic tests.</P>
 <P>Version 7.7.3:</P>
 <UL>
 	<LI>Updated Mac build to use wxWidgets 3.2.4 which appears to finally resolve the hi-res screeen display problem at last. If you had issues with the molecule display appearing only in 1/4 of the screen in previous versions, it should now be fixed. Unfortunately it has created a new Mac only issue with the atom preferences window display.

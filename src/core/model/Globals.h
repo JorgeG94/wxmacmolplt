@@ -20,7 +20,7 @@
 #define _GlobalDefs_
 
 //This needs to get put into the build system...
-#define wxMacMolPlt_VERSION "7.7.3"
+#define wxMacMolPlt_VERSION "8.0.0"
 
 //activate the following line to use the interactive editor
 // please add CXXFLAGS=-DENABLE_INTERACTIVE_MODE to your configure step rather

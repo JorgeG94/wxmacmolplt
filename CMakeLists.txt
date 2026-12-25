@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(wxmacmolplt
-    VERSION 7.7.3
+    VERSION 8.0.0
     DESCRIPTION "Molecular visualization for GAMESS and other quantum chemistry codes"
     LANGUAGES C CXX)
 
