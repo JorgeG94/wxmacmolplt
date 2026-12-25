@@ -60,6 +60,7 @@ The CTest names say what kind of test it is:
 | `golden-app/` | The same dumps from the app, so both agree | app `--golden-dump` | the same |
 | `render/` | Pixels of the legacy renderer | app `--render-image` | `tests/golden/render_expected/*.png` |
 | `publication/` | Pixels of the CPU publication renderer | app `--publication-image` | `tests/golden/publication_expected/*.png` |
+| `fragmenter/` | The fragmenter's answers against the Fortran's | `fragment_dump` (core only) | `tests/golden/fragmenter_expected/*.ref` |
 
 Run one test with `ctest -R '^render/water-default$'`. The headless modes also run alone:
 
@@ -196,5 +197,4 @@ Example:
 
 When a session ends with work unfinished, leave the branch building and
 passing, commit what is done with a message that says what remains, and
-report the rest to the owner. Do not leave half-made edits for the next
-agent.
+report the rest to the owner. Do not leave half-made edits for the next agent.
