@@ -1896,8 +1896,8 @@ void TestFragmentText() {
 
 std::vector<Rule> FragmentRules() {
 	const InputProgram p = InputProgram::Metalquicha;
-	const auto rule = [p](const char * name, const Change & base, const Change & change,
-						  const char * sentence, const Change & allowed) {
+	const auto rule = [](const char * name, const Change & base, const Change & change,
+						 const char * sentence, const Change & allowed) {
 		return Rule{name, p, With(base, change), sentence, allowed};
 	};
 	const auto fragments = [](Job & j) -> std::vector<Fragment> & {
