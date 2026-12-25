@@ -491,6 +491,60 @@ void TestPicking() {
 	CHECK(stub);
 }
 
+/// A water trimer with the given $FMO group.
+std::string FmoDeck(const std::string & fmo) {
+	return " $CONTRL SCFTYP=RHF RUNTYP=ENERGY $END\n $BASIS GBASIS=MINI $END\n" + fmo +
+		   " $DATA\nWaters\nC1\nO 8\nH 1\n $END\n $FMOXYZ\n"
+		   "O 8.0 0.0 0.0 0.0\nH 1.0 0.0 0.76 -0.59\nH 1.0 0.0 -0.76 -0.59\n"
+		   "O 8.0 3.0 0.0 0.0\nH 1.0 3.0 0.76 -0.59\nH 1.0 3.0 -0.76 -0.59\n"
+		   "O 8.0 6.0 0.0 0.0\nH 1.0 6.0 0.76 -0.59\nH 1.0 6.0 -0.76 -0.59\n $END\n";
+}
+
+std::vector<long> IdsOf(const std::string & indat) {
+	Loaded file(Write("fmo.inp", FmoDeck(" $FMO NFRAG=3 " + indat + "\n $END\n")));
+	CHECK(file.result > 0);
+	return file.data.GetFMOFragmentIds();
+}
+
+/// GAMESS takes INDAT as one id per atom, or (after a 0) as the atoms of each
+/// fragment, ranges written as -last, each fragment ended by 0.
+void TestIndat() {
+	const std::vector<long> byThree = {1, 1, 1, 2, 2, 2, 3, 3, 3};
+	for (const char * indat :
+		 {"INDAT(1)=1,1,1,2,2,2,3,3,3", "INDAT(1)= 1, 1, 1, 2, 2, 2, 3, 3, 3",
+		  "INDAT(1)=1 1 1 2 2 2 3 3 3", "INDAT(1)=1,1 1 , 2,2,\n   2\n  ,3 3,3,",
+		  "INDAT(1)=0, 1,-3,0, 4,5,6,0, 7,-9,0", "INDAT(1)= 0,\n 1 -3 0\n 4,-6,0\n 7 8 9 0",
+		  "INDAT(1)=0,1,2,3,0,4,-6,0,7,-9,0"})
+		CHECK(IdsOf(indat) == byThree);
+	CHECK(IdsOf("INDAT(1)=0, 1,4,-6,0, 2,3,0, 7,-9,0") == List({1, 2, 2, 1, 1, 1, 3, 3, 3}));
+
+	// Damaged arrays: the file still opens, and what cannot be read is left out.
+	CHECK(IdsOf("INDAT(1)=1,1,x,2") == List({1, 1, 0, 0, 0, 0, 0, 0, 0}));
+	CHECK(IdsOf("INDAT(1)=1,1,1,2,2,2,3,3,9") == List({1, 1, 1, 2, 2, 2, 3, 3, 0}));
+	CHECK(IdsOf("INDAT(1)=0, 1,-3,0, 4,-6") == List({1, 1, 1, 2, 2, 2, 0, 0, 0}));
+	CHECK(IdsOf("INDAT(1)=0, -3,0") == List({0, 0, 0, 0, 0, 0, 0, 0, 0}));
+	CHECK(IdsOf("INDAT(1)=0, 1,99,0, 4,-2,0, 7,-99,0") == List({1, 0, 0, 2, 0, 0, 3, 0, 0}));
+	CHECK(IdsOf("INDAT(1)=") == List({0, 0, 0, 0, 0, 0, 0, 0, 0}));
+}
+
+/// What the deck writer writes reads back, in both forms of INDAT.
+void TestIndatRoundTrip() {
+	const std::vector<long> ids = {1, 1, 1, 1, 2, 2, 1, 3, 3};
+	for (bool grouped : {false, true}) {
+		Loaded source(Write("source.inp", FmoDeck(" $FMO NFRAG=3 INDAT(1)=1,1,1,2,2,2,3,3,3\n"
+												  " $END\n")));
+		source.data.SetFMOFragmentIds(ids);
+		source.data.GetInputData()->FMO.UseFragmentINDAT(grouped);
+		const std::string path = (scratch / "written.inp").string();
+		CHECK(source.data.GetInputData()->WriteInputFile(path, &source.data, gPreferences) == 1);
+		Loaded written(path);
+		CHECK(written.result > 0);
+		CHECK(written.data.GetFMOFragmentIds() == ids);
+		CHECK(written.data.GetInputData()->FMO.UseFragmentINDAT() == grouped);
+		CHECK(written.data.GetFragmentation().fragments.size() == 3);
+	}
+}
+
 void TestFmoIds() {
 	const Fragmentation f = mmp::FragmentationFromIds({2, 2, 5, 0, 5});
 	CHECK(f.fragments.size() == 2 && !f.hydrogenCaps);
@@ -611,6 +665,8 @@ int main(int argc, char ** argv) {
 	TestInterpolation();
 	TestTwoColorBonds();
 	TestFmoIds();
+	TestIndat();
+	TestIndatRoundTrip();
 	TestCML();
 	TestColors(argv[2]);
 	TestPicking();

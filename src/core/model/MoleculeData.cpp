@@ -680,7 +680,11 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 					if ((tempL > 0)&&(tempL<=AtomCount)) {
 						FMOFragmentIds[tempL-1] = ifragment+1;
 						lastatom = tempL;
-					} else if (tempL<0) {
+					} else if (tempL > AtomCount) {
+						LogMessage(
+							"Error: Atom %ld in the INDAT array does not exist. Skipping it.",
+							tempL);
+					} else if (tempL < 0) {
 						if (lastatom==0) {
 							LogMessage("Error: Encountered %ld not preceeded by a valid atom id. Skipping rest of INDAT.",
 									   tempL);

@@ -813,8 +813,8 @@ bool BufferFile::ReadLongValue(long & target, FileOffset Limit) {
 			SetFilePos(SaveStart);
 			return false;
 		}
-	} while ((work[0]<=' ')&&(work[0]!=','));
-	
+	} while ((work[0] <= ' ') || (work[0] == ','));
+
 	//work[0] now has the first char
 	int count=0;
 	while (((work[count]>='0')&&(work[count]<='9'))||(work[count]=='-')) {
