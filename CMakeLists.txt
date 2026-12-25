@@ -106,6 +106,21 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_hessian_modes_test PRIVATE /WX)
     endif()
     add_test(NAME core/hessian-modes COMMAND core_hessian_modes_test)
+    # The Universal Force Field: atom types, energies and gradients.
+    add_executable(core_force_field_test tests/core/core_force_field_test.cpp)
+    target_link_libraries(core_force_field_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_force_field_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/force-field
+        COMMAND core_force_field_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+    # Moving the atoms of a force field to the nearest minimum.
+    add_executable(core_minimizer_test tests/core/core_minimizer_test.cpp)
+    target_link_libraries(core_minimizer_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_minimizer_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/minimizer COMMAND core_minimizer_test)
     # Fragments of metalquicha decks and FMO ids, and how they follow edits.
     add_executable(core_fragmentation_test tests/core/core_fragmentation_test.cpp)
     target_link_libraries(core_fragmentation_test PRIVATE macmolplt_core)

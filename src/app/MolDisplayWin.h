@@ -102,6 +102,7 @@ enum MMP_EventID {
 	MMP_INVERTNORMALMODE,
 	MMP_ADDHYDROGENS,
 	MMP_DELETEHYDROGENS,
+	MMP_CLEANUPGEOMETRY,
 	// The following is grouped together to be used in an UPDATE_UI_RANGE with the same handler
 	MMP_NEWFRAME,
 	MMP_COPYCOORDS,
@@ -525,6 +526,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		 * @param event The command event (not used).
 		 */
 		void menuBuilderAddHydrogens(wxCommandEvent &event);
+		void menuBuilderCleanUpGeometry(wxCommandEvent & event);
 		/**
 		 * Deletes all hydrogen atoms, except non-bonded atoms, and atoms that are
 		 * part of fragments or SIMOMM.
@@ -555,6 +557,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		 * @param event The UpdateUI event.
 		 */
 		void OnAddHydrogensUpdate( wxUpdateUIEvent& event );
+		void OnCleanUpGeometryUpdate(wxUpdateUIEvent & event);
 		/**
 		 * Updates the show bond sites menu item based on the edit mode.
 		 * @param event The UpdateUI event.

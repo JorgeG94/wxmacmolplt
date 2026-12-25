@@ -17,11 +17,13 @@ add_library(macmolplt_core STATIC
     core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
+    core/model/EnergyMinimizer.cpp
     core/model/Fragmentation.cpp
     core/model/Frame.cpp
     core/model/FrameOrbitals.cpp
     core/model/FrameVibrations.cpp
     core/model/Geometries.cpp
+    core/model/GeometryCleanup.cpp
     core/model/GoldenDump.cpp
     core/model/Gradient.cpp
     core/model/HessianModes.cpp
@@ -38,6 +40,9 @@ add_library(macmolplt_core STATIC
     core/model/MyTypes.cpp
     core/model/Progress.cpp
     core/model/PublicationImage.cpp
+    core/model/UffParameters.cpp
+    core/model/UffTyping.cpp
+    core/model/UniversalForceField.cpp
     core/model/VirtualSphere.cpp
     core/model/WorkerThread.cpp
     core/quantum/BasisSet.cpp
@@ -142,14 +147,19 @@ if(MMP_WERROR_CHANGED_FILES)
             core/fragmenter/FragmenterPartition.cpp
             core/fragmenter/FragmenterRepair.cpp
             core/fragmenter/FragmenterSpatial.cpp
+            core/model/EnergyMinimizer.cpp
             core/model/Fragmentation.cpp
             core/model/HessianModes.cpp
             core/model/Spectrum.cpp
+            core/model/UffParameters.cpp
+            core/model/UffTyping.cpp
+            core/model/UniversalForceField.cpp
             core/io/readers/JsonValues.cpp
             core/io/readers/MqcReader.cpp
             core/io/readers/ProgramData.cpp
             core/io/readers/ProgramReader.cpp
             core/io/readers/TercoReader.cpp
+            core/model/GeometryCleanup.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
             core/model/PublicationImage.cpp
