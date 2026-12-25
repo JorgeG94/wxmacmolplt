@@ -102,6 +102,13 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/force-field
         COMMAND core_force_field_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+    # Moving the atoms of a force field to the nearest minimum.
+    add_executable(core_minimizer_test tests/core/core_minimizer_test.cpp)
+    target_link_libraries(core_minimizer_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_minimizer_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/minimizer COMMAND core_minimizer_test)
     # metalquicha and terco files, and the trajectory xyz both write.
     add_executable(core_program_readers_test tests/core/core_program_readers_test.cpp)
     target_link_libraries(core_program_readers_test PRIVATE macmolplt_core)
