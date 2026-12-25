@@ -68,8 +68,14 @@ private:
 		bool excitedStates = false;
 		bool excitedSpin = false;
 		bool excitedTarget = false;
-		bool properties = false;
+		// Properties; all false: none for this program and method.
+		bool polarizability = false;
 		bool magneticAndRaman = false;
+		bool analyses = false; ///< charges, bond orders, Fukui, bonding
+		bool naturalOrbitals = false;
+		bool intrinsicOrbitals = false;
+		bool bondingAnalysis = false;
+		bool relaxedDensity = false;
 		bool optimization = false;
 		bool thermochemistry = false;
 		bool symmetryNumber = false;
@@ -98,6 +104,11 @@ private:
 	void CreateRunControls(wxWindow * parent, wxSizer * sizer);
 	void CreateControls();
 	void CreateOptions(wxWindow * parent, wxSizer * sizer);
+	void CreateProperties(wxWindow * parent, wxSizer * sizer);
+	/// Shows the properties that apply, the settings of those that are asked
+	/// for, and their number on the tab.
+	void ShowPropertyOptions(const Shown & shown);
+	void ReadProperties(const Shown & shown, mmp::ProgramInput::Properties & asked) const;
 	/// Fills the choices and lists that depend on the program.
 	void ShowProgram();
 	/// Shows the options that apply, then the preview and the issues.
@@ -158,7 +169,9 @@ private:
 	std::vector<std::string> pageTexts_;    ///< the text of each preview page
 	bool blocked_ = true;
 
-	wxScrolledWindow * options_ = nullptr;
+	wxNotebook * pages_ = nullptr;            ///< of the two pages below
+	wxScrolledWindow * options_ = nullptr;    ///< how to compute
+	wxScrolledWindow * properties_ = nullptr; ///< what else to report
 	wxChoice * taskChoice_ = nullptr;
 	wxChoice * methodChoice_ = nullptr;
 	wxStaticText * functionalLabel_ = nullptr;
@@ -194,11 +207,36 @@ private:
 	wxStaticText * excitedTargetLabel_ = nullptr;
 	wxSpinCtrl * excitedTargetSpin_ = nullptr;
 
-	wxStaticBoxSizer * propertiesBox_ = nullptr;
+	wxStaticText * noPropertiesText_ = nullptr;
+	wxStaticBoxSizer * spectroscopyBox_ = nullptr;
 	wxCheckBox * nmrCheck_ = nullptr;
 	wxCheckBox * couplingCheck_ = nullptr;
 	wxCheckBox * polarizabilityCheck_ = nullptr;
 	wxCheckBox * ramanCheck_ = nullptr;
+
+	wxStaticBoxSizer * atomsBox_ = nullptr;
+	wxCheckBox * chargesCheck_ = nullptr;
+	wxStaticText * chargeSchemeLabel_ = nullptr;
+	wxChoice * chargeSchemeChoice_ = nullptr;
+	wxCheckBox * bondOrdersCheck_ = nullptr;
+	wxStaticText * bondOrderSchemeLabel_ = nullptr;
+	wxChoice * bondOrderSchemeChoice_ = nullptr;
+	wxCheckBox * fukuiCheck_ = nullptr;
+	wxStaticText * fukuiLabel_ = nullptr;
+	wxChoice * fukuiChoice_ = nullptr;
+
+	wxStaticBoxSizer * orbitalsBox_ = nullptr;
+	wxCheckBox * naturalCheck_ = nullptr;
+	wxCheckBox * intrinsicCheck_ = nullptr;
+	wxStaticText * localizationLabel_ = nullptr;
+	wxChoice * localizationChoice_ = nullptr;
+	wxCheckBox * bondingCheck_ = nullptr;
+	wxCheckBox * bondingEnergyCheck_ = nullptr;
+	wxCheckBox * bondingMoldenCheck_ = nullptr;
+	wxCheckBox * bondingCubeCheck_ = nullptr;
+
+	wxStaticBoxSizer * densityBox_ = nullptr;
+	wxCheckBox * relaxedCheck_ = nullptr;
 
 	wxStaticBoxSizer * optimizationBox_ = nullptr;
 	wxTextCtrl * stepsText_ = nullptr;

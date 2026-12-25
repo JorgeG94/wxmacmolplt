@@ -1367,6 +1367,292 @@ void TestPolarizabilityFunctions() {
 	CHECK(!blocked(znh2, "3-21g", false));
 }
 
+// --- The analyses of the density (metalquicha) -------------------------------
+
+/// The "properties" block of the deck; "" when there is none.
+std::string PropertiesText(const Job & job) {
+	const std::string json = Text(job);
+	const std::size_t from = json.find("  \"properties\""), to = json.find("  \"driver\"");
+	return from < to && to != std::string::npos ? json.substr(from, to - from) : std::string();
+}
+
+/// The same without spaces and newlines.
+std::string Packed(const std::string & text) {
+	std::string packed;
+	for (char c : text)
+		if (c != ' ' && c != '\n') packed += c;
+	return packed;
+}
+
+void TestAnalysisText() {
+	const auto wrote = [](const Change & ask) {
+		Job job = Make(InputProgram::Metalquicha);
+		ask(job);
+		CHECK(Sentences(job, true).empty());
+		return Packed(PropertiesText(job));
+	};
+	const auto is = [&wrote](const Change & ask, const char * expected, int line) {
+		Same(wrote(ask), std::string("\"properties\":{") + expected + "},", line);
+	};
+	const auto fukui = [](PopulationScheme scheme) {
+		return Change([scheme](Job & j) {
+			j.input.properties.fukui = true;
+			j.input.properties.fukuiPopulation = scheme;
+		});
+	};
+	// The program's defaults are not written.
+	is(fukui(PopulationScheme::Hirshfeld), R"("fukui":{})", __LINE__);
+	is(fukui(PopulationScheme::Chelpg), R"("fukui":{"population":"chelpg"})", __LINE__);
+	is(fukui(PopulationScheme::Mulliken), R"("fukui":{"population":"mulliken"})", __LINE__);
+
+	const auto charges = [](PopulationScheme scheme) {
+		return Change([scheme](Job & j) {
+			j.input.properties.charges = true;
+			j.input.properties.chargeScheme = scheme;
+		});
+	};
+	is(charges(PopulationScheme::Mulliken), R"("charges":{})", __LINE__);
+	is(charges(PopulationScheme::Lowdin), R"("charges":{"scheme":"lowdin"})", __LINE__);
+	is(charges(PopulationScheme::Chelpg), R"("charges":{"scheme":"chelpg"})", __LINE__);
+	is(charges(PopulationScheme::Hirshfeld), R"("charges":{"scheme":"hirshfeld"})", __LINE__);
+	is(charges(PopulationScheme::Mbis), R"("charges":{"scheme":"mbis"})", __LINE__);
+
+	is([](Job & j) { j.input.properties.bondOrders = true; }, R"("bond_orders":{})", __LINE__);
+	is(
+		[](Job & j) {
+			j.input.properties.bondOrders = true;
+			j.input.properties.bondOrderScheme = BondOrderScheme::WibergLowdin;
+		},
+		R"("bond_orders":{"scheme":"wiberg_lowdin"})", __LINE__);
+	is([](Job & j) { j.input.properties.naturalOrbitals = true; }, R"("natural_orbitals":{})",
+	   __LINE__);
+	is([](Job & j) { j.input.properties.intrinsicOrbitals = true; }, R"("intrinsic_orbitals":{})",
+	   __LINE__);
+	is(
+		[](Job & j) {
+			j.input.properties.intrinsicOrbitals = true;
+			j.input.properties.intrinsicLocalization = IntrinsicLocalization::PipekMezey;
+		},
+		R"("intrinsic_orbitals":{"exponent":2})", __LINE__);
+
+	const Change bonding = [](Job & j) { j.input.properties.bondingAnalysis = true; };
+	is(bonding, R"("bonding_analysis":{"type":"gms_quao"})", __LINE__);
+	is(
+		[bonding](Job & j) {
+			bonding(j);
+			j.input.properties.bondingEnergy = true;
+			j.input.properties.bondingMolden = true;
+			j.input.properties.bondingCube = true;
+		},
+		R"("bonding_analysis":{"type":"gms_quao","energy_decomposition":true,"molden":true,)"
+		R"("cube":{"single_file":true}})",
+		__LINE__);
+	// The settings of an analysis that is not asked for are not written.
+	CHECK(wrote([](Job & j) {
+			  j.input.properties.bondingEnergy = true;
+			  j.input.properties.bondingMolden = true;
+			  j.input.properties.bondingCube = true;
+			  j.input.properties.chargeScheme = PopulationScheme::Mbis;
+		  }).empty());
+
+	// The relaxed density: RI-MP2 with something that reads it, and only then.
+	const Change relaxed = [](Job & j) {
+		Method(j, InputMethod::RiMp2);
+		j.input.properties.charges = true;
+		j.input.properties.relaxedDensity = true;
+	};
+	is(relaxed, R"("charges":{},"density":"relaxed")", __LINE__);
+	for (InputMethod method : {InputMethod::HartreeFock, InputMethod::Mp2, InputMethod::RiCcsd}) {
+		const std::string got = wrote([relaxed, method](Job & j) {
+			relaxed(j);
+			Method(j, method);
+		});
+		CHECK(Has(got, "charges") && !Has(got, "density"));
+	}
+	CHECK(wrote([](Job & j) {
+			  Method(j, InputMethod::RiMp2);
+			  j.input.properties.relaxedDensity = true;
+		  }).empty());
+
+	// The Fukui analysis freezes a core, which it cannot count beyond an ECP.
+	Job job = Make(InputProgram::Metalquicha);
+	job.geometry = HydrogenIodide();
+	job.input.properties.fukui = true;
+	job.input.properties.fukuiPopulation = PopulationScheme::Mulliken;
+	CHECK(Sentences(job, true).empty());
+	CHECK(Has(Packed(Text(job)), R"("correlation":{"freeze_core":false,"n_frozen_core":0})"));
+	job.geometry = Water();
+	CHECK(!Has(Text(job), "freeze_core"));
+
+	// terco's files do not change.
+	job = Make(InputProgram::Terco);
+	const std::string plain = Text(job);
+	job.input.properties.fukui = true;
+	job.input.properties.charges = true;
+	job.input.properties.bondingAnalysis = true;
+	CHECK(Text(job) == plain);
+}
+
+std::vector<Rule> AnalysisRules() {
+	const InputProgram p = InputProgram::Metalquicha;
+	std::vector<Rule> rules;
+	const Change fukui = [](Job & j) { j.input.properties.fukui = true; };
+	const Change charges = [](Job & j) { j.input.properties.charges = true; };
+	const Change bonds = [](Job & j) { j.input.properties.bondOrders = true; };
+	const Change natural = [](Job & j) { j.input.properties.naturalOrbitals = true; };
+	const Change intrinsic = [](Job & j) { j.input.properties.intrinsicOrbitals = true; };
+	const Change bonding = [](Job & j) { j.input.properties.bondingAnalysis = true; };
+	const auto both = [](const Change & first, const Change & second) {
+		return Change([first, second](Job & j) {
+			first(j);
+			second(j);
+		});
+	};
+	const auto add = [&rules, p](const char * name, Change refused, const char * sentence,
+								 Change allowed) {
+		rules.push_back({name, p, std::move(refused), sentence, std::move(allowed)});
+	};
+	const Change gfn = [](Job & j) { Method(j, InputMethod::Gfn2Xtb); };
+	for (const Change & ask : {fukui, charges, bonds, natural, intrinsic, bonding}) {
+		add("analysis xtb", both(ask, gfn), "not computed with GFN", ask);
+		add("analysis frequencies", both(ask, Frequencies), "frequency calculation",
+			both(ask, Gradient));
+	}
+
+	const Change open = [](Job & j) { Open(j); };
+	add("fukui open shell", both(fukui, open), "Fukui indices need a closed shell", fukui);
+	add("bonding open shell", both(bonding, open), "Bonding analysis needs a closed shell",
+		bonding);
+	for (const Change & ask : {charges, bonds, natural, intrinsic}) {
+		const Change opened = both(ask, open);
+		add("analysis open shell allowed", both(opened, [](Job & j) { j.input.multiplicity = 2; }),
+			"cannot have multiplicity", opened);
+	}
+
+	for (InputMethod method : {InputMethod::Mp2, InputMethod::Ccsd, InputMethod::RiCcsdT})
+		add("natural method", both(natural, [method](Job & j) { Method(j, method); }),
+			"Natural orbitals need Hartree-Fock, DFT or RI-MP2", natural);
+	for (InputMethod method : {InputMethod::Mp2, InputMethod::RiMp2, InputMethod::Ccsd})
+		add("intrinsic method", both(intrinsic, [method](Job & j) { Method(j, method); }),
+			"Intrinsic orbitals need Hartree-Fock or DFT",
+			both(intrinsic, [](Job & j) { Dft(j, "pbe"); }));
+
+	const Change ri = both(natural, [](Job & j) { Method(j, InputMethod::RiMp2); });
+	add("natural RI-MP2 open", both(ri, open), "of RI-MP2 need a closed shell",
+		both(natural, open));
+	add("natural RI-MP2 solvated", both(ri, Solvate), "of RI-MP2 do not work with solvation",
+		both(natural, Solvate));
+
+	const Change relaxed = both(charges, [](Job & j) {
+		Method(j, InputMethod::RiMp2);
+		j.input.properties.relaxedDensity = true;
+	});
+	add("relaxed open", both(relaxed, open), "relaxed MP2 density needs a closed shell", relaxed);
+	add("relaxed solvated", both(relaxed, Solvate),
+		"relaxed MP2 density does not work with solvation", relaxed);
+	const Change energy = [](Job & j) {
+		j.input.properties.bondingAnalysis = true;
+		j.input.properties.bondingEnergy = true;
+	};
+	add("relaxed energy decomposition", both(relaxed, energy),
+		"does not work with the relaxed MP2 density", both(relaxed, bonding));
+	add("energy decomposition solvated", both(energy, Solvate),
+		"energy decomposition does not work with solvation", both(bonding, Solvate));
+
+	for (PopulationScheme scheme : {PopulationScheme::Lowdin, PopulationScheme::Mbis})
+		add("fukui scheme",
+			both(fukui, [scheme](Job & j) { j.input.properties.fukuiPopulation = scheme; }),
+			"use Hirshfeld, CHELPG or Mulliken", fukui);
+
+	const auto molecule = [](int element) {
+		return Change([element](Job & j) { j.geometry = Hydride(element); });
+	};
+	const auto scheme = [](PopulationScheme of) {
+		return Change([of](Job & j) {
+			j.input.properties.chargeScheme = of;
+			j.input.properties.fukuiPopulation = of;
+		});
+	};
+	const Change hirshfeld = scheme(PopulationScheme::Hirshfeld);
+	const Change chelpg = scheme(PopulationScheme::Chelpg);
+	const Change mbis = scheme(PopulationScheme::Mbis);
+	for (const Change & ask : {charges, fukui}) {
+		add("hirshfeld past Kr", both(both(ask, hirshfeld), molecule(37)),
+			"Hirshfeld populations cover H to Kr", both(both(ask, hirshfeld), molecule(35)));
+		for (int element : {21, 27, 39, 45, 57, 77, 89, 93})
+			add("chelpg radius", both(both(ask, chelpg), molecule(element)),
+				"no van der Waals radius", both(both(ask, chelpg), molecule(28)));
+	}
+	add("mbis ECP", both(both(charges, mbis), molecule(37)), "MBIS does not work with",
+		both(both(charges, mbis), molecule(35)));
+
+	for (int element : {19, 37})
+		add("intrinsic elements", both(intrinsic, molecule(element)),
+			"cover H to Kr without potassium", both(intrinsic, molecule(20)));
+	add("bonding ECP", both(bonding, molecule(37)), "effective core potential",
+		both(bonding, molecule(35)));
+	add("bonding past Xe",
+		both(bonding,
+			 [](Job & j) {
+				 j.geometry = Hydride(55);
+				 j.input.basis = "sto-3g";
+			 }),
+		"covers H to Xe", both(bonding, [](Job & j) {
+			j.geometry = Hydride(53);
+			j.input.basis = "sto-3g";
+		}));
+
+	for (const bool cube : {true, false}) {
+		const Change files = both(bonding, [cube](Job & j) {
+			(cube ? j.input.properties.bondingCube : j.input.properties.bondingMolden) = true;
+		});
+		add("orbital files optimization",
+			both(files, [](Job & j) { Task(j, InputTask::Optimize); }), "written for one geometry",
+			both(files, Gradient));
+	}
+	const Change molden = both(bonding, [](Job & j) { j.input.properties.bondingMolden = true; });
+	add("bonding DFT", both(bonding, [](Job & j) { Dft(j, "pbe"); }), "not defined for DFT",
+		both(bonding, [](Job & j) { Method(j, InputMethod::Mp2); }));
+	add("bonding Cartesian", both(bonding, [](Job & j) { j.input.cartesianBasis = true; }),
+		"Cartesian basis functions", bonding);
+	for (const char * basis : {"6-31g*", "6-31G**"})
+		add("bonding Cartesian basis", both(bonding, [basis](Job & j) { j.input.basis = basis; }),
+			"Cartesian basis functions", both(bonding, [basis](Job & j) {
+				j.input.basis = basis;
+				j.geometry = {{1, 1}, {0.0, 0.0, 0.0, 0.0, 0.0, 0.74}};
+			}));
+	add("spin-spin frequencies",
+		both([](Job & j) { j.input.properties.spinSpinCoupling = true; }, Frequencies),
+		"reports none from a frequency",
+		both([](Job & j) { j.input.properties.nmrShielding = true; }, Frequencies));
+	add("molden h transition metal",
+		both(molden,
+			 [](Job & j) {
+				 j.geometry = Hydride(30);
+				 j.input.basis = "cc-pvqz";
+			 }),
+		"cannot hold this basis", both(molden, [](Job & j) {
+			j.geometry = Hydride(30);
+			j.input.basis = "cc-pvtz";
+		}));
+	return rules;
+}
+
+void TestAnalysisRemarks() {
+	const char * const reference = "describe the Hartree-Fock reference";
+	Job job = Make(InputProgram::Metalquicha);
+	Method(job, InputMethod::Ccsd);
+	CHECK(Sentences(job, false).empty());
+	job.input.properties.charges = true;
+	CHECK(Has(Sentences(job, false), reference));
+	Method(job, InputMethod::HartreeFock);
+	CHECK(Sentences(job, false).empty());
+	Method(job, InputMethod::RiMp2);
+	CHECK(Has(Sentences(job, false), reference));
+	job.input.properties.relaxedDensity = true;
+	CHECK(Sentences(job, false).empty());
+}
+
 void RunRules(const std::vector<Rule> & rules) {
 	for (const Rule & rule : rules) {
 		Job refused = Make(rule.program);
@@ -1562,6 +1848,9 @@ int main(int argc, char ** argv) {
 	RunRules(MqcRules());
 	RunRules(TercoRules());
 	TestRemarksAndOffers();
+	TestAnalysisText();
+	RunRules(AnalysisRules());
+	TestAnalysisRemarks();
 	TestEscaping();
 	TestCommaLocale();
 	TestGeometryOfFrame();
