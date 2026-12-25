@@ -39,9 +39,8 @@ class CoordinatesWindow;
 class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
-class ProgramInputDialog;
 class SurfacesWindow;
-class InputBuilderWindow;
+class InputBuilderFrame;
 class ModeAnimation;
 class ZMatrixCalculator;
 class setPreference;
@@ -123,7 +122,6 @@ enum MMP_EventID {
 	MMP_FREQUENCIESWINDOW,
 	MMP_SPECTRAWINDOW,
 	MMP_INPUTBUILDERWINDOW,
-	MMP_PROGRAMINPUTWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
 	MMP_FRAMESCROLLBAR,
@@ -293,9 +291,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		EnergyPlotDialog	*energyPlotWindow;
 		FrequenciesDialog	*frequenciesWindow;
 		SpectraDialog * spectraWindow;
-		ProgramInputDialog * programInputWindow;
 		SurfacesWindow		*surfacesWindow;
-		InputBuilderWindow	*inputBuilderWindow;
+		InputBuilderFrame * inputBuilderWindow;
 		setPreference		*prefsDlg;
 		ZMatrixCalculator	*zMatCalcDlg;
 		
@@ -565,8 +562,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowBonds(wxCommandEvent &event);
 		void menuWindowCoordinates(wxCommandEvent &event);
 		void menuWindowEnergy_plot(wxCommandEvent &event);
-		void menuWindowFrequencies(wxCommandEvent &event);
-		void menuWindowProgramInput(wxCommandEvent & event);
+		void menuWindowFrequencies(wxCommandEvent & event);
 		void menuWindowSpectra(wxCommandEvent & event);
 		/// Enables the Spectra item when the current frame has such data.
 		void OnSpectraWindowUpdate(wxUpdateUIEvent & event);
@@ -584,7 +580,6 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseEnergy_plotWindow();
 		void CloseFrequenciesWindow();
 		void CloseSpectraWindow();
-		void CloseProgramInputWindow();
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();
 		void CloseZMatrixCalc();

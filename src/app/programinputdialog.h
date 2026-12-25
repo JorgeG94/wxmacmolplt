@@ -1,10 +1,11 @@
 /*
- * The "Metalquicha and terco Input" window of a document: the options of a
- * calculation, a live preview of the input files for the current frame and
- * what CheckProgramInput says about them. Which options are shown follows from
- * the program, the calculation and the method; only shown options reach the
- * files. It can also run the program on them: where each program's executable
- * is is shared by all windows (programpaths.h); nothing else is saved.
+ * The metalquicha and terco page of the Input Builder window
+ * (inputbuilderframe.h): the options of a calculation, a live preview of the
+ * input files for the current frame and what CheckProgramInput says about them.
+ * Which options are shown follows from the program, the calculation and the
+ * method; only shown options reach the files. It can also run the program on
+ * them: where each program's executable is is shared by all windows
+ * (programpaths.h); nothing else is saved.
  */
 
 #ifndef PROGRAMINPUTDIALOG_H
@@ -28,15 +29,26 @@ class wxScrolledWindow;
 class wxSpinCtrl;
 class wxStaticBoxSizer;
 
-class ProgramInputDialog : public wxFrame {
+class ProgramInputDialog : public wxPanel {
 public:
-	/// parent owns the window and must outlive it.
-	explicit ProgramInputDialog(MolDisplayWin * parent);
+	/// host shows the panel and, like molecule, must outlive it.
+	ProgramInputDialog(wxWindow * host, MolDisplayWin * molecule, mmp::InputProgram program);
+
+	/// Changes to the other program, keeping the options.
+	void SetProgram(mmp::InputProgram program);
+	/// Whether the input can be saved: nothing under Checks stands in the way.
+	bool CanSave() const { return !blocked_; }
+	/// Asks for a name and writes the input files.
+	void SaveInput();
+	/// Puts the text of the file on show on the clipboard.
+	void CopyPreview() const;
 
 	/// Takes the geometry, charge and multiplicity of the current frame again.
 	/// Call after anything that changes the frame or its atoms.
 	void FrameChanged();
-	void UpdateWindowTitle();
+	/// Call when the molecule's file name changes: the input files are named
+	/// after it, and terco's .toml names its .xyz.
+	void FileNameChanged();
 	/**
 	 * To call before the window is closed. With a program running it asks, when
 	 * canVeto, whether to stop it: false keeps the window and the run, true has
@@ -83,7 +95,6 @@ private:
 		std::chrono::steady_clock::time_point started;
 	};
 
-	void CreateMenus();
 	void CreateRunControls(wxWindow * parent, wxSizer * sizer);
 	void CreateControls();
 	void CreateOptions(wxWindow * parent, wxSizer * sizer);
@@ -120,23 +131,19 @@ private:
 	mmp::InputMethod Method() const;
 
 	void OnChange(wxCommandEvent & event);
-	void OnProgram(wxCommandEvent & event);
 	void OnTask(wxCommandEvent & event);
 	void OnMethod(wxCommandEvent & event);
 	void OnFunctional(wxCommandEvent & event);
 	void OnSave(wxCommandEvent & event);
 	void OnCopy(wxCommandEvent & event);
-	void OnUpdateSave(wxUpdateUIEvent & event);
-	void OnUpdateCopy(wxUpdateUIEvent & event);
 	void OnExecutable(wxCommandEvent & event);
 	void OnBrowse(wxCommandEvent & event);
 	void OnRun(wxCommandEvent & event);
 	void OnStop(wxCommandEvent & event);
 	void OnElapsed(wxTimerEvent & event);
-	void OnClose(wxCommandEvent & event);
-	void OnCloseWindow(wxCloseEvent & event);
 
-	MolDisplayWin * parent_;
+	MolDisplayWin * molecule_;
+	mmp::InputProgram program_;
 
 	mmp::InputGeometry geometry_;
 	/// The molecule's values last put into the spin controls.
@@ -152,7 +159,6 @@ private:
 	bool blocked_ = true;
 
 	wxScrolledWindow * options_ = nullptr;
-	wxChoice * programChoice_ = nullptr;
 	wxChoice * taskChoice_ = nullptr;
 	wxChoice * methodChoice_ = nullptr;
 	wxStaticText * functionalLabel_ = nullptr;

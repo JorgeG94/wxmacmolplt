@@ -197,6 +197,7 @@ set(MMP_SOURCES
     app/frameenergy.cpp
     app/frequenciesdialog.cpp
     app/inputbuilder.cpp
+    app/inputbuilderframe.cpp
     app/inputfileeditor.cpp
     app/llmdialog.cpp
     app/main.cpp
@@ -298,6 +299,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/MolDisplayWin.h
             app/mpGLCanvas.cpp
             app/mpGLCanvas.h
+            app/inputbuilderframe.cpp
+            app/inputbuilderframe.h
             app/programinputdialog.cpp
             app/programinputdialog.h
             app/PublicationImageDialog.cpp

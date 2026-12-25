@@ -264,55 +264,21 @@ struct Group {
 
 } // namespace
 
-ProgramInputDialog::ProgramInputDialog(MolDisplayWin * parent)
-	: wxFrame(parent, wxID_ANY, _("Metalquicha and terco Input"), wxDefaultPosition, wxDefaultSize,
-			  wxCAPTION | wxRESIZE_BORDER | wxSYSTEM_MENU | wxCLOSE_BOX),
-	  parent_(parent), elapsedTimer_(this),
-	  pathWatch_([this](InputProgram program) { OnPathChanged(program); }),
+ProgramInputDialog::ProgramInputDialog(wxWindow * host, MolDisplayWin * molecule,
+									   InputProgram program)
+	: wxPanel(host), molecule_(molecule), program_(program), elapsedTimer_(this),
+	  pathWatch_([this](InputProgram changed) { OnPathChanged(changed); }),
 	  runner_([this](const wxString & text) { AppendLog(text); },
 			  [this](int status, bool stopped) { RunFinished(status, stopped); }) {
-	CreateMenus();
 	CreateControls();
-	Bind(wxEVT_CLOSE_WINDOW, &ProgramInputDialog::OnCloseWindow, this);
 	Bind(wxEVT_TIMER, &ProgramInputDialog::OnElapsed, this, elapsedTimer_.GetId());
 	ShowExecutable();
 	ShowProgram();
 	FrameChanged();
-	UpdateWindowTitle();
-	Centre();
-}
-
-void ProgramInputDialog::CreateMenus() {
-	wxMenuBar * menuBar = new wxMenuBar;
-	wxMenu * file = new wxMenu;
-	file->Append(wxID_NEW, _("&New\tCtrl+N"));
-	file->Append(wxID_OPEN, _("&Open ...\tCtrl+O"));
-	file->Append(wxID_SAVE, _("&Save Input ...\tCtrl+S"));
-	file->Append(wxID_CLOSE, _("&Close Window\tCtrl+W"));
-	file->AppendSeparator();
-	file->Append(wxID_EXIT, _("&Quit\tCtrl+Q"));
-	menuBar->Append(file, _("&File"));
-	wxMenu * edit = new wxMenu;
-	edit->Append(wxID_COPY, _("&Copy\tCtrl+C"));
-	edit->AppendSeparator();
-	edit->Append(wxID_PREFERENCES, _("Global Pr&eferences"));
-	menuBar->Append(edit, _("&Edit"));
-	wxMenu * window = new wxMenu;
-	window->Append(MMP_MOLECULEDISPLAYWINDOW, _("&Molecule Display"));
-	window->Append(MMP_COORDSWINDOW, _("&Coordinates"));
-	menuBar->Append(window, _("&Subwindow"));
-	SetMenuBar(menuBar);
-
-	// These would otherwise reach the molecule window, which has its own.
-	Bind(wxEVT_MENU, &ProgramInputDialog::OnSave, this, wxID_SAVE);
-	Bind(wxEVT_MENU, &ProgramInputDialog::OnCopy, this, wxID_COPY);
-	Bind(wxEVT_MENU, &ProgramInputDialog::OnClose, this, wxID_CLOSE);
-	Bind(wxEVT_UPDATE_UI, &ProgramInputDialog::OnUpdateSave, this, wxID_SAVE);
-	Bind(wxEVT_UPDATE_UI, &ProgramInputDialog::OnUpdateCopy, this, wxID_COPY);
 }
 
 void ProgramInputDialog::CreateControls() {
-	wxPanel * panel = new wxPanel(this);
+	wxPanel * panel = this;
 	wxBoxSizer * outer = new wxBoxSizer(wxVERTICAL);
 	panel->SetSizer(outer);
 	wxBoxSizer * middle = new wxBoxSizer(wxHORIZONTAL);
@@ -344,24 +310,13 @@ void ProgramInputDialog::CreateControls() {
 
 	wxBoxSizer * buttons = new wxBoxSizer(wxHORIZONTAL);
 	outer->Add(buttons, 0, wxALIGN_RIGHT | wxALL, 6);
-	// Not wxID_SAVE and wxID_COPY: their update events reach the molecule window.
+	// Not wxID_SAVE and wxID_COPY: their update events reach the window's menus.
 	copyButton_ = new wxButton(panel, wxID_ANY, _("Copy"));
 	copyButton_->SetToolTip(_("Copy the text of the file on show"));
 	saveButton_ = new wxButton(panel, wxID_ANY, _("Save..."));
 	buttons->Add(copyButton_, 0, wxRIGHT, 8);
 	buttons->Add(saveButton_);
 
-	wxBoxSizer * frameSizer = new wxBoxSizer(wxVERTICAL);
-	frameSizer->Add(panel, 1, wxEXPAND);
-	SetSizer(frameSizer);
-	const wxSize smallest = frameSizer->ComputeFittingWindowSize(this);
-	SetMinSize(smallest);
-	wxSize size(1000, 860);
-	size.DecTo(wxGetClientDisplayRect().GetSize());
-	size.IncTo(smallest);
-	SetSize(size);
-
-	programChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnProgram, this);
 	taskChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnTask, this);
 	methodChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnMethod, this);
 	functionalCombo_->Bind(wxEVT_TEXT, &ProgramInputDialog::OnFunctional, this);
@@ -463,11 +418,6 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	};
 
 	Group calculation(parent, sizer, _("Calculation"));
-	wxArrayString programs;
-	programs.Add(wxT("metalquicha"));
-	programs.Add(wxT("terco"));
-	programChoice_ = choice(calculation.Parent(), programs);
-	calculation.Row(_("Program"), programChoice_);
 	taskChoice_ = choice(calculation.Parent(), wxArrayString());
 	calculation.Row(_("Calculation"), taskChoice_);
 	methodChoice_ = choice(calculation.Parent(), wxArrayString());
@@ -566,9 +516,7 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	sizer->AddSpacer(6);
 }
 
-InputProgram ProgramInputDialog::Program() const {
-	return programChoice_->GetSelection() == 1 ? InputProgram::Terco : InputProgram::Metalquicha;
-}
+InputProgram ProgramInputDialog::Program() const { return program_; }
 
 InputTask ProgramInputDialog::Task() const {
 	const int chosen = taskChoice_->GetSelection();
@@ -804,7 +752,7 @@ void ProgramInputDialog::Rebuild() {
 	const Settings settings = ReadSettings();
 	const std::vector<mmp::InputIssue> issues = mmp::CheckProgramInput(settings.input, geometry_);
 	ShowFiles(mmp::WriteProgramInput(settings.input, geometry_,
-									 ToStd(StemFromPath(parent_->GetFilePath()))));
+									 ToStd(StemFromPath(molecule_->GetFilePath()))));
 	ShowIssues(settings, issues);
 	blocked_ = !settings.problems.empty() ||
 			   std::any_of(issues.begin(), issues.end(),
@@ -866,8 +814,8 @@ void ProgramInputDialog::ShowIssues(const Settings & settings,
 
 void ProgramInputDialog::FrameChanged() {
 	// A mode animation displaces the atoms on every tick; keep the geometry at rest.
-	if (parent_->IsModeAnimating()) return;
-	MoleculeData * data = parent_->GetData();
+	if (molecule_->IsModeAnimating()) return;
+	MoleculeData * data = molecule_->GetData();
 	const Frame & frame = *data->GetCurrentFramePtr();
 	mmp::InputGeometry geometry = mmp::InputGeometryOf(frame);
 	const long charge = frame.GetNumElectrons() - data->GetNumElectrons();
@@ -891,11 +839,7 @@ void ProgramInputDialog::FrameChanged() {
 	if (changed) Rebuild();
 }
 
-void ProgramInputDialog::UpdateWindowTitle() {
-	SetTitle(parent_->GetTitle() + wxT(" ") + _("Metalquicha and terco Input"));
-	// The file names follow the molecule's.
-	Rebuild();
-}
+void ProgramInputDialog::FileNameChanged() { Rebuild(); }
 
 wxTextCtrl * ProgramInputDialog::CurrentPreview() const {
 	return static_cast<wxTextCtrl *>(preview_->GetCurrentPage());
@@ -1042,9 +986,9 @@ bool ProgramInputDialog::ConfirmClose(bool canVeto) {
 	if (canVeto) {
 		if (asking_) return false;
 		asking_ = true;
-		const int answer =
-			wxMessageBox(_("A calculation is still running. Stop it and close?"),
-						 _("Calculation running"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this);
+		const int answer = wxMessageBox(
+			_("A calculation is still running. Stop it and close?"), _("Calculation running"),
+			wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, wxGetTopLevelParent(this));
 		asking_ = false;
 		if (answer != wxYES) {
 			if (!resultToOpen_.empty()) {
@@ -1063,7 +1007,7 @@ bool ProgramInputDialog::ConfirmClose(bool canVeto) {
 
 std::optional<ProgramInputDialog::SavedInput>
 ProgramInputDialog::Save(const wxString & executable) {
-	parent_->StopAnimations(); // puts the atoms back at rest
+	molecule_->StopAnimations(); // puts the atoms back at rest
 	const Settings settings = ReadSettings();
 	const std::vector<mmp::InputIssue> issues = mmp::CheckProgramInput(settings.input, geometry_);
 	if (!settings.problems.empty() ||
@@ -1073,14 +1017,14 @@ ProgramInputDialog::Save(const wxString & executable) {
 
 	const bool terco = settings.input.program == InputProgram::Terco;
 	const wxString extension = terco ? wxT("toml") : wxT("json");
-	wxFileName molecule(parent_->GetFilePath());
+	wxFileName molecule(molecule_->GetFilePath());
 	if (molecule.IsOk()) molecule.MakeAbsolute();
 	const bool toRun = !executable.empty();
 	const wxString heading =
 		toRun ? (terco ? _("Save terco input and run") : _("Save metalquicha input and run"))
 			  : (terco ? _("Save terco input") : _("Save metalquicha input"));
 	wxFileDialog dialog(this, heading, molecule.GetPath(),
-						StemFromPath(parent_->GetFilePath()) + wxT(".") + extension,
+						StemFromPath(molecule_->GetFilePath()) + wxT(".") + extension,
 						terco ? _("terco input (*.toml)|*.toml|All files|*")
 							  : _("metalquicha input (*.json)|*.json|All files|*"),
 						wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
@@ -1169,7 +1113,9 @@ ProgramInputDialog::Save(const wxString & executable) {
 
 void ProgramInputDialog::OnChange(wxCommandEvent & WXUNUSED(event)) { Rebuild(); }
 
-void ProgramInputDialog::OnProgram(wxCommandEvent & WXUNUSED(event)) {
+void ProgramInputDialog::SetProgram(InputProgram program) {
+	if (program == program_) return;
+	program_ = program;
 	ShowExecutable();
 	ShowProgram();
 	Rebuild();
@@ -1190,7 +1136,9 @@ void ProgramInputDialog::OnFunctional(wxCommandEvent & WXUNUSED(event)) {
 	Rebuild();
 }
 
-void ProgramInputDialog::OnSave(wxCommandEvent & WXUNUSED(event)) { Save(); }
+void ProgramInputDialog::OnSave(wxCommandEvent & WXUNUSED(event)) { SaveInput(); }
+
+void ProgramInputDialog::SaveInput() { Save(); }
 
 void ProgramInputDialog::OnExecutable(wxCommandEvent & WXUNUSED(event)) {
 	// Saved as typed: an unfinished path only keeps Run off.
@@ -1214,33 +1162,12 @@ void ProgramInputDialog::OnStop(wxCommandEvent & WXUNUSED(event)) {
 
 void ProgramInputDialog::OnElapsed(wxTimerEvent & WXUNUSED(event)) { ShowElapsed(); }
 
-void ProgramInputDialog::OnCopy(wxCommandEvent & event) {
-	// From the menu or Ctrl+C, a selection in a text field is what is meant.
-	if (event.GetEventType() == wxEVT_MENU) {
-		wxTextEntry * entry = dynamic_cast<wxTextEntry *>(FindFocus());
-		if (entry && entry->CanCopy()) {
-			entry->Copy();
-			return;
-		}
-	}
+void ProgramInputDialog::OnCopy(wxCommandEvent & WXUNUSED(event)) { CopyPreview(); }
+
+void ProgramInputDialog::CopyPreview() const {
 	const wxTextCtrl * preview = CurrentPreview();
 	if (preview && wxTheClipboard->Open()) {
 		wxTheClipboard->SetData(new wxTextDataObject(preview->GetValue())); // takes ownership
 		wxTheClipboard->Close();
 	}
-}
-
-void ProgramInputDialog::OnUpdateSave(wxUpdateUIEvent & event) { event.Enable(!blocked_); }
-
-void ProgramInputDialog::OnUpdateCopy(wxUpdateUIEvent & event) { event.Enable(true); }
-
-void ProgramInputDialog::OnClose(wxCommandEvent & WXUNUSED(event)) {
-	if (ConfirmClose(true)) parent_->CloseProgramInputWindow();
-}
-
-void ProgramInputDialog::OnCloseWindow(wxCloseEvent & event) {
-	if (ConfirmClose(event.CanVeto()))
-		parent_->CloseProgramInputWindow();
-	else
-		event.Veto();
 }
