@@ -1,16 +1,19 @@
 /*
  * MinimizeEnergy (EnergyMinimizer.h) with the Universal Force Field: the shapes
- * that distorted, flat and collapsed structures relax to, and how it ends.
+ * that distorted, flat and collapsed structures relax to, and how it ends. Then
+ * the clean-up of a frame (GeometryCleanup.h) and the frames it is not for.
  */
 
 #include "EnergyMinimizer.h"
 #include "Frame.h"
+#include "GeometryCleanup.h"
 #include "UniversalForceField.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <vector>
 
@@ -228,6 +231,59 @@ void TestRefused() {
 	CHECK(nothing.outcome == mmp::MinimizerOutcome::Converged && nothing.steps == 0);
 }
 
+void AddWater(::Frame & frame) {
+	frame.AddAtom(8, CPoint3D(0.0f, 0.0f, 0.0f));
+	frame.AddAtom(1, CPoint3D(1.3f, 0.0f, 0.0f));
+	frame.AddAtom(1, CPoint3D(0.0f, 1.2f, 0.0f));
+	frame.AddBond(0, 1);
+	frame.AddBond(0, 2);
+}
+
+void TestFrame() {
+	::Frame frame(nullptr);
+	CHECK(!mmp::CanCleanUpGeometry(frame));
+	AddWater(frame);
+	CHECK(mmp::CanCleanUpGeometry(frame));
+
+	const mmp::Minimization result = mmp::CleanUpGeometry(frame);
+	CHECK(result.outcome == mmp::MinimizerOutcome::Converged);
+	CHECK(frame.GetAtom(1).Position.x == 1.3f); // only read so far
+	mmp::SetCoordinates(frame, result.coordinates);
+	CHECK(frame.GetNumAtoms() == 3 && frame.GetNumBonds() == 2);
+	for (long bond : {0, 1}) CHECK(Near(frame.GetBondLength(bond), 0.99, 0.01));
+	float angle = 0.0f;
+	CHECK(frame.GetBondAngle(1, 0, 2, &angle) && Near(angle, 104.5, 0.2));
+
+	bool thrown = false;
+	try {
+		mmp::SetCoordinates(frame, Coordinates(6));
+	} catch (const std::invalid_argument &) {
+		thrown = true;
+	}
+	CHECK(thrown);
+}
+
+/// Each of these makes a frame that could be cleaned up one that cannot.
+void TestFramesLeftAlone() {
+	void (*const changes[])(::Frame &) = {
+		[](::Frame & frame) { frame.AddOrbitalSet(std::make_unique<OrbitalRec>()); },
+		[](::Frame & frame) { frame.SetRMSGradient(0.1f); },
+		[](::Frame & frame) {
+			mmp::SpectrumData data;
+			data.states.emplace_back();
+			CHECK(frame.SetSpectrumData(data));
+		},
+		[](::Frame & frame) { frame.GetAtom(1).IsEffectiveFragment(true); },
+		[](::Frame & frame) { frame.GetAtom(1).IsSIMOMMAtom(true); }};
+	for (const auto change : changes) {
+		::Frame frame(nullptr);
+		AddWater(frame);
+		CHECK(mmp::CanCleanUpGeometry(frame));
+		change(frame);
+		CHECK(!mmp::CanCleanUpGeometry(frame));
+	}
+}
+
 } // namespace
 
 int main() {
@@ -238,6 +294,8 @@ int main() {
 	TestRepeatable();
 	TestEnding();
 	TestRefused();
+	TestFrame();
+	TestFramesLeftAlone();
 	std::printf("%s\n", failures ? "minimizer tests failed" : "minimizer tests passed");
 	return failures ? 1 : 0;
 }
