@@ -6,6 +6,7 @@
 
 add_library(macmolplt_core STATIC
     core/api/MacMolPlt.cpp
+    core/fragmenter/Fragmenter.cpp
     core/fragmenter/FragmenterBonds.cpp
     core/fragmenter/FragmenterChemistry.cpp
     core/fragmenter/FragmenterElements.cpp
@@ -122,6 +123,7 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/fragmenter/Fragmenter.cpp
             core/fragmenter/FragmenterBonds.cpp
             core/fragmenter/FragmenterChemistry.cpp
             core/fragmenter/FragmenterElements.cpp
