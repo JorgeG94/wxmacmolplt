@@ -6,6 +6,9 @@
 
 add_library(macmolplt_core STATIC
     core/api/MacMolPlt.cpp
+    core/fragmenter/FragmenterElements.cpp
+    core/fragmenter/FragmenterGraph.cpp
+    core/fragmenter/FragmenterSpatial.cpp
     core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
@@ -94,7 +97,8 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/model
     ${CMAKE_CURRENT_SOURCE_DIR}/core/quantum
     ${CMAKE_CURRENT_SOURCE_DIR}/core/io
-    ${CMAKE_CURRENT_SOURCE_DIR}/core/text)
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/text
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/fragmenter)
 # stb_truetype is used by core/text/TrueTypeFont.cpp only, nlohmann/json and toml++ by
 # the metalquicha and terco readers.
 target_include_directories(macmolplt_core SYSTEM PRIVATE
@@ -114,6 +118,9 @@ if(MMP_WERROR_CHANGED_FILES)
     endif()
     if(MMP_WERROR_OPTION)
         set_source_files_properties(core/model/BondSites.cpp core/model/Scene.cpp
+            core/fragmenter/FragmenterElements.cpp
+            core/fragmenter/FragmenterGraph.cpp
+            core/fragmenter/FragmenterSpatial.cpp
             core/model/Fragmentation.cpp
             core/model/HessianModes.cpp
             core/model/Spectrum.cpp
