@@ -14,6 +14,7 @@
 #define __Frame__
 
 #include "MyTypes.h"
+#include "Fragmentation.h"
 #include "SpectrumData.h"
 /* #include "MolDisplayWin.h" */
 
@@ -76,6 +77,8 @@ class Frame {
 		std::unique_ptr<GradientData> Gradient;	///< null when the frame has no gradient data
 		/// Excited states and NMR data of this geometry; empty when there are none.
 		mmp::SpectrumData Spectra;
+		/// The fragments of a fragmented calculation; empty when there are none.
+		mmp::Fragmentation Fragments;
 
 		long		natoms_selected;
 		MoleculeOwner *MolWin;	///< May be NULL (no UI).
@@ -130,6 +133,12 @@ class Frame {
 		/// sizes of this frame's atoms.
 		bool SetSpectrumData(mmp::SpectrumData data);
 		void DiscardSpectrumData(void) { Spectra = mmp::SpectrumData(); }
+		/// The fragments read from a file. They follow the atoms as they are added,
+		/// deleted and reordered. For GAMESS FMO ids use MoleculeData::GetFragmentation.
+		const mmp::Fragmentation & GetFrameFragmentation(void) const { return Fragments; }
+		/// False, leaving the frame as it was, when the indices do not fit this
+		/// frame's atoms (see Fragmentation::FitsAtoms).
+		bool SetFragmentation(mmp::Fragmentation fragmentation);
 		/// Direct access to an atom or bond by index. The index is not checked (as before).
 		/// The reference is invalidated by AddAtom/DeleteAtom (AddBond/DeleteBond for bonds).
 		mpAtom & GetAtom(long index) {return Atoms[index];}
@@ -146,12 +155,13 @@ class Frame {
 		const std::vector<Bond> & GetBonds(void) const {return Bonds;}
 		const std::vector<CPoint3D> & GetSpecialAtomOffsets(void) const {return SpecialAtoms;}
 		/// Replace the atoms, bonds and special atom offsets with a copy taken earlier from
-		/// GetAtoms, GetBonds and GetSpecialAtomOffsets (the three must come from the same moment,
-		/// the offsets are empty or one per atom). Unlike DeleteAtom it does not touch selection or computed data,
+		/// GetAtoms, GetBonds, GetSpecialAtomOffsets and GetFrameFragmentation (all from the same
+		/// moment, the offsets empty or one per atom). Unlike DeleteAtom it does not touch selection or computed data,
 		/// except that the spectrum data is discarded when the elements differ.
 		void RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms,
 								  const std::vector<Bond> & bonds,
-								  const std::vector<CPoint3D> & specialAtoms);
+								  const std::vector<CPoint3D> & specialAtoms,
+								  const mmp::Fragmentation & fragmentation);
 		double GetEnergy(TypeOfEnergy t) const;
 		inline double GetEnergy(void) const {return Energy;};
 		void SetEnergy(const double & val, TypeOfEnergy t);

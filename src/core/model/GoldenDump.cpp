@@ -150,6 +150,25 @@ void DumpSpectra(FILE * out, const mmp::SpectrumData & spectra) {
 	}
 }
 
+/// Nothing for a frame without fragments, for the same reason.
+void DumpFragments(FILE * out, const mmp::Fragmentation & fragmentation,
+				   const std::vector<mpAtom> & atoms) {
+	if (fragmentation.Empty()) return;
+	fprintf(out, "fragments: %ld caps %s\n", (long)fragmentation.fragments.size(),
+			fragmentation.hydrogenCaps ? "hydrogen" : "none");
+	for (const mmp::Fragment & fragment : fragmentation.fragments) {
+		std::vector<int> elements;
+		for (long atom : fragment.atoms) elements.push_back(atoms[atom].GetType());
+		fprintf(out, "  charge %ld multiplicity %ld formula %s atoms", fragment.charge,
+				fragment.multiplicity, mmp::HillFormula(elements).c_str());
+		for (long atom : fragment.atoms) fprintf(out, " %ld", atom);
+		fprintf(out, "\n");
+	}
+	fprintf(out, "listed_bonds: %ld\n", (long)fragmentation.listedBonds.size());
+	for (const mmp::AtomPair & bond : fragmentation.listedBonds)
+		fprintf(out, "  %ld %ld\n", bond.first, bond.second);
+}
+
 }  // namespace
 
 void GoldenDump::DumpGrid(FILE * out, const char * name, Surf3DBase * surf) {
@@ -311,6 +330,7 @@ void GoldenDump::Write(FILE * out, long openResult, MoleculeData * data, WinPref
 				fprintf(out, "    %.9g %.9g %.9g\n", v->NormMode[i].x, v->NormMode[i].y, v->NormMode[i].z);
 		}
 
+		DumpFragments(out, frame->Fragments, frame->Atoms);
 		DumpSpectra(out, frame->Spectra);
 
 		fprintf(out, "orbital_sets: %ld\n", (long) frame->Orbs.size());

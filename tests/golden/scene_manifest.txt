@@ -7,3 +7,8 @@ tests/golden/inputs/gamess/exam02.log|gradient|exam02-gradient
 samples/water.log|symmetry|water-symmetry
 samples/water.log|axes|water-axes
 tests/golden/inputs/ethanol.pdb|scene-fixture|ethanol-scene-fixture
+# Fragment colouring: all fragments, and the second one picked (hydrogen caps)
+tests/golden/inputs/metalquicha/gly10.json|fragments|gly10-fragments
+tests/golden/inputs/metalquicha/gly10.json|fragment-picked|gly10-fragment-picked
+tests/golden/inputs/metalquicha/overlapping_gly3.json|fragments|gly3-fragments
+tests/golden/inputs/metalquicha/overlapping_gly3.json|fragment-picked|gly3-fragment-picked

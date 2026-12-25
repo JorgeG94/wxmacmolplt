@@ -282,6 +282,8 @@ const char * CML_convert(MMP_MolListNameSpace t)
             return "atomArray";
 		case MMP_Spectra:
 			return "Spectra";
+		case MMP_Fragments:
+			return "Fragments";
 		default:
             return "invalid";
     }

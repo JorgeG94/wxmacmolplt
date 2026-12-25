@@ -7,12 +7,17 @@ rewrite of MacMolPlt by Brett Bode's research group at Iowa State University.
 The source code is released under the terms of the LICENSE file in this
 directory.
 
-*Subwindow > Metalquicha and terco Input* writes input files for metalquicha
-(`.json`) and terco (`.toml` with its `.xyz`) from the molecule on show, with a
-live preview and a list of what the program would refuse. Given the path of the
+*Subwindow > Input Builder* writes input files for GAMESS, metalquicha
+(`.json`) and terco (`.toml` with its `.xyz`), as chosen at its top. For the
+last two it shows a live preview of the files for the molecule on show and a
+list of what the program would refuse. Given the path of the
 `mqc` or `terco` executable it also saves and runs the calculation on this
 machine, shows the log, and opens the result (Linux and macOS; untested on
 Windows).
+
+For fragmented calculations (metalquicha decks and outputs, GAMESS FMO inputs)
+*View > Color by Fragment* colours the fragments and marks the bonds they cut,
+and *Subwindow > Fragments* lists them and shows the selected ones alone.
 
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.

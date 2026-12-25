@@ -34,6 +34,14 @@ struct SceneDisplayState {
 	/// Edit mode is on and the builder's bonding sites are shown: the scene
 	/// holds a SceneBondSite for every free site of every drawn atom.
 	bool showBondSites = false;
+	/// Colour the atoms and bonds of each fragment (MoleculeData::
+	/// GetFragmentation) and mark the bonds the fragmentation cuts. Atoms in
+	/// no fragment keep their element colour, atoms in several are slate.
+	bool colorByFragment = false;
+	/// Indices of the fragments to look at alone, when colorByFragment: they
+	/// keep their colours, everything else is light grey, and the cut ends of
+	/// their union are capped. None shows all.
+	std::vector<long> pickedFragments;
 };
 
 struct SceneAtom {
@@ -101,6 +109,16 @@ struct SceneBond {
 	/// sphere there (wireframe, symmetry ghost or EFP wireframe).
 	bool capAtom1 = false;
 	bool capAtom2 = false;
+	/// The fragmentation severs the bond (only with colorByFragment): it is
+	/// drawn as two closed stubs, color1 from atom1 up to gapStart and color2
+	/// from gapEnd to atom2, both fractions of the way from atom1 to atom2.
+	bool cut = false;
+	float gapStart = 0.5f;
+	float gapEnd = 0.5f;
+	/// The halves differ in colour and are drawn so whatever colorBondHalves
+	/// says. Only set with colorByFragment: a bond inside the picked union can
+	/// join two fragments, or a shared atom.
+	bool twoColors = false;
 
 	ScenePickId PickId() const {
 		return index < 0 ? ScenePickId() : ScenePickId::Bond(static_cast<uint32_t>(index));
@@ -135,6 +153,21 @@ struct SceneBondSite {
 			: ScenePickId::BondSite(static_cast<uint32_t>(atomIndex),
 									static_cast<uint32_t>(site));
 	}
+};
+
+/// The hydrogen that stands in for a cut bond of the picked fragments, drawn
+/// as a small white sphere in the gap of the bond. It is a symbol, not the
+/// position metalquicha gives the hydrogen (on the line to the atom that is
+/// gone, at a distance it scales). It is not an atom: it has no index and is
+/// not picked.
+struct SceneFragmentCap {
+	/// Index of the atom (SceneAtom::index) it caps.
+	long atomIndex = -1;
+	/// Index of the cut bond (SceneBond::index).
+	long bondIndex = -1;
+	CPoint3D position;
+	float radius = 0.0f;
+	SceneColor color;
 };
 
 /// What a vector arrow shows.
@@ -517,10 +550,15 @@ public:
 	bool highlightSelection = false;
 	bool symmetryEdit = false;
 	bool showBondSites = false;
+	bool colorByFragment = false;
+	std::vector<long> pickedFragments;
 	std::vector<SceneAtom> atoms;
 	std::vector<SceneBond> bonds;
 	/// Ascending by atom index; empty unless showBondSites.
 	std::vector<SceneBondSite> bondSites;
+	/// Empty unless colorByFragment with picked fragments of a fragmentation
+	/// whose caps are hydrogens.
+	std::vector<SceneFragmentCap> fragmentCaps;
 	std::vector<SceneVector> vectors;
 	std::vector<SceneAnnotation> annotations;
 	std::vector<SceneSurface> surfaces;
@@ -567,6 +605,9 @@ public:
 	/// has no such free site.
 	static std::optional<CPoint3D> BondSiteDirection(const Frame & frame, long atomIndex,
 													 int site);
+	/// The colour of each fragment of the molecule's fragmentation, as the
+	/// scene paints its atoms.
+	static std::vector<SceneColor> FragmentColors(const MoleculeData & data);
 	static std::vector<SceneAnnotation> BuildAnnotations(const MoleculeData & data,
 														 const WinPrefs & prefs);
 	static Scene Build(const MoleculeData & data, const WinPrefs & prefs);
@@ -587,6 +628,7 @@ private:
 							   bool captureThreeDimensionalGrid,
 							   const Scene * previous);
 	static void AddBondSites(const Frame & frame, Scene & scene);
+	static void ColorFragments(const MoleculeData & data, const Frame & frame, Scene & scene);
 	static void AddAxes(const MoleculeData & data, Scene & scene);
 	static void AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 									  Scene & scene);

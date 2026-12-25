@@ -136,6 +136,7 @@ enum MMP_MolListNameSpace {
 	MMP_SurfaceDescription,
 	MMP_AtomAttrArrayElement,
 	MMP_Spectra,
+	MMP_Fragments,
 
 	NumberMMPMolListItems
 };
