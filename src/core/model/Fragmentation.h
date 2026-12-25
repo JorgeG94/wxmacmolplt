@@ -21,6 +21,10 @@ struct Fragment {
 	std::vector<long> atoms; ///< ascending, without repeats, counted from 0
 	long charge = 0;
 	long multiplicity = 1;
+
+	bool operator==(const Fragment & other) const {
+		return atoms == other.atoms && charge == other.charge && multiplicity == other.multiplicity;
+	}
 };
 
 /// A bond the input lists, the lower atom first.
@@ -49,6 +53,11 @@ struct Fragmentation {
 	void DeleteAtom(long index);
 	/// The atom at from now stands at to, the ones between moved by one.
 	void MoveAtom(long from, long to);
+
+	bool operator==(const Fragmentation & other) const {
+		return fragments == other.fragments && listedBonds == other.listedBonds &&
+			   hydrogenCaps == other.hydrogenCaps;
+	}
 };
 
 /// For each atom, the fragments that hold it, ascending.

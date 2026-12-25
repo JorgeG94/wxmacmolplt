@@ -14,6 +14,7 @@ add_library(macmolplt_core STATIC
     core/fragmenter/FragmenterPartition.cpp
     core/fragmenter/FragmenterRepair.cpp
     core/fragmenter/FragmenterSpatial.cpp
+    core/fragmenter/FrameFragmenter.cpp
     core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
@@ -147,6 +148,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/fragmenter/FragmenterPartition.cpp
             core/fragmenter/FragmenterRepair.cpp
             core/fragmenter/FragmenterSpatial.cpp
+            core/fragmenter/FrameFragmenter.cpp
             core/model/EnergyMinimizer.cpp
             core/model/Fragmentation.cpp
             core/model/HessianModes.cpp

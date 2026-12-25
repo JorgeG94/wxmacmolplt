@@ -39,6 +39,7 @@
 #include "frequenciesdialog.h"
 #include "spectradialog.h"
 #include "fragmentsdialog.h"
+#include "FrameFragmenter.h"
 #include "inputbuilderframe.h"
 #include "surfaceswindow.h"
 #include "choosevecgroup.h"
@@ -525,7 +526,7 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
 	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
 	menuWindow->Append(MMP_FRAGMENTSWINDOW, _("Fra&gments"),
-					   _("List the fragments and look at some of them alone"));
+					   _("Divide the molecule into fragments, list them and look at some alone"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"),
 					   _("Generate a GAMESS, metalquicha or terco input file"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
@@ -3132,7 +3133,7 @@ void MolDisplayWin::menuWindowFragments(wxCommandEvent & /*event*/) {
 }
 
 void MolDisplayWin::OnFragmentsWindowUpdate(wxUpdateUIEvent & event) {
-	event.Enable(MainData->HasFragmentation());
+	event.Enable(MainData->HasFragmentation() || mmp::CanFragment(*MainData->GetCurrentFramePtr()));
 }
 
 void MolDisplayWin::CloseFragmentsWindow(void) {
@@ -3152,6 +3153,17 @@ void MolDisplayWin::FragmentsChanged() {
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	InvalidateScene();
 	glCanvas->Draw();
+}
+
+void MolDisplayWin::SetFragments(const mmp::Fragmentation & fragmentation) {
+	Frame * frame = MainData->GetCurrentFramePtr();
+	if (!fragmentation.FitsAtoms(static_cast<std::size_t>(frame->GetNumAtoms()))) return;
+	CreateFrameSnapShot();
+	frame->SetFragmentation(fragmentation);
+	// The picks are numbers of the old fragments.
+	SetFragmentView(true, {});
+	FragmentsChanged();
+	Dirtify();
 }
 
 /**
