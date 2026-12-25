@@ -34,6 +34,11 @@ enum class InputMethod {
 enum class InputSolvation { None, Cpcm, Iefpcm };
 enum class ExcitedStateMethod { Tda, Rpa };
 enum class ExcitedStateSpin { Singlet, Triplet, Both };
+/// A way of dividing the electrons among the atoms.
+enum class PopulationScheme { Mulliken, Lowdin, Chelpg, Hirshfeld, Mbis };
+enum class BondOrderScheme { Mayer, WibergLowdin };
+/// What the intrinsic bond orbitals are localised by.
+enum class IntrinsicLocalization { FourthPower, PipekMezey };
 
 /// Everything a user can choose. Options that do not apply to the program,
 /// method or task are ignored, neither checked nor written.
@@ -74,6 +79,25 @@ struct ProgramInput {
 		bool spinSpinCoupling = false;
 		bool polarizability = false;
 		bool raman = false;
+
+		// The ones below are metalquicha's alone.
+		bool fukui = false;
+		PopulationScheme fukuiPopulation = PopulationScheme::Hirshfeld; ///< not Lowdin, not MBIS
+		bool charges = false;
+		PopulationScheme chargeScheme = PopulationScheme::Mulliken;
+		bool bondOrders = false;
+		BondOrderScheme bondOrderScheme = BondOrderScheme::Mayer;
+		bool naturalOrbitals = false;
+		bool intrinsicOrbitals = false;
+		IntrinsicLocalization intrinsicLocalization = IntrinsicLocalization::FourthPower;
+		/// Charges, bond orders and the bonding analysis from the relaxed MP2
+		/// density. Ignored unless RelaxedDensityApplies.
+		bool relaxedDensity = false;
+		bool bondingAnalysis = false; ///< quasi-atomic orbitals (GAMESS's QUAO)
+		/// Of the bonding analysis.
+		bool bondingEnergy = false; ///< resolve the energy into atoms and bonds
+		bool bondingMolden = false; ///< write the orbitals to a Molden file
+		bool bondingCube = false;   ///< write the occupied orbitals to a cube file
 	};
 
 	InputProgram program = InputProgram::Metalquicha;
@@ -107,6 +131,10 @@ struct InputGeometry {
  * decimal that gives the same float back.
  */
 InputGeometry InputGeometryOf(const Frame & frame);
+
+/// Whether there is a relaxed density to ask for: RI-MP2, with charges, bond
+/// orders or the bonding analysis.
+bool RelaxedDensityApplies(const ProgramInput & input);
 
 /// Whether the program has the task or method at all.
 bool Offers(InputProgram program, InputTask task);

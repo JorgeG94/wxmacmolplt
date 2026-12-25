@@ -28,6 +28,7 @@
 #include "MolDisplayWin.h"
 #include "AtomTypeList.h"
 #include "inputbuilder.h"
+#include "inputbuilderframe.h"
 #include "Frame.h"
 #include "fmofragmentationdialog.h"
 #include <sstream>
@@ -39,16 +40,16 @@
  * InputBuilderWindow type definition
  */
 
-IMPLEMENT_CLASS( InputBuilderWindow, wxFrame )
+IMPLEMENT_CLASS(InputBuilderWindow, wxPanel)
 
 /*!
  * InputBuilderWindow event table definition
  */
 
-BEGIN_EVENT_TABLE( InputBuilderWindow, wxFrame )
+// clang-format off
+BEGIN_EVENT_TABLE( InputBuilderWindow, wxPanel )
 
 ////@begin InputBuilderWindow event table entries
-	EVT_CLOSE( InputBuilderWindow::OnCloseWindow )
 	EVT_LISTBOOK_PAGE_CHANGED( ID_IBNOTEBOOK, InputBuilderWindow::OnIblistbookPageChanged )
 	EVT_CHOICE( ID_BASIS_CHOICE, InputBuilderWindow::OnBasisChoiceSelected )
 	EVT_CHOICE( ID_ECPT_CHOICE, InputBuilderWindow::OnEcptChoiceSelected )
@@ -149,21 +150,17 @@ BEGIN_EVENT_TABLE( InputBuilderWindow, wxFrame )
 	EVT_BUTTON( wxID_CANCEL, InputBuilderWindow::OnCancelClick )
 	EVT_BUTTON( wxID_OK, InputBuilderWindow::OnOkClick )
 ////@end InputBuilderWindow event table entries
-	EVT_ACTIVATE(InputBuilderWindow::OnActivate)
 	EVT_BUTTON( ID_ENQUEUEBUTTON, InputBuilderWindow::OnEnqueueButtonClick )
 END_EVENT_TABLE()
+// clang-format on
 
 /*!
  * InputBuilderWindow constructors
  */
 
-InputBuilderWindow::InputBuilderWindow( )
-{
-}
-
-InputBuilderWindow::InputBuilderWindow( wxWindow* parent, wxWindowID id, const wxString& caption, const wxPoint& pos, const wxSize& size, long style )
-{
-    Create( parent, id, caption, pos, size, style );
+InputBuilderWindow::InputBuilderWindow(InputBuilderFrame * host, MolDisplayWin * molecule)
+	: mHost(host), mMolecule(molecule) {
+	Create(molecule);
 }
 
 InputBuilderWindow::~InputBuilderWindow() {
@@ -173,9 +170,8 @@ InputBuilderWindow::~InputBuilderWindow() {
  * InputBuilder creator
  */
 
-bool InputBuilderWindow::Create( wxWindow* parent, wxWindowID id, const wxString& caption, const wxPoint& pos, const wxSize& size, long style )
-{
-////@begin InputBuilderWindow member initialisation
+bool InputBuilderWindow::Create(MolDisplayWin * parent) {
+	////@begin InputBuilderWindow member initialisation
 	listBook = NULL;
 	basisChoice = NULL;
 	ecpTypeLabel = NULL;
@@ -297,30 +293,14 @@ bool InputBuilderWindow::Create( wxWindow* parent, wxWindowID id, const wxString
 	}
 
 ////@begin InputBuilderWindow creation
-	wxFrame::Create( parent, id, caption, pos, size, style );
+	wxPanel::Create(mHost, ID_INPUTBUILDERWINDOW);
 
 	CreateControls();
-	if (GetSizer())
-	{
-		GetSizer()->SetSizeHints(this);
-	}
-	Centre();
-////@end InputBuilderWindow creation
-	UpdateWindowTitle();
+	////@end InputBuilderWindow creation
 
-    SetupItems();
-    
-    return true;
-}
+	SetupItems();
 
-/*!
- * Update the Window title in the event the file is saved
- */
-void InputBuilderWindow::UpdateWindowTitle(void) {
-	MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-	wxString foo = parent->GetTitle();
-	foo += wxString(_(" ")) + wxString(SYMBOL_INPUTBUILDERWINDOW_TITLE);
-	SetTitle(foo);
+	return true;
 }
 
 /*!
@@ -1624,47 +1604,10 @@ void InputBuilderWindow::CreateControls()
 
 ////@end InputBuilderWindow content construction
 
-	wxMenuBar* menuBar = new wxMenuBar;
-	wxMenu* itemMenu3 = new wxMenu;
-	itemMenu3->Append(wxID_NEW, _("&New\tCtrl+N"), _T(""), wxITEM_NORMAL);
-	itemMenu3->Append(wxID_OPEN, _("&Open ...\tCtrl+O"), _T(""), wxITEM_NORMAL);
-	itemMenu3->Append(wxID_CLOSE, _("&Close\tCtrl+W"), _T(""), wxITEM_NORMAL);
-	menuBar->Append(itemMenu3, _("File"));
-	wxMenu* lEditMenu = new wxMenu;
-	lEditMenu->Append(wxID_UNDO, _("&Undo\tCtrl+Z"), _T(""), wxITEM_NORMAL);
-	lEditMenu->AppendSeparator();
-	lEditMenu->Append(wxID_CUT, _("Cu&t\tCtrl+X"), _T(""), wxITEM_NORMAL);
-	lEditMenu->Append(wxID_COPY, _("&Copy\tCtrl+C"), _T(""), wxITEM_NORMAL);
-	lEditMenu->Append(wxID_PASTE, _("&Paste\tCtrl+V"), _T(""), wxITEM_NORMAL);
-	lEditMenu->AppendSeparator();
-	lEditMenu->Append(wxID_SELECTALL, _("&Select all\tCtrl+A"), _T(""), wxITEM_NORMAL);
-	lEditMenu->AppendSeparator();
-	lEditMenu->Append(wxID_PREFERENCES, wxT("Global Pr&eferences"));
-	menuBar->Append(lEditMenu, _("Edit"));
-	
-	wxMenu * menuWindow = new wxMenu;
-	menuWindow->Append(MMP_MOLECULEDISPLAYWINDOW, wxT("&Molecule Display"), _("The primary molecule display"));
-	menuWindow->Append(MMP_BONDSWINDOW, wxT("&Bonds"), _("View/edit the bonding within the molecule"));
-	menuWindow->Append(MMP_COORDSWINDOW, wxT("&Coordinates"), _("View/edit cartesian or internal coordinates"));
-	menuWindow->Append(MMP_ENERGYPLOTWINDOW, wxT("&Energy Plot"), _("A plot of the energy for each geometry"));
-	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
-	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
-	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
-	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
-	menuWindow->Append(MMP_LOCAL_PREFERENCES, wxT("Pr&eferences"), _T("Edit the preferences for this window"));
-	menuBar->Append(menuWindow, wxT("&Subwindow"));
-	
-	wxMenu * menuHelp = new wxMenu;
-	menuHelp->Append(wxID_ABOUT, wxT("&About MacMolPlt..."), _T("Learn about MacMolPlt"));
-	menuHelp->Append(wxID_HELP, wxT("&MacMolPlt Manual..."), _T("Brief documentation"));
-	menuBar->Append(menuHelp, wxT("&Help"));
-	
-	itemFrame1->SetMenuBar(menuBar);
-
-    tabText[0] = wxT("Basis");
-    tabText[1] = wxT("Control");
-    tabText[2] = wxT("Data");
-    tabText[3] = wxT("System");
+	tabText[0] = wxT("Basis");
+	tabText[1] = wxT("Control");
+	tabText[2] = wxT("Data");
+	tabText[3] = wxT("System");
 	tabText[4] = wxT("GVB Parameters");
     tabText[5] = wxT("DFT");
 	tabText[6] = wxT("FMO");
@@ -1718,16 +1661,6 @@ wxIcon InputBuilderWindow::GetIconResource( const wxString& name )
 	return wxNullIcon;
 ////@end InputBuilderWindow icon retrieval
 }
-/*!
- * wxEVT_CLOSE_WINDOW event handler for ID_INPUTBUILDERWINDOW
- */
-
-void InputBuilderWindow::OnCloseWindow( wxCloseEvent& /*event*/ )
-{
-    MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-    parent->CloseInputBuilderWindow();
-}
-
 bool InputBuilderWindow::ShowBasis() const {
 
 	return TmpInputRec->Control->GetRunType() != TypeOfRun::G3MP2;
@@ -1777,7 +1710,7 @@ void InputBuilderWindow::SetupItems() {
 	setPaneVisible(MP2OPTS_PANE, ShowMP2Opts());
 	setPaneVisible(HESSOPTS_PANE, ShowHessOpts());
 
-	Fit();
+	mHost->GamessFitted();
 }
 
 void InputBuilderWindow::SetupBasisItems() {
@@ -2736,8 +2669,9 @@ void InputBuilderWindow::OnExeChoiceSelected( wxCommandEvent& /*event*/ )
 
 void InputBuilderWindow::OnCancelClick( wxCommandEvent& /*event*/ )
 {
-    MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-    parent->CloseInputBuilderWindow();
+	if (!mHost->ConfirmClose(true)) return;
+	MolDisplayWin * parent = (MolDisplayWin *)this->GetParent();
+	parent->CloseInputBuilderWindow();
 }
 
 void InputBuilderWindow::SaveData(void) const {
@@ -2763,6 +2697,8 @@ void InputBuilderWindow::FrameChanged(void) {
 
 void InputBuilderWindow::OnOkClick( wxCommandEvent& /*event*/ )
 {
+	// Asked first: a veto must leave the edits in the builder.
+	if (!mHost->ConfirmClose(true)) return;
 	SaveData();
     MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
 	parent->ResetModel(false);
@@ -4195,14 +4131,6 @@ void InputBuilderWindow::OnGVBNOeditTextUpdated( wxCommandEvent& event )
 		buf >> val;
 		if (val >= 0) TmpInputRec->SCF->SetGVBNODegValue(count, val);
 		count++;
-	}
-	event.Skip();
-}
-
-void InputBuilderWindow::OnActivate(wxActivateEvent & event) {
-	if (event.GetActive()) {
-		MolDisplayWin *parent = (MolDisplayWin *)this->GetParent();
-		parent->StopAnimations();
 	}
 	event.Skip();
 }

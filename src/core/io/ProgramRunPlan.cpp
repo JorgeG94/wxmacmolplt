@@ -46,7 +46,8 @@ std::size_t SequenceAt(const std::string & text, std::size_t at) {
 } // namespace
 
 RunPlan PlanProgramRun(InputProgram program, InputTask task, const std::string & executable,
-					   const std::string & stem, const std::string & directory) {
+					   const std::string & stem, const std::string & directory,
+					   const ProgramInput::Properties & properties) {
 	const bool optimizes = task == InputTask::Optimize || task == InputTask::OptimizeAndFrequencies;
 	RunPlan plan;
 	plan.directory = directory;
@@ -67,6 +68,12 @@ RunPlan PlanProgramRun(InputProgram program, InputTask task, const std::string &
 		if (optimizes) {
 			plan.outputs.push_back("output_" + stem + "_optimization.json");
 			plan.outputs.push_back("output_" + stem + "_trajectory.xyz");
+		}
+		// The names mqc_czt_bridge.f90 gives the orbitals of a bonding analysis.
+		if (properties.bondingAnalysis) {
+			if (properties.bondingMolden) plan.outputs.push_back("output_" + stem + "_quao.molden");
+			if (properties.bondingCube)
+				plan.outputs.push_back("output_" + stem + "_quao_orbitals.cube");
 		}
 	}
 	return plan;

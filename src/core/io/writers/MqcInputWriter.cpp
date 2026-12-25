@@ -7,6 +7,7 @@
 
 #include "nlohmann/json.hpp"
 
+#include <algorithm>
 #include <cctype>
 
 namespace mmp::input {
@@ -66,6 +67,22 @@ const char * SpinName(ExcitedStateSpin spin) {
 			return "both";
 	}
 	return "singlet";
+}
+
+const char * SchemeName(PopulationScheme scheme) {
+	switch (scheme) {
+		case PopulationScheme::Mulliken:
+			return "mulliken";
+		case PopulationScheme::Lowdin:
+			return "lowdin";
+		case PopulationScheme::Chelpg:
+			return "chelpg";
+		case PopulationScheme::Hirshfeld:
+			return "hirshfeld";
+		case PopulationScheme::Mbis:
+			return "mbis";
+	}
+	return "mulliken";
 }
 
 /// Whether metalquicha has a short name for the functional (mqc_xc_spec.f90);
@@ -135,7 +152,13 @@ void CheckProperty(const ProgramInput & input, const std::string & name, Issues 
 void CheckProperties(const ProgramInput & input, Issues & issues) {
 	const bool solvated = input.solvation.model != InputSolvation::None;
 	if (input.properties.nmrShielding) CheckProperty(input, "NMR shielding", issues);
-	if (input.properties.spinSpinCoupling) CheckProperty(input, "Spin-spin coupling", issues);
+	if (input.properties.spinSpinCoupling) {
+		CheckProperty(input, "Spin-spin coupling", issues);
+		// It computes the couplings and leaves them out of the result.
+		if (RunsFrequencies(input.task))
+			issues.Block("Spin-spin coupling: metalquicha reports none from a frequency "
+						 "calculation. Turn it off or choose Energy.");
+	}
 	if (input.properties.polarizability) {
 		CheckProperty(input, "Polarizability", issues);
 		if (solvated) issues.Block("Polarizability does not work with solvation. Turn one off.");
@@ -147,6 +170,162 @@ void CheckProperties(const ProgramInput & input, Issues & issues) {
 		if (UsedFunctional(input).doubleHybrid)
 			issues.Block("Raman intensities do not work with a double hybrid functional.");
 		if (solvated) issues.Block("Raman intensities do not work with solvation. Turn one off.");
+	}
+}
+
+/// The analyses of the density: fukui, charges, bond orders, the orbital
+/// analyses and the bonding analysis. Whether metalquicha runs one at all.
+void CheckAnalysis(const ProgramInput & input, const std::string & name, Issues & issues) {
+	if (IsXtb(input.method))
+		issues.Block(name + ": not computed with GFN methods. Turn it off or use Hartree-Fock "
+							"or DFT.");
+	// It runs them and leaves them out of the result without a word.
+	if (RunsFrequencies(input.task))
+		issues.Block(name + ": metalquicha reports none from a frequency calculation. Turn it "
+							"off or choose Energy.");
+}
+
+/// Elements and potentials a population scheme cannot take.
+void CheckScheme(PopulationScheme scheme, const std::string & name, const ProgramInput & input,
+				 const InputGeometry & geometry, Issues & issues) {
+	if (IsXtb(input.method)) return;
+	const std::vector<int> & elements = geometry.elements;
+	if (scheme == PopulationScheme::Hirshfeld && HeaviestElement(geometry) > 36)
+		issues.Block(name + ": Hirshfeld populations cover H to Kr only. Choose another "
+							"population.");
+	if (scheme == PopulationScheme::Mbis && UsesEcp(input, geometry))
+		issues.Block(name + ": MBIS does not work with an effective core potential. Choose "
+							"another scheme or a basis without one.");
+	// CHELPG needs a van der Waals radius (mqc_elements.f90).
+	const auto noRadius = [](int z) {
+		return (z >= 21 && z <= 27) || (z >= 39 && z <= 45) || (z >= 57 && z <= 77) ||
+			   (z >= 89 && z <= 91) || z >= 93;
+	};
+	if (scheme == PopulationScheme::Chelpg &&
+		std::any_of(elements.begin(), elements.end(), noRadius))
+		issues.Block(name + ": CHELPG has no van der Waals radius for one of the elements. "
+							"Choose another scheme.");
+}
+
+void CheckFukui(const ProgramInput & input, const InputGeometry & geometry, Issues & issues) {
+	const std::string name = "Fukui indices";
+	CheckAnalysis(input, name, issues);
+	if (input.multiplicity != 1)
+		issues.Block(name + " need a closed shell (multiplicity 1). Turn them off.");
+	const PopulationScheme scheme = input.properties.fukuiPopulation;
+	if (scheme == PopulationScheme::Lowdin || scheme == PopulationScheme::Mbis)
+		issues.Block(name + ": use Hirshfeld, CHELPG or Mulliken populations.");
+	else
+		CheckScheme(scheme, name, input, geometry, issues);
+}
+
+void CheckNaturalOrbitals(const ProgramInput & input, Issues & issues) {
+	const std::string name = "Natural orbitals";
+	CheckAnalysis(input, name, issues);
+	if (input.method == InputMethod::Mp2 || IsCoupledCluster(input.method))
+		issues.Block(name + " need Hartree-Fock, DFT or RI-MP2. Change the method or turn them "
+							"off.");
+	// RI-MP2 takes them from its relaxed density.
+	if (input.method != InputMethod::RiMp2) return;
+	if (input.multiplicity != 1)
+		issues.Block(name + " of RI-MP2 need a closed shell (multiplicity 1). Turn them off.");
+	if (input.solvation.model != InputSolvation::None)
+		issues.Block(name + " of RI-MP2 do not work with solvation. Turn one of them off.");
+}
+
+void CheckIntrinsicOrbitals(const ProgramInput & input, const InputGeometry & geometry,
+							Issues & issues) {
+	const std::string name = "Intrinsic orbitals";
+	CheckAnalysis(input, name, issues);
+	if (IsCorrelated(input.method))
+		issues.Block(name + " need Hartree-Fock or DFT. Change the method or turn them off.");
+	const bool outside = std::any_of(geometry.elements.begin(), geometry.elements.end(),
+									 [](int z) { return z == 19 || z > 36; });
+	if (outside && !IsXtb(input.method))
+		issues.Block(name + " cover H to Kr without potassium. Turn them off.");
+}
+
+/// Whether the shipped basis gives the molecule Cartesian d functions (the
+/// function_type of its files; the whole molecule then is Cartesian).
+bool CartesianByItself(const std::string & basis, const InputGeometry & geometry) {
+	struct Cartesian {
+		const char * basis;
+		int first;
+		int last;
+	};
+	static const Cartesian sets[] = {
+		{"6-31g*", 3, 36},   {"6-31g**", 3, 36},   {"6-31g", 19, 36},     {"3-21g", 21, 55},
+		{"6-311g*", 11, 18}, {"6-311g**", 11, 18}, {"6-311++g**", 11, 18}};
+	const std::string name = Lowercase(basis);
+	for (const Cartesian & set : sets)
+		if (name == set.basis)
+			return std::any_of(geometry.elements.begin(), geometry.elements.end(),
+							   [&set](int z) { return z >= set.first && z <= set.last; });
+	return false;
+}
+
+void CheckBondingAnalysis(const ProgramInput & input, const InputGeometry & geometry,
+						  Issues & issues) {
+	const std::string name = "Bonding analysis";
+	const ProgramInput::Properties & asked = input.properties;
+	CheckAnalysis(input, name, issues);
+	if (input.method == InputMethod::Dft)
+		issues.Block(name + " is not defined for DFT. Choose Hartree-Fock or turn it off.");
+	// Its minimal basis is spherical, and the two must be of one kind. It runs
+	// and leaves the analysis out of the result.
+	if (!IsXtb(input.method) && (input.cartesianBasis || CartesianByItself(input.basis, geometry)))
+		issues.Block(name + " does not work with Cartesian basis functions, which this basis "
+							"set or the Cartesian option gives. Choose a spherical basis such "
+							"as def2-svp or cc-pvdz.");
+	if (input.multiplicity != 1)
+		issues.Block(name + " needs a closed shell (multiplicity 1). Turn it off.");
+	if (UsesEcp(input, geometry))
+		issues.Block(name + " does not work with an effective core potential. Turn it off or "
+							"use a basis without one.");
+	// The elements of metalquicha's minimal basis (basis_sets/aambs).
+	if (HeaviestElement(geometry) > 54 && !IsXtb(input.method))
+		issues.Block(name + " covers H to Xe only. Turn it off.");
+	if (asked.bondingEnergy && input.solvation.model != InputSolvation::None)
+		issues.Block("The energy decomposition does not work with solvation. Turn one of them "
+					 "off.");
+	if ((asked.bondingCube || asked.bondingMolden) && Optimizes(input.task))
+		issues.Block("Orbital files (cube, Molden) are written for one geometry. Turn them off "
+					 "or choose Energy or Gradient.");
+	// Molden defines no functions above g, and cc-pVQZ has h on Sc to Zn.
+	const bool transitionMetal = std::any_of(geometry.elements.begin(), geometry.elements.end(),
+											 [](int z) { return z >= 21 && z <= 30; });
+	if (asked.bondingMolden && !IsXtb(input.method) && Lowercase(input.basis) == "cc-pvqz" &&
+		transitionMetal)
+		issues.Block("A Molden file cannot hold this basis set (h functions or higher). Turn "
+					 "the file off or use a smaller basis.");
+}
+
+void CheckAnalyses(const ProgramInput & input, const InputGeometry & geometry, Issues & issues) {
+	const ProgramInput::Properties & asked = input.properties;
+	if (asked.fukui) CheckFukui(input, geometry, issues);
+	if (asked.charges) {
+		CheckAnalysis(input, "Atomic charges", issues);
+		CheckScheme(asked.chargeScheme, "Atomic charges", input, geometry, issues);
+	}
+	if (asked.bondOrders) CheckAnalysis(input, "Bond orders", issues);
+	if (asked.naturalOrbitals) CheckNaturalOrbitals(input, issues);
+	if (asked.intrinsicOrbitals) CheckIntrinsicOrbitals(input, geometry, issues);
+	if (asked.bondingAnalysis) CheckBondingAnalysis(input, geometry, issues);
+
+	if (asked.relaxedDensity && RelaxedDensityApplies(input)) {
+		if (input.multiplicity != 1)
+			issues.Block("The relaxed MP2 density needs a closed shell (multiplicity 1). Turn "
+						 "it off.");
+		if (input.solvation.model != InputSolvation::None)
+			issues.Block("The relaxed MP2 density does not work with solvation. Turn one of "
+						 "them off.");
+		if (asked.bondingAnalysis && asked.bondingEnergy)
+			issues.Block("The energy decomposition does not work with the relaxed MP2 density. "
+						 "Turn one of them off.");
+	} else if (IsCorrelated(input.method) &&
+			   (asked.fukui || asked.charges || asked.bondOrders || asked.bondingAnalysis)) {
+		issues.Remark("Fukui indices, charges, bond orders and the bonding analysis describe "
+					  "the Hartree-Fock reference, not the correlated wave function.");
 	}
 }
 
@@ -175,7 +354,11 @@ Json Keywords(const ProgramInput & input, bool ecp) {
 	if (input.scf.densityFitted && !xtb) scf["density_fitting"] = true;
 	if (!scf.empty()) keywords["scf"] = scf;
 
-	if (!input.correlation.frozenCore && (IsCorrelated(input.method) || functional.doubleHybrid)) {
+	const bool correlates = IsCorrelated(input.method) || functional.doubleHybrid;
+	// The Fukui analysis counts a frozen core even without correlation, and
+	// cannot with an ECP.
+	if ((!input.correlation.frozenCore && correlates) ||
+		(ecp && input.properties.fukui && !correlates)) {
 		keywords["correlation"] = {{"freeze_core", false}};
 		// With an ECP the count has to be given too.
 		if (ecp) keywords["correlation"]["n_frozen_core"] = 0;
@@ -219,6 +402,43 @@ Json Keywords(const ProgramInput & input, bool ecp) {
 		keywords["excited_states"] = excited;
 	}
 	return keywords;
+}
+
+/// The requests for analyses of the density; a setting that is the program's
+/// default is not written.
+void AddAnalyses(const ProgramInput & input, Json & properties) {
+	const ProgramInput::Properties defaults;
+	const ProgramInput::Properties & asked = input.properties;
+	if (asked.fukui) {
+		properties["fukui"] = Json::object();
+		if (asked.fukuiPopulation != defaults.fukuiPopulation)
+			properties["fukui"]["population"] = SchemeName(asked.fukuiPopulation);
+	}
+	if (asked.charges) {
+		properties["charges"] = Json::object();
+		if (asked.chargeScheme != defaults.chargeScheme)
+			properties["charges"]["scheme"] = SchemeName(asked.chargeScheme);
+	}
+	if (asked.bondOrders) {
+		properties["bond_orders"] = Json::object();
+		if (asked.bondOrderScheme != defaults.bondOrderScheme)
+			properties["bond_orders"]["scheme"] = "wiberg_lowdin";
+	}
+	if (asked.naturalOrbitals) properties["natural_orbitals"] = Json::object();
+	if (asked.intrinsicOrbitals) {
+		properties["intrinsic_orbitals"] = Json::object();
+		if (asked.intrinsicLocalization != defaults.intrinsicLocalization)
+			properties["intrinsic_orbitals"]["exponent"] = 2;
+	}
+	if (asked.relaxedDensity && RelaxedDensityApplies(input)) properties["density"] = "relaxed";
+	if (asked.bondingAnalysis) {
+		Json & analysis = properties["bonding_analysis"];
+		analysis["type"] = "gms_quao";
+		if (asked.bondingEnergy) analysis["energy_decomposition"] = true;
+		if (asked.bondingMolden) analysis["molden"] = true;
+		// One file for all orbitals: its name is known before the run.
+		if (asked.bondingCube) analysis["cube"] = {{"single_file", true}};
+	}
 }
 
 } // namespace
@@ -274,6 +494,7 @@ void CheckMqc(const ProgramInput & input, const InputGeometry & geometry, Issues
 	CheckSolvation(input, issues);
 	CheckExcitedStates(input, issues);
 	CheckProperties(input, issues);
+	CheckAnalyses(input, geometry, issues);
 	CheckEcp(input, geometry, issues);
 }
 
@@ -319,6 +540,7 @@ std::vector<InputFile> WriteMqc(const ProgramInput & input, const InputGeometry 
 	if (input.properties.spinSpinCoupling) properties["spin_spin_coupling"] = Json::object();
 	if (input.properties.polarizability) properties["polarizability"] = Json::object();
 	if (input.properties.raman) properties["raman"] = Json::object();
+	AddAnalyses(input, properties);
 	if (!properties.empty()) root["properties"] = properties;
 	root["driver"] = DriverName(input.task);
 

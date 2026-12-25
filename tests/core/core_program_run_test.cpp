@@ -51,6 +51,27 @@ void Plans() {
 			   Names{"output_w.json", "output_w_optimization.json", "output_w_trajectory.xyz"}));
 	}
 
+	// The orbital files of a bonding analysis; an old one must not be taken for
+	// this run's.
+	ProgramInput::Properties orbitals;
+	orbitals.bondingMolden = true;
+	orbitals.bondingCube = true;
+	plan = PlanProgramRun(InputProgram::Metalquicha, InputTask::Energy, program, "w", directory,
+						  orbitals);
+	CHECK(plan.outputs == Names{"output_w.json"}); // no analysis, no files
+	orbitals.bondingAnalysis = true;
+	plan = PlanProgramRun(InputProgram::Metalquicha, InputTask::Energy, program, "w", directory,
+						  orbitals);
+	CHECK((plan.outputs ==
+		   Names{"output_w.json", "output_w_quao.molden", "output_w_quao_orbitals.cube"}));
+	orbitals.bondingCube = false;
+	plan = PlanProgramRun(InputProgram::Metalquicha, InputTask::Gradient, program, "w", directory,
+						  orbitals);
+	CHECK((plan.outputs == Names{"output_w.json", "output_w_quao.molden"}));
+	plan =
+		PlanProgramRun(InputProgram::Terco, InputTask::Energy, program, "w", directory, orbitals);
+	CHECK(plan.outputs == Names{"w_out.json"});
+
 	plan = PlanProgramRun(InputProgram::Terco, InputTask::Frequencies, program, stem, directory);
 	CHECK((plan.arguments == Names{program, stem + ".toml", "--json", stem + "_out.json"}));
 	CHECK(plan.result == stem + "_out.json");
