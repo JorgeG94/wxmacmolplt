@@ -263,7 +263,8 @@ json = "water_out.json"
 	job.input.task = InputTask::OptimizeAndFrequencies;
 	job.input.thermochemistry.pressure = 2.0;
 	job.input.thermochemistry.symmetryNumber = 2;
-	CHECK(Has(Text(job), "[driver]\nhessian = true\noptimize = true\n\n[thermo]\n"
+	CHECK(Has(Text(job), "[driver]\nhessian = true\noptimize = true\n\n"
+						 "[hessian]\nmethod = \"analytic\"\n\n[thermo]\n"
 						 "pressure = 2.0\nsymmetry_number = 2\n"));
 
 	// metalquicha's solvation and excited states.
@@ -1367,7 +1368,7 @@ void TestPolarizabilityFunctions() {
 	CHECK(!blocked(znh2, "3-21g", false));
 }
 
-// --- The optimizer -----------------------------------------------------------
+// --- The optimizer and the Hessian -------------------------------------------
 
 /// The optimization settings of the file; "" when there are none.
 std::string OptimizerText(const Job & job) {
@@ -1545,6 +1546,116 @@ void TestOptimizerRules() {
 	CHECK(noted(mqc, in(prfo, OptimizationCoordinates::Hdlc)).empty());
 	CHECK(Has(noted(mqc, in(prfo, OptimizationCoordinates::Dlc)), "single connected"));
 	CHECK(noted(mqc, newton).empty());
+}
+
+void TestHessianMethod() {
+	const InputProgram mqc = InputProgram::Metalquicha, terco = InputProgram::Terco;
+	const std::string analytic = "[hessian]\nmethod = \"analytic\"\n";
+	const auto job = [](InputProgram program, const Change & set) {
+		Job made = Make(program);
+		made.input.task = InputTask::Frequencies;
+		made.input.thermochemistry.symmetryNumber = 2;
+		set(made);
+		return made;
+	};
+	const Change plain = [](Job &) {};
+	const Change numerical = [](Job & j) { j.input.hessianMethod = HessianMethod::Numerical; };
+
+	CHECK(Has(Text(job(terco, plain)), analytic));
+	CHECK(!Has(Text(job(terco, numerical)), "[hessian]"));
+	CHECK(!Has(Text(job(mqc, plain)), "\"hessian\""));
+	CHECK(Has(Text(job(mqc, numerical)),
+			  "\"hessian\": {\n      \"method\": \"semi-numerical\"\n    }"));
+	// Of a frequency calculation only.
+	for (InputProgram program : {mqc, terco}) {
+		const Job other = job(program, [numerical](Job & j) {
+			numerical(j);
+			j.input.task = InputTask::Optimize;
+		});
+		CHECK(!Has(Text(other), "hessian"));
+	}
+
+	struct Case {
+		const char * name;
+		InputProgram program;
+		Change set;
+		const char * without; ///< of the remark; nullptr: analytical
+	};
+	const auto fitted = [](const Change & set) {
+		return Change([set](Job & j) {
+			set(j);
+			j.input.scf.densityFitted = true;
+		});
+	};
+	const auto dft = [](const char * functional) {
+		return Change([functional](Job & j) {
+			Dft(j, functional);
+			j.input.correlation.frozenCore = false;
+		});
+	};
+	const auto method = [](InputMethod which) {
+		return Change([which](Job & j) { Method(j, which); });
+	};
+	const auto basis = [](int element, const char * name) {
+		return Change([element, name](Job & j) {
+			j.geometry = Hydride(element);
+			j.input.basis = name;
+		});
+	};
+	const Case cases[] = {
+		{"hf", terco, plain, nullptr},
+		{"open", terco, Open, nullptr},
+		{"fitted hf", terco, fitted(plain), nullptr},
+		{"vv10", terco, dft("wb97m-v"), nullptr},
+		{"ri-mp2", terco, method(InputMethod::RiMp2), nullptr},
+		{"double hybrid", terco, dft("b2plyp"), nullptr},
+		{"fitted ri-mp2", terco, fitted(method(InputMethod::RiMp2)), "density fitting"},
+		{"fitted double hybrid", terco, fitted(dft("b2plyp")), "density fitting"},
+		{"ecp", terco, basis(53, "def2-svp"), nullptr},
+		{"f functions", terco, basis(26, "def2-tzvp"), nullptr},
+		{"g functions", terco, basis(26, "cc-pvtz"), "cc-pvtz has for Fe"},
+		{"lanthanide", terco, basis(59, "def2-sv(p)"), "Ce to Lu"},
+		{"hf", mqc, plain, nullptr},
+		{"fitted hf", mqc, fitted(plain), nullptr},
+		{"mp2", mqc, method(InputMethod::Mp2), nullptr},
+		{"fitted ri-mp2", mqc, fitted(method(InputMethod::RiMp2)), nullptr},
+		{"double hybrid", mqc, dft("b2plyp"), nullptr},
+		{"range separated", mqc, dft("wb97x"), nullptr},
+		{"fitted range separated", mqc, fitted(dft("wb97x")), "range-separated"},
+		{"fitted mp2", mqc, fitted(method(InputMethod::Mp2)), "conventional MP2"},
+		{"open", mqc, Open, "open shells"},
+		{"gfn", mqc, method(InputMethod::Gfn2Xtb), "GFN"},
+		{"ri-ccsd", mqc, method(InputMethod::RiCcsd), "RI coupled cluster"},
+		{"ecp", mqc, basis(53, "def2-svp"), "effective core"},
+	};
+	for (const Case & one : cases) {
+		const Job made = job(one.program, one.set);
+		const std::string notes = Sentences(made, false);
+		const bool noted = Has(notes, "has no analytical Hessian for");
+		if (!Sentences(made, true).empty() || noted != (one.without != nullptr) ||
+			(one.without && !Has(notes, one.without)) ||
+			(one.program == terco && Has(Text(made), analytic) == noted)) {
+			std::printf("FAIL  Hessian of %s: %s%s\n", one.name, Sentences(made, true).c_str(),
+						notes.c_str());
+			failures++;
+		}
+		// Asked for, it needs no remark.
+		const Job asked = job(one.program, [numerical, &one](Job & j) {
+			one.set(j);
+			numerical(j);
+		});
+		CHECK(!Has(Sentences(asked, false), "analytical Hessian"));
+	}
+
+	const Change raman = [](Job & j) { j.input.properties.raman = true; };
+	CHECK(Sentences(job(mqc, raman), true).empty());
+	CHECK(Has(Sentences(job(mqc,
+							[raman, numerical](Job & j) {
+								raman(j);
+								numerical(j);
+							}),
+						true),
+			  "Raman intensities need the analytical"));
 }
 
 // --- The analyses of the density (metalquicha) -------------------------------
@@ -2023,6 +2134,7 @@ int main(int argc, char ** argv) {
 	TestPolarizabilityFunctions();
 	TestOptimizerText();
 	TestOptimizerRules();
+	TestHessianMethod();
 	RunRules(HeavyElementRules());
 	TestAbsent();
 	RunRules(CommonRules(InputProgram::Metalquicha));

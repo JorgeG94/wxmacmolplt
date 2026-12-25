@@ -425,7 +425,7 @@ void ProgramInputDialog::CreateControls() {
 	for (wxChoice * choice :
 		 {solvationChoice_, excitedMethodChoice_, excitedSpinChoice_, chargeSchemeChoice_,
 		  bondOrderSchemeChoice_, fukuiChoice_, localizationChoice_, targetChoice_, saddleChoice_,
-		  coordinatesChoice_, initialHessianChoice_, lineSearchChoice_})
+		  coordinatesChoice_, initialHessianChoice_, lineSearchChoice_, hessianChoice_})
 		choice->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnChange, this);
 	saveButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnSave, this);
 	copyButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnCopy, this);
@@ -619,8 +619,16 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	gradientText_ = optional(optimization.Parent());
 	optimization.Row(_("Gradient tolerance"), gradientText_);
 
-	Group thermo(parent, sizer, _("Thermochemistry"));
+	Group thermo(parent, sizer, _("Frequencies"));
 	thermoBox_ = thermo.box;
+	wxArrayString hessians;
+	hessians.Add(_("Analytical"));
+	hessians.Add(_("Numerical"));
+	hessianChoice_ = choice(thermo.Parent(), hessians);
+	hessianChoice_->SetToolTip(_("Numerical: finite differences of the gradient, slower but with "
+								 "less memory. Also used where the program has no analytical "
+								 "Hessian; Checks says when"));
+	thermo.Row(_("Hessian"), hessianChoice_);
 	temperatureText_ = number(thermo.Parent(), defaults.thermochemistry.temperature);
 	thermo.Row(_("Temperature (K)"), temperatureText_);
 	pressureText_ = number(thermo.Parent(), defaults.thermochemistry.pressure);
@@ -1087,6 +1095,8 @@ ProgramInputDialog::Settings ProgramInputDialog::ReadSettings() const {
 		optionalReal(gradientText_, _("Gradient tolerance"), input.optimization.gradientTolerance);
 	}
 	if (shown.thermochemistry) {
+		input.hessianMethod = hessianChoice_->GetSelection() == 1 ? mmp::HessianMethod::Numerical
+																  : mmp::HessianMethod::Analytical;
 		real(temperatureText_, _("Temperature"), input.thermochemistry.temperature);
 		real(pressureText_, _("Pressure"), input.thermochemistry.pressure);
 		if (shown.symmetryNumber)

@@ -39,6 +39,8 @@ enum class PopulationScheme { Mulliken, Lowdin, Chelpg, Hirshfeld, Mbis };
 enum class BondOrderScheme { Mayer, WibergLowdin };
 /// What the intrinsic bond orbitals are localised by.
 enum class IntrinsicLocalization { FourthPower, PipekMezey };
+/// Where the second derivatives of a frequency calculation come from.
+enum class HessianMethod { Analytical, Numerical };
 
 /*
  * What DL-FIND, the optimizer of both programs, can be told. The first of each
@@ -155,6 +157,9 @@ struct ProgramInput {
 	Correlation correlation;
 	Solvation solvation;
 	Optimization optimization;
+	/// Of a frequency calculation. Where the program has no analytical Hessian,
+	/// Analytical gives the numerical one and CheckProgramInput remarks on it.
+	HessianMethod hessianMethod = HessianMethod::Analytical;
 	Thermochemistry thermochemistry;
 	ExcitedStates excitedStates;
 	Properties properties;

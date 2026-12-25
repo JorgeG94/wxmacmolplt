@@ -269,7 +269,8 @@ private:
 	wxTextCtrl * stepsText_ = nullptr;
 	wxTextCtrl * gradientText_ = nullptr;
 
-	wxStaticBoxSizer * thermoBox_ = nullptr;
+	wxStaticBoxSizer * thermoBox_ = nullptr; ///< and the Hessian
+	wxChoice * hessianChoice_ = nullptr;
 	wxTextCtrl * temperatureText_ = nullptr;
 	wxTextCtrl * pressureText_ = nullptr;
 	wxStaticText * symmetryLabel_ = nullptr;
