@@ -10,6 +10,8 @@
 #include "Globals.h"
 #include "mmp_gl.h"
 #include "WxCoreConvert.h"
+#include "CoreError.h"
+#include "GeometryCleanup.h"
 #include "GlobalExceptions.h"
 #include "Log.h"
 #include "ExportWriters.h"
@@ -67,6 +69,7 @@
 #include <chrono>
 #include "Log.h"
 #include <algorithm>
+#include <optional>
 
 extern WinPrefs * gPreferences;
 extern BuilderInterface * BuilderTool;
@@ -461,6 +464,10 @@ void MolDisplayWin::createMenuBar(void) {
 	menuBuild->AppendSeparator();
 	menuBuild->Append(MMP_ADDHYDROGENS, wxT("Add &Hydrogens"), _T("Complete moleclues by adding hydrogens to incomplete bonds"));
 	menuBuild->Append(MMP_DELETEHYDROGENS, wxT("&Delete Hydrogens"), _T("Remove terminal hydrogens (Does not apply to effective fragments or SIMOMM atoms)"));
+	menuBuild->Append(
+		MMP_CLEANUPGEOMETRY, _("&Clean Up Geometry"),
+		_("Relax the structure with a quick force field (needs the edit tool, and a frame without "
+		  "computed results, effective fragments or SIMOMM atoms)"));
 	menuBuild->AppendCheckItem(MMP_SHOWBONDSITES, wxT("&Show Bonding Sites"), _T("Click on a site to add an atom"));
 	menuBuild->AppendCheckItem(MMP_SYMMETRY_EDIT, wxT("Edit with Symmetry"), _T(""));
 	/* menuBuild->Append(MMP_SYMMETRY_REGEN, wxT("Regenerate Symmetry"), _T("")); */
@@ -622,6 +629,12 @@ void MolDisplayWin::OnAddHydrogensUpdate( wxUpdateUIEvent& event ) {
 	event.Enable((MainData->GetCurrentFramePtr()->GetNumAtoms() > 0) && InEditMode());
 	menuBuild->Enable(MMP_DELETEHYDROGENS, (MainData->GetCurrentFramePtr()->GetNumAtoms() > 0) &&
 	                  InEditMode());
+}
+
+void MolDisplayWin::OnCleanUpGeometryUpdate(wxUpdateUIEvent & event) {
+	// The minimizer does not keep the symmetry that symmetric editing imposes.
+	event.Enable(InEditMode() && !InSymmetryEditMode() &&
+				 mmp::CanCleanUpGeometry(*MainData->GetCurrentFramePtr()));
 }
 
 void MolDisplayWin::OnShowBondSitesUpdate(wxUpdateUIEvent& event) {
@@ -2721,6 +2734,38 @@ void MolDisplayWin::menuBuilderDeleteHydrogens(wxCommandEvent &/*event*/) {
 	}
 }
 
+void MolDisplayWin::menuBuilderCleanUpGeometry(wxCommandEvent & /*event*/) {
+	Frame * lFrame = MainData->GetCurrentFramePtr();
+	std::optional<mmp::Minimization> result;
+	BeginOperation();
+	ProgressInd->ChangeText("Cleaning up the geometry...");
+	try {
+		mmp::MinimizerOptions options;
+		options.proceed = [this, &options](int step, double) {
+			return ProgressInd->UpdateProgress(100.0f * static_cast<float>(step) /
+											   static_cast<float>(options.maxSteps));
+		};
+		result = mmp::CleanUpGeometry(*lFrame, options);
+	} catch (const mmp::Error & error) {
+		FinishOperation();
+		MessageAlert(error.what());
+		return;
+	}
+	FinishOperation();
+	// Nothing to undo when the user cancelled or the structure was clean already
+	if (result->outcome == mmp::MinimizerOutcome::Cancelled ||
+		!(result->energy < result->startEnergy))
+		return;
+
+	CreateFrameSnapShot();
+	mmp::SetCoordinates(*lFrame, result->coordinates);
+	ResetModel(false);
+	AtomsChanged(true, false);
+	if (result->outcome != mmp::MinimizerOutcome::Converged)
+		MessageAlert("The geometry is better but not fully relaxed. Choose Clean Up Geometry again "
+					 "to go on.");
+}
+
 void MolDisplayWin::menuBuilderShowBondSites(wxCommandEvent &/*event*/) {
 	show_bond_sites = !show_bond_sites;
 	UpdateModelDisplay();
@@ -4271,11 +4316,13 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (MMP_SHOWBUILDTOOLS,		MolDisplayWin::menuBuilderShowBuildTools)
 	EVT_MENU (MMP_ADDHYDROGENS,			MolDisplayWin::menuBuilderAddHydrogens)
 	EVT_MENU (MMP_DELETEHYDROGENS,		MolDisplayWin::menuBuilderDeleteHydrogens)
+	EVT_MENU(MMP_CLEANUPGEOMETRY, MolDisplayWin::menuBuilderCleanUpGeometry)
 	EVT_MENU (MMP_SHOWBONDSITES,		MolDisplayWin::menuBuilderShowBondSites)
 	EVT_MENU (MMP_SYMMETRY_EDIT,		MolDisplayWin::menuBuilderSymmetryEdit)
 	/* EVT_MENU (MMP_SYMMETRY_REGEN,		MolDisplayWin::menuBuilderRegenSymmetry) */
 	EVT_MENU (MMP_SAVESTRUCTURE,		MolDisplayWin::menuBuilderSaveStructure)
 	EVT_UPDATE_UI(MMP_ADDHYDROGENS,		MolDisplayWin::OnAddHydrogensUpdate)
+	EVT_UPDATE_UI(MMP_CLEANUPGEOMETRY, MolDisplayWin::OnCleanUpGeometryUpdate)
 	EVT_UPDATE_UI(MMP_SAVESTRUCTURE,	MolDisplayWin::OnSaveStructureUpdate)
 	EVT_UPDATE_UI(MMP_SHOWBONDSITES,	MolDisplayWin::OnShowBondSitesUpdate)
 	EVT_UPDATE_UI(MMP_SYMMETRY_EDIT,	MolDisplayWin::OnShowSymmetryEdit)

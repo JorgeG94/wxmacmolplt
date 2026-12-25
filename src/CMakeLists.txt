@@ -14,6 +14,7 @@ add_library(macmolplt_core STATIC
     core/model/FrameOrbitals.cpp
     core/model/FrameVibrations.cpp
     core/model/Geometries.cpp
+    core/model/GeometryCleanup.cpp
     core/model/GoldenDump.cpp
     core/model/Gradient.cpp
     core/model/HessianModes.cpp
@@ -128,6 +129,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/ProgramData.cpp
             core/io/readers/ProgramReader.cpp
             core/io/readers/TercoReader.cpp
+            core/model/GeometryCleanup.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
             core/model/PublicationImage.cpp
