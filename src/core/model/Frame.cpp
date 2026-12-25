@@ -60,6 +60,7 @@ mpAtom * Frame::InsertAtom(const mpAtom & atom, long index) {
 		result = &*Atoms.insert(Atoms.begin() + index, atom);
 		if (index < static_cast<long>(SpecialAtoms.size())) SpecialAtoms.insert(SpecialAtoms.begin() + index, CPoint3D());
 
+		Fragments.InsertAtom(index);
 		// Adjust bonds that connect higher-numbered atoms.
 		for (Bond & bond : Bonds) {
 			if (bond.Atom1 >= index) bond.Atom1++;
@@ -84,8 +85,15 @@ bool Frame::SetSpectrumData(mmp::SpectrumData data) {
 	return true;
 }
 
+bool Frame::SetFragmentation(mmp::Fragmentation fragmentation) {
+	if (!fragmentation.FitsAtoms(Atoms.size())) return false;
+	Fragments = std::move(fragmentation);
+	return true;
+}
+
 void Frame::RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms, const std::vector<Bond> & bonds,
-								 const std::vector<CPoint3D> & specialAtoms) {
+								 const std::vector<CPoint3D> & specialAtoms,
+								 const mmp::Fragmentation & fragmentation) {
 	const bool sameElements =
 		std::equal(Atoms.begin(), Atoms.end(), atoms.begin(), atoms.end(),
 				   [](const mpAtom & a, const mpAtom & b) { return a.GetType() == b.GetType(); });
@@ -93,6 +101,7 @@ void Frame::RestoreAtomsAndBonds(const std::vector<mpAtom> & atoms, const std::v
 	Atoms = atoms;
 	Bonds = bonds;
 	SpecialAtoms = specialAtoms;
+	Fragments = fragmentation;
 }
 
 mpAtom *Frame::AddAtom(int AtomType, const CPoint3D & AtomPosition,
@@ -522,6 +531,7 @@ void Frame::DeleteAtom(long AtomNum) {	//remove the atom and pull down any highe
 		}
 		const std::vector<int> before = ExtraValences(Bonds); //by the old atom numbers
 		Atoms.erase(Atoms.begin() + AtomNum);
+		Fragments.DeleteAtom(AtomNum);
 		if (AtomNum < static_cast<long>(SpecialAtoms.size())) SpecialAtoms.erase(SpecialAtoms.begin() + AtomNum);
 
 		if (targeted_atom == AtomNum) {

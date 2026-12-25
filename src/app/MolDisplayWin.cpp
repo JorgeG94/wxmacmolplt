@@ -4090,6 +4090,8 @@ FrameSnapShot::FrameSnapShot(MoleculeData * target) {
 	Bonds = mTarget->GetBonds();
 	SpecialAtoms = mTarget->GetSpecialAtomOffsets();
 	FragmentNames = target->GetFragmentNames();
+	Fragments = mTarget->GetFrameFragmentation();
+	FMOFragmentIds = target->GetFMOFragmentIds();
 	if (target->GetInternalCoordinates()) {
 		IntCoords = std::make_unique<Internals>(target->GetInternalCoordinates());
 	}
@@ -4100,10 +4102,12 @@ FrameSnapShot::~FrameSnapShot(void) = default;
 void FrameSnapShot::Restore(void) {
 	//Ok this makes a gross assumption on the validity of the frame pointer
 	if (mTarget) {
-		mTarget->RestoreAtomsAndBonds(Atoms, Bonds, SpecialAtoms);	//special atoms must match the restored atoms
+		//special atoms and fragments must match the restored atoms
+		mTarget->RestoreAtomsAndBonds(Atoms, Bonds, SpecialAtoms, Fragments);
 
 		targetData->SetFragmentNames(FragmentNames);
-		
+		targetData->SetFMOFragmentIds(FMOFragmentIds);
+
 		if (IntCoords) {	//restore the internal coordinate definitions
 			targetData->SetInternalCoordinates(std::make_unique<Internals>(IntCoords.get()));
 		}

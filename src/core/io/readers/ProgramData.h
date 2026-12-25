@@ -10,6 +10,7 @@
 
 #include "CoreError.h"
 #include "BFiles.h"
+#include "Fragmentation.h"
 #include "MyTypes.h"
 #include "SpectrumData.h"
 
@@ -55,6 +56,7 @@ struct Vibrations {
 struct FrameRecord {
 	Geometry geometry;
 	std::vector<ListedBond> bonds;
+	Fragmentation fragments;      ///< empty, or fitting geometry's atoms
 	std::optional<double> energy; ///< hartree
 	std::vector<std::pair<TypeOfEnergy, double>> typedEnergies;
 	std::vector<double> gradient; ///< empty or 3 per atom, hartree/bohr

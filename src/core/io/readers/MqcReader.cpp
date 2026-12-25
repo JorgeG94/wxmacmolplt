@@ -38,6 +38,7 @@ bool IsOptimizationRecord(const Json & root) {
 struct Molecule {
 	Geometry geometry;
 	std::vector<ListedBond> bonds;
+	Fragmentation fragments;
 	long charge = 0;
 	long multiplicity = 1;
 };
@@ -111,15 +112,98 @@ std::vector<ListedBond> Connectivity(const Json & molecule, std::size_t atoms) {
 	return bonds;
 }
 
+/// One value for each of the fragments from the deck's list `key`. As
+/// metalquicha reads it, entry by entry: an entry that is missing or is not an
+/// integer leaves the default, and entries beyond the fragments are ignored.
+std::vector<long> PerFragment(const Json & molecule, const char * key, std::size_t fragments,
+							  long fallback) {
+	std::vector<long> values(fragments, fallback);
+	const Json * list = Member(molecule, key);
+	if (!list || list->is_null()) return values;
+	bool complete = list->is_array() && list->size() == fragments;
+	for (std::size_t i = 0; list->is_array() && i < std::min(fragments, list->size()); i++) {
+		const Json & value = (*list)[i];
+		if (value.is_number_integer())
+			values[i] = value.get<long>();
+		else
+			complete = false;
+	}
+	if (!complete)
+		LogMessage("%s does not give one integer for each of the %zu fragments; "
+				   "%ld is used where there is none.",
+				   key, fragments, fallback);
+	return values;
+}
+
+/// Whether metalquicha closes the cut bonds of the deck's fragments with
+/// hydrogens. The FMO family (fmo, ee-mbe, efmo) never does, and
+/// bond_breaking "afo" closes them with a frozen orbital instead. Only these
+/// keys are looked at; anything missing or odd leaves the caps on.
+bool UsesHydrogenCaps(const Json & root) {
+	const Json * keywords = Member(root, "keywords");
+	const Json * fragmentation = keywords ? Member(*keywords, "fragmentation") : nullptr;
+	if (!fragmentation) return true;
+	std::string method = Lowercase(Text(Member(*fragmentation, "method")));
+	std::replace(method.begin(), method.end(), '_', '-'); // as mqc reads it
+	if (method == "fmo" || method == "efmo" || method == "ee-mbe" || method == "eembe")
+		return false;
+	return Lowercase(Text(Member(*fragmentation, "bond_breaking"))) != "afo";
+}
+
+/// The molecule's fragments as metalquicha reads them (mqc_json_config_reader.f90),
+/// and, when it has any, the atom pairs of its connectivity.
+Fragmentation Fragments(const Json & molecule, const std::vector<ListedBond> & bonds,
+						std::size_t atoms) {
+	Fragmentation result;
+	const Json * list = Member(molecule, "fragments");
+	// metalquicha takes a molecule with no entries here as not fragmented.
+	if (!list || list->is_null() || (list->is_array() && list->empty())) return result;
+	if (!list->is_array()) throw Error("fragments is not a list of atom lists.");
+	const long count = static_cast<long>(atoms);
+	const std::vector<long> charges = PerFragment(molecule, "fragment_charges", list->size(), 0);
+	const std::vector<long> multiplicities =
+		PerFragment(molecule, "fragment_multiplicities", list->size(), 1);
+	for (std::size_t i = 0; i < list->size(); i++) {
+		const Json & entry = (*list)[i];
+		if (!entry.is_array() || entry.empty())
+			throw Error(Format("Fragment %zu is not a list of atom indices, or is empty.", i + 1));
+		Fragment fragment;
+		for (const Json & index : entry) {
+			const long atom = index.is_number_integer() ? index.get<long>() : -1;
+			if (atom < 0 || atom >= count)
+				throw Error(Format("Fragment %zu holds %s, which is not one of %ld atoms "
+								   "(atoms are counted from 0).",
+								   i + 1, index.dump().c_str(), count));
+			fragment.atoms.push_back(atom);
+		}
+		std::sort(fragment.atoms.begin(), fragment.atoms.end());
+		fragment.atoms.erase(std::unique(fragment.atoms.begin(), fragment.atoms.end()),
+							 fragment.atoms.end());
+		fragment.charge = charges[i];
+		fragment.multiplicity = multiplicities[i];
+		result.fragments.push_back(std::move(fragment));
+	}
+	for (const ListedBond & bond : bonds)
+		result.listedBonds.emplace_back(std::min(bond.first, bond.second),
+										std::max(bond.first, bond.second));
+	std::sort(result.listedBonds.begin(), result.listedBonds.end());
+	result.listedBonds.erase(std::unique(result.listedBonds.begin(), result.listedBonds.end()),
+							 result.listedBonds.end());
+	return result;
+}
+
 Deck ParseDeck(const Json & root, const std::string & directory, bool haveDirectory) {
 	const Json * molecules = Member(root, "molecules");
 	if (!molecules || !molecules->is_array() || molecules->empty())
 		throw Error("The input deck has no molecules.");
 	Deck deck;
+	const bool hydrogenCaps = UsesHydrogenCaps(root);
 	for (const Json & entry : *molecules) {
 		Molecule molecule;
 		molecule.geometry = DeckGeometry(entry, directory, haveDirectory);
 		molecule.bonds = Connectivity(entry, molecule.geometry.Atoms());
+		molecule.fragments = Fragments(entry, molecule.bonds, molecule.geometry.Atoms());
+		if (!molecule.fragments.Empty()) molecule.fragments.hydrogenCaps = hydrogenCaps;
 		molecule.charge = Integer(entry, "molecular_charge", 0);
 		molecule.multiplicity = Integer(entry, "molecular_multiplicity", 1);
 		deck.molecules.push_back(std::move(molecule));
@@ -326,6 +410,50 @@ void AddResults(const Json & body, const Molecule & molecule, const std::string 
 	AddExcitedStates(body, frame);
 }
 
+/**
+ * An optimization record holds no fragments. When the deck it is named after
+ * (output_<deck>[_molecule_<n>]_optimization.json) is beside it, has fragments
+ * and describes the same elements, its frames get them. Anything wrong with
+ * that deck is logged and the record is read without them.
+ */
+void AddDeckFragments(const std::string & sourcePath, std::vector<FrameRecord> & frames) {
+	const std::string prefix = "output_", suffix = "_optimization.json";
+	std::string name = FileNameOf(sourcePath);
+	if (frames.empty() || name.size() <= prefix.size() + suffix.size() ||
+		name.compare(0, prefix.size(), prefix) != 0 ||
+		name.compare(name.size() - suffix.size(), suffix.size(), suffix) != 0)
+		return;
+	name = name.substr(prefix.size(), name.size() - prefix.size() - suffix.size());
+	std::size_t index = 0;
+	const std::size_t at = name.rfind("_molecule_");
+	if (at != std::string::npos) {
+		const std::string digits = name.substr(at + 10);
+		if (!digits.empty() && digits.size() < 9 &&
+			digits.find_first_not_of("0123456789") == std::string::npos && std::stol(digits) > 0) {
+			index = static_cast<std::size_t>(std::stol(digits)) - 1;
+			name.resize(at);
+		}
+	}
+	const std::string directory = DirectoryOf(sourcePath);
+	const std::string deckPath = directory + name + ".json";
+	std::string content;
+	if (!ReadTextFile(deckPath, content)) return;
+	try {
+		const Deck deck = ParseDeck(ParseJson(content, deckPath), directory, true);
+		if (index >= deck.molecules.size()) return;
+		const Molecule & molecule = deck.molecules[index];
+		if (molecule.fragments.Empty() ||
+			molecule.geometry.elements != frames.front().geometry.elements)
+			return;
+		for (FrameRecord & frame : frames) {
+			frame.bonds = molecule.bonds;
+			frame.fragments = molecule.fragments;
+		}
+	} catch (const std::exception & e) {
+		LogMessage("The fragments of %s were not read: %s", deckPath.c_str(), e.what());
+	}
+}
+
 /// The deck's basename, which is the output's one key, and the output's molecules.
 Document ReadOutput(const Json & root, const std::string & sourcePath, const WinPrefs & prefs) {
 	if (!root.is_object() || root.size() != 1 || !root.begin()->is_object())
@@ -365,6 +493,7 @@ Document ReadOutput(const Json & root, const std::string & sourcePath, const Win
 		FrameRecord frame;
 		frame.geometry = molecule.geometry;
 		frame.bonds = molecule.bonds;
+		frame.fragments = molecule.fragments;
 		if (deck.optimizes) {
 			const std::string record =
 				directory + "output_" + name + (count > 1 ? "_" + key : "") + "_optimization.json";
@@ -426,6 +555,7 @@ Document ReadMqc(const std::string & text, TextFileType type, const std::string 
 	Document document;
 	if (type == kMqcOptimizationType) {
 		document.frames = ParseOptimization(root, "The optimization record");
+		AddDeckFragments(sourcePath, document.frames);
 		return document;
 	}
 	const Deck deck = ParseDeck(root, DirectoryOf(sourcePath), !sourcePath.empty());
@@ -433,6 +563,7 @@ Document ReadMqc(const std::string & text, TextFileType type, const std::string 
 		FrameRecord frame;
 		frame.geometry = molecule.geometry;
 		frame.bonds = molecule.bonds;
+		frame.fragments = molecule.fragments;
 		document.frames.push_back(std::move(frame));
 	}
 	document.charge = deck.molecules.front().charge;

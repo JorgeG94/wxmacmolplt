@@ -209,6 +209,8 @@ private:
 	std::vector<Bond> Bonds;	///< Saved bond list
 	std::vector<CPoint3D> SpecialAtoms;	///< Saved special atom offsets, empty or one per atom
 	std::vector<std::string> FragmentNames;	///< Effective Fragment name for each fragment (FRAGNAME)
+	mmp::Fragmentation Fragments;           ///< Saved fragments of the frame
+	std::vector<long> FMOFragmentIds;       ///< Saved FMO fragment id of each atom
 	std::unique_ptr<Internals> IntCoords;	///< Set of internal coordinate definitions, null if none
 };
 

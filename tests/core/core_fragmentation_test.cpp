@@ -1,0 +1,432 @@
+/*
+ * The fragments of a fragmented calculation: what the metalquicha reader takes
+ * from a deck, its output and its optimization record, what it refuses, the
+ * questions asked about them, and how they follow edits of the atoms.
+ *
+ * Usage: core_fragmentation_test <MacMolPlt.Prefs.xml> <tests/golden/inputs>
+ */
+
+#include "Globals.h"
+#include "FileReader.h"
+#include "Fragmentation.h"
+#include "Frame.h"
+#include "Internals.h"
+#include "InputData.h"
+#include "MoleculeData.h"
+#include "Prefs.h"
+#include "Progress.h"
+#include "TestPrefs.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#ifdef _WIN32
+#include <process.h>
+#define MMP_GETPID _getpid
+#else
+#include <unistd.h>
+#define MMP_GETPID getpid
+#endif
+
+namespace fs = std::filesystem;
+using mmp::AtomPair;
+using mmp::Fragmentation;
+
+namespace {
+
+int failures = 0;
+fs::path scratch;
+
+#define CHECK(condition)                                                                           \
+	do {                                                                                           \
+		if (!(condition)) {                                                                        \
+			std::printf("FAIL  line %d: %s\n", __LINE__, #condition);                              \
+			failures++;                                                                            \
+		}                                                                                          \
+	} while (false)
+
+std::string Write(const std::string & name, const std::string & content) {
+	const fs::path path = scratch / name;
+	std::ofstream out(path, std::ios::binary);
+	out << content;
+	return path.string();
+}
+
+struct Loaded {
+	MoleculeData data{NULL};
+	Progress progress;
+	FileReader reader{&data, gPreferences, &progress};
+	long result = 0;
+
+	explicit Loaded(const std::string & path) { result = reader.ReadFile(path); }
+	Frame & frame() { return *data.GetCurrentFramePtr(); }
+	const Fragmentation & Fragments() { return frame().GetFrameFragmentation(); }
+	bool Refused(const std::string & text) const {
+		const std::string message = reader.AbortMessage() ? reader.AbortMessage() : "";
+		const bool refused = result == 0 && message.find(text) != std::string::npos;
+		if (!refused) std::printf("      got result %ld, \"%s\"\n", result, message.c_str());
+		return refused;
+	}
+};
+
+/// A chain C0-C1-C2-C3, each carbon with one hydrogen (atoms 4 to 7).
+std::string Deck(const std::string & extra) {
+	return R"({"model": {"method": "xtb-gfn1"}, "molecules": [{
+  "symbols": ["C", "C", "C", "C", "H", "H", "H", "H"],
+  "geometry": [0,0,0, 1.5,0,0, 3,0,0, 4.5,0,0, 0,1.1,0, 1.5,1.1,0, 3,1.1,0, 4.5,1.1,0],
+  "connectivity": [[0, 1, 1], [2, 1, 1], [2, 3, 1]])" +
+		   extra + "}]}";
+}
+
+const char * const kPair = R"(, "fragments": [[0, 4, 1, 5], [7, 6, 3, 2]],
+  "fragment_charges": [1, -1], "fragment_multiplicities": [2, 1])";
+
+std::vector<long> List(std::initializer_list<long> values) { return values; }
+
+bool SameCaps(const std::vector<mmp::FragmentCap> & caps, const std::vector<AtomPair> & expected) {
+	std::vector<AtomPair> got;
+	for (const mmp::FragmentCap & cap : caps) got.emplace_back(cap.kept, cap.gone);
+	return got == expected;
+}
+
+void TestDeck() {
+	Loaded file(Write("pair.json", Deck(kPair)));
+	CHECK(file.result > 0);
+	const Fragmentation & f = file.Fragments();
+	CHECK(f.fragments.size() == 2 && f.hydrogenCaps);
+	if (f.fragments.size() != 2) return;
+	CHECK(f.fragments[0].atoms == List({0, 1, 4, 5}));
+	CHECK(f.fragments[1].atoms == List({2, 3, 6, 7}));
+	CHECK(f.fragments[0].charge == 1 && f.fragments[1].charge == -1);
+	CHECK(f.fragments[0].multiplicity == 2 && f.fragments[1].multiplicity == 1);
+	CHECK(f.listedBonds == (std::vector<AtomPair>{{0, 1}, {1, 2}, {2, 3}}));
+	CHECK(file.data.HasFragmentation());
+
+	const mmp::FragmentMembership membership = mmp::MembershipOf(f, 8);
+	CHECK(mmp::IsCutBond(membership, 1, 2));
+	CHECK(!mmp::IsCutBond(membership, 0, 1));
+	CHECK(!mmp::IsCutBond(membership, 1, 2, BondOrder::kHydrogenBond));
+	CHECK(!mmp::IsCutBond(membership, 1, 8));
+	CHECK(mmp::CutBondCounts(f, membership, file.frame().GetBonds()) == List({1, 1}));
+	CHECK(mmp::UnlistedCutBonds(f, membership, file.frame().GetBonds()).empty());
+
+	CHECK(SameCaps(mmp::HydrogenCaps(f, membership, {0}), {{1, 2}}));
+	CHECK(SameCaps(mmp::HydrogenCaps(f, membership, {1}), {{2, 1}}));
+	// The pair keeps the bond between its fragments.
+	CHECK(mmp::HydrogenCaps(f, membership, {0, 1}).empty());
+	CHECK(mmp::HydrogenCaps(f, membership, {}).empty());
+	CHECK(mmp::HydrogenCaps(f, membership, {-1, 7}).empty());
+
+	std::vector<int> elements;
+	for (long atom : f.fragments[0].atoms) elements.push_back(file.frame().GetAtomType(atom));
+	CHECK(mmp::HillFormula(elements) == "C2H2");
+	CHECK(mmp::HillFormula({8, 1, 1}) == "H2O");
+	CHECK(mmp::HillFormula({1, 17}) == "ClH");
+	CHECK(mmp::HillFormula({17, 6, 1, 8}) == "CHClO");
+}
+
+void TestOverlapAndUnlisted() {
+	// Atom 1 (and its hydrogen) is in both fragments.
+	Loaded file(Write("overlap.json", Deck(R"(, "fragments": [[0, 1, 4, 5], [1, 2, 5, 6]])")));
+	CHECK(file.result > 0);
+	const Fragmentation & f = file.Fragments();
+	const mmp::FragmentMembership membership = mmp::MembershipOf(f, 8);
+	CHECK(membership[1] == List({0, 1}) && membership[3].empty());
+	CHECK(mmp::IsCutBond(membership, 0, 1) && mmp::IsCutBond(membership, 1, 2));
+	CHECK(mmp::IsCutBond(membership, 2, 3));
+	// Atom 2 is cut from atom 3, which is in no fragment, and from its hydrogen
+	// nothing is cut.
+	CHECK(!mmp::IsCutBond(membership, 1, 5));
+	CHECK(SameCaps(mmp::HydrogenCaps(f, membership, {0}), {{1, 2}}));
+	CHECK(SameCaps(mmp::HydrogenCaps(f, membership, {1}), {{1, 0}, {2, 3}}));
+	CHECK(SameCaps(mmp::HydrogenCaps(f, membership, {0, 1}), {{2, 3}}));
+	CHECK(f.fragments[0].charge == 0 && f.fragments[0].multiplicity == 1);
+
+	// A cut bond the deck does not list gets no cap.
+	Loaded unlisted(Write("unlisted.json",
+						  R"({"model": {}, "molecules": [{"symbols": ["C", "C"],
+		"geometry": [0,0,0, 1.5,0,0], "fragments": [[0], [1]]}]})"));
+	CHECK(unlisted.result > 0);
+	const mmp::FragmentMembership two = mmp::MembershipOf(unlisted.Fragments(), 2);
+	CHECK(mmp::UnlistedCutBonds(unlisted.Fragments(), two, unlisted.frame().GetBonds()) ==
+		  (std::vector<AtomPair>{{0, 1}}));
+	CHECK(mmp::HydrogenCaps(unlisted.Fragments(), two, {0}).empty());
+}
+
+void TestGoldenInputs(const fs::path & inputs) {
+	Loaded gly10((inputs / "metalquicha/gly10.json").string());
+	CHECK(gly10.result > 0);
+	CHECK(gly10.Fragments().fragments.size() == 10);
+	const mmp::FragmentMembership membership =
+		mmp::MembershipOf(gly10.Fragments(), static_cast<std::size_t>(gly10.frame().GetNumAtoms()));
+	long cut = 0;
+	for (const Bond & bond : gly10.frame().GetBonds())
+		cut += mmp::IsCutBond(membership, bond.Atom1, bond.Atom2, bond.Order);
+	CHECK(cut == 9);
+
+	Loaded gly3((inputs / "metalquicha/overlapping_gly3.json").string());
+	CHECK(gly3.result > 0);
+	CHECK(gly3.Fragments().fragments.size() == 3);
+
+	Loaded water((inputs / "metalquicha/water.xyz").string());
+	CHECK(water.result > 0 && !water.data.HasFragmentation());
+
+	// An FMO deck with detached bonds lists no connectivity: the cuts come
+	// from the bonds found, and nothing is capped.
+	Loaded afo((inputs / "metalquicha/afo3_gly3.json").string());
+	CHECK(afo.result > 0);
+	const Fragmentation & f = afo.Fragments();
+	CHECK(f.fragments.size() == 3 && !f.hydrogenCaps && f.listedBonds.empty());
+	const mmp::FragmentMembership cuts =
+		mmp::MembershipOf(f, static_cast<std::size_t>(afo.frame().GetNumAtoms()));
+	int severed = 0;
+	for (const Bond & bond : afo.frame().GetBonds())
+		if (mmp::IsCutBond(cuts, bond.Atom1, bond.Atom2, bond.Order)) severed++;
+	CHECK(severed == 2);
+	CHECK(mmp::UnlistedCutBonds(f, cuts, afo.frame().GetBonds()).empty());
+	CHECK(mmp::HydrogenCaps(f, cuts, {1}).empty());
+}
+
+/// Which decks have their cut bonds capped with hydrogen.
+void TestCapKeywords() {
+	const std::pair<const char *, bool> cases[] = {
+		{"{}", true},
+		{R"({"fragmentation": {"method": "MBE"}})", true},
+		{R"({"fragmentation": {"method": "gmbe", "bond_breaking": "caps"}})", true},
+		{R"({"fragmentation": {"bond_breaking": "none"}})", true},
+		{R"({"fragmentation": {"bond_breaking": "afo"}})", false},
+		{R"({"fragmentation": {"method": "mbe", "bond_breaking": "AFO"}})", false},
+		{R"({"fragmentation": {"method": "fmo"}})", false},
+		{R"({"fragmentation": {"method": "FMO", "bond_breaking": "none"}})", false},
+		{R"({"fragmentation": {"method": "efmo"}})", false},
+		{R"({"fragmentation": {"method": "ee-mbe"}})", false},
+		{R"({"fragmentation": {"method": "EE_MBE"}})", false},
+		{R"({"fragmentation": {"method": "eembe"}})", false},
+		// Odd values do not make a deck unreadable.
+		{R"({"fragmentation": {"method": 3, "bond_breaking": {}}})", true},
+		{R"({"fragmentation": []})", true},
+		{"5", true}};
+	for (const auto & [keywords, caps] : cases) {
+		// kPair ends inside the molecule, so the keywords close the deck here.
+		Loaded file(Write("caps.json", std::string(R"({"model": {}, "keywords": )") + keywords +
+										   R"(, "molecules": [{"symbols": ["C", "C"],
+			"geometry": [0,0,0, 1.5,0,0], "fragments": [[0], [1]]}]})"));
+		CHECK(file.result > 0);
+		const Fragmentation & f = file.Fragments();
+		CHECK(f.fragments.size() == 2 && f.hydrogenCaps == caps);
+		// Nothing lists the bond: only a deck with caps has something to warn of.
+		const mmp::FragmentMembership membership = mmp::MembershipOf(f, 2);
+		CHECK(mmp::UnlistedCutBonds(f, membership, file.frame().GetBonds()).size() ==
+			  (caps ? 1u : 0u));
+	}
+}
+
+void TestRefused() {
+	const std::pair<const char *, const char *> cases[] = {
+		{R"(, "fragments": 3)", "fragments is not a list"},
+		{R"(, "fragments": [[]])", "Fragment 1 is not a list"},
+		{R"(, "fragments": [[0], 1])", "Fragment 2 is not a list"},
+		{R"(, "fragments": [[0, 8]])", "Fragment 1 holds 8"},
+		{R"(, "fragments": [[-1]])", "Fragment 1 holds -1"},
+		{R"(, "fragments": [[0.5]])", "Fragment 1 holds 0.5"},
+		{R"(, "fragments": [["a"]])", "Fragment 1 holds"},
+	};
+	for (const auto & [extra, message] : cases) {
+		Loaded file(Write("bad.json", Deck(extra)));
+		CHECK(file.Refused(message));
+	}
+}
+
+/// Decks metalquicha runs although a list is empty, short, long or odd.
+void TestLenient() {
+	for (const char * extra : {R"(, "fragments": [])", R"(, "fragments": null)"}) {
+		Loaded file(Write("none.json", Deck(extra)));
+		CHECK(file.result > 0 && file.Fragments().Empty());
+	}
+	struct Case {
+		const char * values;
+		long charge0, charge1, multiplicity0, multiplicity1;
+	};
+	const Case cases[] = {
+		{R"("fragment_charges": [2], "fragment_multiplicities": [3])", 2, 0, 3, 1},
+		{R"("fragment_charges": [1, -1, 5], "fragment_multiplicities": [2, 2, 7])", 1, -1, 2, 2},
+		{R"("fragment_charges": ["x", -1], "fragment_multiplicities": [2.5, 3])", 0, -1, 1, 3},
+		{R"("fragment_charges": 1, "fragment_multiplicities": null)", 0, 0, 1, 1},
+		{R"("fragment_charges": [], "fragment_multiplicities": {})", 0, 0, 1, 1}};
+	for (const Case & c : cases) {
+		Loaded file(
+			Write("values.json", Deck(std::string(R"(, "fragments": [[0], [1]], )") + c.values)));
+		CHECK(file.result > 0);
+		const Fragmentation & f = file.Fragments();
+		CHECK(f.fragments.size() == 2);
+		if (f.fragments.size() != 2) continue;
+		CHECK(f.fragments[0].charge == c.charge0 && f.fragments[1].charge == c.charge1);
+		CHECK(f.fragments[0].multiplicity == c.multiplicity0 &&
+			  f.fragments[1].multiplicity == c.multiplicity1);
+	}
+}
+
+/// The output and the optimization record get the fragments of their deck.
+void TestOutputs() {
+	Write("run.json", R"({"driver": "Optimize", "model": {"method": "xtb-gfn1"}, "molecules": [{
+		"symbols": ["C", "C"], "geometry": [0,0,0, 1.5,0,0], "connectivity": [[0,1,1]],
+		"fragments": [[0], [1]]}]})");
+	const std::string record = R"({"optimization": {"final_energy": -1.0,
+		"trajectory": [{"coordinates": [0,0,0, 1.4,0,0], "energy": -0.9}],
+		"final_geometry": {"symbols": ["C", "C"], "coordinates": [0,0,0, 1.45,0,0]}}})";
+	const std::string recordPath = Write("output_run_optimization.json", record);
+
+	Loaded output(Write("output_run.json", R"({"run": {"total_energy": -1.0}})"));
+	CHECK(output.result > 0 && output.Fragments().fragments.size() == 2);
+
+	Loaded trajectory(recordPath);
+	CHECK(trajectory.result > 0 && trajectory.data.GetNumFrames() == 2);
+	for (long i = 0; i < trajectory.data.GetNumFrames(); i++)
+		CHECK(trajectory.data.GetFrame(i)->GetFrameFragmentation().fragments.size() == 2);
+
+	// A deck of other elements, or a damaged one, is not used.
+	Write("run.json", "{ damaged");
+	Loaded without(recordPath);
+	CHECK(without.result > 0 && without.Fragments().Empty());
+	Write("run.json", R"({"model": {}, "molecules": [{"symbols": ["C", "O"],
+		"geometry": [0,0,0, 1.5,0,0], "fragments": [[0], [1]]}]})");
+	Loaded other(recordPath);
+	CHECK(other.result > 0 && other.Fragments().Empty());
+}
+
+void TestEdits() {
+	const std::string deck = Write("edits.json", Deck(kPair));
+	{ // Deleting shifts the indices and drops the bonds of the atom.
+		Loaded file(deck);
+		file.data.DeleteAtom(1);
+		const Fragmentation & f = file.Fragments();
+		CHECK(f.fragments[0].atoms == List({0, 3, 4}));
+		CHECK(f.fragments[1].atoms == List({1, 2, 5, 6}));
+		CHECK(f.listedBonds == (std::vector<AtomPair>{{1, 2}}));
+		CHECK(f.FitsAtoms(7));
+	}
+	{ // A fragment whose atoms are all gone is gone.
+		Loaded file(deck);
+		for (long atom : {5L, 4L, 1L, 0L}) file.data.DeleteAtom(atom);
+		CHECK(file.Fragments().fragments.size() == 1);
+		CHECK(file.Fragments().listedBonds == (std::vector<AtomPair>{{0, 1}}));
+		CHECK(file.Fragments().FitsAtoms(4));
+	}
+	{ // An added atom is in no fragment, appended or inserted.
+		Loaded file(deck);
+		file.data.NewAtom(8, CPoint3D(9.0f, 0.0f, 0.0f));
+		CHECK(mmp::MembershipOf(file.Fragments(), 9)[8].empty());
+		file.data.NewAtom(8, CPoint3D(8.0f, 0.0f, 0.0f), true, 1);
+		const mmp::FragmentMembership membership = mmp::MembershipOf(file.Fragments(), 10);
+		CHECK(membership[1].empty());
+		CHECK(file.Fragments().fragments[0].atoms == List({0, 2, 5, 6}));
+		CHECK(file.Fragments().listedBonds == (std::vector<AtomPair>{{0, 2}, {2, 3}, {3, 4}}));
+	}
+	{ // Reordering moves the indices with their atoms.
+		Loaded file(deck);
+		file.data.ReorderAtomList(0, 3);
+		CHECK(file.Fragments().fragments[0].atoms == List({0, 3, 4, 5}));
+		CHECK(file.Fragments().fragments[1].atoms == List({1, 2, 6, 7}));
+		CHECK(file.Fragments().listedBonds == (std::vector<AtomPair>{{0, 1}, {0, 3}, {1, 2}}));
+		file.data.ReorderAtomList(3, 0);
+		CHECK(file.Fragments().fragments[0].atoms == List({0, 1, 4, 5}));
+		CHECK(file.Fragments().listedBonds == (std::vector<AtomPair>{{0, 1}, {1, 2}, {2, 3}}));
+	}
+	{ // Undo puts back what the snapshot held.
+		Loaded file(deck);
+		Frame & frame = file.frame();
+		const std::vector<mpAtom> atoms = frame.GetAtoms();
+		const std::vector<Bond> bonds = frame.GetBonds();
+		const Fragmentation before = frame.GetFrameFragmentation();
+		file.data.DeleteAtom(0);
+		frame.RestoreAtomsAndBonds(atoms, bonds, frame.GetSpecialAtomOffsets(), before);
+		CHECK(file.Fragments().fragments[0].atoms == List({0, 1, 4, 5}));
+		CHECK(file.Fragments().listedBonds.size() == 3);
+	}
+	{ // A frame refuses fragments that do not fit it.
+		Loaded file(deck);
+		Fragmentation wrong;
+		wrong.fragments.push_back({{8}, 0, 1});
+		CHECK(!file.frame().SetFragmentation(wrong));
+		wrong.fragments[0].atoms = {1, 1};
+		CHECK(!file.frame().SetFragmentation(wrong));
+		wrong.fragments[0].atoms = {};
+		CHECK(!file.frame().SetFragmentation(wrong));
+		CHECK(file.Fragments().fragments.size() == 2);
+	}
+}
+
+/// The frames of a linear least motion path have the atoms of the first, and
+/// its fragments.
+void TestInterpolation() {
+	for (bool internal : {false, true}) {
+		Loaded file(Write("path.json", Deck(kPair)));
+		Frame * first = file.data.GetCurrentFramePtr();
+		Frame * second = file.data.AddFrame(8, 0);
+		for (long i = 0; i < 8; i++) {
+			const CPoint3D moved = first->GetAtom(i).Position + CPoint3D(0.0f, 0.0f, 0.3f);
+			second->AddAtom(first->GetAtom(i), -1, &moved);
+		}
+		file.data.SetCurrentFrame(1);
+		if (internal) {
+			file.data.InitializeInternals();
+			file.data.GetInternalCoordinates()->CreateMOPacInternals(3 * 8);
+			file.data.GetInternalCoordinates()->GetMOPacStyle()->GuessInit(&file.data);
+			file.data.CreateInternalLLM(2, gPreferences);
+		} else {
+			file.data.CreateLLM(2, gPreferences);
+		}
+		CHECK(file.data.GetNumFrames() == 4);
+		for (long frame = 2; frame <= 3; frame++) {
+			file.data.SetCurrentFrame(frame);
+			CHECK(file.Fragments().fragments.size() == 2);
+		}
+	}
+}
+
+void TestFmoIds() {
+	const Fragmentation f = mmp::FragmentationFromIds({2, 2, 5, 0, 5});
+	CHECK(f.fragments.size() == 2 && !f.hydrogenCaps);
+	CHECK(f.fragments[0].atoms == List({0, 1}) && f.fragments[1].atoms == List({2, 4}));
+	CHECK(mmp::HydrogenCaps(f, mmp::MembershipOf(f, 5), {0}).empty());
+
+	// The molecule gives the FMO ids once an FMO calculation is set up, and they
+	// follow a reordering of the atoms.
+	Loaded file(Write("fmo.json", Deck("")));
+	CHECK(!file.data.HasFragmentation() && file.data.GetFragmentation().Empty());
+	file.data.SetFMOFragmentIds({1, 1, 2, 2, 1, 1, 2, 2});
+	CHECK(!file.data.HasFragmentation());
+	file.data.GetInputData()->FMO.FMOActive(true);
+	CHECK(file.data.HasFragmentation() && file.data.GetFragmentation().fragments.size() == 2);
+	file.data.ReorderAtomList(0, 3);
+	CHECK(file.data.GetFragmentation().fragments[0].atoms == List({0, 3, 4, 5}));
+}
+
+} // namespace
+
+int main(int argc, char ** argv) {
+	if (argc != 3) {
+		std::fprintf(stderr, "usage: %s <preferences> <golden inputs>\n", argv[0]);
+		return 2;
+	}
+	if (!LoadTestPreferences(argv[1])) return 2;
+	scratch = fs::temp_directory_path() / ("mmp_fragments_" + std::to_string(MMP_GETPID()));
+	fs::create_directories(scratch);
+	TestDeck();
+	TestOverlapAndUnlisted();
+	TestGoldenInputs(argv[2]);
+	TestCapKeywords();
+	TestRefused();
+	TestLenient();
+	TestOutputs();
+	TestEdits();
+	TestInterpolation();
+	TestFmoIds();
+	std::error_code ec;
+	fs::remove_all(scratch, ec);
+	if (failures) std::printf("%d check(s) failed\n", failures);
+	return failures ? 1 : 0;
+}
