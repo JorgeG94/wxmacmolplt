@@ -31,8 +31,10 @@ struct RunPlan {
 };
 
 /// @param stem and directory those the input files were written with.
+/// @param properties those of the input, for the orbital files they ask for.
 RunPlan PlanProgramRun(InputProgram program, InputTask task, const std::string & executable,
-					   const std::string & stem, const std::string & directory);
+					   const std::string & stem, const std::string & directory,
+					   const ProgramInput::Properties & properties = {});
 
 enum class RunOutcome { Succeeded, NotConverged, Failed };
 

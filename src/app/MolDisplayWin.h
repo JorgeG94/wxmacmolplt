@@ -40,9 +40,8 @@ class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
 class FragmentsDialog;
-class ProgramInputDialog;
 class SurfacesWindow;
-class InputBuilderWindow;
+class InputBuilderFrame;
 class ModeAnimation;
 class ZMatrixCalculator;
 class setPreference;
@@ -126,7 +125,6 @@ enum MMP_EventID {
 	MMP_SPECTRAWINDOW,
 	MMP_FRAGMENTSWINDOW,
 	MMP_INPUTBUILDERWINDOW,
-	MMP_PROGRAMINPUTWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
 	MMP_FRAMESCROLLBAR,
@@ -299,9 +297,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		FrequenciesDialog	*frequenciesWindow;
 		SpectraDialog * spectraWindow;
 		FragmentsDialog * fragmentsWindow = nullptr;
-		ProgramInputDialog * programInputWindow;
 		SurfacesWindow		*surfacesWindow;
-		InputBuilderWindow	*inputBuilderWindow;
+		InputBuilderFrame * inputBuilderWindow;
 		setPreference		*prefsDlg;
 		ZMatrixCalculator	*zMatCalcDlg;
 		
@@ -574,8 +571,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowBonds(wxCommandEvent &event);
 		void menuWindowCoordinates(wxCommandEvent &event);
 		void menuWindowEnergy_plot(wxCommandEvent &event);
-		void menuWindowFrequencies(wxCommandEvent &event);
-		void menuWindowProgramInput(wxCommandEvent & event);
+		void menuWindowFrequencies(wxCommandEvent & event);
 		void menuWindowSpectra(wxCommandEvent & event);
 		/// Enables the Spectra item when the current frame has such data.
 		void OnSpectraWindowUpdate(wxUpdateUIEvent & event);
@@ -604,7 +600,6 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void ShowFragments(bool colorByFragment, const std::vector<long> & picked);
 		/// Call after changing fragments without changing atoms or bonds.
 		void FragmentsChanged();
-		void CloseProgramInputWindow();
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();
 		void CloseZMatrixCalc();

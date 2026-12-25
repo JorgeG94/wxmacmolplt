@@ -37,8 +37,7 @@
 #include "frequenciesdialog.h"
 #include "spectradialog.h"
 #include "fragmentsdialog.h"
-#include "programinputdialog.h"
-#include "inputbuilder.h"
+#include "inputbuilderframe.h"
 #include "surfaceswindow.h"
 #include "choosevecgroup.h"
 #include "coordinateoffset.h"
@@ -155,7 +154,6 @@ MolDisplayWin::MolDisplayWin(const wxString &title,
 	energyPlotWindow = NULL;
 	frequenciesWindow = NULL;
 	spectraWindow = NULL;
-	programInputWindow = NULL;
 	surfacesWindow = NULL;
 	inputBuilderWindow = NULL;
 	prefsDlg = NULL;
@@ -521,9 +519,8 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
 	menuWindow->Append(MMP_FRAGMENTSWINDOW, _("Fra&gments"),
 					   _("List the fragments and look at some of them alone"));
-	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"), _T("Generate a GAMESS input file"));
-	menuWindow->Append(MMP_PROGRAMINPUTWINDOW, wxT("&Metalquicha and terco Input"),
-					   _("Generate a metalquicha or terco input file"));
+	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"),
+					   _("Generate a GAMESS, metalquicha or terco input file"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
 	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
 	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
@@ -1355,9 +1352,6 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
-		if (programInputWindow) {
-			programInputWindow->UpdateWindowTitle();
-		}
 		if (surfacesWindow) {
 			surfacesWindow->UpdateWindowTitle();
 		}
@@ -1401,8 +1395,8 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 			}
 		}
 	}
-	//A calculation started from the input window may keep the window open
-	if (programInputWindow && !programInputWindow->ConfirmClose(canVeto)) {
+	//A calculation started from the input builder may keep the window open
+	if (inputBuilderWindow && !inputBuilderWindow->ConfirmClose(canVeto)) {
 		event.Veto(true);
 		return;
 	}
@@ -1427,9 +1421,6 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	}
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
-	}
-	if (programInputWindow) {
-		CloseProgramInputWindow();
 	}
 	if (surfacesWindow) {
 		CloseSurfacesWindow();
@@ -2973,11 +2964,12 @@ void MolDisplayWin::CloseFrequenciesWindow(void) {
 }
 
 void MolDisplayWin::menuWindowInput_builder(wxCommandEvent &/*event*/) {
+	StopAnimations(); // the input takes the geometry at rest
 	if(inputBuilderWindow) {
 		inputBuilderWindow->Raise();
 	}
 	else {
-		inputBuilderWindow = new InputBuilderWindow(this);
+		inputBuilderWindow = new InputBuilderFrame(this);
 		inputBuilderWindow->Show();
 	}
 	winData.InputBWindowVisible(true);
@@ -2992,21 +2984,6 @@ void MolDisplayWin::CloseInputBuilderWindow(void) {
 	winData.InputBWindowVisible(false);
 }
 
-void MolDisplayWin::menuWindowProgramInput(wxCommandEvent & /*event*/) {
-	StopAnimations(); // the input takes the geometry at rest
-	if (programInputWindow) {
-		programInputWindow->Raise();
-	} else {
-		programInputWindow = new ProgramInputDialog(this);
-		programInputWindow->Show();
-	}
-}
-void MolDisplayWin::CloseProgramInputWindow(void) {
-	if (programInputWindow) {
-		programInputWindow->Destroy();
-		programInputWindow = NULL;
-	}
-}
 void MolDisplayWin::menuWindowSurfaces(wxCommandEvent &/*event*/) {
 	if(surfacesWindow) { // need to bring it to the front...
 	  surfacesWindow->Raise();
@@ -3153,7 +3130,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 	else {
 		if (spectraWindow) spectraWindow->FrameChanged();
 		if (fragmentsWindow) fragmentsWindow->FrameChanged();
-		if (programInputWindow) programInputWindow->FrameChanged();
+		if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 	}
 
 	Dirtify();
@@ -3175,7 +3152,7 @@ void MolDisplayWin::FrameChanged(void) {
 	AdjustMenus();
 	if (spectraWindow) spectraWindow->FrameChanged();
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
-	if (programInputWindow) programInputWindow->FrameChanged();
+	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
 	if ((NewFrame>0)&&(NewFrame<=MainData->GetNumFrames())) {
@@ -3337,7 +3314,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	glCanvas->Draw();
 	if (spectraWindow) spectraWindow->FrameChanged();
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
-	if (programInputWindow) programInputWindow->FrameChanged();
+	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
 	// when the scene is definitely not dirty.
@@ -4355,8 +4332,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_UPDATE_UI(MMP_SPECTRAWINDOW, MolDisplayWin::OnSpectraWindowUpdate)
 	EVT_MENU(MMP_FRAGMENTSWINDOW, MolDisplayWin::menuWindowFragments)
 	EVT_UPDATE_UI(MMP_FRAGMENTSWINDOW, MolDisplayWin::OnFragmentsWindowUpdate)
-	EVT_MENU (MMP_INPUTBUILDERWINDOW,	MolDisplayWin::menuWindowInput_builder)
-	EVT_MENU(MMP_PROGRAMINPUTWINDOW, MolDisplayWin::menuWindowProgramInput)
+	EVT_MENU(MMP_INPUTBUILDERWINDOW, MolDisplayWin::menuWindowInput_builder)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)
 	EVT_MENU (MMP_ZMATRIXCALC,			MolDisplayWin::menuWindowZMatrixCalc)

@@ -18,7 +18,7 @@
  */
 
 ////@begin includes
-#include "wx/frame.h"
+#include "wx/panel.h"
 #include "wx/listbook.h"
 #include "wx/grid.h"
 #include "wx/spinctrl.h"
@@ -164,11 +164,6 @@ class wxSpinCtrl;
 #define ID_WRITEFILEBUTTON 10073
 #define ID_WRITE_EDIT_BUTTON 10074
 #define ID_ADVANCEDBUTTON 10270
-#define SYMBOL_INPUTBUILDERWINDOW_STYLE wxCAPTION|wxSYSTEM_MENU|wxCLOSE_BOX|wxTAB_TRAVERSAL
-#define SYMBOL_INPUTBUILDERWINDOW_TITLE _("Input Builder")
-#define SYMBOL_INPUTBUILDERWINDOW_IDNAME ID_INPUTBUILDERWINDOW
-#define SYMBOL_INPUTBUILDERWINDOW_SIZE wxDefaultSize
-#define SYMBOL_INPUTBUILDERWINDOW_POSITION wxDefaultPosition
 ////@end control identifiers
 #define ID_ENQUEUEBUTTON 10273
 
@@ -204,23 +199,28 @@ enum {
  * InputBuilderWindow class declaration
  */
 
-class InputBuilderWindow: public wxFrame
-{    
-    DECLARE_CLASS( InputBuilderWindow )
-    DECLARE_EVENT_TABLE()
+class InputBuilderFrame;
+class MolDisplayWin;
+
+/// The GAMESS page of the Input Builder window (inputbuilderframe.h).
+// clang-format off
+class InputBuilderWindow: public wxPanel
+// clang-format on
+{
+	DECLARE_CLASS(InputBuilderWindow)
+	DECLARE_EVENT_TABLE()
 
 public:
-    /// Constructors
-    InputBuilderWindow( );
-    InputBuilderWindow( wxWindow* parent, wxWindowID id = SYMBOL_INPUTBUILDERWINDOW_IDNAME, const wxString& caption = SYMBOL_INPUTBUILDERWINDOW_TITLE, const wxPoint& pos = SYMBOL_INPUTBUILDERWINDOW_POSITION, const wxSize& size = SYMBOL_INPUTBUILDERWINDOW_SIZE, long style = SYMBOL_INPUTBUILDERWINDOW_STYLE );
-    
-    ~InputBuilderWindow();
-    
-    bool Create( wxWindow* parent, wxWindowID id = SYMBOL_INPUTBUILDERWINDOW_IDNAME, const wxString& caption = SYMBOL_INPUTBUILDERWINDOW_TITLE, const wxPoint& pos = SYMBOL_INPUTBUILDERWINDOW_POSITION, const wxSize& size = SYMBOL_INPUTBUILDERWINDOW_SIZE, long style = SYMBOL_INPUTBUILDERWINDOW_STYLE );
+	/// host shows the panel and, like molecule, must outlive it.
+	InputBuilderWindow(InputBuilderFrame * host, MolDisplayWin * molecule);
 
-    /// Creates the controls and sizers
-    void CreateControls();
-	
+	~InputBuilderWindow();
+
+	bool Create(MolDisplayWin * parent);
+
+	/// Creates the controls and sizers
+	void CreateControls();
+
 	/// Saves the temporary data back to the main data structure
 	void SaveData(void) const;
 
@@ -231,9 +231,6 @@ public:
 	bool ShowSCFOpts() const;
 
 ////@begin InputBuilderWindow event handler declarations
-
-	/// wxEVT_CLOSE_WINDOW event handler for ID_INPUTBUILDERWINDOW
-	void OnCloseWindow( wxCloseEvent& event );
 
 	/// wxEVT_COMMAND_LISTBOOK_PAGE_CHANGED event handler for ID_IBNOTEBOOK
 	void OnIblistbookPageChanged( wxListbookEvent& event );
@@ -534,9 +531,6 @@ public:
 
 ////@end InputBuilderWindow event handler declarations
 
-	/// Handler for when the window is raised, Stops running animations
-	void OnActivate(wxActivateEvent & event);
-	
 ////@begin InputBuilderWindow member function declarations
 
 	/// Retrieves bitmap resources
@@ -549,9 +543,6 @@ public:
     /// Should we show tooltips?
     static bool ShowToolTips();
 
-	/// Change the window title when the file name changes
-	void UpdateWindowTitle(void);
-	
 	/// wxEVT_COMMAND_BUTTON_CLICKED event handler for ID_ENQUEUEBUTTON
 	void OnEnqueueButtonClick( wxCommandEvent& event );
     
@@ -699,6 +690,14 @@ public:
     int getPaneAtPosition(int pos);
     
     void CheckBasisMenu(void);
+
+private:
+	/// The molecule window. It hides wxWindow's: the wx parent of this panel is
+	/// the Input Builder frame, and the handlers here mean the molecule.
+	MolDisplayWin * GetParent() const { return mMolecule; }
+
+	InputBuilderFrame * mHost;
+	MolDisplayWin * mMolecule;
 };
 
 #endif
