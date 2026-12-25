@@ -14,6 +14,7 @@
 			<li><a href="#EPlot">Energy Plot</a>
 			<li><a href="#frequencies">Frequencies</a>
 			<li><a href="#IB">Input Builder</a>
+			<li><a href="#Fragments">Fragments</a>
 			<li><a href="#Surfaces">Surfaces</a>
 			<li><a href="#Preferences">Preferences</a>
 		</ul>
@@ -71,6 +72,11 @@
 		<p>The Input Builder window allows you to setup many of the options needed to create a simple GAMESS input file. Many of the GAMESS groups and options are not yet present, especially for more advanced options. There is balloon help for most options, so the best way to get started is to turn on balloon help and then look around at the different items. All of the options which are visible are implemented, but there may be options which are unavailable in the input builder, but still needed to get a correct GAMESS run.</p>
 		<p>The basic design of the input builder window is that the most important input options (the required groups) are listed at the top left of the window. These are groups that you should always check before creating an input deck. The second list contains groups for which the defaults are generally adequate (thus they are optional). These lists are not constant. New groups are added and removed depending on options you select. For instance, if you select an MP2 wavefunction type then an optional MP2 group will be added to the optional groups list.</p>
 		<p>Once you have selected all of the options that you need you can click the &quot;write file&quot; button, which will prompt for a file name to write the GAMESS input file. All of the options which you have set will be written to the file, but options which are unchanged from their GAMESS defaults are skipped. The coordinates for the current frame will be punched out into the $DATA group. You should examine the resulting input file and make sure that all required options are present.</p>
+		<h3>
+			<hr>
+			Fragments<a name="Fragments"></a>:</h3>
+		<p>For a fragmented calculation (a metalquicha input or output, or a GAMESS FMO input) <i>View &gt; Color by Fragment</i> gives every fragment its own color. An atom in several fragments is slate gray and an atom in none keeps its element color. A bond the fragmentation cuts is drawn with a gap.</p>
+		<p><i>Subwindow &gt; Fragments</i> lists each fragment with its formula, size, charge, multiplicity and number of cut bonds. Select rows to look at those fragments alone: the rest turns light gray and, where metalquicha closes a cut bond with a hydrogen, a small white sphere marks it (a symbol, not the hydrogen's computed position). With no row selected all fragments are shown. The window warns about cut bonds that the input deck does not list in its connectivity, since metalquicha adds no hydrogen there. None of this changes the file.</p>
 		<h3>
 			<hr>
 			Surfaces<a name="Surfaces"></a>:<img src="2D_Orbital_Dialog.gif" width=630 height=586 x-sas-useimagewidth x-sas-useimageheight align=right></h3>

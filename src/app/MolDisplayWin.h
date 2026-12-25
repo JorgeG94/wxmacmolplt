@@ -39,6 +39,7 @@ class CoordinatesWindow;
 class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
+class FragmentsDialog;
 class ProgramInputDialog;
 class SurfacesWindow;
 class InputBuilderWindow;
@@ -63,6 +64,7 @@ enum MMP_EventID {
 	MMP_NEXTMODE,
 	MMP_SHOWGRADIENT,
 	MMP_SHOWAXIS,
+	MMP_COLORFRAGMENTS,
 	MMP_SHOWBUILDTOOLS,
 	MMP_SHOWSYMMETRYOPERATOR,
 	MMP_ATOMLABELSSUBMENU,
@@ -122,6 +124,7 @@ enum MMP_EventID {
 	MMP_ENERGYPLOTWINDOW,
 	MMP_FREQUENCIESWINDOW,
 	MMP_SPECTRAWINDOW,
+	MMP_FRAGMENTSWINDOW,
 	MMP_INPUTBUILDERWINDOW,
 	MMP_PROGRAMINPUTWINDOW,
 	MMP_INPUT_WIZARD,
@@ -295,6 +298,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		EnergyPlotDialog	*energyPlotWindow;
 		FrequenciesDialog	*frequenciesWindow;
 		SpectraDialog * spectraWindow;
+		FragmentsDialog * fragmentsWindow = nullptr;
 		ProgramInputDialog * programInputWindow;
 		SurfacesWindow		*surfacesWindow;
 		InputBuilderWindow	*inputBuilderWindow;
@@ -575,6 +579,10 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowSpectra(wxCommandEvent & event);
 		/// Enables the Spectra item when the current frame has such data.
 		void OnSpectraWindowUpdate(wxUpdateUIEvent & event);
+		void menuViewColorFragments(wxCommandEvent & event);
+		void OnColorFragmentsUpdate(wxUpdateUIEvent & event);
+		void menuWindowFragments(wxCommandEvent & event);
+		void OnFragmentsWindowUpdate(wxUpdateUIEvent & event);
 		void menuWindowInput_builder(wxCommandEvent &event);
 		void menuWindowSurfaces(wxCommandEvent &event);
 		void menuWindowZMatrixCalc(wxCommandEvent &event);
@@ -589,6 +597,13 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseEnergy_plotWindow();
 		void CloseFrequenciesWindow();
 		void CloseSpectraWindow();
+		/// Closes the Fragments window; all fragments are shown again.
+		void CloseFragmentsWindow();
+		/// SetFragmentView, and redraws. View state: the document does not
+		/// become changed and nothing goes on the undo stack.
+		void ShowFragments(bool colorByFragment, const std::vector<long> & picked);
+		/// Call after changing fragments without changing atoms or bonds.
+		void FragmentsChanged();
 		void CloseProgramInputWindow();
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();

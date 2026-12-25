@@ -214,6 +214,7 @@ set(MMP_SOURCES
     app/setbondlength.cpp
     app/setscreenplane.cpp
     app/spectradialog.cpp
+    app/fragmentsdialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
     app/symmetrypointgroupdlg.cpp
@@ -295,6 +296,8 @@ if(MMP_WERROR_CHANGED_FILES)
         set_source_files_properties(
             core/model/Camera.cpp
             app/main.cpp
+            app/fragmentsdialog.cpp
+            app/fragmentsdialog.h
             app/main.h
             app/MolDisplayWin.cpp
             app/MolDisplayWin.h

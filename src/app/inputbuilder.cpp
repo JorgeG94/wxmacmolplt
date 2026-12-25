@@ -2752,6 +2752,7 @@ void InputBuilderWindow::SaveData(void) const {
 			}
 		}
 	}
+	parent->FragmentsChanged();
 }
 void InputBuilderWindow::FrameChanged(void) {
 	SetupFMOItems();

@@ -36,6 +36,7 @@
 #include "exportoptionsdialog.h"
 #include "frequenciesdialog.h"
 #include "spectradialog.h"
+#include "fragmentsdialog.h"
 #include "programinputdialog.h"
 #include "inputbuilder.h"
 #include "surfaceswindow.h"
@@ -400,6 +401,8 @@ void MolDisplayWin::createMenuBar(void) {
 	menuView->AppendCheckItem(MMP_SHOWGRADIENT, wxT("Show Energy Gradient\tCtrl+G"));
 	menuView->AppendSeparator();
 	menuView->AppendCheckItem(MMP_SHOWAXIS, wxT("Show Ax&is"), wxT("Display the cartesian axis"));
+	menuView->AppendCheckItem(MMP_COLORFRAGMENTS, _("Color by Fra&gment"),
+							  _("Color each fragment and mark the bonds the fragmentation cuts"));
 	menuView->AppendCheckItem(MMP_SHOWSYMMETRYOPERATOR, _("Show S&ymmetry Operators"), _("Overlays the symmetry operators for the current point group. Not all point groups are supported."));
 	
 	menuViewLabels = new wxMenu;
@@ -516,6 +519,8 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWindow->Append(MMP_ENERGYPLOTWINDOW, wxT("&Energy Plot"), _("A plot of the energy for each geometry"));
 	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
 	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
+	menuWindow->Append(MMP_FRAGMENTSWINDOW, _("Fra&gments"),
+					   _("List the fragments and look at some of them alone"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"), _T("Generate a GAMESS input file"));
 	menuWindow->Append(MMP_PROGRAMINPUTWINDOW, wxT("&Metalquicha and terco Input"),
 					   _("Generate a metalquicha or terco input file"));
@@ -1344,6 +1349,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (spectraWindow) {
 			spectraWindow->UpdateWindowTitle();
 		}
+		if (fragmentsWindow) {
+			fragmentsWindow->UpdateWindowTitle();
+		}
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
@@ -1413,6 +1421,9 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	}
 	if (spectraWindow) {
 		CloseSpectraWindow();
+	}
+	if (fragmentsWindow) {
+		CloseFragmentsWindow();
 	}
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
@@ -3078,6 +3089,49 @@ void MolDisplayWin::CloseSpectraWindow(void) {
 	}
 }
 
+void MolDisplayWin::menuViewColorFragments(wxCommandEvent & /*event*/) {
+	ShowFragments(!mColorByFragment, mPickedFragments);
+}
+
+void MolDisplayWin::OnColorFragmentsUpdate(wxUpdateUIEvent & event) {
+	const bool fragments = MainData->HasFragmentation();
+	event.Enable(fragments);
+	event.Check(fragments && mColorByFragment);
+}
+
+void MolDisplayWin::menuWindowFragments(wxCommandEvent & /*event*/) {
+	ShowFragments(true, mPickedFragments);
+	if (fragmentsWindow) {
+		fragmentsWindow->Raise();
+	} else {
+		fragmentsWindow = new FragmentsDialog(this);
+		fragmentsWindow->Show();
+	}
+}
+
+void MolDisplayWin::OnFragmentsWindowUpdate(wxUpdateUIEvent & event) {
+	event.Enable(MainData->HasFragmentation());
+}
+
+void MolDisplayWin::CloseFragmentsWindow(void) {
+	if (fragmentsWindow) {
+		fragmentsWindow->Destroy();
+		fragmentsWindow = nullptr;
+		ShowFragments(mColorByFragment, {});
+	}
+}
+
+void MolDisplayWin::ShowFragments(bool colorByFragment, const std::vector<long> & picked) {
+	SetFragmentView(colorByFragment, picked);
+	glCanvas->Draw();
+}
+
+void MolDisplayWin::FragmentsChanged() {
+	if (fragmentsWindow) fragmentsWindow->FrameChanged();
+	InvalidateScene();
+	glCanvas->Draw();
+}
+
 /**
  * This function should be called whenever anything to do with atoms is
  * changed.  It triggers symmetry dependent atoms to be regenerated, if
@@ -3098,6 +3152,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 	if (updateDisplay) FrameChanged();
 	else {
 		if (spectraWindow) spectraWindow->FrameChanged();
+		if (fragmentsWindow) fragmentsWindow->FrameChanged();
 		if (programInputWindow) programInputWindow->FrameChanged();
 	}
 
@@ -3119,6 +3174,7 @@ void MolDisplayWin::FrameChanged(void) {
 	Dirtify();
 	AdjustMenus();
 	if (spectraWindow) spectraWindow->FrameChanged();
+	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	if (programInputWindow) programInputWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
@@ -3280,6 +3336,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 
 	glCanvas->Draw();
 	if (spectraWindow) spectraWindow->FrameChanged();
+	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	if (programInputWindow) programInputWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
@@ -4197,6 +4254,8 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_UPDATE_UI(MMP_SHOWGRADIENT, MolDisplayWin::OnViewGradientUpdate )
 	EVT_MENU (MMP_SHOWGRADIENT,     MolDisplayWin::menuViewShowGradient)
 	EVT_MENU (MMP_SHOWAXIS,         MolDisplayWin::menuViewShowAxis)
+	EVT_MENU(MMP_COLORFRAGMENTS, MolDisplayWin::menuViewColorFragments)
+	EVT_UPDATE_UI(MMP_COLORFRAGMENTS, MolDisplayWin::OnColorFragmentsUpdate)
 	EVT_MENU (MMP_SHOWSYMMETRYOPERATOR, MolDisplayWin::menuViewShowSymmetryOperators)
 	EVT_UPDATE_UI(MMP_SHOWSYMMETRYOPERATOR, MolDisplayWin::OnShowSymOpsUpdate )
 	EVT_MENU (MMP_NO_ATOMLABEL,		MolDisplayWin::menuViewHideAtomLabels)
@@ -4294,6 +4353,8 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (MMP_FREQUENCIESWINDOW,	MolDisplayWin::menuWindowFrequencies)
 	EVT_MENU(MMP_SPECTRAWINDOW, MolDisplayWin::menuWindowSpectra)
 	EVT_UPDATE_UI(MMP_SPECTRAWINDOW, MolDisplayWin::OnSpectraWindowUpdate)
+	EVT_MENU(MMP_FRAGMENTSWINDOW, MolDisplayWin::menuWindowFragments)
+	EVT_UPDATE_UI(MMP_FRAGMENTSWINDOW, MolDisplayWin::OnFragmentsWindowUpdate)
 	EVT_MENU (MMP_INPUTBUILDERWINDOW,	MolDisplayWin::menuWindowInput_builder)
 	EVT_MENU(MMP_PROGRAMINPUTWINDOW, MolDisplayWin::menuWindowProgramInput)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)

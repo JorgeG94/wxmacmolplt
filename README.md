@@ -14,6 +14,10 @@ live preview and a list of what the program would refuse. Given the path of the
 machine, shows the log, and opens the result (Linux and macOS; untested on
 Windows).
 
+For fragmented calculations (metalquicha decks and outputs, GAMESS FMO inputs)
+*View > Color by Fragment* colours the fragments and marks the bonds they cut,
+and *Subwindow > Fragments* lists them and shows the selected ones alone.
+
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.
 
