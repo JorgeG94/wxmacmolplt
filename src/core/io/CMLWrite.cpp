@@ -26,6 +26,7 @@
 #include "XML.hpp"
 #include "CML.h"
 #include "Internals.h"
+#include "Log.h"
 #include "InputData.h"
 #include "Math3D.h"
 #if defined(WIN32)
@@ -723,6 +724,16 @@ void OrbitalRec::WriteXML(XMLElement * parent) const {
 }
 
 void VibRec::WriteXML(XMLElement * parent, long NumAtoms) const {
+	//The modes are indexed by their count. A record that holds fewer is refused by
+	//ReadXML, and with it the frame, so leave it out of the file.
+	const auto complete = [this](const auto & values) {
+		return static_cast<long>(values.size()) >= NumModes;
+	};
+	if (NumModes < 0 || !complete(Frequencies) ||
+		static_cast<long>(NormMode.size()) < NumModes * NumAtoms) {
+		MMP_LOG_WARNING("The normal modes are incomplete and are not written.");
+		return;
+	}
 	//ok the main vibrational information can clearly be stored in matrices
 	//Not sure where to put the labels or the CurrentMode
 	XMLElement * vibElem = parent->addChildElement(CML_convert(MMP_NormalModes));
@@ -760,8 +771,8 @@ void VibRec::WriteXML(XMLElement * parent, long NumAtoms) const {
 	modes->addAttribute(CML_convert(columnsAttr), "3");
 	snprintf(line, kMaxLineLength, "%ld", (NumModes*NumAtoms));
 	modes->addAttribute(CML_convert(rowsAttr), line);
-	
-	if (!Symmetry.empty()) {
+
+	if (!Symmetry.empty() && complete(Symmetry)) {
 		std::ostringstream symmetryBuf;
 		char countline[kMaxLineLength];
 		for (int i=0; i<NumModes; i++) {
@@ -775,7 +786,7 @@ void VibRec::WriteXML(XMLElement * parent, long NumAtoms) const {
 		snprintf(countline, kMaxLineLength, "%ld", NumModes);
 		symarray->addAttribute(CML_convert(sizeAttr), countline);
 	}
-	if (!Intensities.empty()) {
+	if (!Intensities.empty() && complete(Intensities)) {
 		std::ostringstream intensitybuf;
 		char countline[kMaxLineLength];
 		for (int i=0; i<NumModes; i++) {
@@ -789,7 +800,7 @@ void VibRec::WriteXML(XMLElement * parent, long NumAtoms) const {
 		snprintf(countline, kMaxLineLength, "%ld", NumModes);
 		intensityArray->addAttribute(CML_convert(sizeAttr), countline);
 	}
-	if (!ReducedMass.empty()) {
+	if (!ReducedMass.empty() && complete(ReducedMass)) {
 		std::ostringstream reducedMassbuf;
 		char countline[kMaxLineLength];
 		for (int i=0; i<NumModes; i++) {
@@ -803,7 +814,7 @@ void VibRec::WriteXML(XMLElement * parent, long NumAtoms) const {
 		snprintf(countline, kMaxLineLength, "%ld", NumModes);
 		massArray->addAttribute(CML_convert(sizeAttr), countline);
 	}
-	if (!RamanIntensity.empty()) {
+	if (!RamanIntensity.empty() && complete(RamanIntensity)) {
 		std::ostringstream ramanIntensitybuf;
 		char countline[kMaxLineLength];
 		for (int i=0; i<NumModes; i++) {
@@ -817,7 +828,7 @@ void VibRec::WriteXML(XMLElement * parent, long NumAtoms) const {
 		snprintf(countline, kMaxLineLength, "%ld", NumModes);
 		ramanArray->addAttribute(CML_convert(sizeAttr), countline);
 	}
-	if (!Depolarization.empty()) {
+	if (!Depolarization.empty() && complete(Depolarization)) {
 		std::ostringstream depolarizationbuf;
 		char countline[kMaxLineLength];
 		for (int i=0; i<NumModes; i++) {

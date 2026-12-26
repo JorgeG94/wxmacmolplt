@@ -95,8 +95,8 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 		// first atom in the list and needs to be ignored
 		if (scanCount > 2 && nAtoms > 1 && bondLength < 0.00001) break;
 		// otherwise, it is [probably] a new atom
-		if ( (scanCount > 9 && nAtoms > 2) || (scanCount > 8 && nAtoms == 2) || 
-			(scanCount > 6 && nAtoms == 1) || (scanCount > 4 && nAtoms == 0) ) 
+		if ((scanCount > 9 && nAtoms > 2) || (scanCount > 4 && nAtoms == 2) ||
+			(scanCount > 6 && nAtoms == 1) || (scanCount > 4 && nAtoms == 0))
 			++nAtoms;
 		else 
 			break;
@@ -132,6 +132,12 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 		}
 		// Get type of atom by atomic symbol and add it to fram (dummy position 0,0,0)
 		AtomType = SetAtomType((unsigned char *)symbol);
+		if (AtomType < 0) {
+			MMP_LOG_WARNING("Z-matrix atom %d has an unknown element \"%s\"; "
+							"it and the atoms after it are ignored.",
+							iLine + 1, symbol);
+			break;
+		}
 		lFrame->AddAtom(AtomType, pos);
 		if (iLine > 0) {
 			if (scanCount < 2) {
@@ -142,17 +148,9 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 				con1 = 1;
 			// 3rd Line and beyond (iLine == 2 and up)
 			else {
-				if (iLine == 2) {	//For the third atom the connectivity is optional
-					if ((scanCount >= 5)&&(scanCount <= 7)) {
-						con1 = 2;
-						con2 = 1;	//The default allows the connections to be assumed
-						if (scanCount >= 6) {
-							con1 = (int) bondDihedral;
-							con2 = j3;
-						}
-					} 
-					else if (scanCount < 5) break;	// in this case the line is invalid
-				}
+				if ((iLine == 2) && //For the third atom the connectivity is optional
+					!MOPacInternals::ThirdAtomConnections(scanCount, bondDihedral, j3, con1, con2))
+					break; // in this case the line is invalid
 			}
 			if (bondLength < 0.00001) 
 				break; // bad value or dupe of first atom

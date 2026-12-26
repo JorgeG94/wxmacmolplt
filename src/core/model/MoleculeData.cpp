@@ -46,6 +46,12 @@ bool ConnectionsAreEarlier(int atom, int con1, int con2, int con3) {
 	return earlier(con1) && ((atom < 2) || earlier(con2)) && ((atom < 3) || earlier(con3));
 }
 
+void WarnUnknownZMatrixElement(int atom, const char * label) {
+	MMP_LOG_WARNING("Z-matrix atom %d has an unknown element \"%s\"; "
+					"it and the atoms after it are ignored.",
+					atom + 1, label);
+}
+
 } // namespace
 
 #if defined(WIN32)
@@ -794,7 +800,10 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) break;
+		if (AtomType < 0) {
+			WarnUnknownZMatrixElement(iline, token);
+			break;
+		}
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
 			if (readCount < 2) break;
@@ -951,7 +960,10 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) break;
+		if (AtomType < 0) {
+			WarnUnknownZMatrixElement(iline, token);
+			break;
+		}
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
 			if (readCount < 2) break;
@@ -1045,7 +1057,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		char		token[kMaxLineLength], Line[kMaxLineLength];
 		float		bondLength, bondAngle, bondDihedral;
 		int			AtomType;
-		int j1, j2, j3 = 1; //j3 is the default second connection of the third atom
+		int j1, j2, j3;
 		//A connection the line does not give is refused below
 		int con1 = 0, con2 = 0, con3 = 0;
 		Buffer->GetLine(Line);
@@ -1053,22 +1065,19 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 			   &bondDihedral, &j3, &con1, &con2, &con3);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
+		if (AtomType < 0) {
+			WarnUnknownZMatrixElement(iline, token);
+			break;
+		}
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
 			if (readCount < 2) break;
 			if (iline == 1) {	//the second atom will specify only the bond length
 				con1 = 1;
 			} else {
-				if (iline == 2) {	//For the third atom the connectivity is optional
-					if ((readCount >= 5)&&(readCount <=7)) {
-						con1 = 2;
-						con2 = 1;	//The default allows the connections to be assumed
-						if (readCount >= 6) {
-							con1 = (int) bondDihedral;
-							con2 = j3;
-						}
-					} else break;	//invalid line
-				}
+				if ((iline == 2) && //For the third atom the connectivity is optional
+					!MOPacInternals::ThirdAtomConnections(readCount, bondDihedral, j3, con1, con2))
+					break; //invalid line
 			}
 			if (bondLength < 0.0) break;
 			con1--;

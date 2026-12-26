@@ -46,6 +46,8 @@ class MOPacInternals {
 		std::vector<char>	Type;				///< The type of each internal coordinate
 		long		Count = 0;			///< Internal coordinate count
 		long Capacity(void) const {return static_cast<long>(ConnectionAtoms.size());};
+		bool ConnectionsAreValid(long theAtom) const;
+
 	public:
 		/**
 		 * Constructor.
@@ -163,13 +165,30 @@ class MOPacInternals {
 		 */
 		void AddInternalCoordinate(long whichAtom, long connectedAtom, short type, float value);
 		/**
+		 * The connections of the third atom of a MOPAC z-matrix, which a line may leave
+		 * out: the atom is then bonded to the second and makes its angle with the first.
+		 * The numbers are as in the file, counted from 1, and are not checked.
+		 * @param fields How many of the line's ten fields (label, bond, flag, angle, flag,
+		 *		dihedral, flag and three connections) were read.
+		 * @param dihedral The sixth field: in a line of up to seven fields it is the
+		 *		first connection.
+		 * @param dihedralFlag The seventh field: likewise the second connection.
+		 * @param con1 The first connection; holds the eighth field on entry.
+		 * @param con2 The second connection; holds the ninth field on entry.
+		 * @return false if the line does not have a valid number of fields.
+		 */
+		static bool ThirdAtomConnections(int fields, float dihedral, int dihedralFlag, int & con1,
+										 int & con2);
+		/**
 		 * Set an internal coordinate connection index. 
 		 * @param i The desired atom.
 		 * @param part 0 for bond atom, 1 for bond angle atom, 2 for dihedral atom.
 		 * @param j The new target atom index.
 		 */
 		inline void SetConnection(long i, short part, long j) {
-			if ((i>=0)&&(i<Count)&&(part>=0)&&(part<3)) ConnectionAtoms[3*i+part]=j;};
+			if ((i >= 0) && (3 * i < Count) && (part >= 0) && (part < 3))
+				ConnectionAtoms[3 * i + part] = j;
+		};
 		/**
 		 * Set an internal coordinate value. 
 		 * @param i The desired atom.

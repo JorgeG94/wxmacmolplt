@@ -1257,6 +1257,170 @@ static void CheckMOPACConnections() {
 	}
 }
 
+/// Moving an atom in the list leaves a z-matrix in which every atom names different
+/// atoms above it, still describes the same molecule, and keeps the connections that
+/// can be kept.
+static void CheckZMatrixReorder() {
+	const std::vector<CPoint3D> places = {CPoint3D(0.0f, 0.0f, 0.0f),   CPoint3D(1.4f, 0.1f, 0.0f),
+										  CPoint3D(2.1f, 1.3f, 0.2f),   CPoint3D(-0.6f, 0.8f, 0.5f),
+										  CPoint3D(-0.5f, -0.9f, 0.4f), CPoint3D(3.2f, 1.2f, 0.9f)};
+	const long atoms = static_cast<long>(places.size());
+	for (long from = 0; from < atoms; from++) {
+		for (long to = 0; to < atoms; to++) {
+			if (from == to) continue;
+			const std::string label =
+				"atom " + std::to_string(from) + " moved to " + std::to_string(to) + ": ";
+			MoleculeData data(NULL);
+			for (long i = 0; i < atoms; i++) data.NewAtom(static_cast<int>(6 + i), places[i]);
+			data.InitializeInternals();
+			data.GetInternalCoordinates()->CreateMOPacInternals(3 * atoms);
+			MOPacInternals & zmat = *data.GetInternalCoordinates()->GetMOPacStyle();
+			zmat.GuessInit(&data);
+			std::vector<std::vector<long>> before(
+				atoms); // the connections of each element, as elements
+			const auto element = [&data](long atom) {
+				return data.GetCurrentFramePtr()->GetAtomType(atom) - 6;
+			};
+			for (long i = 1; i < atoms; i++)
+				for (short part = 0; part < std::min(i, 3L); part++)
+					before[i].push_back(element(zmat.GetConnection(i, part)));
+
+			data.ReorderAtomList(from, to);
+
+			std::vector<long> position(atoms);
+			for (long i = 0; i < atoms; i++) position[element(i)] = i;
+			bool valid = true, kept = true;
+			for (long i = 1; i < atoms; i++) {
+				std::vector<long> now;
+				for (short part = 0; part < std::min(i, 3L); part++) {
+					const long connection = zmat.GetConnection(i, part);
+					valid = valid && connection >= 0 && connection < i &&
+							std::find(now.begin(), now.end(), connection) == now.end();
+					now.push_back(connection);
+				}
+				const std::vector<long> & old = before[element(i)];
+				bool keep = old.size() >= now.size();
+				for (std::size_t part = 0; keep && part < now.size(); part++)
+					keep = position[old[part]] < i;
+				for (std::size_t part = 0; keep && part < now.size(); part++)
+					kept = kept && now[part] == position[old[part]];
+			}
+			Check(valid, label + "each atom names different atoms above it");
+			Check(kept, label + "connections that are still possible are kept");
+			if (!valid) continue;
+
+			zmat.InternalsToCartesians(&data, gPreferences, 0);
+			float worst = 0.0f;
+			for (long i = 0; i < atoms; i++) {
+				for (long j = 0; j < i; j++) {
+					CPoint3D a, b;
+					data.GetCurrentFramePtr()->GetAtomPosition(i, a);
+					data.GetCurrentFramePtr()->GetAtomPosition(j, b);
+					const float expected = (places[element(i)] - places[element(j)]).Magnitude();
+					worst = std::max(worst, std::fabs((a - b).Magnitude() - expected));
+				}
+			}
+			Check(worst < 0.01f, label + "the z-matrix gives the same molecule (off by " +
+									 std::to_string(worst) + ")");
+		}
+	}
+}
+
+/// A z-matrix that does not cover every atom cannot place them: they stay.
+static void CheckZMatrixTooShort() {
+	MOPacInternals internals(6); // two atoms
+	internals.AddInternalCoordinate(1, 0, 0, 1.5f);
+	MoleculeData data(NULL);
+	Frame & frame = *data.GetCurrentFramePtr();
+	for (int i = 0; i < 3; i++) frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 2.0f * i));
+	long warnings = 0;
+	mmp::SetLogSink([&warnings](const mmp::LogRecord & record) {
+		if (record.level == mmp::LogLevel::Warning) warnings++;
+	});
+	internals.InternalsToCartesians(&data, gPreferences, 0);
+	mmp::SetLogSink(mmp::LogSink());
+	bool same = true;
+	for (int i = 0; i < 3; i++) {
+		CPoint3D position;
+		frame.GetAtomPosition(i, position);
+		same = same && position.x == 0.0f && position.y == 0.0f && position.z == 2.0f * i;
+	}
+	Check(same && warnings == 1, "a z-matrix with too few atoms moves none, with a warning");
+
+	internals.SetConnection(2, 0, 1); // past the coordinates in use: must not be written
+	Check(internals.GetConnection(1, 0) == 0, "a connection past those in use is not set");
+}
+
+/// The third line of a MOPAC z-matrix may leave its connections out, or give them
+/// as the other lines do; an unknown element ends the z-matrix.
+static void CheckMOPACThirdAtom() {
+	const auto place = [](const std::string & third, bool asFile) {
+		MoleculeData data(NULL);
+		const std::string lines = "O 0 0 0 0 0 0 0 0 0\nH 0.96 1 0 0 0 0 1 0 0\n" + third + "\n";
+		if (asFile) {
+			Progress progress;
+			FileReader reader(&data, gPreferences, &progress);
+			TextBuffer buffer("title\n\n\n" + lines);
+			reader.Read(&buffer.file, MOPACmopFile);
+		} else {
+			TextBuffer buffer(lines);
+			data.ParseMOPACZMatrix(&buffer.file, 3, gPreferences);
+		}
+		const Frame & frame = *data.GetCurrentFramePtr();
+		if (frame.GetNumAtoms() != 3) return -static_cast<int>(frame.GetNumAtoms());
+		CPoint3D third3, other;
+		frame.GetAtomPosition(2, third3);
+		for (int bonded = 1; bonded <= 2; bonded++) {
+			frame.GetAtomPosition(bonded - 1, other);
+			if (std::fabs((third3 - other).Magnitude() - 1.1f) < 1e-3f) return bonded;
+		}
+		return 0;
+	};
+	for (const bool asFile : {false, true}) {
+		const std::string name = asFile ? "MOPAC file: " : "MOPAC z-matrix: ";
+		Check(place("H 1.1 1 104.5 1 0 0 1 2 0", asFile) == 1, name + "ten fields, bonded to 1");
+		Check(place("H 1.1 1 104.5 1 0 0 2 1 0", asFile) == 2, name + "ten fields, bonded to 2");
+		Check(place("H 1.1 1 104.5 1 0 0 2 1", asFile) == 2, name + "nine fields, bonded to 2");
+		Check(place("H 1.1 1 104.5 1 1 2", asFile) == 1, name + "seven fields, bonded to 1");
+		Check(place("H 1.1 1 104.5 1", asFile) == 2, name + "five fields, bonded to 2");
+		Check(place("H 1.1 1 104.5 1 0 0 2", asFile) == -2, name + "eight fields are refused");
+		Check(place("Qq 1.1 1 104.5 1 0 0 1 2 0", asFile) == -2,
+			  name + "an unknown element ends it");
+	}
+}
+
+/// Modes without all their vectors are left out of a CML file, whose reader would
+/// refuse them; the rest of the molecule is written.
+static void CheckCMLIncompleteModes() {
+	const std::string text = "$COORD\n1 0.0 0.0 0.0\n1 0.0 0.0 1.0\n$END\n"
+							 "$FREQ\na a\n100.0 200.0\n1 2 3 4 5 6\n7 8 9 10 11 12\n$END\n";
+	for (const std::size_t vectors : {4, 3, 0}) {
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(text);
+		reader.Read(&buffer.file, MolekelFile);
+		VibRec * vibs = data.GetCurrentFramePtr()->GetFrequencies();
+		if (!vibs || vibs->NormMode.size() != 4) {
+			Check(false, "incomplete modes: the input has two modes");
+			return;
+		}
+		vibs->NormMode.resize(vectors);
+		vibs->NormMode.shrink_to_fit();
+		vibs->Intensities.assign(1, 5.0f); // one of two
+		const std::string cml = Written([&data](BufferFile & file) {
+			data.WriteCMLFile(&file, gPreferences, NULL, true, true);
+		});
+		MoleculeData copy(NULL);
+		TextBuffer written(cml);
+		const long status = copy.OpenCMLFile(&written.file, gPreferences, NULL, &progress, false);
+		const VibRec * copied = copy.GetCurrentFramePtr()->GetFrequencies();
+		Check(status > 0 && copy.GetCurrentFramePtr()->GetNumAtoms() == 2 &&
+				  (copied != NULL) == (vectors == 4) && (!copied || copied->Intensities.empty()),
+			  "CML of two modes with " + std::to_string(vectors) + " of 4 vectors");
+	}
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1299,5 +1463,9 @@ int main(int argc, char ** argv) {
 	CheckZMatrixUpdatePastEnd();
 	CheckCMLZMatrixConnections();
 	CheckMOPACConnections();
+	CheckZMatrixReorder();
+	CheckZMatrixTooShort();
+	CheckMOPACThirdAtom();
+	CheckCMLIncompleteModes();
 	return gFailures ? 1 : 0;
 }
