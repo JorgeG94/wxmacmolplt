@@ -1,5 +1,6 @@
 // Tests for mmp::LongAt and friends (src/core/io/LineScan.h).
 
+#include "BFiles.h"
 #include "LineScan.h"
 
 #include <cstdio>
@@ -34,6 +35,14 @@ int main() {
 	std::strcpy(buffer, "SHORT");
 	Check(!mmp::LongAt(buffer, 10) && !mmp::WordAt(buffer, 10), "nothing past the end of the line");
 	Check(!mmp::LongAt(buffer, 5) && !mmp::LongAt(buffer, -1), "nothing at its end or before it");
+
+	Check(FindKeyWord("  scftyp=RHF", "SCFTYP=", 7) == 2, "a lower case line");
+	Check(FindKeyWord("  SCFTYP=RHF", "scftyp=", 7) == 2, "a lower case keyword");
+	Check(FindKeyWord("{\\rtf1\\ansi", "\\rtf", 4) == 1, "the start of an RTF file");
+	Check(FindKeyWord("aab", "AB", 2) == 1, "a match after a false start");
+	Check(FindKeyWord("@[`{", "`{", 2) == 2, "only letters have a case");
+	Check(FindKeyWord("SCF", "SCFTYP", 6) == -1 && FindKeyWord("", "A", 1) == -1,
+		  "a line shorter than the keyword");
 
 	if (failures) std::fprintf(stderr, "%d failures\n", failures);
 	return failures ? 1 : 0;
