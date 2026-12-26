@@ -136,6 +136,13 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_orbital_levels_test PRIVATE /WX)
     endif()
     add_test(NAME core/orbital-levels COMMAND core_orbital_levels_test)
+    # Quasi-atomic orbitals: what their labels say and which orbital each is bonded to.
+    add_executable(core_quasi_atomic_test tests/core/core_quasi_atomic_test.cpp)
+    target_link_libraries(core_quasi_atomic_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_quasi_atomic_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/quasi-atomic COMMAND core_quasi_atomic_test)
     # Fragments of metalquicha decks and FMO ids, and how they follow edits.
     add_executable(core_fragmentation_test tests/core/core_fragmentation_test.cpp)
     target_link_libraries(core_fragmentation_test PRIVATE macmolplt_core)

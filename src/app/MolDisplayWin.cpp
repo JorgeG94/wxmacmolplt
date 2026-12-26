@@ -3199,6 +3199,14 @@ void MolDisplayWin::OrbitalSurfaceChanged() {
 	UpdateModelDisplay();
 }
 
+void MolDisplayWin::ShowInSurfacesWindow(const Surface * surface) {
+	wxCommandEvent unused;
+	menuWindowSurfaces(unused);
+	Frame * frame = MainData->GetCurrentFramePtr();
+	for (long i = 0; i < frame->GetNumSurfaces(); i++)
+		if (frame->GetSurface(i) == surface) surfacesWindow->ShowSurface(i);
+}
+
 void MolDisplayWin::ShowFragments(bool colorByFragment, const std::vector<long> & picked) {
 	SetFragmentView(colorByFragment, picked);
 	glCanvas->Draw();
