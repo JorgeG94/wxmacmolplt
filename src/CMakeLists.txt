@@ -14,6 +14,7 @@ add_library(macmolplt_core STATIC
     core/fragmenter/FragmenterPartition.cpp
     core/fragmenter/FragmenterRepair.cpp
     core/fragmenter/FragmenterSpatial.cpp
+    core/fragmenter/FrameFragmenter.cpp
     core/model/BondSites.cpp
     core/model/Camera.cpp
     core/model/AtomTypeList.cpp
@@ -79,6 +80,7 @@ add_library(macmolplt_core STATIC
     core/io/ProgramRunPlan.cpp
     core/io/writers/ExportText.cpp
     core/io/writers/ExportVRML.cpp
+    core/io/writers/MqcFragmentInput.cpp
     core/io/writers/MqcInputWriter.cpp
     core/io/writers/ProgramInput.cpp
     core/io/writers/TercoInputWriter.cpp
@@ -147,6 +149,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/fragmenter/FragmenterPartition.cpp
             core/fragmenter/FragmenterRepair.cpp
             core/fragmenter/FragmenterSpatial.cpp
+            core/fragmenter/FrameFragmenter.cpp
             core/model/EnergyMinimizer.cpp
             core/model/Fragmentation.cpp
             core/model/HessianModes.cpp
@@ -171,6 +174,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/ProgramRunPlan.cpp
             core/io/writers/ExportText.cpp
             core/io/writers/ExportVRML.cpp
+            core/io/writers/MqcFragmentInput.cpp
             core/io/writers/MqcInputWriter.cpp
             core/io/writers/ProgramInput.cpp
             core/io/writers/TercoInputWriter.cpp

@@ -514,6 +514,11 @@ InputGeometry InputGeometryOf(const Frame & frame) {
 		geometry.coordinates.push_back(AsWritten(atom.Position.z));
 	}
 	const std::size_t left = frame.GetAtoms().size() - geometry.Atoms();
+	geometry.fragments = frame.GetFrameFragmentation();
+	if (left && !geometry.fragments.Empty())
+		for (long i = frame.GetNumAtoms() - 1; i >= 0; i--) // from the end, so that i holds
+			if (frame.GetAtom(i).IsEffectiveFragment() || frame.GetAtom(i).IsSIMOMMAtom())
+				geometry.fragments.DeleteAtom(i);
 	if (left) MMP_LOG_INFO("Input file: %zu fragment or MM atoms left out", left);
 	return geometry;
 }

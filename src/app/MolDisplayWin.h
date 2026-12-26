@@ -603,6 +603,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void ShowFragments(bool colorByFragment, const std::vector<long> & picked);
 		/// Call after changing fragments without changing atoms or bonds.
 		void FragmentsChanged();
+		/// Gives the current frame these fragments, or none, and shows them in
+		/// colour. Changes the document; can be undone while editing.
+		void SetFragments(const mmp::Fragmentation & fragmentation);
 		void CloseSurfacesWindow();
 		void CloseInputBuilderWindow();
 		void CloseZMatrixCalc();

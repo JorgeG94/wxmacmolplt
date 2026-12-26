@@ -411,8 +411,8 @@ void ProgramInputDialog::CreateControls() {
 	for (wxTextCtrl * text : {titleText_, scfIterationsText_, scfToleranceText_, dielectricText_,
 							  stepsText_, gradientText_, temperatureText_, pressureText_})
 		text->Bind(wxEVT_TEXT, &ProgramInputDialog::OnChange, this);
-	for (wxSpinCtrl * spin :
-		 {chargeSpin_, multiplicitySpin_, excitedCountSpin_, excitedTargetSpin_, symmetrySpin_}) {
+	for (wxSpinCtrl * spin : {chargeSpin_, multiplicitySpin_, excitedCountSpin_, excitedTargetSpin_,
+							  symmetrySpin_, levelSpin_}) {
 		spin->Bind(wxEVT_TEXT, &ProgramInputDialog::OnChange, this);
 		spin->Bind(wxEVT_SPINCTRL, &ProgramInputDialog::OnChange, this);
 	}
@@ -420,12 +420,13 @@ void ProgramInputDialog::CreateControls() {
 		 {cartesianCheck_, densityFittingCheck_, frozenCoreCheck_, excitedCheck_, nmrCheck_,
 		  couplingCheck_, polarizabilityCheck_, ramanCheck_, chargesCheck_, bondOrdersCheck_,
 		  fukuiCheck_, naturalCheck_, intrinsicCheck_, bondingCheck_, bondingEnergyCheck_,
-		  bondingMoldenCheck_, bondingCubeCheck_, relaxedCheck_})
+		  bondingMoldenCheck_, bondingCubeCheck_, relaxedCheck_, fragmentsCheck_})
 		check->Bind(wxEVT_CHECKBOX, &ProgramInputDialog::OnChange, this);
 	for (wxChoice * choice :
 		 {solvationChoice_, excitedMethodChoice_, excitedSpinChoice_, chargeSchemeChoice_,
 		  bondOrderSchemeChoice_, fukuiChoice_, localizationChoice_, targetChoice_, saddleChoice_,
-		  coordinatesChoice_, initialHessianChoice_, lineSearchChoice_, hessianChoice_})
+		  coordinatesChoice_, initialHessianChoice_, lineSearchChoice_, hessianChoice_,
+		  expansionChoice_})
 		choice->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnChange, this);
 	saveButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnSave, this);
 	copyButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnCopy, this);
@@ -524,6 +525,19 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 	calculation.Row(_("Multiplicity"), multiplicitySpin_);
 	titleText_ = text(calculation.Parent(), wxEmptyString);
 	calculation.Row(_("Title"), titleText_);
+
+	Group fragments(parent, sizer, _("Fragments"));
+	fragmentsBox_ = fragments.box;
+	fragmentsCheck_ = check(fragments.Parent(), wxEmptyString, false);
+	fragments.Row(fragmentsCheck_);
+	wxArrayString expansions;
+	expansions.Add(_("Many-body (MBE)"));
+	expansions.Add(wxT("FMO"));
+	expansionChoice_ = choice(fragments.Parent(), expansions);
+	fragments.Row(_("Expansion"), expansionChoice_);
+	levelSpin_ = spin(fragments.Parent(), 1, 10, defaults.fragments.level);
+	levelSpin_->SetToolTip(_("Most fragments computed together: 2 for pairs, 3 for triples"));
+	fragments.Row(_("Together at most"), levelSpin_);
 
 	Group scf(parent, sizer, _("SCF"));
 	scfBox_ = scf.box;
@@ -868,6 +882,7 @@ ProgramInputDialog::Shown ProgramInputDialog::Applicable() const {
 	shown.thermochemistry =
 		task == InputTask::Frequencies || task == InputTask::OptimizeAndFrequencies;
 	shown.symmetryNumber = terco;
+	shown.fragments = !terco;
 	return shown;
 }
 
@@ -875,6 +890,7 @@ void ProgramInputDialog::ShowOptions() {
 	const Shown shown = Applicable();
 	// Groups first: showing a group shows all that is in it.
 	wxSizer * options = options_->GetSizer();
+	options->Show(fragmentsBox_, shown.fragments, true);
 	options->Show(scfBox_, true, true);
 	options->Show(correlationBox_, shown.correlation, true);
 	options->Show(excitedBox_, shown.excitedStates, true);
@@ -910,7 +926,14 @@ void ProgramInputDialog::ShowOptions() {
 	}
 	if (shown.thermochemistry) row(symmetryLabel_, symmetrySpin_, shown.symmetryNumber);
 
+	const std::size_t count = geometry_.fragments.fragments.size();
+	fragmentsCheck_->SetLabel(count ? wxString::Format(_("Use the %zu fragments"), count)
+									: wxString(_("None: see Subwindow > Fragments")));
+	fragmentsCheck_->Enable(count > 0);
+
 	// Disabled: waits for another option of its group.
+	expansionChoice_->Enable(count && fragmentsCheck_->GetValue());
+	levelSpin_->Enable(count && fragmentsCheck_->GetValue());
 	scfFittingCombo_->Enable(densityFittingCheck_->GetValue());
 	dielectricText_->Enable(solvationChoice_->GetSelection() > 0);
 	for (wxWindow * control : std::initializer_list<wxWindow *>{
@@ -1088,6 +1111,14 @@ ProgramInputDialog::Settings ProgramInputDialog::ReadSettings() const {
 		if (shown.excitedTarget) whole(excitedTargetSpin_, _("State to follow"), states.target);
 	}
 
+	if (shown.fragments && !geometry_.fragments.Empty() && fragmentsCheck_->GetValue()) {
+		input.fragments.enabled = true;
+		input.fragments.expansion = expansionChoice_->GetSelection() == 1
+										? mmp::FragmentExpansion::Fmo
+										: mmp::FragmentExpansion::ManyBody;
+		whole(levelSpin_, _("Fragments computed together"), input.fragments.level);
+	}
+
 	ReadProperties(shown, input.properties);
 	if (shown.optimization) {
 		input.optimization = OptimizerChoices();
@@ -1182,7 +1213,14 @@ void ProgramInputDialog::FrameChanged() {
 
 	const bool moved =
 		geometry.elements != geometry_.elements || geometry.coordinates != geometry_.coordinates;
-	bool changed = moved || pageTexts_.empty();
+	const bool newFragments = !(geometry.fragments == geometry_.fragments);
+	bool changed = moved || newFragments || pageTexts_.empty();
+	if (newFragments) {
+		// Made or read to be used, with the expansion that fits their cuts.
+		const bool fragmented = !geometry.fragments.Empty();
+		fragmentsCheck_->SetValue(fragmented);
+		expansionChoice_->SetSelection(fragmented && !geometry.fragments.hydrogenCaps ? 1 : 0);
+	}
 	geometry_ = std::move(geometry);
 	if (moleculeCharge_ != charge) {
 		moleculeCharge_ = charge;

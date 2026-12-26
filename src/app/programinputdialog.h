@@ -84,6 +84,7 @@ private:
 		bool lineSearch = false;
 		bool thermochemistry = false;
 		bool symmetryNumber = false;
+		bool fragments = false;
 	};
 	/// The controls read into the library's settings.
 	struct Settings {
@@ -197,6 +198,11 @@ private:
 	wxSpinCtrl * chargeSpin_ = nullptr;
 	wxSpinCtrl * multiplicitySpin_ = nullptr;
 	wxTextCtrl * titleText_ = nullptr;
+
+	wxStaticBoxSizer * fragmentsBox_ = nullptr;
+	wxCheckBox * fragmentsCheck_ = nullptr;
+	wxChoice * expansionChoice_ = nullptr;
+	wxSpinCtrl * levelSpin_ = nullptr;
 
 	wxStaticBoxSizer * scfBox_ = nullptr;
 	wxCheckBox * densityFittingCheck_ = nullptr;
