@@ -107,6 +107,7 @@ enum MMP_EventID {
 	MMP_NEWFRAME,
 	MMP_COPYCOORDS,
 	MMP_COPYNWCOORDS,
+	MMP_COPYIMAGE,
 	MMP_ENERGYEDIT,
 	MMP_SETBONDLENGTH,
 	MMP_DETERMINEPG,
@@ -414,7 +415,13 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void OnUndoUpdate( wxUpdateUIEvent& event );
 		void OnRedoUpdate( wxUpdateUIEvent& event );
 		void menuEditCut(wxCommandEvent &event);
+		/// Copies the coordinates as XYZ text
 		void menuEditCopy(wxCommandEvent &event);
+		/// Copies the display as an image
+		void menuEditCopyImage(wxCommandEvent & event);
+		/// Puts the current frame on the clipboard as XYZ text (the selected
+		/// atoms if there are any), and as CML for pasting into this program.
+		void CopyXYZ();
 		/// Callback for the GAMESS style copy coords menu item
 		void menuEditCopyCoordinates(wxCommandEvent &event);
 		/// Callback for the NWChem style copy coords menu item

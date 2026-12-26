@@ -71,6 +71,7 @@
 #include "Log.h"
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -390,9 +391,12 @@ void MolDisplayWin::createMenuBar(void) {
 	menuEdit->Append(wxID_REDO, wxT("&Redo\tCtrl+Shift+Z"));
 	menuEdit->AppendSeparator();
 	menuEdit->Append(wxID_CUT, wxT("Cu&t\tCtrl+X"));
-	menuEdit->Append(wxID_COPY, wxT("&Copy\tCtrl+C"), wxT("Copy the display as an image"));
-	menuEdit->Append(MMP_COPYCOORDS, wxT("Copy Coordinates"), wxT("Copy the current set of coordinates as plain text in GAMESS style"));
+	menuEdit->Append(wxID_COPY, wxT("&Copy\tCtrl+C"), wxT("Copy the coordinates in XYZ format"));
+	menuEdit->Append(MMP_COPYCOORDS, wxT("Copy GAMESS Coordinates"),
+					 wxT("Copy the current set of coordinates as plain text in GAMESS style"));
 	menuEdit->Append(MMP_COPYNWCOORDS, wxT("Copy NWChem Coordinates"), wxT("Copy the current set of coordinates as plain text in NWChem style"));
+	menuEdit->Append(MMP_COPYIMAGE, wxT("Copy &Image\tShift+Ctrl+C"),
+					 wxT("Copy the display as an image"));
 	menuEdit->Append(wxID_PASTE, wxT("&Paste\tCtrl+V"));
 	menuEdit->Append(wxID_CLEAR, wxT("&Delete\tDel"));
 	menuEdit->AppendSeparator();
@@ -563,6 +567,7 @@ void MolDisplayWin::ClearMenus(void) {
 	/* menuEdit->Enable(wxID_COPY, false); */
 	menuEdit->Enable(MMP_COPYCOORDS, false);
 	menuEdit->Enable(MMP_COPYNWCOORDS, false);
+	menuEdit->Enable(MMP_COPYIMAGE, false);
 	/* menuEdit->Enable(wxID_CLEAR, false); */
 
 	menuView->Enable(MMP_SHOWMODE, false);
@@ -1666,39 +1671,45 @@ void MolDisplayWin::menuEditCut(wxCommandEvent &/*event*/) {
 
 void MolDisplayWin::menuEditCopy(wxCommandEvent &/*event*/) {
 	StopAnimations();
-	//Put the image onto the clipboard
+	CopyXYZ();
+}
+
+void MolDisplayWin::CopyXYZ() {
+	auto comp = std::make_unique<wxDataObjectComposite>();
+	const std::string xyz = mmp::XYZText(*MainData->GetCurrentFramePtr(), mHighliteState);
+	comp->Add(new wxTextDataObject(wxString::FromUTF8(xyz)), true); // takes ownership
+
+	//Next add a CML version for internal pasting, which keeps the bonds
+	try {
+		//First get the size needed for the buffer
+		BufferFile sizer(static_cast<char *>(NULL), 0);
+		sizer.SetOutput(false); //no actual writing, just keep track of the total size
+		std::string CML(MainData->WriteCMLFile(&sizer, Prefs, NULL, false, true), '\0');
+		BufferFile buffer(CML.data(), static_cast<long>(CML.size()));
+		MainData->WriteCMLFile(&buffer, Prefs, NULL, false, true);
+		comp->Add(new wxCMLDataObject(std::move(CML)), false); // takes ownership
+	} catch (const MemoryError &) {
+		MMP_LOG_CAUGHT("copying the molecule as CML");
+	} catch (const FileError &) { //This shouldn't happen
+		MMP_LOG_CAUGHT("copying the molecule as CML");
+	}
+
 	if (wxTheClipboard->Open()) {
-		wxDataObjectComposite * comp = new wxDataObjectComposite();
-		const wxImage canvasImage = glCanvas->getImage(0,0);
-		if (!canvasImage.IsOk()) {
-			wxLogError(_("Unable to render the image: the graphics driver does not "
-						 "support offscreen rendering."));
-			delete comp;
-			wxTheClipboard->Close();
-			return;
-		}
-		comp->Add(new wxBitmapDataObject(canvasImage), true);
-		
-		//Next add a CML version for internal pasting
-		BufferFile *Buffer=NULL;
-		std::string CML;
-		try {	//First get the size needed for the buffer
-			Buffer = new BufferFile(static_cast<char *>(NULL), 0);
-			Buffer->SetOutput(false);	//no actual writing, just keep track of the total size
-			long datalength = MainData->WriteCMLFile(Buffer, Prefs, NULL, false, true);
-			delete Buffer;
-			Buffer = NULL;
-			CML.resize(datalength);
-			Buffer = new BufferFile(CML.data(), datalength);
-			MainData->WriteCMLFile(Buffer, Prefs, NULL, false, true);
-			
-			comp->Add(new wxCMLDataObject(CML), false);
-		} catch (const MemoryError &) {
-			if (Buffer) delete Buffer;
-		} catch (const FileError &) { //This shouldn't happen
-			if (Buffer) delete Buffer;
-		}
-		wxTheClipboard->SetData(comp);
+		wxTheClipboard->SetData(comp.release()); // takes ownership
+		wxTheClipboard->Close();
+	}
+}
+
+void MolDisplayWin::menuEditCopyImage(wxCommandEvent & /*event*/) {
+	StopAnimations();
+	const wxImage canvasImage = glCanvas->getImage(0, 0);
+	if (!canvasImage.IsOk()) {
+		wxLogError(_("Unable to render the image: the graphics driver does not "
+					 "support offscreen rendering."));
+		return;
+	}
+	if (wxTheClipboard->Open()) {
+		wxTheClipboard->SetData(new wxBitmapDataObject(canvasImage)); // takes ownership
 		wxTheClipboard->Close();
 	}
 }
@@ -4276,6 +4287,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (wxID_COPY,            MolDisplayWin::menuEditCopy)
 	EVT_MENU (MMP_COPYCOORDS,       MolDisplayWin::menuEditCopyCoordinates)
 	EVT_MENU (MMP_COPYNWCOORDS,		MolDisplayWin::menuEditCopyNWChemCoordinates)
+	EVT_MENU(MMP_COPYIMAGE, MolDisplayWin::menuEditCopyImage)
 	EVT_MENU (wxID_PASTE,           MolDisplayWin::menuEditPaste)
 	EVT_UPDATE_UI(wxID_PASTE,       MolDisplayWin::OnPasteUpdate)
 	EVT_MENU (wxID_CLEAR,           MolDisplayWin::menuEditClear)
