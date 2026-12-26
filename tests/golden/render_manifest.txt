@@ -24,6 +24,9 @@ samples/water.log|orbital-2d-wide|water-orbital-2d-wide|800x600
 # Selection highlighting (atoms 0 and 1 selected) and symmetry editing (the
 # symmetry dependent atom is a ghost)
 tests/golden/inputs/ethanol.pdb|highlight|ethanol-pdb-highlight|800x600
+# The same with those atoms ringed, as for a peak of the NMR spectrum
+tests/golden/inputs/ethanol.pdb|highlight-halo|ethanol-pdb-highlight-halo|800x600
+tests/golden/inputs/ethanol.pdb|highlight-halo+wireframe|ethanol-pdb-highlight-halo-wireframe|800x600
 samples/water.log|symmetry-edit|water-symmetry-edit|800x600
 # Hydrogen bonds (dotted chains of spheres): water trimer next to formamide
 tests/golden/inputs/gamess/exam30.log|hbonds|exam30-hbonds|800x600

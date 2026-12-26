@@ -964,7 +964,8 @@ std::vector<std::string> PublicationImageOmissions(const Scene & scene) {
 	add(anyAtom([](const SceneAtom & a) { return a.visible && a.ghost; }), "symmetry ghost atoms");
 	add(anyAtom([](const SceneAtom & a) { return a.visible && a.subdued; }) ||
 			std::any_of(scene.bonds.begin(), scene.bonds.end(),
-						[](const SceneBond & b) { return b.visible && b.subdued; }),
+						[](const SceneBond & b) { return b.visible && b.subdued; }) ||
+			!scene.atomHalos.empty(),
 		"selection highlights");
 	return missing;
 }

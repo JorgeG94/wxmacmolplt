@@ -64,7 +64,8 @@ Styles are the ones `ApplyRenderStyle` in `src/app/main.cpp` accepts:
 
 - Molecule: `default` (also `ballstick`), `wireframe`, `labels`, `vibration`
   (arrows of the last normal mode), `gradient`, `highlight` (atoms 0 and 1
-  selected, highlighting on) and `symmetry-edit` (symmetry editing on, for a
+  selected, highlighting on), `highlight-halo` (those atoms ringed too, as for
+  a peak of the NMR spectrum) and `symmetry-edit` (symmetry editing on, for a
   file with a point group).
 - Restyle surfaces already in the file (log files have none, so these render
   like `default`): `surface-solid`, `surface-wire`, `surface-transparent`.

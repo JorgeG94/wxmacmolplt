@@ -141,19 +141,22 @@ static bool ApplyBaseRenderStyle(MolDisplayWin * win, const wxString & style) {
 		}
 		vibrations->CurrentMode = vibrations->GetNumModes() - 1;
 		data->SetDrawMode(true);
-	} else if (value == "highlight") {
+	} else if (value == "highlight" || value == "highlight-halo") {
 		// Atoms 0 and 1 selected with highlighting on: the others are subdued.
+		// With halos too, as the Spectra window shows the atoms of an NMR line.
 		prefs->DrawWireFrame(false);
 		prefs->ShowAtomicSymbolLabels(false);
 		prefs->ShowAtomNumberLabels(false);
 		Frame * frame = data ? data->GetCurrentFramePtr() : NULL;
 		if (!frame || frame->GetNumAtoms() < 3) {
-			fprintf(stderr, "render-image: style 'highlight' needs three atoms\n");
+			fprintf(stderr, "render-image: style '%s' needs three atoms\n",
+					(const char *)style.mb_str(wxConvUTF8));
 			return false;
 		}
 		frame->SetAtomSelection(0, true);
 		frame->SetAtomSelection(1, true);
 		win->SetHighliteMode(true);
+		if (value == "highlight-halo") win->ShowAtomHalos({0, 1});
 	} else if (value == "symmetry-edit") {
 		// Symmetry editing on, through the menu handler. The symmetry unique
 		// atoms are those GenerateSymmetryUniqueAtoms finds for the file's

@@ -776,6 +776,9 @@ void GLRenderBackend::DrawFrame(const Scene & scene, const Camera & camera,
 		glUseProgram(0);
 	}
 
+	// Not in the pass that draws the shadow map: a halo casts no shadow.
+	if (shaderProgram_ == 0 || do_shader) DrawAtomHalos(scene);
+
 	const std::vector<SceneAnnotation> & annotations = scene.annotations;
 	if (!annotations.empty()) {
 		glMatrixMode(GL_TEXTURE);
@@ -1280,6 +1283,25 @@ void GLRenderBackend::SortTransparentTriangles(const Matrix4D & rotation) {
 void GLRenderBackend::DrawTransparentTriangles() {
 	renderCache_->DrawTransparent(transparentTriangles_.get(), transparentOrder_.get(),
 								  transparentCount_);
+}
+
+/// Call without a shader: halos are not lit. Only the inside of each sphere, the half behind the atom, is drawn: the depth
+/// test then leaves a ring around the atom.
+void GLRenderBackend::DrawAtomHalos(const Scene & scene) {
+	if (scene.atomHalos.empty()) return;
+	glPushAttrib(GL_ENABLE_BIT | GL_POLYGON_BIT | GL_CURRENT_BIT);
+	glDisable(GL_LIGHTING);
+	glEnable(GL_CULL_FACE);
+	glCullFace(GL_FRONT);
+	for (const SceneAtomHalo & halo : scene.atomHalos) {
+		SetSceneColor(halo.color);
+		glPushMatrix(); // halo
+		glTranslatef(halo.position.x, halo.position.y, halo.position.z);
+		glScalef(halo.radius, halo.radius, halo.radius);
+		glCallList(sphereList_);
+		glPopMatrix(); // halo
+	}
+	glPopAttrib();
 }
 
 void GLRenderBackend::DrawMoleculeCoreGL(const Scene & scene, const Camera & camera) {

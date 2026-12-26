@@ -284,6 +284,7 @@ atoms and bonds (`src/core/model/PublicationImage.cpp`); it does not implement
 | Hydrogen bonds | `DrawHydrogenBond` | dashed |
 | EFP fragments, EFP wireframe | `DrawMoleculeCoreGL` | `ShowEFPWireFrame` |
 | Selection highlight | `patterns.h` stipple | needs a shader effect instead of stipple |
+| Halos around the atoms of an NMR peak | `DrawAtomHalos` | `SceneAtomHalo` records; flat inside faces of a larger sphere |
 | Atom labels: symbol, number, custom | `DrawLabel`, `GLTextRenderer` | stage 5 |
 | Annotations: length, angle, dihedral, marker | `Annotation*::draw` | text + lines |
 | Axes, symmetry elements | `AddAxisGL`, `AddSymmetryOperators` | |

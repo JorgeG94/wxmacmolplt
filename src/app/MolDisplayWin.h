@@ -312,6 +312,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// How fragments are shown: view state, not part of the document.
 		bool mColorByFragment = false;
 		std::vector<long> mPickedFragments;
+		std::vector<long> mHaloAtoms;
 		bool stale_click;
 		wxToolBar *toolbar;
 		bool mAltModifyingToolBar;
@@ -702,6 +703,9 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		const std::vector<long> & PickedFragments() const { return mPickedFragments; }
 		/// The fragment part of the display state, for pictures of the view.
 		SceneDisplayState FragmentDisplayState() const;
+		/// Rings these atoms of the current frame (SceneDisplayState::
+		/// haloAtoms), or none, and has the canvas repainted if that is a change.
+		void ShowAtomHalos(const std::vector<long> & atoms);
 		void SelectionChanged(bool mode);
 		/// Tells the Spectra window alone that the selected atoms changed, for
 		/// the Coordinates window, whose grid SelectionChanged would rewrite.

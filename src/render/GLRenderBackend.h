@@ -56,6 +56,7 @@ private:
 	void DrawLabel(const Scene & scene, const Camera & camera);
 	void SortTransparentTriangles(const Matrix4D & rotation);
 	void DrawTransparentTriangles();
+	void DrawAtomHalos(const Scene & scene);
 	void DrawMoleculeCoreGL(const Scene & scene, const Camera & camera);
 	void AddAxisGL(const Scene & scene);
 	void AddSymmetryOperators(const Scene & scene);

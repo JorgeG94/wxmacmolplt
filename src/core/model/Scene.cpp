@@ -486,6 +486,14 @@ std::string Scene::Dump(void) const {
 			out << "\n";
 		}
 	}
+	// Only when there are any, for the same reason.
+	for (const SceneAtomHalo & halo : atomHalos) {
+		out << "atom_halo " << halo.atomIndex << " position ";
+		DumpPoint(out, halo.position);
+		out << " radius " << halo.radius << " color ";
+		DumpColor(out, halo.color);
+		out << "\n";
+	}
 	return out.str();
 }
 
@@ -556,6 +564,13 @@ const float kCappedCutGap = 0.34f;
 const float kCapInGap = 0.62f;
 /// Cap radius in bond radii.
 const float kCapRadius = 1.9f;
+/// Width of the ring of a SceneAtomHalo, in Angstrom: the same for every
+/// element, so that it shows on hydrogens too.
+const float kHaloWidth = 0.09f;
+/// Its inner radius where no sphere is drawn, in sphere radii.
+const float kHaloWireframe = 0.5f;
+/// Magenta: no common element's colour, and clear on white and on black.
+const SceneColor kHaloColor{1.0f, 0.0f, 0.75f, 1.0f};
 
 SceneAtom MakeAtom(long index, const mpAtom & atom, const WinPrefs & prefs,
 				   const SceneDisplayState & state) {
@@ -664,6 +679,7 @@ void SetSceneStyle(const WinPrefs & prefs, const SceneDisplayState & state, Scen
 	scene.showBondSites = state.showBondSites;
 	scene.colorByFragment = state.colorByFragment;
 	scene.pickedFragments = state.pickedFragments;
+	scene.haloAtoms = state.haloAtoms;
 }
 
 bool SameColor(const SceneColor & a, const SceneColor & b) {
@@ -713,6 +729,7 @@ Scene SceneBuilder::BuildMolecularGeometry(const MoleculeData & data, const WinP
 
 	if (scene.colorByFragment) ColorFragments(data, *frame, scene);
 	if (scene.showBondSites) AddBondSites(*frame, scene);
+	AddAtomHalos(scene);
 	return scene;
 }
 
@@ -837,6 +854,22 @@ void SceneBuilder::ColorFragments(const MoleculeData & data, const Frame & frame
 		cap.radius = bond.radius * kCapRadius;
 		cap.color = kCapColor;
 		scene.fragmentCaps.push_back(cap);
+	}
+}
+
+void SceneBuilder::AddAtomHalos(Scene & scene) {
+	for (const SceneAtom & atom : scene.atoms) {
+		if (!atom.visible || atom.ghost ||
+			std::find(scene.haloAtoms.begin(), scene.haloAtoms.end(), atom.index) ==
+				scene.haloAtoms.end())
+			continue;
+		SceneAtomHalo halo;
+		halo.atomIndex = atom.index;
+		halo.position = atom.position;
+		// In wireframe, where no sphere is drawn, a disk behind the atom's place.
+		halo.radius = std::max(atom.drawnRadius, kHaloWireframe * atom.sphereRadius) + kHaloWidth;
+		halo.color = kHaloColor;
+		scene.atomHalos.push_back(halo);
 	}
 }
 

@@ -110,6 +110,38 @@ int main(int argc, char ** argv) {
 	}
 	Check(bondsOk, "bonds to a ghost are not pickable and are capped at the ghost");
 
+	// Halos ring the atoms asked for, outside their spheres, and no other.
+	Check(plain.atomHalos.empty() && plain.Dump().find("atom_halo") == std::string::npos,
+		  "without display state there are no halos");
+	SceneBuilderTestAccess::Atom(*frame, 1).IsSymmetryUnique(true);
+	state = SceneDisplayState();
+	state.haloAtoms = {2, 0, frame->GetNumAtoms(), -1}; // the last two are no atoms
+	Scene ringed = SceneBuilder::BuildMolecularGeometry(data, *gPreferences, state);
+	Check(ringed.atomHalos.size() == 2 && ringed.atomHalos[0].atomIndex == 0 &&
+			  ringed.atomHalos[1].atomIndex == 2,
+		  "halos of the atoms asked for, by atom index");
+	bool outside = true;
+	for (const SceneAtomHalo & halo : ringed.atomHalos) {
+		const SceneAtom & atom = ringed.atoms[static_cast<size_t>(halo.atomIndex)];
+		outside = outside && halo.radius > atom.drawnRadius && halo.position.x == atom.position.x &&
+				  halo.position.y == atom.position.y && halo.position.z == atom.position.z;
+	}
+	Check(outside, "a halo is around its atom and larger");
+	Check(!ringed.atoms[1].subdued && ringed.Dump().find("atom_halo 2 ") != std::string::npos,
+		  "halos subdue nothing and are in the dump");
+	WinPrefs wire = *gPreferences;
+	wire.DrawWireFrame(true);
+	const Scene thin = SceneBuilder::BuildMolecularGeometry(data, wire, state);
+	Check(thin.atomHalos.size() == 2 && thin.atomHalos[0].radius > thin.atoms[0].drawnRadius,
+		  "wireframe has halos too");
+	SceneBuilderTestAccess::Atom(*frame, 0).SetInvisibility(true);
+	SceneBuilderTestAccess::Atom(*frame, 2).IsSymmetryUnique(false);
+	state.symmetryEdit = true;
+	Check(SceneBuilder::BuildMolecularGeometry(data, *gPreferences, state).atomHalos.empty(),
+		  "hidden atoms and symmetry ghosts have no halo");
+	SceneBuilderTestAccess::Atom(*frame, 0).SetInvisibility(false);
+	SceneBuilderTestAccess::Atom(*frame, 2).IsSymmetryUnique(true);
+
 	// A single bond built for the preview matches the same bond in the scene.
 	const Bond & first = SceneBuilderTestAccess::GetBond(*frame, plain.bonds[0].index);
 	const Scene preview = SceneBuilder::BuildBond(first, SceneBuilderTestAccess::Atom(*frame, first.Atom1),
