@@ -15,6 +15,7 @@
 			<li><a href="#frequencies">Frequencies</a>
 			<li><a href="#IB">Input Builder</a>
 			<li><a href="#Fragments">Fragments</a>
+			<li><a href="#Orbitals">Orbitals</a>
 			<li><a href="#Surfaces">Surfaces</a>
 			<li><a href="#Preferences">Preferences</a>
 		</ul>
@@ -77,6 +78,11 @@
 			Fragments<a name="Fragments"></a>:</h3>
 		<p>For a fragmented calculation (a metalquicha input or output, or a GAMESS FMO input) <i>View &gt; Color by Fragment</i> gives every fragment its own color. An atom in several fragments is slate gray and an atom in none keeps its element color. A bond the fragmentation cuts is drawn with a gap.</p>
 		<p><i>Subwindow &gt; Fragments</i> lists each fragment with its formula, size, charge, multiplicity and number of cut bonds. Select rows to look at those fragments alone: the rest turns light gray and, where metalquicha closes a cut bond with a hydrogen, a small white sphere marks it (a symbol, not the hydrogen's computed position). With no row selected all fragments are shown. The window warns about cut bonds that the input deck does not list in its connectivity, since metalquicha adds no hydrogen there. None of this changes the file.</p>
+		<h3>
+			<hr>
+			Orbitals<a name="Orbitals"></a>:</h3>
+		<p><i>Subwindow &gt; Orbitals</i> lists the molecular orbitals of the current frame by energy and draws the HOMO. Select another row, or use the arrow keys or the buttons, to draw that orbital instead. For an unrestricted calculation choose the alpha or beta orbitals above the list. Empty orbitals are gray. Orbitals with fractional occupations, such as natural orbitals, have no HOMO or LUMO.</p>
+		<p>The isovalue slider makes the surface larger (left) or smaller (right). The orbital is a surface of the frame named &quot;Orbitals window&quot;: it stays when the window is closed, and <i>More Options</i> opens it in the Surfaces window to change its colors, transparency or grid.</p>
 		<h3>
 			<hr>
 			Surfaces<a name="Surfaces"></a>:<img src="2D_Orbital_Dialog.gif" width=630 height=586 x-sas-useimagewidth x-sas-useimageheight align=right></h3>

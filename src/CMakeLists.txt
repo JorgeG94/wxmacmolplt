@@ -51,6 +51,7 @@ add_library(macmolplt_core STATIC
     core/quantum/GaussHermite.cpp
     core/quantum/MEP.cpp
     core/quantum/RysPolynomial.cpp
+    core/quantum/OrbitalLevels.cpp
     core/quantum/SphericalToCartesian.cpp
     core/quantum/SurfaceBase.cpp
     core/quantum/SurfaceUpdate.cpp
@@ -204,6 +205,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/CMLNames.cpp
             core/quantum/BasisSet.cpp
             core/quantum/DataClasses.cpp
+            core/quantum/OrbitalLevels.cpp
             core/quantum/SphericalToCartesian.cpp
             core/quantum/SurfaceBase.cpp
             core/quantum/Orb2DSurface.cpp
@@ -264,6 +266,7 @@ set(MMP_SOURCES
     app/setscreenplane.cpp
     app/spectradialog.cpp
     app/fragmentsdialog.cpp
+    app/orbitalsdialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
     app/symmetrypointgroupdlg.cpp
@@ -346,7 +349,9 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/Camera.cpp
             app/main.cpp
             app/fragmentsdialog.cpp
+            app/orbitalsdialog.cpp
             app/fragmentsdialog.h
+            app/orbitalsdialog.h
             app/main.h
             app/MolDisplayWin.cpp
             app/MolDisplayWin.h
