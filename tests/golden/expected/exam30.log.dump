@@ -1310,7 +1310,7 @@ grid mep: points 15 13 6
 gamess_input:
   |  $CONTRL SCFTYP=RHF RUNTYP=GRADIENT EXETYP=RUN MAXIT=30 MULT=1 $END
   |  $SYSTEM TIMLIM=2 MEMORY=1000000 $END
-  |  $BASIS GBASIS=DH NDFUNC=1 NPFUNC=1 $END
+  |  $BASIS GBASIS=DH NDFUNC=1 NPFUNC=1 POLAR=DUNNING $END
   |  $SCF DIRSCF=.TRUE. $END
   |  $DATA 
   | formamide with three effective fragment waters

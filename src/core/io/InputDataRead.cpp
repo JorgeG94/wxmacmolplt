@@ -55,7 +55,8 @@ void MoleculeData::ReadBasisOptions(BufferFile * Buffer) {
 
 		LinePos = FindKeyWord(LineText, "POLAR", 5);
 		if (LinePos > -1) {
-			InputOptions->Basis->SetPolar(&(LineText[LinePos+6]));
+			if (const auto word = mmp::WordAt(LineText, LinePos + 6))
+				InputOptions->Basis->SetPolar(*word);
 		}
 
 		Buffer->GetLine(LineText);
