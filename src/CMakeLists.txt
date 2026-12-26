@@ -69,6 +69,7 @@ add_library(macmolplt_core STATIC
     core/io/CMLWrite.cpp
     core/io/Files.cpp
     core/io/StringFormat.cpp
+    core/io/DamagedFile.cpp
     core/io/LineScan.cpp
     core/io/InputData.cpp
     core/io/InputDataRead.cpp
@@ -171,6 +172,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/SceneSurfaceGeometry.cpp
             core/text/GlyphAtlas.cpp
             core/text/TextLayout.cpp
+            core/io/DamagedFile.cpp
             core/io/LineScan.cpp
             core/io/StringFormat.cpp
             core/io/ProgramRunPlan.cpp

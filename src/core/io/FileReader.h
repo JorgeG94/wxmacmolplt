@@ -20,6 +20,8 @@
 #include <map>
 #include <string>
 
+class DataError;
+class FileError;
 class MoleculeData;
 class WinPrefs;
 class Progress;
@@ -64,6 +66,11 @@ public:
 	 * @param flip Multiplier (1 or -1) for the IRC/DRC/trajectory x coordinate.
 	 * @param offset Added to that x coordinate.
 	 * @return The reader's result: > 0 on success, 0 on failure.
+	 *
+	 * A damaged or cut-off file is refused: DataError (or FileError at an
+	 * unexpected end) says what is wrong. The data read so far is then not to
+	 * be used, except that a failed append leaves the existing frames as they
+	 * were.
 	 */
 	long Read(BufferFile * Buffer, TextFileType type, bool append = false,
 			  long flip = 1, float offset = 0.0f);
@@ -143,7 +150,13 @@ public:
 	/// Open a metalquicha or terco file.
 	long OpenProgramFile(BufferFile * Buffer, TextFileType fileType);
 
+	/// What to tell the user about a file that Read() refused with this exception.
+	static std::string DamageMessage(const DataError & error);
+	static std::string DamageMessage(const FileError & error);
+
 private:
+	/// Read(), without undoing an append that fails.
+	long ReadAs(BufferFile * Buffer, TextFileType type, bool append, long flip, float offset);
 	/// Fill the molecule data from a parsed metalquicha or terco file.
 	void AddDocument(const mmp::program::Document & document);
 	long ParseSIMMOMLogFile(BufferFile * Buffer, long EnergyPos);

@@ -52,6 +52,10 @@
 #include <iostream>
 //using namespace std;
 #include <new>
+#include <algorithm>
+#include <memory>
+#include <set>
+#include <vector>
 
 #if defined(WIN32)
 #undef AddAtom
@@ -67,6 +71,14 @@ void FileError::WriteError(void) const {
 	else {
 		LogMessage("File System related error. Please report error number %d.", (int) Error);
 	}
+}
+std::string FileReader::DamageMessage(const DataError & error) {
+	return std::string("The file is damaged or incomplete: ") + error.what() + ".";
+}
+std::string FileReader::DamageMessage(const FileError & error) {
+	if (error.Error == eofErr)
+		return "The file is damaged or incomplete: it ends before its data does.";
+	return std::string("Error reading the file: ") + error.what() + ".";
 }
 bool FileReader::CanRead(TextFileType type) {
 	switch (type) {
@@ -86,6 +98,42 @@ bool FileReader::CanRead(TextFileType type) {
 }
 
 long FileReader::Read(BufferFile * Buffer, TextFileType type, bool append, long flip, float offset) {
+	if (!append) {
+		const long result = ReadAs(Buffer, type, false, flip, offset);
+		if (result <= 0 && !Aborted())
+			AbortOpen("The file is damaged or incomplete: what a file of its type starts with is "
+					  "missing.");
+		return result;
+	}
+
+	//Appending: a file that turns out to be damaged must not leave some of its points behind.
+	std::set<const Frame *> before;
+	for (const std::unique_ptr<Frame> & frame : MainData->Frames) before.insert(frame.get());
+	const Frame * const current = MainData->cFrame;
+	const std::vector<std::string> fragments = MainData->FragmentNames;
+	const auto undo = [&]() {
+		auto & frames = MainData->Frames;
+		frames.erase(std::remove_if(frames.begin(), frames.end(),
+									[&before](const std::unique_ptr<Frame> & frame) {
+										return before.count(frame.get()) == 0;
+									}),
+					 frames.end());
+		for (std::size_t i = 0; i < frames.size(); i++)
+			if (frames[i].get() == current) MainData->SelectFrame(i);
+		MainData->FragmentNames = fragments;
+	};
+	try {
+		const long result = ReadAs(Buffer, type, true, flip, offset);
+		if (result <= 0 || Aborted()) undo();
+		return result;
+	} catch (...) {
+		undo();
+		throw;
+	}
+}
+
+long FileReader::ReadAs(BufferFile * Buffer, TextFileType type, bool append, long flip,
+						float offset) {
 	switch (type) {
 		case kMolType:			return append ? 0 : OpenMolPltFile(Buffer);
 		case kGAMESSlogType:	return OpenGAMESSlog(Buffer, append, flip, offset);
@@ -139,9 +187,10 @@ long FileReader::ReadFile(const std::string & path) {
 		AbortOpen("Not enough memory to open the file.");
 	} catch (UserCancel &) {
 		AbortOpen("File open canceled by user");
-	} catch (FileError & e) {
-		e.WriteError();
-		AbortOpen("Error reading the file.");
+	} catch (const DataError & e) {
+		AbortOpen(DamageMessage(e).c_str());
+	} catch (const FileError & e) {
+		AbortOpen(DamageMessage(e).c_str());
 	} catch (...) {
 		MMP_LOG_CAUGHT("reading the file");
 		AbortOpen("Unknown error reading the file.");

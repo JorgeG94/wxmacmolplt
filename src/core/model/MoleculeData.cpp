@@ -12,6 +12,7 @@
 
 #include "Globals.h"
 #include "GlobalExceptions.h"
+#include "DamagedFile.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "Gradient.h"
@@ -44,12 +45,6 @@ bool ConnectionsAreEarlier(int atom, int con1, int con2, int con3) {
 		return (connection >= 0) && (connection < atom);
 	};
 	return earlier(con1) && ((atom < 2) || earlier(con2)) && ((atom < 3) || earlier(con3));
-}
-
-void WarnUnknownZMatrixElement(int atom, const char * label) {
-	MMP_LOG_WARNING("Z-matrix atom %d has an unknown element \"%s\"; "
-					"it and the atoms after it are ignored.",
-					atom + 1, label);
 }
 
 } // namespace
@@ -748,8 +743,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 	}
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
-	int iline=0;
-	const long firstAtom = cFrame->GetNumAtoms();
+	int iline = 0;
 	long StartPos = Buffer->GetFilePos();
 	Buffer->LocateKeyWord("$END", 4);
 	long EndPos = Buffer->GetFilePos();
@@ -800,13 +794,10 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) {
-			WarnUnknownZMatrixElement(iline, token);
-			break;
-		}
+		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
-			if (readCount < 2) break;
+			if (readCount < 3) mmp::RefuseLine(*Buffer, Line, "expected a bond length");
 			if (sscanf(bondText, "%f", &bondLength) != 1) {
 				//attempt to lookup the value in the map
 				char * s = bondText;
@@ -818,10 +809,11 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 				std::map<std::string, double>::iterator p = valueMap.find(s);
 				if (p != valueMap.end()) {
 					bondLength = flip * (*p).second;
-				} else break;	//missing key value
+				} else
+					mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 			}
 			if (iline >= 2) {
-				if (readCount < 4) break;
+				if (readCount < 5) mmp::RefuseLine(*Buffer, Line, "expected an angle");
 				if (sscanf(angleText, "%f", &bondAngle) != 1) {
 					//attempt to lookup the value in the map
 					char * s = angleText;
@@ -833,10 +825,11 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 					std::map<std::string, double>::iterator p = valueMap.find(s);
 					if (p != valueMap.end()) {
 						bondAngle = flip * (*p).second;
-					} else break;	//missing key value
+					} else
+						mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 				}
 				if (iline >= 3) {
-					if (readCount < 6) break;
+					if (readCount < 7) mmp::RefuseLine(*Buffer, Line, "expected a dihedral angle");
 					if (sscanf(dihedralText, "%f", &bondDihedral) != 1) {
 						//attempt to lookup the value in the map
 						char * s = dihedralText;
@@ -848,21 +841,18 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 						std::map<std::string, double>::iterator p = valueMap.find(s);
 						if (p != valueMap.end()) {
 							bondDihedral = flip * (*p).second;
-						} else break;	//missing key value
+						} else
+							mmp::RefuseLine(*Buffer, Line,
+											std::string("no value is given for ") + s);
 					}
 				}
 			}
-			if (bondLength < 0.0) break;
+			if (bondLength < 0.0) mmp::RefuseLine(*Buffer, Line, "the bond length is negative");
 			con1--;
 			con2--;
 			con3--;
-			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
-				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
-								"it and the atoms after it are ignored.",
-								iline + 1);
-				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
-				break;
-			}
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3))
+				mmp::RefuseLine(*Buffer, Line, "the atom refers to an atom that is not above it");
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength*unitConversion);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
@@ -871,8 +861,6 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 		}
 		iline++;
 	}
-	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }
@@ -945,9 +933,8 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		}
 		Buffer->SetFilePos(BlockStart);
 	}
-	
-	int iline=0;
-	const long firstAtom = cFrame->GetNumAtoms();
+
+	int iline = 0;
 	while ((Buffer->GetFilePos() < LastAtomPos)&&(iline<atmCount)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
 		char		token[kMaxLineLength], bondText[kMaxLineLength],
@@ -960,13 +947,10 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) {
-			WarnUnknownZMatrixElement(iline, token);
-			break;
-		}
+		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
-			if (readCount < 2) break;
+			if (readCount < 3) mmp::RefuseLine(*Buffer, Line, "expected a bond length");
 			if (sscanf(bondText, "%f", &bondLength) != 1) {
 				//attempt to lookup the value in the map
 				char * s = bondText;
@@ -978,10 +962,11 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 				std::map<std::string, double>::iterator p = valueMap.find(s);
 				if (p != valueMap.end()) {
 					bondLength = flip * (*p).second;
-				} else break;	//missing key value
+				} else
+					mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 			}
 			if (iline >= 2) {
-				if (readCount < 4) break;
+				if (readCount < 5) mmp::RefuseLine(*Buffer, Line, "expected an angle");
 				if (sscanf(angleText, "%f", &bondAngle) != 1) {
 					//attempt to lookup the value in the map
 					char * s = angleText;
@@ -993,10 +978,11 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 					std::map<std::string, double>::iterator p = valueMap.find(s);
 					if (p != valueMap.end()) {
 						bondAngle = flip * (*p).second;
-					} else break;	//missing key value
+					} else
+						mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 				}
 				if (iline >= 3) {
-					if (readCount < 6) break;
+					if (readCount < 7) mmp::RefuseLine(*Buffer, Line, "expected a dihedral angle");
 					if (sscanf(dihedralText, "%f", &bondDihedral) != 1) {
 						//attempt to lookup the value in the map
 						char * s = dihedralText;
@@ -1008,21 +994,18 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 						std::map<std::string, double>::iterator p = valueMap.find(s);
 						if (p != valueMap.end()) {
 							bondDihedral = flip * (*p).second;
-						} else break;	//missing key value
+						} else
+							mmp::RefuseLine(*Buffer, Line,
+											std::string("no value is given for ") + s);
 					}
 				}
 			}
-			if (bondLength < 0.0) break;
+			if (bondLength < 0.0) mmp::RefuseLine(*Buffer, Line, "the bond length is negative");
 			con1--;
 			con2--;
 			con3--;
-			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
-				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
-								"it and the atoms after it are ignored.",
-								iline + 1);
-				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
-				break;
-			}
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3))
+				mmp::RefuseLine(*Buffer, Line, "the atom refers to an atom that is not above it");
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
@@ -1031,8 +1014,6 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		}
 		iline++;
 	}
-	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 	Buffer->SetFilePos(EndPos);
@@ -1049,8 +1030,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 	}
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
-	int iline=0;
-	const long firstAtom = cFrame->GetNumAtoms();
+	int iline = 0;
 	long EndPos = Buffer->GetFileSize();
 	while ((Buffer->GetFilePos() < EndPos)&&(iline<nAtoms)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
@@ -1065,31 +1045,23 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 			   &bondDihedral, &j3, &con1, &con2, &con3);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) {
-			WarnUnknownZMatrixElement(iline, token);
-			break;
-		}
+		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
-			if (readCount < 2) break;
+			if (readCount < 2) mmp::RefuseLine(*Buffer, Line, "expected a bond length");
 			if (iline == 1) {	//the second atom will specify only the bond length
 				con1 = 1;
 			} else {
 				if ((iline == 2) && //For the third atom the connectivity is optional
 					!MOPacInternals::ThirdAtomConnections(readCount, bondDihedral, j3, con1, con2))
-					break; //invalid line
+					mmp::RefuseLine(*Buffer, Line, "the atom's connections are incomplete");
 			}
-			if (bondLength < 0.0) break;
+			if (bondLength < 0.0) mmp::RefuseLine(*Buffer, Line, "the bond length is negative");
 			con1--;
 			con2--;
 			con3--;
-			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
-				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
-								"it and the atoms after it are ignored.",
-								iline + 1);
-				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
-				break;
-			}
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3))
+				mmp::RefuseLine(*Buffer, Line, "the atom refers to an atom that is not above it");
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength*unitConversion);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
@@ -1099,8 +1071,6 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		}
 		iline++;
 	}
-		//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }

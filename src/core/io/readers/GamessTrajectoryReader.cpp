@@ -17,10 +17,12 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "LineScan.h"
 #include "myFiles.h"
 #include "StringFormat.h"
 #include "FileReader.h"
+#include "Log.h"
 #include <iostream>
 
 //#include "mat2quat.h"
@@ -39,6 +41,25 @@
 #undef AddAtom
 #endif
 
+namespace {
+
+/// The energy in the header line of an IRC point, just read from file; 0 if it has none.
+double ReadIRCEnergy(BufferFile & file, const char * header) {
+	const long at = FindKeyWord(header, "E=", 2);
+	if (at < 0) return 0.0;
+	const auto energy = mmp::DoubleAt(header, at + 2);
+	if (!energy) mmp::RefuseLine(file, header, "expected the energy of the IRC point");
+	return *energy;
+}
+
+/// Refuses the file if frame, a point of a log, has fewer atoms than the molecule.
+void RequireAllAtoms(const Frame & frame, long expected, const std::string & point) {
+	if (frame.GetNumAtoms() < expected)
+		throw DataError(point + " has " + std::to_string(frame.GetNumAtoms()) + " of " +
+						std::to_string(expected) + " atoms");
+}
+
+} // namespace
 
 long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, float offset)
 {
@@ -132,22 +153,22 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 				}
 			} else {
 				if (!ReadLongKeyword(LineText, "NAT", &NumAIAtoms))
-					LogMessage("Unable to locate NAT (ab initio atom count).");
+					mmp::RefuseLine(*Buffer, LineText, "expected the ab initio atom count NAT");
 				if (!ReadLongKeyword(LineText, "NFRG", &NumFragments))
-					LogMessage("Unable to locate NFRG (fragment count).");
+					mmp::RefuseLine(*Buffer, LineText, "expected the fragment count NFRG");
 				if (!ReadLongKeyword(LineText, "NQMMM", &NumMDAtoms))
-					LogMessage("Unable to locate NQMM (MM atom count).");
+					mmp::RefuseLine(*Buffer, LineText, "expected the MM atom count NQMMM");
 
 				//second line is the x-axis and total energy, either ttotal or stotal
 				//STOTAL=   1.49848 sqrt(amu)*bohr   tot. E=      -91.6219797490 Hartree
 				Buffer->GetLine(LineText);
 				if (runType == TypeOfRun::IRCRun) {
 					if (!ReadFloatKeyword(LineText, "STOTAL", &xvalue)) {
-						LogMessage("Unable to locate STOTAL in IRC data packet. Unable to position this packet in the sequence.");
+						mmp::RefuseLine(*Buffer, LineText, "expected the path length STOTAL");
 					}
 				} else { //MD and DRC spell it TTOTAL
 					if (!ReadFloatKeyword(LineText, "TTOTAL", &xvalue)) {
-						LogMessage("Unable to locate TOTAL in trajectory data packet. Unable to position this packet in the sequence.");
+						mmp::RefuseLine(*Buffer, LineText, "expected the time TTOTAL");
 					}
 				}
 				ReadDoubleKeyword(LineText, "TOT. E", totE);
@@ -195,14 +216,16 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 					switch (Buffer->LocateKeyWord(AIkeywords)) {
 						case 1:
 							Buffer->SkipnLines(1);
-							ParseGLogLine(Buffer, lFrame, NumAIAtoms, 10, &(MainData->MaxSize));
+							mmp::ReadGamessAtoms(*Buffer, *lFrame, NumAIAtoms, 10,
+												 MainData->MaxSize);
 							break;
 						case 2:
 							Buffer->SkipnLines(3); //just skip the header lines
-							ParseGLogLine(Buffer, lFrame, NumAIAtoms, 10, &(MainData->MaxSize));
+							mmp::ReadGamessAtoms(*Buffer, *lFrame, NumAIAtoms, 10,
+												 MainData->MaxSize);
 							break;
 						default:
-							LogMessage("Expected ab initio atoms, but unable to locate header.");
+							throw DataError("the coordinates of the last point are missing");
 					}
 				}
 				int fragkey;
@@ -247,7 +270,9 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 									//lines have format "label x, y, z"
 									if (sscanf(LineText, "%s %f %f %f", token, &pos.x, &pos.y,
 											   &pos.z) != 4)
-										throw DataError();
+										mmp::RefuseLine(
+											*Buffer, LineText,
+											"expected a fragment atom and its x, y and z");
 									int c = 0;
 									if ((token[0] == 'Z')||(token[0] == 'z')) c = 1;
 									if (!strcasecmp(&(token[c]), "O1")) AtomType = 8;
@@ -271,7 +296,9 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 									Buffer->GetLine(LineText);
 									if (sscanf(LineText, "%s %f %f %f", label, &(dst_locs[i].x),
 											   &(dst_locs[i].y), &(dst_locs[i].z)) != 4)
-										throw DataError();
+										mmp::RefuseLine(
+											*Buffer, LineText,
+											"expected a fragment atom and its x, y and z");
 									labels[i] = label;
 									/* std::cout << "Line: " << Line << std::endl; */
 									/* atm = lFrame->AddAtom(1, dst_locs[i]); */
@@ -283,8 +310,8 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 								std::map<std::string, EFrag>::const_iterator frag;
 								frag = FindFragmentDef(token);
 								if (frag == MainData->efrags.end()) {
-									LogMessage("Unable to locate correct EFP2 fragment definition group named %s", token);
-									throw DataError();
+									throw DataError("the EFP2 fragment " + std::string(token) +
+													" is not defined");
 								}
 								
 								fstart = lFrame->GetNumAtoms();
@@ -399,30 +426,32 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 	long nSkip = 0;
 
 	if (!Append) {
-		if (!Buffer->LocateKeyWord("IRC INFORMATION PACKET", 22)) return 0;
-		if (!Buffer->LocateKeyWord("POINT=", 6)) return 0;
+		if (!Buffer->LocateKeyWord("IRC INFORMATION PACKET", 22) ||
+			!Buffer->LocateKeyWord("POINT=", 6))
+			throw DataError("the file has no IRC point");
 		Buffer->GetLine(LineText);
 		LinePos = 6;
-		if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1) return 0;	//no point number: not a usable IRC
+		if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1)
+			mmp::RefuseLine(*Buffer, LineText, "expected the number of the IRC point");
 		lFrame->IRCPt = (long) (flip*point + offset);
 		LinePos = FindKeyWord(LineText, "STOTAL=", 7);
 		if (LinePos < 0 || sscanf(&(LineText[LinePos+7]), "%f", &(lFrame->time)) != 1)
-			return 0;	//no path length: not a usable IRC
+			mmp::RefuseLine(*Buffer, LineText, "expected the path length STOTAL");
 		lFrame->time *= flip;
 		lFrame->time += offset;
-		LinePos = FindKeyWord(LineText, "E=", 2) + 2;
-		lFrame->Energy = mmp::DoubleAt(LineText, LinePos).value_or(0.0);
+		lFrame->Energy = ReadIRCEnergy(*Buffer, LineText);
 		Buffer->SkipnLines(1);	//skip "Coordinates (bohr)... label line
 
 		FileOffset start = Buffer->GetFilePos();
-		if (!Buffer->LocateKeyWord("MASS-WEIGHTED GRADIENT", 22)) throw DataError();
+		if (!Buffer->LocateKeyWord("MASS-WEIGHTED GRADIENT", 22))
+			throw DataError("the first IRC point has no gradient after its atoms");
 		FileOffset endpos = Buffer->GetFilePos();
 		Buffer->SetFilePos(start);
 		NumAtoms = Buffer->GetNumLines(endpos-start);
 		
 		if (!MainData->SetupFrameMemory(NumAtoms, 0)) throw MemoryError();
 
-		ParseGLogLine(Buffer, lFrame, NumAtoms, 0, &(MainData->MaxSize));
+		mmp::ReadGamessAtoms(*Buffer, *lFrame, NumAtoms, 0, MainData->MaxSize);
 
 		if (Prefs->GetAutoBond())
 			lFrame->SetBonds(Prefs, false, ProgressInd);
@@ -435,17 +464,11 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 		Buffer->GetLine(LineText);
 		if (nSkip >= IRCnSkip) {
 			LinePos = 6;
-			if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1) {
-				//damaged point: skip it without using up the skip count
-				KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
-				continue;
-			}
+			if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1)
+				mmp::RefuseLine(*Buffer, LineText, "expected the number of the IRC point");
 			LinePos = FindKeyWord(LineText, "STOTAL=", 7);
-			if (LinePos < 0 || sscanf(&(LineText[LinePos+7]), "%f", &Xpos) != 1) {
-				LogMessage("Unable to read STOTAL in IRC data packet. Skipping this point.");
-				KeyWordFound = Buffer->LocateKeyWord("POINT=", 6);
-				continue;
-			}
+			if (LinePos < 0 || sscanf(&(LineText[LinePos + 7]), "%f", &Xpos) != 1)
+				mmp::RefuseLine(*Buffer, LineText, "expected the path length STOTAL");
 			nSkip = 0;
 			point *= flip;
 			Xpos *= flip;
@@ -454,15 +477,14 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 
 			if (lFrame) {
 				lFrame->IRCPt = point;
-				LinePos = FindKeyWord(LineText, "E=", 2) + 2;
-				lFrame->Energy = mmp::DoubleAt(LineText, LinePos).value_or(0.0);
+				lFrame->Energy = ReadIRCEnergy(*Buffer, LineText);
 				Buffer->SkipnLines(1);	//skip "Coordinates (bohr)... label line
 
 				ProgressInd->ChangeText(mmp::Format("Reading in IRC point %ld", point).c_str());
 
 				if (!MainData->SetupFrameMemory(NumAtoms, 0)) throw MemoryError();
 
-				if (ParseGLogLine(Buffer, lFrame, NumAtoms, 0, &(MainData->MaxSize)) <= 0) break;
+				mmp::ReadGamessAtoms(*Buffer, *lFrame, NumAtoms, 0, MainData->MaxSize);
 
 				if (Prefs->GetAutoBond())
 					lFrame->SetBonds(Prefs, false, ProgressInd);
@@ -505,14 +527,14 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 		if (Buffer->LocateKeyWord("POINT", 5)) {
 			Buffer->GetLine(LineText);
 			LinePos = 6;
-			int result = sscanf(&(LineText[LinePos]), "%ld", &point);
-			if (result != 1) break;
+			if (sscanf(&(LineText[LinePos]), "%ld", &point) != 1)
+				mmp::RefuseLine(*Buffer, LineText, "expected the number of the IRC point");
 		} else break;
 		if (Buffer->LocateKeyWord("STOTAL", 6)) {
 			Buffer->GetLine(LineText);
 			LinePos = 8;
-			int result = sscanf(&(LineText[LinePos]), "%f", &Xpos);
-			if (result != 1) break;
+			if (sscanf(&(LineText[LinePos]), "%f", &Xpos) != 1)
+				mmp::RefuseLine(*Buffer, LineText, "expected the path length STOTAL");
 		} else break;
 		lFrame = NULL;
 		if (nSkip >= IRCnSkip) {
@@ -531,7 +553,12 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 					lFrame->Energy = mmp::DoubleAt(LineText, LinePos).value_or(0.0);
 				}
 
-				if (!Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS", 24)) break;
+				if (!Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS", 24)) {
+					//the run ended before it printed them
+					MMP_LOG_WARNING("The last IRC point has no coordinates and is left out.");
+					MainData->DeleteFrame();
+					break;
+				}
 				Buffer->SkipnLines(3);
 
 				MainData->SetupFrameMemory(NumAtoms, 0);
@@ -547,6 +574,7 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 						MainData->ReadFragmentCoordinates(Buffer, NumFragmentAtoms);
 					}
 				}
+				RequireAllAtoms(*lFrame, NumExpectedAtoms, "IRC point " + std::to_string(point));
 				if (Prefs->GetAutoBond())
 					lFrame->SetBonds(Prefs, false, ProgressInd);
 			}
@@ -643,21 +671,22 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 		EStartPos = 12;
 	}
 	KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
-	if (!KeyWordFound) return 0;
+	if (!KeyWordFound) throw DataError("the file has no DRC point");
 	if (!Append) {
 		Buffer->SkipnLines(1);
 		Buffer->GetLine(LineText);
 		const auto startTime = mmp::FloatAt(LineText, 0);
-		if (!startTime) return 0; //no time: not a usable DRC
+		if (!startTime) mmp::RefuseLine(*Buffer, LineText, "expected the time of the DRC point");
 		lFrame->time = *startTime;
 		lFrame->time *= flip;
 		lFrame->time += offset;
 		LinePos = EStartPos;
-		if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE,
-			&(lFrame->Energy)) != 3) return 0;	//no energies: not a usable DRC
+		if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE, &(lFrame->Energy)) != 3)
+			mmp::RefuseLine(*Buffer, LineText, "expected the energies of the DRC point");
 		lFrame->SetEnergy(KE, TypeOfEnergy::KineticEnergy);
 
-		if (!Buffer->LocateKeyWord("VELOCITY", 8)) return 0;
+		if (!Buffer->LocateKeyWord("VELOCITY", 8))
+			throw DataError("the first DRC point has no coordinates");
 		Buffer->SkipnLines(1);
 		if (LogFile)
 			Buffer->SkipnLines(1);
@@ -666,11 +695,11 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 		FileOffset endPos = Buffer->GetFilePos();
 		Buffer->SetFilePos(FilePos);
 		NumAtoms = Buffer->GetNumLines(endPos-FilePos)-1;
-		if (NumAtoms <= 0) throw DataError();
+		if (NumAtoms <= 0) throw DataError("the first DRC point has no atoms");
 
 		if (!MainData->SetupFrameMemory(NumAtoms, 0)) throw MemoryError();
-		
-		ParseGLogLine(Buffer, lFrame, NumAtoms, 2, &(MainData->MaxSize));
+
+		mmp::ReadGamessAtoms(*Buffer, *lFrame, NumAtoms, 2, MainData->MaxSize);
 
 		if (Prefs->GetAutoBond())
 			lFrame->SetBonds(Prefs, false, ProgressInd);
@@ -686,19 +715,12 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 			if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 				{ throw UserCancel();}
 			Buffer->GetLine(LineText);
-			if (sscanf(LineText, "%f", &tempfloat) != 1) {
-				//damaged time: skip the packet without using up the skip count
-				KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
-				continue;
-			}
+			if (sscanf(LineText, "%f", &tempfloat) != 1)
+				mmp::RefuseLine(*Buffer, LineText, "expected the time of the DRC point");
 			double totalEnergy;
 			LinePos = EStartPos;
-			if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE, &totalEnergy) != 3) {
-				//damaged energies: skip the packet without using up the skip count
-				LogMessage("Unable to read the energies in DRC data packet. Skipping this point.");
-				KeyWordFound = Buffer->LocateKeyWord(Etext, Elength);
-				continue;
-			}
+			if (sscanf(&(LineText[LinePos]), "%lf %lf %lf", &KE, &PE, &totalEnergy) != 3)
+				mmp::RefuseLine(*Buffer, LineText, "expected the energies of the DRC point");
 			nskip = 0;
 			tempfloat *= flip;
 			tempfloat += offset;
@@ -714,11 +736,12 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 
 			if (!MainData->SetupFrameMemory(NumAtoms, 0)) throw MemoryError();
 
-			if (!Buffer->LocateKeyWord("VELOCITY", 8)) break;;
+			if (!Buffer->LocateKeyWord("VELOCITY", 8))
+				throw DataError("the last DRC point has no coordinates");
 			Buffer->SkipnLines(1);
 			if (LogFile)
 				Buffer->SkipnLines(1);
-			if (ParseGLogLine(Buffer, lFrame, NumAtoms, 2, &(MainData->MaxSize)) < 0) break;
+			mmp::ReadGamessAtoms(*Buffer, *lFrame, NumAtoms, 2, MainData->MaxSize);
 
 			if (Prefs->GetAutoBond())
 				lFrame->SetBonds(Prefs, false, ProgressInd);
@@ -830,19 +853,12 @@ long FileReader::OpenGAMESSGlobOpLog(BufferFile * Buffer,
 								int items = sscanf(LineText, "%d %s %f%f%f", &index, Label, &(position.x),
 												   &(position.y), &(position.z));
 								if (items == 5) {
-									if (index != nextExpected) {
-										LogMessage("Error parsing coordinates, attempting to continue.");
-										break;
-									} else {
-										int atomtype = SetAtomType(Label);
-										if (atomtype > 0) {
-											lFrame->AddAtom(atomtype, position);
-										} else {
-											LogMessage("Error parsing coordinates, attempting to continue.");
-											break;
-										}
-									}
-									
+									const int atomtype = SetAtomType(Label);
+									if ((index != nextExpected) || (atomtype < 1))
+										mmp::RefuseLine(*Buffer, LineText,
+														"expected atom " +
+															std::to_string(nextExpected));
+									lFrame->AddAtom(atomtype, position);
 								} else {
 									Buffer->BackupnLines(1);	//reset position and end
 									break;

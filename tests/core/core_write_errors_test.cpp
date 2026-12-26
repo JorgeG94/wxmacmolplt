@@ -135,7 +135,7 @@ void CheckBufferFile() {
 		  "Flush throws FileError for a short text");
 }
 
-/// A $DATA group that cannot be read is an error, or at least a warning.
+/// A $DATA group that cannot be read refuses the file.
 void CheckDamagedData(const std::string & source) {
 	std::ifstream in(source + "/tests/golden/inputs/water_rhf.inp", std::ios::binary);
 	const std::string deck((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -158,8 +158,7 @@ void CheckDamagedData(const std::string & source) {
 	Check(!read(deck.substr(0, end)), "a $DATA group without $END is refused");
 	std::string garbled = deck;
 	garbled.replace(atom, 9, "O     xxx");
-	read(garbled);
-	Check(!gMessages.empty(), "a garbled $DATA atom line is reported");
+	Check(!read(garbled), "a garbled $DATA atom line is refused");
 }
 
 } // namespace

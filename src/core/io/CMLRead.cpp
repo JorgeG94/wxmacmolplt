@@ -54,7 +54,9 @@ namespace {
 CPoint3D ReadCoordinates(const char * x, const char * y, const char * z) {
 	const auto xValue = mmp::FloatAt(x, 0), yValue = mmp::FloatAt(y, 0),
 			   zValue = mmp::FloatAt(z, 0);
-	if (!xValue || !yValue || !zValue) throw DataError();
+	if (!xValue || !yValue || !zValue)
+		throw DataError(std::string("an atom's position is not three numbers: ") + x + ", " + y +
+						", " + z);
 	return CPoint3D(*xValue, *yValue, *zValue);
 }
 
@@ -374,7 +376,7 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 						errors++;
 				}
 			} else {
-				MessageAlert("Unable to parse XML.");
+				MessageAlert("The CML file is damaged or incomplete: it is not complete XML.");
 				errors++;
 			}
 		} else {
@@ -382,6 +384,10 @@ long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData
 			MessageAlert("An error occured parsing cml file");
 		}
 	} catch (UserCancel) {
+		errors++;
+	} catch (const DataError & error) {
+		MessageAlert(
+			(std::string("The CML file is damaged or incomplete: ") + error.what()).c_str());
 		errors++;
 	} catch (...) {
 		MMP_LOG_CAUGHT("Reading the CML file");

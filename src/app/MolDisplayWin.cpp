@@ -3434,6 +3434,13 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	const std::string path(fileName.mb_str(wxConvUTF8));
 	const auto start = std::chrono::steady_clock::now();
 	bool aborted = false;
+	// Appending keeps the molecule that is open; a failed append adds nothing to it.
+	const auto refuse = [this, append](const char * message) {
+		if (!append)
+			AbortOpen(message);
+		else if (message)
+			MessageAlert(message);
+	};
 	FILE * myfile = fopen(fileName.mb_str(wxConvUTF8), "rb");
 	if (myfile == NULL) {
 		MMP_LOG_INFO("Unable to open %s", path.c_str());
@@ -3502,7 +3509,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		// A reader that gave up leaves closing or resetting the window to us.
 		if (reader.Aborted()) {
 			aborted = true;
-			AbortOpen(reader.AbortMessage());
+			refuse(reader.AbortMessage());
 		}
 	}
 	catch (const std::bad_alloc &) {//Out of memory error
@@ -3514,18 +3521,10 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	} catch (UserCancel) {
 		if (!append)
 			AbortOpen("File open canceled by user");
-	}
-	//  catch (DataError Error) {//Error parsing the file data
-	//      if (!Error.ErrorSet())  Window->AbortOpen(21);
-	//      else {
-	//          Error.WriteError();
-	//          delete Window; Window = NULL;
-	//      }
-	//  }
-	//Some kind of File system related error
-	catch (const FileError & Error) {
-		Error.WriteError();
-		if (!append) AbortOpen(NULL);
+	} catch (const DataError & error) {
+		refuse(FileReader::DamageMessage(error).c_str());
+	} catch (const FileError & error) {
+		refuse(FileReader::DamageMessage(error).c_str());
 	} catch (...) {
 		MMP_LOG_CAUGHT("opening a file");
 		if (!append)

@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "LineScan.h"
 #include "myFiles.h"
 #include "FileReader.h"
@@ -129,8 +130,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	if (numlines > 0) {
 		if (!SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
-		LogMessage("Unable to locate Tinker coordinates in file.");
-		throw DataError();
+		throw DataError("the log has no Tinker coordinates where they are announced");
 	}
 	for (long i=0; i<numlines; ++i) {
 		long linenum;
@@ -141,8 +141,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 		int scannum = sscanf(LineText, "%ld %s %f %f %f", &linenum, Label, &(position.x),
 							 &(position.y), &(position.z));
 		if (scannum != 5) {
-			LogMessage("Error encountered while parsing coordinates.");
-			throw DataError();
+			mmp::RefuseLine(*Buffer, LineText, "expected the number, name, x, y and z of an atom");
 		}
 		int atomtype = SetAtomType(Label);
 		mpAtom * newAtom = lFrame->AddAtom(atomtype, position);
@@ -172,8 +171,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 	if (numlines > 0) {
 		if (!MainData->SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
-		LogMessage("Unable to locate Tinker coordinates in file.");
-		throw DataError();
+		throw DataError("the log has no Tinker coordinates where they are announced");
 	}
 	for (long i=0; i<numlines; ++i) {
 			long linenum;
@@ -184,8 +182,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		int scannum = sscanf(LineText, "%ld %s %f %f %f", &linenum, Label, &(position.x),
 				&(position.y), &(position.z));
 		if (scannum != 5) {
-			LogMessage("Error encountered while parsing coordinates.");
-			throw DataError();
+			mmp::RefuseLine(*Buffer, LineText, "expected the number, name, x, y and z of an atom");
 		}
 		int atomtype = SetAtomType(Label);
 		mpAtom * newAtom = lFrame->AddAtom(atomtype, position);
@@ -207,10 +204,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 			LogMessage("Unable to locate coordinates in the file.");
 			throw DataError();
 		}
-		if (!ParseGLogLine(Buffer, lFrame, numlines, 0, &(MainData->MaxSize))) {
-			LogMessage("Unable to interpret coordinates.");
-			throw DataError();
-		}
+		mmp::ReadGamessAtoms(*Buffer, *lFrame, numlines, 0, MainData->MaxSize);
 		lFrame->toggleAbInitioVisibility();
 	}
 	if (Prefs->GetAutoBond())

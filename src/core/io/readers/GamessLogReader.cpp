@@ -18,6 +18,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "LineScan.h"
 #include "myFiles.h"
 #include "StringFormat.h"
@@ -83,6 +84,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 	BufferFile *	DatBuffer=NULL;
 
 	ProgressInd->ChangeText("Reading GAMESS log file...");
+	mmp::RequireFinishedGamessLog(*Buffer);
 	Frame * lFrame = MainData->cFrame;
 
 	EnergyPos = -1;
@@ -280,15 +282,11 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							if (numlines > 0) {
 								if (!MainData->SetupFrameMemory(numlines+lFrame->GetNumAtoms(), 0)) throw MemoryError();
 							} else {
-								LogMessage("Unable to locate coordinates in the file.");
-								throw DataError();
+								throw DataError("the log has no atoms where its coordinates start");
 							}
-							if (!ParseGLogLine(Buffer, lFrame, numlines, 0, &(MainData->MaxSize))) {
-								LogMessage("Unable to interpret coordinates.");
-								throw DataError();
-							}
-	//					}
-						break;
+							mmp::ReadGamessAtoms(*Buffer, *lFrame, numlines, 0, MainData->MaxSize);
+							//					}
+							break;
 					case EFRAG:
 //						StartPos = Buffer->GetFilePos();		//next look for fragments
 //						if (Buffer->LocateKeyWord("READING $EFRAG GROUP", 20, EnergyPos)) {	//ughh fragments!
@@ -996,21 +994,24 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						//Look for new style with all atoms at top of step first
 						if (Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS ARE (ANGS)", 35, EnergyPos)) {
 							Buffer->SkipnLines(3);
-							test = ParseGLogLine(Buffer, lFrame, lpFrame->GetNumAtoms()-NumFragmentAtoms, 10, &(MainData->MaxSize));
-							if (test==-1) {	//Something was wrong with this set of coordinates
-								MainData->DeleteFrame();
-								break;
-							}
+							const long expected = lpFrame->GetNumAtoms() - NumFragmentAtoms;
+							if (SIMOMM) //the MM atoms, in the frame already, may not be repeated
+								ParseGLogLine(Buffer, lFrame, expected, 10, &(MainData->MaxSize));
+							else
+								mmp::ReadGamessAtoms(*Buffer, *lFrame, expected, 10,
+													 MainData->MaxSize);
 						} else if (Buffer->LocateKeyWord(" NSERCH", 7, NextFinalPos)) {
 							//Otherwise look for the coordinates at the end of the
 							//geometry step (pre 1998 style)
 							FileOffset npos = Buffer->GetFilePos();
 							Buffer->SkipnLines(9);
-							test = ParseGLogLine(Buffer, lFrame, lpFrame->GetNumAtoms()-NumFragmentAtoms, 1, &(MainData->MaxSize));
-							if (test==-1) {	//Something was wrong with this set of coordinates
-								MainData->DeleteFrame();
-								break;
-							}
+							const long expected = lpFrame->GetNumAtoms() - NumFragmentAtoms;
+							test = ParseGLogLine(Buffer, lFrame, expected, 1, &(MainData->MaxSize));
+							//none at all: the run ended before it printed them
+							if (!SIMOMM && (test > 0) && (test < expected))
+								throw DataError("a geometry of the optimization has " +
+												std::to_string(test) + " of " +
+												std::to_string(expected) + " atoms");
 							Buffer->SetFilePos(npos);//reset position back to beginning of gradient data
 						}
 					}
@@ -1026,8 +1027,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						}
 					}
 					lFrame->ReadGradient(Buffer, NextFinalPos);
-				}
-				catch (...) {	//Error occured while parsing coordinates, delete this frame
+				} catch (const DataError &) {
+					throw;
+				} catch (...) { //Error occured while parsing coordinates, delete this frame
 					MMP_LOG_CAUGHT(
 						"reading the coordinates and gradient of a point, which is dropped");
 					MainData->DeleteFrame();

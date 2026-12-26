@@ -663,9 +663,11 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis) {
 		if (!OrbSet->OrbOccupation.empty()) OrbSet->NumOccupiedAlphaOrbs = alphaCount;
 		OrbSet->NumBetaOrbs = betaCount;
 		if (!OrbSet->OrbOccupationB.empty()) OrbSet->NumOccupiedBetaOrbs = betaCount;
-	}
-	catch (...) {
+	} catch (const FileError &) { //the file ends inside an orbital
+		throw;
+	} catch (...) { //a layout this reader does not know, such as omitted zeros
 		MMP_LOG_CAUGHT("reading the MolDen orbitals");
+		LogMessage("The orbitals of the MolDen file cannot be read and are left out.");
 		OrbSet.reset();
 	}
 	AddOrbitalSet(std::move(OrbSet));

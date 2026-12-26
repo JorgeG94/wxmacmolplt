@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "LineScan.h"
 #include "myFiles.h"
 #include "FileReader.h"
@@ -70,11 +71,11 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 						CPoint3D	pos;
 						Buffer->GetLine(LineText);
 						int rdcount = sscanf(LineText, "%s %f %f %f", token, &(pos.x), &(pos.y), &(pos.z));
-						if (rdcount == 4) {
-							int atomnum = SetAtomType(token);
-							if (atomnum>0)
-								lFrame->AddAtom(atomnum, pos);
-						}
+						const int atomnum = (rdcount == 4) ? SetAtomType(token) : -1;
+						if (atomnum < 1)
+							mmp::RefuseLine(*Buffer, LineText,
+											"expected an element and its x, y and z");
+						lFrame->AddAtom(atomnum, pos);
 					}
 					if (Prefs->GetAutoBond())
 						lFrame->SetBonds(Prefs, false, ProgressInd);
@@ -169,7 +170,8 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 			if ((count == 6)&&((atomNum>0)&&(atomNum<120))) {
 				lFrame->AddAtom(atomNum, pos);
 			} else {
-				throw DataError();
+				mmp::RefuseLine(*Buffer, LineText,
+								"expected an atom's name, number, element, x, y and z");
 			}
 			Buffer->GetLine(LineText);
 		}
@@ -213,10 +215,11 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 			//name x y z
 			int rdcount = sscanf(LineText, "%s %f %f %f", token, &(pos.x), &(pos.y), &(pos.z));
 			pos *= kBohr2AngConversion;
-			if (rdcount == 4) {
-				int atomnum = SetAtomType(token);
-				if (atomnum>0)
-					lFrame->AddAtom(atomnum, pos);
+			if (!IsBlank(LineText)) {
+				const int atomnum = (rdcount == 4) ? SetAtomType(token) : -1;
+				if (atomnum < 1)
+					mmp::RefuseLine(*Buffer, LineText, "expected an element and its x, y and z");
+				lFrame->AddAtom(atomnum, pos);
 			}
 			Buffer->GetLine(LineText);
 		}
