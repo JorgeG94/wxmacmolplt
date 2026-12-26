@@ -1104,8 +1104,8 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 	int PrincAxisOrder = 1;
 	Matrix4D temp;
 	CPoint3D ptmp;
-	
-	GAMESSPointGroup savedpg = GAMESS_C1;
+
+	GAMESSPointGroup savedpg = GAMESSPointGroup::GAMESS_C1;
 	long savedpgOrder = 1;
 	if (InputOptions) {
 		savedpg = InputOptions->Data->GetPointGroup();
@@ -1115,33 +1115,33 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 	}
 	//First determine the rotation axis orders and store in Cn
 	for (int i=2; i<=8; i++) {
-		InputOptions->Data->SetPointGroup(GAMESS_CN);
+		InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CN);
 		InputOptions->Data->SetPointGroupOrder(i);
 		if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 			pgFlags[17 - 2 + i] = true;
 			PrincAxisOrder = i;
-			InputOptions->Data->SetPointGroup(GAMESS_CNH);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CNH);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[3 - 2 + i] = true;
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_CNV);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CNV);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[10 - 2 + i] = true;
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_DN);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_DN);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[41 - 2 + i] = true;
-				InputOptions->Data->SetPointGroup(GAMESS_DND);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_DND);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[27 - 2 + i] = true;
 				}
-				InputOptions->Data->SetPointGroup(GAMESS_DNH);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_DNH);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[34 - 2 + i] = true;
 				}
 			}
 			if (i < 5) {
-				InputOptions->Data->SetPointGroup(GAMESS_S2N);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_S2N);
 				InputOptions->Data->SetPointGroupOrder(i-1);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[24 - 2 + i] = true;
@@ -1150,32 +1150,32 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 		}
 	}
 	if (PrincAxisOrder > 1) {
-		InputOptions->Data->SetPointGroup(GAMESS_T);
+		InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_T);
 		if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 			pgFlags[50] = true;
-			InputOptions->Data->SetPointGroup(GAMESS_O);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_O);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[52] = true;
-				InputOptions->Data->SetPointGroup(GAMESS_OH);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_OH);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[51] = true;
 				}
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_TD);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_TD);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[48] = true;
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_TH);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_TH);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[49] = true;
 			}
 		}
 	}
-	InputOptions->Data->SetPointGroup(GAMESS_CS);
+	InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CS);
 	if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 		pgFlags[1] = true;
 	}
-	InputOptions->Data->SetPointGroup(GAMESS_CI);
+	InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CI);
 	if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 		pgFlags[2] = true;
 	}
@@ -1301,7 +1301,7 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 	//To complete the determination of the principle axis we must apply all of the symmetry
 	//operators to each of the permutations of the axis. When we find a set that results in an
 	//unchanged set of coordinates we are done.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
@@ -1309,8 +1309,8 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 	}
 	bool success = true;
 	//If we are in C1 symmetry we are done.
-	if (pg != GAMESS_C1) {
-		
+	if (pg != GAMESSPointGroup::GAMESS_C1) {
+
 		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			CPoint3D temp = (cFrame->Atoms[i].Position) + centerOfMass;
 			Rotate3DPt(result, temp, &(RotatedCoords[i]));
@@ -1394,7 +1394,7 @@ void MoleculeData::GenerateSymmetryDependentAtoms(bool do_warnings) {
 	// The input coordinates (in the current frame) must contain the symmetry
 	// unique atoms in the proper symmetry adapted reference frame. This
 	// routine will generate the symmetry dependent atoms.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
@@ -1403,7 +1403,7 @@ void MoleculeData::GenerateSymmetryDependentAtoms(bool do_warnings) {
 	bool conflicts = false;
 	bool closeAtoms = false;
 	//If we are in C1 symmetry we are done.
-	if ((pg != GAMESS_C1)&&(cFrame->GetNumAtoms()>0)) {
+	if ((pg != GAMESSPointGroup::GAMESS_C1) && (cFrame->GetNumAtoms() > 0)) {
 		SymmetryOps symOps(pg, pgOrder);
 		//loop over the symmetry operations
 		for (int atm=0; atm<cFrame->GetNumAtoms(); atm++) {
@@ -1461,7 +1461,7 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 	//the operation fails.  GAMESS likes the symmetry unique atom last. So if
 	//an atom can be generated by an atom later in the list we consider it
 	//symmetry dependent.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
@@ -1511,13 +1511,13 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 void MoleculeData::SymmetrizeCoordinates(bool selected_only) {
 	//The purpose of this routine is to remove the "slop" in the coordinates such that they 
 	//more tightly meet the selected point group.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
 		pgOrder = InputOptions->Data->GetPointGroupOrder();
 	}
-	if (pg == GAMESS_C1) return; //there is nothing to be done for C1
+	if (pg == GAMESSPointGroup::GAMESS_C1) return; //there is nothing to be done for C1
 	SymmetryOps symOps(pg, pgOrder);
 	//My strategy is to loop over the symmetry unique atoms, apply each operator. 
 	//If the resulting operation generates an atom "close" to the original atom add it

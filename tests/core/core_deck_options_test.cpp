@@ -842,7 +842,9 @@ std::string DataCases(const std::string & source) {
 			{EnumValue(CoordinateType::UniqueCoordType), EnumValue(CoordinateType::HINTCoordType),
 			 EnumValue(CoordinateType::CartesianCoordType)},
 			[](State & s, int v) { s.input->Data->SetCoordType(static_cast<CoordinateType>(v)); }),
-		Each<int>("group", Range(GAMESS_C1, NumberGAMESSPointGroups - 1),
+		Each<int>("group",
+				  Range(EnumValue(GAMESSPointGroup::GAMESS_C1),
+						EnumValue(GAMESSPointGroup::NumberGAMESSPointGroups) - 1),
 				  [](State & s, int v) {
 					  s.input->Data->SetPointGroup(static_cast<GAMESSPointGroup>(v));
 				  }),

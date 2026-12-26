@@ -341,8 +341,8 @@ class EFrag {
 };
 
 inline constexpr int kNumSymmetryPointGroups = 53;
-enum GAMESSPointGroup {
-	invalidPGroup=0,
+enum class GAMESSPointGroup {
+	invalidPGroup = 0,
 	GAMESS_C1,
 	GAMESS_CS,
 	GAMESS_CI,
@@ -358,7 +358,7 @@ enum GAMESSPointGroup {
 	GAMESS_T,
 	GAMESS_OH,
 	GAMESS_O,
-	
+
 	NumberGAMESSPointGroups
 };
 // Class to abstract out symmetry operations

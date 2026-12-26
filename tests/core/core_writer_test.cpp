@@ -558,7 +558,8 @@ std::string DataDecks() {
 				input.Data->SetNumZVar(3);
 		}));
 	}
-	for (int group = GAMESS_C1; group < NumberGAMESSPointGroups; group++) {
+	for (int group = EnumValue(GAMESSPointGroup::GAMESS_C1);
+		 group < EnumValue(GAMESSPointGroup::NumberGAMESSPointGroups); group++) {
 		all += Section(std::string("point group ") + DataGroup::GetGAMESSPointGroupText(static_cast<GAMESSPointGroup>(group)),
 			WaterDeck([group](MoleculeData &, InputData & input) {
 				input.Data->SetPointGroup(static_cast<GAMESSPointGroup>(group));

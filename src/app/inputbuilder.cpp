@@ -1961,7 +1961,7 @@ void InputBuilderWindow::SetupDataItems() {
 	zmatrixVarsText->SetValue(zvars);
     
 		//Point Group
-	itemValue = TmpInputRec->Data->GetPointGroup();
+	itemValue = EnumValue(TmpInputRec->Data->GetPointGroup());
 	if (itemValue == 0) itemValue = 1;
 	pointGroupChoice->SetSelection(itemValue-1);
 
@@ -1974,7 +1974,7 @@ void InputBuilderWindow::SetupDataItems() {
 
 void InputBuilderWindow::SetupPointGroupOrder(void) {
 	//Point group order - only applicable to certain point groups
-	int itemValue = TmpInputRec->Data->GetPointGroup();
+	int itemValue = EnumValue(TmpInputRec->Data->GetPointGroup());
 	if (itemValue == 0) itemValue = 1;
 	if ((itemValue>3)&&(itemValue<11)) {
 		paxisOrderChoice->Enable(true);

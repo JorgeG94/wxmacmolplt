@@ -42,42 +42,44 @@ void DataGroup::InitData(void) {
 	SetUseSym(true);
 }
 short DataGroup::SetPointGroup(GAMESSPointGroup NewPGroup) {
-	if ((NewPGroup<invalidPGroup)||(NewPGroup>=NumberGAMESSPointGroups)) return -1;
+	if ((NewPGroup < GAMESSPointGroup::invalidPGroup) ||
+		(NewPGroup >= GAMESSPointGroup::NumberGAMESSPointGroups))
+		return -1;
 
-	PointGroup = NewPGroup;
+	PointGroup = static_cast<char>(NewPGroup);
 	return PointGroup;
 }
 const char * DataGroup::GetGAMESSPointGroupText(GAMESSPointGroup p) {
 	switch (p) {
-		case GAMESS_C1:
+		case GAMESSPointGroup::GAMESS_C1:
 			return "C1";
-		case GAMESS_CS:
+		case GAMESSPointGroup::GAMESS_CS:
 			return "CS";
-		case GAMESS_CI:
+		case GAMESSPointGroup::GAMESS_CI:
 			return "CI";
-		case GAMESS_CNH:
+		case GAMESSPointGroup::GAMESS_CNH:
 			return "CNH";
-		case GAMESS_CNV:
+		case GAMESSPointGroup::GAMESS_CNV:
 			return "CNV";
-		case GAMESS_CN:
+		case GAMESSPointGroup::GAMESS_CN:
 			return "CN";
-		case GAMESS_S2N:
+		case GAMESSPointGroup::GAMESS_S2N:
 			return "S2N";
-		case GAMESS_DND:
+		case GAMESSPointGroup::GAMESS_DND:
 			return "DND";
-		case GAMESS_DNH:
+		case GAMESSPointGroup::GAMESS_DNH:
 			return "DNH";
-		case GAMESS_DN:
+		case GAMESSPointGroup::GAMESS_DN:
 			return "DN";
-		case GAMESS_TD:
+		case GAMESSPointGroup::GAMESS_TD:
 			return "TD";
-		case GAMESS_TH:
+		case GAMESSPointGroup::GAMESS_TH:
 			return "TH";
-		case GAMESS_T:
+		case GAMESSPointGroup::GAMESS_T:
 			return "T";
-		case GAMESS_OH:
+		case GAMESSPointGroup::GAMESS_OH:
 			return "OH";
-		case GAMESS_O:
+		case GAMESSPointGroup::GAMESS_O:
 			return "O";
 		default:
 			LogMessage("Unknown point group in GetGAMESSPointGroupText");
@@ -85,7 +87,7 @@ const char * DataGroup::GetGAMESSPointGroupText(GAMESSPointGroup p) {
 	return "invalid";
 }
 short DataGroup::SetPointGroup(std::string_view GroupText) {
-	GAMESSPointGroup NewPGroup=invalidPGroup;
+	GAMESSPointGroup NewPGroup = GAMESSPointGroup::invalidPGroup;
 	std::string name(GroupText); //rewritten below to the generic name, order N
 
 	for (std::size_t i = 0; i < 5 && i < name.size(); i++) {
@@ -106,17 +108,15 @@ short DataGroup::SetPointGroup(std::string_view GroupText) {
 		}
 	}
 
-	for (int i=1; i<NumberGAMESSPointGroups; i++) {
+	for (int i = 1; i < EnumValue(GAMESSPointGroup::NumberGAMESSPointGroups); i++) {
 		if (mmp::deck::IsKeyword(name, GetGAMESSPointGroupText((GAMESSPointGroup)i))) {
 			NewPGroup = (GAMESSPointGroup) i;
 			break;
 		}
 	}
-	if (NewPGroup<=invalidPGroup) return invalidPGroup;
+	if (NewPGroup == GAMESSPointGroup::invalidPGroup) return 0;
 
-	if (NewPGroup<0) return -1;
-
-	PointGroup = NewPGroup;
+	PointGroup = static_cast<char>(NewPGroup);
 	return PointGroup;
 }
 short DataGroup::SetPointGroupOrder(short NewOrder) {
@@ -233,9 +233,11 @@ void DataGroup::WriteToFile(BufferFile *File, MoleculeData * MainData, WinPrefs 
 	if (Title.empty()) File->WriteLine("Title goes here", true);
 	else File->WriteLine(Title.c_str(), true);
 		//Point Group
-	if (((int) PointGroup > GAMESS_CI) && ((int) PointGroup < GAMESS_TD)) {
+	if ((GetPointGroup() > GAMESSPointGroup::GAMESS_CI) &&
+		(GetPointGroup() < GAMESSPointGroup::GAMESS_TD)) {
 		File->WriteLine(mmp::Format("%s %d", GetPointGroupText(), PGroupOrder), true);
-	} else File->WriteLine(GetPointGroupText(), true);
+	} else
+		File->WriteLine(GetPointGroupText(), true);
 	if ((PointGroup!=0)&&(PointGroup!=1)) File->WriteLine("", true);
 	if (! MainData->InputOptions->FMO.IsFMOActive()) {
 			//coordinates

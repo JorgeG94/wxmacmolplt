@@ -724,7 +724,8 @@ void MolDisplayWin::OnShowSymOpsUpdate( wxUpdateUIEvent& event ) {
 	if (MainData->HasInputData()) {
 		if (MainData->GetInputData()->Data) {
 			GAMESSPointGroup pg = MainData->GetInputData()->Data->GetPointGroup();
-			if ((pg > GAMESS_C1)&&(pg!=GAMESS_S2N)&&(pg <GAMESS_TD)) {
+			if ((pg > GAMESSPointGroup::GAMESS_C1) && (pg != GAMESSPointGroup::GAMESS_S2N) &&
+				(pg < GAMESSPointGroup::GAMESS_TD)) {
 				state = true;
 			}
 		}
@@ -752,16 +753,17 @@ void MolDisplayWin::OnAutoRotationUpdate( wxUpdateUIEvent& event ) {
 }
 void MolDisplayWin::OnShowPointGroupUpdate( wxUpdateUIEvent& event ) {
 	event.Enable(false);
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	int pgOrder = 1;
 	if (MainData->HasInputData()) {
 		pg = MainData->GetInputData()->Data->GetPointGroup();
 		pgOrder = MainData->GetInputData()->Data->GetPointGroupOrder();
 	}
-	if ((pg<GAMESS_C1)||(pg>NumberGAMESSPointGroups)) pg = GAMESS_C1;
+	if ((pg < GAMESSPointGroup::GAMESS_C1) || (pg > GAMESSPointGroup::NumberGAMESSPointGroups))
+		pg = GAMESSPointGroup::GAMESS_C1;
 	wxString pgString;
 	const char * pgt = DataGroup::GetGAMESSPointGroupText(pg);
-	if ((pg >=GAMESS_CNH)&&(pg<=GAMESS_DN)) {
+	if ((pg >= GAMESSPointGroup::GAMESS_CNH) && (pg <= GAMESSPointGroup::GAMESS_DN)) {
 		if (pgOrder<2) pgOrder = 2;
 		menuSetPG->Enable(MMP_POINTGROUPORDER, true);
 		menuPGOrder->Check((MMP_PGORDER2+pgOrder-2), true);
@@ -780,7 +782,8 @@ void MolDisplayWin::OnShowPointGroupUpdate( wxUpdateUIEvent& event ) {
 		menuSetPG->Enable(MMP_POINTGROUPORDER, false);
 		pgString = wxString(pgt, wxConvUTF8);
 	}
-	menuPointGroup->Check((MMP_PGC1+pg-GAMESS_C1), true);
+	menuPointGroup->Check((MMP_PGC1 + EnumValue(pg) - EnumValue(GAMESSPointGroup::GAMESS_C1)),
+						  true);
 	event.SetText(pgString);
 }
 void MolDisplayWin::OnMoleculeCreateLLMPathUpdate( wxUpdateUIEvent& event ) {
@@ -2598,7 +2601,8 @@ void MolDisplayWin::menuMoleculeMinimizeFrameMovements(wxCommandEvent &/*event*/
 	Dirtify();
 }
 void MolDisplayWin::menuSetPointGroup(wxCommandEvent &event) {
-	GAMESSPointGroup pg = (GAMESSPointGroup)(event.GetId() - MMP_PGC1 + GAMESS_C1);
+	GAMESSPointGroup pg =
+		(GAMESSPointGroup)(event.GetId() - MMP_PGC1 + EnumValue(GAMESSPointGroup::GAMESS_C1));
 	MainData->GetInputData();	//creates the input options when they do not exist
 	MainData->GetInputData()->Data->SetPointGroup(pg);
 	ResetView();

@@ -461,7 +461,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						  CoordinateType::UniqueCoordType) ||
 						 (MainData->InputOptions->Data->GetCoordType() ==
 						  CoordinateType::invalidCoordinateType)) &&
-						(MainData->InputOptions->Data->GetPointGroup() > GAMESS_C1) &&
+						(MainData->InputOptions->Data->GetPointGroup() >
+						 GAMESSPointGroup::GAMESS_C1) &&
 						(lFrame->GetNumAtoms() > 0)) {
 						//Generate symmetry dependant atoms
 						for (int i=0; i<lFrame->GetNumAtoms(); ++i)
