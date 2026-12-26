@@ -40,6 +40,7 @@ class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
 class FragmentsDialog;
+class OrbitalsDialog;
 class SurfacesWindow;
 class InputBuilderFrame;
 class ModeAnimation;
@@ -125,6 +126,7 @@ enum MMP_EventID {
 	MMP_FREQUENCIESWINDOW,
 	MMP_SPECTRAWINDOW,
 	MMP_FRAGMENTSWINDOW,
+	MMP_ORBITALSWINDOW,
 	MMP_INPUTBUILDERWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
@@ -298,6 +300,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		FrequenciesDialog	*frequenciesWindow;
 		SpectraDialog * spectraWindow;
 		FragmentsDialog * fragmentsWindow = nullptr;
+		OrbitalsDialog * orbitalsWindow = nullptr;
 		SurfacesWindow		*surfacesWindow;
 		InputBuilderFrame * inputBuilderWindow;
 		setPreference		*prefsDlg;
@@ -583,6 +586,10 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void OnColorFragmentsUpdate(wxUpdateUIEvent & event);
 		void menuWindowFragments(wxCommandEvent & event);
 		void OnFragmentsWindowUpdate(wxUpdateUIEvent & event);
+		/// Opens the Orbitals window, on a frame that has molecular orbitals.
+		void menuWindowOrbitals(wxCommandEvent & event);
+		/// Enables the Orbitals item when a frame has molecular orbitals.
+		void OnOrbitalsWindowUpdate(wxUpdateUIEvent & event);
 		void menuWindowInput_builder(wxCommandEvent &event);
 		void menuWindowSurfaces(wxCommandEvent &event);
 		void menuWindowZMatrixCalc(wxCommandEvent &event);
@@ -599,6 +606,10 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseSpectraWindow();
 		/// Closes the Fragments window; all fragments are shown again.
 		void CloseFragmentsWindow();
+		/// Closes the Orbitals window; the orbital stays, as a surface of the frame.
+		void CloseOrbitalsWindow();
+		/// Redraws after the Orbitals window changed its surface.
+		void OrbitalSurfaceChanged();
 		/// SetFragmentView, and redraws. View state: the document does not
 		/// become changed and nothing goes on the undo stack.
 		void ShowFragments(bool colorByFragment, const std::vector<long> & picked);

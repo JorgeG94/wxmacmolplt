@@ -129,6 +129,13 @@ if(MMP_BUILD_TESTS)
         target_compile_options(core_minimizer_test PRIVATE /WX)
     endif()
     add_test(NAME core/minimizer COMMAND core_minimizer_test)
+    # The list of orbitals the Orbitals window shows.
+    add_executable(core_orbital_levels_test tests/core/core_orbital_levels_test.cpp)
+    target_link_libraries(core_orbital_levels_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_orbital_levels_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/orbital-levels COMMAND core_orbital_levels_test)
     # Fragments of metalquicha decks and FMO ids, and how they follow edits.
     add_executable(core_fragmentation_test tests/core/core_fragmentation_test.cpp)
     target_link_libraries(core_fragmentation_test PRIVATE macmolplt_core)
