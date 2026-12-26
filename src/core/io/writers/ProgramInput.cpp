@@ -224,6 +224,92 @@ void CheckMolecule(const ProgramInput & input, const InputGeometry & geometry, I
 					 " multiplicity, or change the charge by one.");
 }
 
+const char * Word(Minimizer minimizer) {
+	switch (minimizer) {
+		case Minimizer::Lbfgs:
+			return "lbfgs";
+		case Minimizer::ConjugateGradient:
+			return "cg";
+		case Minimizer::ConjugateGradientAuto:
+			return "cg-auto";
+		case Minimizer::SteepestDescent:
+			return "sd";
+		case Minimizer::NewtonRaphson:
+			return "nr";
+		case Minimizer::DampedDynamics:
+			return "damped";
+		case Minimizer::Stochastic:
+			return "stochastic";
+		case Minimizer::Genetic:
+			return "genetic";
+	}
+	return "";
+}
+
+const char * Word(OptimizationCoordinates coordinates) {
+	switch (coordinates) {
+		case OptimizationCoordinates::Cartesian:
+			return "cartesian";
+		case OptimizationCoordinates::Hdlc:
+			return "hdlc";
+		case OptimizationCoordinates::HdlcTc:
+			return "hdlc-tc";
+		case OptimizationCoordinates::Dlc:
+			return "dlc";
+		case OptimizationCoordinates::DlcTc:
+			return "dlc-tc";
+	}
+	return "";
+}
+
+/// Empty for ProgramDefault, which is not written.
+const char * Word(HessianUpdate update) {
+	switch (update) {
+		case HessianUpdate::ProgramDefault:
+			return "";
+		case HessianUpdate::Bofill:
+			return "bofill";
+		case HessianUpdate::Powell:
+			return "powell";
+		case HessianUpdate::Bfgs:
+			return "bfgs";
+		case HessianUpdate::None:
+			return "none";
+	}
+	return "";
+}
+
+const char * Word(LineSearch search) {
+	switch (search) {
+		case LineSearch::Automatic:
+			return "auto";
+		case LineSearch::EnergyTrust:
+			return "energy-trust";
+		case LineSearch::GradientTrust:
+			return "gradient-trust";
+		case LineSearch::Scaling:
+			return "scaling";
+	}
+	return "";
+}
+
+void CheckOptimizer(const ProgramInput & input, Issues & issues) {
+	const ProgramInput::Optimization & optimization = input.optimization;
+	const std::string name = input.program == InputProgram::Terco ? "terco" : "metalquicha";
+	if (optimization.maxSteps && *optimization.maxSteps < 1)
+		issues.Block("The number of optimization steps must be at least 1.");
+	if (optimization.gradientTolerance && !Positive(*optimization.gradientTolerance))
+		issues.Block("The gradient tolerance of the optimization must be a positive number.");
+	if (optimization.target == OptimizationTarget::Minimum &&
+		!Offers(input.program, optimization.minimizer))
+		issues.Block(name + " does not have this optimization algorithm. Choose L-BFGS.");
+	if (HoldsHessian(optimization) && !Offers(input.program, optimization.hessianUpdate))
+		issues.Block(name + " does not have this Hessian update. Choose Bofill.");
+	if (optimization.coordinates == OptimizationCoordinates::Dlc)
+		issues.Remark("DLC coordinates work only for a single connected molecule. Use HDLC for "
+					  "several molecules.");
+}
+
 void CheckOptions(const ProgramInput & input, Issues & issues) {
 	const bool xtb = IsXtb(input.method);
 	const Functional functional = UsedFunctional(input);
@@ -254,13 +340,7 @@ void CheckOptions(const ProgramInput & input, Issues & issues) {
 	if (input.solvation.model != InputSolvation::None &&
 		!(std::isfinite(input.solvation.dielectric) && input.solvation.dielectric >= 1.0))
 		issues.Block("The dielectric constant must be at least 1.");
-	if (Optimizes(input.task)) {
-		if (input.optimization.maxSteps && *input.optimization.maxSteps < 1)
-			issues.Block("The number of optimization steps must be at least 1.");
-		if (input.optimization.gradientTolerance &&
-			!Positive(*input.optimization.gradientTolerance))
-			issues.Block("The gradient tolerance of the optimization must be a positive number.");
-	}
+	if (Optimizes(input.task)) CheckOptimizer(input, issues);
 	if (RunsFrequencies(input.task)) {
 		if (!Positive(input.thermochemistry.temperature))
 			issues.Block("The temperature must be above 0 K.");
@@ -330,6 +410,33 @@ bool Optimizes(InputTask task) {
 
 bool RunsFrequencies(InputTask task) {
 	return task == InputTask::Frequencies || task == InputTask::OptimizeAndFrequencies;
+}
+
+std::vector<std::pair<const char *, const char *>>
+OptimizerKeywords(InputProgram program, const ProgramInput::Optimization & optimization) {
+	const ProgramInput::Optimization defaults;
+	const bool terco = program == InputProgram::Terco;
+	std::vector<std::pair<const char *, const char *>> keywords;
+	if (optimization.target == OptimizationTarget::TransitionState) {
+		keywords.emplace_back("target", "saddle");
+		if (optimization.saddleMethod == SaddleMethod::Dimer)
+			keywords.emplace_back("saddle_method", "dimer");
+		else if (!terco) // which refuses its default algorithm here; terco refuses any
+			keywords.emplace_back("algorithm", "prfo");
+	} else if (optimization.minimizer != defaults.minimizer) {
+		keywords.emplace_back("algorithm", Word(optimization.minimizer));
+	}
+	if (optimization.coordinates != defaults.coordinates)
+		keywords.emplace_back("coordinates", Word(optimization.coordinates));
+	if (HoldsHessian(optimization)) {
+		if (terco && optimization.initialHessian == InitialHessian::DlFind)
+			keywords.emplace_back("initial_hessian", "dlfind");
+		if (optimization.hessianUpdate != defaults.hessianUpdate)
+			keywords.emplace_back("hessian_update", Word(optimization.hessianUpdate));
+	}
+	if (terco && HasLineSearch(optimization) && optimization.lineSearch != defaults.lineSearch)
+		keywords.emplace_back("line_search", Word(optimization.lineSearch));
+	return keywords;
 }
 
 std::string Lowercase(std::string text) {
@@ -422,6 +529,20 @@ bool RelaxedDensityApplies(const ProgramInput & input) {
 			input.properties.bondingAnalysis);
 }
 
+bool HoldsHessian(const ProgramInput::Optimization & optimization) {
+	return optimization.target == OptimizationTarget::TransitionState
+			   ? optimization.saddleMethod == SaddleMethod::Prfo
+			   : optimization.minimizer == Minimizer::NewtonRaphson;
+}
+
+bool HasLineSearch(const ProgramInput::Optimization & optimization) {
+	return optimization.target == OptimizationTarget::Minimum &&
+		   (optimization.minimizer == Minimizer::Lbfgs ||
+			optimization.minimizer == Minimizer::ConjugateGradient ||
+			optimization.minimizer == Minimizer::ConjugateGradientAuto ||
+			optimization.minimizer == Minimizer::SteepestDescent);
+}
+
 bool Offers(InputProgram program, InputTask task) {
 	return program == InputProgram::Terco || task != InputTask::OptimizeAndFrequencies;
 }
@@ -431,6 +552,15 @@ bool Offers(InputProgram program, InputMethod method) {
 	return method == InputMethod::HartreeFock || method == InputMethod::Dft ||
 		   method == InputMethod::RiMp2 || method == InputMethod::RiCcsd ||
 		   method == InputMethod::RiCcsdT;
+}
+
+bool Offers(InputProgram program, Minimizer minimizer) {
+	return program == InputProgram::Terco ||
+		   (minimizer != Minimizer::Stochastic && minimizer != Minimizer::Genetic);
+}
+
+bool Offers(InputProgram program, HessianUpdate update) {
+	return program == InputProgram::Terco || update != HessianUpdate::Bfgs;
 }
 
 const Names & OfferedFunctionals(InputProgram program) {

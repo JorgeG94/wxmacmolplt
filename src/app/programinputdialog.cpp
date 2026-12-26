@@ -45,6 +45,24 @@ const mmp::PopulationScheme kChargeSchemes[] = {
 const mmp::PopulationScheme kFukuiSchemes[] = {mmp::PopulationScheme::Hirshfeld,
 											   mmp::PopulationScheme::Chelpg,
 											   mmp::PopulationScheme::Mulliken};
+const mmp::Minimizer kMinimizers[] = {mmp::Minimizer::Lbfgs,
+									  mmp::Minimizer::ConjugateGradient,
+									  mmp::Minimizer::ConjugateGradientAuto,
+									  mmp::Minimizer::SteepestDescent,
+									  mmp::Minimizer::NewtonRaphson,
+									  mmp::Minimizer::DampedDynamics,
+									  mmp::Minimizer::Stochastic,
+									  mmp::Minimizer::Genetic};
+const mmp::HessianUpdate kHessianUpdates[] = {
+	mmp::HessianUpdate::ProgramDefault, mmp::HessianUpdate::Bofill, mmp::HessianUpdate::Powell,
+	mmp::HessianUpdate::Bfgs, mmp::HessianUpdate::None};
+/// The entries of the coordinates and line search choices, in their order.
+const mmp::OptimizationCoordinates kCoordinates[] = {
+	mmp::OptimizationCoordinates::Cartesian, mmp::OptimizationCoordinates::Hdlc,
+	mmp::OptimizationCoordinates::HdlcTc, mmp::OptimizationCoordinates::Dlc,
+	mmp::OptimizationCoordinates::DlcTc};
+const mmp::LineSearch kLineSearches[] = {mmp::LineSearch::Automatic, mmp::LineSearch::EnergyTrust,
+										 mmp::LineSearch::GradientTrust, mmp::LineSearch::Scaling};
 /// Where the settings of a property start, past the box of its check.
 const int kIndent = 26;
 const long kMostCharge = 999;
@@ -97,6 +115,44 @@ wxString MethodName(InputMethod method) {
 			return wxT("GFN1-xTB");
 		case InputMethod::Gfn2Xtb:
 			return wxT("GFN2-xTB");
+	}
+	return wxString();
+}
+
+wxString MinimizerName(mmp::Minimizer minimizer) {
+	switch (minimizer) {
+		case mmp::Minimizer::Lbfgs:
+			return wxT("L-BFGS");
+		case mmp::Minimizer::ConjugateGradient:
+			return _("Conjugate gradient");
+		case mmp::Minimizer::ConjugateGradientAuto:
+			return _("Conjugate gradient (auto restart)");
+		case mmp::Minimizer::SteepestDescent:
+			return _("Steepest descent");
+		case mmp::Minimizer::NewtonRaphson:
+			return wxT("Newton-Raphson");
+		case mmp::Minimizer::DampedDynamics:
+			return _("Damped dynamics");
+		case mmp::Minimizer::Stochastic:
+			return _("Stochastic (global)");
+		case mmp::Minimizer::Genetic:
+			return _("Genetic (global)");
+	}
+	return wxString();
+}
+
+wxString HessianUpdateName(mmp::HessianUpdate update) {
+	switch (update) {
+		case mmp::HessianUpdate::ProgramDefault:
+			return _("Default");
+		case mmp::HessianUpdate::Bofill:
+			return wxT("Bofill");
+		case mmp::HessianUpdate::Powell:
+			return wxT("Powell");
+		case mmp::HessianUpdate::Bfgs:
+			return wxT("BFGS");
+		case mmp::HessianUpdate::None:
+			return _("None (recompute)");
 	}
 	return wxString();
 }
@@ -344,6 +400,8 @@ void ProgramInputDialog::CreateControls() {
 
 	taskChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnTask, this);
 	methodChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnMethod, this);
+	minimizerChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnMinimizer, this);
+	updateChoice_->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnHessianUpdate, this);
 	functionalCombo_->Bind(wxEVT_TEXT, &ProgramInputDialog::OnFunctional, this);
 	functionalCombo_->Bind(wxEVT_COMBOBOX, &ProgramInputDialog::OnFunctional, this);
 	for (wxComboBox * combo : {basisCombo_, scfFittingCombo_, correlationFittingCombo_}) {
@@ -366,7 +424,9 @@ void ProgramInputDialog::CreateControls() {
 		check->Bind(wxEVT_CHECKBOX, &ProgramInputDialog::OnChange, this);
 	for (wxChoice * choice :
 		 {solvationChoice_, excitedMethodChoice_, excitedSpinChoice_, chargeSchemeChoice_,
-		  bondOrderSchemeChoice_, fukuiChoice_, localizationChoice_, expansionChoice_})
+		  bondOrderSchemeChoice_, fukuiChoice_, localizationChoice_, targetChoice_, saddleChoice_,
+		  coordinatesChoice_, initialHessianChoice_, lineSearchChoice_, hessianChoice_,
+		  expansionChoice_})
 		choice->Bind(wxEVT_CHOICE, &ProgramInputDialog::OnChange, this);
 	saveButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnSave, this);
 	copyButton_->Bind(wxEVT_BUTTON, &ProgramInputDialog::OnCopy, this);
@@ -531,13 +591,58 @@ void ProgramInputDialog::CreateOptions(wxWindow * parent, wxSizer * sizer) {
 
 	Group optimization(parent, sizer, _("Optimization"));
 	optimizationBox_ = optimization.box;
+	const auto list = [&choice, &optimization](std::initializer_list<wxString> names,
+											   const wxString & tip) {
+		wxArrayString entries;
+		for (const wxString & name : names) entries.Add(name);
+		wxChoice * result = choice(optimization.Parent(), entries);
+		result->SetToolTip(tip);
+		return result;
+	};
+	targetChoice_ = list({_("Minimum"), _("Transition state")},
+						 _("A transition state search needs a geometry close to it"));
+	optimization.Row(_("Search for"), targetChoice_);
+	minimizerChoice_ = list({}, _("L-BFGS suits most molecules. Newton-Raphson computes a "
+								  "Hessian and goes to the nearest stationary point"));
+	minimizerLabel_ = optimization.Row(_("Algorithm"), minimizerChoice_);
+	saddleChoice_ =
+		list({_("P-RFO (uses a Hessian)"), _("Dimer (gradients only)")},
+			 _("P-RFO climbs along the lowest mode of the Hessian. The dimer method needs no "
+			   "Hessian and starts in a random direction"));
+	saddleLabel_ = optimization.Row(_("Algorithm"), saddleChoice_);
+	coordinatesChoice_ =
+		list({_("Cartesian"), wxT("HDLC"), _("HDLC, all atom pairs"), wxT("DLC"),
+			  _("DLC, all atom pairs")},
+			 _("DLC: internal coordinates of one connected molecule. HDLC: internal coordinates "
+			   "in each molecule, for several. All atom pairs: when the bonds are unclear, for "
+			   "small molecules"));
+	optimization.Row(_("Coordinates"), coordinatesChoice_);
+	initialHessianChoice_ = list({wxT("terco"), wxT("DL-FIND")},
+								 _("Which of them computes the Hessian the search starts with, "
+								   "both by finite differences of the gradient"));
+	initialHessianLabel_ = optimization.Row(_("Initial Hessian"), initialHessianChoice_);
+	updateChoice_ = list({}, _("How the Hessian is carried from one step to the next"));
+	updateLabel_ = optimization.Row(_("Hessian update"), updateChoice_);
+	lineSearchChoice_ = list(
+		{_("Automatic"), _("Energy, trust radius"), _("Gradient, trust radius"), _("Scaled step")},
+		_("What decides whether a step is accepted. Automatic: DL-FIND's choice for the "
+		  "algorithm"));
+	lineSearchLabel_ = optimization.Row(_("Line search"), lineSearchChoice_);
 	stepsText_ = optional(optimization.Parent());
 	optimization.Row(_("Max steps"), stepsText_);
 	gradientText_ = optional(optimization.Parent());
 	optimization.Row(_("Gradient tolerance"), gradientText_);
 
-	Group thermo(parent, sizer, _("Thermochemistry"));
+	Group thermo(parent, sizer, _("Frequencies"));
 	thermoBox_ = thermo.box;
+	wxArrayString hessians;
+	hessians.Add(_("Analytical"));
+	hessians.Add(_("Numerical"));
+	hessianChoice_ = choice(thermo.Parent(), hessians);
+	hessianChoice_->SetToolTip(_("Numerical: finite differences of the gradient, slower but with "
+								 "less memory. Also used where the program has no analytical "
+								 "Hessian; Checks says when"));
+	thermo.Row(_("Hessian"), hessianChoice_);
 	temperatureText_ = number(thermo.Parent(), defaults.thermochemistry.temperature);
 	thermo.Row(_("Temperature (K)"), temperatureText_);
 	pressureText_ = number(thermo.Parent(), defaults.thermochemistry.pressure);
@@ -657,6 +762,35 @@ InputMethod ProgramInputDialog::Method() const {
 																	 : InputMethod::HartreeFock;
 }
 
+mmp::Minimizer ProgramInputDialog::Minimizer() const {
+	const int chosen = minimizerChoice_->GetSelection();
+	return chosen >= 0 && chosen < static_cast<int>(minimizers_.size()) ? minimizers_[chosen]
+																		: mmp::Minimizer::Lbfgs;
+}
+
+mmp::HessianUpdate ProgramInputDialog::HessianUpdate() const {
+	const int chosen = updateChoice_->GetSelection();
+	return chosen >= 0 && chosen < static_cast<int>(updates_.size())
+			   ? updates_[chosen]
+			   : mmp::HessianUpdate::ProgramDefault;
+}
+
+mmp::ProgramInput::Optimization ProgramInputDialog::OptimizerChoices() const {
+	mmp::ProgramInput::Optimization chosen;
+	chosen.target = targetChoice_->GetSelection() == 1 ? mmp::OptimizationTarget::TransitionState
+													   : mmp::OptimizationTarget::Minimum;
+	chosen.minimizer = Minimizer();
+	chosen.saddleMethod =
+		saddleChoice_->GetSelection() == 1 ? mmp::SaddleMethod::Dimer : mmp::SaddleMethod::Prfo;
+	chosen.coordinates = kCoordinates[std::clamp(coordinatesChoice_->GetSelection(), 0, 4)];
+	chosen.initialHessian = initialHessianChoice_->GetSelection() == 1
+								? mmp::InitialHessian::DlFind
+								: mmp::InitialHessian::Program;
+	chosen.hessianUpdate = HessianUpdate();
+	chosen.lineSearch = kLineSearches[std::clamp(lineSearchChoice_->GetSelection(), 0, 3)];
+	return chosen;
+}
+
 void ProgramInputDialog::ShowProgram() {
 	const InputProgram program = Program();
 
@@ -681,6 +815,25 @@ void ProgramInputDialog::ShowProgram() {
 		const int entry = methodChoice_->Append(MethodName(offered));
 		if (offered == method) methodChoice_->SetSelection(entry);
 		methods_.push_back(offered);
+	}
+
+	minimizers_.clear();
+	minimizerChoice_->Clear();
+	for (mmp::Minimizer offered : kMinimizers) {
+		if (!mmp::Offers(program, offered)) continue;
+		const int entry = minimizerChoice_->Append(MinimizerName(offered));
+		// The first until the wanted one comes, if the program has it.
+		if (entry == 0 || offered == wantedMinimizer_) minimizerChoice_->SetSelection(entry);
+		minimizers_.push_back(offered);
+	}
+
+	updates_.clear();
+	updateChoice_->Clear();
+	for (mmp::HessianUpdate offered : kHessianUpdates) {
+		if (!mmp::Offers(program, offered)) continue;
+		const int entry = updateChoice_->Append(HessianUpdateName(offered));
+		if (entry == 0 || offered == wantedUpdate_) updateChoice_->SetSelection(entry);
+		updates_.push_back(offered);
 	}
 
 	SetEntries(functionalCombo_, mmp::OfferedFunctionals(program));
@@ -721,6 +874,11 @@ ProgramInputDialog::Shown ProgramInputDialog::Applicable() const {
 	shown.bondingAnalysis = shown.analyses && !dft;
 	shown.relaxedDensity = !terco && method == InputMethod::RiMp2;
 	shown.optimization = optimizes;
+	const mmp::ProgramInput::Optimization search = OptimizerChoices();
+	shown.minimizer = search.target == mmp::OptimizationTarget::Minimum;
+	shown.hessianUpdate = mmp::HoldsHessian(search);
+	shown.initialHessian = terco && mmp::HoldsHessian(search);
+	shown.lineSearch = terco && mmp::HasLineSearch(search);
 	shown.thermochemistry =
 		task == InputTask::Frequencies || task == InputTask::OptimizeAndFrequencies;
 	shown.symmetryNumber = terco;
@@ -758,6 +916,13 @@ void ProgramInputDialog::ShowOptions() {
 	if (shown.excitedStates) {
 		row(excitedSpinLabel_, excitedSpinChoice_, shown.excitedSpin);
 		row(excitedTargetLabel_, excitedTargetSpin_, shown.excitedTarget);
+	}
+	if (shown.optimization) {
+		row(minimizerLabel_, minimizerChoice_, shown.minimizer);
+		row(saddleLabel_, saddleChoice_, !shown.minimizer);
+		row(initialHessianLabel_, initialHessianChoice_, shown.initialHessian);
+		row(updateLabel_, updateChoice_, shown.hessianUpdate);
+		row(lineSearchLabel_, lineSearchChoice_, shown.lineSearch);
 	}
 	if (shown.thermochemistry) row(symmetryLabel_, symmetrySpin_, shown.symmetryNumber);
 
@@ -956,10 +1121,13 @@ ProgramInputDialog::Settings ProgramInputDialog::ReadSettings() const {
 
 	ReadProperties(shown, input.properties);
 	if (shown.optimization) {
+		input.optimization = OptimizerChoices();
 		optionalWhole(stepsText_, _("Max optimization steps"), input.optimization.maxSteps);
 		optionalReal(gradientText_, _("Gradient tolerance"), input.optimization.gradientTolerance);
 	}
 	if (shown.thermochemistry) {
+		input.hessianMethod = hessianChoice_->GetSelection() == 1 ? mmp::HessianMethod::Numerical
+																  : mmp::HessianMethod::Analytical;
 		real(temperatureText_, _("Temperature"), input.thermochemistry.temperature);
 		real(pressureText_, _("Pressure"), input.thermochemistry.pressure);
 		if (shown.symmetryNumber)
@@ -1357,6 +1525,16 @@ void ProgramInputDialog::OnTask(wxCommandEvent & WXUNUSED(event)) {
 
 void ProgramInputDialog::OnMethod(wxCommandEvent & WXUNUSED(event)) {
 	wantedMethod_ = Method();
+	Rebuild();
+}
+
+void ProgramInputDialog::OnMinimizer(wxCommandEvent & WXUNUSED(event)) {
+	wantedMinimizer_ = Minimizer();
+	Rebuild();
+}
+
+void ProgramInputDialog::OnHessianUpdate(wxCommandEvent & WXUNUSED(event)) {
+	wantedUpdate_ = HessianUpdate();
 	Rebuild();
 }
 

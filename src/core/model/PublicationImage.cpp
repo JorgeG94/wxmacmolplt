@@ -846,7 +846,8 @@ bool DrawTiles(const Picture & picture, int threads, const PublicationProgress &
 	for (int i = 0; i < count; i++) group.Start(std::make_unique<TileThread>(picture, state, rgba));
 	long reported = 0;
 	std::unique_lock<std::mutex> guard(state.lock);
-	while (state.done < total && !state.failed) {
+	// Until all is reported, not just drawn: the last tiles can finish during progress()
+	while (reported < total && !state.failed) {
 		state.changed.wait(guard, [&] { return state.done != reported || state.failed; });
 		reported = state.done;
 		if (state.failed || !progress) continue;

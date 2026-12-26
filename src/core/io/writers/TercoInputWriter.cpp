@@ -202,14 +202,37 @@ const HighShells kHighShells[] = {
 };
 // clang-format on
 
-/// The symbols, comma separated, of the molecule's elements in the listed
+/*
+ * The orbital basis sets with functions above f, the last that terco's
+ * analytical Hessian has kernels for in any build (scripts/gen_hess.py).
+ * Generated as kHighShells, for angular momenta above 3.
+ */
+// clang-format off
+const HighShells kAboveF[] = {
+	{"aug-cc-pvqz", false, {{3, 18}, {21, 36}}},
+	{"aug-cc-pvtz", false, {{21, 30}}},
+	{"cc-pvqz", false, {{3, 18}, {20, 36}}},
+	{"cc-pvtz", false, {{21, 30}}},
+	{"def2-qzvp", false, {{5, 10}, {13, 18}, {21, 36}, {39, 54}, {56, 86}}},
+	{"def2-qzvpd", false, {{5, 10}, {13, 18}, {21, 36}, {39, 54}, {56, 57}, {72, 86}}},
+	{"def2-qzvpp", false, {{5, 10}, {13, 18}, {21, 36}, {39, 54}, {56, 86}}},
+	{"def2-qzvppd", false, {{5, 10}, {13, 18}, {21, 36}, {39, 54}, {56, 57}, {72, 86}}},
+	{"def2-svp", false, {{58, 71}}},
+	{"def2-tzvp", false, {{58, 71}}},
+	{"def2-tzvpp", false, {{21, 30}, {39, 48}, {57, 80}}},
+	{"def2-tzvppd", false, {{21, 30}, {39, 48}, {57, 57}, {72, 80}}},
+};
+// clang-format on
+
+/// The symbols, comma separated, of the molecule's elements in the table's
 /// ranges of the basis; empty when there are none or the basis is not listed.
-std::string ElementsBeyond(const std::string & basis, bool fitting,
+template <std::size_t N>
+std::string ElementsBeyond(const HighShells (&table)[N], const std::string & basis, bool fitting,
 						   const InputGeometry & geometry) {
 	const std::string name = Lowercase(basis);
 	std::string symbols;
 	std::vector<int> seen;
-	for (const HighShells & entry : kHighShells) {
+	for (const HighShells & entry : table) {
 		if (entry.fitting != fitting || name != entry.basis) continue;
 		for (int element : geometry.elements) {
 			if (std::find(seen.begin(), seen.end(), element) != seen.end()) continue;
@@ -227,14 +250,14 @@ std::string ElementsBeyond(const std::string & basis, bool fitting,
 /// Basis sets beyond what the default terco build integrates.
 void CheckAngularMomentum(const ProgramInput & input, const InputGeometry & geometry,
 						  Issues & issues) {
-	const std::string orbital = ElementsBeyond(input.basis, false, geometry);
+	const std::string orbital = ElementsBeyond(kHighShells, input.basis, false, geometry);
 	if (!orbital.empty())
 		issues.Remark("The basis " + OneLine(input.basis) + " has f or higher functions for " +
 					  orbital +
 					  ". The default terco build stops at d functions; it needs a terco built "
 					  "with a higher TERCO_LMAX.");
 	const auto fit = [&geometry, &issues](const std::string & basis) {
-		const std::string symbols = ElementsBeyond(basis, true, geometry);
+		const std::string symbols = ElementsBeyond(kHighShells, basis, true, geometry);
 		if (!symbols.empty())
 			issues.Remark("The fitting basis " + OneLine(basis) + " goes beyond g functions for " +
 						  symbols +
@@ -418,6 +441,38 @@ bool MoreElectronsThanFunctions(const ProgramInput & input, const InputGeometry 
 	return false;
 }
 
+/// What terco has no analytical Hessian for in a calculation that can have a
+/// Hessian; "" when it has one. Asked for it anyway, terco stops, most often
+/// only after the SCF (hessian_analytic_refusal in its trc_capi.F90).
+std::string WithoutAnalyticalHessian(const ProgramInput & input, const InputGeometry & geometry) {
+	if (input.scf.densityFitted && HasCorrelationStep(input))
+		return "RI-MP2 and double hybrids with density fitting";
+	const std::string symbols = ElementsBeyond(kAboveF, input.basis, false, geometry);
+	if (!symbols.empty())
+		return "functions above f, which " + OneLine(input.basis) + " has for " + symbols;
+	// Their def2 potentials go up to h (basis_sets/def2-ecp.json), the others to f.
+	if (UsesEcp(input, geometry) &&
+		std::any_of(geometry.elements.begin(), geometry.elements.end(),
+					[](int element) { return element >= 58 && element <= 71; }))
+		return "the effective core potentials of Ce to Lu";
+	return "";
+}
+
+/// What terco cannot do with the optimizer's settings.
+void CheckOptimizer(const ProgramInput & input, Issues & issues) {
+	if (!Optimizes(input.task)) return;
+	const ProgramInput::Optimization & optimization = input.optimization;
+	if (HoldsHessian(optimization) && optimization.initialHessian == InitialHessian::Program &&
+		(IsCoupledCluster(input.method) || input.excitedStates.enabled))
+		issues.Block("terco has no Hessian of its own to start this search with for coupled "
+					 "cluster or excited states. Set the initial Hessian to DL-FIND's.");
+	if (optimization.target == OptimizationTarget::Minimum &&
+		(optimization.minimizer == Minimizer::Stochastic ||
+		 optimization.minimizer == Minimizer::Genetic))
+		issues.Remark("A global search can take thousands of gradients.");
+	issues.Remark("Geometry optimization needs a terco built with DL-FIND.");
+}
+
 } // namespace
 
 void CheckTerco(const ProgramInput & input, const InputGeometry & geometry, Issues & issues) {
@@ -469,8 +524,14 @@ void CheckTerco(const ProgramInput & input, const InputGeometry & geometry, Issu
 	CheckEcp(input, geometry, issues);
 	if (!IsXtb(method)) CheckAngularMomentum(input, geometry, issues);
 
-	if (Optimizes(input.task))
-		issues.Remark("Geometry optimization needs a terco built with DL-FIND.");
+	CheckOptimizer(input, issues);
+	if (RunsFrequencies(input.task) && input.hessianMethod == HessianMethod::Analytical) {
+		const std::string without = WithoutAnalyticalHessian(input, geometry);
+		if (!without.empty())
+			issues.Remark("terco has no analytical Hessian for " + without +
+						  ". The file asks for finite differences of the gradient instead, "
+						  "which is slower.");
+	}
 	if (RunsFrequencies(input.task) && input.thermochemistry.symmetryNumber == 1)
 		issues.Remark("The entropy uses rotational symmetry number 1. Set it for a symmetric "
 					  "molecule.");
@@ -542,6 +603,12 @@ std::vector<InputFile> WriteTerco(const ProgramInput & input, const InputGeometr
 	addFlag("optimize", Optimizes(input.task));
 	close("driver");
 
+	// terco's default is finite differences.
+	if (RunsFrequencies(input.task) && input.hessianMethod == HessianMethod::Analytical &&
+		WithoutAnalyticalHessian(input, geometry).empty())
+		add("method", "\"analytic\"");
+	close("hessian");
+
 	if (RunsFrequencies(input.task)) {
 		const ProgramInput::Thermochemistry defaults;
 		const ProgramInput::Thermochemistry & thermo = input.thermochemistry;
@@ -558,6 +625,8 @@ std::vector<InputFile> WriteTerco(const ProgramInput & input, const InputGeometr
 			add("max_steps", std::to_string(*input.optimization.maxSteps));
 		if (input.optimization.gradientTolerance)
 			add("gradient_tol", FloatText(*input.optimization.gradientTolerance));
+		for (const auto & [key, word] : OptimizerKeywords(input.program, input.optimization))
+			add(key, Quoted(word));
 	}
 	close("opt");
 

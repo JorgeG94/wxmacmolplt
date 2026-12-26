@@ -41,6 +41,40 @@ enum class PopulationScheme { Mulliken, Lowdin, Chelpg, Hirshfeld, Mbis };
 enum class BondOrderScheme { Mayer, WibergLowdin };
 /// What the intrinsic bond orbitals are localised by.
 enum class IntrinsicLocalization { FourthPower, PipekMezey };
+/// Where the second derivatives of a frequency calculation come from.
+enum class HessianMethod { Analytical, Numerical };
+
+/*
+ * What DL-FIND, the optimizer of both programs, can be told. The first of each
+ * is what both programs do by default.
+ */
+enum class OptimizationTarget { Minimum, TransitionState };
+/// How a minimum is searched for. The last two are global searches.
+enum class Minimizer {
+	Lbfgs,
+	ConjugateGradient,     ///< Polak-Ribiere, restarted every ten steps
+	ConjugateGradientAuto, ///< restarted by the Powell-Beale test
+	SteepestDescent,
+	NewtonRaphson,
+	DampedDynamics,
+	Stochastic,
+	Genetic
+};
+/// How a transition state is searched for.
+enum class SaddleMethod { Prfo, Dimer };
+enum class OptimizationCoordinates {
+	Cartesian,
+	Hdlc,   ///< delocalised internal ones in each molecule, Cartesian between
+	HdlcTc, ///< Hdlc from all atom pairs (total connection), not the bonds
+	Dlc,    ///< delocalised internal ones of one connected molecule
+	DlcTc
+};
+/// How a search that holds a Hessian carries it from step to step.
+enum class HessianUpdate { ProgramDefault, Bofill, Powell, Bfgs, None };
+/// Who makes the first Hessian of such a search (terco).
+enum class InitialHessian { Program, DlFind };
+/// Which steps are accepted (terco).
+enum class LineSearch { Automatic, EnergyTrust, GradientTrust, Scaling };
 
 /// How metalquicha puts the energy together from fragments: a many-body
 /// expansion (generalized when the fragments overlap), or the fragment
@@ -67,6 +101,16 @@ struct ProgramInput {
 	struct Optimization {
 		std::optional<long> maxSteps;
 		std::optional<double> gradientTolerance; ///< hartree/bohr
+		OptimizationTarget target = OptimizationTarget::Minimum;
+		Minimizer minimizer = Minimizer::Lbfgs;         ///< of a minimum
+		SaddleMethod saddleMethod = SaddleMethod::Prfo; ///< of a transition state
+		OptimizationCoordinates coordinates = OptimizationCoordinates::Cartesian;
+		/// Of a search that holds a Hessian, see HoldsHessian.
+		HessianUpdate hessianUpdate = HessianUpdate::ProgramDefault;
+
+		// The ones below are terco's alone.
+		InitialHessian initialHessian = InitialHessian::Program; ///< see HoldsHessian
+		LineSearch lineSearch = LineSearch::Automatic;           ///< see HasLineSearch
 	};
 	/// Of a frequency calculation. metalquicha has no symmetry number.
 	struct Thermochemistry {
@@ -127,6 +171,9 @@ struct ProgramInput {
 	Correlation correlation;
 	Solvation solvation;
 	Optimization optimization;
+	/// Of a frequency calculation. Where the program has no analytical Hessian,
+	/// Analytical gives the numerical one and CheckProgramInput remarks on it.
+	HessianMethod hessianMethod = HessianMethod::Analytical;
 	Thermochemistry thermochemistry;
 	ExcitedStates excitedStates;
 	Properties properties;
@@ -152,9 +199,17 @@ InputGeometry InputGeometryOf(const Frame & frame);
 /// orders or the bonding analysis.
 bool RelaxedDensityApplies(const ProgramInput & input);
 
-/// Whether the program has the task or method at all.
+/// Whether the search uses second derivatives: Newton-Raphson and P-RFO.
+bool HoldsHessian(const ProgramInput::Optimization & optimization);
+/// Whether the search is a descent that accepts or rejects steps: steepest
+/// descent, the conjugate gradients and L-BFGS, for a minimum.
+bool HasLineSearch(const ProgramInput::Optimization & optimization);
+
+/// Whether the program has the task, method, algorithm or update at all.
 bool Offers(InputProgram program, InputTask task);
 bool Offers(InputProgram program, InputMethod method);
+bool Offers(InputProgram program, Minimizer minimizer);
+bool Offers(InputProgram program, HessianUpdate update);
 
 /*
  * Names to offer, the usual ones first; a user may type any other. The basis

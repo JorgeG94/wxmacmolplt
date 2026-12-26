@@ -344,6 +344,36 @@ void CheckEcp(const ProgramInput & input, const InputGeometry & geometry, Issues
 					 "without one.");
 }
 
+/// What metalquicha has no analytical Hessian for in a calculation that can
+/// have a Hessian; "" when it has one. It then differences gradients by itself.
+std::string WithoutAnalyticalHessian(const ProgramInput & input, const InputGeometry & geometry) {
+	if (IsXtb(input.method)) return "GFN methods";
+	if (input.method == InputMethod::RiCcsd || input.method == InputMethod::RiCcsdT)
+		return "RI coupled cluster";
+	if (input.multiplicity != 1) return "open shells";
+	if (UsesEcp(input, geometry)) return "effective core potentials";
+	if (input.scf.densityFitted) {
+		if (input.method == InputMethod::Mp2) return "conventional MP2 with density fitting";
+		if (UsedFunctional(input).rangeSeparated)
+			return "range-separated functionals with density fitting";
+	}
+	return "";
+}
+
+void CheckHessian(const ProgramInput & input, const InputGeometry & geometry, Issues & issues) {
+	if (!RunsFrequencies(input.task)) return;
+	if (input.hessianMethod == HessianMethod::Numerical) {
+		if (input.properties.raman)
+			issues.Block("Raman intensities need the analytical Hessian. Choose it or turn them "
+						 "off.");
+		return;
+	}
+	const std::string without = WithoutAnalyticalHessian(input, geometry);
+	if (!without.empty())
+		issues.Remark("metalquicha has no analytical Hessian for " + without +
+					  ". It takes finite differences of the gradient instead, which is slower.");
+}
+
 Json Keywords(const ProgramInput & input, bool ecp) {
 	const bool xtb = IsXtb(input.method);
 	const Functional functional = UsedFunctional(input);
@@ -370,12 +400,15 @@ Json Keywords(const ProgramInput & input, bool ecp) {
 		if (input.optimization.maxSteps) optimization["max_steps"] = *input.optimization.maxSteps;
 		if (input.optimization.gradientTolerance)
 			optimization["gradient_tolerance"] = *input.optimization.gradientTolerance;
+		for (const auto & [key, word] : OptimizerKeywords(input.program, input.optimization))
+			optimization[key] = word;
 		if (!optimization.empty()) keywords["optimization"] = optimization;
 	}
 
 	if (RunsFrequencies(input.task)) {
 		const ProgramInput::Thermochemistry defaults;
 		Json hessian = Json::object();
+		if (input.hessianMethod == HessianMethod::Numerical) hessian["method"] = "semi-numerical";
 		if (input.thermochemistry.temperature != defaults.temperature)
 			hessian["temperature"] = input.thermochemistry.temperature;
 		if (input.thermochemistry.pressure != defaults.pressure)
@@ -492,6 +525,14 @@ void CheckMqc(const ProgramInput & input, const InputGeometry & geometry, Issues
 						 "density fitting off or choose Energy.");
 	}
 
+	const ProgramInput::Optimization & optimization = input.optimization;
+	if (Optimizes(input.task) && optimization.target == OptimizationTarget::TransitionState &&
+		optimization.saddleMethod == SaddleMethod::Prfo &&
+		optimization.coordinates == OptimizationCoordinates::Cartesian)
+		issues.Remark("In Cartesian coordinates metalquicha's P-RFO tends to follow a rotation of "
+					  "the molecule and not converge. Use DLC, or HDLC for several molecules.");
+
+	CheckHessian(input, geometry, issues);
 	CheckSolvation(input, issues);
 	CheckExcitedStates(input, issues);
 	CheckProperties(input, issues);

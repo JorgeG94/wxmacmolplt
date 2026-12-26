@@ -6,6 +6,10 @@
 
 #include "ProgramInput.h"
 
+#include <string>
+#include <utility>
+#include <vector>
+
 namespace mmp::input {
 
 struct Functional {
@@ -31,6 +35,11 @@ Functional UsedFunctional(const ProgramInput & input);
 bool IsScfMethod(InputMethod method);
 bool Optimizes(InputTask task);
 bool RunsFrequencies(InputTask task);
+
+/// The settings of DL-FIND that differ from the program's defaults, as keys and
+/// words of its optimization section. Both programs use the same names.
+std::vector<std::pair<const char *, const char *>>
+OptimizerKeywords(InputProgram program, const ProgramInput::Optimization & optimization);
 
 /// Lowercase ASCII.
 std::string Lowercase(std::string text);
