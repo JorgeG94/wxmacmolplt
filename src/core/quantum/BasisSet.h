@@ -11,6 +11,7 @@
 */
 #ifndef __BasisSet__
 #define __BasisSet__
+#include <array>
 #include <memory>
 #include <vector>
 
@@ -37,6 +38,15 @@ enum TypeOfShell {
 	SHGShell,
 	SHHShell,
 	SHIShell
+};
+
+/// How the functions of a Molden file's orbital coefficients are defined.
+struct MolDenFunctions {
+	/// Whether the shells of each angular momentum (s to i) are spherical harmonics; Cartesian
+	/// unless the file says otherwise.
+	std::array<bool, 7> spherical{};
+	/// ORCA writes the spherical functions with |m| = 3 and 4 with the opposite sign.
+	bool orcaSigns = false;
 };
 
 /**
@@ -132,6 +142,11 @@ class BasisSet {
 															 const mpAtom * Atoms);
 		/// Parses a basis set from a MolDen format file with the given number of atoms.
 		bool ReadMolDenBasisSet(BufferFile * Buffer, long NumAtoms);
+		/// Scales the contraction coefficients of a Molden file so that each contracted function is
+		/// normalized, which some programs (Psi4) leave to the reader. ORCA's coefficients also
+		/// include the normalization of the primitives: set primitivesIncluded to take it out.
+		/// Shells that are normalized already are left alone. Call before Normalize.
+		void NormalizeMolDenContractions(bool primitivesIncluded);
 		/**
 		 * Is the nuclear charge array valid?
 		 */

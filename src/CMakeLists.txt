@@ -51,6 +51,7 @@ add_library(macmolplt_core STATIC
     core/quantum/GaussHermite.cpp
     core/quantum/MEP.cpp
     core/quantum/RysPolynomial.cpp
+    core/quantum/SphericalToCartesian.cpp
     core/quantum/SurfaceBase.cpp
     core/quantum/SurfaceUpdate.cpp
     core/quantum/MOAmplitude.cpp
@@ -203,6 +204,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/CMLNames.cpp
             core/quantum/BasisSet.cpp
             core/quantum/DataClasses.cpp
+            core/quantum/SphericalToCartesian.cpp
             core/quantum/SurfaceBase.cpp
             core/quantum/Orb2DSurface.cpp
             core/quantum/SurfaceUpdate.cpp
