@@ -15,7 +15,10 @@
 #ifndef MMP_EXPORTWRITERS_H
 #define MMP_EXPORTWRITERS_H
 
+#include <string>
+
 class BufferFile;
+class Frame;
 class MoleculeData;
 class WinPrefs;
 
@@ -48,6 +51,12 @@ void WriteFrequencies(BufferFile & out, const MoleculeData & data);
 /// appended to each atom when the draw mode of data shows them.
 void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & prefs,
 			  bool allFrames, bool allModes, bool animateMode);
+
+/// The atoms of one frame as XYZ text, as put on the clipboard: the number of
+/// atoms, a blank comment line, then an element symbol and the coordinates in
+/// Angstroms per atom. selectedOnly leaves out (and does not count) the atoms
+/// that are not selected, unless no atom is selected.
+std::string XYZText(const Frame & frame, bool selectedOnly);
 
 /// Writes the current frame as an MDL mol file (V2000).
 void WriteMDLMol(BufferFile & out, const MoleculeData & data, const WinPrefs & prefs);

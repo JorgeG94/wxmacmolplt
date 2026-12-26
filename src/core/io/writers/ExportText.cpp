@@ -15,7 +15,9 @@
 #include "BFiles.h"
 #include "InputData.h"
 #include "Prefs.h"
+#include "ProgramInputDetail.h"
 #include "StringFormat.h"
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -178,6 +180,22 @@ void WriteFrequencies(BufferFile & out, const MoleculeData & data) {
 		Buffer->WriteLine("", true);
 	}
 	out.Flush();
+}
+std::string XYZText(const Frame & frame, bool selectedOnly) {
+	const mpAtom * atoms = frame.GetAtomData();
+	const mpAtom * end = atoms + frame.GetNumAtoms();
+	const long selected =
+		std::count_if(atoms, end, [](const mpAtom & atom) { return atom.GetSelectState(); });
+	const bool skipUnselected = selectedOnly && selected > 0;
+
+	std::string text = mmp::Format("%ld\n\n", skipUnselected ? selected : frame.GetNumAtoms());
+	for (const mpAtom * atom = atoms; atom != end; ++atom) {
+		if (skipUnselected && !atom->GetSelectState()) continue;
+		const char * symbol = input::ElementSymbol(atom->GetType());
+		text += mmp::Format("%-2s  %13.8f  %13.8f  %13.8f\n", symbol ? symbol : "X",
+							atom->Position.x, atom->Position.y, atom->Position.z);
+	}
+	return text;
 }
 void WriteXYZ(BufferFile & out, const MoleculeData & data, const WinPrefs & prefs,
 			  bool allFrames, bool allModes, bool animateMode) {
