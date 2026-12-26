@@ -635,8 +635,7 @@ void MolDisplayWin::OnAddHydrogensUpdate( wxUpdateUIEvent& event ) {
 
 void MolDisplayWin::OnCleanUpGeometryUpdate(wxUpdateUIEvent & event) {
 	// The minimizer does not keep the symmetry that symmetric editing imposes.
-	event.Enable(InEditMode() && !InSymmetryEditMode() &&
-				 mmp::CanCleanUpGeometry(*MainData->GetCurrentFramePtr()));
+	event.Enable(!InSymmetryEditMode() && mmp::CanCleanUpGeometry(*MainData->GetCurrentFramePtr()));
 }
 
 void MolDisplayWin::OnShowBondSitesUpdate(wxUpdateUIEvent& event) {
@@ -812,6 +811,8 @@ void MolDisplayWin::menuFileAppendNewFrame(wxCommandEvent &/*event*/) {
 }
 void MolDisplayWin::menuFileDeleteFrame(wxCommandEvent &/*event*/) {
 	StopAnimations();
+	// A snapshot points to its frame, which may be the one that goes
+	mUndoBuffer.Clear();
 	MainData->DeleteFrame();
 	ResetAllWindows();
 }
@@ -2035,9 +2036,6 @@ void MolDisplayWin::ShowToolbar(bool enable) {
 		toolbar = NULL;
 
 		SetToolBar(NULL);
-		
-		//Default to not allowing undo once out of edit mode
-		mUndoBuffer.Clear();
 	}
 
 	glCanvas->SizeChanged();
@@ -2738,6 +2736,8 @@ void MolDisplayWin::menuBuilderDeleteHydrogens(wxCommandEvent &/*event*/) {
 }
 
 void MolDisplayWin::menuBuilderCleanUpGeometry(wxCommandEvent & /*event*/) {
+	// A frame animation would show another frame while the progress dialog is open
+	StopAnimations();
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 	std::optional<mmp::Minimization> result;
 	BeginOperation();
@@ -4195,11 +4195,10 @@ void FrameSnapShot::Restore(void) {
 }
 
 void MolDisplayWin::CreateFrameSnapShot(void) {
-	if (Prefs->ToolbarShown()) {
-		FrameSnapShot * f = new FrameSnapShot(MainData);
-		mUndoBuffer.AddSnapshot(f);
-		menuEdit->UpdateUI();
-	}
+	// Also with the toolbar hidden: the Builder menu and the Coordinates window edit then too
+	FrameSnapShot * f = new FrameSnapShot(MainData);
+	mUndoBuffer.AddSnapshot(f);
+	menuEdit->UpdateUI();
 }
 
 void MolDisplayWin::Dirtify(bool is_dirty) {

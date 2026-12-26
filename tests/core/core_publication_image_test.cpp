@@ -5,6 +5,7 @@
 
 #include "PublicationImage.h"
 
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <limits>
@@ -392,6 +393,14 @@ void TestCancelAndProgress() {
 			  return true;
 		  }).IsValid());
 	CHECK(ordered && here && last == 1.0f);
+	// Also when the last tiles are drawn while the callback is busy
+	last = -1.0f;
+	CHECK(RenderPublicationImage(scene, camera, options, [&](float fraction) {
+			  if (fraction > 0.0f) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			  last = fraction;
+			  return true;
+		  }).IsValid());
+	CHECK(last == 1.0f);
 }
 
 void TestSizesAndEmpty() {
