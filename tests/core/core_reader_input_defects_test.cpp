@@ -1,8 +1,9 @@
 /*
  * Reads small, hand-damaged inputs whose defects the whole-file harness
  * (core_reader_errors_test) does not reach, and checks what the reader does
- * with them: a field that fails to parse must not leak an uninitialised or
- * stale value into the result, and an inconsistent basis set must not index
+ * with them: a damaged atom, point or count refuses the file and names the
+ * line, a field that fails to parse must not leak an uninitialised or stale
+ * value into the result, and an inconsistent basis set must not index
  * past the atom list (run under AddressSanitizer for the overruns).
  *
  * The DRC case only shows under a build that fills automatic variables with
@@ -30,6 +31,7 @@
 #include "Progress.h"
 #include "TestPrefs.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -41,7 +43,8 @@
 
 static int gFailures = 0;
 
-static void Check(bool ok, const std::string & what) {
+static void Check(bool ok, std::string what) {
+	std::replace(what.begin(), what.end(), '\n', '|'); // one line per check
 	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what.c_str());
 	std::fflush(stdout);	// a sanitizer abort must not swallow the results so far
 	if (!ok) gFailures++;
@@ -97,7 +100,12 @@ public:
 struct ReadResult {
 	long status = -1;
 	std::vector<long> irc;	// IRCPt of each frame, in order
+	long atoms = 0;         // of the current frame
+	std::string why;        // the reason, when the file is refused
 };
+
+/// The status of a file refused with a DataError.
+const long kRefused = -3;
 
 static ReadResult ReadAs(const std::string & text, TextFileType type) {
 	ReadResult result;
@@ -107,13 +115,21 @@ static ReadResult ReadAs(const std::string & text, TextFileType type) {
 	TextBuffer buffer(text);
 	try {
 		result.status = reader.Read(&buffer.file, type);
-	} catch (const DataError &) {
-		result.status = -3;
+	} catch (const DataError & e) {
+		result.status = kRefused;
+		result.why = e.what();
 	} catch (...) {
 		result.status = -2;
 	}
 	result.irc = CoreAccess::IRCPoints(data);
+	result.atoms = data.GetCurrentFramePtr()->GetNumAtoms();
 	return result;
+}
+
+/// The file is refused, with a reason that contains why.
+static void CheckRefused(const ReadResult & r, const std::string & why, const std::string & what) {
+	Check(r.status == kRefused && r.why.find(why) != std::string::npos,
+		  what + " (status " + std::to_string(r.status) + ": " + r.why + ")");
 }
 
 static void Show(const char * what, const ReadResult & r) {
@@ -128,42 +144,34 @@ static void CheckIRC(const std::string & src) {
 	const ReadResult whole = ReadAs(good, kGAMESSIRCType);
 	Check(whole.status == 1 && whole.irc == std::vector<long>({1, 2, 3}), "sample.irc reads three points");
 
-	// A POINT= line whose number is unreadable: that point is skipped, it does
-	// not inherit the previous point's number.
-	std::string later = good;
-	Check(Replace(later, "POINT=   2", "POINT=   x"), "damage the second point");
-	const ReadResult skipped = ReadAs(later, kGAMESSIRCType);
-	Show("damaged second point", skipped);
-	Check(skipped.status == 1 && skipped.irc == std::vector<long>({1, 3}),
-		  "IRC point with an unreadable number is skipped");
-
-	// The same on the first point, which has no previous value to inherit: the
-	// file is not a usable IRC.
-	std::string first = good;
-	Check(Replace(first, "POINT=   1", "POINT=   x"), "damage the first point");
-	const ReadResult none = ReadAs(first, kGAMESSIRCType);
-	Check(none.status == 0, "IRC whose first point is unreadable is refused");
-
-	// A STOTAL= value that is not a number: the point cannot be placed in the
-	// sequence, so it is skipped rather than placed at the previous path length.
-	std::string noTotal = good;
-	Check(Replace(noTotal, "POINT=   2 STOTAL=    .59986", "POINT=   2 STOTAL=    xxxxx"),
-		  "damage the second path length");
-	const ReadResult noTotalRead = ReadAs(noTotal, kGAMESSIRCType);
-	Show("damaged second STOTAL", noTotalRead);
-	Check(noTotalRead.status == 1 && noTotalRead.irc == std::vector<long>({1, 3}),
-		  "IRC point with an unreadable STOTAL is skipped");
-
-	std::string noKeyword = good;
-	Check(Replace(noKeyword, "POINT=   2 STOTAL=    .59986", "POINT=   2"), "remove the second STOTAL keyword");
-	const ReadResult noKeywordRead = ReadAs(noKeyword, kGAMESSIRCType);
-	Check(noKeywordRead.status == 1 && noKeywordRead.irc == std::vector<long>({1, 3}),
-		  "IRC point without STOTAL is skipped");
-
-	std::string firstTotal = good;
-	Check(Replace(firstTotal, "STOTAL=    .29994", "STOTAL=    xxxxx"), "damage the first path length");
-	const ReadResult firstTotalRead = ReadAs(firstTotal, kGAMESSIRCType);
-	Check(firstTotalRead.status == 0, "IRC whose first STOTAL is unreadable is refused");
+	// A point whose number, path length or energy is unreadable cannot be placed
+	// in the sequence, wherever it is: the file is refused, with the line.
+	const struct {
+		const char *from, *to, *why;
+	} damage[] = {
+		{"POINT=   1", "POINT=   x", "number of the IRC point"},
+		{"POINT=   2", "POINT=   x", "number of the IRC point"},
+		{"STOTAL=    .29994", "STOTAL=    xxxxx", "STOTAL"},
+		{"POINT=   2 STOTAL=    .59986", "POINT=   2 STOTAL=    xxxxx", "STOTAL"},
+		{"POINT=   2 STOTAL=    .59986", "POINT=   2", "STOTAL"},
+	};
+	for (const auto & d : damage) {
+		std::string bad = good;
+		Check(Replace(bad, d.from, d.to), std::string("sample.irc has ") + d.from);
+		const ReadResult read = ReadAs(bad, kGAMESSIRCType);
+		CheckRefused(read, d.why, std::string("IRC with ") + d.to + " is refused");
+		const std::string line =
+			"line " +
+			std::to_string(1 + std::count(bad.begin(), bad.begin() + bad.find(d.to), '\n')) + ":";
+		CheckRefused(read, line, "and the line is named");
+	}
+	// Cut inside the atoms of the last point.
+	const size_t last = good.find("POINT=   3");
+	const size_t gradient = good.find("MASS-WEIGHTED GRADIENT", last);
+	Check(last != std::string::npos && gradient != std::string::npos,
+		  "sample.irc has a third point");
+	const std::string cut = good.substr(0, good.rfind('\n', good.rfind('\n', gradient) - 1) + 1);
+	Check(ReadAs(cut, kGAMESSIRCType).status < 0, "IRC cut inside a point is refused");
 }
 
 static std::string DRCPacket(const std::string & timeField) {
@@ -181,23 +189,23 @@ static void CheckDRC() {
 	Show("whole DRC", whole);
 	Check(whole.status == 1 && whole.irc == std::vector<long>({1, 2, 3}), "synthetic DRC reads three points");
 
-	// A time field that is not a number: the packet is skipped rather than
-	// placed at whatever time the previous packet had.
-	const ReadResult skipped = ReadAs(DRCPacket("   0.0000") + DRCPacket("   ??????") + DRCPacket("   1.0000"),
-									  kGAMESSDRCType);
-	Check(skipped.status == 1 && skipped.irc == std::vector<long>({1, 2}),
-		  "DRC packet with an unreadable time is skipped");
-	// Energies that are not numbers: the kinetic and total energy would be
-	// uninitialised (first packet) or the previous packet's (later ones).
+	// A time or energies that are not numbers would be the previous packet's.
 	std::string damaged = DRCPacket("   0.5000");
 	Check(Replace(damaged, "-9.12710", "xxxxxxx"), "damage the energies");
-	const ReadResult energies = ReadAs(DRCPacket("   0.0000") + damaged + DRCPacket("   1.0000"), kGAMESSDRCType);
-	Show("damaged DRC energies", energies);
-	Check(energies.status == 1 && energies.irc == std::vector<long>({1, 2}),
-		  "DRC packet with unreadable energies is skipped");
-
-	const ReadResult firstEnergies = ReadAs(damaged + DRCPacket("   1.0000"), kGAMESSDRCType);
-	Check(firstEnergies.status == 0, "DRC whose first packet has unreadable energies is refused");
+	std::string atom = DRCPacket("   0.5000");
+	Check(Replace(atom, "1.59824", "xxxxxxx"), "damage an atom");
+	const std::pair<std::string, const char *> cases[] = {
+		{DRCPacket("   ??????"), "expected the time"},
+		{damaged, "expected the energies"},
+		{atom, "atom 2 of 2"},
+	};
+	for (const auto & [packet, why] : cases) {
+		CheckRefused(ReadAs(packet + DRCPacket("   1.0000"), kGAMESSDRCType), why,
+					 "DRC with a damaged first packet is refused");
+		CheckRefused(
+			ReadAs(DRCPacket("   0.0000") + packet + DRCPacket("   1.0000"), kGAMESSDRCType), why,
+			"DRC with a damaged later packet is refused");
+	}
 }
 
 /// The longest frequency token the line buffer lets through. Lines are cut at
@@ -227,25 +235,27 @@ static void CheckVibrations(const std::string & src) {
 	}
 }
 
-/// A Molekel file whose orbital coefficients cannot be read: the half-filled
-/// orbital set is discarded, not left in the list as a null entry.
+/// A Molekel file whose orbital coefficients or atoms cannot be read is refused.
 static void CheckMKL() {
 	const std::string good = "$COORD\n1 0.0 0.0 0.0\n$END\n"
 							 "$BASIS\n1 S 1.00\n1.0 1.0\n$END\n"
 							 "$COEFF_ALPHA\na1g\n-0.5\n1.0\n$END\n";
-	std::string damaged = good;
-	Check(Replace(damaged, "-0.5\n1.0", "-0.5\nx"), "damage the coefficient");
-	for (const bool intact : {true, false}) {
+	{
 		MoleculeData data(NULL);
 		Progress progress;
 		FileReader reader(&data, gPreferences, &progress);
-		TextBuffer buffer(intact ? good : damaged);
-		const long status = reader.Read(&buffer.file, MolekelFile);
-		const size_t sets = data.GetCurrentFramePtr()->GetOrbitalSetVector().size();
-		Check(status == 1 && sets == (intact ? 1u : 0u),
-			  intact ? "MKL file reads one orbital set"
-					 : "MKL file with unreadable coefficients has no orbital set");
+		TextBuffer buffer(good);
+		Check(reader.Read(&buffer.file, MolekelFile) == 1 &&
+				  data.GetCurrentFramePtr()->GetOrbitalSetVector().size() == 1,
+			  "MKL file reads one orbital set");
 	}
+	std::string coefficient = good, atom = good;
+	Check(Replace(coefficient, "-0.5\n1.0", "-0.5\nx"), "damage the coefficient");
+	Check(Replace(atom, "1 0.0 0.0 0.0", "1 0.0 0.0 x"), "damage the atom");
+	CheckRefused(ReadAs(coefficient, MolekelFile), "line 11: an orbital coefficient",
+				 "MKL file with an unreadable coefficient is refused");
+	CheckRefused(ReadAs(atom, MolekelFile),
+				 "line 2: ", "MKL file with an unreadable atom is refused");
 }
 
 /// The orbital occupancies of each orbital set of a log's first frame, after
@@ -265,6 +275,9 @@ static std::vector<std::vector<float>> ReadOccupancies(const std::string & log,
 	return result;
 }
 
+/// How GAMESS ends the log of a run that failed: complete, though the run is not.
+static const char * const kLogEnd = "\n EXECUTION OF GAMESS TERMINATED -ABNORMALLY- AT 10:00:00\n";
+
 /// A localized orbital section cut short in its first block: there is no
 /// orbital set to label, and the sets read before it are kept. (The SVD
 /// external heading has no case of its own: the reader reads it as plain
@@ -275,7 +288,7 @@ static void CheckLocalized(const std::string & src) {
 	const size_t heading = log.find(boys);
 	Check(heading != std::string::npos, "exam02.log has localized orbitals");
 	if (heading == std::string::npos) return;
-	const size_t before = ReadOccupancies(log.substr(0, heading)).size();
+	const size_t before = ReadOccupancies(log.substr(0, heading) + kLogEnd).size();
 	Check(before > 0, "exam02.log has orbital sets before the localized ones");
 
 	for (const char * name : {"NONORTHOGONAL PPA SVD", "PPA SVD", "SPLITQA", "ORDERED EXTERNAL"}) {
@@ -289,7 +302,7 @@ static void CheckLocalized(const std::string & src) {
 		mmp::SetLogSink([&errors](const mmp::LogRecord & record) {
 			if (record.level == mmp::LogLevel::Error) errors.push_back(record.message);
 		});
-		const size_t sets = ReadOccupancies(cut).size();
+		const size_t sets = ReadOccupancies(cut + kLogEnd).size();
 		mmp::SetLogSink(mmp::LogSink());
 		Check(sets == before, std::string(name) + " localized orbitals cut short are skipped");
 		Check(!errors.empty() &&
@@ -900,48 +913,59 @@ static void CheckCurrentMode() {
 	Check(vibs->NormMode.empty(), "inverting with no modes does nothing");
 }
 
-/// A z-matrix line may only refer to atoms above it. Any other index ends the
-/// z-matrix there: the atoms before the line are kept, none is placed from it.
-static void CheckZMatrixConnections() {
-	enum Format { kGaussianStyle, kGamessUK, kMopac };
-	const auto read = [](Format format, const std::string & lines) {
-		const std::string text = format == kGaussianStyle ? lines + " $END\n"
-								 : format == kGamessUK    ? "ZMAT\n" + lines + "END\n"
-														  : lines;
-		MoleculeData data(NULL);
-		TextBuffer buffer(text);
+/// The formats of the z-matrix parsers.
+enum ZMatrixFormat { kGaussianStyle, kGamessUK, kMopac };
+
+/// The number of atoms read from a z-matrix, or -1 when it is refused with the
+/// number of its last line.
+static long ReadZMatrix(ZMatrixFormat format, const std::string & lines) {
+	const std::string text = format == kGaussianStyle ? lines + " $END\n"
+							 : format == kGamessUK    ? "ZMAT\n" + lines + "END\n"
+													  : lines;
+	MoleculeData data(NULL);
+	TextBuffer buffer(text);
+	try {
 		if (format == kGaussianStyle)
 			data.ParseZMatrix(&buffer.file, 4, gPreferences);
 		else if (format == kGamessUK)
 			data.ParseGAMESSUKZMatrix(&buffer.file, gPreferences);
 		else
 			data.ParseMOPACZMatrix(&buffer.file, 4, gPreferences);
-		return data.GetCurrentFramePtr()->GetNumAtoms();
-	};
+	} catch (const DataError & e) {
+		const long last = std::count(lines.begin(), lines.end(), '\n') + (format == kGamessUK);
+		const std::string where = "line " + std::to_string(last) + ": ";
+		return std::string(e.what()).rfind(where, 0) == 0 ? -1 : -2;
+	}
+	return data.GetCurrentFramePtr()->GetNumAtoms();
+}
+
+/// A z-matrix line may only refer to atoms above it. Any other index refuses
+/// the z-matrix, naming the line.
+static void CheckZMatrixConnections() {
 	const std::string two = "O\nH 1 0.96\n";
 	const std::string three = two + "H 1 0.96 2 104.5\n";
-	for (const Format format : {kGaussianStyle, kGamessUK}) {
+	for (const ZMatrixFormat format : {kGaussianStyle, kGamessUK}) {
 		const std::string name = format == kGaussianStyle ? "z-matrix: " : "GAMESS-UK z-matrix: ";
-		Check(read(format, three + "H 1 0.96 2 104.5 3 120\n") == 4,
+		Check(ReadZMatrix(format, three + "H 1 0.96 2 104.5 3 120\n") == 4,
 			  name + "four good lines are read");
-		Check(read(format, "O\nH 0 0.96\n") == 1, name + "bond to atom 0");
-		for (const char * bond : {"0", "-7", "3", "9"}) {
-			Check(read(format, two + "H " + bond + " 0.96 1 104.5\n") == 2,
-				  name + "third atom bonded to atom " + bond);
-		}
-		Check(read(format, two + "H 1 0.96 0 104.5\n") == 2, name + "angle to atom 0");
-		Check(read(format, three + "H 1 0.96 2 104.5 -1 120\n") == 3, name + "dihedral to atom -1");
-		Check(read(format, three + "H 1 0.96 2 104.5 4 120\n") == 3, name + "dihedral to itself");
+		std::vector<std::string> bad = {"O\nH 0 0.96\n", two + "H 1 0.96 0 104.5\n",
+										three + "H 1 0.96 2 104.5 -1 120\n",
+										three + "H 1 0.96 2 104.5 4 120\n"};
+		for (const char * bond : {"0", "-7", "3", "9"})
+			bad.push_back(two + "H " + bond + " 0.96 1 104.5\n");
+		for (const std::string & lines : bad)
+			Check(ReadZMatrix(format, lines) == -1,
+				  name + "a connection that is not above is refused: " + lines);
 	}
 	const std::string mopac = "O\nH 0.96\nH 0.96 1 104.5 1 2 1\n";
-	Check(read(kMopac, mopac + "H 0.96 1 104.5 1 90 1 1 2 3\n") == 4,
+	Check(ReadZMatrix(kMopac, mopac + "H 0.96 1 104.5 1 90 1 1 2 3\n") == 4,
 		  "MOPAC z-matrix: four good lines are read");
-	Check(read(kMopac, "O\nH 0.96\nH 0.96 1 104.5 1 0 1\n") == 2,
-		  "MOPAC z-matrix: third atom bonded to atom 0");
-	Check(read(kMopac, mopac + "H 0.96 1 104.5 1 90 1 1 2 -1\n") == 3,
-		  "MOPAC z-matrix: dihedral to atom -1");
-	Check(read(kMopac, mopac + "H 0.96 1 104.5 1 90\n") == 3,
-		  "MOPAC z-matrix: connections missing");
+	Check(ReadZMatrix(kMopac, "O\nH 0.96\nH 0.96 1 104.5 1 0 1\n") == -1,
+		  "MOPAC z-matrix: third atom bonded to atom 0 is refused");
+	Check(ReadZMatrix(kMopac, mopac + "H 0.96 1 104.5 1 90 1 1 2 -1\n") == -1,
+		  "MOPAC z-matrix: dihedral to atom -1 is refused");
+	Check(ReadZMatrix(kMopac, mopac + "H 0.96 1 104.5 1 90\n") == -1,
+		  "MOPAC z-matrix: missing connections are refused");
 
 	// The same rule holds for any caller of the storage itself.
 	MOPacInternals internals(12);
@@ -1116,52 +1140,21 @@ static void CheckEmptyFrequency() {
 	Check(vibs.GetFrequency(0) == 0.0f, "an empty frequency label is zero");
 }
 
-/// A z-matrix that ends part way through a line (a variable without a value, a
-/// line cut short, a bad bond) keeps the atoms above it: the atom of that line
-/// has no coordinates and is removed.
+/// A z-matrix line that cannot be read (a variable without a value, a line cut
+/// short, a bad bond, an unknown element) refuses the z-matrix.
 static void CheckZMatrixHalfReadAtom() {
-	enum Format { kGaussianStyle, kGamessUK, kMopac };
-	const auto read = [](Format format, const std::string & lines) {
-		const std::string text = format == kGaussianStyle ? lines + " $END\n"
-								 : format == kGamessUK    ? "ZMAT\n" + lines + "END\n"
-														  : lines;
-		MoleculeData data(NULL);
-		TextBuffer buffer(text);
-		if (format == kGaussianStyle)
-			data.ParseZMatrix(&buffer.file, 4, gPreferences);
-		else if (format == kGamessUK)
-			data.ParseGAMESSUKZMatrix(&buffer.file, gPreferences);
-		else
-			data.ParseMOPACZMatrix(&buffer.file, 4, gPreferences);
-		return data.GetCurrentFramePtr()->GetNumAtoms();
-	};
 	const std::string two = "O\nH 1 0.96\n";
-	for (const Format format : {kGaussianStyle, kGamessUK}) {
+	for (const ZMatrixFormat format : {kGaussianStyle, kGamessUK}) {
 		const std::string name = format == kGaussianStyle ? "z-matrix: " : "GAMESS-UK z-matrix: ";
-		Check(read(format, "O\nH 1 r\nH 1 0.96 2 104.5\n") == 1, name + "bond without a value");
-		Check(read(format, two + "H 1 0.96 2 a\n") == 2, name + "angle without a value");
-		Check(read(format, two + "H 1 0.96\n") == 2, name + "line cut short");
-		Check(read(format, two + "H 1 0.96 2 104.5\nH 1 0.96 2 104.5 3 d\n") == 3,
-			  name + "dihedral without a value");
-		Check(read(format, two + "H 1 -1.0 2 104.5\n") == 2, name + "negative bond length");
+		for (const std::string & lines :
+			 {std::string("O\nH 1 r\n"), std::string("O\nH 1\n"), std::string("Qq\n"),
+			  two + "H 1 0.96 2 a\n", two + "H 1 0.96\n", two + "H 1 0.96 2\n",
+			  two + "H 1 0.96 2 104.5\nH 1 0.96 2 104.5 3 d\n",
+			  two + "H 1 0.96 2 104.5\nH 1 0.96 2 104.5 3\n", two + "H 1 -1.0 2 104.5\n"})
+			Check(ReadZMatrix(format, lines) == -1, name + "refused: " + lines);
 	}
-	Check(read(kMopac, "O\nH -0.96\n") == 1, "MOPAC z-matrix: negative bond length");
-	Check(read(kMopac, "O\nH 0.96\nH 0.96\n") == 2, "MOPAC z-matrix: line cut short");
-
-	// A .mop file whose fourth atom is bonded to an atom below it.
-	const std::string mop = "title\n\n\n"
-							"O 0 0 0 0 0 0 0 0 0\n"
-							"H 0.96 1 0 0 0 0 1 0 0\n"
-							"H 0.96 1 104.5 1 0 0 1 2 0\n"
-							"H 0.96 1 104.5 1 90 1 9 2 3\n";
-	MoleculeData data(NULL);
-	Progress progress;
-	FileReader reader(&data, gPreferences, &progress);
-	TextBuffer buffer(mop);
-	const long status = reader.Read(&buffer.file, MOPACmopFile);
-	Check(status == 1 && data.GetCurrentFramePtr()->GetNumAtoms() == 3,
-		  "MOPAC file: the atom bonded to a later one is removed (" +
-			  std::to_string(data.GetCurrentFramePtr()->GetNumAtoms()) + " atoms)");
+	for (const char * lines : {"O\nH -0.96\n", "O\nH 0.96\nH 0.96\n", "O\nH\n", "O\nQq 0.96\n"})
+		Check(ReadZMatrix(kMopac, lines) == -1, std::string("MOPAC z-matrix: refused: ") + lines);
 }
 
 /// Updating the values of the atom one past those in use does nothing.
@@ -1223,38 +1216,324 @@ static void CheckCMLZMatrixConnections() {
 	}
 }
 
-/// A .mop file whose line names an atom that is not above it ends the z-matrix
-/// there, with a warning, rather than placing the atom from a default.
+/// A .mop file with a line that is not a whole atom, or names an atom that is
+/// not above it, is refused with that line.
 static void CheckMOPACConnections() {
 	const std::string start = "title\n\n\n"
 							  "O 0 0 0 0 0 0 0 0 0\n"
 							  "H 0.96 1 0 0 0 0 1 0 0\n"
 							  "H 0.96 1 104.5 1 0 0 1 2 0\n";
-	const auto read = [](const std::string & mop, long * warnings) {
-		*warnings = 0;
-		mmp::SetLogSink([warnings](const mmp::LogRecord & record) {
-			if (record.level == mmp::LogLevel::Warning &&
-				std::strstr(record.message, "Z-matrix atom 4"))
-				++*warnings;
-		});
-		MoleculeData data(NULL);
-		Progress progress;
-		FileReader reader(&data, gPreferences, &progress);
-		TextBuffer buffer(mop);
-		const long status = reader.Read(&buffer.file, MOPACmopFile);
-		mmp::SetLogSink(mmp::LogSink());
-		return status == 1 ? data.GetCurrentFramePtr()->GetNumAtoms() : -1L;
-	};
-	long warnings = 0;
-	Check(read(start + "H 0.96 1 104.5 1 90 1 1 2 3\n", &warnings) == 4 && warnings == 0,
-		  "MOPAC file: four good lines are read");
+	const std::string fourth = "H 0.96 1 104.5 1 90 1 1 2 3\n";
+	for (const char * end : {"", "\n", "\nother text\n", "0 0.0 0 0.0 0 0.0 0 0 0 0\n"}) {
+		const ReadResult read = ReadAs(start + fourth + end, MOPACmopFile);
+		Check(read.status == 1 && read.atoms == 4,
+			  std::string("MOPAC file: four good lines are read, then \"") + end + "\"");
+	}
 	// Each connection of the fourth line: to atom 0, below, and to itself.
 	for (const char * connections :
 		 {"0 2 3", "-1 2 3", "1 0 3", "1 4 3", "1 2 0", "1 2 -1", "1 2 4"}) {
-		const long atoms = read(start + "H 0.96 1 104.5 1 90 1 " + connections + "\n", &warnings);
-		Check(atoms == 3 && warnings == 1,
-			  std::string("MOPAC file: connections ") + connections + " are refused");
+		CheckRefused(ReadAs(start + "H 0.96 1 104.5 1 90 1 " + connections + "\n", MOPACmopFile),
+					 "line 7: the atom refers to an atom that is not above it",
+					 std::string("MOPAC file: connections ") + connections + " are refused");
 	}
+	CheckRefused(ReadAs(start + "H 0.96 1 104.5 1 90 1\n", MOPACmopFile),
+				 "line 7: ", "MOPAC file: a line cut short is refused");
+	CheckRefused(ReadAs("title\n\n\n", MOPACmopFile), "no z-matrix",
+				 "MOPAC file without atoms is refused");
+}
+
+/// Moving an atom in the list leaves a z-matrix in which every atom names different
+/// atoms above it, still describes the same molecule, and keeps the connections that
+/// can be kept.
+static void CheckZMatrixReorder() {
+	const std::vector<CPoint3D> places = {CPoint3D(0.0f, 0.0f, 0.0f),   CPoint3D(1.4f, 0.1f, 0.0f),
+										  CPoint3D(2.1f, 1.3f, 0.2f),   CPoint3D(-0.6f, 0.8f, 0.5f),
+										  CPoint3D(-0.5f, -0.9f, 0.4f), CPoint3D(3.2f, 1.2f, 0.9f)};
+	const long atoms = static_cast<long>(places.size());
+	for (long from = 0; from < atoms; from++) {
+		for (long to = 0; to < atoms; to++) {
+			if (from == to) continue;
+			const std::string label =
+				"atom " + std::to_string(from) + " moved to " + std::to_string(to) + ": ";
+			MoleculeData data(NULL);
+			for (long i = 0; i < atoms; i++) data.NewAtom(static_cast<int>(6 + i), places[i]);
+			data.InitializeInternals();
+			data.GetInternalCoordinates()->CreateMOPacInternals(3 * atoms);
+			MOPacInternals & zmat = *data.GetInternalCoordinates()->GetMOPacStyle();
+			zmat.GuessInit(&data);
+			std::vector<std::vector<long>> before(
+				atoms); // the connections of each element, as elements
+			const auto element = [&data](long atom) {
+				return data.GetCurrentFramePtr()->GetAtomType(atom) - 6;
+			};
+			for (long i = 1; i < atoms; i++)
+				for (short part = 0; part < std::min(i, 3L); part++)
+					before[i].push_back(element(zmat.GetConnection(i, part)));
+
+			data.ReorderAtomList(from, to);
+
+			std::vector<long> position(atoms);
+			for (long i = 0; i < atoms; i++) position[element(i)] = i;
+			bool valid = true, kept = true;
+			for (long i = 1; i < atoms; i++) {
+				std::vector<long> now;
+				for (short part = 0; part < std::min(i, 3L); part++) {
+					const long connection = zmat.GetConnection(i, part);
+					valid = valid && connection >= 0 && connection < i &&
+							std::find(now.begin(), now.end(), connection) == now.end();
+					now.push_back(connection);
+				}
+				const std::vector<long> & old = before[element(i)];
+				bool keep = old.size() >= now.size();
+				for (std::size_t part = 0; keep && part < now.size(); part++)
+					keep = position[old[part]] < i;
+				for (std::size_t part = 0; keep && part < now.size(); part++)
+					kept = kept && now[part] == position[old[part]];
+			}
+			Check(valid, label + "each atom names different atoms above it");
+			Check(kept, label + "connections that are still possible are kept");
+			if (!valid) continue;
+
+			zmat.InternalsToCartesians(&data, gPreferences, 0);
+			float worst = 0.0f;
+			for (long i = 0; i < atoms; i++) {
+				for (long j = 0; j < i; j++) {
+					CPoint3D a, b;
+					data.GetCurrentFramePtr()->GetAtomPosition(i, a);
+					data.GetCurrentFramePtr()->GetAtomPosition(j, b);
+					const float expected = (places[element(i)] - places[element(j)]).Magnitude();
+					worst = std::max(worst, std::fabs((a - b).Magnitude() - expected));
+				}
+			}
+			Check(worst < 0.01f, label + "the z-matrix gives the same molecule (off by " +
+									 std::to_string(worst) + ")");
+		}
+	}
+}
+
+/// A z-matrix that does not cover every atom cannot place them: they stay.
+static void CheckZMatrixTooShort() {
+	MOPacInternals internals(6); // two atoms
+	internals.AddInternalCoordinate(1, 0, 0, 1.5f);
+	MoleculeData data(NULL);
+	Frame & frame = *data.GetCurrentFramePtr();
+	for (int i = 0; i < 3; i++) frame.AddAtom(1, CPoint3D(0.0f, 0.0f, 2.0f * i));
+	long warnings = 0;
+	mmp::SetLogSink([&warnings](const mmp::LogRecord & record) {
+		if (record.level == mmp::LogLevel::Warning) warnings++;
+	});
+	internals.InternalsToCartesians(&data, gPreferences, 0);
+	mmp::SetLogSink(mmp::LogSink());
+	bool same = true;
+	for (int i = 0; i < 3; i++) {
+		CPoint3D position;
+		frame.GetAtomPosition(i, position);
+		same = same && position.x == 0.0f && position.y == 0.0f && position.z == 2.0f * i;
+	}
+	Check(same && warnings == 1, "a z-matrix with too few atoms moves none, with a warning");
+
+	internals.SetConnection(2, 0, 1); // past the coordinates in use: must not be written
+	Check(internals.GetConnection(1, 0) == 0, "a connection past those in use is not set");
+}
+
+/// The third line of a MOPAC z-matrix may leave its connections out, or give them
+/// as the other lines do; an unknown element refuses it.
+static void CheckMOPACThirdAtom() {
+	const auto place = [](const std::string & third, bool asFile) {
+		MoleculeData data(NULL);
+		const std::string lines = "O 0 0 0 0 0 0 0 0 0\nH 0.96 1 0 0 0 0 1 0 0\n" + third + "\n";
+		try {
+			if (asFile) {
+				Progress progress;
+				FileReader reader(&data, gPreferences, &progress);
+				TextBuffer buffer("title\n\n\n" + lines);
+				reader.Read(&buffer.file, MOPACmopFile);
+			} else {
+				TextBuffer buffer(lines);
+				data.ParseMOPACZMatrix(&buffer.file, 3, gPreferences);
+			}
+		} catch (const DataError &) {
+			return -1;
+		}
+		const Frame & frame = *data.GetCurrentFramePtr();
+		if (frame.GetNumAtoms() != 3) return -2;
+		CPoint3D third3, other;
+		frame.GetAtomPosition(2, third3);
+		for (int bonded = 1; bonded <= 2; bonded++) {
+			frame.GetAtomPosition(bonded - 1, other);
+			if (std::fabs((third3 - other).Magnitude() - 1.1f) < 1e-3f) return bonded;
+		}
+		return 0;
+	};
+	for (const bool asFile : {false, true}) {
+		const std::string name = asFile ? "MOPAC file: " : "MOPAC z-matrix: ";
+		Check(place("H 1.1 1 104.5 1 0 0 1 2 0", asFile) == 1, name + "ten fields, bonded to 1");
+		Check(place("H 1.1 1 104.5 1 0 0 2 1 0", asFile) == 2, name + "ten fields, bonded to 2");
+		Check(place("H 1.1 1 104.5 1 0 0 2 1", asFile) == 2, name + "nine fields, bonded to 2");
+		Check(place("H 1.1 1 104.5 1 1 2", asFile) == 1, name + "seven fields, bonded to 1");
+		Check(place("H 1.1 1 104.5 1", asFile) == 2, name + "five fields, bonded to 2");
+		Check(place("H 1.1 1 104.5 1 0 0 2", asFile) == -1, name + "eight fields are refused");
+		Check(place("Qq 1.1 1 104.5 1 0 0 1 2 0", asFile) == -1,
+			  name + "an unknown element is refused");
+	}
+}
+
+/// Modes without all their vectors are left out of a CML file, whose reader would
+/// refuse them; the rest of the molecule is written.
+static void CheckCMLIncompleteModes() {
+	const std::string text = "$COORD\n1 0.0 0.0 0.0\n1 0.0 0.0 1.0\n$END\n"
+							 "$FREQ\na a\n100.0 200.0\n1 2 3 4 5 6\n7 8 9 10 11 12\n$END\n";
+	for (const std::size_t vectors : {4, 3, 0}) {
+		MoleculeData data(NULL);
+		Progress progress;
+		FileReader reader(&data, gPreferences, &progress);
+		TextBuffer buffer(text);
+		reader.Read(&buffer.file, MolekelFile);
+		VibRec * vibs = data.GetCurrentFramePtr()->GetFrequencies();
+		if (!vibs || vibs->NormMode.size() != 4) {
+			Check(false, "incomplete modes: the input has two modes");
+			return;
+		}
+		vibs->NormMode.resize(vectors);
+		vibs->NormMode.shrink_to_fit();
+		vibs->Intensities.assign(1, 5.0f); // one of two
+		const std::string cml = Written([&data](BufferFile & file) {
+			data.WriteCMLFile(&file, gPreferences, NULL, true, true);
+		});
+		MoleculeData copy(NULL);
+		TextBuffer written(cml);
+		const long status = copy.OpenCMLFile(&written.file, gPreferences, NULL, &progress, false);
+		const VibRec * copied = copy.GetCurrentFramePtr()->GetFrequencies();
+		Check(status > 0 && copy.GetCurrentFramePtr()->GetNumAtoms() == 2 &&
+				  (copied != NULL) == (vectors == 4) && (!copied || copied->Intensities.empty()),
+			  "CML of two modes with " + std::to_string(vectors) + " of 4 vectors");
+	}
+}
+
+/// A log is read once GAMESS reports the end of the run, normal or not, and
+/// refused without that line: it may lack results or geometries.
+static void CheckCutLog(const std::string & src) {
+	const std::string log = ReadText(src + "/tests/golden/inputs/gamess/exam01.log");
+	const size_t end = log.find(" EXECUTION OF GAMESS TERMINATED NORMALLY");
+	Check(end != std::string::npos, "exam01.log ends normally");
+	if (end == std::string::npos) return;
+	const std::string body = log.substr(0, end);
+	Check(ReadAs(log, kGAMESSlogType).status == 1, "a complete log is read");
+	Check(ReadAs(body + kLogEnd, kGAMESSlogType).status == 1, "the log of a failed run is read");
+	std::string script;
+	for (int i = 0; i < 5000; i++) script += "----- the job script's own output\n";
+	Check(ReadAs(log + script, kGAMESSlogType).status == 1, "output after the end is no matter");
+	const std::string lines = std::to_string(std::count(body.begin(), body.end(), '\n'));
+	CheckRefused(ReadAs(body, kGAMESSlogType), "stops at line " + lines + ",",
+				 "a log without its end is refused");
+	CheckRefused(ReadAs(log.substr(0, end / 2), kGAMESSlogType), "before GAMESS reports the end",
+				 "a log cut in half is refused");
+
+	std::string damaged = log;
+	const size_t coordinates = damaged.find("COORDINATES (BOHR)");
+	const size_t atom = damaged.find("-1.6872904675", coordinates);
+	Check(coordinates != std::string::npos && atom != std::string::npos,
+		  "exam01.log has a hydrogen");
+	if (atom == std::string::npos) return;
+	damaged.replace(atom, 13, "*************");
+	CheckRefused(ReadAs(damaged, kGAMESSlogType), "atom 2 of 3 cannot be read",
+				 "a log with a damaged atom is refused");
+}
+
+/// Damage to the atoms, bonds or counts of the simple formats, by line.
+static void CheckDamagedAtoms() {
+	const std::string xyz = "2\ntitle\nH 0 0 0\nH 0 0 0.74\n";
+	const std::string mol = "title\n\n\n  2  1\n"
+							"    0.0000    0.0000    0.0000 H\n"
+							"    0.0000    0.0000    0.7400 H\n  1  2  1\n";
+	const std::string pdb = "ATOM      1  O   HOH A   1       0.000   0.000   0.000\n"
+							"ATOM      2  H1  HOH A   1       0.000   0.000   0.960\n";
+	const std::string molden = "[Molden Format]\n[GEOMETRIES] XYZ\n" + xyz + xyz;
+	const std::string molplt = "NATOMS=2 NBONDS=1\ntitle\nH 0.0 0.0 0.0\nH 0.0 0.0 0.7\n"
+							   "BONDATOMS 1 2\n";
+	const std::string data = " $CONTRL COORD=CART $END\n $DATA\ntitle\nC1\n"
+							 "H 1.0 0.0 0.0 0.0\nH 1.0 0.0 0.0 0.74\n";
+	const struct {
+		const char * name;
+		TextFileType type;
+		std::string text;
+		long atoms;
+	} good[] = {
+		{"XYZ", kXYZType, xyz + xyz, 2},
+		{"XYZ with a blank line at the end", kXYZType, xyz + "\n", 2},
+		{"XYZ with a blank line between structures", kXYZType, xyz + "\n1\n\nH 0 0 0\n", 1},
+		{"MOL", kMDLMolFile, mol, 2},
+		{"PDB", kPDBType, pdb, 2},
+		{"PDB with a pseudo atom", kPDBType,
+		 pdb + "ATOM      3  QX  HOH A   1       0.000   0.000   0.500\n", 2},
+		{"MolDen", MolDenFile, molden, 2},
+		{"MolPlt", kMolType, molplt, 2},
+		{"$DATA", kGAMESSInputType, data + " $END\n", 2},
+		{"$DATA with a blank line", kGAMESSInputType, data + "\n $END\n", 2},
+		{"$DATA with a basis set in it", kGAMESSInputType,
+		 " $CONTRL COORD=CART $END\n $DATA\ntitle\nC1\nH 1.0 0.0 0.0 0.0\nS 1\n1 1.0 1.0\n\n"
+		 "H 1.0 0.0 0.0 0.74\nSTO 3\n\n $END\n",
+		 2},
+	};
+	for (const auto & c : good) {
+		const ReadResult read = ReadAs(c.text, c.type);
+		Check(read.status == 1 && read.atoms == c.atoms,
+			  std::string(c.name) + " is read: " + read.why);
+	}
+	const struct {
+		const char * name;
+		TextFileType type;
+		std::string text;
+		const char *from, *to, *why;
+	} bad[] = {
+		{"XYZ: a coordinate", kXYZType, xyz + xyz, "0 0 0.74\n", "0 x 0.74\n", "line 4: "},
+		{"XYZ: an element", kXYZType, xyz, "H 0 0 0.74", "Qq 0 0 0.74", "line 4: "},
+		{"XYZ: more atoms than counted", kXYZType, xyz + xyz, "0.74\n2", "0.74\nH 0 0 2\n2",
+		 "line 5: "},
+		{"XYZ: fewer atoms than counted", kXYZType, xyz + xyz, "H 0 0 0\n", "", "line 4: "},
+		{"MOL: a coordinate", kMDLMolFile, mol, "0.7400", "x.xxxx", "line 6: "},
+		{"MOL: a bond", kMDLMolFile, mol, "  1  2  1", "  1  9  1", "line 7: "},
+		{"PDB: a coordinate", kPDBType, pdb, "0.960", "xxxxx", "line 2: "},
+		{"MolDen: a coordinate", MolDenFile, molden, "0.74", "x", "line 6: "},
+		{"MolPlt: a bond", kMolType, molplt, "ATOMS 1 2", "ATOMS 1 9", "line 5: "},
+		{"$DATA: a coordinate", kGAMESSInputType, data + " $END\n", "0.0 0.74", "0.0", "line 6: "},
+		{"$DATA: a coordinate, with a blank line", kGAMESSInputType, data + "\n $END\n", "0.0 0.74",
+		 "0.74", "line 6: "},
+		{"$DATA: no end", kGAMESSInputType, data, "title", "title", "no $END"},
+	};
+	for (const auto & c : bad) {
+		std::string text = c.text;
+		Check(Replace(text, c.from, c.to), std::string(c.name) + ": there is something to damage");
+		CheckRefused(ReadAs(text, c.type), c.why, std::string(c.name) + " is refused");
+	}
+}
+
+/// Appending a damaged file adds none of its frames to the open molecule.
+static void CheckFailedAppend(const std::string & src) {
+	const std::string irc = ReadText(src + "/samples/sample.irc");
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, gPreferences, &progress);
+	TextBuffer first(irc);
+	Check(reader.Read(&first.file, kGAMESSIRCType) == 1, "sample.irc is read");
+	const Frame * const current = data.GetCurrentFramePtr();
+	const std::vector<long> before = CoreAccess::IRCPoints(data);
+
+	std::string damaged = irc;
+	Check(Replace(damaged, "POINT=   3", "POINT=   x"), "damage the third point");
+	TextBuffer second(damaged);
+	bool refused = false;
+	try { // the other side of the path, so that its points go before those there
+		reader.Read(&second.file, kGAMESSIRCType, true, -1);
+	} catch (const DataError &) {
+		refused = true;
+	}
+	Check(refused && CoreAccess::IRCPoints(data) == before && data.GetCurrentFramePtr() == current,
+		  "a damaged file that is appended leaves the molecule as it was");
+	TextBuffer third(irc);
+	Check(reader.Read(&third.file, kGAMESSIRCType, true, -1) == 1 &&
+			  data.GetNumFrames() == 2 * static_cast<long>(before.size()),
+		  "and an undamaged one can still be appended");
 }
 
 int main(int argc, char ** argv) {
@@ -1299,5 +1578,12 @@ int main(int argc, char ** argv) {
 	CheckZMatrixUpdatePastEnd();
 	CheckCMLZMatrixConnections();
 	CheckMOPACConnections();
+	CheckZMatrixReorder();
+	CheckZMatrixTooShort();
+	CheckMOPACThirdAtom();
+	CheckCMLIncompleteModes();
+	CheckCutLog(src);
+	CheckDamagedAtoms();
+	CheckFailedAppend(src);
 	return gFailures ? 1 : 0;
 }

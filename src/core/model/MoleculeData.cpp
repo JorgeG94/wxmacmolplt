@@ -12,6 +12,7 @@
 
 #include "Globals.h"
 #include "GlobalExceptions.h"
+#include "DamagedFile.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "Gradient.h"
@@ -742,8 +743,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 	}
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
-	int iline=0;
-	const long firstAtom = cFrame->GetNumAtoms();
+	int iline = 0;
 	long StartPos = Buffer->GetFilePos();
 	Buffer->LocateKeyWord("$END", 4);
 	long EndPos = Buffer->GetFilePos();
@@ -794,10 +794,10 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) break;
+		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
-			if (readCount < 2) break;
+			if (readCount < 3) mmp::RefuseLine(*Buffer, Line, "expected a bond length");
 			if (sscanf(bondText, "%f", &bondLength) != 1) {
 				//attempt to lookup the value in the map
 				char * s = bondText;
@@ -809,10 +809,11 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 				std::map<std::string, double>::iterator p = valueMap.find(s);
 				if (p != valueMap.end()) {
 					bondLength = flip * (*p).second;
-				} else break;	//missing key value
+				} else
+					mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 			}
 			if (iline >= 2) {
-				if (readCount < 4) break;
+				if (readCount < 5) mmp::RefuseLine(*Buffer, Line, "expected an angle");
 				if (sscanf(angleText, "%f", &bondAngle) != 1) {
 					//attempt to lookup the value in the map
 					char * s = angleText;
@@ -824,10 +825,11 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 					std::map<std::string, double>::iterator p = valueMap.find(s);
 					if (p != valueMap.end()) {
 						bondAngle = flip * (*p).second;
-					} else break;	//missing key value
+					} else
+						mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 				}
 				if (iline >= 3) {
-					if (readCount < 6) break;
+					if (readCount < 7) mmp::RefuseLine(*Buffer, Line, "expected a dihedral angle");
 					if (sscanf(dihedralText, "%f", &bondDihedral) != 1) {
 						//attempt to lookup the value in the map
 						char * s = dihedralText;
@@ -839,21 +841,18 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 						std::map<std::string, double>::iterator p = valueMap.find(s);
 						if (p != valueMap.end()) {
 							bondDihedral = flip * (*p).second;
-						} else break;	//missing key value
+						} else
+							mmp::RefuseLine(*Buffer, Line,
+											std::string("no value is given for ") + s);
 					}
 				}
 			}
-			if (bondLength < 0.0) break;
+			if (bondLength < 0.0) mmp::RefuseLine(*Buffer, Line, "the bond length is negative");
 			con1--;
 			con2--;
 			con3--;
-			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
-				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
-								"it and the atoms after it are ignored.",
-								iline + 1);
-				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
-				break;
-			}
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3))
+				mmp::RefuseLine(*Buffer, Line, "the atom refers to an atom that is not above it");
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength*unitConversion);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
@@ -862,8 +861,6 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 		}
 		iline++;
 	}
-	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }
@@ -936,9 +933,8 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		}
 		Buffer->SetFilePos(BlockStart);
 	}
-	
-	int iline=0;
-	const long firstAtom = cFrame->GetNumAtoms();
+
+	int iline = 0;
 	while ((Buffer->GetFilePos() < LastAtomPos)&&(iline<atmCount)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
 		char		token[kMaxLineLength], bondText[kMaxLineLength],
@@ -951,10 +947,10 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
-		if (AtomType < 0) break;
+		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
-			if (readCount < 2) break;
+			if (readCount < 3) mmp::RefuseLine(*Buffer, Line, "expected a bond length");
 			if (sscanf(bondText, "%f", &bondLength) != 1) {
 				//attempt to lookup the value in the map
 				char * s = bondText;
@@ -966,10 +962,11 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 				std::map<std::string, double>::iterator p = valueMap.find(s);
 				if (p != valueMap.end()) {
 					bondLength = flip * (*p).second;
-				} else break;	//missing key value
+				} else
+					mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 			}
 			if (iline >= 2) {
-				if (readCount < 4) break;
+				if (readCount < 5) mmp::RefuseLine(*Buffer, Line, "expected an angle");
 				if (sscanf(angleText, "%f", &bondAngle) != 1) {
 					//attempt to lookup the value in the map
 					char * s = angleText;
@@ -981,10 +978,11 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 					std::map<std::string, double>::iterator p = valueMap.find(s);
 					if (p != valueMap.end()) {
 						bondAngle = flip * (*p).second;
-					} else break;	//missing key value
+					} else
+						mmp::RefuseLine(*Buffer, Line, std::string("no value is given for ") + s);
 				}
 				if (iline >= 3) {
-					if (readCount < 6) break;
+					if (readCount < 7) mmp::RefuseLine(*Buffer, Line, "expected a dihedral angle");
 					if (sscanf(dihedralText, "%f", &bondDihedral) != 1) {
 						//attempt to lookup the value in the map
 						char * s = dihedralText;
@@ -996,21 +994,18 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 						std::map<std::string, double>::iterator p = valueMap.find(s);
 						if (p != valueMap.end()) {
 							bondDihedral = flip * (*p).second;
-						} else break;	//missing key value
+						} else
+							mmp::RefuseLine(*Buffer, Line,
+											std::string("no value is given for ") + s);
 					}
 				}
 			}
-			if (bondLength < 0.0) break;
+			if (bondLength < 0.0) mmp::RefuseLine(*Buffer, Line, "the bond length is negative");
 			con1--;
 			con2--;
 			con3--;
-			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
-				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
-								"it and the atoms after it are ignored.",
-								iline + 1);
-				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
-				break;
-			}
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3))
+				mmp::RefuseLine(*Buffer, Line, "the atom refers to an atom that is not above it");
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
@@ -1019,8 +1014,6 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		}
 		iline++;
 	}
-	//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 	Buffer->SetFilePos(EndPos);
@@ -1037,15 +1030,14 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 	}
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
-	int iline=0;
-	const long firstAtom = cFrame->GetNumAtoms();
+	int iline = 0;
 	long EndPos = Buffer->GetFileSize();
 	while ((Buffer->GetFilePos() < EndPos)&&(iline<nAtoms)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
 		char		token[kMaxLineLength], Line[kMaxLineLength];
 		float		bondLength, bondAngle, bondDihedral;
 		int			AtomType;
-		int j1, j2, j3 = 1; //j3 is the default second connection of the third atom
+		int j1, j2, j3;
 		//A connection the line does not give is refused below
 		int con1 = 0, con2 = 0, con3 = 0;
 		Buffer->GetLine(Line);
@@ -1053,34 +1045,23 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 			   &bondDihedral, &j3, &con1, &con2, &con3);
 		if (readCount < 1) break;	//failed to parse anything??
 		AtomType = SetAtomType((unsigned char *) token);
+		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
 		if (iline > 0) {
-			if (readCount < 2) break;
+			if (readCount < 2) mmp::RefuseLine(*Buffer, Line, "expected a bond length");
 			if (iline == 1) {	//the second atom will specify only the bond length
 				con1 = 1;
 			} else {
-				if (iline == 2) {	//For the third atom the connectivity is optional
-					if ((readCount >= 5)&&(readCount <=7)) {
-						con1 = 2;
-						con2 = 1;	//The default allows the connections to be assumed
-						if (readCount >= 6) {
-							con1 = (int) bondDihedral;
-							con2 = j3;
-						}
-					} else break;	//invalid line
-				}
+				if ((iline == 2) && //For the third atom the connectivity is optional
+					!MOPacInternals::ThirdAtomConnections(readCount, bondDihedral, j3, con1, con2))
+					mmp::RefuseLine(*Buffer, Line, "the atom's connections are incomplete");
 			}
-			if (bondLength < 0.0) break;
+			if (bondLength < 0.0) mmp::RefuseLine(*Buffer, Line, "the bond length is negative");
 			con1--;
 			con2--;
 			con3--;
-			if (!ConnectionsAreEarlier(iline, con1, con2, con3)) {
-				MMP_LOG_WARNING("Z-matrix atom %d refers to an atom that is not above it; "
-								"it and the atoms after it are ignored.",
-								iline + 1);
-				cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
-				break;
-			}
+			if (!ConnectionsAreEarlier(iline, con1, con2, con3))
+				mmp::RefuseLine(*Buffer, Line, "the atom refers to an atom that is not above it");
 			mInts->AddInternalCoordinate(iline, con1, 0, bondLength*unitConversion);
 			if (iline > 1) {
 				mInts->AddInternalCoordinate(iline, con2, 1, bondAngle);
@@ -1090,8 +1071,6 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		}
 		iline++;
 	}
-		//if we punted after the AddAtom call delete off the atom without internal coordinate information
-	if (cFrame->GetNumAtoms() > firstAtom + iline) cFrame->DeleteAtom(cFrame->GetNumAtoms() - 1);
 	//Now convert the set of internals into cartesians
 	mInts->InternalsToCartesians(this, Prefs, 0);
 }
@@ -1125,8 +1104,8 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 	int PrincAxisOrder = 1;
 	Matrix4D temp;
 	CPoint3D ptmp;
-	
-	GAMESSPointGroup savedpg = GAMESS_C1;
+
+	GAMESSPointGroup savedpg = GAMESSPointGroup::GAMESS_C1;
 	long savedpgOrder = 1;
 	if (InputOptions) {
 		savedpg = InputOptions->Data->GetPointGroup();
@@ -1136,33 +1115,33 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 	}
 	//First determine the rotation axis orders and store in Cn
 	for (int i=2; i<=8; i++) {
-		InputOptions->Data->SetPointGroup(GAMESS_CN);
+		InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CN);
 		InputOptions->Data->SetPointGroupOrder(i);
 		if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 			pgFlags[17 - 2 + i] = true;
 			PrincAxisOrder = i;
-			InputOptions->Data->SetPointGroup(GAMESS_CNH);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CNH);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[3 - 2 + i] = true;
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_CNV);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CNV);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[10 - 2 + i] = true;
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_DN);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_DN);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[41 - 2 + i] = true;
-				InputOptions->Data->SetPointGroup(GAMESS_DND);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_DND);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[27 - 2 + i] = true;
 				}
-				InputOptions->Data->SetPointGroup(GAMESS_DNH);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_DNH);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[34 - 2 + i] = true;
 				}
 			}
 			if (i < 5) {
-				InputOptions->Data->SetPointGroup(GAMESS_S2N);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_S2N);
 				InputOptions->Data->SetPointGroupOrder(i-1);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[24 - 2 + i] = true;
@@ -1171,32 +1150,32 @@ void MoleculeData::DeterminePointGroup(bool * pgFlags, WinPrefs * Prefs, double 
 		}
 	}
 	if (PrincAxisOrder > 1) {
-		InputOptions->Data->SetPointGroup(GAMESS_T);
+		InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_T);
 		if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 			pgFlags[50] = true;
-			InputOptions->Data->SetPointGroup(GAMESS_O);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_O);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[52] = true;
-				InputOptions->Data->SetPointGroup(GAMESS_OH);
+				InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_OH);
 				if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 					pgFlags[51] = true;
 				}
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_TD);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_TD);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[48] = true;
 			}
-			InputOptions->Data->SetPointGroup(GAMESS_TH);
+			InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_TH);
 			if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 				pgFlags[49] = true;
 			}
 		}
 	}
-	InputOptions->Data->SetPointGroup(GAMESS_CS);
+	InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CS);
 	if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 		pgFlags[1] = true;
 	}
-	InputOptions->Data->SetPointGroup(GAMESS_CI);
+	InputOptions->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CI);
 	if (DeterminePrincipleOrientation(temp, ptmp, Prefs, precision)) {
 		pgFlags[2] = true;
 	}
@@ -1322,7 +1301,7 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 	//To complete the determination of the principle axis we must apply all of the symmetry
 	//operators to each of the permutations of the axis. When we find a set that results in an
 	//unchanged set of coordinates we are done.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
@@ -1330,8 +1309,8 @@ bool MoleculeData::DeterminePrincipleOrientation(Matrix4D result,
 	}
 	bool success = true;
 	//If we are in C1 symmetry we are done.
-	if (pg != GAMESS_C1) {
-		
+	if (pg != GAMESSPointGroup::GAMESS_C1) {
+
 		for (long i=0; i<cFrame->GetNumAtoms(); i++) {
 			CPoint3D temp = (cFrame->Atoms[i].Position) + centerOfMass;
 			Rotate3DPt(result, temp, &(RotatedCoords[i]));
@@ -1415,7 +1394,7 @@ void MoleculeData::GenerateSymmetryDependentAtoms(bool do_warnings) {
 	// The input coordinates (in the current frame) must contain the symmetry
 	// unique atoms in the proper symmetry adapted reference frame. This
 	// routine will generate the symmetry dependent atoms.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
@@ -1424,7 +1403,7 @@ void MoleculeData::GenerateSymmetryDependentAtoms(bool do_warnings) {
 	bool conflicts = false;
 	bool closeAtoms = false;
 	//If we are in C1 symmetry we are done.
-	if ((pg != GAMESS_C1)&&(cFrame->GetNumAtoms()>0)) {
+	if ((pg != GAMESSPointGroup::GAMESS_C1) && (cFrame->GetNumAtoms() > 0)) {
 		SymmetryOps symOps(pg, pgOrder);
 		//loop over the symmetry operations
 		for (int atm=0; atm<cFrame->GetNumAtoms(); atm++) {
@@ -1482,7 +1461,7 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 	//the operation fails.  GAMESS likes the symmetry unique atom last. So if
 	//an atom can be generated by an atom later in the list we consider it
 	//symmetry dependent.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
@@ -1532,13 +1511,13 @@ bool MoleculeData::GenerateSymmetryUniqueAtoms(double tolerance) {
 void MoleculeData::SymmetrizeCoordinates(bool selected_only) {
 	//The purpose of this routine is to remove the "slop" in the coordinates such that they 
 	//more tightly meet the selected point group.
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	long pgOrder = 1;
 	if (InputOptions) {
 		pg = InputOptions->Data->GetPointGroup();
 		pgOrder = InputOptions->Data->GetPointGroupOrder();
 	}
-	if (pg == GAMESS_C1) return; //there is nothing to be done for C1
+	if (pg == GAMESSPointGroup::GAMESS_C1) return; //there is nothing to be done for C1
 	SymmetryOps symOps(pg, pgOrder);
 	//My strategy is to loop over the symmetry unique atoms, apply each operator. 
 	//If the resulting operation generates an atom "close" to the original atom add it

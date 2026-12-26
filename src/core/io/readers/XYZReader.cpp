@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -68,10 +69,8 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 		//1st line contains the number of atoms
 	Buffer->GetLine(Line);
 	scanerr = sscanf(Line, "%ld", &nAtoms);
-	if ((scanerr!=1)||(nAtoms<=0)) {
-		LogMessage("XYZ files must have an integer representing the number of atoms on the first line of the file.");
-		throw DataError();
-	}
+	if ((scanerr != 1) || (nAtoms <= 0))
+		mmp::RefuseLine(*Buffer, Line, "expected the number of atoms");
 	Buffer->GetLine(Line);
 		//allocate memory for the atoms
 	if (lFrame->GetNumAtoms() > 0) {	//If there are already atoms treat as an append
@@ -99,45 +98,40 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 	long DRCnSkip = Prefs->GetDRCSkip(), nSkip=0;
 		bool Done=false;
 		bool RdPoint = true;
-	try {
 		while (!Done) {
 			Done = true;
 			if (RdPoint) {
 				std::unique_ptr<VibRec> lVibs;
-				for (i=0; i<nAtoms; ++i) {
-						int AtomType, test;
-						CPoint3D Pos, Vector;
+				for (i = 0; i < nAtoms; ++i) {
+					int AtomType, test;
+					CPoint3D Pos, Vector;
 
 					Buffer->GetLine(Line);
 					test = ParseCartLine(Line, &AtomType, &Pos, &Vector, -1);
-					
-					if (test==-1) {	//invalid atom type
-						LogMessage("Error: An invalid Atom Type was encountered in the atom list.");
-						throw DataError();
-					} else if (test<0) {//other invalid data was encountered
-						LogMessage("An error occured while reading the file. Open File Aborted!");
-						throw DataError();
-					}
+
+					if (test < 4 || AtomType < 1)
+						mmp::RefuseLine(*Buffer, Line, "expected an atom and its x, y and z");
 					if (AtomType > 115) {
 						if (AtomType > 255) {
-							if (((AtomType - 255) < 1)||((AtomType - 255) > nAtoms)) {
-								LogMessage("Invalid atom number detected in special atom list.");
-								throw DataError();
+							if (((AtomType - 255) < 1) || ((AtomType - 255) > nAtoms)) {
+								mmp::RefuseLine(
+									*Buffer, Line,
+									"the special atom refers to an atom that does not exist");
 							}
 						}
-					} else if (test == 7) {	//mass weight the normal mode
-						if (i==0) {
+					} else if (test == 7) { //mass weight the normal mode
+						if (i == 0) {
 							lVibs = std::make_unique<VibRec>(1, nAtoms);
 						}
 						if (lVibs) {
-							lVibs->NormMode[i].x = Vector.x*Prefs->GetSqrtAtomMass(AtomType-1);
-							lVibs->NormMode[i].y = Vector.y*Prefs->GetSqrtAtomMass(AtomType-1);
-							lVibs->NormMode[i].z = Vector.z*Prefs->GetSqrtAtomMass(AtomType-1);
+							lVibs->NormMode[i].x = Vector.x * Prefs->GetSqrtAtomMass(AtomType - 1);
+							lVibs->NormMode[i].y = Vector.y * Prefs->GetSqrtAtomMass(AtomType - 1);
+							lVibs->NormMode[i].z = Vector.z * Prefs->GetSqrtAtomMass(AtomType - 1);
 						}
 					}
 					lFrame->AddAtom(AtomType, Pos);
 					//The offset belongs to the atom, which has to exist first
-					if ((AtomType > 115)&&!lFrame->AddSpecialAtom(Vector, i)) {
+					if ((AtomType > 115) && !lFrame->AddSpecialAtom(Vector, i)) {
 						throw MemoryError();
 					}
 					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.x));
@@ -145,25 +139,30 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
 				}
 				if (lVibs) lFrame->Vibs = std::move(lVibs);
-				if (Prefs->GetAutoBond())	//setup bonds, if needed
+				if (Prefs->GetAutoBond()) //setup bonds, if needed
 					lFrame->SetBonds(Prefs, false, ProgressInd);
 			}
 			FileOffset cPos = Buffer->GetFilePos();
 			FileOffset fileLength = Buffer->GetFileLength();
-			if (cPos < fileLength) {	//If we haven't reached the end of the file
-				Buffer->GetLine(Line);	//check to see if another frame is available
+			if (cPos < fileLength) {   //If we haven't reached the end of the file
+				Buffer->GetLine(Line); //check to see if another frame is available
+				while (IsBlank(Line) && !Buffer->Eof()) Buffer->GetLine(Line);
 				scanerr = sscanf(Line, "%ld", &nAtoms);
-				if ((scanerr==1)&&(nAtoms>0)) {
+				if (!IsBlank(Line) && ((scanerr != 1) || (nAtoms <= 0)))
+					mmp::RefuseLine(*Buffer, Line,
+									"expected the number of atoms of the next structure");
+				if ((scanerr == 1) && (nAtoms > 0)) {
 					if (nSkip >= DRCnSkip) {
 						nSkip = 0;
 						RdPoint = true;
-						lFrame = MainData->AddFrame(nAtoms,0);
+						lFrame = MainData->AddFrame(nAtoms, 0);
 						if (!lFrame) throw MemoryError();
 						lFrame->time = MainData->GetPreviousFramePtr()->GetTime() + 1;
 						Buffer->GetLine(Line);
 						//Attempt to parse an energy from the title line, first as the first part of the line
-						c = sscanf(Line,"%lf", &temp);
-						if (c==1) lFrame->SetEnergy(temp);
+						c = sscanf(Line, "%lf", &temp);
+						if (c == 1)
+							lFrame->SetEnergy(temp);
 						else {
 							//if that fails look for VB2000 style output of the form:
 							//REACTOR RUN - POINT NUMBER 02    Energy =     -74.99581248
@@ -172,24 +171,18 @@ long FileReader::OpenXYZFile(BufferFile * Buffer) {
 								lFrame->SetEnergy(temp);
 							}
 						}
-						if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
-							{ throw UserCancel();}
+						if (!ProgressInd->UpdateProgress(Buffer->PercentRead())) {
+							throw UserCancel();
+						}
 					} else {
 						++nSkip;
-						Buffer->SkipnLines(nAtoms+1);
+						Buffer->SkipnLines(nAtoms + 1);
 						RdPoint = false;
 					}
 					Done = false;
 				}
 			}
 		}
-	} catch (const DataError & /*Error*/) {
-		//attempt to save part of file
-		if (MainData->GetNumFrames() > 1) {
-			MainData->DeleteFrame();
-		}
-		LogMessage("Error while parsing file. Partial file may be valid.");
-	}
 	return 1;
 }
 

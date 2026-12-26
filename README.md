@@ -7,6 +7,10 @@ rewrite of MacMolPlt by Brett Bode's research group at Iowa State University.
 The source code is released under the terms of the LICENSE file in this
 directory.
 
+A damaged or incomplete file is refused with a message that says what is wrong
+and where, rather than opened in part. That includes the log of a GAMESS job
+that is still running or was killed.
+
 *Subwindow > Input Builder* writes input files for GAMESS, metalquicha
 (`.json`) and terco (`.toml` with its `.xyz`), as chosen at its top. For the
 last two it shows a live preview of the files for the molecule on show and a

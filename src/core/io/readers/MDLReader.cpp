@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -69,8 +70,7 @@ long FileReader::OpenMDLMolFile(BufferFile * Buffer) {
 	scanerr = sscanf(partA, "%3ld", &nAtoms);
 	scanerr += sscanf(partB, "%3ld", &nBonds);
 	if (scanerr!=2 || nAtoms <= 0) {
-		LogMessage("Error parsing MDL MolFile.");
-		throw DataError();
+		mmp::RefuseLine(*Buffer, Line, "expected the numbers of atoms and bonds");
 	}
 	MainData->SetupFrameMemory(nAtoms, nBonds);
 		long i;
@@ -79,6 +79,7 @@ long FileReader::OpenMDLMolFile(BufferFile * Buffer) {
 			char	token[5];
 				//Atom line format:  "%10f%10f%10f %3s"
 		Buffer->GetLine(Line);
+		if (strlen(Line) <= 31) mmp::RefuseLine(*Buffer, Line, "expected x, y, z and an element");
 		for (int ia=0; ia<10; ++ia) partA[ia] = Line[ia];
 		partA[10] = '\0';
 		scanerr = sscanf(partA, "%10f", &tPt.x);
@@ -89,30 +90,29 @@ long FileReader::OpenMDLMolFile(BufferFile * Buffer) {
 		partC[10] = '\0';
 		scanerr += sscanf(partC, "%10f", &tPt.z);
 		scanerr += sscanf(&(Line[31]), "%3s", token);
-		if (scanerr == 4) {
-				int AtomType;
-			AtomType = SetAtomType((unsigned char *) token);
-			lFrame->AddAtom(AtomType, tPt);
-		} else break;
+		const int AtomType = (scanerr == 4) ? SetAtomType((unsigned char *)token) : -1;
+		if (AtomType < 1) mmp::RefuseLine(*Buffer, Line, "expected x, y, z and an element");
+		lFrame->AddAtom(AtomType, tPt);
 	}
-	if (i==nAtoms && nBonds > 0) {	//Read in bonds if all atom were read successfully
+	if (nBonds > 0) {
 		for (i=0; i<nBonds; ++i) {
 			long type, a1, a2;
 			Buffer->GetLine(Line);	//Bonds format: "%3ld%3ld%3ld"
+			if (strlen(Line) <= 6) mmp::RefuseLine(*Buffer, Line, "expected a bond");
 			partA[0] = Line[0]; partA[1] = Line[1]; partA[2]=Line[2]; partA[3]='\0';
 			partB[0] = Line[3]; partB[1] = Line[4]; partB[2]=Line[5]; partB[3]='\0';
 			partC[0] = Line[6]; partC[1] = Line[7]; partC[2]=Line[8]; partC[3]='\0';
 			scanerr = sscanf(partA, "%3ld", &a1);
 			scanerr += sscanf(partB, "%3ld", &a2);
 			scanerr += sscanf(partC, "%3ld", &type);
-			if (scanerr == 3 && a1>0 && a2>0 && a1<=nAtoms && a2<=nAtoms && a1!=a2) {
-				lFrame->AddBond(a1-1, a2-1);
-				if (type>3) type = 1;
-				if (type<1) type = 1;
-				lFrame->SetBondOrder(lFrame->GetNumBonds()-1, (BondOrder) type);
-			} else break;
+			if (!(scanerr == 3 && a1 > 0 && a2 > 0 && a1 <= nAtoms && a2 <= nAtoms && a1 != a2))
+				mmp::RefuseLine(*Buffer, Line, "expected a bond between two of the atoms");
+			lFrame->AddBond(a1 - 1, a2 - 1);
+			if (type > 3) type = 1;
+			if (type < 1) type = 1;
+			lFrame->SetBondOrder(lFrame->GetNumBonds() - 1, (BondOrder)type);
 		}
 	}
-	
+
 	return 1;
 }

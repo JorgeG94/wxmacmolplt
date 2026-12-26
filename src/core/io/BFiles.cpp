@@ -28,55 +28,30 @@
 #include <string_view>
 #include <string.h>
 
-/**
- * This function checks buffer to see if it contains the keyword.  If so,
- * a value > 0 is returned.  Otherwise, -1 is returned.
- * @param buffer The buffer to scan through.
- * @param keyin The keyword to search for. Must be uppercase.
- * @param numbyte The number of characters in the keyword.
- */
-long FindKeyWord(const char *buffer, const char keyin[], long numbyte) {
-	long	check;
+namespace {
 
-#if defined(__WXDEBUG__)
-//	char * keyword = new char[numbyte+1];
-//	strncpy(keyword, keyin, numbyte);
-//	keyword[numbyte] = '\0';
-//	for (check=0; check<numbyte; check++) 				/* Make sure the keyword is uppercase */
-//		if ((keyword[check]>96) && (keyword[check]<123)) keyword[check] -= 32;
-	for (check=0; check<numbyte; check++)
-		if ((keyin[check]>96) && (keyin[check]<123)) {
-			LogMessage("Error: keyword search on lower case keyword");
-		}
-#endif
-	long	pos=0;
-	long result = -1;
-	while (buffer[pos]) {
-		check = 0;
-		bool good=true;
-		while ((check<numbyte) && good) {
-			good=false;
-			if ((buffer[pos+check]>='a')&&(buffer[pos+check]<='z')) {
-				if (buffer[pos+check]-32 == keyin[check]) {
-					good=true;
-					check++;
-				}
-			} else {
-				if (buffer[pos+check] == keyin[check]) {
-					good=true;
-					check++;
-				}
-			}
-		}
-		if (check == numbyte) {
-			result = pos;
-			break;
-		}
-		pos++;
+/// Upper case of an ASCII letter in any locale; other characters are returned as they are.
+char UpperASCII(char c) { return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : c; }
+
+} // namespace
+
+/**
+ * Finds a keyword in a line, ignoring the case of the letters in both.
+ * @param buffer The null terminated text to scan through.
+ * @param keyin The keyword to search for.
+ * @param numbyte The number of characters in the keyword.
+ * @return The offset of the first match, or -1 when there is none.
+ */
+long FindKeyWord(const char * buffer, const char keyin[], long numbyte) {
+	for (long pos = 0; buffer[pos]; pos++) {
+		long matched = 0;
+		//the end of the buffer matches no character of a keyword, so this stops there
+		while (matched < numbyte && UpperASCII(buffer[pos + matched]) == UpperASCII(keyin[matched]))
+			matched++;
+		if (matched == numbyte) return pos;
 	}
-//	delete [] keyword;
-	return result;
-} /* FindKeyword */
+	return -1;
+}
 
 long ReadStringKeyword(const char * Line, const char * Keyword, char * Value) {
 	long Pos = LocateForValue(Line, Keyword);

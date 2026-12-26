@@ -974,7 +974,7 @@ grid mep: points 9 9 17
 gamess_input:
   |  $CONTRL SCFTYP=MCSCF RUNTYP=HESSIAN EXETYP=RUN MAXIT=30 MULT=1 ISPHER=1 $END
   |  $SYSTEM TIMLIM=2 MEMORY=1000000 MEMDDI=5 $END
-  |  $BASIS GBASIS=N31 NGAUSS=6 NDFUNC=1 $END
+  |  $BASIS GBASIS=N31 NGAUSS=6 NDFUNC=1 POLAR=POPN31 $END
   |  $DATA 
   | C2H4 at rotational saddle point...sigma,pi,pi*,sigma* active
   | DND 2

@@ -70,7 +70,10 @@
 #include <chrono>
 #include "Log.h"
 #include <algorithm>
+#include <cstring>
 #include <optional>
+#include <string>
+#include <utility>
 
 extern WinPrefs * gPreferences;
 extern BuilderInterface * BuilderTool;
@@ -117,25 +120,28 @@ END_EVENT_TABLE()
 //This is really intended for internal use for copying data from one file to another.
 class wxCMLDataObject : public wxDataObjectSimple {
 public:
-	wxCMLDataObject(char * cmlText=NULL) : wxDataObjectSimple(_("CML")) {
-		CML = cmlText;};
-	virtual ~wxCMLDataObject(void) {if (CML) delete [] CML; CML=NULL;};
-	char * GetCML(void) const {return CML;};
-	virtual size_t GetDataSize(void) const {return (CML?strlen(CML):0);};
-	virtual bool GetDataHere(void * buf) const {if (CML) {strcpy((char *)buf, CML); return true;} return false;};
+	explicit wxCMLDataObject(std::string cmlText = std::string())
+		: wxDataObjectSimple(_("CML")), CML(std::move(cmlText)) {}
+	//The text, for a BufferFile to read from. It belongs to this object.
+	std::string & GetCML(void) { return CML; }
+	virtual size_t GetDataSize(void) const { return CML.size(); }
+	//buf holds GetDataSize() bytes: there is no room for a terminating null
+	virtual bool GetDataHere(void * buf) const {
+		if (CML.empty()) return false;
+		std::memcpy(buf, CML.data(), CML.size());
+		return true;
+	}
 	virtual bool SetData(size_t len, const void * buf) {
-		if (CML) {delete [] CML; CML = NULL;}
-		if (len>0) {
-			CML = new char[len+1];
-			CML[len] = '\0';
-			if (buf) strncpy(CML, (const char *)buf, len);
-			return true;
-		}
-		return false;
-	};
-	
+		CML.clear();
+		if (len == 0 || !buf) return false;
+		CML.assign(static_cast<const char *>(buf), len);
+		//some platforms pad the data with nulls
+		CML.resize(std::strlen(CML.c_str()));
+		return !CML.empty();
+	}
+
 private:
-	char * CML;
+	std::string CML;
 	DECLARE_NO_COPY_CLASS(wxCMLDataObject)
 };
 
@@ -724,7 +730,8 @@ void MolDisplayWin::OnShowSymOpsUpdate( wxUpdateUIEvent& event ) {
 	if (MainData->HasInputData()) {
 		if (MainData->GetInputData()->Data) {
 			GAMESSPointGroup pg = MainData->GetInputData()->Data->GetPointGroup();
-			if ((pg > GAMESS_C1)&&(pg!=GAMESS_S2N)&&(pg <GAMESS_TD)) {
+			if ((pg > GAMESSPointGroup::GAMESS_C1) && (pg != GAMESSPointGroup::GAMESS_S2N) &&
+				(pg < GAMESSPointGroup::GAMESS_TD)) {
 				state = true;
 			}
 		}
@@ -752,16 +759,17 @@ void MolDisplayWin::OnAutoRotationUpdate( wxUpdateUIEvent& event ) {
 }
 void MolDisplayWin::OnShowPointGroupUpdate( wxUpdateUIEvent& event ) {
 	event.Enable(false);
-	GAMESSPointGroup pg = GAMESS_C1;
+	GAMESSPointGroup pg = GAMESSPointGroup::GAMESS_C1;
 	int pgOrder = 1;
 	if (MainData->HasInputData()) {
 		pg = MainData->GetInputData()->Data->GetPointGroup();
 		pgOrder = MainData->GetInputData()->Data->GetPointGroupOrder();
 	}
-	if ((pg<GAMESS_C1)||(pg>NumberGAMESSPointGroups)) pg = GAMESS_C1;
+	if ((pg < GAMESSPointGroup::GAMESS_C1) || (pg > GAMESSPointGroup::NumberGAMESSPointGroups))
+		pg = GAMESSPointGroup::GAMESS_C1;
 	wxString pgString;
 	const char * pgt = DataGroup::GetGAMESSPointGroupText(pg);
-	if ((pg >=GAMESS_CNH)&&(pg<=GAMESS_DN)) {
+	if ((pg >= GAMESSPointGroup::GAMESS_CNH) && (pg <= GAMESSPointGroup::GAMESS_DN)) {
 		if (pgOrder<2) pgOrder = 2;
 		menuSetPG->Enable(MMP_POINTGROUPORDER, true);
 		menuPGOrder->Check((MMP_PGORDER2+pgOrder-2), true);
@@ -780,7 +788,8 @@ void MolDisplayWin::OnShowPointGroupUpdate( wxUpdateUIEvent& event ) {
 		menuSetPG->Enable(MMP_POINTGROUPORDER, false);
 		pgString = wxString(pgt, wxConvUTF8);
 	}
-	menuPointGroup->Check((MMP_PGC1+pg-GAMESS_C1), true);
+	menuPointGroup->Check((MMP_PGC1 + EnumValue(pg) - EnumValue(GAMESSPointGroup::GAMESS_C1)),
+						  true);
 	event.SetText(pgString);
 }
 void MolDisplayWin::OnMoleculeCreateLLMPathUpdate( wxUpdateUIEvent& event ) {
@@ -1672,24 +1681,22 @@ void MolDisplayWin::menuEditCopy(wxCommandEvent &/*event*/) {
 		
 		//Next add a CML version for internal pasting
 		BufferFile *Buffer=NULL;
-		char *	CML=NULL;
+		std::string CML;
 		try {	//First get the size needed for the buffer
-			Buffer = new BufferFile(CML, 0);
+			Buffer = new BufferFile(static_cast<char *>(NULL), 0);
 			Buffer->SetOutput(false);	//no actual writing, just keep track of the total size
 			long datalength = MainData->WriteCMLFile(Buffer, Prefs, NULL, false, true);
 			delete Buffer;
-			CML = new char[datalength+1];
-			CML[datalength]='\0';
-			Buffer = new BufferFile(CML, datalength);
+			Buffer = NULL;
+			CML.resize(datalength);
+			Buffer = new BufferFile(CML.data(), datalength);
 			MainData->WriteCMLFile(Buffer, Prefs, NULL, false, true);
 			
 			comp->Add(new wxCMLDataObject(CML), false);
 		} catch (const MemoryError &) {
 			if (Buffer) delete Buffer;
-			if (CML) delete [] CML;
 		} catch (const FileError &) { //This shouldn't happen
 			if (Buffer) delete Buffer;
-			if (CML) delete [] CML;
 		}
 		wxTheClipboard->SetData(comp);
 		wxTheClipboard->Close();
@@ -1766,14 +1773,14 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 		if (wxTheClipboard->IsSupported(_("CML"))) {
 			wxCMLDataObject cmlObject;
 			if (wxTheClipboard->GetData(cmlObject)) {
-				char * CML = cmlObject.GetCML();
-				if (CML) {
+				std::string & CML = cmlObject.GetCML();
+				if (!CML.empty()) {
 					BeginOperation();
 					try {
 						if ((MainData->GetNumFrames() > 1)||InEditMode()) {
 							MoleculeData *	tdatap = new MoleculeData(this);
 							if (!tdatap) return;
-							BufferFile *Buffer = new BufferFile(CML, strlen(CML));
+							BufferFile * Buffer = new BufferFile(CML.data(), CML.size());
 							if (tdatap->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd.get(), false,
 													false)) {
 								if (InEditMode()) {
@@ -1810,7 +1817,7 @@ void MolDisplayWin::menuEditPaste(wxCommandEvent &/*event*/) {
 							if (Buffer) delete Buffer;
 							delete tdatap;
 						} else {
-							BufferFile *Buffer = new BufferFile(CML, strlen(CML));
+							BufferFile * Buffer = new BufferFile(CML.data(), CML.size());
 							if (MainData->OpenCMLFile(Buffer, Prefs, NULL, ProgressInd.get(), true,
 													  true)) {
 								//if (MainData->OpenCMLFile(Buffer, Prefs, &tempData, true)) {
@@ -1857,14 +1864,13 @@ void MolDisplayWin::PasteText(void) {
 			wxTextDataObject data;
 			wxTheClipboard->GetData(data);
 			wxString text = data.GetText();
-			char * tbuf = new char[text.Length()+1];
-			strncpy(tbuf, text.ToAscii(), text.Length()+1);
+			std::string tbuf(text.ToAscii());
 			//Clean up the unicode to 7 bit ASCII conversion. WX replaces anything non
 			//7-bit with an '_' so convert those into line feeds as the only possible guess.
-			for (size_t i=0; i<=text.Length(); i++) if (tbuf[i]=='_') tbuf[i] = '\n';
+			std::replace(tbuf.begin(), tbuf.end(), '_', '\n');
 			BufferFile * TextBuffer=NULL;
 			try {
-				TextBuffer = new BufferFile(tbuf, text.Length());
+				TextBuffer = new BufferFile(tbuf.data(), tbuf.size());
 				if ((MainData->GetNumFrames() == 1)&&(MainData->GetCurrentFramePtr()->GetNumAtoms()==0)) {
 					//If this is the only frame, make sure it is init'ed
 					{
@@ -1877,7 +1883,6 @@ void MolDisplayWin::PasteText(void) {
 				// There may be up to NumLines atoms so dimension memory accordingly
 				if (!MainData->SetupFrameMemory(NumLines+initialAtomCount, 0)) {
 					delete TextBuffer;
-					delete [] tbuf;
 					wxTheClipboard->Close();
 					return;
 				}
@@ -1909,8 +1914,7 @@ void MolDisplayWin::PasteText(void) {
 				MMP_LOG_CAUGHT("pasting atoms from text");
 				if (TextBuffer) delete TextBuffer;
 			}
-			delete [] tbuf;
-  
+
 			if (iline == 0) {   /*No atoms were found so clear the memory I just allocated*/
 				wxTheClipboard->Close();
 				return;
@@ -2598,7 +2602,8 @@ void MolDisplayWin::menuMoleculeMinimizeFrameMovements(wxCommandEvent &/*event*/
 	Dirtify();
 }
 void MolDisplayWin::menuSetPointGroup(wxCommandEvent &event) {
-	GAMESSPointGroup pg = (GAMESSPointGroup)(event.GetId() - MMP_PGC1 + GAMESS_C1);
+	GAMESSPointGroup pg =
+		(GAMESSPointGroup)(event.GetId() - MMP_PGC1 + EnumValue(GAMESSPointGroup::GAMESS_C1));
 	MainData->GetInputData();	//creates the input options when they do not exist
 	MainData->GetInputData()->Data->SetPointGroup(pg);
 	ResetView();
@@ -3434,6 +3439,13 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	const std::string path(fileName.mb_str(wxConvUTF8));
 	const auto start = std::chrono::steady_clock::now();
 	bool aborted = false;
+	// Appending keeps the molecule that is open; a failed append adds nothing to it.
+	const auto refuse = [this, append](const char * message) {
+		if (!append)
+			AbortOpen(message);
+		else if (message)
+			MessageAlert(message);
+	};
 	FILE * myfile = fopen(fileName.mb_str(wxConvUTF8), "rb");
 	if (myfile == NULL) {
 		MMP_LOG_INFO("Unable to open %s", path.c_str());
@@ -3461,7 +3473,9 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 				if (append) MessageAlert("Version 6 and later does not support the MacMolPlt binary format. Please convert to CML with version 5.6 and try again.");
 				else AbortOpen("Version 6 and later does not support the MacMolPlt binary format. Please convert to CML with version 5.6 and try again.");
 			} else {
-				if (FindKeyWord(header, "\rtf", 4)>=0) wxLogMessage(_("This file appears to be an RTF file. MacMolPlt requires all text files to be in the plain text format."));
+				if (FindKeyWord(header, "\\rtf", 4) >= 0)
+					wxLogMessage(_("This file appears to be an RTF file. MacMolPlt requires all "
+								   "text files to be in the plain text format."));
 				//unicode test
 				else if ((header[0]<9)||(header[0] > 126))
 					wxLogMessage(_("This file appears to be a binary or unicode file. MacMolPlt requires all input files to be in the plain text format."));
@@ -3502,7 +3516,7 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 		// A reader that gave up leaves closing or resetting the window to us.
 		if (reader.Aborted()) {
 			aborted = true;
-			AbortOpen(reader.AbortMessage());
+			refuse(reader.AbortMessage());
 		}
 	}
 	catch (const std::bad_alloc &) {//Out of memory error
@@ -3514,18 +3528,10 @@ long MolDisplayWin::OpenFile(wxString fileName, float offset, bool flip, bool ap
 	} catch (UserCancel) {
 		if (!append)
 			AbortOpen("File open canceled by user");
-	}
-	//  catch (DataError Error) {//Error parsing the file data
-	//      if (!Error.ErrorSet())  Window->AbortOpen(21);
-	//      else {
-	//          Error.WriteError();
-	//          delete Window; Window = NULL;
-	//      }
-	//  }
-	//Some kind of File system related error
-	catch (const FileError & Error) {
-		Error.WriteError();
-		if (!append) AbortOpen(NULL);
+	} catch (const DataError & error) {
+		refuse(FileReader::DamageMessage(error).c_str());
+	} catch (const FileError & error) {
+		refuse(FileReader::DamageMessage(error).c_str());
 	} catch (...) {
 		MMP_LOG_CAUGHT("opening a file");
 		if (!append)

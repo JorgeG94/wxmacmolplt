@@ -1,15 +1,22 @@
 # Core cleanup plan
 
-Status (2026-12-23): stage 0 done (bugs 1-9, plus the QM/MM keywords and a
-`BufferFile` leak); stage 1 items 1-3, 5 (`core/writers`) and 6 done, item
-4 (format fixtures) open; stage 2 done (see its notes); stage 3 done for
-`src/core/` and the app's `FileExport.cpp` (see its notes); stage 4 done;
-stage 5 partly done (see its notes; the partial-file policy waits for the owner);
-stage 6 done for `InputData.h` (see its notes for what is left); stage 8
-done; stages 7 and 9 mostly done (see their notes). Every
-first-party target builds with `-Wall -Wextra -Werror` on GCC and Clang
-(`MMP_WARNINGS_AS_ERRORS`, see AGENTS.md); fixing what that found is in
-the history from e329285 to 45e9ef0.
+Status (2026-12-26): stages 0-9 are done except for what is listed here; each
+stage's notes have the details. Every first-party target builds with
+`-Wall -Wextra -Werror` on GCC and Clang (`MMP_WARNINGS_AS_ERRORS`, see
+AGENTS.md); fixing what that found is in the history from e329285 to 45e9ef0.
+Waiting for the owner:
+
+- Stage 1 item 4: real sample files for MolPlt, Molekel, MOPAC, Tinker and
+  GAMESS DRC/TRJ. Those readers are tested only with files written by hand.
+- Stage 9: whether Python gets the file writers, and how (frame index, string
+  or path).
+- Stage 10: when to reformat everything, and the style choices.
+
+Left as they are, none of them a known defect: the reader side and the CML
+code of stage 7 do not use the keyword tables; `SCFTYP=NONE` decks still get
+`CITYP=NONE` (needs the GAMESS documentation); headers were not checked with
+include-what-you-use (stage 9).
+
 Goal: make the old part of `src/core/` safe, readable and testable without
 changing what it computes.
 Read `AGENTS.md` first; the stage briefs below follow its rules (every commit
@@ -396,8 +403,12 @@ time as the named stages without sharing a file.
   (12), `WriteLine` overrun on a line longer than the buffer, `&#xD;` read
   as a vertical tab, surface labels shared between copies, unchecked IRC/DRC
   point and time reads, and `ParseGAMESSBasisSet` reading past the atoms.
-  Left: one `sprintf` in `surfaceDlg.cpp`, one `strcpy` in `MolDisplayWin.cpp`, the
-  readers' fixed-offset `sscanf` and the `FindKeyWord` contract.
+  Then (2026-12-26): the readers' numbers and words at a fixed column go
+  through `io/LineScan.h`, which returns nothing when the line is too short or
+  holds no number (111 ignored `sscanf` results, `core/line-scan`); this also
+  made the logs' `POLAR=` setting readable. `FindKeyWord` ignores the case of
+  the keyword too, and the app's clipboard code has no `strcpy`/`strncpy`
+  left (one wrote a byte past the buffer).
 
 ### 4. Ownership: raw arrays to RAII (large, split in steps)
 
@@ -489,9 +500,9 @@ time as the named stages without sharing a file.
   divided by zero with the last frame current, `CreateInternalLLM` without
   internal coordinates crashed (both in `core/frame-path`), `ReadMP2Vectors`
   leaked the `.dat` file, and `WinPrefs` lost an unused owning `char *`. The
-  unused Xerces-C code in `XML.*` is deleted. Open: Minimize Frame Movements
-  leaves fitted frames off by the molecule's centroid once it is centred
-  (`StickCoordinates`); `Progress::Create` still returns a raw owner.
+  unused Xerces-C code in `XML.*` is deleted. Since fixed: Minimize Frame
+  Movements left fitted frames off by the molecule's centroid, and
+  `Progress::Create` returned a raw owner.
 
 ### 5. Error handling (medium; after 3, partly with 4)
 
@@ -533,15 +544,12 @@ time as the named stages without sharing a file.
   library crashed the app, a directory as the preferences path aborted, and
   surfaces and special atom offsets did not move with the atoms when
   coordinates were made permanent or frames fitted (`core/surface-move`).
-  Open, for the owner: the partial-file policy (a garbled `$DATA` atom line
-  opens with an atom of type -1; dropped orbitals or trajectory points are
-  only logged); `StickCoordinates` moves only the current frame but
-  re-centres the molecule, leaving other frames off-centre. Since fixed:
-  gradients turn with the frame, an empty structure library reads, an
+  `StickCoordinates` still moves only the current frame, which is all the undo
+  snapshot holds. Since fixed: gradients turn with the frame, an empty structure library reads, an
   unknown CML element is no longer read as one it was not, Edit Input does
   not open an unwritten deck, and the surface export offers only text (the
-  CCP4 and CNS writers were never written; `Export3DCCP4`/`Export3DCNS` are
-  unused stubs). Since fixed too (round 21): self-closing CML elements no
+  CCP4 and CNS writers were never written, and their stubs are gone).
+  Since fixed too (round 21): self-closing CML elements no
   longer give a `std::string` a null pointer; `ReadDefaultPrefs` reports a
   file that does not parse; CML1 bonds given as two `atomRef` strings are
   read; the CML readers check every count read from the file before they
@@ -553,14 +561,23 @@ time as the named stages without sharing a file.
   CML) whose connection does not name an earlier atom ends there (CML: is
   dropped), with a warning, and a half-read atom is removed;
   `AddInternalCoordinate` and `UpdateInternalValuesAtom` stay inside the
-  arrays, which also brings the last z-matrix atom into the count. Open:
-  the coordinates window lets an atom refer to itself
-  (`coordinateswindow.cpp` `newid > row`); `ChangeAtomIndex` leaves stale
-  connections when it moves one of the first three atoms later;
-  `InternalsToCartesians` trusts that the `Internals` holds every atom;
-  `VibRec::WriteXML` writes `NumModes*NumAtoms` vectors without checking
-  `NormMode`; MOPAC third-atom lines with 10 fields, or 5-7 in a MOPAC file,
-  are refused; z-matrix readers do not check for an unknown element.
+  arrays, which also brings the last z-matrix atom into the count. Then
+  (2026-12-26): z-matrices stay valid when atoms are reordered, the
+  coordinates window does not let an atom refer to itself, MOPAC third-atom
+  lines are read with or without their connections, and an unknown element
+  ends a z-matrix.
+- Damaged files (decided by the owner, 2026-12-26): a damaged file is refused,
+  with a message that says what was expected and on which line; it is never
+  opened in part (`io/DamagedFile.h`, `core/reader-errors`,
+  `core/reader-input-defects`). A GAMESS log must hold the line in which GAMESS
+  reports the end of the run, normal or abnormal, so the log of a job that is
+  still running or was killed does not open. A failed append leaves the open
+  molecule as it was. Not refused, because the file is not damaged: a section
+  of a complete log that this program cannot parse (skipped with a warning),
+  ghost atoms, PDB pseudo atoms, a MolDen orbital layout that is not known, and
+  a CML z-matrix that does not fit (dropped, older versions wrote them). A cut
+  exactly between two structures cannot be seen in a format without an end
+  mark (XYZ, IRC).
 
 ### 6. Macros, constants and Mac-era types (small to medium, parallel)
 
@@ -602,11 +619,13 @@ time as the named stages without sharing a file.
   stored member needs it). `GAMESS_BasisSet` is left as it is: typing it
   needed about 50 casts, half in the input builder, for little safety while
   `SetBasis(short)` stays. `GAMESS_BasisSet` is scoped too (2026-12-23), so
-  all 19 `InputData.h` enums are; `BasisGroup` still stores a `short`. Open:
-  the remaining `MyTypes.h` enums and `-Wswitch-default`. Round 21 deleted
+  all 19 `InputData.h` enums are; `BasisGroup` still stores a `short`.
+  Round 21 deleted
   the three unused ones and scoped `AnnotationType`, `SurfaceType`,
   `TypeOfOrbital` and `TypeOfWavefunction`; round 22 scoped `TypeOfEnergy`,
-  `EnergyUnit` and `BondOrder`, leaving `GAMESSPointGroup`. Survey of `MyTypes.h`:
+  `EnergyUnit` and `BondOrder`; `GAMESSPointGroup` followed (2026-12-26).
+  `-Wswitch-default` is not used: `-Wswitch` names a missing enumerator, which
+  a `default` would hide. Survey of `MyTypes.h`:
   `TypeOfPointGroup`, `OrbitalGeometry` and `OrbitalHybridization` are unused;
   then, from fewest to most users, `AnnotationType`, `EnergyUnit` (saved in
   prefs as a boolean), `TypeOfEnergy`, `SurfaceType`, `TypeOfOrbital`,

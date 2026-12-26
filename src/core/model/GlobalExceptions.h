@@ -40,7 +40,9 @@ public:
 };
 class DataError : public mmp::Error {
 public:
-	DataError(void) : mmp::Error("unreadable or inconsistent data") {};
+	DataError(void) : DataError("unreadable or inconsistent data") {};
+	/// what says what is wrong with the data and, for a file, where.
+	explicit DataError(const std::string & what) : mmp::Error(what) {};
 };
 class FileError : public mmp::Error {
 public:

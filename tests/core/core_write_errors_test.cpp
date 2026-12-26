@@ -106,14 +106,8 @@ void CheckWriters(MoleculeData & data) {
 
 	General3DSurface surface(gPreferences);
 	SceneBuilderTestAccess::Fill(surface, 4);
-	const struct {
-		const char * name;
-		Surface::exportFileType type;
-	} formats[] = {{"text", Surface::TXTFILE}, {"CNS", Surface::CNSFILE}};
-	// CCP4 export is not implemented: it writes nothing, so nothing can fail.
-	for (const auto & format : formats)
-		Check(ReportsFailure([&](BufferFile & b) { surface.Export(&b, format.type); }),
-			  std::string(format.name) + " surface export on a full disk throws FileError");
+	Check(ReportsFailure([&](BufferFile & b) { surface.Export(&b); }),
+		  "surface export on a full disk throws FileError");
 }
 
 /// A BufferFile that cannot write what it holds: destroying or closing it is safe.
@@ -135,7 +129,7 @@ void CheckBufferFile() {
 		  "Flush throws FileError for a short text");
 }
 
-/// A $DATA group that cannot be read is an error, or at least a warning.
+/// A $DATA group that cannot be read refuses the file.
 void CheckDamagedData(const std::string & source) {
 	std::ifstream in(source + "/tests/golden/inputs/water_rhf.inp", std::ios::binary);
 	const std::string deck((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -158,8 +152,7 @@ void CheckDamagedData(const std::string & source) {
 	Check(!read(deck.substr(0, end)), "a $DATA group without $END is refused");
 	std::string garbled = deck;
 	garbled.replace(atom, 9, "O     xxx");
-	read(garbled);
-	Check(!gMessages.empty(), "a garbled $DATA atom line is reported");
+	Check(!read(garbled), "a garbled $DATA atom line is refused");
 }
 
 } // namespace

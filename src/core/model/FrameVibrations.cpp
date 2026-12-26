@@ -352,8 +352,7 @@ void Frame::ParseMolDenFrequencies(BufferFile * Buffer, WinPrefs * Prefs) {
 				for (int i=0; i<NumModes; i++) {
 					Buffer->GetLine(LineText);
 					int check;
-					sscanf(LineText, "%s %d", token, &check);
-					if (check != (i+1)) {
+					if ((sscanf(LineText, "%s %d", token, &check) != 2) || (check != (i + 1))) {
 						NumModes = i;
 						break;
 					}

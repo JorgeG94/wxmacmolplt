@@ -926,19 +926,19 @@ void SceneBuilder::AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 		addPlane(planeOrigin, planeP1, planeP2);
 	};
 	switch (pointGroup) {
-		case GAMESS_CS:
+		case GAMESSPointGroup::GAMESS_CS:
 			addHorizontalPlane();
 			break;
-		case GAMESS_CI:
+		case GAMESSPointGroup::GAMESS_CI:
 			addInversionPoint();
 			break;
-		case GAMESS_CNH:
+		case GAMESSPointGroup::GAMESS_CNH:
 			if ((order == 2) || (order == 4) || (order == 6)) addInversionPoint();
 			addHorizontalPlane();
 			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
 					CPoint3D(0.0f, 0.0f, maxSize), order);
 			break;
-		case GAMESS_CNV:
+		case GAMESSPointGroup::GAMESS_CNV:
 			for (int i = 0; i < order; i++) {
 				const float angle = static_cast<float>(kPi * i / order);
 				const CPoint3D planeOrigin(-std::cos(angle) * maxSize,
@@ -950,11 +950,11 @@ void SceneBuilder::AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
 					CPoint3D(0.0f, 0.0f, maxSize), order);
 			break;
-		case GAMESS_CN:
+		case GAMESSPointGroup::GAMESS_CN:
 			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
 					CPoint3D(0.0f, 0.0f, maxSize), order);
 			break;
-		case GAMESS_DND:
+		case GAMESSPointGroup::GAMESS_DND:
 			if ((order == 3) || (order == 5)) addInversionPoint();
 			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
 					CPoint3D(0.0f, 0.0f, maxSize), order);
@@ -973,7 +973,7 @@ void SceneBuilder::AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 				addPlane(planeOrigin, planeP1, planeP2);
 			}
 			break;
-		case GAMESS_DNH:
+		case GAMESSPointGroup::GAMESS_DNH:
 			if ((order == 2) || (order == 4) || (order == 6)) addInversionPoint();
 			addHorizontalPlane();
 			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
@@ -985,7 +985,7 @@ void SceneBuilder::AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 				addAxis(axisOrigin, CPoint3D(-axisOrigin.x, -axisOrigin.y, 0.0f), 2);
 			}
 			break;
-		case GAMESS_DN:
+		case GAMESSPointGroup::GAMESS_DN:
 			addAxis(CPoint3D(0.0f, 0.0f, -maxSize),
 					CPoint3D(0.0f, 0.0f, maxSize), order);
 			for (int i = 0; i < order; i++) {

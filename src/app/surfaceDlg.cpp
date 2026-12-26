@@ -291,8 +291,6 @@ void BaseSurfacePane::OnExport(wxCommandEvent &/*event*/) {
 	BufferFile * buffer = NULL;
 	wxFileName fileName;
 	wxString filePath;
-	// Only the text format is offered: Surface's CCP4FILE and CNSFILE exports are
-	// not written (one gives an empty file, the other a header without data).
 	wxFileDialog wfd(owner, wxT("Export As"), wxT(""), wxT(""), wxT("text file (*.txt)|*.txt"),
 					 wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
@@ -308,7 +306,7 @@ void BaseSurfacePane::OnExport(wxCommandEvent &/*event*/) {
 		}
 		try {
 			buffer = new BufferFile(currFile, true);
-			mTarget->Export(buffer, Surface::TXTFILE);
+			mTarget->Export(buffer);
 		}
 		catch (...) {
 			MMP_LOG_CAUGHT("Exporting the surface");

@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -100,14 +101,12 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 				Buffer->GetLine(Line);
 				//parse line for atom type and x,y,z positions
 				scanCount = sscanf(Line,"%d %f %f %f",&AtomType,&Pos.x,&Pos.y,&Pos.z);
-				if (scanCount == 0) {
+				if ((scanCount == 0) && (strchr(Line, '$') != NULL)) { //the end of this geometry
 					nAtoms = i;
 					break;
 				}
-				if (scanCount != 4) {
-					MessageAlert("Error while reading coordinates.");
-					return 0;
-				}
+				if (scanCount != 4)
+					mmp::RefuseLine(*Buffer, Line, "expected an atomic number and x, y and z");
 				//add atom to the molecule
 				lFrame->AddAtom(AtomType, Pos);
 			}
@@ -284,7 +283,6 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 	// now look for Alpha Coefficients (Orbitals; depends on BasisSet)
 	if (BasisDone&&(MainData->Basis != NULL)&&(Buffer->LocateKeyWord("$COEFF_ALPHA", 12))) {
 		Buffer->GetLine(Line); // skip $COEFF_ALPHA line
-		bool error = false;
 		char tmpStr[5];
 		// counters for within iterations and overall in this section
 		unsigned long iSymCount, symCount = 0, eigenvecCount = 0;
@@ -297,7 +295,7 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 			lFrame->AddOrbitalSet(std::make_unique<OrbitalRec>(nOrbs, nOrbs, nOrbs));
 
 		// read the section until we hit the end.  should be modified to halt on EOF
-		while ((Buffer->GetFilePos()<Buffer->GetFileSize())&&!error) {
+		while (Buffer->GetFilePos() < Buffer->GetFileSize()) {
 			Buffer->GetLine(Line);
 			// continue until we find the end of the group
 			if (FindKeyWord(Line, "$", 1)<0 && 0!=strncmp(Line, "\0", kMaxLineLength)) {
@@ -354,35 +352,27 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 						} else
 							break;
 					}
-					if (iCoef < static_cast<long>(iSymCount)) error = true;
-					if (error) break;
+					if (iCoef < static_cast<long>(iSymCount))
+						mmp::RefuseLine(*Buffer, Line, "an orbital coefficient cannot be read");
 				} // got coefs block
-				if (error) break;
 			}
 			else
 				break; // found $END of $COEFF_ALPHA
 		}
-		if (error) {
-			// discard the incomplete set
-			lFrame->Orbs.pop_back();
-			MessageAlert("Error while reading. No orbital set created.");
-		}
-		else
-			CoefAlphaDone = true;
+		CoefAlphaDone = true;
 	} // Alpha Coefficients (Orbitals) done
 
 	// now look for Beta Coefficients (Orbitals; optional; depends on Alpha Coefficients)
 	if (CoefAlphaDone&&(Buffer->LocateKeyWord("$COEFF_BETA", 11))) {
 		Buffer->GetLine(Line); // skip $COEFF_BETA line
-		bool error = false;
 		char tmpStr[5];
 		// counters for within iterations and overall in this section
 		unsigned long iSymCount, symCount = 0, eigenvecCount = 0;
 		// we assume that the number of Basis Functions is the number
 		// coefficients.  Otherwise wei should throw an error
 		long nOrbs = MainData->Basis->GetNumBasisFuncs(false);
-	
-		while ((Buffer->GetFilePos()<Buffer->GetFileSize())&&!error) {
+
+		while (Buffer->GetFilePos() < Buffer->GetFileSize()) {
 			Buffer->GetLine(Line);
 			// continue until we find the end of the group
 			if (FindKeyWord(Line, "$", 1)<0 && 0!=strncmp(Line, "\0", kMaxLineLength)) {
@@ -439,24 +429,15 @@ long FileReader::OpenMKLFile(BufferFile * Buffer){
 						} else
 							break;
 					}
-					if (iCoef < static_cast<long>(iSymCount)) error = true;
-					if (error) break;
+					if (iCoef < static_cast<long>(iSymCount))
+						mmp::RefuseLine(*Buffer, Line, "an orbital coefficient cannot be read");
 				} // get coef block
-				if (error) break;
 			}
 			else
 				// if not found $END??
 				break; // found $END of $COEFF_BETA
 		}
-		if (error) {
-			// If we got to this point, Alpha was done correctly, so we don't delete the
-			// OrbitalRec -just resize it to exclude Beta (check for NULL to be safe)
-			if (lFrame->Orbs[0] != NULL) 
-				lFrame->Orbs[0]->ReSize(MainData->Basis->GetNumBasisFuncs(false), 0);
-			MessageAlert("Error while reading. No beta orbital set added.");
-		}
-		else
-			CoefBetaDone = true;
+		CoefBetaDone = true;
 	} // Beta Coefficients (orbitals) done
 	else if (BasisDone && CoefAlphaDone) // no Beta Coeffs
 		lFrame->Orbs[0]->ReSize(MainData->Basis->GetNumBasisFuncs(false), 0);

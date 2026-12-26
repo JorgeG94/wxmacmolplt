@@ -700,7 +700,7 @@ void CoordinatesWindow::OnCellChange( wxGridEvent& event )
 				goodVal = val.ToLong(&newid);
 				newid --;
 					//test the value to see if it is in range
-				if (goodVal && ((newid < 0)||(newid>row))) goodVal = false;
+				if (goodVal && ((newid < 0) || (newid >= row))) goodVal = false;
 			} else {	//even numbered columns contain floats for the length and angles
 				goodVal = val.ToDouble(&fval);
 			}

@@ -13,6 +13,7 @@
 #include "Globals.h"
 #include "GlobalExceptions.h"
 #include "BFiles.h"
+#include "LineScan.h"
 #include "MyTypes.h"
 #include "BasisSet.h"
 #include "StringFormat.h"
@@ -417,7 +418,7 @@ std::unique_ptr<BasisSet> BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, lon
 	if (ShellsFound) {
 		Buffer->GetLine(LineText);
 		LinePos = FindKeyWord(LineText, "=", 1) + 1;
-		sscanf(&(LineText[LinePos]),"%ld",&NumShells);
+		NumShells = mmp::LongAt(LineText, LinePos).value_or(0);
 	} else return NULL;
 	if (NumShells<=0) return NULL;	//invalid number of shells
 	if (NumAtoms <= 0) return NULL;
@@ -600,10 +601,9 @@ bool BasisSet::ReadMolDenBasisSet(BufferFile * Buffer, long NumAtoms) {
 	Buffer->SkipnLines(1);
 	for (int i=0; i<NumAtoms; i++) {
 		long shellStart = shellCount;
-		long atomNum=-1;
 		Buffer->GetLine(LineText);
-		sscanf(LineText, "%ld", &atomNum);
-		if (atomNum != (i+1)) return false;	//incorrect order? Need to log a message...
+		if (mmp::LongAt(LineText, 0) != (i + 1))
+			return false; //incorrect order? Need to log a message...
 		Buffer->GetLine(LineText);
 		while (!IsBlank(LineText)) {
 			char	token[kMaxLineLength];

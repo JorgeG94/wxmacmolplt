@@ -230,8 +230,9 @@ void SymmetryPointGroupDlg::setup (void) {
 	//order of the flags
 	//c1, cs, ci, c2h-c8h (3-9), c2v-c8v (10-16), c2-c8 (17-23), s2-s8 (24-26),
 	//D2d-d8d (27-33), d2h-d8h (34-40), d2-d8 (41-47), Td, Th, T, Oh, O
-	GAMESSPointGroup HighestPG=GAMESS_C1, HighestAPG=GAMESS_C1;
-	
+	GAMESSPointGroup HighestPG = GAMESSPointGroup::GAMESS_C1,
+					 HighestAPG = GAMESSPointGroup::GAMESS_C1;
+
 	mPGListCntl->ClearAll();	//start with a clean slate.
 	mPGListCntl->InsertColumn(0, wxT(""));
 	mPGListCntl->InsertItem(itemCount, wxT("C1"));
@@ -291,107 +292,105 @@ void SymmetryPointGroupDlg::setup (void) {
 	if (pgFlags[3]) {
 		mHighestPGText->SetLabel(wxT("C2h"));
 		mAbelianPGText->SetLabel(wxT("C2h"));
-		HighestPG = HighestAPG = GAMESS_CNH;
+		HighestPG = HighestAPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C2h"));
 		mPGListCntl->SetItemTextColour(itemCount, blue);
 		itemCount++;
 	}
 	if (pgFlags[4]) {
 		mHighestPGText->SetLabel(wxT("C3h"));
-		HighestPG = GAMESS_CNH;
+		HighestPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C3h"));
 		itemCount++;
 	}
 	if (pgFlags[5]) {
 		mHighestPGText->SetLabel(wxT("C4h"));
-		HighestPG = GAMESS_CNH;
+		HighestPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C4h"));
 		itemCount++;
 	}
 	if (pgFlags[6]) {
 		mHighestPGText->SetLabel(wxT("C5h"));
-		HighestPG = GAMESS_CNH;
+		HighestPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C5h"));
 		itemCount++;
 	}
 	if (pgFlags[7]) {
 		mHighestPGText->SetLabel(wxT("C6h"));
-		HighestPG = GAMESS_CNH;
+		HighestPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C6h"));
 		itemCount++;
 	}
 	if (pgFlags[8]) {
 		mHighestPGText->SetLabel(wxT("C7h"));
-		HighestPG = GAMESS_CNH;
+		HighestPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C7h"));
 		itemCount++;
 	}
 	if (pgFlags[9]) {
 		mHighestPGText->SetLabel(wxT("C8h"));
-		HighestPG = GAMESS_CNH;
+		HighestPG = GAMESSPointGroup::GAMESS_CNH;
 		mPGListCntl->InsertItem(itemCount, wxT("C8h"));
 		itemCount++;
 	}
 	if (pgFlags[10]) {
 		mHighestPGText->SetLabel(wxT("C2v"));
 		mAbelianPGText->SetLabel(wxT("C2v"));
-		HighestPG = HighestAPG = GAMESS_CNV;
+		HighestPG = HighestAPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C2v"));
 		mPGListCntl->SetItemTextColour(itemCount, blue);
 		itemCount++;
 	}
 	if (pgFlags[11]) {
 		mHighestPGText->SetLabel(wxT("C3v"));
-		HighestPG = GAMESS_CNV;
+		HighestPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C3v"));
 		itemCount++;
 	}
 	if (pgFlags[12]) {
 		mHighestPGText->SetLabel(wxT("C4v"));
-		HighestPG = GAMESS_CNV;
+		HighestPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C4v"));
 		itemCount++;
 	}
 	if (pgFlags[13]) {
 		mHighestPGText->SetLabel(wxT("C5v"));
-		HighestPG = GAMESS_CNV;
+		HighestPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C5v"));
 		itemCount++;
 	}
 	if (pgFlags[14]) {
 		mHighestPGText->SetLabel(wxT("C6v"));
-		HighestPG = GAMESS_CNV;
+		HighestPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C6v"));
 		itemCount++;
 	}
 	if (pgFlags[15]) {
 		mHighestPGText->SetLabel(wxT("C7v"));
-		HighestPG = GAMESS_CNV;
+		HighestPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C7v"));
 		itemCount++;
 	}
 	if (pgFlags[16]) {
 		mHighestPGText->SetLabel(wxT("C8v"));
-		HighestPG = GAMESS_CNV;
+		HighestPG = GAMESSPointGroup::GAMESS_CNV;
 		mPGListCntl->InsertItem(itemCount, wxT("C8v"));
 		itemCount++;
 	}
 	if (pgFlags[24]) {
-		if (HighestPG < GAMESS_CNH) {
+		if (HighestPG < GAMESSPointGroup::GAMESS_CNH) {
 			mHighestPGText->SetLabel(wxT("S4"));
 		}
 		mPGListCntl->InsertItem(itemCount, wxT("S4"));
 		itemCount++;
 	}
 	if (pgFlags[25]) {
-		if (HighestPG < GAMESS_CNH)
-			mHighestPGText->SetLabel(wxT("S6"));
+		if (HighestPG < GAMESSPointGroup::GAMESS_CNH) mHighestPGText->SetLabel(wxT("S6"));
 		mPGListCntl->InsertItem(itemCount, wxT("S6"));
 		itemCount++;
 	}
 	if (pgFlags[26]) {
-		if (HighestPG < GAMESS_CNH)
-			mHighestPGText->SetLabel(wxT("S8"));
+		if (HighestPG < GAMESSPointGroup::GAMESS_CNH) mHighestPGText->SetLabel(wxT("S8"));
 		mPGListCntl->InsertItem(itemCount, wxT("S8"));
 		itemCount++;
 	}
@@ -538,25 +537,25 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	int selectedItem = (int) selection;
 	int itemCount = 1;
 	order = 1;
-	pg = GAMESS_C1;
+	pg = GAMESSPointGroup::GAMESS_C1;
 	if (selectedItem == 0) return true;
 	if (pgFlags[1]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CS;
+			pg = GAMESSPointGroup::GAMESS_CS;
 			return true;
 		}
 		itemCount++;
 	}
 	if (pgFlags[2]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CI;
+			pg = GAMESSPointGroup::GAMESS_CI;
 			return true;
 		}
 		itemCount++;
 	}
 	if (pgFlags[17]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 2;
 			return true;
 		}
@@ -564,7 +563,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[18]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 3;
 			return true;
 		}
@@ -572,7 +571,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[19]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 4;
 			return true;
 		}
@@ -580,7 +579,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[20]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 5;
 			return true;
 		}
@@ -588,7 +587,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[21]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 6;
 			return true;
 		}
@@ -596,7 +595,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[22]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 7;
 			return true;
 		}
@@ -604,7 +603,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[23]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CN;
+			pg = GAMESSPointGroup::GAMESS_CN;
 			order = 8;
 			return true;
 		}
@@ -612,7 +611,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[3]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 2;
 			return true;
 		}
@@ -620,7 +619,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[4]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 3;
 			return true;
 		}
@@ -628,7 +627,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[5]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 4;
 			return true;
 		}
@@ -636,7 +635,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[6]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 5;
 			return true;
 		}
@@ -644,7 +643,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[7]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 6;
 			return true;
 		}
@@ -652,7 +651,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[8]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 7;
 			return true;
 		}
@@ -660,7 +659,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[9]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNH;
+			pg = GAMESSPointGroup::GAMESS_CNH;
 			order = 8;
 			return true;
 		}
@@ -668,7 +667,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[10]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 2;
 			return true;
 		}
@@ -676,7 +675,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[11]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 3;
 			return true;
 		}
@@ -684,7 +683,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[12]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 4;
 			return true;
 		}
@@ -692,7 +691,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[13]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 5;
 			return true;
 		}
@@ -700,7 +699,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[14]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 6;
 			return true;
 		}
@@ -708,7 +707,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[15]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 7;
 			return true;
 		}
@@ -716,7 +715,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[16]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_CNV;
+			pg = GAMESSPointGroup::GAMESS_CNV;
 			order = 8;
 			return true;
 		}
@@ -724,7 +723,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[24]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_S2N;
+			pg = GAMESSPointGroup::GAMESS_S2N;
 			order = 2;
 			return true;
 		}
@@ -732,7 +731,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[25]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_S2N;
+			pg = GAMESSPointGroup::GAMESS_S2N;
 			order = 3;
 			return true;
 		}
@@ -740,7 +739,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[26]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_S2N;
+			pg = GAMESSPointGroup::GAMESS_S2N;
 			order = 4;
 			return true;
 		}
@@ -748,7 +747,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[41]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 2;
 			return true;
 		}
@@ -756,7 +755,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[42]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 3;
 			return true;
 		}
@@ -764,7 +763,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[43]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 4;
 			return true;
 		}
@@ -772,7 +771,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[44]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 5;
 			return true;
 		}
@@ -780,7 +779,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[45]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 6;
 			return true;
 		}
@@ -788,7 +787,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[46]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 7;
 			return true;
 		}
@@ -796,7 +795,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[47]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DN;
+			pg = GAMESSPointGroup::GAMESS_DN;
 			order = 8;
 			return true;
 		}
@@ -804,7 +803,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[27]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 2;
 			return true;
 		}
@@ -812,7 +811,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[28]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 3;
 			return true;
 		}
@@ -820,7 +819,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[29]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 4;
 			return true;
 		}
@@ -828,7 +827,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[30]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 5;
 			return true;
 		}
@@ -836,7 +835,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[31]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 6;
 			return true;
 		}
@@ -844,7 +843,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[32]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 7;
 			return true;
 		}
@@ -852,7 +851,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[33]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DND;
+			pg = GAMESSPointGroup::GAMESS_DND;
 			order = 8;
 			return true;
 		}
@@ -860,7 +859,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[34]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 2;
 			return true;
 		}
@@ -868,7 +867,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[35]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 3;
 			return true;
 		}
@@ -876,7 +875,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[36]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 4;
 			return true;
 		}
@@ -884,7 +883,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[37]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 5;
 			return true;
 		}
@@ -892,7 +891,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[38]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 6;
 			return true;
 		}
@@ -900,7 +899,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[39]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 7;
 			return true;
 		}
@@ -908,7 +907,7 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[40]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_DNH;
+			pg = GAMESSPointGroup::GAMESS_DNH;
 			order = 8;
 			return true;
 		}
@@ -916,35 +915,35 @@ bool SymmetryPointGroupDlg::GetSelectedPointGroup(GAMESSPointGroup & pg, int & o
 	}
 	if (pgFlags[50]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_T;
+			pg = GAMESSPointGroup::GAMESS_T;
 			return true;
 		}
 		itemCount++;
 	}
 	if (pgFlags[49]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_TH;
+			pg = GAMESSPointGroup::GAMESS_TH;
 			return true;
 		}
 		itemCount++;
 	}
 	if (pgFlags[48]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_TD;
+			pg = GAMESSPointGroup::GAMESS_TD;
 			return true;
 		}
 		itemCount++;
 	}
 	if (pgFlags[50]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_O;
+			pg = GAMESSPointGroup::GAMESS_O;
 			return true;
 		}
 		itemCount++;
 	}
 	if (pgFlags[51]) {
 		if (selectedItem == itemCount) {
-			pg = GAMESS_OH;
+			pg = GAMESSPointGroup::GAMESS_OH;
 			return true;
 		}
 		itemCount++;

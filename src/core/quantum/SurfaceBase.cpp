@@ -27,8 +27,6 @@
 #include <algorithm>
 #include <string.h>
 #include <cstdarg>
-#include <cstdlib>
-#include <ctime>
 #include <atomic>
 #include <string>
 #include <vector>
@@ -84,7 +82,7 @@ void Surface::Draw2D(MoleculeData * /*lData*/, long /*hoffset*/, long /*voffset*
 }
 void Surface::Update(MoleculeData * /*lData*/) {
 }
-void Surface::Export(BufferFile * Buffer, exportFileType /*eft*/) {
+void Surface::Export(BufferFile * Buffer) {
 	Buffer->Write("Export not supported for the chosen surface type", true);
 	Buffer->Flush();
 }
@@ -153,64 +151,6 @@ void Surface::Export3D(const float * Grid3D, long nx, long ny, long nz, const CP
 		}
 	}
 	if (ival) 	Buffer->WriteLine("", true);
-}
-
-/**
-  * Exports surface data to CCP4 file type	
-  * This can effectively only be called by Surf3DBase objects
-  * @param Grid3D The 3D array of grid points
-  * @param nx number of grid points on the X axis
-  * @param ny number of grid points on the Y axis
-  * @param nz number of grid points on the Z axis
-  * @param Origin origin of the 3D cartesian grid
-  * @param XInc increment in the X direction 
-  * @param YInc increment in the Y direction 
-  * @param ZInc increment in the Z direction 
-  * @param Label provided text label for this surface
-  * @param Buffer A BufferFileObject which the CCP4 file is buffered into
-  * to make parsing the file easier.  See the BufferFile object for valid
-  * BufferFile operations.
-*/
-void Surface::Export3DCCP4(const float * /*Grid3D*/, long /*nx*/, long /*ny*/, long /*nz*/, const CPoint3D * /*Origin*/,
-		float /*XInc*/, float /*YInc*/, float /*ZInc*/, const char * /*Label*/, BufferFile * /*Buffer*/) const {
-
-}
-
-/**
-  * Exports surface data to CNS electron density map file type	
-  * This can effectively only be called by Surf3DBase objects
-  * @param Grid3D The 3D array of grid points
-  * @param nx number of grid points on the X axis
-  * @param ny number of grid points on the Y axis
-  * @param nz number of grid points on the Z axis
-  * @param Origin origin of the 3D cartesian grid
-  * @param XInc increment in the X direction 
-  * @param YInc increment in the Y direction 
-  * @param ZInc increment in the Z direction 
-  * @param Label provided text label for this surface
-  * @param Buffer A BufferFileObject which the CNS file is buffered into
-  * to make parsing the file easier.  See the BufferFile object for valid
-  * BufferFile operations.
-*/
-void Surface::Export3DCNS(const float * Grid3D, long /*nx*/, long /*ny*/, long /*nz*/, const CPoint3D * /*Origin*/,
-		float /*XInc*/, float /*YInc*/, float /*ZInc*/, const char * /*Label*/, BufferFile * Buffer) const {
-	if(!Grid3D) return;			// we'll only export if this is a 3D surface
-	
-	const char * UserName = getenv("USER");
-	if (!UserName) UserName = getenv("USERNAME");
-	if (!UserName) UserName = "";
-	char CurTime[128];
-	time_t now = time(NULL);
-	strftime(CurTime, sizeof(CurTime), "%c", localtime(&now));
-	if(!Grid3D) return;
-	
-	Buffer->WriteLine("\n\t2 ", true);		// !NTITLE
-	Buffer->WriteLine("REMARKS CNS electron density map created by wxMacMolPlt", true);
-	Buffer->WriteLine(Format("REMARKS user: %s\tdate: %s",
-		UserName,		// username that ran program
-		CurTime), true);	// standard time format
-
-	// TODO print out formatted data here
 }
 
 /**
@@ -350,7 +290,7 @@ void Surf1DBase::RotateSurface(const Matrix4D transform, const CPoint3D & pivot)
 	MeshChanged();
 }
 
-void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
+void Surf1DBase::Export(BufferFile * Buffer) {
 	char Line[kMaxLineLength];	//one grid value
 	if (Grid.empty()) return;
 	//punch out the provided surface label
@@ -374,7 +314,7 @@ void Surf1DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
 	Buffer->Flush();
 }
 
-void Surf2DBase::Export(BufferFile * Buffer, exportFileType /*eft*/) {
+void Surf2DBase::Export(BufferFile * Buffer) {
 	const float * lGrid = Grid.data();
 	const char * label = GetLabel();
 	Surface::Export2D(lGrid, NumGridPoints, &Origin, &XInc, &YInc, label, Buffer);
@@ -656,25 +596,9 @@ Surf3DBase::Surf3DBase(void) : Surface() {
 	Mode = 0;
 	MaxMEPValue = 0.1f;
 }
-void Surf3DBase::Export(BufferFile * Buffer, exportFileType eft) {
-	const float * lGrid = Grid.data();
-	const char * label = GetLabel();
-	// our text file type
-	if (eft == 0) {
-		Surface::Export3D(lGrid, NumXGridPoints, NumYGridPoints, NumZGridPoints, &Origin,
-			XGridInc, YGridInc, ZGridInc, label, Buffer);
-	}
-	// ccp4 file
-	else if (eft == CCP4FILE) {
-		Surface::Export3DCCP4(lGrid, NumXGridPoints, NumYGridPoints, NumZGridPoints, &Origin,
-			XGridInc, YGridInc, ZGridInc, label, Buffer);
-	}
-	// cns file
-	else if (eft == CNSFILE) {
-		Surface::Export3DCNS(lGrid, NumXGridPoints, NumYGridPoints, NumZGridPoints, &Origin,
-			XGridInc, YGridInc, ZGridInc, label, Buffer);
-	}
-
+void Surf3DBase::Export(BufferFile * Buffer) {
+	Export3D(Grid.data(), NumXGridPoints, NumYGridPoints, NumZGridPoints, &Origin, XGridInc,
+			 YGridInc, ZGridInc, GetLabel(), Buffer);
 	Buffer->Flush();
 }
 //Call to define the 3D volume (meaning the origin, x,y,z increments and

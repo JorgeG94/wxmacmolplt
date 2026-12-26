@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -63,27 +64,27 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 	LinePos = FindKeyWord(LineText, "NKINDS", 6);
 	if (LinePos >= 0) {
 		LinePos += 6;
-		sscanf(&LineText[LinePos], "%1s%ld", token, &nkinds);
+		if (sscanf(&LineText[LinePos], "%1s%ld", token, &nkinds) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "NBONDS", 6);
 	if (LinePos >= 0) {
 		LinePos += 6;
-		sscanf(&LineText[LinePos], "%1s%ld", token, &fileBonds);
+		if (sscanf(&LineText[LinePos], "%1s%ld", token, &fileBonds) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "MODE", 4);
 	if (LinePos >= 0) {
 		LinePos += 4;
-		sscanf(&LineText[LinePos], "%1s%ld", token, &Mode);
+		if (sscanf(&LineText[LinePos], "%1s%ld", token, &Mode) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "BNDLENGTH", 9);
 	if (LinePos >= 0) {
 		LinePos += 9;
-		sscanf(&LineText[LinePos], "%1s%f", token, &BondLength);
+		if (sscanf(&LineText[LinePos], "%1s%f", token, &BondLength) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "BONDLENGTH", 10);
 	if (LinePos >= 0) {
 		LinePos += 10;
-		sscanf(&LineText[LinePos], "%1s%f", token, &BondLength);
+		if (sscanf(&LineText[LinePos], "%1s%f", token, &BondLength) != 2) throw DataError();
 	}
 
 	if (fileAtoms <= 0) {			/* There don't appear to be any atoms to read in ???*/
@@ -116,22 +117,20 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 		
 		if (AtomType==-1) {	//invalid atom type
 				//Choices would seem to be to punt and abort or change to some sort of valid type
-			LogMessage("Error: An invalid Atom Type was encountered in the atom list.");
-			throw DataError();
+				mmp::RefuseLine(*Buffer, LineText, "expected an atom and its x, y and z");
 		} 
 		if (test<0) {
-			LogMessage("An error occured while reading the file. Open File Aborted!");
-			throw DataError();
+			mmp::RefuseLine(*Buffer, LineText, "expected an atom and its x, y and z");
 		}
 		if (AtomType > 115) {
 			if (Mode < 0) {
-				LogMessage("Error: Special Atom types may not be used with Normal Modes!");
-				throw DataError();
+				mmp::RefuseLine(*Buffer, LineText,
+								"special atoms cannot be used with normal modes");
 			}
 			if (AtomType > 255) {
 				if (((AtomType - 255) < 1)||((AtomType - 255) > fileAtoms)) {
-					LogMessage("Invalid atom number detected in special atom list.");
-					throw DataError();
+					mmp::RefuseLine(*Buffer, LineText,
+									"the special atom refers to an atom that does not exist");
 				}
 			}
 		}
@@ -174,8 +173,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 				}
 				if (LinePos < LineLength) {
 					iscanerr = sscanf(&LineText[LinePos], "%ld%n", &temp, &nchar);
-					if (iscanerr != 1)
-						return 1;
+					if (iscanerr != 1) mmp::RefuseLine(*Buffer, LineText, "expected bonded atoms");
 					LinePos += nchar;
 					if ((temp >= 1)&&(temp <= lFrame->GetNumAtoms())) {
 						temp--;
@@ -184,12 +182,17 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 							lFrame->AddBond(ibond, temp);
 							ibond = -1;		//reset ibond for the next bond pair
 						}
-					} else	// Bad bonded atom number
-						return 1;
-				} else break;	//and break since we've run out of bond #'s
+					} else
+						mmp::RefuseLine(*Buffer, LineText,
+										"atom " + std::to_string(temp) +
+											" of a bond does not exist");
+				} else
+					mmp::RefuseLine(*Buffer, LineText,
+									"expected " + std::to_string(fileBonds) + " bonds, found " +
+										std::to_string(j / 2));
 			}
 		} else {
-			return 1;
+			mmp::RefuseLine(*Buffer, LineText, "expected BONDATOMS");
 		}
 	}
 	if ((BondLength > 0.0)||(Prefs->GetAutoBond())) {
@@ -219,7 +222,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 				Buffer->GetLine(LineText);
 				for (j=0; LineText[j] && (LineText[j] != '='); ++j) ;
 				if (LineText[j] != '=') break;	/* no more frequencies so quit */
-				sscanf(&LineText[j+1], "%s", KeyWord);
+				if (sscanf(&LineText[j + 1], "%s", KeyWord) != 1) throw DataError();
 				LineLength = strlen(KeyWord);
 	/*Check to see if the first character is a '-' if so change it to an 'i' since it really is an
 	imaginary mode and because the menu manager will think it means create a divider in the menu instead
@@ -232,8 +235,8 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 					iscanerr = sscanf(LineText, "%f%f%f", &((lVibs->NormMode[catm]).x),
 						&((lVibs->NormMode[catm]).y), &((lVibs->NormMode[catm]).z));
 					if (iscanerr != 3) {			/*Uh Ohh looks like there was a problem reading the file*/
-						LogMessage("Error reading the Normal Mode input. Open file aborted.");
-						throw DataError();
+						mmp::RefuseLine(*Buffer, LineText,
+										"expected the x, y and z of a normal mode");
 					}
 					(lVibs->NormMode[catm]).x *= (Prefs->GetSqrtAtomMass((lFrame->Atoms[j].Type)-1));
 					(lVibs->NormMode[catm]).y *= (Prefs->GetSqrtAtomMass((lFrame->Atoms[j].Type)-1));
@@ -241,7 +244,9 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 					++catm;
 				}
 			}
-		} catch (const FileError &) { //We've hit the end of file so truncate the Mode list
+		} catch (const FileError &) {
+			//A file may have fewer modes than there could be, but not end inside one
+			if (static_cast<long>(lVibs->Frequencies.size()) > ii) throw;
 		}
 		lVibs->NumModes = ii;
 		if (lVibs->NumModes < 3*lFrame->GetNumAtoms())	/* Downsize the frequency storage to the size actually used */

@@ -17,6 +17,8 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "Log.h"
+#include "DamagedFile.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -46,8 +48,7 @@
  */
 long FileReader::OpenPDBFile(BufferFile * Buffer) {
 	char Line[kMaxLineLength];
-	long	nAtoms;
-	short	scanerr;
+	long nAtoms;
 
 	ProgressInd->ChangeText("Reading PDB file...");
 	Frame * lFrame = MainData->cFrame;
@@ -108,6 +109,10 @@ long FileReader::OpenPDBFile(BufferFile * Buffer) {
 			long HetTest = FindKeyWord(Line, "HETATM", 4);
 			if ((0==atomTest)||(0==HetTest)) {
 				AtomType = -1;
+				if ((LineLength <= 30) ||
+					(sscanf(&(Line[30]), "%8e%8e%8e", &(Pos.x), &(Pos.y), &(Pos.z)) != 3))
+					mmp::RefuseLine(*Buffer, Line,
+									"expected the atom's x, y and z in columns 31 to 54");
 				if (LineLength >= 78) {	//Use the element symbol if present
 					unsigned char label[4];
 					bool test=false;
@@ -131,20 +136,20 @@ long FileReader::OpenPDBFile(BufferFile * Buffer) {
 					AtomType = SetAtomType((unsigned char *) &(Line[LinePos]));
 				}
 				if (AtomType > 0) {
-					scanerr = sscanf(&(Line[30]), "%8e%8e%8e", &(Pos.x), &(Pos.y), &(Pos.z));
-					if (scanerr == 3) {
-						lFrame->AddAtom(AtomType, Pos);
-						MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.x));
-						MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
-						MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
-						++nAtoms;
-					}
-				}
+					lFrame->AddAtom(AtomType, Pos);
+					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.x));
+					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.y));
+					MainData->MaxSize = std::max(MainData->MaxSize, fabs(Pos.z));
+					++nAtoms;
+				} else //a pseudo atom of the force field, for example: not damage
+					MMP_LOG_WARNING("The PDB atom \"%.4s\" is of no known element and is left out.",
+									&(Line[12]));
 			}
 		}
 		if (Prefs->GetAutoBond())	//setup bonds, if needed
 			lFrame->SetBonds(Prefs, false, ProgressInd);
-	}
+	} else
+		throw DataError("the file has no ATOM or HETATM line");
 	return 1;
 }
 

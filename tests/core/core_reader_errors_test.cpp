@@ -2,9 +2,10 @@
  * Feeds the readers damaged input and checks that each read returns instead
  * of crashing. Every golden input is cut at several points (a download that
  * stopped, a full disk), and an empty file, binary garbage and a file with
- * one very long line are read under each file extension. A read may fail or
- * return a partial result; what it must not do is crash, hang or throw out
- * of FileReader::ReadFile.
+ * one very long line are read under each file extension. No read may crash,
+ * hang or throw out of FileReader::ReadFile, and a GAMESS log that is cut
+ * must be refused: its last line is missing. Other formats have no such line,
+ * so a cut between two of their structures looks like a whole file.
  *
  * Usage: core_reader_errors_test <MacMolPlt.Prefs.xml> <source directory>
  *        core_reader_errors_test <prefs> <source> --list
@@ -75,6 +76,7 @@ struct Case {
 	std::string label;
 	std::string extension;
 	std::string content;
+	bool mustBeRefused = false;
 };
 
 bool ReadWholeFile(const fs::path & path, std::string & out) {
@@ -119,7 +121,8 @@ bool BuildCases(const fs::path & sourceDir, std::vector<Case> & cases) {
 		const std::string ext = fs::path(input).extension().string();
 		for (int percent : kCutPercents) {
 			cases.push_back({input + "@" + std::to_string(percent) + "%", ext,
-							 content.substr(0, content.size() * static_cast<size_t>(percent) / 100)});
+							 content.substr(0, content.size() * static_cast<size_t>(percent) / 100),
+							 ext == ".log"});
 		}
 	}
 	for (const char * ext : kSyntheticExtensions) {
@@ -137,8 +140,8 @@ const KnownFailure * FindKnownFailure(const std::string & label) {
 	return nullptr;
 }
 
-/// True when the read came back (with any result); false on an exception that
-/// escaped ReadFile.
+/// True when the read came back, with a refusal if there must be one; false
+/// on an exception that escaped ReadFile.
 bool RunCase(const Case & c, const fs::path & scratch) {
 	const fs::path path = scratch / ("case" + c.extension);
 	{
@@ -149,7 +152,15 @@ bool RunCase(const Case & c, const fs::path & scratch) {
 		MoleculeData data(NULL);
 		Progress progress;
 		FileReader reader(&data, gPreferences, &progress);
-		reader.ReadFile(path.string());
+		const long result = reader.ReadFile(path.string());
+		if (result > 0 && c.mustBeRefused) {
+			std::printf("FAIL  %s: a cut log was read\n", c.label.c_str());
+			return false;
+		}
+		if (result <= 0 && !reader.AbortMessage()) {
+			std::printf("FAIL  %s: refused without a reason\n", c.label.c_str());
+			return false;
+		}
 	} catch (const std::exception & e) {
 		std::printf("FAIL  %s: exception escaped ReadFile: %s\n", c.label.c_str(), e.what());
 		return false;

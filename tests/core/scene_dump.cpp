@@ -88,7 +88,7 @@ int main(int argc, char ** argv) {
 			std::fprintf(stderr, "scene_dump: input has no symmetry data\n");
 			return 3;
 		}
-		inputData->Data->SetPointGroup(GAMESS_CNV);
+		inputData->Data->SetPointGroup(GAMESSPointGroup::GAMESS_CNV);
 		inputData->Data->SetPointGroupOrder(2);
 		gPreferences->ShowSymmetryOperators(true);
 	} else if (style == "gradient") {

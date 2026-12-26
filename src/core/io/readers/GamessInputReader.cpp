@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
 #include "myFiles.h"
 #include "FileReader.h"
 
@@ -35,6 +36,23 @@
 #undef AddAtom
 #endif
 
+namespace {
+
+/// Whether the lines after an atom of $DATA, up to end, start its basis set, which a blank
+/// line ends: a shell or basis name and a whole number, or a name alone. An atom has a
+/// nuclear charge there, and more numbers. The position in file does not change.
+bool StartsInlineBasis(BufferFile & file, FileOffset end) {
+	const FileOffset start = file.GetFilePos();
+	if (start >= end) return false;
+	char line[kMaxLineLength + 1], name[kMaxLineLength + 1], number[kMaxLineLength + 1];
+	float x, y, z;
+	file.GetLine(line);
+	file.SetFilePos(start);
+	const int items = sscanf(line, "%s %s %f %f %f", name, number, &x, &y, &z);
+	return (items == 1) || ((items > 1) && (items < 5) && (strchr(number, '.') == NULL));
+}
+
+} // namespace
 
 /**
   * Adds support for opening GAMESS Input (.INP) files. 
@@ -407,7 +425,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				//If !C1 then skip the blank line well I guess rarely it isn't blank...
 			if (-1 == FindKeyWord(token, "C1", 2)) Buffer->SkipnLines(1);
 			StartPos = Buffer->GetFilePos();
-			if (!Buffer->LocateKeyWord("$END", 4)) throw DataError();
+			if (!Buffer->LocateKeyWord("$END", 4)) throw DataError("the $DATA group has no $END");
 			EndPos = Buffer->GetFilePos() - 1;
 			Buffer->SetFilePos(StartPos);
 			nAtoms = Buffer->GetNumLines(EndPos - StartPos);
@@ -420,15 +438,19 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 							CPoint3D	pos;
 							float		AtomType=-1;
 						Buffer->GetLine(Line);
+						if (IsBlank(Line)) continue;
 						if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 						{ throw UserCancel();}
 						pos.x = pos.y = pos.z = 0.0f;
 						int linecount = sscanf(Line, "%s %f %f %f %f", token, &AtomType, &pos.x, &pos.y, &pos.z);
 						pos *= unitConversion;
-						if ((linecount!=5)||(AtomType<1)) {
+						if (linecount != 5)
+							mmp::RefuseLine(*Buffer, Line,
+											"expected an atom's name, nuclear charge, x, y and z");
+						if (AtomType < 1) //a ghost atom, for example
 							LogMessage("Warning: Parsing issue with the line: %s", Line);
-						}
 						lFrame->AddAtom(AtomType, pos);
+						if (!StartsInlineBasis(*Buffer, EndPos)) continue;
 						StartPos = Buffer->FindBlankLine();
 						if ((StartPos <= EndPos)&&(StartPos>-1)) {	//basis set is inlined in $DATA
 							Buffer->SetFilePos(StartPos);	//just skip over it
@@ -439,7 +461,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						  CoordinateType::UniqueCoordType) ||
 						 (MainData->InputOptions->Data->GetCoordType() ==
 						  CoordinateType::invalidCoordinateType)) &&
-						(MainData->InputOptions->Data->GetPointGroup() > GAMESS_C1) &&
+						(MainData->InputOptions->Data->GetPointGroup() >
+						 GAMESSPointGroup::GAMESS_C1) &&
 						(lFrame->GetNumAtoms() > 0)) {
 						//Generate symmetry dependant atoms
 						for (int i=0; i<lFrame->GetNumAtoms(); ++i)
@@ -455,8 +478,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					if (nAtoms > 0) {
 						if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();
 					} else {
-						LogMessage("No atoms found in your $DATA group!");
-						throw DataError();
+						throw DataError("the $DATA group has no atoms");
 					}
 					MainData->ParseZMatrix(Buffer, nAtoms, Prefs);
 				} else if (MainData->InputOptions->Data->GetCoordType() <=
@@ -464,8 +486,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					if (nAtoms > 0) {
 						if (!MainData->SetupFrameMemory(nAtoms, 0)) throw MemoryError();
 					} else {
-						LogMessage("No atoms found in your $DATA group!");
-						throw DataError();
+						throw DataError("the $DATA group has no atoms");
 					}
 					MainData->ParseMOPACZMatrix(Buffer, nAtoms, Prefs);
 				}
@@ -478,7 +499,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 	if (MainData->InputOptions->FMO.IsFMOActive() && Buffer->FindGroup("FMOXYZ")) {
 		Buffer->SkipnLines(1);
 		StartPos = Buffer->GetFilePos();
-		if (!Buffer->LocateKeyWord("$END", 4)) throw DataError();
+		if (!Buffer->LocateKeyWord("$END", 4)) throw DataError("the $FMOXYZ group has no $END");
 		EndPos = Buffer->GetFilePos() - 1;
 		Buffer->SetFilePos(StartPos);
 		nAtoms = Buffer->GetNumLines(EndPos - StartPos);
@@ -490,6 +511,7 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				float		AtomType=-1;
 				char		token2[kMaxLineLength];
 				Buffer->GetLine(Line);
+				if (IsBlank(Line)) continue;
 				if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 				{ throw UserCancel();}
 				pos.x = pos.y = pos.z = 0.0f;
@@ -497,9 +519,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 				int linecount = sscanf(Line, "%s %s %f %f %f", token, token2, &pos.x, &pos.y, &pos.z);
 				if (isdigit(token2[0])) sscanf(token2, "%f", &AtomType);
 				else AtomType = SetAtomType((unsigned char *) token2);
-				if ((linecount!=5)||(AtomType<1)) {
-					LogMessage("Warning: Parsing issue with the line: %s", Line);
-				}
+				if ((linecount != 5) || ((AtomType < 1) && !isdigit(token2[0])))
+					mmp::RefuseLine(*Buffer, Line, "expected an atom's name, element, x, y and z");
 				pos *= unitConversion;
 				lFrame->AddAtom(AtomType, pos);
 			}
@@ -566,7 +587,9 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						AtomType = -1;
 						Buffer->GetLine(Line);
 						//lines have format "label x, y, z"
-						sscanf(Line, "%s %f %f %f", token, &pos.x, &pos.y, &pos.z);
+						if (sscanf(Line, "%s %f %f %f", token, &pos.x, &pos.y, &pos.z) != 4)
+							mmp::RefuseLine(*Buffer, Line,
+											"expected a fragment atom and its x, y and z");
 						pos *= unitConversion;
 						if (!strcasecmp(token, "O1")) AtomType = 8;
 						else if (!strcasecmp(token, "H2")||!strcasecmp(token, "H3")) AtomType = 1;
@@ -587,9 +610,10 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					char label[kMaxLineLength];
 					for (i = 0; i < 3; ++i) {
 						Buffer->GetLine(Line);
-						sscanf(Line, "%s %f %f %f", label,
-							   &(dst_locs[i].x), &(dst_locs[i].y),
-							   &(dst_locs[i].z));
+						if (sscanf(Line, "%s %f %f %f", label, &(dst_locs[i].x), &(dst_locs[i].y),
+								   &(dst_locs[i].z)) != 4)
+							mmp::RefuseLine(*Buffer, Line,
+											"expected a fragment atom and its x, y and z");
 						dst_locs[i] *= unitConversion;
 						labels[i] = label;
 						/* std::cout << "Line: " << Line << std::endl; */
@@ -608,8 +632,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						// look for fragment definition
 						found_it = Buffer->FindGroup(token);
 						if (!found_it) {
-							LogMessage("Unable to locate correct EFP2 fragment definition group named %s", token);
-							throw DataError();
+							throw DataError("the EFP2 fragment " + std::string(token) +
+											" is not defined");
 						}
 						// get definition text
 						std::string running_text;

@@ -13,6 +13,7 @@
 #include "Globals.h"
 #include "GlobalExceptions.h"
 #include "Internals.h"
+#include "Log.h"
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "Math3D.h"
@@ -147,7 +148,7 @@ void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepO
 		if (iatom >= 2) {
 			if (keepOld &&(ConnectionAtoms[3*iatom+1]>=0)&&(ConnectionAtoms[3*iatom+1]<iatom)&&
 				(ConnectionAtoms[3*iatom+1]!=BondedAtom)) {
-				if (DihedralAtom == ConnectionAtoms[3*iatom+1]) DihedralAtom = BondedAtom;
+				if (DihedralAtom == ConnectionAtoms[3 * iatom + 1]) DihedralAtom = AngleAtom;
 				AngleAtom = ConnectionAtoms[3*iatom+1];
 			} else {
 					//Bond angle - atom -> BondedAtom -> AngleAtom
@@ -196,6 +197,16 @@ void MOPacInternals::AddInternalCoordinate(long whichAtom, long connectedAtom, s
 	if (3 * whichAtom + 3 > Count) Count = 3 * whichAtom + 3;
 	ConnectionAtoms[3*whichAtom+type] = connectedAtom;
 	Values[3*whichAtom+type] = value;
+}
+bool MOPacInternals::ThirdAtomConnections(int fields, float dihedral, int dihedralFlag, int & con1,
+										  int & con2) {
+	if (fields >= 9) return true; //both are in their own columns
+	if ((fields < 5) || (fields == 8)) return false;
+	con1 = 2;
+	con2 = 1;
+	if (fields >= 6) con1 = (int)dihedral;
+	if (fields == 7) con2 = dihedralFlag;
+	return true;
 }
 //Take the given cartesians and connection list and recalculate
 //the values of each internal coordinate
@@ -287,6 +298,12 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 	double DegToRad = acos(-1.0)/180.0;
 
+	if (3 * lFrame->GetNumAtoms() > Count) {
+		MMP_LOG_WARNING(
+			"The z-matrix has %ld atoms and the molecule %ld; its coordinates are unchanged.",
+			Count / 3, lFrame->GetNumAtoms());
+		return;
+	}
 	if (lFrame->GetNumAtoms()>1) {
 		std::vector<mpAtom> tempAtomList(static_cast<size_t>(lFrame->GetNumAtoms()));
 		mpAtom * tempAtoms = tempAtomList.data();
@@ -430,143 +447,53 @@ void MOPacInternals::UpdateAtoms(MoleculeData * MainData) {
 		DeleteAtom(MainData, lFrame->GetNumAtoms()+1);
 	}
 }
+/// True if the atom's connections name different atoms that come before it. The
+/// first atom needs none, the second one, the third two and the others three.
+bool MOPacInternals::ConnectionsAreValid(long theAtom) const {
+	const long * connections = &ConnectionAtoms[static_cast<size_t>(3 * theAtom)];
+	const long needed = std::min(theAtom, 3L);
+	for (long part = 0; part < needed; part++) {
+		if ((connections[part] < 0) || (connections[part] >= theAtom)) return false;
+		for (long other = 0; other < part; other++)
+			if (connections[part] == connections[other]) return false;
+	}
+	return true;
+}
 void MOPacInternals::ChangeAtomIndex(MoleculeData * MainData, long OldPosition, long NewPosition) {
-	//rearrange an atom in the list. There are two cases, moving an atom up in the list
-	//and pulling it down. Moving up is always safe, just need to update all indexes and possibly the atom
-	//that is being moved.
-	//Moving down (later) in the list may force some atom references to change since the reference
-	//must be to an atom earlier in the list. (noop if the positions are the same)
-	if (NewPosition < OldPosition) {
-		long i0 = ConnectionAtoms[OldPosition*3];
-		long i1 = ConnectionAtoms[OldPosition*3 + 1];
-		long i2 = ConnectionAtoms[OldPosition*3 + 2];
-		float v0 = Values[OldPosition*3];
-		float v1 = Values[OldPosition*3 + 1];
-		float v2 = Values[OldPosition*3 + 2];
-		char t0 = Type[OldPosition*3];
-		char t1 = Type[OldPosition*3 + 1];
-		char t2 = Type[OldPosition*3 + 2];
-		for (long i=OldPosition; i>NewPosition; i--) {
-			ConnectionAtoms[i*3] = ConnectionAtoms[(i-1)*3];
-				//update the index to the new index for the same atom.
-			if (ConnectionAtoms[i*3] == OldPosition) ConnectionAtoms[3*i] = NewPosition;
-			else if ((ConnectionAtoms[i*3] >= NewPosition)&&(ConnectionAtoms[i*3] < OldPosition)) ConnectionAtoms[i*3] ++;
-			ConnectionAtoms[i*3+1] = ConnectionAtoms[(i-1)*3+1];
-			if (ConnectionAtoms[i*3+1] == OldPosition) ConnectionAtoms[3*i+1] = NewPosition;
-			else if ((ConnectionAtoms[i*3+1] >= NewPosition)&&(ConnectionAtoms[i*3+1] < OldPosition)) ConnectionAtoms[i*3+1] ++;
-			ConnectionAtoms[i*3+2] = ConnectionAtoms[(i-1)*3+2];
-			if (ConnectionAtoms[i*3+2] == OldPosition) ConnectionAtoms[3*i+2] = NewPosition;
-			else if ((ConnectionAtoms[i*3+2] >= NewPosition)&&(ConnectionAtoms[i*3+2] < OldPosition)) ConnectionAtoms[i*3+2] ++;
-			Values[i*3] = Values[(i-1)*3];
-			Values[i*3+1] = Values[(i-1)*3+1];
-			Values[i*3+2] = Values[(i-1)*3+2];
-			Type[i*3] = Type[(i-1)*3];
-			Type[i*3+1] = Type[(i-1)*3+1];
-			Type[i*3+2] = Type[(i-1)*3+2];
-			if ((i-1)<3)	//The first three atoms do not have fully validated lists yet
-				GuessInit(MainData, i, true);
-		}
-		ConnectionAtoms[NewPosition*3] = i0;
-		ConnectionAtoms[NewPosition*3+1] = i1;
-		ConnectionAtoms[NewPosition*3+2] = i2;
-		Values[NewPosition*3] = v0;
-		Values[NewPosition*3+1] = v1;
-		Values[NewPosition*3+2] = v2;
-		Type[NewPosition*3] = t0;
-		Type[NewPosition*3+1] = t1;
-		Type[NewPosition*3+2] = t2;
-		bool update=false;
-		//make sure the moved atoms references point to atoms prior to it in the list
-		if (ConnectionAtoms[3*NewPosition] >= NewPosition) {
-			ConnectionAtoms[3*NewPosition] = -1;
-			update = true;
-		}
-		if ((ConnectionAtoms[3*NewPosition+1] >= NewPosition)||(ConnectionAtoms[3*NewPosition]==ConnectionAtoms[3*NewPosition+1])) {
-			ConnectionAtoms[3*NewPosition+1] = -1;
-			update = true;
-		}
-		if ((ConnectionAtoms[3*NewPosition+2] >= NewPosition)||
-			(ConnectionAtoms[3*NewPosition]==ConnectionAtoms[3*NewPosition+2])||
-			(ConnectionAtoms[3*NewPosition+1]==ConnectionAtoms[3*NewPosition+2])) {
-			ConnectionAtoms[3*NewPosition+2] = -1;
-			update = true;
-		}
-		if (update) GuessInit(MainData, NewPosition, true);
-		//Now update references for atoms higher up in the list
-		for (long i=(OldPosition+1); (i*3)<Count; i++) {
-			for (long j=0; j<3; j++) {
-				if (ConnectionAtoms[3*i+j] == OldPosition)
-					ConnectionAtoms[3*i+j] = NewPosition;
-				else if ((ConnectionAtoms[3*i+j] >= NewPosition) &&
-						 (ConnectionAtoms[3*i+j] < OldPosition))
-					ConnectionAtoms[3*i+j]++;
-			}
-		}
-	} else if (NewPosition > OldPosition) {
-		//When moving down the list the atom being moved does not change, but any atom that references it
-		//before the NewPosition will have to be changed.
-		long i0 = ConnectionAtoms[OldPosition*3];
-		long i1 = ConnectionAtoms[OldPosition*3 + 1];
-		long i2 = ConnectionAtoms[OldPosition*3 + 2];
-		float v0 = Values[OldPosition*3];
-		float v1 = Values[OldPosition*3 + 1];
-		float v2 = Values[OldPosition*3 + 2];
-		char t0 = Type[OldPosition*3];
-		char t1 = Type[OldPosition*3 + 1];
-		char t2 = Type[OldPosition*3 + 2];
-		for (long i=OldPosition; i<NewPosition; i++) {
-			bool update = false;
-			ConnectionAtoms[i*3] = ConnectionAtoms[(i+1)*3];
-			ConnectionAtoms[i*3+1] = ConnectionAtoms[(i+1)*3+1];
-			ConnectionAtoms[i*3+2] = ConnectionAtoms[(i+1)*3+2];
-			Values[i*3] = Values[(i+1)*3];
-			Values[i*3+1] = Values[(i+1)*3+1];
-			Values[i*3+2] = Values[(i+1)*3+2];
-			Type[i*3] = Type[(i+1)*3];
-			Type[i*3+1] = Type[(i+1)*3+1];
-			Type[i*3+2] = Type[(i+1)*3+2];
-			//update the index to the new index for the same atom.
-			if (ConnectionAtoms[i*3] == OldPosition) {
-				//Since the newposition is later in the list this reference must change
-				ConnectionAtoms[3*i] = -1;
-				update = true;
-			} else if ((ConnectionAtoms[i*3] > OldPosition)&&(ConnectionAtoms[i*3] <= NewPosition)) 
-				ConnectionAtoms[i*3] --;
-			if (ConnectionAtoms[i*3+1] == OldPosition) {
-				ConnectionAtoms[3*i+1] = -1;
-				update = true;
-			} else if ((ConnectionAtoms[i*3+1] > OldPosition)&&(ConnectionAtoms[i*3+1] <= NewPosition))
-				ConnectionAtoms[i*3+1] --;
-			if (ConnectionAtoms[i*3+2] == OldPosition) {
-				ConnectionAtoms[3*i+2] = -1;
-				update = true;
-			} else if ((ConnectionAtoms[i*3+2] > OldPosition)&&(ConnectionAtoms[i*3+2] <= NewPosition))
-				ConnectionAtoms[i*3+2] --;
+	const long atoms = Count / 3;
+	if ((OldPosition < 0) || (NewPosition < 0) || (OldPosition >= atoms) ||
+		(NewPosition >= atoms) || (OldPosition == NewPosition))
+		return;
 
-			if (update) {
-				//A reference has changed. Confirm that the three index references are unique
-				//then compute the new values for this atom.
-				GuessInit(MainData, i, true);
-			}
-		}
-		ConnectionAtoms[NewPosition*3] = i0;
-		ConnectionAtoms[NewPosition*3+1] = i1;
-		ConnectionAtoms[NewPosition*3+2] = i2;
-		Values[NewPosition*3] = v0;
-		Values[NewPosition*3+1] = v1;
-		Values[NewPosition*3+2] = v2;
-		Type[NewPosition*3] = t0;
-		Type[NewPosition*3+1] = t1;
-		Type[NewPosition*3+2] = t2;
-		//Now update references for atoms higher up in the list
-		for (long i=(NewPosition+1); (i*3)<Count; i++) {
-			for (long j=0; j<3; j++) {
-				if (ConnectionAtoms[3*i+j] == OldPosition)
-					ConnectionAtoms[3*i+j] = NewPosition;
-				else if ((ConnectionAtoms[3*i+j] <= NewPosition) &&
-						 (ConnectionAtoms[3*i+j] > OldPosition))
-					ConnectionAtoms[3*i+j]--;
-			}
-		}
+	//Move the atom's own three entries, and those of the atoms it passes
+	const auto moveEntries = [OldPosition, NewPosition](auto & entries) {
+		const auto first = entries.begin();
+		if (NewPosition < OldPosition)
+			std::rotate(first + 3 * NewPosition, first + 3 * OldPosition,
+						first + 3 * (OldPosition + 1));
+		else
+			std::rotate(first + 3 * OldPosition, first + 3 * (OldPosition + 1),
+						first + 3 * (NewPosition + 1));
+	};
+	moveEntries(ConnectionAtoms);
+	moveEntries(Values);
+	moveEntries(Type);
+
+	//The connections follow the atoms they name to their new positions
+	for (long i = 0; i < 3 * atoms; i++) {
+		long & connection = ConnectionAtoms[i];
+		if (connection == OldPosition)
+			connection = NewPosition;
+		else if ((connection > OldPosition) && (connection <= NewPosition))
+			connection--;
+		else if ((connection < OldPosition) && (connection >= NewPosition))
+			connection++;
+	}
+
+	//Atoms may now name an atom after them, and one that was among the first three has
+	//connections it did not need before. Going up the list, GuessInit only relies on
+	//atoms that are already right; it keeps the connections that still are.
+	for (long i = 1; i < atoms; i++) {
+		if (!ConnectionsAreValid(i)) GuessInit(MainData, i, true);
 	}
 }

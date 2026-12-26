@@ -86,9 +86,8 @@ class Surf1DBase : public Surface {
 		/**
 		 * Exports surface data to our text file type	
 		 * @param Buffer A BufferFileObject
-		 * @param eft File type selector (currently unused)
 		 */
-		virtual void Export(BufferFile * Buffer, exportFileType eft);
+		virtual void Export(BufferFile * Buffer);
 		virtual void RotateSurface(const Matrix4D transform, const CPoint3D & pivot);
 		inline bool ContourBothPosNeg(void) const {return (SurfOptions & 1) != 0;};
 		inline void SetContourBothPosNeg(bool NewVal) { SurfOptions = (SurfOptions & ~(1 << 1)) | (((int) NewVal) << 1); }
@@ -163,7 +162,7 @@ class Surf2DBase : public Surface {
 		virtual void RotateSurface(const Matrix4D transform, const CPoint3D & pivot);
 		inline bool GridAvailable(void) const {return !Grid.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
-		virtual void Export(BufferFile * Buffer, exportFileType eft);
+		virtual void Export(BufferFile * Buffer);
 		void Write2DXML(XMLElement * parent, bool writeGrid) const;
 		void Read2DXML(XMLElement * sxml);
 		inline void FreeGrid(void) {
@@ -292,7 +291,7 @@ class Surf3DBase : public Surface {
 		void AllocateNormals(long NumPoints);
 		inline bool ContourAvail(void) const {return !ContourHndl.empty();};
 		virtual bool ExportPossible(void) const {return GridAvailable();};
-		virtual void Export(BufferFile * Buffer, exportFileType eft);
+		virtual void Export(BufferFile * Buffer);
 		/// A shift takes the grid and mesh along. Otherwise (a rotation, which the
 		/// grid's fixed axes cannot follow, or no movement) they are dropped and
 		/// only the centre of the box moves.

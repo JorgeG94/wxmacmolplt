@@ -17,6 +17,8 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "DamagedFile.h"
+#include "LineScan.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -56,20 +58,19 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 	}
 	FileOffset EndPos = Buffer->GetFilePos();
 	Buffer->GetLine(LineText);	//read in the number of electrons removed
-	sscanf(&(LineText[15]),"%ld", &ElectronsRemoved);
+	ElectronsRemoved = mmp::LongAt(LineText, 15).value_or(ElectronsRemoved);
 
-		//Now read in the number of protons removed from each atom
+	//Now read in the number of protons removed from each atom
 	Buffer->SetFilePos(StartPos);
 	if (Buffer->LocateKeyWord("MODEL-POTENTIALS", 16, EndPos)) {
 		while (Buffer->LocateKeyWord("THE MCP PLACED ON ATOM", 22, EndPos)) {
 			Buffer->GetLine(LineText);
 			LinePos = FindKeyWord(LineText, "ON ATOM", 7)+7;
-			sscanf(&(LineText[LinePos]), "%ld", &atom);
-			atom--;
+			atom = mmp::LongAt(LineText, LinePos).value_or(0) - 1;
 			if (atom>=0 && atom<cFrame->GetNumAtoms()) {
 				LinePos = FindKeyWord(LineText, "REMOVES ZCORE=", 14)+14;
 				if (LinePos>=14) {
-					sscanf(&(LineText[LinePos]), "%ld", &(zcore[atom]));
+					zcore[atom] = mmp::LongAt(LineText, LinePos).value_or(0);
 					if (zcore[atom]>0 && zcore[atom] <= cFrame->Atoms[atom].GetNuclearCharge()) {
 						Basis->NuclearCharge[atom] -= zcore[atom];
 						ProtonsRemoved += zcore[atom];
@@ -81,12 +82,11 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 		while (Buffer->LocateKeyWord("PARAMETERS FOR", 14, EndPos)) {
 			Buffer->GetLine(LineText);
 			LinePos = FindKeyWord(LineText, "ON ATOM", 7)+7;
-			sscanf(&(LineText[LinePos]), "%ld", &atom);
-			atom--;
+			atom = mmp::LongAt(LineText, LinePos).value_or(0) - 1;
 			if (atom>=0 && atom<cFrame->GetNumAtoms()) {
 				LinePos = FindKeyWord(LineText, "WITH ZCORE", 10)+10;
 				if (LinePos>=10) {
-					sscanf(&(LineText[LinePos]), "%ld", &(zcore[atom]));
+					zcore[atom] = mmp::LongAt(LineText, LinePos).value_or(0);
 					if (zcore[atom]>0 && zcore[atom] <= cFrame->Atoms[atom].GetNuclearCharge()) {
 						Basis->NuclearCharge[atom] -= zcore[atom];
 						ProtonsRemoved += zcore[atom];
@@ -94,9 +94,7 @@ long MoleculeData::ParseECPotentials(BufferFile * Buffer) {
 				} else {
 					LinePos = FindKeyWord(LineText, "ARE THE SAME AS ATOM", 20)+20;
 					if (LinePos>=20) {
-						long OtherAtom;
-						sscanf(&(LineText[LinePos]), "%ld", &OtherAtom);
-						OtherAtom --;
+						const long OtherAtom = mmp::LongAt(LineText, LinePos).value_or(0) - 1;
 						if (OtherAtom>=0 && OtherAtom<atom) {
 							zcore[atom] = zcore[OtherAtom];
 							Basis->NuclearCharge[atom] -= zcore[atom];
@@ -132,8 +130,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 	if (numlines > 0) {
 		if (!SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
-		LogMessage("Unable to locate Tinker coordinates in file.");
-		throw DataError();
+		throw DataError("the log has no Tinker coordinates where they are announced");
 	}
 	for (long i=0; i<numlines; ++i) {
 		long linenum;
@@ -144,8 +141,7 @@ long MoleculeData::ParseTinkerCoordinates(BufferFile *Buffer) {
 		int scannum = sscanf(LineText, "%ld %s %f %f %f", &linenum, Label, &(position.x),
 							 &(position.y), &(position.z));
 		if (scannum != 5) {
-			LogMessage("Error encountered while parsing coordinates.");
-			throw DataError();
+			mmp::RefuseLine(*Buffer, LineText, "expected the number, name, x, y and z of an atom");
 		}
 		int atomtype = SetAtomType(Label);
 		mpAtom * newAtom = lFrame->AddAtom(atomtype, position);
@@ -175,8 +171,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 	if (numlines > 0) {
 		if (!MainData->SetupFrameMemory(numlines, 0)) throw std::bad_alloc();
 	} else {
-		LogMessage("Unable to locate Tinker coordinates in file.");
-		throw DataError();
+		throw DataError("the log has no Tinker coordinates where they are announced");
 	}
 	for (long i=0; i<numlines; ++i) {
 			long linenum;
@@ -187,8 +182,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 		int scannum = sscanf(LineText, "%ld %s %f %f %f", &linenum, Label, &(position.x),
 				&(position.y), &(position.z));
 		if (scannum != 5) {
-			LogMessage("Error encountered while parsing coordinates.");
-			throw DataError();
+			mmp::RefuseLine(*Buffer, LineText, "expected the number, name, x, y and z of an atom");
 		}
 		int atomtype = SetAtomType(Label);
 		mpAtom * newAtom = lFrame->AddAtom(atomtype, position);
@@ -210,10 +204,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 			LogMessage("Unable to locate coordinates in the file.");
 			throw DataError();
 		}
-		if (!ParseGLogLine(Buffer, lFrame, numlines, 0, &(MainData->MaxSize))) {
-			LogMessage("Unable to interpret coordinates.");
-			throw DataError();
-		}
+		mmp::ReadGamessAtoms(*Buffer, *lFrame, numlines, 0, MainData->MaxSize);
 		lFrame->toggleAbInitioVisibility();
 	}
 	if (Prefs->GetAutoBond())
@@ -253,9 +244,7 @@ long FileReader::ParseSIMMOMLogFile(BufferFile *Buffer, long EnergyPos) {
 
 	if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
 		Buffer->GetLine(LineText);
-			double FrameEnergy;
-		sscanf(&(LineText[23]), "%lf", &FrameEnergy);
-		lFrame->Energy = FrameEnergy;
+		lFrame->Energy = mmp::DoubleAt(LineText, 23).value_or(lFrame->Energy);
 	}
 
 		//Read in normal modes, if present
@@ -276,8 +265,8 @@ long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
 	while (Buffer->LocateKeyWord("COORDINATES OF FRAGMENT", 23, Buffer->GetFilePos()+200)) {
 		if (Buffer->LocateKeyWord("NAMED", 5, Buffer->GetFilePos()+80)) {
 			Buffer->GetLine(Line);
-			sscanf(&(Line[5]), "%s", Label);
-			FragmentNames.push_back(std::string(Label));
+			//one name per fragment, even if it cannot be read: atoms refer to them by number
+			FragmentNames.push_back(mmp::WordAt(Line, 5).value_or(std::string()));
 		} else Buffer->SkipnLines(1);
 	}
 	while (Buffer->LocateKeyWord("READING POTENTIAL PARAMETERS FOR FRAGMENT", 40, Buffer->GetFilePos()+200)) {
@@ -286,7 +275,8 @@ long MoleculeData::ReadInitialFragmentCoords(BufferFile * Buffer) {
 
 	if (Buffer->LocateKeyWord("TOTAL NUMBER OF MULTIPOLE POINTS", 32, Buffer->GetFilePos()+10000)) {
 		Buffer->GetLine(Line);
-		sscanf(&(Line[32]), " =%ld", &NumMultipoles);
+		if (sscanf(Line + std::min<size_t>(32, strlen(Line)), " =%ld", &NumMultipoles) != 1)
+			LogMessage("Unable to read the number of multipole points.");
 	}
 		//Mike finally fixed the spelling of coordinates
 	if ((NumMultipoles>0) && (Buffer->LocateKeyWord("MULTIPOLE COORDINATES", 20, Buffer->GetFilePos()+10000) ||

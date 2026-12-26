@@ -12,6 +12,7 @@
 #include "BasisSet.h"
 #include "GlobalExceptions.h"
 #include "SurfaceTypes.h"
+#include "LineScan.h"
 //#include "ChipmanSurface.h"
 #include "Math3D.h"
 #include "InputData.h"
@@ -181,12 +182,13 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 	//All point groups have an identity operator so toss one on here.
 	InitRotationMatrix(work);
 	AddMatrix(work);
-	if (pg == GAMESS_C1) return;	//That's it for C1
-	
+	if (pg == GAMESSPointGroup::GAMESS_C1) return; //That's it for C1
+
 	double pi2 = 2.0*acos(-1.0);
 
 	//Start with the rotation around the primary axis (everything except C1, CI, and CS)
-	if ((pg >= GAMESS_CNH)&&(pg<=GAMESS_DN) && (pgOrder > 0)) {
+	if ((pg >= GAMESSPointGroup::GAMESS_CNH) && (pg <= GAMESSPointGroup::GAMESS_DN) &&
+		(pgOrder > 0)) {
 		for (int i=1; i<pgOrder; i++) {
 			double alpha = i*pi2/((double) pgOrder);
 			double cosa = cos(alpha);
@@ -201,8 +203,8 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 			operations.push_back(0.0);
 			operations.push_back(1.0);
 		}
-		if (pg == GAMESS_CN) return; //Done with Cn
-		if ((pg == GAMESS_CNH) || (pg == GAMESS_DNH)) {
+		if (pg == GAMESSPointGroup::GAMESS_CN) return; //Done with Cn
+		if ((pg == GAMESSPointGroup::GAMESS_CNH) || (pg == GAMESSPointGroup::GAMESS_DNH)) {
 			//Add the sigma-H plane (z=0) by repeating the rotations
 			//and inverting the z coordinate
 			int count = (int) operations.size()/9;
@@ -217,9 +219,9 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 				operations.push_back(operations[9*i+7]);
 				operations.push_back(-operations[9*i+8]);
 			}
-			if (pg == GAMESS_CNH) return; //Done with CNH
+			if (pg == GAMESSPointGroup::GAMESS_CNH) return; //Done with CNH
 		}
-		if ((pg >= GAMESS_DND) && (pg <= GAMESS_DN)) {
+		if ((pg >= GAMESSPointGroup::GAMESS_DND) && (pg <= GAMESSPointGroup::GAMESS_DN)) {
 			//Dn, DnH and DnD have a two fold axis as the x axis
 			int count = (int) operations.size()/9;
 			for (int i=0; i<count; i++) {
@@ -233,7 +235,7 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 				operations.push_back(-operations[9*i+7]);
 				operations.push_back(-operations[9*i+8]);
 			}
-			if (pg == GAMESS_DND) {
+			if (pg == GAMESSPointGroup::GAMESS_DND) {
 				//DnD has a sigma-D plane with equation
 				//sin(2*pi/4*pgorder)*x-cos(2*pi/4*n)*y=0
 				double beta = pi2/(2.0*((double) pgOrder));
@@ -256,7 +258,7 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 			//Done with Dn, DnH, and DnD
 			return;
 		}
-		if (pg == GAMESS_CNV) {
+		if (pg == GAMESSPointGroup::GAMESS_CNV) {
 			//sigma V plane is XZ plane
 			int count = (int) operations.size()/9;
 			for (int i=0; i<count; i++) {
@@ -274,16 +276,16 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 			return;
 		}
 	}
-	if (pg == GAMESS_CS) {
+	if (pg == GAMESSPointGroup::GAMESS_CS) {
 		//X-Y plane
 		InitRotationMatrix(work);
 		work[2][2] = -1.0f;
 		AddMatrix(work);
-	} else if (pg == GAMESS_CI) {
+	} else if (pg == GAMESSPointGroup::GAMESS_CI) {
 		InitRotationMatrix(work);
 		work[0][0] = work[1][1] = work[2][2] = -1.0f;
 		AddMatrix(work);
-	} else if (pg == GAMESS_S2N) {
+	} else if (pg == GAMESSPointGroup::GAMESS_S2N) {
 		//The X-Y plane is the plane for the improper rotation
 		double beta = pi2/(2.0*((double) pgOrder));
 		double cosb = cos(beta);
@@ -323,17 +325,18 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 			operations.push_back(operations[9*i+5]);
 		}
 		//Done with T continue on for others
-		if (pg == GAMESS_TH) {
+		if (pg == GAMESSPointGroup::GAMESS_TH) {
 			//TH is finished off with a direct product with CI
 			int count = (int) operations.size();
 			for (int i=0; i<count; i++) {
 				operations.push_back( - operations[i]);
 			}
-		} else if ((pg == GAMESS_TD)||(pg == GAMESS_OH)||(pg == GAMESS_O)) {
+		} else if ((pg == GAMESSPointGroup::GAMESS_TD) || (pg == GAMESSPointGroup::GAMESS_OH) ||
+				   (pg == GAMESSPointGroup::GAMESS_O)) {
 			//Octahedral groups are a direct product of T and a C4 rotation
 			//TD group is direct product of T and a reflection plane (X=Y)
 			double sign = -1.0;
-			if (pg == GAMESS_TD) sign = 1.0;
+			if (pg == GAMESSPointGroup::GAMESS_TD) sign = 1.0;
 			for (int i=0; i<12; i++) {
 				operations.push_back(operations[9*i+3]*sign);
 				operations.push_back(operations[9*i+4]*sign);
@@ -345,7 +348,7 @@ SymmetryOps::SymmetryOps(GAMESSPointGroup pg, short pgOrder) {
 				operations.push_back(operations[9*i+7]);
 				operations.push_back(operations[9*i+8]);
 			}
-			if (pg == GAMESS_OH) {
+			if (pg == GAMESSPointGroup::GAMESS_OH) {
 				//OH is a direct product of O and CI
 				int count = (int) operations.size();
 				for (int i=0; i<count; i++) {
@@ -426,8 +429,8 @@ float VibRec::GetRamanIntensity(long Mode) const {
 float VibRec::GetFrequency(long Mode) const {
 	float result = 0.0f;
 	if ((Mode >= 0) && (Mode < static_cast<long>(Frequencies.size()))) {
-		sscanf(Frequencies[Mode].c_str(), "%f", &result);
 		const std::string & text = Frequencies[Mode];
+		result = mmp::FloatAt(text.c_str(), 0).value_or(0.0f);
 		if (!text.empty() && (text.back() == 'i' || text.back() == 'I')) result *= -1.0f;
 	}
 	return result;
