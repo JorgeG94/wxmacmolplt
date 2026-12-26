@@ -394,7 +394,6 @@ void MolDisplayWin::createMenuBar(void) {
 	menuEdit->Append(wxID_COPY, wxT("&Copy\tCtrl+C"), wxT("Copy the coordinates in XYZ format"));
 	menuEdit->Append(MMP_COPYCOORDS, wxT("Copy GAMESS Coordinates"),
 					 wxT("Copy the current set of coordinates as plain text in GAMESS style"));
-	menuEdit->Append(MMP_COPYNWCOORDS, wxT("Copy NWChem Coordinates"), wxT("Copy the current set of coordinates as plain text in NWChem style"));
 	menuEdit->Append(MMP_COPYIMAGE, wxT("Copy &Image\tShift+Ctrl+C"),
 					 wxT("Copy the display as an image"));
 	menuEdit->Append(wxID_PASTE, wxT("&Paste\tCtrl+V"));
@@ -566,7 +565,6 @@ void MolDisplayWin::ClearMenus(void) {
 	menuEdit->Enable(wxID_CUT, false);
 	/* menuEdit->Enable(wxID_COPY, false); */
 	menuEdit->Enable(MMP_COPYCOORDS, false);
-	menuEdit->Enable(MMP_COPYNWCOORDS, false);
 	menuEdit->Enable(MMP_COPYIMAGE, false);
 	/* menuEdit->Enable(wxID_CLEAR, false); */
 
@@ -1718,10 +1716,6 @@ void MolDisplayWin::menuEditCopyCoordinates(wxCommandEvent &/*event*/) {
 	StopAnimations();
 	CopyCoordinates(0);
 }
-void MolDisplayWin::menuEditCopyNWChemCoordinates(wxCommandEvent &/*event*/) {
-	StopAnimations();
-	CopyCoordinates(2);
-}
 void MolDisplayWin::CopyCoordinates(short ctype) const {
 	//Now copy the coords
 	Frame *     lFrame = MainData->GetCurrentFramePtr();
@@ -1753,18 +1747,7 @@ void MolDisplayWin::CopyCoordinates(short ctype) const {
 			lText[Buffer->GetFilePos()] = '\0';
 			textBuffer = wxString(lText, wxConvUTF8);
 			delete Buffer;
-			delete [] lText;
-		} else if (ctype == 2) {
-			wxString    Label;
-			for (long iatm=0; iatm<lFrame->GetNumAtoms(); iatm++) {
-				if (mHighliteState && !lFrame->GetAtom(iatm).GetSelectState()) continue;
-				Label = AtomLabel(Prefs, lFrame->GetAtom(iatm).GetType()-1);
-				textBuffer.Append(Label);
-				Label.Printf(wxT("   %13.8f  %13.8f  %13.8f\r"),
-							 lFrame->GetAtom(iatm).Position.x, lFrame->GetAtom(iatm).Position.y,
-							 lFrame->GetAtom(iatm).Position.z);
-				textBuffer.Append(Label);
-			}
+			delete[] lText;
 		}
 	}
 	catch (...) {   //The buffer length was probably exceeded, since this shouldn't happen
@@ -4285,8 +4268,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_UPDATE_UI(wxID_REDO,		MolDisplayWin::OnRedoUpdate)
 	EVT_MENU (wxID_CUT,             MolDisplayWin::menuEditCut)
 	EVT_MENU (wxID_COPY,            MolDisplayWin::menuEditCopy)
-	EVT_MENU (MMP_COPYCOORDS,       MolDisplayWin::menuEditCopyCoordinates)
-	EVT_MENU (MMP_COPYNWCOORDS,		MolDisplayWin::menuEditCopyNWChemCoordinates)
+	EVT_MENU(MMP_COPYCOORDS, MolDisplayWin::menuEditCopyCoordinates)
 	EVT_MENU(MMP_COPYIMAGE, MolDisplayWin::menuEditCopyImage)
 	EVT_MENU (wxID_PASTE,           MolDisplayWin::menuEditPaste)
 	EVT_UPDATE_UI(wxID_PASTE,       MolDisplayWin::OnPasteUpdate)

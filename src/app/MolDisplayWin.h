@@ -106,7 +106,6 @@ enum MMP_EventID {
 	// The following is grouped together to be used in an UPDATE_UI_RANGE with the same handler
 	MMP_NEWFRAME,
 	MMP_COPYCOORDS,
-	MMP_COPYNWCOORDS,
 	MMP_COPYIMAGE,
 	MMP_ENERGYEDIT,
 	MMP_SETBONDLENGTH,
@@ -423,13 +422,11 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// atoms if there are any), and as CML for pasting into this program.
 		void CopyXYZ();
 		/// Callback for the GAMESS style copy coords menu item
-		void menuEditCopyCoordinates(wxCommandEvent &event);
-		/// Callback for the NWChem style copy coords menu item
-		void menuEditCopyNWChemCoordinates(wxCommandEvent &event);
+		void menuEditCopyCoordinates(wxCommandEvent & event);
 		/// Place a text copy of the coordinates into the copy buffer
 		/**
 		 * Creates a text copy of the coorindates and places on to the copy buffer.
-		 * @param[in] coordtype specifies GAMESS style cartesians (0), GAMESS Z-matrix (1) or NWChem style Cartesians(2)
+		 * @param[in] coordtype specifies GAMESS style cartesians (0) or GAMESS Z-matrix (1)
 		 */
 		void CopyCoordinates(short coordtype) const;
 		void menuEditPaste(wxCommandEvent &event);
