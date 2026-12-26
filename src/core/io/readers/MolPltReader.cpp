@@ -63,27 +63,27 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 	LinePos = FindKeyWord(LineText, "NKINDS", 6);
 	if (LinePos >= 0) {
 		LinePos += 6;
-		sscanf(&LineText[LinePos], "%1s%ld", token, &nkinds);
+		if (sscanf(&LineText[LinePos], "%1s%ld", token, &nkinds) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "NBONDS", 6);
 	if (LinePos >= 0) {
 		LinePos += 6;
-		sscanf(&LineText[LinePos], "%1s%ld", token, &fileBonds);
+		if (sscanf(&LineText[LinePos], "%1s%ld", token, &fileBonds) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "MODE", 4);
 	if (LinePos >= 0) {
 		LinePos += 4;
-		sscanf(&LineText[LinePos], "%1s%ld", token, &Mode);
+		if (sscanf(&LineText[LinePos], "%1s%ld", token, &Mode) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "BNDLENGTH", 9);
 	if (LinePos >= 0) {
 		LinePos += 9;
-		sscanf(&LineText[LinePos], "%1s%f", token, &BondLength);
+		if (sscanf(&LineText[LinePos], "%1s%f", token, &BondLength) != 2) throw DataError();
 	}
 	LinePos = FindKeyWord(LineText, "BONDLENGTH", 10);
 	if (LinePos >= 0) {
 		LinePos += 10;
-		sscanf(&LineText[LinePos], "%1s%f", token, &BondLength);
+		if (sscanf(&LineText[LinePos], "%1s%f", token, &BondLength) != 2) throw DataError();
 	}
 
 	if (fileAtoms <= 0) {			/* There don't appear to be any atoms to read in ???*/
@@ -219,7 +219,7 @@ long FileReader::OpenMolPltFile(BufferFile *Buffer) {
 				Buffer->GetLine(LineText);
 				for (j=0; LineText[j] && (LineText[j] != '='); ++j) ;
 				if (LineText[j] != '=') break;	/* no more frequencies so quit */
-				sscanf(&LineText[j+1], "%s", KeyWord);
+				if (sscanf(&LineText[j + 1], "%s", KeyWord) != 1) throw DataError();
 				LineLength = strlen(KeyWord);
 	/*Check to see if the first character is a '-' if so change it to an 'i' since it really is an
 	imaginary mode and because the menu manager will think it means create a divider in the menu instead

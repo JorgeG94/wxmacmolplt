@@ -13,6 +13,7 @@
 #include "MoleculeData.h"
 #include "Frame.h"
 #include "BFiles.h"
+#include "LineScan.h"
 #include "myFiles.h"
 #include "Progress.h"
 #include "Prefs.h"
@@ -47,6 +48,18 @@ template <class T> static std::unique_ptr<Annotation> ReadAnnotation(XMLElement 
 }
 
 /* Parse a CML1 or CML2 file */
+namespace {
+
+/// The position in three coordinate attributes. Throws DataError unless each is a number.
+CPoint3D ReadCoordinates(const char * x, const char * y, const char * z) {
+	const auto xValue = mmp::FloatAt(x, 0), yValue = mmp::FloatAt(y, 0),
+			   zValue = mmp::FloatAt(z, 0);
+	if (!xValue || !yValue || !zValue) throw DataError();
+	return CPoint3D(*xValue, *yValue, *zValue);
+}
+
+} // namespace
+
 long MoleculeData::OpenCMLFile(BufferFile * Buffer, WinPrefs * Prefs, WindowData * wData,
 							   Progress * ProgressInd, bool readPrefs, bool UseAutoBond) {
 	short errors = 0;
@@ -847,9 +860,7 @@ void Frame::ParseAtomArray(XMLElement * arrayXML, std::map<std::string, long> & 
 				if ((n1!=1)||(n2!=1)||(n3!=1)||(n4!=1)) break;
 				atomType = ::SetAtomType((const unsigned char *)etstr.data());
 				if (atomType > 0) {
-					sscanf(xcstr.data(), "%f", &(atomPos.x));
-					sscanf(ycstr.data(), "%f", &(atomPos.y));
-					sscanf(zcstr.data(), "%f", &(atomPos.z));
+					atomPos = ReadCoordinates(xcstr.data(), ycstr.data(), zcstr.data());
 					AddAtom(atomType, atomPos);
 					if (n5 == 1) {
 						idList[idstr.data()] = GetNumAtoms() - 1;
@@ -928,9 +939,7 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 			const char * ycoord = atomXML->getAttributeValue(CML_convert(Y3Attr));
 			const char * zcoord = atomXML->getAttributeValue(CML_convert(Z3Attr));
 			if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
-				sscanf(xcoord, "%f", &(atomPos.x));
-				sscanf(ycoord, "%f", &(atomPos.y));
-				sscanf(zcoord, "%f", &(atomPos.z));
+				atomPos = ReadCoordinates(xcoord, ycoord, zcoord);
 				AddAtom(atomType, atomPos);
 				good = true;
 			}
@@ -980,9 +989,7 @@ bool Frame::ParseAtomXML(XMLElement * atomXML, std::map<std::string, long> & idL
 								}
 								//Did we find x, y and z coords?
 								if ((xcoord!=NULL)&&(ycoord!=NULL)&&(zcoord!=NULL)) {
-									sscanf(xcoord, "%f", &(atomPos.x));
-									sscanf(ycoord, "%f", &(atomPos.y));
-									sscanf(zcoord, "%f", &(atomPos.z));
+									atomPos = ReadCoordinates(xcoord, ycoord, zcoord);
 									AddAtom(atomType, atomPos);
 									good = true;
 									break;	//break out of the string loop
@@ -1116,10 +1123,9 @@ bool Frame::ParseBondXML(XMLElement * bondXML, const std::map<std::string, long>
 			BondOrder b = BondOrder::kSingleBond;
 			CML_convert(order, b);
 			if (b != BondOrder::kUnknownBond) {
-				std::vector<char> atm1(len+1);	// zeroed, so a failed sscanf leaves empty strings
+				std::vector<char> atm1(len + 1);
 				std::vector<char> atm2(len+1);
-				sscanf(et, "%s %s", atm1.data(), atm2.data());
-				if ((strlen(atm1.data()) > 0)&&(strlen(atm2.data()) > 0)) {
+				if (sscanf(et, "%s %s", atm1.data(), atm2.data()) == 2) {
 					long id1=-1, id2=-1;
 					std::map<std::string, long>::const_iterator it = idList.find(atm1.data());
 					if (it != idList.end()) {

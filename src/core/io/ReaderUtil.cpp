@@ -615,7 +615,7 @@ int SetAtomType(const unsigned char *TestLabel) {
 					result = 119;
 					break;
 				default:	/*This should only be used for *# cases*/
-					sscanf((char *)&(label[1]), "%d", &result);
+					if (sscanf((char *)&(label[1]), "%d", &result) != 1) result = -1;
 			}
 			break;
 	}

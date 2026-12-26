@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "LineScan.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -62,7 +63,7 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 					}
 					long epos = FindKeyWord(LineText, "DONE:", 5);
 					if (epos > 0) {
-						sscanf(&(LineText[epos+5]), "%lf", &(lFrame->Energy));
+						lFrame->Energy = mmp::DoubleAt(LineText, epos + 5).value_or(lFrame->Energy);
 					}
 					for (int iatm=0; iatm<atmCount; ++iatm) {
 						unsigned char token[kMaxLineLength];

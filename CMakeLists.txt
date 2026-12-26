@@ -383,6 +383,13 @@ if(MMP_BUILD_TESTS)
     endif()
     add_test(NAME core/string-format COMMAND core_string_format_test)
 
+    add_executable(core_line_scan_test tests/core/core_line_scan_test.cpp)
+    target_link_libraries(core_line_scan_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_line_scan_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/line-scan COMMAND core_line_scan_test)
+
     add_executable(core_log_test tests/core/core_log_test.cpp)
     target_link_libraries(core_log_test PRIVATE macmolplt_core)
     if(MSVC)

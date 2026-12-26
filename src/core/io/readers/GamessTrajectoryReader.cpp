@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "LineScan.h"
 #include "myFiles.h"
 #include "StringFormat.h"
 #include "FileReader.h"
@@ -109,7 +110,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 			long point=0;
 			long pos = FindKeyWord(LineText, "FOR STEP", 8);
 			if (pos >= 0) {
-				sscanf(&(LineText[pos+8]), "%ld", &point);
+				point = mmp::LongAt(LineText, pos + 8).value_or(0);
 			}
 			lFrame2->IRCPt = point * flip;
 		} else
@@ -127,7 +128,7 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 				ReadDoubleKeyword(LineText, "ENERGY", totE);
 				long Pos = FindKeyWord(LineText, "POINT", 5);
 				if (Pos >= 0) {
-					sscanf(&(LineText[Pos+5]), "%f", &xvalue);
+					xvalue = mmp::FloatAt(LineText, Pos + 5).value_or(0.0f);
 				}
 			} else {
 				if (!ReadLongKeyword(LineText, "NAT", &NumAIAtoms))
@@ -244,7 +245,9 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 									AtomType = -1;
 									Buffer->GetLine(LineText);
 									//lines have format "label x, y, z"
-									sscanf(LineText, "%s %f %f %f", token, &pos.x, &pos.y, &pos.z);
+									if (sscanf(LineText, "%s %f %f %f", token, &pos.x, &pos.y,
+											   &pos.z) != 4)
+										throw DataError();
 									int c = 0;
 									if ((token[0] == 'Z')||(token[0] == 'z')) c = 1;
 									if (!strcasecmp(&(token[c]), "O1")) AtomType = 8;
@@ -266,9 +269,9 @@ long FileReader::OpenGAMESSTRJ(BufferFile * Buffer, bool Append, long flip, floa
 								char label[kMaxLineLength];
 								for (i = 0; i < 3; ++i) {
 									Buffer->GetLine(LineText);
-									sscanf(LineText, "%s %f %f %f", label,
-										   &(dst_locs[i].x), &(dst_locs[i].y),
-										   &(dst_locs[i].z));
+									if (sscanf(LineText, "%s %f %f %f", label, &(dst_locs[i].x),
+											   &(dst_locs[i].y), &(dst_locs[i].z)) != 4)
+										throw DataError();
 									labels[i] = label;
 									/* std::cout << "Line: " << Line << std::endl; */
 									/* atm = lFrame->AddAtom(1, dst_locs[i]); */
@@ -408,7 +411,7 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 		lFrame->time *= flip;
 		lFrame->time += offset;
 		LinePos = FindKeyWord(LineText, "E=", 2) + 2;
-		sscanf(&(LineText[LinePos]), "%lf", &(lFrame->Energy));
+		lFrame->Energy = mmp::DoubleAt(LineText, LinePos).value_or(0.0);
 		Buffer->SkipnLines(1);	//skip "Coordinates (bohr)... label line
 
 		FileOffset start = Buffer->GetFilePos();
@@ -452,7 +455,7 @@ long FileReader::OpenGAMESSIRC(BufferFile * Buffer, bool Append, long flip, floa
 			if (lFrame) {
 				lFrame->IRCPt = point;
 				LinePos = FindKeyWord(LineText, "E=", 2) + 2;
-				sscanf(&(LineText[LinePos]), "%lf", &(lFrame->Energy));
+				lFrame->Energy = mmp::DoubleAt(LineText, LinePos).value_or(0.0);
 				Buffer->SkipnLines(1);	//skip "Coordinates (bohr)... label line
 
 				ProgressInd->ChangeText(mmp::Format("Reading in IRC point %ld", point).c_str());
@@ -525,7 +528,7 @@ long FileReader::OpenGAMESSIRCLog(BufferFile * Buffer, long flip, float offset,
 				if (Buffer->LocateKeyWord("ENERGY            =", 19)) {
 					Buffer->GetLine(LineText);
 					LinePos = 20;
-					sscanf(&(LineText[LinePos]), "%lf", &(lFrame->Energy));
+					lFrame->Energy = mmp::DoubleAt(LineText, LinePos).value_or(0.0);
 				}
 
 				if (!Buffer->LocateKeyWord("COORDINATES OF ALL ATOMS", 24)) break;
@@ -644,7 +647,9 @@ long FileReader::OpenGAMESSDRC(BufferFile * Buffer, bool LogFile, bool Append,
 	if (!Append) {
 		Buffer->SkipnLines(1);
 		Buffer->GetLine(LineText);
-		sscanf(LineText, "%f", &(lFrame->time));
+		const auto startTime = mmp::FloatAt(LineText, 0);
+		if (!startTime) return 0; //no time: not a usable DRC
+		lFrame->time = *startTime;
 		lFrame->time *= flip;
 		lFrame->time += offset;
 		LinePos = EStartPos;

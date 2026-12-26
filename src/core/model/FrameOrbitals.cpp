@@ -22,6 +22,7 @@
 #include "Prefs.h"
 #include "Gradient.h"
 #include "AtomTypeList.h"
+#include "LineScan.h"
 #include <string.h>
 #include <new>
 #include <ctype.h>
@@ -600,15 +601,15 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis) {
 				long p;
 				if ((p=FindKeyWord(Line, "ENE=", 4))>=0) {
 					ConvertExponentStyle(Line);
-					sscanf(&(Line[p+4]),"%f", &energy);
+					energy = mmp::FloatAt(Line, p + 4).value_or(energy);
 				} else if (FindKeyWord(Line, "SPIN=", 5)>=0) {
 					if (FindKeyWord(Line, "BETA", 4)>=0) alphaSpin = false;
 				} else if ((p=FindKeyWord(Line, "OCCUP=", 6))>=0) {
 					ConvertExponentStyle(Line);
-					sscanf(&(Line[p+6]),"%f", &occ);
+					occ = mmp::FloatAt(Line, p + 6).value_or(occ);
 				} else if ((p=FindKeyWord(Line, "SYM=", 4))>=0) {
 					static_assert(kMaxSymLabelLength == 31, "the width below is the label length");
-					sscanf(&(Line[p + 4]), "%31s", symLabel);
+					if (sscanf(&(Line[p + 4]), "%31s", symLabel) != 1) symLabel[0] = '\0';
 				} else {
 					int test;
 					float junk;
@@ -1222,13 +1223,12 @@ void Frame::ReadMP2Vectors(BufferFile * Buffer, BufferFile * DatBuffer, long Num
 		DatBuffer->SetFilePos(0);
 		*readflag = 2;
 			bool found = false;
-			char	Line[kMaxLineLength];
-			double	testEnergy;
-		while (!found && DatBuffer->LocateKeyWord("MP2 NATURAL ORBITALS, E(MP2)=", 29,-1)) {
-			DatBuffer->GetLine(Line);
-			sscanf(&(Line[30]), "%lf", &testEnergy);
-			if (fabs(testEnergy - GetMP2Energy()) < 1.0e-8) found = true;
-		}
+			char Line[kMaxLineLength];
+			while (!found && DatBuffer->LocateKeyWord("MP2 NATURAL ORBITALS, E(MP2)=", 29, -1)) {
+				DatBuffer->GetLine(Line);
+				const auto testEnergy = mmp::DoubleAt(Line, 30);
+				if (testEnergy && (fabs(*testEnergy - GetMP2Energy()) < 1.0e-8)) found = true;
+			}
 		if (found) {	//Found the correct MP2 vectors
 			std::unique_ptr<OrbitalRec> OrbSet;
 			try {
@@ -1284,7 +1284,9 @@ void ReadGAMESSlogVectors(BufferFile * Buffer, float *Vectors, long MaxFuncs, lo
 		LinePos = 15;	//skip past the junk at the beginning of each line
 		if (isalpha(LineText[LinePos])) LinePos++;
 		for (iorb=0; iorb<NumFuncs; iorb++) {	//get the coef for each orbital/function
-			sscanf(&(LineText[LinePos]), "%f%n", &(Vectors[ifunc+iorb*MaxFuncs]),&nChar);
+			if (sscanf(&(LineText[LinePos]), "%f%n", &(Vectors[ifunc + iorb * MaxFuncs]), &nChar) !=
+				1)
+				throw DataError();
 			LinePos+=nChar;		//nChar contains the number of char's read by sscanf including spaces
 		}
 	}

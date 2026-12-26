@@ -566,7 +566,8 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 						AtomType = -1;
 						Buffer->GetLine(Line);
 						//lines have format "label x, y, z"
-						sscanf(Line, "%s %f %f %f", token, &pos.x, &pos.y, &pos.z);
+						if (sscanf(Line, "%s %f %f %f", token, &pos.x, &pos.y, &pos.z) != 4)
+							throw DataError();
 						pos *= unitConversion;
 						if (!strcasecmp(token, "O1")) AtomType = 8;
 						else if (!strcasecmp(token, "H2")||!strcasecmp(token, "H3")) AtomType = 1;
@@ -587,9 +588,9 @@ long FileReader::OpenGAMESSInput(BufferFile * Buffer) {
 					char label[kMaxLineLength];
 					for (i = 0; i < 3; ++i) {
 						Buffer->GetLine(Line);
-						sscanf(Line, "%s %f %f %f", label,
-							   &(dst_locs[i].x), &(dst_locs[i].y),
-							   &(dst_locs[i].z));
+						if (sscanf(Line, "%s %f %f %f", label, &(dst_locs[i].x), &(dst_locs[i].y),
+								   &(dst_locs[i].z)) != 4)
+							throw DataError();
 						dst_locs[i] *= unitConversion;
 						labels[i] = label;
 						/* std::cout << "Line: " << Line << std::endl; */

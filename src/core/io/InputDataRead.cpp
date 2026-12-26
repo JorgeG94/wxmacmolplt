@@ -17,6 +17,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "LineScan.h"
 #include "myFiles.h"
 #include "FileReader.h"
 #include <iostream>
@@ -39,125 +40,113 @@
 
 
 void MoleculeData::ReadBasisOptions(BufferFile * Buffer) {
-		char LineText[kMaxLineLength], token[kMaxLineLength];
-		long LinePos, test;
+	char LineText[kMaxLineLength];
+	long LinePos;
 	if (Buffer->LocateKeyWord("GBASIS", 6)) {
 		Buffer->GetLine(LineText);
 		LinePos = FindKeyWord(LineText, "GBASIS", 6) + 7;
-		sscanf(&(LineText[LinePos]),"%s", token);
-		InputOptions->Basis->SetBasis(token);
+		if (const auto word = mmp::WordAt(LineText, LinePos)) InputOptions->Basis->SetBasis(*word);
 
 		LinePos = FindKeyWord(LineText, "IGAUSS", 6);
 		if (LinePos > -1) {
-			sscanf(&(LineText[LinePos+7]),"%ld", &test);
-			InputOptions->Basis->SetNumGauss(test);
+			if (const auto value = mmp::LongAt(LineText, LinePos + 7))
+				InputOptions->Basis->SetNumGauss(*value);
 		}
 
 		LinePos = FindKeyWord(LineText, "POLAR", 5);
 		if (LinePos > -1) {
-			sscanf(&(LineText[LinePos+6]),"%s", token);
 			InputOptions->Basis->SetPolar(&(LineText[LinePos+6]));
 		}
 
 		Buffer->GetLine(LineText);
 		LinePos = FindKeyWord(LineText, "NDFUNC", 6);
 		if (LinePos > -1) {
-			sscanf(&(LineText[LinePos+7]),"%ld", &test);
-			InputOptions->Basis->SetNumDFuncs(test);
+			if (const auto value = mmp::LongAt(LineText, LinePos + 7))
+				InputOptions->Basis->SetNumDFuncs(*value);
 		}
 
 		LinePos = FindKeyWord(LineText, "DIFFSP", 6);
 		if (LinePos > -1) {
-			sscanf(&(LineText[LinePos+7]),"%1s", token);
-			InputOptions->Basis->SetDiffuseSP(token[0] == 'T');
+			if (const auto word = mmp::WordAt(LineText, LinePos + 7))
+				InputOptions->Basis->SetDiffuseSP(word->front() == 'T');
 		}
 
 		Buffer->GetLine(LineText);
 		LinePos = FindKeyWord(LineText, "NPFUNC", 6);
 		if (LinePos > -1) {
-			sscanf(&(LineText[LinePos+7]),"%ld", &test);
-			InputOptions->Basis->SetNumPFuncs(test);
+			if (const auto value = mmp::LongAt(LineText, LinePos + 7))
+				InputOptions->Basis->SetNumPFuncs(*value);
 		}
 
 		LinePos = FindKeyWord(LineText, "DIFFS", 5);
 		if (LinePos > -1) {
-			sscanf(&(LineText[LinePos+6]),"%1s", token);
-			InputOptions->Basis->SetDiffuseS(token[0] == 'T');
+			if (const auto word = mmp::WordAt(LineText, LinePos + 6))
+				InputOptions->Basis->SetDiffuseS(word->front() == 'T');
 		}
 	}
 }
 void MoleculeData::ReadControlOptions(BufferFile * Buffer) {
-		long	test;
-		char	LineText[kMaxLineLength], token[kMaxLineLength];
+	char LineText[kMaxLineLength];
 	FileOffset StartPos = Buffer->GetFilePos()+5;	//All keywords should be between these positions
 	FileOffset EndPos = Buffer->FindBlankLine();
 	if (!Buffer->LocateKeyWord("SCFTYP", 6, EndPos)) throw DataError();
 	Buffer->GetLine(LineText);
-	sscanf(&(LineText[7]), "%s", token);
-	InputOptions->Control->SetSCFType(token);
+	if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Control->SetSCFType(*word);
 	// a -1 return means the SCFTyp was invalid, we'll continue, but there may be problems
 	Buffer->SetFilePos(StartPos);
 
 	if (Buffer->LocateKeyWord("RUNTYP", 6, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]), "%s", token);
-		InputOptions->Control->SetRunType(token);
+		if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Control->SetRunType(*word);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("EXETYP", 6, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]), "%s", token);
-		InputOptions->Control->SetExeType(token);
+		if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Control->SetExeType(*word);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("MPLEVL", 6, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Control->SetMPLevel(test);
+		if (const auto value = mmp::LongAt(LineText, 7)) InputOptions->Control->SetMPLevel(*value);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("CITYP", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%s", token);
-		InputOptions->Control->SetCIType(token);
+		if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Control->SetCIType(*word);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("CCTYP", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%s", token);
-		InputOptions->Control->SetCCType(token);
+		if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Control->SetCCType(*word);
 		Buffer->SetFilePos(StartPos);
 	}
 	
 	if (Buffer->LocateKeyWord("LOCAL", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]), "%s", token);
-		InputOptions->Control->SetLocal(token);
+		if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Control->SetLocal(*word);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("MULT", 4, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Control->SetMultiplicity(test);
+		if (const auto value = mmp::LongAt(LineText, 7))
+			InputOptions->Control->SetMultiplicity(*value);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("ICHARG", 6, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Control->SetCharge(test);
+		if (const auto value = mmp::LongAt(LineText, 7)) InputOptions->Control->SetCharge(*value);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("MAXIT", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Control->SetMaxIt(test);
+		if (const auto value = mmp::LongAt(LineText, 7)) InputOptions->Control->SetMaxIt(*value);
 		Buffer->SetFilePos(StartPos);
 	}
 
@@ -165,35 +154,33 @@ void MoleculeData::ReadControlOptions(BufferFile * Buffer) {
 	if (!foo) foo = Buffer->LocateKeyWord("PP  ", 4, EndPos);
 	if (foo) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%s", token);
-		InputOptions->Basis->SetECPPotential(token);
+		if (const auto word = mmp::WordAt(LineText, 7)) InputOptions->Basis->SetECPPotential(*word);
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("ISPHER", 6, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		if (test == 1) InputOptions->Control->UseSphericalHarmonics(true);
+		if (mmp::LongAt(LineText, 7) == 1) InputOptions->Control->UseSphericalHarmonics(true);
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("NOSYM", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Data->SetUseSym((test==0));
+		if (const auto value = mmp::LongAt(LineText, 7))
+			InputOptions->Data->SetUseSym((*value == 0));
 		Buffer->SetFilePos(StartPos);
 	}
 	
 	if (Buffer->LocateKeyWord("NORMF", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Control->SetNormF((test!=0));
+		if (const auto value = mmp::LongAt(LineText, 7))
+			InputOptions->Control->SetNormF((*value != 0));
 		Buffer->SetFilePos(StartPos);
 	}
 
 	if (Buffer->LocateKeyWord("NORMP", 5, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]),"%ld", &test);
-		InputOptions->Control->SetNormP((test!=0));
+		if (const auto value = mmp::LongAt(LineText, 7))
+			InputOptions->Control->SetNormP((*value != 0));
 		Buffer->SetFilePos(StartPos);
 	}
 }
@@ -204,52 +191,51 @@ void SystemGroup::ReadSystemOptions(BufferFile * Buffer) {
 
 	if (Buffer->LocateKeyWord("MEMORY=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
-		double temp=0.0;
-		sscanf(&(LineText[7]), "%lf", &temp);
-		SetMemory(temp);
+		if (const auto value = mmp::DoubleAt(LineText, 7)) SetMemory(*value);
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("MEMDDI=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
-		double temp=0.0;
-		sscanf(&(LineText[7]), "%lf", &temp);
-		SetMemDDI(temp);
+		if (const auto value = mmp::DoubleAt(LineText, 7)) SetMemDDI(*value);
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("TIMLIM=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
 		double temp=0.0;
-		sscanf(&(LineText[7]), "%lf%s", &temp, token);
-		if (FindKeyWord(token, "SECONDS", 7)>=0)
+		const int items = sscanf(&(LineText[7]), "%lf%s", &temp, token);
+		if ((items == 2) && (FindKeyWord(token, "SECONDS", 7) >= 0))
 			temp /= 60.0;	//For some odd reason TIMLIM is printed in seconds...
-		SetTimeLimit((long) temp);
+		if (items >= 1) SetTimeLimit((long)temp);
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("PARALL=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]), "%s", token);
-		if (token[0]=='F') SetParallel(false);
-		else if (token[0]=='T') SetParallel(true);
+		if (const auto word = mmp::WordAt(LineText, 7)) {
+			if (word->front() == 'F')
+				SetParallel(false);
+			else if (word->front() == 'T')
+				SetParallel(true);
+		}
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("BALTYP=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]), "%s", token);
-		if (FindKeyWord(token, "LOOP", 4)>=0)
-			SetBalanceType(true);
+		const auto word = mmp::WordAt(LineText, 7);
+		if (word && (FindKeyWord(word->c_str(), "LOOP", 4) >= 0)) SetBalanceType(true);
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("COREFL=", 7, EndPos)) {
 		Buffer->GetLine(LineText);
-		sscanf(&(LineText[7]), "%s", token);
-		if (token[0]=='F') SetCoreFlag(false);
-		else if (token[0]=='T') SetCoreFlag(true);
+		if (const auto word = mmp::WordAt(LineText, 7)) {
+			if (word->front() == 'F')
+				SetCoreFlag(false);
+			else if (word->front() == 'T')
+				SetCoreFlag(true);
+		}
 		Buffer->SetFilePos(StartPos);
 	}
 	if (Buffer->LocateKeyWord("KDIAG=", 6, EndPos)) {
 		Buffer->GetLine(LineText);
-		int temp;
-		sscanf(&(LineText[6]), "%d", &temp);
-		SetDiag(temp);
+		if (const auto value = mmp::LongAt(LineText, 6)) SetDiag(*value);
 	}
 }

@@ -12,6 +12,7 @@
 #include "BasisSet.h"
 #include "GlobalExceptions.h"
 #include "SurfaceTypes.h"
+#include "LineScan.h"
 //#include "ChipmanSurface.h"
 #include "Math3D.h"
 #include "InputData.h"
@@ -426,8 +427,8 @@ float VibRec::GetRamanIntensity(long Mode) const {
 float VibRec::GetFrequency(long Mode) const {
 	float result = 0.0f;
 	if ((Mode >= 0) && (Mode < static_cast<long>(Frequencies.size()))) {
-		sscanf(Frequencies[Mode].c_str(), "%f", &result);
 		const std::string & text = Frequencies[Mode];
+		result = mmp::FloatAt(text.c_str(), 0).value_or(0.0f);
 		if (!text.empty() && (text.back() == 'i' || text.back() == 'I')) result *= -1.0f;
 	}
 	return result;

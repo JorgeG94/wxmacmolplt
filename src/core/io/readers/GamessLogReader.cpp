@@ -18,6 +18,7 @@
 #include "BasisSet.h"
 #include "SurfaceTypes.h"
 #include "BFiles.h"
+#include "LineScan.h"
 #include "myFiles.h"
 #include "StringFormat.h"
 #include "FileReader.h"
@@ -44,6 +45,32 @@
 	//Local function definitions
 bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairOrbs, long MaxOrbs, float * Occupancy);
 
+namespace {
+
+/// The number of occupied MOs, the sum of the orbital counts in the header of GAMESS's
+/// distinct row table, which starts at the current line. 0 if a count is missing.
+long ReadDRTOccupiedOrbitals(BufferFile * Buffer) {
+	char LineText[kMaxLineLength + 1];
+	long nfzc = 0, ndoc = 0, nmcc = 0, naos = 0, nbos = 0, nalp = 0, nval = 0;
+	Buffer->GetLine(LineText);
+	bool good = sscanf(LineText, "NFZC= %ld NDOC= %ld", &nfzc, &ndoc) == 2;
+	Buffer->GetLine(LineText);
+	good = (sscanf(LineText, " NMCC= %ld NAOS= %ld", &nmcc, &naos) == 2) && good;
+	Buffer->GetLine(LineText);
+	good = (sscanf(LineText, " NBOS= %ld", &nbos) == 1) && good;
+	Buffer->GetLine(LineText);
+	good = (sscanf(LineText, " NALP= %ld", &nalp) == 1) && good;
+	Buffer->GetLine(LineText);
+	good = (sscanf(LineText, " NVAL= %ld", &nval) == 1) && good;
+	if (!good) {
+		LogMessage("Unable to read the orbital counts of the distinct row table.");
+		return 0;
+	}
+	return nfzc + ndoc + nmcc + naos + nbos + nalp + nval;
+}
+
+} // namespace
+
 long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float offset) {
 	Frame *			lpFrame;
 	long test = 0, numlines = 0, OccupiedOrbCount = 0, NumFragmentAtoms = 0, NumOccAlpha = 0,
@@ -52,7 +79,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 	FileOffset	EnergyPos, NextFinalPos, SavedPos, StartPos;
 	std::vector<float>	Occupancy;	//GVB orbital occupancies, empty until read
 	bool			KeyWordFound, SIMOMM=false;
-	char			LineText[kMaxLineLength], token[kMaxLineLength];
+	char LineText[kMaxLineLength];
 	BufferFile *	DatBuffer=NULL;
 
 	ProgressInd->ChangeText("Reading GAMESS log file...");
@@ -86,19 +113,18 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 		if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (ALPHA)", 35, EnergyPos)) {
 			Buffer->GetLine(LineText);
 			LinePos = FindKeyWord(LineText, "=", 1) + 1;
-			sscanf(&(LineText[LinePos]),"%ld", &NumOccAlpha);
+			NumOccAlpha = mmp::LongAt(LineText, LinePos).value_or(NumOccAlpha);
 		}
 		if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (BETA )", 35, EnergyPos)) {
 			Buffer->GetLine(LineText);
 			LinePos = FindKeyWord(LineText, "=", 1) + 1;
-			sscanf(&(LineText[LinePos]),"%ld", &NumOccBeta);
+			NumOccBeta = mmp::LongAt(LineText, LinePos).value_or(NumOccBeta);
 		}
 		SavedPos = Buffer->GetFilePos();
 			//Check for ECP/MCP type run which reduces the number of occupied orbitals
 		if (Buffer->LocateKeyWord("CP RUN REMOVES", 14, EnergyPos)) {
 			Buffer->GetLine(LineText);	//read in the number of electrons removed
-			sscanf(&(LineText[15]),"%ld", &test);
-			test /= 2;
+			test = mmp::LongAt(LineText, 15).value_or(0) / 2;
 			NumOccAlpha -= test;
 			if (NumOccAlpha < 0) NumOccAlpha = 0;	//Oops!
 			if (NumOccBeta) NumOccBeta -= test;
@@ -109,20 +135,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			GAMESS_SCFType::
 				GAMESS_MCSCF) { //Calculate the # of occupied MOs by parsing the DRT info
 			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
-					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
-				if (Buffer->LocateKeyWord("NFZC=",5, EnergyPos)) {
-					Buffer->GetLine(LineText);
-					sscanf(&(LineText[6]), "%ld NDOC= %ld", &nfzc, &ndoc);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NMCC= %ld NAOS= %ld", &nmcc, &naos);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NBOS= %ld", &nbos);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NALP= %ld", &nalp);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NVAL= %ld", &nval);
-					OccupiedOrbCount = nfzc + ndoc + nmcc + naos + nbos + nalp + nval;
-				}
+				if (Buffer->LocateKeyWord("NFZC=", 5, EnergyPos))
+					OccupiedOrbCount = ReadDRTOccupiedOrbitals(Buffer);
 			}//GAMESS wasn't nice enough to punch out the # of occupied MO's
 			if (!OccupiedOrbCount) OccupiedOrbCount = MainData->GetNumBasisFunctions();
 			NumOccAlpha = OccupiedOrbCount;	//setup for localized orbs
@@ -226,15 +240,15 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							Buffer->GetLine(LineText);
 							LinePos = FindKeyWord(LineText, "MOLECULE IS", 11);
 							if (LinePos > -1) {
-								sscanf(&(LineText[LinePos+12]), "%s", token);
-								MainData->InputOptions->Data->SetPointGroup(token);
+								if (const auto word = mmp::WordAt(LineText, LinePos + 12))
+									MainData->InputOptions->Data->SetPointGroup(*word);
 							}
 							
 							Buffer->GetLine(LineText);
 							LinePos = FindKeyWord(LineText, "AXIS IS", 7);
 							if (LinePos > -1) {
-								sscanf(&(LineText[LinePos+8]),"%ld", &test);
-								MainData->InputOptions->Data->SetPointGroupOrder(test);
+								if (const auto order = mmp::LongAt(LineText, LinePos + 8))
+									MainData->InputOptions->Data->SetPointGroupOrder(*order);
 							}
 //						}
 						break;
@@ -323,37 +337,35 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 //						if (Buffer->LocateKeyWord("CHARGE OF MOLECULE", 18, EnergyPos)) {
 							Buffer->GetLine(LineText);
 							LinePos = FindKeyWord(LineText, "=", 1) + 1;
-							long charge;
-							sscanf(&(LineText[LinePos]),"%ld", &charge);
-							MainData->InputOptions->Control->SetCharge(charge);
-//						}
-						break;
+							if (const auto value = mmp::LongAt(LineText, LinePos))
+								MainData->InputOptions->Control->SetCharge(*value);
+							//						}
+							break;
 					case multiplicity:
 						//There are now two forms of this, "SPIN MULTIPLICITY" and "STATE MULTIPLICITY"
 						//however, either should appear soon after the CHARGE.
 //						if (Buffer->LocateKeyWord("MULTIPLICITY", 12, Buffer->GetFilePos()+100)) {
 							Buffer->GetLine(LineText);
 							LinePos = FindKeyWord(LineText, "=", 1) + 1;
-							long Multiplicity;
-							sscanf(&(LineText[LinePos]),"%ld", &Multiplicity);
-							MainData->InputOptions->Control->SetMultiplicity(Multiplicity);
-//						}
-						break;
+							if (const auto value = mmp::LongAt(LineText, LinePos))
+								MainData->InputOptions->Control->SetMultiplicity(*value);
+							//						}
+							break;
 					case occAlphaOrbs:
 						//Determine the number of occupied alpha and beta orbitals
 //						if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (ALPHA)", 35, EnergyPos)) {
 							Buffer->GetLine(LineText);
 							LinePos = FindKeyWord(LineText, "=", 1) + 1;
-							sscanf(&(LineText[LinePos]),"%ld", &NumOccAlpha);
-//						}
-						break;
+							NumOccAlpha = mmp::LongAt(LineText, LinePos).value_or(NumOccAlpha);
+							//						}
+							break;
 					case occBetaOrbs:
 //						if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS (BETA )", 35, EnergyPos)) {
 							Buffer->GetLine(LineText);
 							LinePos = FindKeyWord(LineText, "=", 1) + 1;
-							sscanf(&(LineText[LinePos]),"%ld", &NumOccBeta);
-//						}
-						break;
+							NumOccBeta = mmp::LongAt(LineText, LinePos).value_or(NumOccBeta);
+							//						}
+							break;
 					case ECPoptions:
 //						SavedPos = Buffer->GetFilePos();
 						//Check for ECP type run which reduces the number of occupied orbitals
@@ -427,12 +439,18 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 					case GVBOptions:
 						Buffer->SkipnLines(3);
 						Buffer->GetLine(LineText);
-						sscanf(LineText, " NORB   =%ld NCO    =%ld", &test, &NumCoreOrbs);
-						MainData->InputOptions->SCF->SetGVBNumCoreOrbs(NumCoreOrbs);
-						NumOccAlpha = test;
+						if (sscanf(LineText, " NORB   =%ld NCO    =%ld", &test, &NumCoreOrbs) ==
+							2) {
+							MainData->InputOptions->SCF->SetGVBNumCoreOrbs(NumCoreOrbs);
+							NumOccAlpha = test;
+						} else
+							LogMessage("Unable to read the GVB orbital counts.");
 						Buffer->GetLine(LineText);
-						sscanf(LineText, " NPAIR  =%ld NSETO  =%ld", &NumGVBPairs, &NumOpenOrbs);
-						MainData->InputOptions->SCF->SetGVBNumPairs(NumGVBPairs);
+						if (sscanf(LineText, " NPAIR  =%ld NSETO  =%ld", &NumGVBPairs,
+								   &NumOpenOrbs) == 2)
+							MainData->InputOptions->SCF->SetGVBNumPairs(NumGVBPairs);
+						else
+							LogMessage("Unable to read the GVB pair counts.");
 						if (NumOpenOrbs>0) {
 							//If there are Open Shells we need to parse the degeneracy of each shell
 							//This is a space separated list starting with NO =
@@ -469,10 +487,9 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 									bool foundPos=false;
 									int lineCount=0;
 									while (!foundPos) {
-										int coretest;
 										Buffer->GetLine(LineText);
-										sscanf(LineText, "%d", &coretest);
-										if (coretest == 1) {	//If there are no cores then the first line is needed below.
+										if (mmp::LongAt(LineText, 0) ==
+											1) { //If there are no cores then the first line is needed below.
 											if (NumCoreOrbs<=0) {
 												Buffer->BackupnLines(1);
 											}
@@ -489,7 +506,11 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 										for (long nShell=0; nShell<NumOpenOrbs; ++nShell) {
 											Buffer->GetLine(LineText);
 											float occTemp;
-											sscanf(LineText, "%ld %f", &test, &occTemp);
+											if (sscanf(LineText, "%ld %f", &test, &occTemp) != 2) {
+												LogMessage("Warning: Unable to parse GVB F Vector "
+														   "Occupancies.");
+												break;
+											}
 											for (long jj=0; jj<MainData->InputOptions->SCF->GetGVBOpenShellDeg(nShell); jj++) {
 												if (iorb >= MainData->GetNumBasisFunctions()) {
 													countsFit = false;
@@ -561,25 +582,15 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				GAMESS_MCSCF) { //Calculate the # of occupied MOs by parsing the DRT info
 			FileOffset filePos = Buffer->GetFilePos();
 			if (Buffer->LocateKeyWord("GUGA DISTINCT ROW TABLE", 23, EnergyPos)) {
-					long nfzc=0, ndoc=0, nmcc=0, naos=0, nbos=0, nalp=0, nval=0;
-				if (Buffer->LocateKeyWord("NFZC=",5)) {
-					Buffer->GetLine(LineText);
-					sscanf(&(LineText[6]), "%ld NDOC= %ld", &nfzc, &ndoc);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NMCC= %ld NAOS= %ld", &nmcc, &naos);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NBOS= %ld", &nbos);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NALP= %ld", &nalp);
-					Buffer->GetLine(LineText);
-					sscanf(LineText, " NVAL= %ld", &nval);
-					OccupiedOrbCount = nfzc + ndoc + nmcc + naos + nbos + nalp + nval;
-				}
+				if (Buffer->LocateKeyWord("NFZC=", 5))
+					OccupiedOrbCount = ReadDRTOccupiedOrbitals(Buffer);
 			} else if ((Buffer->LocateKeyWord("AMES LABORATORY DETERMINANTAL FULL CI", 37,
 					EnergyPos))||(Buffer->LocateKeyWord("DIRECT DETERMINANT ORMAS-CI INPUT SORTER", 40, EnergyPos))) {
 				if (Buffer->LocateKeyWord("NUMBER OF OCCUPIED ORBITALS",27,800+Buffer->GetFilePos())) {
 					Buffer->GetLine(LineText);
-					sscanf(&(LineText[30]), " = %ld", &OccupiedOrbCount);
+					if (sscanf(LineText + std::min<size_t>(30, strlen(LineText)), " = %ld",
+							   &OccupiedOrbCount) != 1)
+						LogMessage("Unable to read the number of occupied orbitals.");
 				}
 			}//GAMESS wasn't nice enough to punch out the # of occupied MO's
 			if (!OccupiedOrbCount) OccupiedOrbCount = MainData->GetNumBasisFunctions();
@@ -624,15 +635,15 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				if (k == 0) {	//Crappy fragment output is different
 					k = FindKeyWord(&(LineText[LinePos]), "=", 1);
 					if (LinePos > -1)
-						sscanf(&(LineText[LinePos+k+1]), "%lf", &(lFrame->Energy));
+						lFrame->Energy =
+							mmp::DoubleAt(LineText, LinePos + k + 1).value_or(lFrame->Energy);
 				}
 				if (MainData->InputOptions->Control->GetMPLevel()) {	//MP2 run so look for MP2 energy
 					StartPos = Buffer->GetFilePos();
 					if (Buffer->LocateKeyWord("E(MP2)=", 7)) {
-						double mpE;
 						Buffer->GetLine(LineText);
-						sscanf(&(LineText[8]), "%lf", &(mpE));
-						lFrame->Energies.push_back(EnergyValue(mpE, TypeOfEnergy::PT2Energy));
+						if (const auto mpE = mmp::DoubleAt(LineText, 8))
+							lFrame->Energies.push_back(EnergyValue(*mpE, TypeOfEnergy::PT2Energy));
 					}
 					Buffer->SetFilePos(StartPos);
 				}
@@ -808,20 +819,17 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			if ((MainData->InputOptions->Control->GetSCFType() == GAMESS_SCFType::GAMESS_MCSCF) &&
 				(MainData->InputOptions->Control->GetMPLevel())) { //MP2 run so look for MP2 energy
 				if (Buffer->LocateKeyWord("TOTAL MRPT2, E(MP2) 0TH + 1ST + 2ND ORDER ENERGY", 48)) {
-					double mpE;
 					Buffer->GetLine(LineText);
-					sscanf(&(LineText[51]), "%lf", &(mpE));
 					//This should be changed to MRMP2Energy, but that isn't recognized elsewhere currently
-					lFrame->Energies.push_back(EnergyValue(mpE, TypeOfEnergy::PT2Energy));
+					if (const auto mpE = mmp::DoubleAt(LineText, 51))
+						lFrame->Energies.push_back(EnergyValue(*mpE, TypeOfEnergy::PT2Energy));
 				}
 			}
 			if (SIMOMM) {	//See if we have MM energies and new coords
 				//could also grab the MM energy here
 				if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
 					Buffer->GetLine(LineText);
-					double FrameEnergy;
-					sscanf(&(LineText[23]), "%lf", &FrameEnergy);
-					lFrame->Energy = FrameEnergy;
+					lFrame->Energy = mmp::DoubleAt(LineText, 23).value_or(lFrame->Energy);
 				}
 				//now update the coordinates with the new MM list
 				Frame * preserve = MainData->cFrame;
@@ -858,14 +866,14 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				Buffer->GetLine(LineText);
 				LinePos = FindKeyWord(LineText, "=", 1);
 				if (LinePos > -1) {
-					sscanf(&(LineText[LinePos+1]), "%lf", &(lFrame->Energy));
+					lFrame->Energy = mmp::DoubleAt(LineText, LinePos + 1).value_or(lFrame->Energy);
 				}
 			}
 		} else if (MainData->InputOptions->Control->GetCIType() != CIRunType::CI_None) {
 			// If this is just a CI grab CI energy and orbitals
 			if (Buffer->LocateKeyWord("CI EIGENSTATE", 13)) {
 				Buffer->GetLine(LineText);
-				sscanf(&(LineText[35]), "%lf", &(lFrame->Energy));
+				lFrame->Energy = mmp::DoubleAt(LineText, 35).value_or(lFrame->Energy);
 				while (Buffer->LocateKeyWord("NATURAL ORBITALS IN ATOMIC ORBITAL BASIS",
 											 40, NextFinalPos)) {
 					lFrame->ParseGAMESSCIVectors(Buffer, MainData->GetNumBasisFunctions(), ProgressInd);
@@ -884,7 +892,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 	}
 	KeyWordFound = true;
 //	if (SIMOMM) KeyWordFound = false;	//only grab a single geometry for SIMOMM
-	double	FrameEnergy, MP2FrameEnergy;
+	double FrameEnergy = 0.0;
+	double MP2FrameEnergy = 0.0; //of the point being read, 0 if it has none
 	while (KeyWordFound) {
 		if (!ProgressInd->UpdateProgress(Buffer->PercentRead()))
 			{ throw UserCancel();}
@@ -903,16 +912,18 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				if (k == 0) {	//Crappy fragment output is different
 					k = FindKeyWord(&(LineText[LinePos]), "=", 1);
 					if (LinePos > -1)
-						sscanf(&(LineText[LinePos+k+1]), "%lf", &FrameEnergy);
+						FrameEnergy =
+							mmp::DoubleAt(LineText, LinePos + k + 1).value_or(FrameEnergy);
 				}
+				MP2FrameEnergy = 0.0;
 				if (MainData->InputOptions->Control->GetMPLevel()==2) {	//MP2 run so look for MP2 energy
 					FileOffset temp = Buffer->GetFilePos();
 					if (Buffer->LocateKeyWord("E(MP2)=", 7)) {
 						Buffer->GetLine(LineText);
-						sscanf(&(LineText[8]), "%lf", &MP2FrameEnergy);
+						MP2FrameEnergy = mmp::DoubleAt(LineText, 8).value_or(0.0);
 					}
 					Buffer->SetFilePos(temp);
-				} else MP2FrameEnergy = 0.0;
+				}
 			} else Buffer->SetFilePos(StartPos);
 		}
 		if (!KeyWordFound && (NumFragmentAtoms > 0)) { //Look for old style fragment output
@@ -920,7 +931,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				Buffer->GetLine(LineText);
 				LinePos = FindKeyWord(LineText, "=", 1);
 				if (LinePos > -1) {
-					sscanf(&(LineText[LinePos+1]), "%lf", &FrameEnergy);
+					FrameEnergy = mmp::DoubleAt(LineText, LinePos + 1).value_or(FrameEnergy);
 					KeyWordFound = true;
 					EnergyPos = Buffer->GetFilePos();
 				}
@@ -931,7 +942,8 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				if (Buffer->LocateKeyWord("  NSERCH=", 9)) {
 					Buffer->GetLine(LineText);
 					LinePos = FindKeyWord(LineText, "ENERGY=", 7);
-					sscanf(&(LineText[LinePos+7]), "%lf", &FrameEnergy);
+					if (LinePos > -1)
+						FrameEnergy = mmp::DoubleAt(LineText, LinePos + 7).value_or(FrameEnergy);
 					KeyWordFound = true;
 					EnergyPos = Buffer->GetFilePos();
 				}
@@ -1028,7 +1040,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 			}	//Make sure we actually found the coordinates
 			if (lFrame->GetNumAtoms()==0) {Buffer->SetFilePos(StartPos); break;}
 			lFrame->Energy = FrameEnergy;
-			if (MainData->InputOptions->Control->GetMPLevel()==2)
+			if (MP2FrameEnergy != 0.0)
 				lFrame->Energies.push_back(EnergyValue(MP2FrameEnergy, TypeOfEnergy::PT2Energy));
 			lFrame->IRCPt = lpFrame->IRCPt + flip;
 			lFrame->time = lpFrame->time + flip + offset;
@@ -1038,7 +1050,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 				//could also grab the MM energy here
 				if (Buffer->LocateKeyWord("QM+MM ENERGY (HARTREE):", 23)) {
 					Buffer->GetLine(LineText);
-					sscanf(&(LineText[23]), "%lf", &FrameEnergy);
+					FrameEnergy = mmp::DoubleAt(LineText, 23).value_or(FrameEnergy);
 					lFrame->Energy = FrameEnergy;
 				}
 				//now update the coordinates with the new MM list
@@ -1463,8 +1475,9 @@ bool ReadGVBOccupancy(BufferFile * Buffer, long NumPairs, long MaxOrbs, float * 
 	Buffer->SkipnLines(4);
 	for (long i=0; i<NumPairs; ++i) {
 		Buffer->GetLine(Line);
-		sscanf(Line, "%ld %ld %ld %f %f %f %f", &junk, &Orb1, &Orb2, &junkf, &junkf,
-			&Occ1, &Occ2);
+		if (sscanf(Line, "%ld %ld %ld %f %f %f %f", &junk, &Orb1, &Orb2, &junkf, &junkf, &Occ1,
+				   &Occ2) != 7)
+			return false;
 		if ((Orb1<1)||(Orb1>MaxOrbs)||(Orb2<1)||(Orb2>MaxOrbs)) return false;//invalid orbital number
 		Occupancy[Orb1 - 1] = Occ1;
 		Occupancy[Orb2 - 1] = Occ2;
