@@ -3114,6 +3114,7 @@ void MolDisplayWin::CloseSpectraWindow(void) {
 	if (spectraWindow) {
 		spectraWindow->Destroy();
 		spectraWindow = NULL;
+		ShowAtomHalos({});
 	}
 }
 
@@ -4442,6 +4443,12 @@ void MolDisplayWin::SetFragmentView(bool colorByFragment, const std::vector<long
 	mPickedFragments = picked;
 }
 
+void MolDisplayWin::ShowAtomHalos(const std::vector<long> & atoms) {
+	if (atoms == mHaloAtoms) return;
+	mHaloAtoms = atoms;
+	if (glCanvas) glCanvas->Refresh(false);
+}
+
 const Scene & MolDisplayWin::CurrentScene() {
 	SceneDisplayState displayState;
 	displayState.highlightSelection = mHighliteState;
@@ -4449,13 +4456,15 @@ const Scene & MolDisplayWin::CurrentScene() {
 	displayState.showBondSites = InEditMode() && show_bond_sites;
 	displayState.colorByFragment = mColorByFragment;
 	displayState.pickedFragments = mPickedFragments;
+	displayState.haloAtoms = mHaloAtoms;
 	// The display state lives in the window, not the model: a change in it
 	// makes the scene stale even when nothing asked for a rebuild.
 	if (sceneValid_ && (scene_.highlightSelection != displayState.highlightSelection ||
 						scene_.symmetryEdit != displayState.symmetryEdit ||
 						scene_.showBondSites != displayState.showBondSites ||
 						scene_.colorByFragment != displayState.colorByFragment ||
-						scene_.pickedFragments != displayState.pickedFragments)) {
+						scene_.pickedFragments != displayState.pickedFragments ||
+						scene_.haloAtoms != displayState.haloAtoms)) {
 		sceneValid_ = false;
 	}
 	if (!sceneValid_) {

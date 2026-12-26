@@ -46,6 +46,8 @@ private:
 	void ShowElementSettings();
 	void ShowCouplings();
 	void HighlightRow(int row);
+	/// Rings the atoms of the line highlighted in the list in the molecule window.
+	void UpdateHalos();
 	/// Selects the atoms of a line of the NMR spectrum in the molecule window.
 	void SelectLine(int row);
 	Kind CurrentKind() const;

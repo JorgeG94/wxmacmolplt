@@ -42,6 +42,9 @@ struct SceneDisplayState {
 	/// keep their colours, everything else is light grey, and the cut ends of
 	/// their union are capped. None shows all.
 	std::vector<long> pickedFragments;
+	/// Indices of the atoms to ring with a halo, such as those of the peak
+	/// chosen in the NMR spectrum. Indices without a drawn atom are ignored.
+	std::vector<long> haloAtoms;
 };
 
 struct SceneAtom {
@@ -165,6 +168,17 @@ struct SceneFragmentCap {
 	long atomIndex = -1;
 	/// Index of the cut bond (SceneBond::index).
 	long bondIndex = -1;
+	CPoint3D position;
+	float radius = 0.0f;
+	SceneColor color;
+};
+
+/// A flat, unlit ring of one colour around an atom, to make it stand out:
+/// the inside of a sphere larger than the atom, so the atom covers its middle
+/// from every direction. It is not picked.
+struct SceneAtomHalo {
+	/// Index of the atom (SceneAtom::index) it rings.
+	long atomIndex = -1;
 	CPoint3D position;
 	float radius = 0.0f;
 	SceneColor color;
@@ -559,6 +573,10 @@ public:
 	/// Empty unless colorByFragment with picked fragments of a fragmentation
 	/// whose caps are hydrogens.
 	std::vector<SceneFragmentCap> fragmentCaps;
+	/// What SceneDisplayState::haloAtoms asked for.
+	std::vector<long> haloAtoms;
+	/// Ascending by atom index: the haloAtoms that are visible and no ghosts.
+	std::vector<SceneAtomHalo> atomHalos;
 	std::vector<SceneVector> vectors;
 	std::vector<SceneAnnotation> annotations;
 	std::vector<SceneSurface> surfaces;
@@ -629,6 +647,7 @@ private:
 							   const Scene * previous);
 	static void AddBondSites(const Frame & frame, Scene & scene);
 	static void ColorFragments(const MoleculeData & data, const Frame & frame, Scene & scene);
+	static void AddAtomHalos(Scene & scene);
 	static void AddAxes(const MoleculeData & data, Scene & scene);
 	static void AddSymmetryPrimitives(const DataGroup & group, float maxSize,
 									  Scene & scene);

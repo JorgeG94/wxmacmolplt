@@ -256,6 +256,7 @@ void SpectraDialog::Rebuild() {
 	} else {
 		note_->SetLabel(_("This frame has no spectrum data."));
 	}
+	UpdateHalos();
 	note_->Show(!note_->GetLabel().empty());
 	panel_->Layout();
 	const wxSize needed = GetSizer()->ComputeFittingWindowSize(this);
@@ -419,7 +420,16 @@ void SpectraDialog::SelectionChanged() {
 	const auto line = std::find_if(lines_.begin(), lines_.end(),
 								   [&selected](const auto & l) { return l.atoms == selected; });
 	HighlightRow(line == lines_.end() ? -1 : static_cast<int>(line - lines_.begin()));
+	UpdateHalos();
 	ShowCouplings();
+}
+
+void SpectraDialog::UpdateHalos() {
+	const int row = list_->GetSelection();
+	// Only an NMR spectrum has lines_.
+	const bool line = row >= 0 && row < static_cast<int>(lines_.size());
+	parent_->ShowAtomHalos(line ? lines_[static_cast<std::size_t>(row)].atoms
+								: std::vector<long>());
 }
 
 void SpectraDialog::ShowCouplings() {
