@@ -610,6 +610,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseOrbitalsWindow();
 		/// Redraws after the Orbitals window changed its surface.
 		void OrbitalSurfaceChanged();
+		/// Opens the Surfaces window at the page of this surface of the frame.
+		void ShowInSurfacesWindow(const Surface * surface);
 		/// SetFragmentView, and redraws. View state: the document does not
 		/// become changed and nothing goes on the undo stack.
 		void ShowFragments(bool colorByFragment, const std::vector<long> & picked);
