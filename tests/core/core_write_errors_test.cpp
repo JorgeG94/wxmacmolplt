@@ -106,14 +106,8 @@ void CheckWriters(MoleculeData & data) {
 
 	General3DSurface surface(gPreferences);
 	SceneBuilderTestAccess::Fill(surface, 4);
-	const struct {
-		const char * name;
-		Surface::exportFileType type;
-	} formats[] = {{"text", Surface::TXTFILE}, {"CNS", Surface::CNSFILE}};
-	// CCP4 export is not implemented: it writes nothing, so nothing can fail.
-	for (const auto & format : formats)
-		Check(ReportsFailure([&](BufferFile & b) { surface.Export(&b, format.type); }),
-			  std::string(format.name) + " surface export on a full disk throws FileError");
+	Check(ReportsFailure([&](BufferFile & b) { surface.Export(&b); }),
+		  "surface export on a full disk throws FileError");
 }
 
 /// A BufferFile that cannot write what it holds: destroying or closing it is safe.

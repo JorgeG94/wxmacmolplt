@@ -266,28 +266,28 @@ static void TestTextExport() {
 		TEDensity1DSurface line(gPreferences);
 		Access::Fill(line, {0.5f, -1.25f, 2.0f, 0.0f, 1e-5f, 123456789.0f, -0.0f});
 		line.SetVisibility(true);
-		CheckText(Written([&](BufferFile * b) {line.Export(b, Surface::TXTFILE);}),
-			"1D Total Electron Density Visible\n"
-			"7   //# points\n"
-			"0 0 0   //Origin of the Line\n"
-			"1 0 0   //End of the Line\n"
-			"0.5 -1.25 2 0 1e-05 \n"
-			"1.23457e+08 -0 \n",
-			"1D text export");
+		CheckText(Written([&](BufferFile * b) { line.Export(b); }),
+				  "1D Total Electron Density Visible\n"
+				  "7   //# points\n"
+				  "0 0 0   //Origin of the Line\n"
+				  "1 0 0   //End of the Line\n"
+				  "0.5 -1.25 2 0 1e-05 \n"
+				  "1.23457e+08 -0 \n",
+				  "1D text export");
 	}
 	{
 		Orb2DSurface plane(gPreferences);
 		plane.SetTargetOrb(1);
 		Access::Fill(plane, 3, {1, 2, 3, 4, 5, 6, 7, 8, 0.1f});
-		CheckText(Written([&](BufferFile * b) {plane.Export(b, Surface::TXTFILE);}),
-			"2D Orbital 2\n"
-			"3    //# grid points\n"
-			"-1 0.5 0   //Origin of the 2D grid\n"
-			"0.25 0 0   //X inc vector\n"
-			"0 0.125 0   //Y inc vector\n"
-			"1 2 3 4 5 \n"
-			"6 7 8 0.1 \n",
-			"2D text export");
+		CheckText(Written([&](BufferFile * b) { plane.Export(b); }),
+				  "2D Orbital 2\n"
+				  "3    //# grid points\n"
+				  "-1 0.5 0   //Origin of the 2D grid\n"
+				  "0.25 0 0   //X inc vector\n"
+				  "0 0.125 0   //Y inc vector\n"
+				  "1 2 3 4 5 \n"
+				  "6 7 8 0.1 \n",
+				  "2D text export");
 	}
 	{
 		Orb3DSurface solid(gPreferences);
@@ -295,19 +295,19 @@ static void TestTextExport() {
 		solid.SetTargetOrb(0);
 		solid.SetLabel("a custom label");
 		Access::Fill(solid, 2, {0.5f, -1.25f, 2.0f, 0.0f, 1e-5f, 123456789.0f, -0.0f, 1.0f / 3.0f});
-		CheckText(Written([&](BufferFile * b) {solid.Export(b, Surface::TXTFILE);}),
-			"a custom label\n"
-			"2 2 2   //nx ny nz\n"
-			"-0.5 0 1.5   //Origin of the 3D grid\n"
-			"0.5 0.25 1e-05   //x increment, y inc, z inc/ grid(x(y(z)))\n"
-			"0.5 -1.25 2 0 1e-05 \n"
-			"1.23457e+08 -0 0.333333 \n",
-			"3D text export");
-		CheckText(Written([&](BufferFile * b) {solid.Export(b, Surface::CCP4FILE);}), "", "3D CCP4 export writes nothing yet");
+		CheckText(Written([&](BufferFile * b) { solid.Export(b); }),
+				  "a custom label\n"
+				  "2 2 2   //nx ny nz\n"
+				  "-0.5 0 1.5   //Origin of the 3D grid\n"
+				  "0.5 0.25 1e-05   //x increment, y inc, z inc/ grid(x(y(z)))\n"
+				  "0.5 -1.25 2 0 1e-05 \n"
+				  "1.23457e+08 -0 0.333333 \n",
+				  "3D text export");
 	}
 	{
 		General3DSurface empty(gPreferences);
-		CheckText(Written([&](BufferFile * b) {empty.Export(b, Surface::TXTFILE);}), "", "a surface without a grid exports nothing");
+		CheckText(Written([&](BufferFile * b) { empty.Export(b); }), "",
+				  "a surface without a grid exports nothing");
 	}
 }
 

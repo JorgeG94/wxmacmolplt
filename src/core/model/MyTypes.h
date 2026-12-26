@@ -634,13 +634,8 @@ class Surface {
 		 * BufferFile operations.
 		 */
 		void Export3D(const float * Grid3D, long nx, long ny, long nz, const CPoint3D * Origin,
-			float XInc, float YInc, float ZInc, const char * Label, BufferFile * Buffer) const;
-		//! Exports to CCP4 file type
-		void Export3DCCP4(const float * Grid3D, long nx, long ny, long nz, const CPoint3D * Origin,
-			float XInc, float YInc, float ZInc, const char * Label, BufferFile * Buffer) const;
-		//! Exports to CNS electron density map file type
-		void Export3DCNS(const float * Grid3D, long nx, long ny, long nz, const CPoint3D * Origin,
-			float XInc, float YInc, float ZInc, const char * Label, BufferFile * Buffer) const;
+					  float XInc, float YInc, float ZInc, const char * Label,
+					  BufferFile * Buffer) const;
 		/**
 		 * Exports surface data to our text file type	
 		 * This can effectively only be called by Surf2DBase objects
@@ -653,16 +648,12 @@ class Surface {
 		 * @param Buffer A BufferFileObject which the .txt file is buffered into
 		 * to make parsing the file easier.  See the BufferFile object for valid
 		 * BufferFile operations.
-		 */	
+		 */
 		void Export2D(const float * Grid2D, long NumPoints, const CPoint3D * Origin,
-				const CPoint3D *XInc, const CPoint3D *YInc, const char * Label, BufferFile * Buffer) const;
-	public:
-		enum exportFileType {
-			TXTFILE,
-			CCP4FILE,
-			CNSFILE		
-		};
+					  const CPoint3D * XInc, const CPoint3D * YInc, const char * Label,
+					  BufferFile * Buffer) const;
 
+	public:
 		Surface(void);
 		virtual ~Surface(void);
 		//Identity is unique per object, so a surface must not be copied.
@@ -698,7 +689,7 @@ class Surface {
 		virtual bool ReadXML(XMLElement * parent);
 		static Surface * ReadSurface(XMLElement * parent);
 		long WriteSurface(BufferFile * Buffer);
-		virtual void Export(BufferFile * Buffer, exportFileType eft);
+		virtual void Export(BufferFile * Buffer);
 		virtual long ExportPOV(MoleculeData */*lData*/, WinPrefs */*Prefs*/, BufferFile */*Buffer*/) {
 			return 0;
 		}
