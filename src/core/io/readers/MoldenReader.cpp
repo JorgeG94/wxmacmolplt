@@ -39,6 +39,35 @@
 #undef AddAtom
 #endif
 
+namespace {
+/// Whether the keyword (in capitals) is anywhere in the file; keeps the position in the file.
+bool Contains(BufferFile * Buffer, const char * keyword) {
+	const long position = Buffer->GetFilePos();
+	Buffer->SetFilePos(0);
+	const bool found = Buffer->LocateKeyWord(keyword, strlen(keyword), -1);
+	Buffer->SetFilePos(position);
+	return found;
+}
+
+/// orca_2mkl names itself in the title.
+bool IsWrittenByORCA(BufferFile * Buffer) { return Contains(Buffer, "ORCA_2MKL"); }
+
+/// Which shells of the orbitals are spherical harmonics, from the [5D] family of sections. They
+/// may come before or after the basis set.
+MolDenFunctions FindMolDenFunctions(BufferFile * Buffer) {
+	MolDenFunctions functions;
+	const bool d5f7 = Contains(Buffer, "[5D]") || Contains(Buffer, "[5D7F]");
+	functions.spherical[DShell] = d5f7 || Contains(Buffer, "[5D10F]");
+	functions.spherical[FShell] = d5f7 || Contains(Buffer, "[7F]");
+	functions.spherical[GShell] = Contains(Buffer, "[9G]");
+	// The format has no h and i functions. The programs that write them (ORCA, Psi4, PySCF) do so
+	// without a section of their own, and use one kind for g and above.
+	functions.spherical[HShell] = functions.spherical[GShell] || Contains(Buffer, "[11H]");
+	functions.spherical[IShell] = functions.spherical[HShell] || Contains(Buffer, "[13I]");
+	functions.orcaSigns = IsWrittenByORCA(Buffer);
+	return functions;
+}
+} // namespace
 
 long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 	char	LineText[kMaxLineLength];
@@ -186,20 +215,16 @@ long FileReader::OpenMoldenFile(BufferFile * Buffer) {
 				auto lbasis =
 					std::make_unique<BasisSet>(lFrame->GetNumAtoms(), 5 * lFrame->GetNumAtoms());
 				if (lbasis->ReadMolDenBasisSet(Buffer, lFrame->GetNumAtoms())) {
+					lbasis->NormalizeMolDenContractions(IsWrittenByORCA(Buffer));
 					MainData->Basis = std::move(lbasis);
 					MainData->Basis->Normalize(false, false);
 				}
 		}
-		bool sphericalHarmonics=false;
-		//Should look for [5D], [5D10F], [5D7F] to catch unsupported spherical harmonics
-		if (Buffer->LocateKeyWord("[5D]", 4, -1)||Buffer->LocateKeyWord("[5D7F]", 6, -1)) {
-			LogMessage("Spherical harmonic basis sets are not supported. Molecular orbitals will be skipped.");
-			sphericalHarmonics = true;
-		}
-		if (MainData->Basis && !sphericalHarmonics) {	//look for orbitals if we have a basis set
+		if (MainData->Basis) { //look for orbitals if we have a basis set
+			const MolDenFunctions functions = FindMolDenFunctions(Buffer);
 			if (Buffer->LocateKeyWord("[MO]", 4, -1)) {
 				Buffer->SkipnLines(1);
-				lFrame->ReadMolDenOrbitals(Buffer, *MainData->Basis);
+				lFrame->ReadMolDenOrbitals(Buffer, *MainData->Basis, functions);
 			}
 		}
 	}
