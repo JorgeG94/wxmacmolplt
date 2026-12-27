@@ -222,6 +222,19 @@ void TestOccupations() {
 		CHECK(natural.getNumOccupiedAlphaOrbitals() == 2);
 		CHECK(!mcscf.Orbitals(0, 1).TotalDensityPossible());
 	}
+	// Localized orbitals have no occupations: a set of all electron pairs is full, a
+	// partial one or one of a run with an open shell is not known to be.
+	const std::string localized =
+		Hydrogen("RHF", R"([{"kind": "localized", "alpha": )" + Spin("null") + "}]");
+	const auto occupied = [&](const std::string & electrons) {
+		Loaded run(Replaced(localized, "\"charge\": 0,", "\"charge\": 0, " + electrons));
+		CHECK(run.result > 0);
+		return run.result > 0 ? run.Orbitals(0, 0).getNumOccupiedAlphaOrbitals() : -1;
+	};
+	CHECK(occupied(R"("alpha_electrons": 2, "beta_electrons": 2,)") == 2);
+	CHECK(occupied(R"("alpha_electrons": 3, "beta_electrons": 3,)") == 0);
+	CHECK(occupied(R"("alpha_electrons": 2, "beta_electrons": 1,)") == 0);
+	CHECK(occupied("") == 0);
 	// Not filled from the bottom: the occupations themselves are kept.
 	Loaded excited(Hydrogen("RHF", R"([{"alpha": )" + Spin("[0, 2]") + "}]"));
 	CHECK(excited.result > 0);

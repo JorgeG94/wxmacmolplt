@@ -415,6 +415,24 @@ long UpToLastOccupied(const std::vector<double> & occupations) {
 	return static_cast<long>(occupations.rend() - last);
 }
 
+/// How many electrons of each spin the run had; 0 when the file does not say.
+struct Electrons {
+	std::size_t alpha = 0;
+	std::size_t beta = 0;
+};
+
+/// Localized orbitals have no occupations of their own. When a set holds one for every
+/// electron pair, or for every electron of each spin, all of them are full.
+void FillLocalized(OrbitalSetRecord & set, const Electrons & electrons) {
+	const bool pairs = set.wavefunction == TypeOfWavefunction::RHF && set.beta.count == 0 &&
+					   electrons.alpha == electrons.beta;
+	const bool spins =
+		set.wavefunction == TypeOfWavefunction::UHF && set.beta.count == electrons.beta;
+	if (set.alpha.count != electrons.alpha || !(pairs || spins)) return;
+	set.alpha.occupied = static_cast<long>(set.alpha.count);
+	set.beta.occupied = static_cast<long>(set.beta.count);
+}
+
 /**
  * The orbitals of a Hartree-Fock or Kohn-Sham wavefunction filled from the bottom keep only
  * how many are occupied, as the core does for a log. Any others keep the occupation of each.
@@ -471,7 +489,15 @@ TypeOfWavefunction Wavefunction(const RunOptions & run, TypeOfOrbital type) {
 	return TypeOfWavefunction::unknownWavefunction;
 }
 
-void AddOrbitals(const Json & sets, const Basis & basis, const RunOptions & run, Points & points) {
+Electrons ReadElectrons(const Json & molecule) {
+	const auto count = [&](const char * key) {
+		return static_cast<std::size_t>(std::max(0.0, Number(Member(molecule, key)).value_or(0.0)));
+	};
+	return {count("alpha_electrons"), count("beta_electrons")};
+}
+
+void AddOrbitals(const Json & sets, const Basis & basis, const RunOptions & run,
+				 const Electrons & electrons, Points & points) {
 	if (!sets.is_array()) throw Error("orbitals is not a list.");
 	std::size_t index = 0;
 	for (const Json & entry : sets) {
@@ -486,6 +512,9 @@ void AddOrbitals(const Json & sets, const Basis & basis, const RunOptions & run,
 		if (beta && !beta->is_null()) set.beta = ReadSpin(*beta, basis, where + " (beta)");
 		if (set.alpha.count == 0) continue;
 		CountOccupied(set);
+		if (set.type == TypeOfOrbital::LocalizedOrbital && set.alpha.occupations.empty() &&
+			set.alpha.occupied == 0)
+			FillLocalized(set, electrons);
 		if (FrameRecord * frame = points.Of(entry, where))
 			frame->orbitals.push_back(std::move(set));
 	}
@@ -579,7 +608,8 @@ Document ReadGamessResults(const std::string & text, const WinPrefs & prefs) {
 	if (section && !section->is_null()) basis = ReadBasis(*section, atoms);
 	if (basis) {
 		const Json * orbitals = Member(root, "orbitals");
-		if (orbitals && !orbitals->is_null()) AddOrbitals(*orbitals, *basis, *document.run, points);
+		if (orbitals && !orbitals->is_null())
+			AddOrbitals(*orbitals, *basis, *document.run, ReadElectrons(*molecule), points);
 		document.basis = std::move(basis->record);
 	}
 	const Json * vibrations = Member(root, "vibrations");
