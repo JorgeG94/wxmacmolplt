@@ -12,6 +12,9 @@
  * Also checks that writing every GAMESS frame writes each frame once, in
  * order, and leaves the current frame as it was.
  *
+ * Also checks the XYZ text that Copy puts on the clipboard: its exact form,
+ * a selection of atoms, and that the XYZ reader reads it back.
+ *
  * Usage: core_export_writers_test <MacMolPlt.Prefs.xml> <source directory>
  */
 
@@ -289,6 +292,44 @@ void CheckAllFrames(const std::string & sourceDir, const WinPrefs & defaultPrefs
 	}
 }
 
+/// The XYZ text for the clipboard.
+void CheckXYZText(const WinPrefs & defaultPrefs) {
+	auto expect = [](const std::string & what, const std::string & expected,
+					 const std::string & actual) {
+		if (expected != actual)
+			Fail("XYZ text, " + what + ": expected '" + expected + "' got '" + actual + "'");
+	};
+	MoleculeData built(NULL);
+	Frame & frame = *built.GetCurrentFramePtr();
+	expect("no atoms", "0\n\n", mmp::XYZText(frame, false));
+	frame.AddAtom(8, CPoint3D(0.0f, 0.0f, 0.125f));
+	frame.AddAtom(1, CPoint3D(0.0f, -0.75f, -0.5f));
+	frame.AddAtom(17, CPoint3D(-10.5f, 0.75f, -0.5f));
+	const std::string oxygen = "O      0.00000000     0.00000000     0.12500000\n";
+	const std::string hydrogen = "H      0.00000000    -0.75000000    -0.50000000\n";
+	const std::string chlorine = "Cl   -10.50000000     0.75000000    -0.50000000\n";
+	const std::string all = "3\n\n" + oxygen + hydrogen + chlorine;
+	expect("all atoms", all, mmp::XYZText(frame, false));
+	expect("nothing selected", all, mmp::XYZText(frame, true));
+	frame.SetAtomSelection(0, true);
+	frame.SetAtomSelection(2, true);
+	expect("two atoms selected", "2\n\n" + oxygen + chlorine, mmp::XYZText(frame, true));
+	expect("selection ignored", all, mmp::XYZText(frame, false));
+
+	const std::string path = "core_export_writers_test_clipboard.xyz";
+	std::ofstream(path, std::ios::binary) << all;
+	WinPrefs prefs = defaultPrefs;
+	MoleculeData data(NULL);
+	Progress progress;
+	FileReader reader(&data, &prefs, &progress);
+	const bool read = reader.ReadFile(path) > 0;
+	std::remove(path.c_str());
+	if (!read)
+		Fail("XYZ text: the XYZ reader refuses it");
+	else
+		expect("read back", all, mmp::XYZText(*data.GetCurrentFramePtr(), false));
+}
+
 }	// namespace
 
 int main(int argc, char ** argv) {
@@ -314,6 +355,7 @@ int main(int argc, char ** argv) {
 	const WinPrefs defaultPrefs = *gPreferences;
 	for (const Case & c : cases) RunInput(source, c, defaultPrefs);
 	CheckAllFrames(source, defaultPrefs);
+	CheckXYZText(defaultPrefs);
 	std::printf("%d failure(s)\n", gFailures);
 	return gFailures == 0 ? 0 : 1;
 }

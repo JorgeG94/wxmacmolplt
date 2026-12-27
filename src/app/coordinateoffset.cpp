@@ -251,6 +251,6 @@ void CoordinateOffset::ApplyOffset(float offset) {
 
 void CoordinateOffset::OnOkClick( wxCommandEvent& event )
 {
-	Parent->CopyCoordinates(0);
-    event.Skip();
+	Parent->CopyXYZ();
+	event.Skip();
 }
