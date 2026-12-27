@@ -280,6 +280,7 @@ set(MMP_SOURCES
     app/wxMolGraph.cpp
     app/wxUglyChoice.cpp
     app/zmatrixcalculator.cpp
+    app/zmatrixdialog.cpp
     render/GLPreviewRenderer.cpp
     render/GLRenderCache.cpp
     render/GLTextRenderer.cpp
@@ -356,6 +357,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/orbitalsdialog.cpp
             app/fragmentsdialog.h
             app/orbitalsdialog.h
+            app/zmatrixdialog.cpp
+            app/zmatrixdialog.h
             app/main.h
             app/MolDisplayWin.cpp
             app/MolDisplayWin.h
