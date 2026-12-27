@@ -297,6 +297,8 @@ class Frame {
 		void SetRMSGradient(float val);
 		void SetMaximumGradient(float val);
 		inline VibRec * GetFrequencies(void) const { return Vibs.get(); };
+		/// Replaces the normal modes by a copy, whose vectors must be of as many atoms.
+		void SetFrequencies(const VibRec & modes) { Vibs = std::make_unique<VibRec>(modes); }
 		inline long GetNumberNormalModes(void) const {return ((Vibs!=NULL)?Vibs->GetNumModes():0);}
 		void ParseNormalModes(BufferFile * Buffer, Progress *, WinPrefs *);
 		/** Parse raman intensity information from TDHFX output */	
