@@ -161,6 +161,14 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/program-readers
         COMMAND core_program_readers_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
             ${PROJECT_SOURCE_DIR}/tests/golden/inputs)
+    # The JSON results file of GAMESS.
+    add_executable(core_gamess_results_test tests/core/core_gamess_results_test.cpp)
+    target_link_libraries(core_gamess_results_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_gamess_results_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/gamess-results
+        COMMAND core_gamess_results_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
     # The metalquicha and terco input writers and what the programs refuse.
     add_executable(core_program_input_test tests/core/core_program_input_test.cpp)
     target_link_libraries(core_program_input_test PRIVATE macmolplt_core)

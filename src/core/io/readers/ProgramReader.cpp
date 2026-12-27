@@ -1,10 +1,11 @@
 /*
- * Puts the metalquicha and terco files into the molecule data. The parsing is
+ * Puts the metalquicha, terco and GAMESS results files into the molecule data. The parsing is
  * done first, into a Document (ProgramData.h).
  */
 
 #include "FileReader.h"
 
+#include "BasisSet.h"
 #include "Files.h"
 #include "Frame.h"
 #include "Globals.h"
@@ -24,15 +25,89 @@
 #undef AddAtom
 #endif
 
+namespace {
+
+std::vector<float> Floats(const std::vector<double> & values) {
+	std::vector<float> result;
+	result.reserve(values.size());
+	for (double value : values) result.push_back(static_cast<float>(value));
+	return result;
+}
+
+std::unique_ptr<BasisSet> MakeBasis(const mmp::program::BasisRecord & record) {
+	auto basis = std::make_unique<BasisSet>(static_cast<long>(record.nuclearCharges.size()),
+											static_cast<long>(record.shells.size()));
+	for (const mmp::program::ShellRecord & from : record.shells) {
+		BasisShell shell;
+		shell.ShellType = static_cast<short>(from.sp ? LShell : from.l);
+		shell.NumPrims = static_cast<short>(from.exponents.size());
+		shell.Exponent = Floats(from.exponents);
+		shell.InputCoef = Floats(from.coefficients);
+		const std::vector<float> p = Floats(from.pCoefficients);
+		shell.InputCoef.insert(shell.InputCoef.end(), p.begin(), p.end());
+		shell.NormCoef.assign(shell.InputCoef.size(), 0.0f); // BasisSet::Normalize fills it
+		const std::size_t atom = static_cast<std::size_t>(from.atom);
+		if (basis->BasisMap[2 * atom + 1] < 0) basis->BasisMap[2 * atom] = basis->NumShells;
+		basis->BasisMap[2 * atom + 1] = basis->NumShells;
+		basis->NumFuncs += shell.GetNumFuncs(false);
+		basis->NumShells++;
+		basis->Shells.push_back(std::move(shell));
+	}
+	basis->Normalize(false, false);
+	basis->NuclearCharge = record.nuclearCharges;
+	basis->NuclearChargesAreValid(true);
+	return basis;
+}
+
+std::unique_ptr<OrbitalRec> MakeOrbitals(const mmp::program::OrbitalSetRecord & from,
+										 long functions) {
+	auto set = std::make_unique<OrbitalRec>(static_cast<long>(from.alpha.count),
+											static_cast<long>(from.beta.count), functions);
+	set->setOrbitalWavefunctionType(from.wavefunction);
+	set->setOrbitalType(from.type);
+	set->Vectors = Floats(from.alpha.coefficients);
+	set->VectorsB = Floats(from.beta.coefficients);
+	set->Energy = Floats(from.alpha.energies);
+	set->EnergyB = Floats(from.beta.energies);
+	set->OrbOccupation = Floats(from.alpha.occupations);
+	set->OrbOccupationB = Floats(from.beta.occupations);
+	set->SymType = from.alpha.symmetries;
+	set->SymTypeB = from.beta.symmetries;
+	set->SetOrbitalOccupancy(from.alpha.occupied, from.beta.occupied);
+	return set;
+}
+
+/// What the input builder starts from.
+void SetRunOptions(const mmp::program::RunOptions & run, InputData & input) {
+	input.Data->SetTitle(run.title);
+	if (!run.pointGroup.empty()) input.Data->SetPointGroup(run.pointGroup);
+	if (!run.runType.empty()) input.Control->SetRunType(run.runType);
+	if (!run.scfType.empty()) input.Control->SetSCFType(run.scfType);
+	if (!run.ciType.empty()) input.Control->SetCIType(run.ciType);
+	if (!run.ccType.empty()) input.Control->SetCCType(run.ccType);
+	input.Control->SetMPLevel(static_cast<short>(run.mpLevel));
+	if (!run.functional.empty()) {
+		if (input.DFT.SetFunctional(run.functional) > 0)
+			input.Control->UseDFT(true);
+		else
+			LogMessage("Unknown functional %s, ignored.", run.functional.c_str());
+	}
+}
+
+} // namespace
+
 long FileReader::OpenProgramFile(BufferFile * Buffer, TextFileType type) {
 	ProgressInd->ChangeText("Reading file...");
 	std::string text(static_cast<size_t>(Buffer->GetFileLength()), '\0');
 	Buffer->SetFilePos(0);
 	Buffer->Read(text.data(), static_cast<long>(text.size()));
 	try {
-		const bool terco = type == kTercoInputType || type == kTercoOutputType;
-		AddDocument(terco ? mmp::program::ReadTerco(text, type, sourcePath, *Prefs)
-						  : mmp::program::ReadMqc(text, type, sourcePath, *Prefs));
+		if (type == kGamessResultsType)
+			AddDocument(mmp::program::ReadGamessResults(text, *Prefs));
+		else if (type == kTercoInputType || type == kTercoOutputType)
+			AddDocument(mmp::program::ReadTerco(text, type, sourcePath, *Prefs));
+		else
+			AddDocument(mmp::program::ReadMqc(text, type, sourcePath, *Prefs));
 	} catch (const std::bad_alloc &) {
 		throw;
 	} catch (const MemoryError &) { //ReadFile reports the core's own exceptions
@@ -50,6 +125,7 @@ long FileReader::OpenProgramFile(BufferFile * Buffer, TextFileType type) {
 }
 
 void FileReader::AddDocument(const mmp::program::Document & document) {
+	if (document.basis) MainData->Basis = MakeBasis(*document.basis);
 	long index = 0;
 	for (const mmp::program::FrameRecord & record : document.frames) {
 		const long atoms = static_cast<long>(record.geometry.Atoms());
@@ -103,6 +179,7 @@ void FileReader::AddDocument(const mmp::program::Document & document) {
 			frame->Vibs = std::make_unique<VibRec>(modes, atoms);
 			VibRec & to = *frame->Vibs;
 			to.Frequencies = from.frequencies;
+			to.Symmetry = from.symmetries;
 			for (size_t i = 0; i < to.NormMode.size(); i++)
 				to.NormMode[i] = CPoint3D(static_cast<float>(from.modes[3 * i]),
 										  static_cast<float>(from.modes[3 * i + 1]),
@@ -115,8 +192,12 @@ void FileReader::AddDocument(const mmp::program::Document & document) {
 			copy(from.ramanActivities, to.RamanIntensity);
 			copy(from.depolarizations, to.Depolarization);
 		}
+
+		for (const mmp::program::OrbitalSetRecord & set : record.orbitals)
+			frame->AddOrbitalSet(MakeOrbitals(set, MainData->Basis->GetNumBasisFuncs(false)));
 	}
 	InputData * input = MainData->GetInputData();
+	if (document.run) SetRunOptions(*document.run, *input);
 	input->Control->SetCharge(static_cast<short>(document.charge));
 	input->Control->SetMultiplicity(static_cast<short>(document.multiplicity));
 }

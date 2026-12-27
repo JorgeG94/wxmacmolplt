@@ -1,6 +1,6 @@
 /*
- * Checked access to parsed JSON, private to the metalquicha and terco readers.
- * json-fortran, which both programs write with, puts NaN and Infinity in
+ * Checked access to parsed JSON, private to the readers of program output.
+ * json-fortran, which metalquicha and terco write with, puts NaN and Infinity in
  * strings, so a value that is not a number counts as absent.
  */
 
@@ -94,6 +94,10 @@ void AddGradient(const Json & body, FrameRecord & frame);
  */
 void AddVibrations(const Json * hessianRows, const Json * analysis, const WinPrefs & prefs,
 				   FrameRecord & frame);
+
+/// The format name of a GAMESS results file.
+inline constexpr const char * kGamessResultsName = "gamess-results";
+bool IsGamessResults(const Json & root);
 
 } // namespace mmp::program
 

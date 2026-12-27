@@ -45,7 +45,9 @@ typedef enum TextFileType {
 	kMqcOptimizationType,
 	//terco
 	kTercoInputType,
-	kTercoOutputType
+	kTercoOutputType,
+	//the JSON results file of GAMESS
+	kGamessResultsType
 } TextFileType;
 
 /** case insensitive search for the keyword in the char string.

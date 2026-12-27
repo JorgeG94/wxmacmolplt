@@ -97,6 +97,7 @@ add_library(macmolplt_core STATIC
     core/io/readers/MoldenReader.cpp
     core/io/readers/MolekelReader.cpp
     core/io/readers/MolPltReader.cpp
+    core/io/readers/GamessResultsReader.cpp
     core/io/readers/JsonValues.cpp
     core/io/readers/MqcReader.cpp
     core/io/readers/MopacReader.cpp
@@ -117,7 +118,7 @@ target_include_directories(macmolplt_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/core/text
     ${CMAKE_CURRENT_SOURCE_DIR}/core/fragmenter)
 # stb_truetype is used by core/text/TrueTypeFont.cpp only, nlohmann/json and toml++ by
-# the metalquicha and terco readers.
+# the metalquicha, terco and GAMESS results readers.
 target_include_directories(macmolplt_core SYSTEM PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/stb
     ${PROJECT_SOURCE_DIR}/third_party
@@ -162,6 +163,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/model/UffParameters.cpp
             core/model/UffTyping.cpp
             core/model/UniversalForceField.cpp
+            core/io/readers/GamessResultsReader.cpp
             core/io/readers/JsonValues.cpp
             core/io/readers/MqcReader.cpp
             core/io/readers/ProgramData.cpp

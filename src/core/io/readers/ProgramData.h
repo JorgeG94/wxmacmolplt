@@ -1,5 +1,5 @@
 /*
- * What the metalquicha and terco readers share. A file and its companions are
+ * What the metalquicha, terco and GAMESS results readers share. A file and its companions are
  * parsed and checked completely into a Document before FileReader touches the
  * molecule data, so a file that is refused leaves nothing behind. Parse
  * functions report what is wrong by throwing Error.
@@ -47,10 +47,58 @@ struct ListedBond {
 struct Vibrations {
 	std::vector<std::string> frequencies; ///< cm^-1, imaginary ones end in "i"
 	std::vector<double> modes;            ///< mass-weighted, atom + mode * atoms, 3 each
-	std::vector<double> reducedMasses;    ///< amu; this and the rest may be empty
+	std::vector<std::string> symmetries;  ///< this and the rest may be empty
+	std::vector<double> reducedMasses;    ///< amu
 	std::vector<double> irIntensities;    ///< Debye^2/amu-Angstrom^2, as GAMESS
 	std::vector<double> ramanActivities;  ///< Angstrom^4/amu
 	std::vector<double> depolarizations;
+};
+
+/// The orbitals of one spin, or all of a set that does not tell the spins apart.
+struct SpinOrbitals {
+	std::size_t count = 0;
+	std::vector<double> coefficients; ///< count vectors over the functions of the BasisRecord
+	std::vector<double> energies;     ///< hartree; this and the rest may be empty
+	std::vector<double> occupations;  ///< empty when occupied says it all
+	std::vector<std::string> symmetries;
+	long occupied = 0; ///< the orbitals from the first that hold electrons
+};
+
+struct OrbitalSetRecord {
+	TypeOfWavefunction wavefunction = TypeOfWavefunction::unknownWavefunction;
+	TypeOfOrbital type = TypeOfOrbital::unknownOrbitalType;
+	SpinOrbitals alpha;
+	/// Without orbitals unless the set has separate ones. For ROHF, occupied counts the
+	/// doubly occupied orbitals of alpha.
+	SpinOrbitals beta;
+};
+
+/// A shell of Cartesian functions, each normalized to 1.
+struct ShellRecord {
+	long atom = 0; ///< from 0
+	int l = 0;     ///< angular momentum, at most 6; 1 for an sp shell
+	bool sp = false;
+	std::vector<double> exponents;
+	std::vector<double> coefficients;  ///< of normalized primitives; the s ones of an sp shell
+	std::vector<double> pCoefficients; ///< of an sp shell
+};
+
+/// The functions of a shell are in the order of BasisShell::GetLabel.
+struct BasisRecord {
+	std::vector<ShellRecord> shells;  ///< by atom, the first atom's first
+	std::vector<long> nuclearCharges; ///< one per atom, without the cores of core potentials
+};
+
+/// What the run was, in GAMESS's words; empty where the file does not say or it is NONE.
+struct RunOptions {
+	std::string title;
+	std::string runType;
+	std::string scfType;
+	std::string functional;
+	std::string ciType;
+	std::string ccType;
+	std::string pointGroup;
+	long mpLevel = 0;
 };
 
 struct FrameRecord {
@@ -62,12 +110,15 @@ struct FrameRecord {
 	std::vector<double> gradient; ///< empty or 3 per atom, hartree/bohr
 	std::optional<Vibrations> vibrations;
 	SpectrumData spectra; ///< per-atom lists for geometry's atoms
+	std::vector<OrbitalSetRecord> orbitals; ///< over the functions of the Document's basis
 };
 
 struct Document {
 	std::vector<FrameRecord> frames;
 	long charge = 0;
 	long multiplicity = 1;
+	std::optional<BasisRecord> basis;
+	std::optional<RunOptions> run;
 };
 
 /// The frequency data of a file; the optional lists are empty or as long as
@@ -125,6 +176,9 @@ Document ReadMqc(const std::string & text, TextFileType type, const std::string 
  */
 Document ReadTerco(const std::string & text, TextFileType type, const std::string & sourcePath,
 				   const WinPrefs & prefs);
+
+/// Parses the JSON results file of GAMESS, which needs no other file.
+Document ReadGamessResults(const std::string & text, const WinPrefs & prefs);
 
 } // namespace mmp::program
 
