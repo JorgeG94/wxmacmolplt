@@ -24,6 +24,7 @@
 
 class AtomTypeList;
 class WindowData;
+class MOPacInternals;
 
 /**
  * The main data container for Molecule information.
@@ -103,6 +104,11 @@ class MoleculeData {
 		void ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs);
 		void ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs);
 		void ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs);
+		/// Places the atoms just read from a z-matrix, in the current frame, and then removes
+		/// those that are dummies (ascending indices). Atoms that referred to a dummy
+		/// get other reference atoms in ints.
+		void PlaceZMatrixAtoms(MOPacInternals & ints, const std::vector<long> & dummies,
+							   WinPrefs * Prefs);
 		void ReadRunInfoRec(BufferFile *Buffer, long length);
 		void ReadRunTitle(BufferFile *Buffer, long length);
 		void ReadBasisOptions(BufferFile * Buffer);

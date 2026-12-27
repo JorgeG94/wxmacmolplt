@@ -731,6 +731,17 @@ bool MoleculeData::ParseFMOIds(BufferFile * Buffer, const long & AtomCount, cons
 	}
 	return true;
 }
+void MoleculeData::PlaceZMatrixAtoms(MOPacInternals & ints, const std::vector<long> & dummies,
+									 WinPrefs * Prefs) {
+	ints.InternalsToCartesians(this, Prefs, 0);
+	if (dummies.empty()) return;
+	for (auto dummy = dummies.rbegin(); dummy != dummies.rend(); ++dummy) {
+		cFrame->DeleteAtom(*dummy);
+		ints.DeleteAtom(this, *dummy);
+	}
+	ints.CartesiansToInternals(this);
+	MMP_LOG_WARNING("Left out %zu dummy atoms of the z-matrix.", dummies.size());
+}
 //Parse a gaussian style zmatrix as would be formated in GAMESS input
 void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPrefs * Prefs) {
 	if (!IntCoords) {
@@ -744,6 +755,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
 	int iline = 0;
+	std::vector<long> dummies;
 	long StartPos = Buffer->GetFilePos();
 	Buffer->LocateKeyWord("$END", 4);
 	long EndPos = Buffer->GetFilePos();
@@ -793,6 +805,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 		int readCount = sscanf(Line, "%255s %d %255s %d %255s %d %255s", token, &con1, bondText, &con2, angleText, &con3,
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
+		if (IsDummyAtomLabel(token)) dummies.push_back(iline);
 		AtomType = SetAtomType((unsigned char *) token);
 		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
@@ -862,7 +875,7 @@ void MoleculeData::ParseZMatrix(BufferFile * Buffer, const long & nAtoms, WinPre
 		iline++;
 	}
 	//Now convert the set of internals into cartesians
-	mInts->InternalsToCartesians(this, Prefs, 0);
+	PlaceZMatrixAtoms(*mInts, dummies, Prefs);
 }
 void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	//In order to support concatinated sets of coords we will use a local set of internals if a preexisting
@@ -935,6 +948,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 	}
 
 	int iline = 0;
+	std::vector<long> dummies;
 	while ((Buffer->GetFilePos() < LastAtomPos)&&(iline<atmCount)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
 		char		token[kMaxLineLength], bondText[kMaxLineLength],
@@ -946,6 +960,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		int readCount = sscanf(Line, "%255s %d %255s %d %255s %d %255s", token, &con1, bondText, &con2, angleText, &con3,
 							   dihedralText);
 		if (readCount < 1) break;	//failed to parse anything??
+		if (IsDummyAtomLabel(token)) dummies.push_back(iline);
 		AtomType = SetAtomType((unsigned char *) token);
 		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
@@ -1015,7 +1030,7 @@ void MoleculeData::ParseGAMESSUKZMatrix(BufferFile * Buffer, WinPrefs * Prefs) {
 		iline++;
 	}
 	//Now convert the set of internals into cartesians
-	mInts->InternalsToCartesians(this, Prefs, 0);
+	PlaceZMatrixAtoms(*mInts, dummies, Prefs);
 	Buffer->SetFilePos(EndPos);
 	Buffer->SkipnLines(1);
 }
@@ -1031,6 +1046,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 	float unitConversion = 1.0;
 	if (InputOptions && InputOptions->Data->GetUnits()) unitConversion = kBohr2AngConversion;
 	int iline = 0;
+	std::vector<long> dummies;
 	long EndPos = Buffer->GetFileSize();
 	while ((Buffer->GetFilePos() < EndPos)&&(iline<nAtoms)) {
 		CPoint3D	pos = CPoint3D(0.0f, 0.0f, 0.0f);	//This is just a placeholder
@@ -1044,6 +1060,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		int readCount = sscanf(Line, "%s %f %d %f %d %f %d %d %d %d", token, &bondLength, &j1, &bondAngle, &j2,
 			   &bondDihedral, &j3, &con1, &con2, &con3);
 		if (readCount < 1) break;	//failed to parse anything??
+		if (IsDummyAtomLabel(token)) dummies.push_back(iline);
 		AtomType = SetAtomType((unsigned char *) token);
 		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		cFrame->AddAtom(AtomType, pos);
@@ -1072,7 +1089,7 @@ void MoleculeData::ParseMOPACZMatrix(BufferFile * Buffer, const long & nAtoms, W
 		iline++;
 	}
 	//Now convert the set of internals into cartesians
-	mInts->InternalsToCartesians(this, Prefs, 0);
+	PlaceZMatrixAtoms(*mInts, dummies, Prefs);
 }
 void MoleculeData::GetModelCenter(CPoint3D * center) {
 	*center = Centroid;
