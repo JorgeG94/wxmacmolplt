@@ -115,3 +115,6 @@ tests/golden/inputs/gamess-results/ch3-tddft.results.json        # UHF TDDFT: st
 tests/golden/inputs/gamess-results/h2co-cis.results.json         # CIS: 6 states
 tests/golden/inputs/gamess-results/h2co-eom.results.json         # EOM-CCSD: MBPT(2) and CCSD energies, states without a strength
 tests/golden/inputs/gamess-results/cis-sf-rohf.results.json      # spin-flip: states below the reference, without a strength
+tests/golden/inputs/gamess-results/FMO3-MP2.results.json         # FMO3 of three waters: the fragments
+tests/golden/inputs/gamess-results/exam30.results.json           # formamide with three effective fragment waters
+tests/golden/inputs/gamess-results/efp2-4nh3-1nh4.results.json   # effective fragments only

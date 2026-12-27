@@ -102,6 +102,9 @@ struct RunOptions {
 
 struct FrameRecord {
 	Geometry geometry;
+	/// The effective fragment, from 1, of each of the last atoms of geometry; empty when
+	/// the run had none.
+	std::vector<long> effectiveFragments;
 	std::vector<ListedBond> bonds;
 	Fragmentation fragments;      ///< empty, or fitting geometry's atoms
 	std::optional<double> energy; ///< hartree
@@ -118,7 +121,8 @@ struct Document {
 	std::vector<FrameRecord> frames;
 	long charge = 0;
 	long multiplicity = 1;
-	std::optional<BasisRecord> basis;
+	std::vector<std::string> effectiveFragmentNames; ///< one per effective fragment
+	std::optional<BasisRecord> basis; ///< on the atoms before those of effective fragments
 	std::optional<RunOptions> run;
 };
 
