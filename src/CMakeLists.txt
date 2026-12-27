@@ -41,6 +41,7 @@ add_library(macmolplt_core STATIC
     core/model/MyTypes.cpp
     core/model/Progress.cpp
     core/model/PublicationImage.cpp
+    core/model/ReactionPath.cpp
     core/model/UffParameters.cpp
     core/model/UffTyping.cpp
     core/model/UniversalForceField.cpp
@@ -169,6 +170,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/ProgramReader.cpp
             core/io/readers/TercoReader.cpp
             core/model/GeometryCleanup.cpp
+            core/model/ReactionPath.cpp
             core/model/ZMatrix.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
