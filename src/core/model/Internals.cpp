@@ -19,6 +19,35 @@
 #include "Math3D.h"
 #include <iostream>
 #include <algorithm>
+#include <cmath>
+
+namespace {
+
+/// The sine of an angle below which its three atoms count as lying in a line.
+const float kLinearSine = 1.0e-3f;
+
+/// A unit vector perpendicular to the unit vector axis: on the side of towards or, if
+/// that lies along the axis, of x or y.
+CPoint3D PerpendicularTo(const CPoint3D & axis, const CPoint3D & towards) {
+	for (const CPoint3D & candidate :
+		 {towards, CPoint3D(1.0f, 0.0f, 0.0f), CPoint3D(0.0f, 1.0f, 0.0f)}) {
+		CPoint3D result = candidate - axis * DotProduct3D(&candidate, &axis);
+		if (result.Magnitude() > 1.0e-3f) {
+			Normalize3D(&result);
+			return result;
+		}
+	}
+	return CPoint3D(0.0f, 0.0f, 1.0f); // not reached: x and y are not both along axis
+}
+
+/// The unit vector along v, or z if v has no length.
+CPoint3D DirectionOf(CPoint3D v) {
+	if (v.Magnitude() < 1.0e-6f) return CPoint3D(0.0f, 0.0f, 1.0f);
+	Normalize3D(&v);
+	return v;
+}
+
+} // namespace
 
 Internals::Internals(void) {
 }
@@ -62,7 +91,10 @@ void Internals::WriteMPCZMatCoordinatesToFile(BufferFile * File, MoleculeData * 
 void MOPacInternals::GuessInit(MoleculeData * MainData, long theAtom, bool keepOld) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
 	if (3*lFrame->GetNumAtoms() > Capacity()) return;
-	if (lFrame->GetNumAtoms() < 2) return;
+	if (lFrame->GetNumAtoms() < 2) { //no coordinates, but the atom is counted
+		if (theAtom < 0) Count = 3 * lFrame->GetNumAtoms();
+		return;
+	}
 	long StartAtom=1, EndAtom=lFrame->GetNumAtoms();
 	//Nothing to do for the first atom
 	if (theAtom == 0) return;
@@ -269,13 +301,10 @@ void MOPacInternals::UpdateInternalValuesAtom(MoleculeData * MainData, long theA
 		CPoint3D Normal1, Normal2;
 		CrossProduct3D(&UnitIJ, &UnitJK, &Normal1);
 		CrossProduct3D(&UnitJK, &UnitKL, &Normal2);
-		float DotPJ = DotProduct3D(&UnitIJ, &UnitJK);
-		float DotPK = DotProduct3D(&UnitJK, &UnitKL);
-		DotPJ = 1.0 - DotPJ*DotPJ;
-		DotPK = 1.0 - DotPK*DotPK;
-		if ((DotPJ > 0.0)||(DotPK > 0.0)) {	//3 of the atom are linear, Bad!
-			float SinPJ = sqrt(DotPJ);
-			float SinPK = sqrt(DotPK);
+		const float SinPJ = Normal1.Magnitude();
+		const float SinPK = Normal2.Magnitude();
+		//With three atoms in a line there is no dihedral: it is 0, as InternalsToCartesians expects
+		if ((SinPJ > kLinearSine) && (SinPK > kLinearSine)) {
 			float Dot = DotProduct3D(&Normal1, &Normal2)/(SinPJ*SinPK);
 			if (fabs(Dot) <= kCosErrorTolerance) {		//Bad value for a cos
 				if (Dot > 0.9999) Dot = 1.0;
@@ -288,8 +317,8 @@ void MOPacInternals::UpdateInternalValuesAtom(MoleculeData * MainData, long theA
 				if (Sense < 0.0) Dihedral = -Dihedral;
 				Dihedral *= 180.0/Pi;
 			}
-			Values[3*theAtom+2] = Dihedral;
 		}
+		Values[3 * theAtom + 2] = Dihedral;
 	}
 }
 //Take the connections list and values to create a set of cartesian coordinates
@@ -304,105 +333,53 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 			Count / 3, lFrame->GetNumAtoms());
 		return;
 	}
-	if (lFrame->GetNumAtoms()>1) {
-		std::vector<mpAtom> tempAtomList(static_cast<size_t>(lFrame->GetNumAtoms()));
-		mpAtom * tempAtoms = tempAtomList.data();
-				long i;
-			for (i=0; i<lFrame->GetNumAtoms(); i++) tempAtoms[i].Type = lFrame->Atoms[i].Type;
-			if (ChangedAtom < 3) {
-				tempAtoms[0].Position.x = tempAtoms[0].Position.y = tempAtoms[0].Position.z = 0;
-				tempAtoms[1].Position.x = tempAtoms[1].Position.y = 0.0;
-				tempAtoms[1].Position.z = Values[3];
-			} else {
-				tempAtoms[0].Position.x = lFrame->Atoms[0].Position.x;
-				tempAtoms[0].Position.y = lFrame->Atoms[0].Position.y;
-				tempAtoms[0].Position.z = lFrame->Atoms[0].Position.z;
-				tempAtoms[1].Position.x = lFrame->Atoms[1].Position.x;
-				tempAtoms[1].Position.y = lFrame->Atoms[1].Position.y;
-				tempAtoms[1].Position.z = lFrame->Atoms[1].Position.z;
-			}
-			if (lFrame->GetNumAtoms() > 2) {
-				if (ChangedAtom < 3) {
-					tempAtoms[2].Position.x = Values[6]*sin(Values[7]*DegToRad);
-					tempAtoms[2].Position.y = 0.0;
-					if (ConnectionAtoms[6]==0)
-						tempAtoms[2].Position.z = Values[6]*cos(Values[7]*DegToRad);
-					else tempAtoms[2].Position.z = tempAtoms[1].Position.z - 
-						Values[6]*cos(Values[7]*DegToRad);
-					i=3;	//add atoms using simple formula as long as molecule is linear
-					while ((tempAtoms[i-1].Position.x <= 1.0e-5)&&(i<lFrame->GetNumAtoms())) {
-						tempAtoms[i].Position.x = Values[3*i]*sin(Values[3*i+1]*DegToRad);
-						tempAtoms[i].Position.y = 0.0;
-						float test = tempAtoms[ConnectionAtoms[3*i]].Position.z -
-							tempAtoms[ConnectionAtoms[3*i+1]].Position.z;
-						tempAtoms[i].Position.z = tempAtoms[ConnectionAtoms[3*i]].Position.z -
-							Values[3*i]*cos(Values[3*i+1]*DegToRad)*((test>=0.0)?1.0:0.0);
-						i++;
-					}
-				} else {
-					for (long j=2; j<ChangedAtom; j++) {
-						tempAtoms[j].Position.x = lFrame->Atoms[j].Position.x;
-						tempAtoms[j].Position.y = lFrame->Atoms[j].Position.y;
-						tempAtoms[j].Position.z = lFrame->Atoms[j].Position.z;
-					}
-					i = ChangedAtom;
-				}	//Now for general 3D molecules
-				for (; i<lFrame->GetNumAtoms(); i++) {
-						long j, k, l;
-					j = ConnectionAtoms[3*i];
-					k = ConnectionAtoms[3*i+1];
-					l = ConnectionAtoms[3*i+2];
-						CPoint3D Vkl, Vjk;
-					Vkl.x = tempAtoms[k].Position.x - tempAtoms[l].Position.x;
-					Vkl.y = tempAtoms[k].Position.y - tempAtoms[l].Position.y;
-					Vkl.z = tempAtoms[k].Position.z - tempAtoms[l].Position.z;
-					CPoint3D Unitkl = Vkl;
-					Normalize3D(&Unitkl);
-					Vjk.x = tempAtoms[j].Position.x - tempAtoms[k].Position.x;
-					Vjk.y = tempAtoms[j].Position.y - tempAtoms[k].Position.y;
-					Vjk.z = tempAtoms[j].Position.z - tempAtoms[k].Position.z;
-					CPoint3D Unitjk = Vjk;
-					Normalize3D(&Unitjk);
-						CPoint3D KLxJK;
-					CrossProduct3D(&Unitkl, &Unitjk, &KLxJK);
-						CPoint3D A3;
-					double klDotjk = DotProduct3D(&Unitkl, &Unitjk);
-					klDotjk = 1.0 - klDotjk*klDotjk;
-						double SinA3;
-					if (klDotjk > 0.0001)
-						SinA3 = sqrt(klDotjk);
-					else
-						SinA3 = 0.001;
-					A3.x = KLxJK.x/SinA3;
-					A3.y = KLxJK.y/SinA3;
-					A3.z = KLxJK.z/SinA3;
-						CPoint3D A4;
-					CrossProduct3D(&A3, &Unitjk, &A4);
-     					CPoint3D AtomVector;
-     				AtomVector.x = Values[3*i]*((-Unitjk.x*cos(Values[3*i+1]*DegToRad)) +
-     					A4.x*sin(Values[3*i+1]*DegToRad)*cos(Values[3*i+2]*DegToRad) +
-     					A3.x*sin(Values[3*i+1]*DegToRad)*sin(Values[3*i+2]*DegToRad));
-     				AtomVector.y = Values[3*i]*((-Unitjk.y*cos(Values[3*i+1]*DegToRad)) +
-     					A4.y*sin(Values[3*i+1]*DegToRad)*cos(Values[3*i+2]*DegToRad) +
-     					A3.y*sin(Values[3*i+1]*DegToRad)*sin(Values[3*i+2]*DegToRad));
-     				AtomVector.z = Values[3*i]*((-Unitjk.z*cos(Values[3*i+1]*DegToRad)) +
-     					A4.z*sin(Values[3*i+1]*DegToRad)*cos(Values[3*i+2]*DegToRad) +
-     					A3.z*sin(Values[3*i+1]*DegToRad)*sin(Values[3*i+2]*DegToRad));
-     				tempAtoms[i].Position.x = tempAtoms[j].Position.x + AtomVector.x;
-     				tempAtoms[i].Position.y = tempAtoms[j].Position.y + AtomVector.y;
-     				tempAtoms[i].Position.z = tempAtoms[j].Position.z + AtomVector.z;
-				}
-			}	//rotate/translate the new coordinates to match the existing coords
-				//note this only attempts to match the first four atoms, the others
-				//will be allowed to wander
-//			MinimizeDifferences(lFrame->Atoms, tempAtoms, lFrame->GetNumAtoms(), Prefs,
-//				std::max(lFrame->GetNumAtoms(), 4));
-			if (ChangedAtom < 4)
-				MinimizeDifferences(lFrame->Atoms.data(), tempAtoms, lFrame->GetNumAtoms(), Prefs,
-					lFrame->GetNumAtoms());
-			for (i=0; i<lFrame->GetNumAtoms(); i++)
-				lFrame->Atoms[i].Position = tempAtoms[i].Position;
+	const long atoms = lFrame->GetNumAtoms();
+	if (atoms < 2) return;
+	//The atoms before the changed one stay. The rest are placed one by one from there, so
+	//what the coordinates leave open (the side of a line an atom is on) stays as it was.
+	std::vector<mpAtom> tempAtoms(static_cast<size_t>(atoms));
+	for (long i = 0; i < atoms; i++) {
+		tempAtoms[i].Type = lFrame->Atoms[i].Type;
+		tempAtoms[i].Position = lFrame->Atoms[i].Position;
 	}
+	for (long i = std::max(ChangedAtom, 1L); i < atoms; i++) {
+		const CPoint3D old = lFrame->Atoms[i].Position;
+		const double length = Values[3 * i];
+		if (i == 1) {
+			const CPoint3D & first = tempAtoms[0].Position;
+			tempAtoms[1].Position = first + DirectionOf(old - first) * static_cast<float>(length);
+			continue;
+		}
+		const CPoint3D & bonded = tempAtoms[ConnectionAtoms[3 * i]].Position;
+		const CPoint3D & angleAtom = tempAtoms[ConnectionAtoms[3 * i + 1]].Position;
+		const CPoint3D axis = DirectionOf(bonded - angleAtom);
+		//inPlane and normal are perpendicular to the axis, along dihedrals of 0 and 90 degrees
+		CPoint3D inPlane, normal;
+		double dihedral = 0.0;
+		bool plane = false;
+		if (i > 2) {
+			dihedral = Values[3 * i + 2] * DegToRad;
+			const CPoint3D toAngle =
+				DirectionOf(angleAtom - tempAtoms[ConnectionAtoms[3 * i + 2]].Position);
+			CrossProduct3D(&toAngle, &axis, &normal);
+			plane = normal.Magnitude() > kLinearSine;
+		}
+		if (plane) {
+			Normalize3D(&normal);
+			CrossProduct3D(&normal, &axis, &inPlane);
+		} else { //the third atom, or one whose three reference atoms are in a line
+			inPlane = PerpendicularTo(axis, old - bonded);
+			CrossProduct3D(&axis, &inPlane, &normal);
+		}
+		const double angle = Values[3 * i + 1] * DegToRad;
+		tempAtoms[i].Position = bonded - axis * static_cast<float>(length * cos(angle)) +
+								inPlane * static_cast<float>(length * sin(angle) * cos(dihedral)) +
+								normal * static_cast<float>(length * sin(angle) * sin(dihedral));
+	}
+	//rotate/translate the new coordinates to match the existing coords
+	if (ChangedAtom < 4)
+		MinimizeDifferences(lFrame->Atoms.data(), tempAtoms.data(), atoms, Prefs, atoms);
+	for (long i = 0; i < atoms; i++) lFrame->Atoms[i].Position = tempAtoms[i].Position;
 }
 
 void MOPacInternals::AppendAtom(MoleculeData * MainData) {
@@ -415,9 +392,12 @@ void MOPacInternals::AppendAtom(MoleculeData * MainData) {
 	}
 		//Now add the new atoms connections to the end of the list - valid since
 		//new atoms are always appended to the end of the atom list
-	long newAtom = Count/3;
-	Count += 3;
-	GuessInit(MainData, newAtom, false);
+	//The atoms already covered may be fewer than those before the new one, or, after an
+	//undo, more.
+	const long atoms = lFrame->GetNumAtoms();
+	const long firstNew = std::min(Count / 3, atoms - 1);
+	Count = 3 * atoms;
+	for (long i = firstNew; i < atoms; i++) GuessInit(MainData, i, false);
 }
 void MOPacInternals::DeleteAtom(MoleculeData * MainData, long WhichAtom) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
