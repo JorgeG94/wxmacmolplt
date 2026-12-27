@@ -39,6 +39,7 @@
 #include "frequenciesdialog.h"
 #include "spectradialog.h"
 #include "fragmentsdialog.h"
+#include "orbitalsdialog.h"
 #include "FrameFragmenter.h"
 #include "inputbuilderframe.h"
 #include "surfaceswindow.h"
@@ -538,6 +539,8 @@ void MolDisplayWin::createMenuBar(void) {
 					   _("Divide the molecule into fragments, list them and look at some alone"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"),
 					   _("Generate a GAMESS, metalquicha or terco input file"));
+	menuWindow->Append(MMP_ORBITALSWINDOW, _("&Orbitals"),
+					   _("List the molecular orbitals and draw the one selected"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
 	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
 	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
@@ -1376,6 +1379,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (fragmentsWindow) {
 			fragmentsWindow->UpdateWindowTitle();
 		}
+		if (orbitalsWindow) {
+			orbitalsWindow->UpdateWindowTitle();
+		}
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
@@ -1445,6 +1451,9 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	}
 	if (fragmentsWindow) {
 		CloseFragmentsWindow();
+	}
+	if (orbitalsWindow) {
+		CloseOrbitalsWindow();
 	}
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
@@ -3144,6 +3153,46 @@ void MolDisplayWin::CloseFragmentsWindow(void) {
 	}
 }
 
+/// Whether the Orbitals window has something to list for this frame.
+static bool HasOrbitals(const Frame & frame) { return !frame.GetOrbitalSetVector().empty(); }
+
+void MolDisplayWin::menuWindowOrbitals(wxCommandEvent & /*event*/) {
+	// An optimization often has them at its last geometry only.
+	if (!HasOrbitals(*MainData->GetCurrentFramePtr())) {
+		for (long frame = MainData->GetNumFrames(); frame > 0; frame--) {
+			if (HasOrbitals(*MainData->GetFrame(frame - 1))) {
+				ChangeFrames(frame);
+				break;
+			}
+		}
+	}
+	if (orbitalsWindow) {
+		orbitalsWindow->Raise();
+	} else {
+		orbitalsWindow = new OrbitalsDialog(this);
+		orbitalsWindow->Show();
+	}
+}
+
+void MolDisplayWin::OnOrbitalsWindowUpdate(wxUpdateUIEvent & event) {
+	bool any = false;
+	for (long i = 0; MainData->GetBasisSet() && !any && i < MainData->GetNumFrames(); i++)
+		any = HasOrbitals(*MainData->GetFrame(i));
+	event.Enable(any);
+}
+
+void MolDisplayWin::CloseOrbitalsWindow() {
+	if (orbitalsWindow) {
+		orbitalsWindow->Destroy();
+		orbitalsWindow = nullptr;
+	}
+}
+
+void MolDisplayWin::OrbitalSurfaceChanged() {
+	if (surfacesWindow) surfacesWindow->Reset();
+	UpdateModelDisplay();
+}
+
 void MolDisplayWin::ShowFragments(bool colorByFragment, const std::vector<long> & picked) {
 	SetFragmentView(colorByFragment, picked);
 	glCanvas->Draw();
@@ -3188,6 +3237,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 	else {
 		if (spectraWindow) spectraWindow->FrameChanged();
 		if (fragmentsWindow) fragmentsWindow->FrameChanged();
+		if (orbitalsWindow) orbitalsWindow->FrameChanged();
 		if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 	}
 
@@ -3210,6 +3260,7 @@ void MolDisplayWin::FrameChanged(void) {
 	AdjustMenus();
 	if (spectraWindow) spectraWindow->FrameChanged();
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
+	if (orbitalsWindow) orbitalsWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
@@ -3372,6 +3423,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	glCanvas->Draw();
 	if (spectraWindow) spectraWindow->FrameChanged();
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
+	if (orbitalsWindow) orbitalsWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
@@ -4392,6 +4444,8 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_UPDATE_UI(MMP_SPECTRAWINDOW, MolDisplayWin::OnSpectraWindowUpdate)
 	EVT_MENU(MMP_FRAGMENTSWINDOW, MolDisplayWin::menuWindowFragments)
 	EVT_UPDATE_UI(MMP_FRAGMENTSWINDOW, MolDisplayWin::OnFragmentsWindowUpdate)
+	EVT_MENU(MMP_ORBITALSWINDOW, MolDisplayWin::menuWindowOrbitals)
+	EVT_UPDATE_UI(MMP_ORBITALSWINDOW, MolDisplayWin::OnOrbitalsWindowUpdate)
 	EVT_MENU(MMP_INPUTBUILDERWINDOW, MolDisplayWin::menuWindowInput_builder)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)
