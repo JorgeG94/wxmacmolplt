@@ -1661,6 +1661,13 @@ wxIcon InputBuilderWindow::GetIconResource( const wxString& name )
 	return wxNullIcon;
 ////@end InputBuilderWindow icon retrieval
 }
+void InputBuilderWindow::SetUpSaddleSearch() {
+	TmpInputRec->Control->SetRunType(TypeOfRun::SadPointRun);
+	// GAMESS would otherwise expect a $HESS group
+	TmpInputRec->StatPt->SetHessMethod(EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
+	SetupItems();
+}
+
 bool InputBuilderWindow::ShowBasis() const {
 
 	return TmpInputRec->Control->GetRunType() != TypeOfRun::G3MP2;

@@ -221,6 +221,9 @@ public:
 	/// Creates the controls and sizers
 	void CreateControls();
 
+	/// Chooses a saddle point search that starts from a calculated Hessian.
+	void SetUpSaddleSearch();
+
 	/// Saves the temporary data back to the main data structure
 	void SaveData(void) const;
 

@@ -275,6 +275,7 @@ set(MMP_SOURCES
     app/orbitalsdialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
+    app/transitionstatedialog.cpp
     app/symmetrypointgroupdlg.cpp
     app/windowparameters.cpp
     app/WindowProjection.cpp
@@ -359,6 +360,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/orbitalsdialog.cpp
             app/fragmentsdialog.h
             app/orbitalsdialog.h
+            app/transitionstatedialog.cpp
+            app/transitionstatedialog.h
             app/zmatrixdialog.cpp
             app/zmatrixdialog.h
             app/main.h

@@ -22,6 +22,8 @@ public:
 
 	/// Call after anything that changes the molecule's frame or its atoms.
 	void FrameChanged();
+	/// Sets every builder, also one shown later, to search for a transition state.
+	void SetUpSaddleSearch();
 	/// Call when the molecule's file name changes.
 	void UpdateWindowTitle();
 	/**
@@ -54,6 +56,7 @@ private:
 	void OnActivate(wxActivateEvent & event);
 
 	MolDisplayWin * molecule_;
+	bool saddleSearch_ = false; ///< builders not made yet are to be set to one
 	wxChoice * choice_ = nullptr;
 	InputBuilderWindow * gamess_ = nullptr;
 	ProgramInputDialog * programs_ = nullptr;

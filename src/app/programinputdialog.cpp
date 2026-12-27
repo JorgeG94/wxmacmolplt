@@ -928,7 +928,7 @@ void ProgramInputDialog::ShowOptions() {
 
 	const std::size_t count = geometry_.fragments.fragments.size();
 	fragmentsCheck_->SetLabel(count ? wxString::Format(_("Use the %zu fragments"), count)
-									: wxString(_("None: see Subwindow > Fragments")));
+									: wxString(_("None: see Workflows > Fragments")));
 	fragmentsCheck_->Enable(count > 0);
 
 	// Disabled: waits for another option of its group.
@@ -1520,6 +1520,16 @@ void ProgramInputDialog::SetProgram(InputProgram program) {
 
 void ProgramInputDialog::OnTask(wxCommandEvent & WXUNUSED(event)) {
 	wantedTask_ = Task();
+	Rebuild();
+}
+
+void ProgramInputDialog::SetUpSaddleSearch() {
+	wantedTask_ = InputTask::Optimize;
+	targetChoice_->SetSelection(1); // the transition state
+	// Cartesian P-RFO tends to follow a rotation (CheckProgramInput); HDLC also suits a
+	// structure that is coming apart
+	if (coordinatesChoice_->GetSelection() == 0) coordinatesChoice_->SetSelection(1);
+	ShowProgram();
 	Rebuild();
 }
 
