@@ -42,6 +42,7 @@ add_library(macmolplt_core STATIC
     core/model/Progress.cpp
     core/model/PublicationImage.cpp
     core/model/ReactionPath.cpp
+    core/model/TransitionStateCheck.cpp
     core/model/UffParameters.cpp
     core/model/UffTyping.cpp
     core/model/UniversalForceField.cpp
@@ -171,6 +172,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/TercoReader.cpp
             core/model/GeometryCleanup.cpp
             core/model/ReactionPath.cpp
+            core/model/TransitionStateCheck.cpp
             core/model/ZMatrix.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
@@ -275,7 +277,9 @@ set(MMP_SOURCES
     app/orbitalsdialog.cpp
     app/surfaceDlg.cpp
     app/surfaceswindow.cpp
+    app/confirmtransitiondialog.cpp
     app/transitionstatedialog.cpp
+    app/workflowcontrols.cpp
     app/symmetrypointgroupdlg.cpp
     app/windowparameters.cpp
     app/WindowProjection.cpp
@@ -360,8 +364,12 @@ if(MMP_WERROR_CHANGED_FILES)
             app/orbitalsdialog.cpp
             app/fragmentsdialog.h
             app/orbitalsdialog.h
+            app/confirmtransitiondialog.cpp
+            app/confirmtransitiondialog.h
             app/transitionstatedialog.cpp
             app/transitionstatedialog.h
+            app/workflowcontrols.cpp
+            app/workflowcontrols.h
             app/zmatrixdialog.cpp
             app/zmatrixdialog.h
             app/main.h

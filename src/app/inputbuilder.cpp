@@ -1665,6 +1665,12 @@ void InputBuilderWindow::SetUpSaddleSearch() {
 	TmpInputRec->Control->SetRunType(TypeOfRun::SadPointRun);
 	// GAMESS would otherwise expect a $HESS group
 	TmpInputRec->StatPt->SetHessMethod(EnumValue(HessUpdateMethod::StatPt_HessUpdateMethod_Calc));
+	TmpInputRec->StatPt->SetHessFlag(true);
+	SetupItems();
+}
+
+void InputBuilderWindow::SetUpFrequencies() {
+	TmpInputRec->Control->SetRunType(TypeOfRun::HessianRun);
 	SetupItems();
 }
 

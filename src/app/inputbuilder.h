@@ -221,8 +221,11 @@ public:
 	/// Creates the controls and sizers
 	void CreateControls();
 
-	/// Chooses a saddle point search that starts from a calculated Hessian.
+	/// Chooses a saddle point search that starts from a calculated Hessian and computes
+	/// another, and so the frequencies, where it ends.
 	void SetUpSaddleSearch();
+	/// Chooses the frequencies of the structure as it is.
+	void SetUpFrequencies();
 
 	/// Saves the temporary data back to the main data structure
 	void SaveData(void) const;

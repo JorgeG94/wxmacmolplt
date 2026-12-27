@@ -303,6 +303,15 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/reaction_path
         COMMAND core_reaction_path_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_transition_state_test tests/core/core_transition_state_test.cpp)
+    target_link_libraries(core_transition_state_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_transition_state_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/transition_state
+        COMMAND core_transition_state_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml
+            ${PROJECT_SOURCE_DIR}/tests/golden/inputs/gamess)
+
     add_executable(core_memory_error_test tests/core/core_memory_error_test.cpp)
     target_link_libraries(core_memory_error_test PRIVATE macmolplt_core)
     if(MSVC)

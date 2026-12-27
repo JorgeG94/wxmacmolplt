@@ -25,7 +25,14 @@ the product from it by changing bonds, or draw or open one, whose atoms are then
 matched to the reactant's; make the path between them, in even steps of the
 distances between atoms (IDPP) or along straight lines; and pick a structure with
 the slider, which shows the lengths of the bonds that break and form. The Input
-Builder then opens on it, set to search for a saddle point.
+Builder then opens on it, set to search for a saddle point. and compute its
+frequencies.
+
+*Workflows > Confirm Transition State* goes on from there: it sets up the saddle
+search and the frequencies, reads the result into the document and says whether
+the imaginary mode connects the reactant and the product. It lists what the mode
+does to each bond that breaks or forms, and shows the mode as arrows towards the
+product or as an animation.
 
 For fragmented calculations, *Workflows > Fragments* divides the molecule: one
 fragment per molecule, a limit on the size, or a number of fragments, cutting

@@ -22,8 +22,11 @@ public:
 
 	/// Call after anything that changes the molecule's frame or its atoms.
 	void FrameChanged();
-	/// Sets every builder, also one shown later, to search for a transition state.
+	/// Sets every builder, also one shown later, to search for a transition state and
+	/// compute its frequencies.
 	void SetUpSaddleSearch();
+	/// Sets every builder, also one shown later, to compute frequencies.
+	void SetUpFrequencies();
 	/// Call when the molecule's file name changes.
 	void UpdateWindowTitle();
 	/**
@@ -38,9 +41,12 @@ public:
 private:
 	/// The entries of the choice.
 	enum Choice { kGamess, kMetalquicha, kTerco };
+	enum class Preset { None, SaddleSearch, Frequencies };
 
 	void Choose(Choice choice);
 	bool GamessShown() const;
+	/// Sets a builder, InputBuilderWindow or ProgramInputDialog, to preset_.
+	template <class Builder> void ApplyPreset(Builder & builder) const;
 	void SetMenus(bool gamess);
 	/// Sizes the window to wanted, or, when that is not given, as the builder
 	/// on show wants to be; never smaller than it needs.
@@ -56,7 +62,7 @@ private:
 	void OnActivate(wxActivateEvent & event);
 
 	MolDisplayWin * molecule_;
-	bool saddleSearch_ = false; ///< builders not made yet are to be set to one
+	Preset preset_ = Preset::None; ///< also for builders not made yet
 	wxChoice * choice_ = nullptr;
 	InputBuilderWindow * gamess_ = nullptr;
 	ProgramInputDialog * programs_ = nullptr;

@@ -63,6 +63,11 @@ InputBuilderFrame::InputBuilderFrame(MolDisplayWin * parent)
 
 bool InputBuilderFrame::GamessShown() const { return choice_->GetSelection() == kGamess; }
 
+template <class Builder> void InputBuilderFrame::ApplyPreset(Builder & builder) const {
+	if (preset_ == Preset::SaddleSearch) builder.SetUpSaddleSearch();
+	if (preset_ == Preset::Frequencies) builder.SetUpFrequencies();
+}
+
 void InputBuilderFrame::Choose(Choice choice) {
 	const bool gamess = choice == kGamess;
 	wxWindow * shown = nullptr;
@@ -83,7 +88,7 @@ void InputBuilderFrame::Choose(Choice choice) {
 		if (!gamess_) {
 			gamess_ = new InputBuilderWindow(this, molecule_);
 			GetSizer()->Add(gamess_, 1, wxEXPAND);
-			if (saddleSearch_) gamess_->SetUpSaddleSearch();
+			ApplyPreset(*gamess_);
 		}
 		next = gamess_;
 	} else {
@@ -91,7 +96,7 @@ void InputBuilderFrame::Choose(Choice choice) {
 		if (!programs_) {
 			programs_ = new ProgramInputDialog(this, molecule_, program);
 			GetSizer()->Add(programs_, 1, wxEXPAND);
-			if (saddleSearch_) programs_->SetUpSaddleSearch();
+			ApplyPreset(*programs_);
 		} else {
 			programs_->SetProgram(program);
 		}
@@ -191,9 +196,15 @@ void InputBuilderFrame::FrameChanged() {
 }
 
 void InputBuilderFrame::SetUpSaddleSearch() {
-	saddleSearch_ = true;
-	if (gamess_) gamess_->SetUpSaddleSearch();
-	if (programs_) programs_->SetUpSaddleSearch();
+	preset_ = Preset::SaddleSearch;
+	if (gamess_) ApplyPreset(*gamess_);
+	if (programs_) ApplyPreset(*programs_);
+}
+
+void InputBuilderFrame::SetUpFrequencies() {
+	preset_ = Preset::Frequencies;
+	if (gamess_) ApplyPreset(*gamess_);
+	if (programs_) ApplyPreset(*programs_);
 }
 
 void InputBuilderFrame::UpdateWindowTitle() {

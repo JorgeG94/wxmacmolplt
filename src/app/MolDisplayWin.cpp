@@ -50,6 +50,7 @@
 #include "printoptions.h"
 #include "windowparameters.h"
 #include "zmatrixcalculator.h"
+#include "confirmtransitiondialog.h"
 #include "transitionstatedialog.h"
 #include "zmatrixdialog.h"
 #include "symmetrypointgroupdlg.h"
@@ -551,6 +552,9 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWorkflows->Append(
 		MMP_TRANSITIONSTATEWINDOW, _("&Transition State Setup"),
 		_("Go from a reactant and a product to a guess at the transition state between them"));
+	menuWorkflows->Append(MMP_CONFIRMTRANSITIONWINDOW, _("&Confirm Transition State"),
+						  _("Compute the frequencies of a transition state and see whether its "
+							"imaginary mode connects the reactant and the product"));
 	menuWorkflows->Append(
 		MMP_FRAGMENTSWINDOW, _("&Fragments"),
 		_("Divide the molecule into fragments, list them and look at some alone"));
@@ -1400,6 +1404,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (transitionStateWindow) {
 			transitionStateWindow->UpdateWindowTitle();
 		}
+		if (confirmTransitionWindow) {
+			confirmTransitionWindow->UpdateWindowTitle();
+		}
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
@@ -1475,6 +1482,7 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	}
 	CloseZMatrixWindow();
 	CloseTransitionStateWindow();
+	CloseConfirmTransitionWindow();
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
 	}
@@ -3109,6 +3117,35 @@ void MolDisplayWin::CloseTransitionStateWindow() {
 	transitionStateWindow = nullptr;
 }
 
+void MolDisplayWin::menuWindowConfirmTransition(wxCommandEvent & /*event*/) {
+	if (confirmTransitionWindow) {
+		confirmTransitionWindow->Raise();
+	} else {
+		const Frame * reactant = nullptr;
+		const Frame * product = nullptr;
+		if (transitionStateWindow) {
+			reactant = transitionStateWindow->Reactant();
+			product = transitionStateWindow->Product();
+		}
+		ConfirmTransition(reactant, product);
+	}
+}
+
+void MolDisplayWin::ConfirmTransition(const Frame * reactant, const Frame * product) {
+	if (!confirmTransitionWindow) {
+		confirmTransitionWindow = new ConfirmTransitionDialog(this);
+		confirmTransitionWindow->Show();
+	}
+	if (reactant && product) confirmTransitionWindow->SetEnds(reactant, product);
+	confirmTransitionWindow->Raise();
+}
+
+void MolDisplayWin::CloseConfirmTransitionWindow() {
+	if (!confirmTransitionWindow) return;
+	confirmTransitionWindow->Destroy();
+	confirmTransitionWindow = nullptr;
+}
+
 void MolDisplayWin::StartDrawing() {
 	ShowToolbar(true);
 	wxCommandEvent tool(wxEVT_TOOL, MMP_TOOL_HAND);
@@ -3138,6 +3175,12 @@ void MolDisplayWin::SetUpSaddleSearch() {
 	wxCommandEvent unused;
 	menuWindowInput_builder(unused);
 	inputBuilderWindow->SetUpSaddleSearch();
+}
+
+void MolDisplayWin::SetUpFrequencies() {
+	wxCommandEvent unused;
+	menuWindowInput_builder(unused);
+	inputBuilderWindow->SetUpFrequencies();
 }
 
 void MolDisplayWin::menuWindowZMatrixCalc(wxCommandEvent &/*event*/) {
@@ -3331,6 +3374,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 		if (orbitalsWindow) orbitalsWindow->FrameChanged();
 		if (zMatrixWindow) zMatrixWindow->FrameChanged();
 		if (transitionStateWindow) transitionStateWindow->FrameChanged();
+		if (confirmTransitionWindow) confirmTransitionWindow->FrameChanged();
 		if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 	}
 
@@ -3356,6 +3400,7 @@ void MolDisplayWin::FrameChanged(void) {
 	if (orbitalsWindow) orbitalsWindow->FrameChanged();
 	if (zMatrixWindow) zMatrixWindow->FrameChanged();
 	if (transitionStateWindow) transitionStateWindow->FrameChanged();
+	if (confirmTransitionWindow) confirmTransitionWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
@@ -3521,6 +3566,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	if (orbitalsWindow) orbitalsWindow->FrameChanged();
 	if (zMatrixWindow) zMatrixWindow->FrameChanged();
 	if (transitionStateWindow) transitionStateWindow->FrameChanged();
+	if (confirmTransitionWindow) confirmTransitionWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
@@ -4550,6 +4596,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)
 	EVT_MENU(MMP_ZMATRIXWINDOW, MolDisplayWin::menuWindowZMatrix)
 	EVT_MENU(MMP_TRANSITIONSTATEWINDOW, MolDisplayWin::menuWindowTransitionState)
+	EVT_MENU(MMP_CONFIRMTRANSITIONWINDOW, MolDisplayWin::menuWindowConfirmTransition)
 	EVT_MENU (MMP_ZMATRIXCALC,			MolDisplayWin::menuWindowZMatrixCalc)
 
 	EVT_TIMER(MMP_ANIMATEFRAMESTIMER, MolDisplayWin::OnFrameAnimationTimer)
