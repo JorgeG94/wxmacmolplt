@@ -680,6 +680,7 @@ void SetSceneStyle(const WinPrefs & prefs, const SceneDisplayState & state, Scen
 	scene.colorByFragment = state.colorByFragment;
 	scene.pickedFragments = state.pickedFragments;
 	scene.haloAtoms = state.haloAtoms;
+	scene.haloColors = state.haloColors;
 }
 
 bool SameColor(const SceneColor & a, const SceneColor & b) {
@@ -859,16 +860,15 @@ void SceneBuilder::ColorFragments(const MoleculeData & data, const Frame & frame
 
 void SceneBuilder::AddAtomHalos(Scene & scene) {
 	for (const SceneAtom & atom : scene.atoms) {
-		if (!atom.visible || atom.ghost ||
-			std::find(scene.haloAtoms.begin(), scene.haloAtoms.end(), atom.index) ==
-				scene.haloAtoms.end())
-			continue;
+		const auto asked = std::find(scene.haloAtoms.begin(), scene.haloAtoms.end(), atom.index);
+		if (!atom.visible || atom.ghost || asked == scene.haloAtoms.end()) continue;
+		const std::size_t order = static_cast<std::size_t>(asked - scene.haloAtoms.begin());
 		SceneAtomHalo halo;
 		halo.atomIndex = atom.index;
 		halo.position = atom.position;
 		// In wireframe, where no sphere is drawn, a disk behind the atom's place.
 		halo.radius = std::max(atom.drawnRadius, kHaloWireframe * atom.sphereRadius) + kHaloWidth;
-		halo.color = kHaloColor;
+		halo.color = order < scene.haloColors.size() ? scene.haloColors[order] : kHaloColor;
 		scene.atomHalos.push_back(halo);
 	}
 }

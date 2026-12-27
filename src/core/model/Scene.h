@@ -17,6 +17,11 @@ struct SceneColor {
 	float g = 0.0f;
 	float b = 0.0f;
 	float a = 1.0f;
+
+	bool operator==(const SceneColor & other) const {
+		return r == other.r && g == other.g && b == other.b && a == other.a;
+	}
+	bool operator!=(const SceneColor & other) const { return !(*this == other); }
 };
 
 enum class SceneAtomStyle {
@@ -45,6 +50,8 @@ struct SceneDisplayState {
 	/// Indices of the atoms to ring with a halo, such as those of the peak
 	/// chosen in the NMR spectrum. Indices without a drawn atom are ignored.
 	std::vector<long> haloAtoms;
+	/// The colour of the halo of each of the first haloAtoms; the others get the usual one.
+	std::vector<SceneColor> haloColors;
 };
 
 struct SceneAtom {
@@ -575,6 +582,7 @@ public:
 	std::vector<SceneFragmentCap> fragmentCaps;
 	/// What SceneDisplayState::haloAtoms asked for.
 	std::vector<long> haloAtoms;
+	std::vector<SceneColor> haloColors;
 	/// Ascending by atom index: the haloAtoms that are visible and no ghosts.
 	std::vector<SceneAtomHalo> atomHalos;
 	std::vector<SceneVector> vectors;
