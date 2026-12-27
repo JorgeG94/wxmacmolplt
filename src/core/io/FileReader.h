@@ -61,7 +61,8 @@ public:
 	 * Reads Buffer, which holds a file of the given type, with the matching
 	 * reader. CML files carry window state as well, so they are left to the
 	 * caller (see ReadFile). MolPlt, GAMESS input, PDB and MDL files can't be
-	 * appended to existing data, and neither can those of metalquicha and terco.
+	 * appended to existing data, and neither can those of metalquicha and terco
+	 * or GAMESS results files.
 	 * @param append Add the file's frames to the existing data.
 	 * @param flip Multiplier (1 or -1) for the IRC/DRC/trajectory x coordinate.
 	 * @param offset Added to that x coordinate.

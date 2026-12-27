@@ -1,0 +1,29 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 1
+basis: none
+
+frame 0:
+energy: -112.995666950822
+energy_value: type 4 value -113.269548655963
+time: 0 irc_point: 0
+atoms: 2
+  6 0 0 0
+  8 0 0 1.23599994
+bonds: 1
+  1 0 2
+orbital_sets: 0
+
+current_frame: 1
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=ENERGY DFTTYP=BLYP MULT=1 $END
+  |  $SYSTEM TIMLIM=600 $END
+  |  $BASIS GBASIS=MINI $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $DATA 
+  | CO in water
+  | C1
+  | C     6.0     0.00000     0.00000     0.00000
+  | O     8.0     0.00000     0.00000     1.23600
+  |  $END

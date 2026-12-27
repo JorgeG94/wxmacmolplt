@@ -528,12 +528,15 @@ Document ReadOutput(const Json & root, const std::string & sourcePath, const Win
 TextFileType ClassifyJson(const std::string & text) {
 	const Json root = Json::parse(text, nullptr, false);
 	if (root.is_discarded()) {
-		// A damaged terco result is still one, so that the error can be shown.
+		// A damaged result is still one, so that the error can be shown.
+		if (text.find('"' + std::string(kGamessResultsName) + '"') != std::string::npos)
+			return kGamessResultsType;
 		const bool terco = text.find("\"program\"") != std::string::npos &&
 						   text.find("\"terco\"") != std::string::npos;
 		return terco ? kTercoOutputType : kUnknown;
 	}
 	if (!root.is_object()) return kUnknown;
+	if (IsGamessResults(root)) return kGamessResultsType;
 	if (Text(Member(root, "program")) == "terco") return kTercoOutputType;
 	const Json * molecules = Member(root, "molecules");
 	if (molecules && molecules->is_array() && !molecules->empty() &&

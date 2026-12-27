@@ -71,6 +71,8 @@ const char * FileTypeName(TextFileType type) {
 			return wxTRANSLATE("terco Input File");
 		case kTercoOutputType:
 			return wxTRANSLATE("terco Output File");
+		case kGamessResultsType:
+			return wxTRANSLATE("GAMESS Results File (JSON)");
 	}
 	return NULL;
 }

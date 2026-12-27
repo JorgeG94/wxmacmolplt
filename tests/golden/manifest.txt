@@ -96,3 +96,22 @@ tests/golden/inputs/terco/hcn_ts_out.json        # imaginary frequency
 tests/golden/inputs/terco/water_traj.xyz         # "E =" comment lines
 tests/golden/inputs/terco/ch2o_td_out.json       # 4 TDA singlets
 tests/golden/inputs/terco/ch2o_tdopt_out.json    # optimization of TDDFT root 1: frames from ch2o_s2_traj.xyz
+
+# personal_gamess development, 2026-12-27: the results files (JOB.results.json)
+# of GAMESS runs, whose logs give the same geometries, energies and modes.
+tests/golden/inputs/gamess-results/exam01.results.json           # RHF optimization: orbitals of the last geometry
+tests/golden/inputs/gamess-results/exam02.results.json           # UHF gradient
+tests/golden/inputs/gamess-results/exam10.results.json           # RHF Hessian: modes, IR intensities
+tests/golden/inputs/gamess-results/exam39.results.json           # RHF, modes of methane
+tests/golden/inputs/gamess-results/mc-hess-c2h4-s0.results.json  # MCSCF Hessian at a saddle point
+tests/golden/inputs/gamess-results/e1-cc-numgrd.results.json     # CCSD(T) optimization with numerical gradients: gaps in the point numbers
+tests/golden/inputs/gamess-results/pcm-tddft-co.results.json     # TDDFT in PCM: the energy is not the SCF one
+tests/golden/inputs/gamess-results/exam26.results.json           # localized orbitals beside the canonical ones
+tests/golden/inputs/gamess-results/o3-uhf.results.json           # UHF: alpha, beta and natural orbitals, d functions
+tests/golden/inputs/gamess-results/mc-psi-n2.results.json        # MCSCF: natural and optimized orbitals, a run in spherical harmonics
+tests/golden/inputs/gamess-results/gvb-o-cation.results.json     # GVB, f functions
+tests/golden/inputs/gamess-results/h2co-tddft.results.json       # TDDFT: 8 singlets
+tests/golden/inputs/gamess-results/ch3-tddft.results.json        # UHF TDDFT: states without a multiplicity
+tests/golden/inputs/gamess-results/h2co-cis.results.json         # CIS: 6 states
+tests/golden/inputs/gamess-results/h2co-eom.results.json         # EOM-CCSD: MBPT(2) and CCSD energies, states without a strength
+tests/golden/inputs/gamess-results/cis-sf-rohf.results.json      # spin-flip: states below the reference, without a strength

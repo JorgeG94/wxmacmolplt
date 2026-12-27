@@ -1,5 +1,5 @@
 /*
- * Recognises the JSON and TOML files of metalquicha and terco
+ * Recognises the JSON and TOML files of metalquicha, terco and GAMESS
  * (BufferFile::GetFileType). A file extension proves nothing for these, so the content decides.
  */
 

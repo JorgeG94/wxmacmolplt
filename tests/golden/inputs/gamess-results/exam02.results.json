@@ -1,0 +1,97 @@
+{
+  "format": {
+    "name": "gamess-results",
+    "version": 1
+  },
+  "program": {
+    "name": "GAMESS",
+    "version": "15 JUL 2024 (R2 Patch 1)"
+  },
+  "units": {
+    "energy": "hartree",
+    "length": "bohr",
+    "gradient": "hartree/bohr",
+    "dipole": "debye",
+    "frequency": "cm^-1",
+    "mass": "amu",
+    "ir_intensity": "debye^2/(amu angstrom^2)",
+    "raman_activity": "angstrom^4/amu"
+  },
+  "status": "completed",
+  "run": {
+    "title": "Methylene...3-B-1 state...UHF/STO-2G",
+    "type": "GRADIENT",
+    "execution": "RUN",
+    "scf_type": "UHF"
+  },
+  "molecule": {
+    "charge": 0,
+    "multiplicity": 3,
+    "alpha_electrons": 5,
+    "beta_electrons": 3,
+    "atoms": [
+      {
+        "label": "CARBON",
+        "atomic_number": 6,
+        "nuclear_charge": 6.0000000000000000E+000
+      },
+      {
+        "label": "HYDROGEN",
+        "atomic_number": 1,
+        "nuclear_charge": 1.0000000000000000E+000
+      },
+      {
+        "label": "HYDROGEN",
+        "atomic_number": 1,
+        "nuclear_charge": 1.0000000000000000E+000
+      }
+    ],
+    "coordinates": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [-1.9181403857839306E-016, -1.5662804876633938E+000, 1.3377370267083109E+000],
+      [0.0000000000000000E+000, 1.5662804876633938E+000, 1.3377370267083109E+000]
+    ]
+  },
+  "points": [
+    {
+      "number": 1,
+      "coordinates": [
+        [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+        [-1.9181403857839306E-016, -1.5662804876633938E+000, 1.3377370267083109E+000],
+        [0.0000000000000000E+000, 1.5662804876633938E+000, 1.3377370267083109E+000]
+      ],
+      "energy": -3.7281086725889033E+001,
+      "scf": {
+        "method": "UHF",
+        "energy": -3.7281086725889033E+001,
+        "iterations": 11,
+        "converged": true
+      },
+      "s_squared": 2.0126206507641036E+000,
+      "energy_components": {
+        "wavefunction_normalization": 1.0000000000000000E+000,
+        "one_electron": -6.2357686142089015E+001,
+        "two_electron": 1.8931562690534555E+001,
+        "nuclear_repulsion": 6.1450367256654257E+000,
+        "total": -3.7281086725889033E+001,
+        "electron_electron_potential": 1.8931562690534555E+001,
+        "nucleus_electron_potential": -9.9393444867261451E+001,
+        "nucleus_nucleus_potential": 6.1450367256654257E+000,
+        "total_potential": -7.4316845451061482E+001,
+        "total_kinetic": 3.7035758725172442E+001,
+        "virial_ratio": 2.0066240846457899E+000
+      },
+      "dipole": [3.6706583789513428E-017, 5.6438542728187712E-016, 1.6188428975572572E-002],
+      "gradient": {
+        "maximum": 5.7578167391156787E-002,
+        "rms": 2.7589766418165192E-002,
+        "values": [
+          [0.0000000000000000E+000, 0.0000000000000000E+000, -5.7578167391156787E-002],
+          [0.0000000000000000E+000, 3.0642200140446940E-002, 2.8789083695575979E-002],
+          [0.0000000000000000E+000, -3.0642200140446940E-002, 2.8789083695575979E-002]
+        ]
+      }
+    }
+  ]
+}
+
