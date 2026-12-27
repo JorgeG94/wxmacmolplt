@@ -19,14 +19,22 @@ list of what the program would refuse. Given the path of the
 machine, shows the log, and opens the result (Linux and macOS; untested on
 Windows).
 
-For fragmented calculations, *Subwindow > Fragments* divides the molecule: one
+*Workflows > Transition State Setup* goes from a reactant to a guess at a
+transition state in four steps: draw or open the reactant and clean it up; make
+the product from it by changing bonds, or draw or open one, whose atoms are then
+matched to the reactant's; make the path between them, in even steps of the
+distances between atoms (IDPP) or along straight lines; and pick a structure with
+the slider, which shows the lengths of the bonds that break and form. The Input
+Builder then opens on it, set to search for a saddle point.
+
+For fragmented calculations, *Workflows > Fragments* divides the molecule: one
 fragment per molecule, a limit on the size, or a number of fragments, cutting
 bonds where it must. It lists the fragments, also those of metalquicha decks and
 outputs and of GAMESS FMO inputs, and shows the selected ones alone. *View >
 Color by Fragment* colours them and marks the bonds they cut. The Input Builder
 writes them into a metalquicha input, for a many-body expansion or FMO.
 
-*Subwindow > Z-Matrix* builds and edits a molecule by bond lengths, angles and
+*Workflows > Z-Matrix* builds and edits a molecule by bond lengths, angles and
 dihedrals: click an atom to add the next one to it, edit any value in the table,
 or turn a group with the slider. The three atoms that place the selected one are
 ringed in the molecule. It also reads a z-matrix pasted from a GAMESS or Gaussian

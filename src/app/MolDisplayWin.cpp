@@ -50,6 +50,7 @@
 #include "printoptions.h"
 #include "windowparameters.h"
 #include "zmatrixcalculator.h"
+#include "transitionstatedialog.h"
 #include "zmatrixdialog.h"
 #include "symmetrypointgroupdlg.h"
 #include "setPreference.h"
@@ -365,6 +366,7 @@ void MolDisplayWin::createMenuBar(void) {
 	menuBuild = new wxMenu;
 	menuMolecule = new wxMenu;
 	menuWindow = new wxMenu;
+	menuWorkflows = new wxMenu;
 	menuHelp = new wxMenu;
 
 	menuFile->Append(wxID_NEW, wxT("&New\tCtrl+N"), _("Open a new empty window"));
@@ -536,24 +538,31 @@ void MolDisplayWin::createMenuBar(void) {
 	menuWindow->Append(MMP_ENERGYPLOTWINDOW, wxT("&Energy Plot"), _("A plot of the energy for each geometry"));
 	menuWindow->Append(MMP_FREQUENCIESWINDOW, wxT("&Frequencies"), _("Plot the vibrational frequencies"));
 	menuWindow->Append(MMP_SPECTRAWINDOW, wxT("S&pectra"), _("Plot the UV-vis and NMR spectra"));
-	menuWindow->Append(MMP_FRAGMENTSWINDOW, _("Fra&gments"),
-					   _("Divide the molecule into fragments, list them and look at some alone"));
 	menuWindow->Append(MMP_INPUTBUILDERWINDOW, wxT("&Input Builder"),
 					   _("Generate a GAMESS, metalquicha or terco input file"));
 	menuWindow->Append(MMP_ORBITALSWINDOW, _("&Orbitals"),
 					   _("List the molecular orbitals and draw the one selected"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
-	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
-	menuWindow->Append(MMP_ZMATRIXWINDOW, _("Z-&Matrix"),
-					   _("Build and edit the molecule by bond lengths, angles and dihedrals"));
+	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"),
+					   _T("Add/Edit/Remove various surface types"));
 	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
 	menuWindow->Append(MMP_LOCAL_PREFERENCES, wxT("Pr&eferences"), _T("Edit the preferences for this window"));
+
+	menuWorkflows->Append(
+		MMP_TRANSITIONSTATEWINDOW, _("&Transition State Setup"),
+		_("Go from a reactant and a product to a guess at the transition state between them"));
+	menuWorkflows->Append(
+		MMP_FRAGMENTSWINDOW, _("&Fragments"),
+		_("Divide the molecule into fragments, list them and look at some alone"));
+	menuWorkflows->Append(MMP_ZMATRIXWINDOW, _("&Z-Matrix"),
+						  _("Build and edit the molecule by bond lengths, angles and dihedrals"));
 
 	menuBar->Append(menuFile, wxT("&File"));
 	menuBar->Append(menuEdit, wxT("&Edit"));
 	menuBar->Append(menuView, wxT("&View"));
 	menuBar->Append(menuBuild, wxT("&Builder"));
 	menuBar->Append(menuMolecule, wxT("&Molecule"));
+	menuBar->Append(menuWorkflows, _("Wor&kflows"));
 	menuBar->Append(menuWindow, wxT("&Subwindow"));
 
 	menuHelp->Append(wxID_ABOUT, wxT("&About MacMolPlt..."), _T("Learn about MacMolPlt"));
@@ -1388,6 +1397,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (zMatrixWindow) {
 			zMatrixWindow->UpdateWindowTitle();
 		}
+		if (transitionStateWindow) {
+			transitionStateWindow->UpdateWindowTitle();
+		}
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
@@ -1462,6 +1474,7 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 		CloseOrbitalsWindow();
 	}
 	CloseZMatrixWindow();
+	CloseTransitionStateWindow();
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
 	}
@@ -3081,6 +3094,52 @@ void MolDisplayWin::CloseZMatrixWindow() {
 	ShowReferenceAtoms({}, {});
 }
 
+void MolDisplayWin::menuWindowTransitionState(wxCommandEvent & /*event*/) {
+	if (transitionStateWindow) {
+		transitionStateWindow->Raise();
+	} else {
+		transitionStateWindow = new TransitionStateDialog(this);
+		transitionStateWindow->Show();
+	}
+}
+
+void MolDisplayWin::CloseTransitionStateWindow() {
+	if (!transitionStateWindow) return;
+	transitionStateWindow->Destroy();
+	transitionStateWindow = nullptr;
+}
+
+void MolDisplayWin::StartDrawing() {
+	ShowToolbar(true);
+	wxCommandEvent tool(wxEVT_TOOL, MMP_TOOL_HAND);
+	OnToggleTool(tool);
+	if (!BuilderTool->IsPaletteVisible()) ToggleBuilderPalette();
+}
+
+void MolDisplayWin::StartSelecting() {
+	ShowToolbar(true);
+	wxCommandEvent tool(wxEVT_TOOL, MMP_TOOL_LASSO);
+	OnToggleTool(tool);
+}
+
+void MolDisplayWin::RemoveFrames(const std::vector<const Frame *> & frames) {
+	if (frames.empty()) return;
+	StopAnimations();
+	// A snapshot points to its frame, which may be one of these
+	mUndoBuffer.Clear();
+	for (long i = MainData->GetNumFrames(); i-- > 0;)
+		if (std::find(frames.begin(), frames.end(), MainData->GetFrame(i)) != frames.end()) {
+			MainData->SetCurrentFrame(i + 1);
+			MainData->DeleteFrame();
+		}
+}
+
+void MolDisplayWin::SetUpSaddleSearch() {
+	wxCommandEvent unused;
+	menuWindowInput_builder(unused);
+	inputBuilderWindow->SetUpSaddleSearch();
+}
+
 void MolDisplayWin::menuWindowZMatrixCalc(wxCommandEvent &/*event*/) {
 	if(zMatCalcDlg) { // need to bring it to the front...
 		zMatCalcDlg->Raise();
@@ -3271,6 +3330,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 		if (fragmentsWindow) fragmentsWindow->FrameChanged();
 		if (orbitalsWindow) orbitalsWindow->FrameChanged();
 		if (zMatrixWindow) zMatrixWindow->FrameChanged();
+		if (transitionStateWindow) transitionStateWindow->FrameChanged();
 		if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 	}
 
@@ -3295,6 +3355,7 @@ void MolDisplayWin::FrameChanged(void) {
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	if (orbitalsWindow) orbitalsWindow->FrameChanged();
 	if (zMatrixWindow) zMatrixWindow->FrameChanged();
+	if (transitionStateWindow) transitionStateWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
@@ -3459,6 +3520,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	if (orbitalsWindow) orbitalsWindow->FrameChanged();
 	if (zMatrixWindow) zMatrixWindow->FrameChanged();
+	if (transitionStateWindow) transitionStateWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
@@ -4046,6 +4108,7 @@ void MolDisplayWin::SelectionChanged(bool mode) {
 void MolDisplayWin::UpdateSpectraSelection() {
 	if (spectraWindow) spectraWindow->SelectionChanged();
 	if (zMatrixWindow) zMatrixWindow->SelectionChanged();
+	if (transitionStateWindow) transitionStateWindow->SelectionChanged();
 }
 
 //The following is the amount of space to leave for the window sizing box used by
@@ -4486,6 +4549,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)
 	EVT_MENU(MMP_ZMATRIXWINDOW, MolDisplayWin::menuWindowZMatrix)
+	EVT_MENU(MMP_TRANSITIONSTATEWINDOW, MolDisplayWin::menuWindowTransitionState)
 	EVT_MENU (MMP_ZMATRIXCALC,			MolDisplayWin::menuWindowZMatrixCalc)
 
 	EVT_TIMER(MMP_ANIMATEFRAMESTIMER, MolDisplayWin::OnFrameAnimationTimer)

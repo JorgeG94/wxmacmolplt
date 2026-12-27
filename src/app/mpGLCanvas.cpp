@@ -1157,7 +1157,7 @@ void MpGLCanvas::eventMouseLeftWentUp(wxMouseEvent& event) {
 		if (ndrag_events <= 0) {
 			SelectObj(selected_type, selected, deSelectAll);
 		}
-		MolWin->Dirtify();
+		MolWin->SelectionChanged(deSelectAll); // which also dirtifies
 		Draw();
 	}
 

@@ -295,6 +295,14 @@ if(MMP_BUILD_TESTS)
     add_test(NAME core/zmatrix
         COMMAND core_zmatrix_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
 
+    add_executable(core_reaction_path_test tests/core/core_reaction_path_test.cpp)
+    target_link_libraries(core_reaction_path_test PRIVATE macmolplt_core)
+    if(MSVC)
+        target_compile_options(core_reaction_path_test PRIVATE /WX)
+    endif()
+    add_test(NAME core/reaction_path
+        COMMAND core_reaction_path_test ${PROJECT_SOURCE_DIR}/resources/MacMolPlt.Prefs.xml)
+
     add_executable(core_memory_error_test tests/core/core_memory_error_test.cpp)
     target_link_libraries(core_memory_error_test PRIVATE macmolplt_core)
     if(MSVC)
