@@ -317,6 +317,11 @@ void SurfacesWindow::addNewPane(int type) {
 	// GetSizer()->SetSizeHints(this); 
 }
 
+void SurfacesWindow::ShowSurface(long index) {
+	if (index >= 0 && static_cast<std::size_t>(index) < book->GetPageCount())
+		book->SetSelection(static_cast<std::size_t>(index));
+}
+
 void SurfacesWindow::Reset(void) {
 	//rebuild the list of surfaces
 //	int oldpage = book->GetSelection();

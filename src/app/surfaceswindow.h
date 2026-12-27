@@ -121,7 +121,8 @@ public:
 	static bool ShowToolTips();
 
 	void Reset(void);	///< Call to rebuild the dialog
-	
+	void ShowSurface(long index); ///< Turn to the page of this surface of the frame
+
 	MoleculeData * GetMoleculeData(void) const {return Parent->GetData();};
 	WinPrefs * GetPrefs(void) const {return Parent->GetPrefs();};
 	/** Call when the active surface has changed to cause the

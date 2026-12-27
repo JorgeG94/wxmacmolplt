@@ -52,6 +52,7 @@ add_library(macmolplt_core STATIC
     core/quantum/MEP.cpp
     core/quantum/RysPolynomial.cpp
     core/quantum/OrbitalLevels.cpp
+    core/quantum/QuasiAtomicOrbitals.cpp
     core/quantum/SphericalToCartesian.cpp
     core/quantum/SurfaceBase.cpp
     core/quantum/SurfaceUpdate.cpp
@@ -206,6 +207,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/quantum/BasisSet.cpp
             core/quantum/DataClasses.cpp
             core/quantum/OrbitalLevels.cpp
+            core/quantum/QuasiAtomicOrbitals.cpp
             core/quantum/SphericalToCartesian.cpp
             core/quantum/SurfaceBase.cpp
             core/quantum/Orb2DSurface.cpp
