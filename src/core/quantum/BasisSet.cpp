@@ -592,6 +592,36 @@ std::unique_ptr<BasisSet> BasisSet::ParseGAMESSBasisSet(BufferFile * Buffer, lon
 } /*ParseGAMESSBasisSet*/
 
 #include <iostream>
+/// The overlap of the contracted function with itself, for coefficients of normalized primitives of
+/// angular momentum l.
+static double ContractionNorm(int l, const std::vector<float> & exponents,
+							  const std::vector<double> & coefficients) {
+	double norm = 0.0;
+	for (size_t i = 0; i < coefficients.size(); i++) {
+		for (size_t j = 0; j < coefficients.size(); j++) {
+			const double a = exponents[i], b = exponents[j];
+			norm += coefficients[i] * coefficients[j] * pow(2.0 * sqrt(a * b) / (a + b), l + 1.5);
+		}
+	}
+	return norm;
+}
+void BasisSet::NormalizeMolDenContractions(bool primitivesIncluded) {
+	for (BasisShell & shell : Shells) {
+		if (shell.ShellType < SShell || shell.ShellType > IShell) continue; // sp shells
+		const int l = shell.ShellType;
+		std::vector<double> coefficients(shell.InputCoef.begin(), shell.InputCoef.end());
+		if (fabs(ContractionNorm(l, shell.Exponent, coefficients) - 1.0) < 1.0e-3) continue;
+		if (primitivesIncluded) {
+			// Only the dependence on the exponent matters: the constant follows from the norm.
+			for (size_t i = 0; i < coefficients.size(); i++)
+				coefficients[i] /= pow(shell.Exponent[i], (2.0 * l + 3.0) / 4.0);
+		}
+		const double norm = ContractionNorm(l, shell.Exponent, coefficients);
+		if (!(norm > 0.0)) continue;
+		for (size_t i = 0; i < coefficients.size(); i++)
+			shell.InputCoef[i] = static_cast<float>(coefficients[i] / sqrt(norm));
+	}
+}
 bool BasisSet::ReadMolDenBasisSet(BufferFile * Buffer, long NumAtoms) {
 	bool result = true;
 //	bool use5D=false, use7F=false, use10G=false;

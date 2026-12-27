@@ -23,6 +23,7 @@
 #include "Gradient.h"
 #include "AtomTypeList.h"
 #include "LineScan.h"
+#include "SphericalToCartesian.h"
 #include <string.h>
 #include <new>
 #include <ctype.h>
@@ -559,23 +560,49 @@ OrbitalRec * Frame::ParseGAMESSEigenVectors(BufferFile * Buffer, long NumFuncs, 
 	}
 	return NULL;
 }
-/// Puts the Cartesian f coefficients of a Molden vector (xxx yyy zzz xyy xxy xxz xzz yzz yyz xyz) in
-/// the internal order (xxx yyy zzz xxy xxz xyy yyz xzz yzz xyz, see ShellAngularF). The Molden order
-/// of the s, p, d and g functions is the internal one; it defines none for h and i.
-static void OrderMolDenFFunctions(const BasisSet & basis, float * vector) {
-	constexpr int kSource[10] = {0, 1, 2, 4, 5, 3, 8, 6, 7, 9};
-	long start = 0;
-	for (const BasisShell & shell : basis.Shells) {
-		if (shell.ShellType == FShell) {
-			float molden[10];
-			std::copy_n(vector + start, 10, molden);
-			for (int i = 0; i < 10; i++) vector[start + i] = molden[kSource[i]];
-		}
-		start += shell.GetNumFuncs(false);
-	}
+/// Whether the file gives the coefficients of this shell over spherical harmonics. (The s and p
+/// functions are the same either way: Molden always writes p as x, y, z.)
+static bool IsMolDenSpherical(const BasisShell & shell, const MolDenFunctions & functions) {
+	return shell.ShellType >= DShell && shell.ShellType <= IShell &&
+		   functions.spherical[shell.ShellType];
 }
-void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis) {
+/// Rewrites a vector over the functions of the file, in the file's order, over the Cartesian
+/// functions of the basis in the internal order.
+static std::vector<float> MolDenVectorToInternal(const BasisSet & basis,
+												 const MolDenFunctions & functions,
+												 const std::vector<float> & fileVector) {
+	// The Molden order of the Cartesian f functions (xxx yyy zzz xyy xxy xxz xzz yzz yyz xyz)
+	// differs from the internal one (xxx yyy zzz xxy xxz xyy yyz xzz yzz xyz, see ShellAngularF).
+	// The orders of the s, p, d and g functions agree; Molden defines none for h and i.
+	constexpr int kCartesianF[10] = {0, 1, 2, 4, 5, 3, 8, 6, 7, 9};
+	std::vector<float> result;
+	const float * source = fileVector.data();
+	for (const BasisShell & shell : basis.Shells) {
+		const bool spherical = IsMolDenSpherical(shell, functions);
+		const long count = shell.GetNumFuncs(spherical);
+		if (spherical) {
+			std::vector<float> coefficients(source, source + count);
+			if (functions.orcaSigns) { // the order is m = 0, +1, -1, +2, -2, +3, -3, +4, -4, ...
+				for (long i = 5; i < std::min(count, 9L); i++) coefficients[i] = -coefficients[i];
+			}
+			const std::vector<float> cartesian =
+				mmp::SphericalToCartesian(shell.ShellType, coefficients.data());
+			result.insert(result.end(), cartesian.begin(), cartesian.end());
+		} else if (shell.ShellType == FShell) {
+			for (int function : kCartesianF) result.push_back(source[function]);
+		} else {
+			result.insert(result.end(), source, source + count);
+		}
+		source += count;
+	}
+	return result;
+}
+void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis,
+							   const MolDenFunctions & functions) {
 	const long NumFuncs = basis.GetNumBasisFuncs(false);
+	long NumFileFuncs = 0; // the length of a vector in the file
+	for (const BasisShell & shell : basis.Shells)
+		NumFileFuncs += shell.GetNumFuncs(IsMolDenSpherical(shell, functions));
 	//We don't have a lot of information about the orbitals so assume the largest case
 
 	std::unique_ptr<OrbitalRec> OrbSet;
@@ -643,18 +670,21 @@ void Frame::ReadMolDenOrbitals(BufferFile * Buffer, const BasisSet & basis) {
 				}
 				OrbSet->SymTypeB[betaCount] = symLabel;
 			}
-			
-			for (int i=0; i<NumFuncs; i++) {	//loop over the vector itself
+
+			std::vector<float> fileVector(NumFileFuncs);
+			for (int i = 0; i < NumFileFuncs; i++) { //loop over the vector itself
 				Buffer->GetLine(Line);
 				ConvertExponentStyle(Line);
 				int iline;
 				float vec;
 				if (sscanf(Line, "%d %f", &iline, &vec) == 2) {
 					if (iline != (i+1)) throw DataError();
-					vector[i] = vec;
+					fileVector[i] = vec;
 				} else throw DataError();
 			}
-			OrderMolDenFFunctions(basis, vector);
+			const std::vector<float> internal =
+				MolDenVectorToInternal(basis, functions, fileVector);
+			std::copy(internal.begin(), internal.end(), vector);
 			if (alphaSpin) alphaCount++;
 			else betaCount++;
 		}

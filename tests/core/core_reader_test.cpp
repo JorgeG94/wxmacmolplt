@@ -683,6 +683,124 @@ static void CheckMolDenFunctionOrder() {
 	}
 }
 
+/// The normalized real spherical function r^l S_lm exp(-a r^2), without the Condon-Shortley phase:
+/// cos(m phi) for m >= 0, sin(|m| phi) for m < 0.
+static double SphericalGaussian(int l, int m, double a, double x, double y, double z) {
+	const double pi = std::acos(-1.0);
+	const int order = std::abs(m);
+	const double r = std::sqrt(x * x + y * y + z * z), c = z / r, s = std::sqrt(1.0 - c * c);
+	double previous = 0.0, legendre = 1.0; // P_order^order, then up in l
+	for (int k = 1; k <= order; k++) legendre *= (2 * k - 1) * s;
+	for (int k = order + 1; k <= l; k++) {
+		const double next = ((2 * k - 1) * c * legendre - (k + order - 1) * previous) / (k - order);
+		previous = legendre;
+		legendre = next;
+	}
+	double angularNorm = (2 * l + 1) / (4.0 * pi) * (order ? 2.0 : 1.0);
+	for (int k = l - order + 1; k <= l + order; k++) angularNorm /= k;
+	const double radialNorm = 2.0 * std::pow(2.0 * a, l + 1.5) / std::tgamma(l + 1.5);
+	const double phi = std::atan2(y, x);
+	return std::sqrt(angularNorm * radialNorm) * legendre *
+		   (m >= 0 ? std::cos(order * phi) : std::sin(order * phi)) * std::pow(r, l) *
+		   std::exp(-a * r * r);
+}
+
+/// Reads a Molden file with one shell of each angular momentum d to i on one atom, and one orbital
+/// for each of its functions.
+static bool ReadMolDenUnits(const std::string & title, const std::string & sections,
+							const std::string & gtoLines, const std::vector<int> & counts,
+							MoleculeData & data) {
+	std::string text =
+		"[Molden Format]\n[Title]\n " + title + "\n[Atoms] AU\nO 1 8 0.0 0.0 0.0\n[GTO]\n1 0\n";
+	int total = 0;
+	for (size_t shell = 0; shell < counts.size(); shell++) {
+		text += std::string(1, "dfghi"[shell]) + gtoLines;
+		total += counts[shell];
+	}
+	text += "\n" + sections + "[MO]\n";
+	for (int unit = 0; unit < total; unit++) {
+		text += " Sym= A\n Ene= -1.0\n Spin= Alpha\n Occup= 2.0\n";
+		for (int i = 0; i < total; i++)
+			text += std::to_string(i + 1) + (i == unit ? " 1.0\n" : " 0.0\n");
+	}
+	const std::string path = "core_reader_test_spherical.molden";
+	std::ofstream(path, std::ios::binary) << text;
+	const bool read = Read(path, data);
+	std::remove(path.c_str());
+	return read && data.GetBasisSet() &&
+		   !data.GetCurrentFramePtr()->GetOrbitalSetVector().empty() &&
+		   data.GetCurrentFramePtr()->GetOrbitalSetVector()[0]->NumAlphaOrbs == total;
+}
+
+/// Orbitals over spherical harmonic functions are the functions the Molden format defines, for each
+/// section that asks for them, wherever the shells are Cartesian as well.
+static void CheckMolDenSphericalOrbitals() {
+	const double a = 0.8;
+	const float points[][3] = {{0.3f, -0.5f, 0.7f}, {-0.9f, 0.4f, 0.2f}, {0.6f, 0.8f, -0.4f}};
+	// The values of the unit orbitals of shells d, f, ... with the given numbers of functions.
+	auto check = [&](const std::string & name, const std::string & title,
+					 const std::string & sections, const std::string & gto,
+					 const std::vector<int> & counts, bool orca) {
+		MoleculeData data(NULL);
+		if (!ReadMolDenUnits(title, sections, gto, counts, data)) {
+			Check(false, name + ": orbitals read");
+			return;
+		}
+		const Frame & frame = *data.GetCurrentFramePtr();
+		const OrbitalRec & orbs = *frame.GetOrbitalSetVector()[0];
+		long unit = 0;
+		for (size_t shell = 0; shell < counts.size(); shell++) {
+			const int l = static_cast<int>(shell) + 2;
+			const bool spherical = counts[shell] == 2 * l + 1;
+			for (int f = 0; f < counts[shell]; f++, unit++) {
+				const int m = (f % 2) ? (f + 1) / 2 : -f / 2; // 0, +1, -1, +2, -2, ...
+				const double sign = (orca && (std::abs(m) == 3 || std::abs(m) == 4)) ? -1.0 : 1.0;
+				bool same = true;
+				for (const float * r : points) {
+					const double expected =
+						spherical ? sign * SphericalGaussian(l, m, a, r[0], r[1], r[2])
+								  : CartesianGaussian(MolDenShell(l)[f], a, r[0], r[1], r[2]);
+					const float value = CalculateMOAmplitude(
+						r[0], r[1], r[2], frame.GetAtomData(), data.GetBasisSet(),
+						orbs.Vectors.data() + unit * orbs.NumBasisFunctions, 1, false);
+					same = same && std::fabs(value - expected) < 1.0e-5;
+				}
+				Check(same, name + ": function " + std::to_string(f + 1) +
+								" of shell l = " + std::to_string(l) + " has its value");
+			}
+		}
+	};
+	const std::string one = " 1 1.00\n 0.8 1.0\n";
+	check("Molden [5D] [9G]", "test", "[5D]\n[9G]\n", one, {5, 7, 9, 11, 13}, false);
+	check("Molden [5d7f]", "test", "[5d7f]\n", one, {5, 7, 15}, false);
+	check("Molden [5D10F]", "test", "[5D10F]\n", one, {5, 10}, false);
+	check("Molden [7F]", "test", "[7F]\n", one, {6, 7}, false);
+	// Two equal primitives with coefficients that add up to 2, not 1
+	check("Molden, contractions not normalized", "test", "[5D]\n", " 2 1.00\n 0.8 1.5\n 0.8 0.5\n",
+		  {5, 7}, false);
+	check("Molden from ORCA", "Molden file created by orca_2mkl for BaseName=x",
+		  "[5D]\n[7F]\n[9G]\n", one, {5, 7, 9, 11}, true);
+
+	// ORCA's coefficients include the normalization of the primitives, exponent^((2l+3)/4) for each.
+	MoleculeData orca(NULL), plain(NULL);
+	const double low = 0.8, high = 3.0, power = 7.0 / 4.0; // a d shell
+	auto shell = [&](double c1, double c2) {
+		return " 2 1.00\n 0.8 " + std::to_string(c1) + "\n 3.0 " + std::to_string(c2) + "\n";
+	};
+	const bool read =
+		ReadMolDenUnits("created by orca_2mkl", "[5D]\n",
+						shell(0.6 * std::pow(low, power), 0.5 * std::pow(high, power)), {5},
+						orca) &&
+		ReadMolDenUnits("test", "[5D]\n", shell(0.6, 0.5), {5}, plain);
+	Check(read, "Molden from ORCA: contracted shell read");
+	if (!read) return;
+	const std::vector<float> & fromORCA = orca.GetBasisSet()->Shells[0].NormCoef;
+	const std::vector<float> & fromOther = plain.GetBasisSet()->Shells[0].NormCoef;
+	Check(std::fabs(fromORCA[0] - fromOther[0]) < 1.0e-4 &&
+			  std::fabs(fromORCA[1] - fromOther[1]) < 1.0e-4,
+		  "Molden from ORCA: the normalization of the primitives is taken out");
+}
+
 /// Orbital labels longer than GAMESS's four characters survive a Molden read and a CML round trip;
 /// longer ones than kMaxSymLabelLength are cut.
 static void CheckLongOrbitalLabels() {
@@ -741,6 +859,7 @@ int main(int argc, char ** argv) {
 	CheckOrbitalResize();
 	CheckOrbitalOwnership();
 	CheckMolDenFunctionOrder();
+	CheckMolDenSphericalOrbitals();
 	CheckLongOrbitalLabels();
 	CheckFrameMemorySetup();
 	CheckDefaultConstructedMembers();
