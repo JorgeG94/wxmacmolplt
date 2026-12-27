@@ -80,7 +80,6 @@ std::unique_ptr<OrbitalRec> MakeOrbitals(const mmp::program::OrbitalSetRecord & 
 /// What the input builder starts from.
 void SetRunOptions(const mmp::program::RunOptions & run, InputData & input) {
 	input.Data->SetTitle(run.title);
-	if (!run.pointGroup.empty()) input.Data->SetPointGroup(run.pointGroup);
 	if (!run.runType.empty()) input.Control->SetRunType(run.runType);
 	if (!run.scfType.empty()) input.Control->SetSCFType(run.scfType);
 	if (!run.ciType.empty()) input.Control->SetCIType(run.ciType);
@@ -172,6 +171,9 @@ void FileReader::AddDocument(const mmp::program::Document & document) {
 			frame->Gradient = std::make_unique<GradientData>();
 			frame->Gradient->SetVectors(std::move(vectors));
 		}
+		if (record.gradientRms) frame->SetRMSGradient(static_cast<float>(*record.gradientRms));
+		if (record.gradientMaximum)
+			frame->SetMaximumGradient(static_cast<float>(*record.gradientMaximum));
 
 		if (record.vibrations) {
 			const mmp::program::Vibrations & from = *record.vibrations;

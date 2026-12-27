@@ -1,0 +1,111 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 7
+basis: none
+
+frame 0:
+energy: -37.232267801517
+energy_value: type 1 value -37.232267801517
+time: 0 irc_point: 0
+atoms: 3
+  6 0 0 -0.0899124146
+  1 -0.892875731 1.0934574e-16 0.53528589
+  1 0.892875731 0 0.53528589
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 1:
+energy: -37.2351919061866
+energy_value: type 1 value -37.2351919061866
+time: 1 irc_point: 0
+atoms: 3
+  6 0 0 -0.20340158
+  1 -0.83864069 1.02703863e-16 0.592030466
+  1 0.83864069 -1.23140904e-33 0.592030466
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 2:
+energy: -37.238003723881
+energy_value: type 1 value -37.238003723881
+time: 2 irc_point: 0
+atoms: 3
+  6 0 0 -0.153838471
+  1 -0.862922013 1.05677472e-16 0.56724894
+  1 0.862922013 -1.49451397e-33 0.56724894
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 3:
+energy: -37.2380352916704
+energy_value: type 1 value -37.2380352916704
+time: 3 irc_point: 0
+atoms: 3
+  6 0 0 -0.158465087
+  1 -0.855024457 1.04710299e-16 0.569562256
+  1 0.855024457 -1.51461428e-33 0.569562256
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 4:
+energy: -37.2380396311957
+energy_value: type 1 value -37.2380396311957
+time: 4 irc_point: 0
+atoms: 3
+  6 0 0 -0.15870893
+  1 -0.857024312 1.04955204e-16 0.569684148
+  1 0.857024312 -1.51530663e-33 0.569684148
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 5:
+energy: -37.2380397692656
+energy_value: type 1 value -37.2380397692656
+time: 5 irc_point: 0
+atoms: 3
+  6 0 0 -0.158458769
+  1 -0.856961548 1.04947521e-16 0.569559097
+  1 0.856961548 -1.51427081e-33 0.569559097
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 6:
+energy: -37.2380397697842
+energy_value: type 1 value -37.2380397697842
+time: 6 irc_point: 0
+atoms: 3
+  6 0 0 -0.158479616
+  1 -0.856942594 1.04945205e-16 0.569569528
+  1 0.856942594 -1.51452685e-33 0.569569528
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+current_frame: 7
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE MULT=1 $END
+  |  $SYSTEM TIMLIM=600 $END
+  |  $BASIS GBASIS=MINI $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $STATPT OPTTOL=0.0001 NSTEP=20 $END
+  |  $DATA 
+  | Methylene...1-A-1 state...RHF/STO-2G
+  | C1
+  | C     6.0     0.00000     0.00000    -0.15848
+  | H     1.0    -0.85694     0.00000     0.56957
+  | H     1.0     0.85694    -0.00000     0.56957
+  |  $END

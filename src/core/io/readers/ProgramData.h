@@ -97,7 +97,6 @@ struct RunOptions {
 	std::string functional;
 	std::string ciType;
 	std::string ccType;
-	std::string pointGroup;
 	long mpLevel = 0;
 };
 
@@ -108,6 +107,8 @@ struct FrameRecord {
 	std::optional<double> energy; ///< hartree
 	std::vector<std::pair<TypeOfEnergy, double>> typedEnergies;
 	std::vector<double> gradient; ///< empty or 3 per atom, hartree/bohr
+	std::optional<double> gradientRms; ///< as the file gives it; else derived from gradient
+	std::optional<double> gradientMaximum;
 	std::optional<Vibrations> vibrations;
 	SpectrumData spectra; ///< per-atom lists for geometry's atoms
 	std::vector<OrbitalSetRecord> orbitals; ///< over the functions of the Document's basis

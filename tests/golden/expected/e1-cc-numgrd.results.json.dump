@@ -1,0 +1,98 @@
+golden_dump_version: 1
+open_result: 1
+num_frames: 6
+basis: none
+
+frame 0:
+energy: -37.2886608474491
+energy_value: type 1 value -37.2322678015269
+time: 0 irc_point: 0
+atoms: 3
+  6 0 0 -0.0899124146
+  1 -0.892875731 1.0934574e-16 0.53528589
+  1 0.892875731 0 0.53528589
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 1:
+energy: -37.2983730570621
+energy_value: type 1 value -37.2328472074849
+time: 1 irc_point: 0
+atoms: 3
+  6 0 0 -0.212271705
+  1 -0.855829239 1.04808859e-16 0.596465528
+  1 0.855829239 4.39278639e-33 0.596465528
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 2:
+energy: -37.2993164803254
+energy_value: type 1 value -37.2362766846735
+time: 2 irc_point: 0
+atoms: 3
+  6 0 0 -0.178768218
+  1 -0.875800669 1.07254647e-16 0.579713821
+  1 0.875800669 3.73272501e-33 0.579713821
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 3:
+energy: -37.2993732016017
+energy_value: type 1 value -37.2367391718412
+time: 3 irc_point: 0
+atoms: 3
+  6 0 0 -0.18347761
+  1 -0.860263228 1.0535186e-16 0.582068503
+  1 0.860263228 3.69636072e-33 0.582068503
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 4:
+energy: -37.2993959376041
+energy_value: type 1 value -37.2364722608064
+time: 4 irc_point: 0
+atoms: 3
+  6 0 0 -0.18366915
+  1 -0.865054369 1.05938603e-16 0.582164288
+  1 0.865054369 3.70711245e-33 0.582164288
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+frame 5:
+energy: -37.2993959742154
+energy_value: type 1 value -37.2364879237243
+time: 5 irc_point: 0
+atoms: 3
+  6 0 0 -0.183513492
+  1 -0.86506325 1.05939694e-16 0.582086444
+  1 0.86506325 3.70713596e-33 0.582086444
+bonds: 2
+  1 0 1
+  2 0 1
+orbital_sets: 0
+
+current_frame: 6
+grids: none
+gamess_input:
+  |  $CONTRL SCFTYP=RHF RUNTYP=OPTIMIZE CCTYP=CCSD MULT=1 $END
+  |  $SYSTEM TIMLIM=600 $END
+  |  $BASIS GBASIS=MINI $END
+  |  $SCF DIRSCF=.TRUE. $END
+  |  $STATPT OPTTOL=0.0001 NSTEP=20 $END
+  |  $DATA 
+  | Methylene...1-A-1 state...RHF/STO-2G
+  | C1
+  | C     6.0     0.00000     0.00000    -0.18351
+  | H     1.0    -0.86506     0.00000     0.58209
+  | H     1.0     0.86506     0.00000     0.58209
+  |  $END

@@ -105,15 +105,24 @@ Atoms ReadAtoms(const Json & molecule) {
 	return result;
 }
 
-/// The number of the geometry a section belongs to, from 0; the last one unless it says.
-std::size_t PointOf(const Json & section, std::size_t points, const std::string & where) {
-	if (!Member(section, "point")) return points - 1;
-	const long point = RequiredInteger(section, "point", where);
-	if (point < 1 || point > static_cast<long>(points))
-		throw Error(Format("%s belong to point %ld, but the file has %zu points.", where.c_str(),
-						   point, points));
-	return static_cast<std::size_t>(point) - 1;
-}
+/// The geometries of the run. GAMESS numbers them together with those it displaced for
+/// numerical derivatives, which are not read, so the numbers can have gaps.
+struct Points {
+	std::vector<FrameRecord> frames;
+	std::vector<long> numbers; ///< one per frame
+
+	/// The frame a section belongs to: the last one unless the section says. NULL, with the
+	/// reason logged, when that point is not one of the frames.
+	FrameRecord * Of(const Json & section, const std::string & where) {
+		if (!Member(section, "point")) return &frames.back();
+		const long number = RequiredInteger(section, "point", where);
+		const auto at = std::find(numbers.begin(), numbers.end(), number);
+		if (at != numbers.end()) return &frames[static_cast<std::size_t>(at - numbers.begin())];
+		LogMessage("%s belong to point %ld, which is not a step of the run, and were skipped.",
+				   where.c_str(), number);
+		return nullptr;
+	}
+};
 
 std::optional<TypeOfEnergy> ReferenceEnergy(const std::string & scfType, bool dft) {
 	if (dft) return TypeOfEnergy::DFTEnergy;
@@ -129,9 +138,7 @@ void AddEnergies(const Json & point, const RunOptions & run, FrameRecord & frame
 	const Json * scf = Member(point, "scf");
 	const std::optional<double> reference = scf ? Number(Member(*scf, "energy")) : std::nullopt;
 	if (reference) {
-		const std::string stated = Lowercase(Text(Member(*scf, "type")));
-		const auto type = ReferenceEnergy(stated.empty() ? Lowercase(run.scfType) : stated,
-										  !run.functional.empty());
+		const auto type = ReferenceEnergy(Lowercase(run.scfType), !run.functional.empty());
 		if (type) frame.typedEnergies.emplace_back(*type, *reference);
 	}
 	if (const Json * components = Member(point, "energy_components")) {
@@ -175,28 +182,60 @@ void AddExcitedStates(const Json & point, FrameRecord & frame) {
 	}
 }
 
-std::vector<FrameRecord> ReadPoints(const Json & root, const Atoms & atoms,
-									const RunOptions & run) {
-	const std::size_t count = atoms.elements.size();
-	std::vector<FrameRecord> frames;
-	for (const Json & point : RequiredList(root, "points", "The file")) {
-		const std::string where = Format("The coordinates of point %zu", frames.size() + 1);
-		const Json * rows = Member(point, "coordinates");
-		if (!rows) throw Error(where + " are missing.");
-		auto coordinates = Matrix(*rows, count, 3, where);
-		if (!coordinates) throw Error(where + " hold values that are not numbers.");
-		for (double & value : *coordinates) value *= kBohr2AngConversion;
-		FrameRecord frame;
-		frame.geometry.elements = atoms.elements;
-		frame.geometry.coordinates = std::move(*coordinates);
-		AddEnergies(point, run, frame);
-		const Json * gradient = Member(point, "gradient");
-		if (gradient && !gradient->is_null()) AddGradient(point, frame);
-		AddExcitedStates(point, frame);
-		frames.push_back(std::move(frame));
+/// The size of the gradient along internal coordinates, which a search goes by, stands in
+/// for that of a Cartesian one the file does not have.
+void AddGradientOf(const Json & point, FrameRecord & frame) {
+	for (const char * key : {"gradient", "internal_gradient"}) {
+		const Json * gradient = Member(point, key);
+		if (!gradient) continue;
+		if (!frame.gradientMaximum) frame.gradientMaximum = Number(Member(*gradient, "maximum"));
+		if (!frame.gradientRms) frame.gradientRms = Number(Member(*gradient, "rms"));
 	}
-	if (frames.empty()) throw Error("The run stopped before its first geometry was computed.");
-	return frames;
+	const Json * gradient = Member(point, "gradient");
+	const Json * rows = gradient ? Member(*gradient, "values") : nullptr;
+	if (!rows || rows->is_null()) return;
+	const auto values = Matrix(*rows, frame.geometry.Atoms(), 3, "The gradient");
+	if (values)
+		frame.gradient = *values;
+	else
+		LogMessage("The gradient holds values that are not numbers and was skipped.");
+}
+
+/// The atoms at the coordinates given in object.
+FrameRecord Placed(const Atoms & atoms, const Json & object, const std::string & where) {
+	const Json * rows = Member(object, "coordinates");
+	if (!rows) throw Error(where + " are missing.");
+	auto coordinates = Matrix(*rows, atoms.elements.size(), 3, where);
+	if (!coordinates) throw Error(where + " hold values that are not numbers.");
+	for (double & value : *coordinates) value *= kBohr2AngConversion;
+	FrameRecord frame;
+	frame.geometry.elements = atoms.elements;
+	frame.geometry.coordinates = std::move(*coordinates);
+	return frame;
+}
+
+Points ReadPoints(const Json & root, const Json & molecule, const Atoms & atoms,
+				  const RunOptions & run) {
+	Points result;
+	const Json * points = Member(root, "points");
+	if (points && !points->is_null()) {
+		if (!points->is_array()) throw Error("points is not a list.");
+		for (const Json & point : *points) {
+			const std::string where = Format("Point %zu", result.frames.size() + 1);
+			result.numbers.push_back(RequiredInteger(point, "number", where));
+			FrameRecord frame = Placed(atoms, point, where + ": coordinates");
+			AddEnergies(point, run, frame);
+			AddGradientOf(point, frame);
+			AddExcitedStates(point, frame);
+			result.frames.push_back(std::move(frame));
+		}
+	}
+	// A run that computed no geometry of its own still has the one it started from.
+	if (result.frames.empty()) {
+		result.frames.push_back(Placed(atoms, molecule, "The starting coordinates"));
+		result.numbers.push_back(0);
+	}
+	return result;
 }
 
 /* The order the core keeps the Cartesian functions of a shell in (BasisShell::GetLabel),
@@ -432,8 +471,7 @@ TypeOfWavefunction Wavefunction(const RunOptions & run, TypeOfOrbital type) {
 	return TypeOfWavefunction::unknownWavefunction;
 }
 
-void AddOrbitals(const Json & sets, const Basis & basis, const RunOptions & run,
-				 std::vector<FrameRecord> & frames) {
+void AddOrbitals(const Json & sets, const Basis & basis, const RunOptions & run, Points & points) {
 	if (!sets.is_array()) throw Error("orbitals is not a list.");
 	std::size_t index = 0;
 	for (const Json & entry : sets) {
@@ -448,15 +486,16 @@ void AddOrbitals(const Json & sets, const Basis & basis, const RunOptions & run,
 		if (beta && !beta->is_null()) set.beta = ReadSpin(*beta, basis, where + " (beta)");
 		if (set.alpha.count == 0) continue;
 		CountOccupied(set);
-		frames[PointOf(entry, frames.size(), where)].orbitals.push_back(std::move(set));
+		if (FrameRecord * frame = points.Of(entry, where))
+			frame->orbitals.push_back(std::move(set));
 	}
 }
 
 /// The modes come as Cartesian displacements and are kept mass-weighted, as those of a log.
-void AddNormalModes(const Json & section, const WinPrefs & prefs,
-					std::vector<FrameRecord> & frames) {
-	FrameRecord & frame = frames[PointOf(section, frames.size(), "The vibrations")];
-	const std::vector<int> & elements = frame.geometry.elements;
+void AddNormalModes(const Json & section, const WinPrefs & prefs, Points & points) {
+	FrameRecord * const frame = points.Of(section, "The vibrations");
+	if (!frame) return;
+	const std::vector<int> & elements = frame->geometry.elements;
 	const Json & listed = RequiredList(section, "frequencies", "vibrations");
 	const std::size_t modes = listed.size();
 	const std::vector<double> frequencies = OptionalNumbers(section, "frequencies", modes);
@@ -490,11 +529,13 @@ void AddNormalModes(const Json & section, const WinPrefs & prefs,
 	result.irIntensities = OptionalNumbers(section, "ir_intensities", modes);
 	result.ramanActivities = OptionalNumbers(section, "raman_activities", modes);
 	result.depolarizations = OptionalNumbers(section, "depolarizations", modes);
-	frame.vibrations = std::move(result);
+	frame->vibrations = std::move(result);
 }
 
-RunOptions ReadRun(const Json & root, const Json & molecule) {
+RunOptions ReadRun(const Json & root) {
 	RunOptions run;
+	if (Lowercase(Text(Member(root, "status"))) == "failed")
+		LogMessage("This GAMESS run failed; the file holds what it had computed.");
 	const Json * section = Member(root, "run");
 	if (!section) return run;
 	// GAMESS says NONE where a run has no such step.
@@ -505,13 +546,10 @@ RunOptions ReadRun(const Json & root, const Json & molecule) {
 	run.title = Text(Member(*section, "title"));
 	run.runType = option("type");
 	run.scfType = option("scf_type");
-	run.functional = option("dft_functional");
+	run.functional = option("dft_type");
 	run.ciType = option("ci_type");
 	run.ccType = option("cc_type");
 	run.mpLevel = std::lround(Number(Member(*section, "mp_level")).value_or(0.0));
-	run.pointGroup = Text(Member(molecule, "point_group"));
-	if (Lowercase(Text(Member(*section, "status"))) == "failed")
-		LogMessage("This GAMESS run failed; the file holds what it had computed.");
 	return run;
 }
 
@@ -532,21 +570,21 @@ Document ReadGamessResults(const std::string & text, const WinPrefs & prefs) {
 	Document document;
 	document.charge = RequiredInteger(*molecule, "charge", "molecule");
 	document.multiplicity = RequiredInteger(*molecule, "multiplicity", "molecule");
-	document.run = ReadRun(root, *molecule);
+	document.run = ReadRun(root);
 	const Atoms atoms = ReadAtoms(*molecule);
-	document.frames = ReadPoints(root, atoms, *document.run);
+	Points points = ReadPoints(root, *molecule, atoms, *document.run);
 
 	const Json * section = Member(root, "basis");
 	std::optional<Basis> basis;
 	if (section && !section->is_null()) basis = ReadBasis(*section, atoms);
 	if (basis) {
 		const Json * orbitals = Member(root, "orbitals");
-		if (orbitals && !orbitals->is_null())
-			AddOrbitals(*orbitals, *basis, *document.run, document.frames);
+		if (orbitals && !orbitals->is_null()) AddOrbitals(*orbitals, *basis, *document.run, points);
 		document.basis = std::move(basis->record);
 	}
 	const Json * vibrations = Member(root, "vibrations");
-	if (vibrations && !vibrations->is_null()) AddNormalModes(*vibrations, prefs, document.frames);
+	if (vibrations && !vibrations->is_null()) AddNormalModes(*vibrations, prefs, points);
+	document.frames = std::move(points.frames);
 	return document;
 }
 

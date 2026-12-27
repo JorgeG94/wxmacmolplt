@@ -96,3 +96,13 @@ tests/golden/inputs/terco/hcn_ts_out.json        # imaginary frequency
 tests/golden/inputs/terco/water_traj.xyz         # "E =" comment lines
 tests/golden/inputs/terco/ch2o_td_out.json       # 4 TDA singlets
 tests/golden/inputs/terco/ch2o_tdopt_out.json    # optimization of TDDFT root 1: frames from ch2o_s2_traj.xyz
+
+# personal_gamess development, 2026-12-27: the results files (JOB.results.json)
+# of GAMESS runs, whose logs give the same geometries, energies and modes.
+tests/golden/inputs/gamess-results/exam01.results.json           # RHF optimization
+tests/golden/inputs/gamess-results/exam02.results.json           # UHF gradient
+tests/golden/inputs/gamess-results/exam10.results.json           # RHF Hessian: modes, IR intensities
+tests/golden/inputs/gamess-results/exam39.results.json           # RHF, modes of methane
+tests/golden/inputs/gamess-results/mc-hess-c2h4-s0.results.json  # MCSCF Hessian at a saddle point
+tests/golden/inputs/gamess-results/e1-cc-numgrd.results.json     # CCSD(T) optimization with numerical gradients: gaps in the point numbers
+tests/golden/inputs/gamess-results/pcm-tddft-co.results.json     # TDDFT in PCM: the energy is not the SCF one

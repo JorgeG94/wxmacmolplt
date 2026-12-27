@@ -89,16 +89,18 @@ const std::string kFormat = R"("format": {"name": "gamess-results", "version": 1
 const std::string kLithiumHydride = "{" + kFormat + R"(
 	"later_key": [1, 2],
 	"run": {"title": "lithium hydride", "type": "OPTIMIZE", "scf_type": "RHF",
-		"dft_functional": "NONE", "ci_type": "NONE", "cc_type": "NONE", "mp_level": 2,
-		"status": "completed"},
-	"molecule": {"charge": 0, "multiplicity": 1, "point_group": "C2V", "atoms": [
+		"dft_type": "NONE", "ci_type": "NONE", "cc_type": "NONE", "mp_level": 2},
+	"status": "completed",
+	"molecule": {"charge": 0, "multiplicity": 1, "atoms": [
 		{"label": "LI", "atomic_number": 3, "nuclear_charge": 1.0},
 		{"label": "H", "atomic_number": 1, "nuclear_charge": 1.0}]},
 	"points": [
-		{"coordinates": [[0, 0, 0], [0, 0, 3.0]], "energy": -7.5},
-		{"coordinates": [[0, 0, 0], [0, 0, 2.0]], "energy": -8.25,
-			"scf": {"type": "RHF", "energy": -8.0}, "energy_components": {"mp2": -8.25},
-			"gradient": [[0, 0, 0.5], [0, 0, -0.5]]}],
+		{"number": 1, "coordinates": [[0, 0, 0], [0, 0, 3.0]], "energy": -7.5,
+			"internal_gradient": {"maximum": 0.75, "rms": 0.25}},
+		{"number": 4, "coordinates": [[0, 0, 0], [0, 0, 2.0]], "energy": -8.25,
+			"scf": {"method": "RHF", "energy": -8.0}, "energy_components": {"mp2": -8.25},
+			"gradient": {"maximum": 0.5, "rms": 0.3, "values": [[0, 0, 0.5], [0, 0, -0.5]]}}],
+	"displaced_points": [{"number": 2, "coordinates": [[0, 0, 0], [0, 0, 3.1]], "energy": -7}],
 	"basis": {"function_type": "cartesian",
 		"function_order": {"s": ["s"], "p": ["z", "x", "y"],
 			"d": ["zz", "yz", "yy", "zx", "yx", "xx"]},
@@ -122,17 +124,17 @@ void TestPoints() {
 	const Frame & last = *run.data.GetFrame(1);
 	CHECK(first.GetNumAtoms() == 2 && first.GetAtomType(0) == 3 && first.GetAtomType(1) == 1);
 	CHECK(Near(first.GetAtom(1).Position.z, 3.0 * kBohr2AngConversion, 1.0e-6));
-	CHECK(first.GetEnergy() == -7.5 && !first.HasGradientData());
+	CHECK(first.GetEnergy() == -7.5 && !first.GradientVectorAvailable());
 	CHECK(last.GetEnergy() == -8.25);
 	CHECK(last.GetEnergy(TypeOfEnergy::RHFEnergy) == -8.0);
 	CHECK(last.GetMP2Energy() == -8.25);
+	CHECK(first.GetMaxGradient() == 0.75f && first.GetRMSGradient() == 0.25f);
+	CHECK(last.GetMaxGradient() == 0.5f && last.GetRMSGradient() == 0.3f);
 	CPoint3D gradient;
 	CHECK(last.RetrieveAtomGradient(1, gradient) && gradient.z == -0.5f);
 
 	InputData & input = *run.data.GetInputData();
 	CHECK(std::string(input.Data->GetTitle()) == "lithium hydride");
-	CHECK(input.Data->GetPointGroup() == GAMESSPointGroup::GAMESS_CNV);
-	CHECK(input.Data->GetPointGroupOrder() == 2);
 	CHECK(input.Control->GetRunType() == TypeOfRun::OptimizeRun);
 	CHECK(input.Control->GetSCFType() == GAMESS_SCFType::GAMESS_RHF);
 	CHECK(input.Control->GetMPLevel() == 2);
@@ -179,7 +181,7 @@ std::string Hydrogen(const std::string & scf, const std::string & orbitals,
 	return "{" + kFormat + R"("run": {"scf_type": ")" + scf + R"("},
 		"molecule": {"charge": 0, "multiplicity": 1, "atoms": [
 			{"atomic_number": 1, "nuclear_charge": 1}, {"atomic_number": 1, "nuclear_charge": 1}]},
-		"points": [{"coordinates": [[0, 0, 0], [0, 0, 1.4]], "energy": -1.0)" +
+		"points": [{"number": 1, "coordinates": [[0, 0, 0], [0, 0, 1.4]], "energy": -1.0)" +
 		   more + R"(}],
 		"basis": {"function_type": "cartesian", "shells": [
 			{"atom": 1, "type": "s", "exponents": [1.0], "coefficients": [1.0]},
@@ -269,9 +271,10 @@ void TestVibrations() {
 
 /// What a run leaves out or could not compute does not keep the rest from being read.
 void TestPartial() {
-	const std::string bare = "{" + kFormat + R"("run": {"status": "failed"},
-		"molecule": {"charge": 1, "multiplicity": 2, "atoms": [{"atomic_number": 2}]},
-		"points": [{"coordinates": [[0, 0, 0]], "energy": null, "gradient": null}]})";
+	const std::string bare = "{" + kFormat + R"("status": "failed", "run": {},
+		"molecule": {"charge": 1, "multiplicity": 2, "atoms": [{"atomic_number": 2}],
+			"coordinates": [[0, 0, 1]]},
+		"points": [{"number": 1, "coordinates": [[0, 0, 0]], "energy": null, "gradient": null}]})";
 	Loaded atom(bare);
 	CHECK(atom.result > 0);
 	if (atom.result > 0) {
@@ -280,6 +283,15 @@ void TestPartial() {
 		CHECK(atom.data.GetInputData()->Control->GetCharge() == 1);
 		CHECK(atom.data.GetInputData()->Control->GetMultiplicity() == 2);
 	}
+	// Without points, the starting geometry.
+	Loaded started(Replaced(bare, "\"points\"", "\"later_points\""));
+	CHECK(started.result > 0 && started.data.GetNumFrames() == 1);
+	CHECK(Near(started.data.GetFrame(0)->GetAtom(0).Position.z, kBohr2AngConversion, 1.0e-6));
+	// Orbitals are found by the number of their point, not by its place in the list.
+	Loaded second(Replaced(kLithiumHydride, "\"point\": 1", "\"point\": 4"));
+	CHECK(second.result > 0 && second.data.GetFrame(1)->GetOrbitalSetVector().size() == 1);
+	Loaded displaced(Replaced(kLithiumHydride, "\"point\": 1", "\"point\": 2"));
+	CHECK(displaced.result > 0 && displaced.data.GetFrame(1)->GetOrbitalSetVector().empty());
 	Loaded spherical(Replaced(kLithiumHydride, "cartesian", "spherical"));
 	CHECK(spherical.result > 0 && spherical.data.GetBasisSet() == nullptr);
 	CHECK(spherical.data.GetFrame(0)->GetOrbitalSetVector().empty());
@@ -297,12 +309,12 @@ void TestRefused() {
 		{"\"version\": 1", "\"version\": 2", "version 2 of the GAMESS results format"},
 		{"\"length\": \"bohr\"", "\"length\": \"angstrom\"", "length in angstrom"},
 		{"\"atomic_number\": 3, ", "", "Atom 1 has no integer \"atomic_number\""},
-		{"[[0, 0, 0], [0, 0, 3.0]]", "[[0, 0, 0]]", "coordinates of point 1 has 1 entries"},
+		{"[[0, 0, 0], [0, 0, 3.0]]", "[[0, 0, 0]]", "Point 1: coordinates has 1 entries"},
 		{"\"yx\", \"xx\"", "\"yx\", \"yx\"", "does not name every function once"},
 		{"\"d\": [", "\"g\": [", "function_order of the d shells is missing"},
 		{"{\"atom\": 2,", "{\"atom\": 3,", "Shell 1 is on an atom"},
 		{"[100, 1, ", "[1, ", "coefficients row has 10 entries where 11"},
-		{"\"point\": 1", "\"point\": 3", "point 3, but the file has 2 points"},
+		{"\"number\": 4, ", "", "Point 2 has no integer \"number\""},
 	};
 	for (const Case & damaged : cases) {
 		Loaded run(Replaced(kLithiumHydride, damaged.what, damaged.with));
