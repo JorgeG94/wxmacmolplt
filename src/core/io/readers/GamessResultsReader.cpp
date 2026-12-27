@@ -101,7 +101,59 @@ Atoms ReadAtoms(const Json & molecule) {
 		const std::optional<double> charge = Number(Member(atom, "nuclear_charge"));
 		result.nuclearCharges.push_back(charge ? std::lround(*charge) : element);
 	}
-	if (result.elements.empty()) throw Error("The file holds no atoms.");
+	return result;
+}
+
+/// The effective fragments (EFP) of a run, whose atoms are not among those of the molecule.
+struct EffectiveFragments {
+	std::vector<std::string> names;
+	std::vector<int> elements;   ///< of the atoms of all fragments in turn
+	std::vector<long> fragments; ///< the fragment of each of these atoms, from 1
+};
+
+EffectiveFragments ReadEffectiveFragments(const Json & molecule) {
+	EffectiveFragments result;
+	const Json * list = Member(molecule, "effective_fragments");
+	if (!list || list->is_null()) return result;
+	if (!list->is_array()) throw Error("effective_fragments is not a list.");
+	for (const Json & fragment : *list) {
+		result.names.push_back(Text(Member(fragment, "name")));
+		const long number = static_cast<long>(result.names.size());
+		const std::string where = Format("Effective fragment %ld", number);
+		for (const Json & atom : RequiredList(fragment, "atoms", where)) {
+			const long charge = std::lround(Number(Member(atom, "nuclear_charge")).value_or(0.0));
+			const bool known = charge > 0 && ElementNumber(std::to_string(charge)) > 0;
+			result.elements.push_back(known ? static_cast<int>(charge) : kDummyAtom);
+			result.fragments.push_back(number);
+		}
+	}
+	return result;
+}
+
+/// The fragments of a fragment molecular orbital (FMO) run.
+Fragmentation ReadFragments(const Json & molecule, std::size_t atoms) {
+	Fragmentation result;
+	const Json * list = Member(molecule, "fragments");
+	if (!list || list->is_null()) return result;
+	if (!list->is_array()) throw Error("fragments is not a list.");
+	for (const Json & entry : *list) {
+		const std::string where = Format("Fragment %zu", result.fragments.size() + 1);
+		Fragment fragment;
+		if (Member(entry, "charge")) fragment.charge = RequiredInteger(entry, "charge", where);
+		if (Member(entry, "multiplicity"))
+			fragment.multiplicity = RequiredInteger(entry, "multiplicity", where);
+		for (const Json & atom : RequiredList(entry, "atoms", where)) {
+			const long number = atom.is_number_integer() ? atom.get<long>() : 0;
+			if (number < 1 || number > static_cast<long>(atoms))
+				throw Error(where + " has an atom that is not in the molecule.");
+			fragment.atoms.push_back(number - 1);
+		}
+		std::sort(fragment.atoms.begin(), fragment.atoms.end());
+		fragment.atoms.erase(std::unique(fragment.atoms.begin(), fragment.atoms.end()),
+							 fragment.atoms.end());
+		if (fragment.atoms.empty()) throw Error(where + " has no atoms.");
+		result.fragments.push_back(std::move(fragment));
+	}
 	return result;
 }
 
@@ -110,6 +162,8 @@ Atoms ReadAtoms(const Json & molecule) {
 struct Points {
 	std::vector<FrameRecord> frames;
 	std::vector<long> numbers; ///< one per frame
+	/// One per frame: bohr, 3 for each atom of an effective fragment; empty without them.
+	std::vector<std::vector<double>> effectiveFragments;
 
 	/// The frame a section belongs to: the last one unless the section says. NULL, with the
 	/// reason logged, when that point is not one of the frames.
@@ -213,8 +267,38 @@ FrameRecord Placed(const Atoms & atoms, const Json & object, const std::string &
 	return frame;
 }
 
+std::vector<double> EffectiveFragmentCoordinates(const Json & object, std::size_t atoms,
+												 const std::string & where) {
+	const Json * rows = Member(object, "effective_fragment_coordinates");
+	if (atoms == 0 || !rows || rows->is_null()) return {};
+	const auto coordinates = Matrix(*rows, atoms, 3, where);
+	if (!coordinates) throw Error(where + " hold values that are not numbers.");
+	return *coordinates;
+}
+
+/// Puts the atoms of the effective fragments behind the others. What the file gives per
+/// atom covers only the others, so vectors are left out, as from a log.
+void AddEffectiveFragments(const EffectiveFragments & from, Points & points) {
+	for (std::size_t i = 0; i < points.frames.size(); i++) {
+		const std::vector<double> & coordinates = points.effectiveFragments[i];
+		if (coordinates.empty()) continue;
+		FrameRecord & frame = points.frames[i];
+		Geometry & geometry = frame.geometry;
+		geometry.elements.insert(geometry.elements.end(), from.elements.begin(),
+								 from.elements.end());
+		for (double value : coordinates)
+			geometry.coordinates.push_back(value * kBohr2AngConversion);
+		frame.effectiveFragments = from.fragments;
+		frame.gradient.clear();
+		if (frame.vibrations) {
+			LogMessage("Normal modes skipped: they do not cover the effective fragments.");
+			frame.vibrations.reset();
+		}
+	}
+}
+
 Points ReadPoints(const Json & root, const Json & molecule, const Atoms & atoms,
-				  const RunOptions & run) {
+				  std::size_t effectiveAtoms, const RunOptions & run) {
 	Points result;
 	const Json * points = Member(root, "points");
 	if (points && !points->is_null()) {
@@ -227,12 +311,15 @@ Points ReadPoints(const Json & root, const Json & molecule, const Atoms & atoms,
 			AddGradientOf(point, frame);
 			AddExcitedStates(point, frame);
 			result.frames.push_back(std::move(frame));
+			result.effectiveFragments.push_back(EffectiveFragmentCoordinates(
+				point, effectiveAtoms, where + ": effective_fragment_coordinates"));
 		}
 	}
 	// A run that computed no geometry of its own still has the one it started from.
 	if (result.frames.empty()) {
 		result.frames.push_back(Placed(atoms, molecule, "The starting coordinates"));
 		result.numbers.push_back(0);
+		result.effectiveFragments.emplace_back(); // GAMESS gives them with a point only
 	}
 	return result;
 }
@@ -600,7 +687,10 @@ Document ReadGamessResults(const std::string & text, const WinPrefs & prefs) {
 	document.multiplicity = RequiredInteger(*molecule, "multiplicity", "molecule");
 	document.run = ReadRun(root);
 	const Atoms atoms = ReadAtoms(*molecule);
-	Points points = ReadPoints(root, *molecule, atoms, *document.run);
+	const EffectiveFragments effective = ReadEffectiveFragments(*molecule);
+	Points points = ReadPoints(root, *molecule, atoms, effective.elements.size(), *document.run);
+	const Fragmentation fragments = ReadFragments(*molecule, atoms.elements.size());
+	for (FrameRecord & frame : points.frames) frame.fragments = fragments;
 
 	const Json * section = Member(root, "basis");
 	std::optional<Basis> basis;
@@ -613,6 +703,10 @@ Document ReadGamessResults(const std::string & text, const WinPrefs & prefs) {
 	}
 	const Json * vibrations = Member(root, "vibrations");
 	if (vibrations && !vibrations->is_null()) AddNormalModes(*vibrations, prefs, points);
+	AddEffectiveFragments(effective, points);
+	for (const FrameRecord & frame : points.frames)
+		if (frame.geometry.Atoms() == 0) throw Error("The file holds no atoms.");
+	document.effectiveFragmentNames = effective.names;
 	document.frames = std::move(points.frames);
 	return document;
 }

@@ -125,6 +125,7 @@ long FileReader::OpenProgramFile(BufferFile * Buffer, TextFileType type) {
 
 void FileReader::AddDocument(const mmp::program::Document & document) {
 	if (document.basis) MainData->Basis = MakeBasis(*document.basis);
+	MainData->FragmentNames = document.effectiveFragmentNames;
 	long index = 0;
 	for (const mmp::program::FrameRecord & record : document.frames) {
 		const long atoms = static_cast<long>(record.geometry.Atoms());
@@ -143,6 +144,10 @@ void FileReader::AddDocument(const mmp::program::Document & document) {
 			MainData->MaxSize = std::max({MainData->MaxSize, std::fabs(position.x),
 										  std::fabs(position.y), std::fabs(position.z)});
 		}
+		const long quantumAtoms = atoms - static_cast<long>(record.effectiveFragments.size());
+		for (long i = quantumAtoms; i < atoms; i++)
+			frame->Atoms[static_cast<size_t>(i)].SetFragmentNumber(
+				record.effectiveFragments[static_cast<size_t>(i - quantumAtoms)]);
 		if (Prefs->GetAutoBond()) frame->SetBonds(Prefs, false, ProgressInd);
 		// The listed bonds need not be all of them (metalquicha names those
 		// between fragments), so they amend the automatic ones.

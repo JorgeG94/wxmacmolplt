@@ -260,6 +260,41 @@ void TestStates() {
 	CHECK(Near(states[0].energyEv, 13.605693, 1.0e-6) && states[0].oscillatorStrength == 0.25);
 }
 
+/// An H2 beside a water that is an effective fragment, with the two H as FMO fragments.
+void TestFragments() {
+	const std::string fragments = R"("effective_fragments": [
+		{"name": "BARE", "atoms": [{"label": "X", "nuclear_charge": 0}]},
+		{"name": "WATER", "atoms": [{"label": "O1", "nuclear_charge": 8}, {"nuclear_charge": 1},
+			{"nuclear_charge": 1}]}],
+		"fragments": [{"name": "a", "charge": 1, "atoms": [2]}, {"charge": 0, "atoms": [1]}],
+		"atoms": [)";
+	const std::string places = R"("gradient": {"maximum": 0.5, "rms": 0.25,
+		"values": [[0, 0, 0.5], [0, 0, -0.5]]}, "effective_fragment_coordinates": [
+		[9, 0, 0], [5, 0, 0], [5, 1.5, 1], [5, -1.5, 1]], "energy": -1.0)";
+	const std::string file = Replaced(Replaced(Hydrogen("RHF", "[]"), "\"atoms\": [", fragments),
+									  "\"energy\": -1.0", places);
+	Loaded run(file);
+	CHECK(run.result > 0);
+	if (run.result <= 0) return;
+	const Frame & frame = *run.data.GetFrame(0);
+	CHECK(frame.GetNumAtoms() == 6);
+	if (frame.GetNumAtoms() != 6) return;
+	CHECK(!frame.GetAtom(1).IsEffectiveFragment());
+	CHECK(frame.GetAtom(2).GetFragmentNumber() == 1 && frame.GetAtom(3).IsEffectiveFragment());
+	CHECK(frame.GetAtom(3).GetFragmentNumber() == 2 && frame.GetAtomType(3) == 8);
+	CHECK(Near(frame.GetAtom(3).Position.x, 5 * kBohr2AngConversion, 1.0e-6));
+	CHECK(run.data.GetFragmentNames() == std::vector<std::string>({"BARE", "WATER"}));
+	CHECK(run.data.GetBasisSet() && run.data.GetBasisSet()->GetNumShells() == 2);
+	// The gradient does not cover the fragments, so only its size is kept.
+	CHECK(!frame.GradientVectorAvailable() && frame.GetMaxGradient() == 0.5f);
+	const auto & groups = frame.GetFrameFragmentation().fragments;
+	CHECK(groups.size() == 2 && groups[0].atoms == std::vector<long>({1}) && groups[0].charge == 1);
+	Loaded outside(Replaced(file, "\"atoms\": [2]", "\"atoms\": [3]"));
+	CHECK(outside.result <= 0);
+	Loaded incomplete(Replaced(file, "[9, 0, 0], ", ""));
+	CHECK(incomplete.result <= 0);
+}
+
 void TestVibrations() {
 	const std::string modes = R"("vibrations": {"frequencies": [-50.5, 4400.0],
 		"symmetries": ["B1", "A1"], "reduced_masses": [1.0, 2.0], "ir_intensities": [0.5, 0.0],
@@ -358,6 +393,7 @@ int main(int argc, char ** argv) {
 	TestBasisAndOrbitals();
 	TestOccupations();
 	TestStates();
+	TestFragments();
 	TestVibrations();
 	TestPartial();
 	TestRefused();
