@@ -220,6 +220,9 @@ class MoleculeData {
 		void SymmetrizeCoordinates(bool selected_only = false);
 		bool SetScreenPlane(CPoint3D *Points);
 		void LinearLeastSquaresFit(Progress * lProgress);
+		/// Moves the current frame, and all that goes with it, as a rigid body as close to target as
+		/// it gets. @pre both have the same number of atoms, and any.
+		void SuperimposeCurrentFrame(const Frame & target);
 		void CreateLLM(long NumPts, WinPrefs * Prefs);
 		void CreateInternalLLM(long NumPts, WinPrefs * Prefs);
 		// routines to get/set the current/active frame

@@ -49,6 +49,32 @@ CPoint3D DirectionOf(CPoint3D v) {
 
 } // namespace
 
+CPoint3D PlaceByInternals(const CPoint3D & bonded, const CPoint3D & angleAtom,
+						  const CPoint3D * dihedralAtom, double length, double angle,
+						  double dihedral, const CPoint3D & onSide) {
+	const double DegToRad = acos(-1.0) / 180.0;
+	const CPoint3D axis = DirectionOf(bonded - angleAtom);
+	//inPlane and normal are perpendicular to the axis, along dihedrals of 0 and 90 degrees
+	CPoint3D inPlane, normal;
+	bool plane = false;
+	if (dihedralAtom) {
+		const CPoint3D toAngle = DirectionOf(angleAtom - *dihedralAtom);
+		CrossProduct3D(&toAngle, &axis, &normal);
+		plane = normal.Magnitude() > kLinearSine;
+	}
+	if (plane) {
+		Normalize3D(&normal);
+		CrossProduct3D(&normal, &axis, &inPlane);
+	} else {
+		inPlane = PerpendicularTo(axis, onSide - bonded);
+		CrossProduct3D(&axis, &inPlane, &normal);
+	}
+	const double sine = sin(angle * DegToRad);
+	return bonded - axis * static_cast<float>(length * cos(angle * DegToRad)) +
+		   inPlane * static_cast<float>(length * sine * cos(dihedral * DegToRad)) +
+		   normal * static_cast<float>(length * sine * sin(dihedral * DegToRad));
+}
+
 Internals::Internals(void) {
 }
 Internals::Internals(Internals * copy) {
@@ -325,16 +351,15 @@ void MOPacInternals::UpdateInternalValuesAtom(MoleculeData * MainData, long theA
 void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * Prefs,
 		long ChangedAtom) {
 	Frame * lFrame = MainData->GetCurrentFramePtr();
-	double DegToRad = acos(-1.0)/180.0;
 
+	const long atoms = lFrame->GetNumAtoms();
+	if (atoms < 2) return;
 	if (3 * lFrame->GetNumAtoms() > Count) {
 		MMP_LOG_WARNING(
 			"The z-matrix has %ld atoms and the molecule %ld; its coordinates are unchanged.",
 			Count / 3, lFrame->GetNumAtoms());
 		return;
 	}
-	const long atoms = lFrame->GetNumAtoms();
-	if (atoms < 2) return;
 	//The atoms before the changed one stay. The rest are placed one by one from there, so
 	//what the coordinates leave open (the side of a line an atom is on) stays as it was.
 	std::vector<mpAtom> tempAtoms(static_cast<size_t>(atoms));
@@ -350,31 +375,12 @@ void MOPacInternals::InternalsToCartesians(MoleculeData * MainData, WinPrefs * P
 			tempAtoms[1].Position = first + DirectionOf(old - first) * static_cast<float>(length);
 			continue;
 		}
-		const CPoint3D & bonded = tempAtoms[ConnectionAtoms[3 * i]].Position;
-		const CPoint3D & angleAtom = tempAtoms[ConnectionAtoms[3 * i + 1]].Position;
-		const CPoint3D axis = DirectionOf(bonded - angleAtom);
-		//inPlane and normal are perpendicular to the axis, along dihedrals of 0 and 90 degrees
-		CPoint3D inPlane, normal;
-		double dihedral = 0.0;
-		bool plane = false;
-		if (i > 2) {
-			dihedral = Values[3 * i + 2] * DegToRad;
-			const CPoint3D toAngle =
-				DirectionOf(angleAtom - tempAtoms[ConnectionAtoms[3 * i + 2]].Position);
-			CrossProduct3D(&toAngle, &axis, &normal);
-			plane = normal.Magnitude() > kLinearSine;
-		}
-		if (plane) {
-			Normalize3D(&normal);
-			CrossProduct3D(&normal, &axis, &inPlane);
-		} else { //the third atom, or one whose three reference atoms are in a line
-			inPlane = PerpendicularTo(axis, old - bonded);
-			CrossProduct3D(&axis, &inPlane, &normal);
-		}
-		const double angle = Values[3 * i + 1] * DegToRad;
-		tempAtoms[i].Position = bonded - axis * static_cast<float>(length * cos(angle)) +
-								inPlane * static_cast<float>(length * sin(angle) * cos(dihedral)) +
-								normal * static_cast<float>(length * sin(angle) * sin(dihedral));
+		const CPoint3D * dihedralAtom =
+			(i > 2) ? &tempAtoms[ConnectionAtoms[3 * i + 2]].Position : nullptr;
+		tempAtoms[i].Position =
+			PlaceByInternals(tempAtoms[ConnectionAtoms[3 * i]].Position,
+							 tempAtoms[ConnectionAtoms[3 * i + 1]].Position, dihedralAtom, length,
+							 Values[3 * i + 1], (i > 2) ? Values[3 * i + 2] : 0.0, old);
 	}
 	//rotate/translate the new coordinates to match the existing coords
 	if (ChangedAtom < 4)

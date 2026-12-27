@@ -40,6 +40,8 @@ class EnergyPlotDialog;
 class FrequenciesDialog;
 class SpectraDialog;
 class FragmentsDialog;
+class ZMatrixDialog;
+class TransitionStateDialog;
 class OrbitalsDialog;
 class SurfacesWindow;
 class InputBuilderFrame;
@@ -127,6 +129,8 @@ enum MMP_EventID {
 	MMP_SPECTRAWINDOW,
 	MMP_FRAGMENTSWINDOW,
 	MMP_ORBITALSWINDOW,
+	MMP_ZMATRIXWINDOW,
+	MMP_TRANSITIONSTATEWINDOW,
 	MMP_INPUTBUILDERWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
@@ -272,6 +276,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		wxMenu		*menuPointGroup;
 		wxMenu		*menuPGOrder;
 		wxMenu		*menuWindow;
+		wxMenu * menuWorkflows;
 		wxMenu		*menuHelp;
 
 		wxString		currFilePath;
@@ -301,6 +306,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		SpectraDialog * spectraWindow;
 		FragmentsDialog * fragmentsWindow = nullptr;
 		OrbitalsDialog * orbitalsWindow = nullptr;
+		ZMatrixDialog * zMatrixWindow = nullptr;
+		TransitionStateDialog * transitionStateWindow = nullptr;
 		SurfacesWindow		*surfacesWindow;
 		InputBuilderFrame * inputBuilderWindow;
 		setPreference		*prefsDlg;
@@ -316,6 +323,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		bool mColorByFragment = false;
 		std::vector<long> mPickedFragments;
 		std::vector<long> mHaloAtoms;
+		std::vector<long> mReferenceAtoms;        ///< of the Z-Matrix window, before mHaloAtoms
+		std::vector<SceneColor> mReferenceColors; ///< one for each of mReferenceAtoms
 		bool stale_click;
 		wxToolBar *toolbar;
 		bool mAltModifyingToolBar;
@@ -596,6 +605,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void OnOrbitalsWindowUpdate(wxUpdateUIEvent & event);
 		void menuWindowInput_builder(wxCommandEvent &event);
 		void menuWindowSurfaces(wxCommandEvent &event);
+		void menuWindowZMatrix(wxCommandEvent & event);
+		void menuWindowTransitionState(wxCommandEvent & event);
 		void menuWindowZMatrixCalc(wxCommandEvent &event);
 		void KeyHandler(wxKeyEvent &event);
 		/**
@@ -612,6 +623,17 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseFragmentsWindow();
 		/// Closes the Orbitals window; the orbital stays, as a surface of the frame.
 		void CloseOrbitalsWindow();
+		void CloseZMatrixWindow();
+		void CloseTransitionStateWindow();
+		/// Shows the toolbar and the build palette, and picks the Edit tool.
+		void StartDrawing();
+		/// Shows the toolbar and picks the Select tool.
+		void StartSelecting();
+		/// Deletes these frames of the molecule, but never its last one, and all that could be
+		/// undone. The caller shows a frame that is left (ResetAllWindows).
+		void RemoveFrames(const std::vector<const Frame *> & frames);
+		/// Opens the Input Builder, set to search for a transition state from the current frame.
+		void SetUpSaddleSearch();
 		/// Redraws after the Orbitals window changed its surface.
 		void OrbitalSurfaceChanged();
 		/// Opens the Surfaces window at the page of this surface of the frame.
@@ -723,9 +745,12 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		/// Rings these atoms of the current frame (SceneDisplayState::
 		/// haloAtoms), or none, and has the canvas repainted if that is a change.
 		void ShowAtomHalos(const std::vector<long> & atoms);
+		/// As ShowAtomHalos and beside its atoms, with a colour for each atom.
+		void ShowReferenceAtoms(const std::vector<long> & atoms,
+								const std::vector<SceneColor> & colors);
 		void SelectionChanged(bool mode);
-		/// Tells the Spectra window alone that the selected atoms changed, for
-		/// the Coordinates window, whose grid SelectionChanged would rewrite.
+		/// Tells only the Spectra, Z-Matrix and Transition State Setup windows that the selected
+		/// atoms changed, for the Coordinates window, whose grid SelectionChanged would rewrite.
 		void UpdateSpectraSelection();
 
 		bool IsRotating();

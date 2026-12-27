@@ -129,6 +129,12 @@ int main(int argc, char ** argv) {
 	Check(outside, "a halo is around its atom and larger");
 	Check(!ringed.atoms[1].subdued && ringed.Dump().find("atom_halo 2 ") != std::string::npos,
 		  "halos subdue nothing and are in the dump");
+	SceneDisplayState colored = state;
+	colored.haloColors = {SceneColor{0.0f, 1.0f, 0.0f, 1.0f}}; // of atom 2, asked for first
+	const Scene twoColors = SceneBuilder::BuildMolecularGeometry(data, *gPreferences, colored);
+	Check(twoColors.atomHalos[1].color == colored.haloColors[0] &&
+			  twoColors.atomHalos[0].color == ringed.atomHalos[0].color,
+		  "a halo has the colour given for its atom, or the usual one");
 	WinPrefs wire = *gPreferences;
 	wire.DrawWireFrame(true);
 	const Scene thin = SceneBuilder::BuildMolecularGeometry(data, wire, state);

@@ -24,6 +24,7 @@
 #include "Camera.h"
 #include "Progress.h"
 #include "Prefs.h"
+#include "ReactionPath.h"
 #include "SurfaceTypes.h"
 #include "myFiles.h"
 #include "StringFormat.h"
@@ -604,6 +605,14 @@ CleanUpAndExit:		//Clean up the RotCoords Array...
 FrameIncorrect:		//Incorrect frame list for this routine: throw up an error and exit
 	MessageAlert(kFramesDiffer);
 } /*LinearLeastSquaresFit*/
+void MoleculeData::SuperimposeCurrentFrame(const Frame & target) {
+	std::vector<CPoint3D> points, targets;
+	for (const mpAtom & atom : cFrame->Atoms) points.push_back(atom.Position);
+	for (const mpAtom & atom : target.Atoms) targets.push_back(atom.Position);
+	Matrix4D transform;
+	mmp::Superposition(points, targets, transform);
+	TransformCurrentFrame(transform, CPoint3D(0.0f, 0.0f, 0.0f));
+}
 bool MoleculeData::OrbSurfacePossible(void) const {
 	bool result = false;
 	if (Basis) result = true;

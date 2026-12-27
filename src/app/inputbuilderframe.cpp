@@ -83,6 +83,7 @@ void InputBuilderFrame::Choose(Choice choice) {
 		if (!gamess_) {
 			gamess_ = new InputBuilderWindow(this, molecule_);
 			GetSizer()->Add(gamess_, 1, wxEXPAND);
+			if (saddleSearch_) gamess_->SetUpSaddleSearch();
 		}
 		next = gamess_;
 	} else {
@@ -90,6 +91,7 @@ void InputBuilderFrame::Choose(Choice choice) {
 		if (!programs_) {
 			programs_ = new ProgramInputDialog(this, molecule_, program);
 			GetSizer()->Add(programs_, 1, wxEXPAND);
+			if (saddleSearch_) programs_->SetUpSaddleSearch();
 		} else {
 			programs_->SetProgram(program);
 		}
@@ -186,6 +188,12 @@ void InputBuilderFrame::GamessFitted() {
 
 void InputBuilderFrame::FrameChanged() {
 	if (programs_) programs_->FrameChanged();
+}
+
+void InputBuilderFrame::SetUpSaddleSearch() {
+	saddleSearch_ = true;
+	if (gamess_) gamess_->SetUpSaddleSearch();
+	if (programs_) programs_->SetUpSaddleSearch();
 }
 
 void InputBuilderFrame::UpdateWindowTitle() {
