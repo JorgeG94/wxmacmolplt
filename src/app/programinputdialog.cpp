@@ -1524,11 +1524,17 @@ void ProgramInputDialog::OnTask(wxCommandEvent & WXUNUSED(event)) {
 }
 
 void ProgramInputDialog::SetUpSaddleSearch() {
-	wantedTask_ = InputTask::Optimize;
+	wantedTask_ = InputTask::OptimizeAndFrequencies; // ShowProgram falls back to the first
 	targetChoice_->SetSelection(1); // the transition state
 	// Cartesian P-RFO tends to follow a rotation (CheckProgramInput); HDLC also suits a
 	// structure that is coming apart
 	if (coordinatesChoice_->GetSelection() == 0) coordinatesChoice_->SetSelection(1);
+	ShowProgram();
+	Rebuild();
+}
+
+void ProgramInputDialog::SetUpFrequencies() {
+	wantedTask_ = InputTask::Frequencies;
 	ShowProgram();
 	Rebuild();
 }

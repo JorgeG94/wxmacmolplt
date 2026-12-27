@@ -46,8 +46,11 @@ public:
 	/// Takes the geometry, charge and multiplicity of the current frame again.
 	/// Call after anything that changes the frame or its atoms.
 	void FrameChanged();
-	/// Chooses the optimization to a transition state.
+	/// Chooses the optimization to a transition state, and the frequencies after it if the
+	/// program does both in one run.
 	void SetUpSaddleSearch();
+	/// Chooses the frequencies of the structure as it is.
+	void SetUpFrequencies();
 	/// Call when the molecule's file name changes: the input files are named
 	/// after it, and terco's .toml names its .xyz.
 	void FileNameChanged();
