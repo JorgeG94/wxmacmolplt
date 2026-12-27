@@ -186,6 +186,14 @@ const char * CML_convert(MMP_NameSpace t)
 			return "CCSD Energy";
 		case MMP_CCSDTEnergy:
 			return "CCSD(T) Energy";
+		case MMP_ROHFEnergy:
+			return "ROHF Energy";
+		case MMP_GVBEnergy:
+			return "GVB Energy";
+		case MMP_MCSCFEnergy:
+			return "MCSCF Energy";
+		case MMP_CIEnergy:
+			return "CI Energy";
 		default:
             return "invalid";
     }

@@ -82,6 +82,10 @@ enum MMP_NameSpace { // MacMolPlt specific XML tags
 	MMP_DFTEnergy,
 	MMP_CCSDEnergy,
 	MMP_CCSDTEnergy,
+	MMP_ROHFEnergy,
+	MMP_GVBEnergy,
+	MMP_MCSCFEnergy,
+	MMP_CIEnergy,
 
 	NumberMMPNames
 };

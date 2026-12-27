@@ -650,6 +650,26 @@ bool Frame::ReadCMLMolecule(XMLElement * mol) {
 														SetEnergy(temp,
 																  TypeOfEnergy::CCSDPTPEnergy);
 												} break;
+												case MMP_ROHFEnergy: {
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														SetEnergy(temp, TypeOfEnergy::ROHFEnergy);
+												} break;
+												case MMP_GVBEnergy: {
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														SetEnergy(temp, TypeOfEnergy::GVBEnergy);
+												} break;
+												case MMP_MCSCFEnergy: {
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														SetEnergy(temp, TypeOfEnergy::MCSCFEnergy);
+												} break;
+												case MMP_CIEnergy: {
+													double temp;
+													if (listChild->getDoubleValue(temp))
+														SetEnergy(temp, TypeOfEnergy::CIEnergy);
+												} break;
 												case MMP_Time:
 												{
 													double temp;
