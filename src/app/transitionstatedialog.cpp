@@ -5,31 +5,27 @@
 
 #include "wx/wx.h"
 
-#include "FileReader.h"
 #include "Fragmentation.h"
 #include "Frame.h"
 #include "GeometryCleanup.h"
 #include "MolDisplayWin.h"
 #include "MoleculeData.h"
-#include "Progress.h"
 #include "WxCoreConvert.h"
 #include "transitionstatedialog.h"
+#include "workflowcontrols.h"
 
 #include <wx/spinctrl.h>
 
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <initializer_list>
 #include <iterator>
+#include <memory>
 #include <optional>
 
 namespace {
 
-const int kTextWidth = 560;
 const int kMostPoints = 99;
-/// Bonds named one by one; the rest are only counted.
-const std::size_t kNamedBonds = 6;
 /// More bonds changed than this suggests that the atoms are in another order.
 const std::size_t kManyChanges = 6;
 
@@ -43,15 +39,6 @@ bool Coincide(const Frame & a, const Frame & b) {
 					  b.GetAtoms().end(), [](const mpAtom & one, const mpAtom & other) {
 						  return (one.Position - other.Position).Magnitude() < 1.0e-3f;
 					  });
-}
-
-wxString NamedList(const std::vector<wxString> & names) {
-	wxString text;
-	for (std::size_t i = 0; i < names.size() && i < kNamedBonds; i++)
-		text += (i ? wxT(", ") : wxT("")) + names[i];
-	if (names.size() > kNamedBonds)
-		text += wxString::Format(_(" and %zu more"), names.size() - kNamedBonds);
-	return text;
 }
 
 } // namespace
@@ -116,8 +103,9 @@ void TransitionStateDialog::CreateControls() {
 	CreatePathControls(outer);
 	CreateGuessControls(outer);
 	// Three lines high, so that a message does not change the window
-	message_ = new wxStaticText(panel_, wxID_ANY, wxEmptyString, wxDefaultPosition,
-								wxSize(kTextWidth, 3 * (GetCharHeight() + 5)), wxST_NO_AUTORESIZE);
+	message_ =
+		new wxStaticText(panel_, wxID_ANY, wxEmptyString, wxDefaultPosition,
+						 wxSize(kWorkflowTextWidth, 3 * (GetCharHeight() + 5)), wxST_NO_AUTORESIZE);
 	outer->Add(message_, 0, wxEXPAND | wxALL, 10);
 
 	wxBoxSizer * frameSizer = new wxBoxSizer(wxVERTICAL);
@@ -125,49 +113,8 @@ void TransitionStateDialog::CreateControls() {
 	SetSizer(frameSizer);
 }
 
-namespace {
-
-/// The box of one step: rows of controls below each other.
-class Step {
-public:
-	Step(wxWindow * panel, wxSizer * sizer, const wxString & title)
-		: box_(new wxStaticBoxSizer(wxVERTICAL, panel, title)) {
-		sizer->Add(box_, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 6);
-	}
-	wxWindow * Parent() const { return box_->GetStaticBox(); }
-
-	wxStaticText * Text(int lines) {
-		wxStaticText * text = new wxStaticText(
-			Parent(), wxID_ANY, wxEmptyString, wxDefaultPosition,
-			wxSize(kTextWidth, lines * (Parent()->GetCharHeight() + 5)), wxST_NO_AUTORESIZE);
-		box_->Add(text, 0, wxEXPAND | wxALL, 4);
-		return text;
-	}
-	void Row(std::initializer_list<wxWindow *> controls) {
-		wxBoxSizer * row = new wxBoxSizer(wxHORIZONTAL);
-		for (wxWindow * control : controls)
-			row->Add(control, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-		box_->Add(row, 0, wxEXPAND | wxALL, 4);
-	}
-	void Wide(wxWindow * control) { box_->Add(control, 0, wxEXPAND | wxLEFT | wxRIGHT, 4); }
-
-	wxButton * Button(const wxString & label, const wxString & tip) const {
-		wxButton * button = new wxButton(Parent(), wxID_ANY, label);
-		button->SetToolTip(tip);
-		return button;
-	}
-	wxStaticText * Label(const wxString & label) const {
-		return new wxStaticText(Parent(), wxID_ANY, label);
-	}
-
-private:
-	wxStaticBoxSizer * box_; ///< owned by the sizer it is in
-};
-
-} // namespace
-
 void TransitionStateDialog::CreateReactantControls(wxSizer * sizer) {
-	Step step(panel_, sizer, _("1. Reactant"));
+	WorkflowStep step(panel_, sizer, _("1. Reactant"));
 	reactantText_ = step.Text(1);
 	showReactant_ = step.Button(_("Show"), _("Show the reactant in the molecule window"));
 	wxButton * draw = step.Button(_("Draw"), _("Show the reactant with the tools to draw it"));
@@ -182,7 +129,7 @@ void TransitionStateDialog::CreateReactantControls(wxSizer * sizer) {
 }
 
 void TransitionStateDialog::CreateProductControls(wxSizer * sizer) {
-	Step step(panel_, sizer, _("2. Product"));
+	WorkflowStep step(panel_, sizer, _("2. Product"));
 	productText_ = step.Text(1);
 	copyReactant_ = step.Button(_("Start from Reactant"),
 								_("Copy the reactant, to change its bonds and clean it up. Its "
@@ -226,7 +173,7 @@ void TransitionStateDialog::CreateProductControls(wxSizer * sizer) {
 }
 
 void TransitionStateDialog::CreatePathControls(wxSizer * sizer) {
-	Step step(panel_, sizer, _("3. Path"));
+	WorkflowStep step(panel_, sizer, _("3. Path"));
 	pointsSpin_ = new wxSpinCtrl(step.Parent(), wxID_ANY, wxEmptyString, wxDefaultPosition,
 								 wxDefaultSize, wxSP_ARROW_KEYS, 1, kMostPoints, 9);
 	pointsSpin_->SetToolTip(_("How many structures to make between the reactant and the product"));
@@ -247,7 +194,7 @@ void TransitionStateDialog::CreatePathControls(wxSizer * sizer) {
 }
 
 void TransitionStateDialog::CreateGuessControls(wxSizer * sizer) {
-	Step step(panel_, sizer, _("4. Transition state guess"));
+	WorkflowStep step(panel_, sizer, _("4. Transition state guess"));
 	slider_ = new wxSlider(step.Parent(), wxID_ANY, 0, 0, 1);
 	slider_->SetToolTip(_("Go along the path, from the reactant to the product"));
 	step.Wide(slider_);
@@ -255,17 +202,19 @@ void TransitionStateDialog::CreateGuessControls(wxSizer * sizer) {
 	saddleSearch_ =
 		step.Button(_("Set Up Saddle Search..."),
 					_("Open the Input Builder on the structure shown, set to search for a "
-					  "transition state"));
-	step.Row({saddleSearch_});
+					  "transition state and compute its frequencies"));
+	confirm_ = step.Button(
+		_("Confirm..."), _("Check the transition state found: whether its imaginary mode connects "
+						   "the reactant and the product"));
+	step.Row({saddleSearch_, confirm_});
 	slider_->Bind(wxEVT_SLIDER, &TransitionStateDialog::OnSlider, this);
 	saddleSearch_->Bind(wxEVT_BUTTON, &TransitionStateDialog::OnSaddleSearch, this);
+	confirm_->Bind(wxEVT_BUTTON,
+				   [this](wxCommandEvent &) { parent_->ConfirmTransition(reactant_, product_); });
 }
 
 long TransitionStateDialog::Find(const Frame * frame) const {
-	const MoleculeData & data = *parent_->GetData();
-	for (long i = 0; frame && i < data.GetNumFrames(); i++)
-		if (data.GetFrame(i) == frame) return i;
-	return -1;
+	return FrameIndex(*parent_->GetData(), frame);
 }
 
 long TransitionStateDialog::FramesBetween() const {
@@ -289,24 +238,6 @@ bool TransitionStateDialog::PathIsStale() const {
 
 bool TransitionStateDialog::CanCleanUp(const Frame * frame) const {
 	return frame && !parent_->InSymmetryEditMode() && mmp::CanCleanUpGeometry(*frame);
-}
-
-wxString TransitionStateDialog::AtomName(const Frame & frame, long atom) const {
-	return AtomLabel(parent_->GetPrefs(), frame.GetAtomType(atom) - 1).Trim() +
-		   wxString::Format(wxT("%ld"), atom + 1);
-}
-
-wxString TransitionStateDialog::Describe(const Frame * frame) const {
-	if (!frame) return wxEmptyString;
-	const long atoms = frame->GetNumAtoms();
-	wxString text = wxString::Format(_("Frame %ld: "), Find(frame) + 1);
-	if (atoms == 0) return text + _("no atoms yet");
-	std::vector<int> elements;
-	for (const mpAtom & atom : frame->GetAtoms()) elements.push_back(atom.GetType());
-	text += wxString::FromUTF8(mmp::HillFormula(elements).c_str()) + wxT(", ") +
-			wxString::Format(wxPLURAL("%ld atom", "%ld atoms", atoms), atoms);
-	if (frame == parent_->GetData()->GetCurrentFramePtr()) text += _(" (shown)");
-	return text;
 }
 
 wxString TransitionStateDialog::PathProblem() const {
@@ -336,8 +267,8 @@ wxString TransitionStateDialog::ChangesText() const {
 	std::vector<wxString> broken, formed;
 	for (const mmp::BondChange & change : changes)
 		(change.forms ? formed : broken)
-			.push_back(AtomName(*reactant_, change.atom1) + wxT("-") +
-					   AtomName(*reactant_, change.atom2));
+			.push_back(AtomName(*parent_->GetPrefs(), *reactant_, change.atom1) + wxT("-") +
+					   AtomName(*parent_->GetPrefs(), *reactant_, change.atom2));
 	wxString text;
 	if (!broken.empty()) text += _("Breaks ") + NamedList(broken) + wxT(". ");
 	if (!formed.empty()) text += _("Forms ") + NamedList(formed) + wxT(". ");
@@ -360,7 +291,8 @@ wxString TransitionStateDialog::GuessText() const {
 		const float length =
 			(frame.GetAtom(change.atom1).Position - frame.GetAtom(change.atom2).Position)
 				.Magnitude();
-		bonds.push_back(AtomName(frame, change.atom1) + wxT("-") + AtomName(frame, change.atom2) +
+		bonds.push_back(AtomName(*parent_->GetPrefs(), frame, change.atom1) + wxT("-") +
+						AtomName(*parent_->GetPrefs(), frame, change.atom2) +
 						wxString::Format(wxT(" %.2f "), length) + wxString::FromUTF8("\xC3\x85") +
 						(change.forms ? _(" (forms)") : _(" (breaks)")));
 	}
@@ -374,17 +306,18 @@ void TransitionStateDialog::ShowState() {
 	const long between = FramesBetween();
 	const auto wrapped = [](wxStaticText * text, const wxString & label) {
 		text->SetLabel(label);
-		text->Wrap(std::max(text->GetSize().GetWidth(), kTextWidth));
+		text->Wrap(std::max(text->GetSize().GetWidth(), kWorkflowTextWidth));
 	};
 
 	reactantText_->SetLabel(reactant_
-								? Describe(reactant_)
+								? DescribeFrame(*parent_->GetData(), reactant_)
 								: wxString(_("None: show its frame and press Use Frame Shown")));
 	showReactant_->Enable(reactant_ && reactant_ != shown);
 	cleanReactant_->Enable(CanCleanUp(reactant_));
 	useAsReactant_->Enable(reactant_ != shown);
 
-	productText_->SetLabel(product_ ? Describe(product_) : wxString(_("None yet")));
+	productText_->SetLabel(product_ ? DescribeFrame(*parent_->GetData(), product_)
+									: wxString(_("None yet")));
 	for (wxButton * button : {copyReactant_, drawProduct_, openProduct_})
 		button->Enable(hasReactant);
 	useAsProduct_->Enable(product_ != shown && reactant_ != shown);
@@ -413,6 +346,7 @@ void TransitionStateDialog::ShowState() {
 	wrapped(guessText_, GuessText());
 	const long at = Find(shown);
 	saddleSearch_->Enable(between > 0 && at > Find(reactant_) && at < Find(product_));
+	confirm_->Enable(problem.empty() && mmp::SameAtoms(*reactant_, *product_));
 	ShowBondChoice();
 }
 
@@ -424,10 +358,11 @@ void TransitionStateDialog::ShowBondChoice() {
 			if (frame.GetAtomSelection(i)) picked.push_back(i);
 	const bool possible = picked.size() == 2;
 	bondChoice_->Enable(possible);
-	bondLabel_->SetLabel(possible ? wxString::Format(_("Bond between %s and %s"),
-													 AtomName(frame, picked[0]),
-													 AtomName(frame, picked[1]))
-								  : wxString(_("To change a bond, select its two atoms")));
+	bondLabel_->SetLabel(possible
+							 ? wxString::Format(_("Bond between %s and %s"),
+												AtomName(*parent_->GetPrefs(), frame, picked[0]),
+												AtomName(*parent_->GetPrefs(), frame, picked[1]))
+							 : wxString(_("To change a bond, select its two atoms")));
 	int entry = possible ? 0 : wxNOT_FOUND;
 	if (possible) {
 		const long bond = frame.BondExists(picked[0], picked[1]);
@@ -446,7 +381,7 @@ void TransitionStateDialog::ShowBondChoice() {
 
 void TransitionStateDialog::ShowMessage(const wxString & message) {
 	message_->SetLabel(message);
-	message_->Wrap(std::max(message_->GetSize().GetWidth(), kTextWidth));
+	message_->Wrap(std::max(message_->GetSize().GetWidth(), kWorkflowTextWidth));
 }
 
 void TransitionStateDialog::UpdateWindowTitle() {
@@ -576,20 +511,14 @@ void TransitionStateDialog::OnOpenProduct(wxCommandEvent & WXUNUSED(event)) {
 	wxFileDialog dialog(this, _("Choose a file with the product"), wxEmptyString, wxEmptyString,
 						wxFileSelectorDefaultWildcardStr, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() != wxID_OK || !reactant_) return;
-	MoleculeData file(nullptr);
-	Progress progress;
-	WinPrefs prefs(*parent_->GetPrefs()); // a CML file may bring its own
-	FileReader reader(&file, &prefs, &progress);
-	{
-		const wxBusyCursor busy;
-		if (reader.ReadFile(ToStd(dialog.GetPath())) <= 0) {
-			const char * const reason = reader.AbortMessage();
-			ShowMessage(reason ? wxString::FromUTF8(reason)
-							   : wxString(_("The file could not be read.")));
-			return;
-		}
+	wxString problem;
+	const std::unique_ptr<MoleculeData> file =
+		ReadMolecule(dialog.GetPath(), *parent_->GetPrefs(), problem);
+	if (!file) {
+		ShowMessage(problem);
+		return;
 	}
-	const Frame & last = *file.GetFrame(file.GetNumFrames() - 1);
+	const Frame & last = *file->GetFrame(file->GetNumFrames() - 1);
 	if (last.GetNumAtoms() == 0) {
 		ShowMessage(_("The file has no atoms."));
 		return;

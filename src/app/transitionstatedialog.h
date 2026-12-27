@@ -28,6 +28,9 @@ public:
 	/// Follows the atoms selected in the frame. Call after another window changed them.
 	void SelectionChanged();
 	void UpdateWindowTitle();
+	/// The frames the workflow goes between; null for none.
+	const Frame * Reactant() const { return reactant_; }
+	const Frame * Product() const { return product_; }
 
 private:
 	/// Which atoms were where when the path was made.
@@ -50,9 +53,6 @@ private:
 	/// Whether the reactant or the product is no longer what the path was made from.
 	bool PathIsStale() const;
 	bool CanCleanUp(const Frame * frame) const;
-	wxString AtomName(const Frame & frame, long atom) const;
-	/// Number, formula and size of a frame.
-	wxString Describe(const Frame * frame) const;
 	/// Why no path can be made; empty if one can.
 	wxString PathProblem() const;
 	wxString ChangesText() const;
@@ -108,6 +108,7 @@ private:
 	wxSlider * slider_ = nullptr;
 	wxStaticText * guessText_ = nullptr;
 	wxButton * saddleSearch_ = nullptr;
+	wxButton * confirm_ = nullptr;
 	wxStaticText * message_ = nullptr; ///< what the last step did or why it did not
 
 	/*

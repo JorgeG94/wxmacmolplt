@@ -42,6 +42,7 @@ class SpectraDialog;
 class FragmentsDialog;
 class ZMatrixDialog;
 class TransitionStateDialog;
+class ConfirmTransitionDialog;
 class OrbitalsDialog;
 class SurfacesWindow;
 class InputBuilderFrame;
@@ -131,6 +132,7 @@ enum MMP_EventID {
 	MMP_ORBITALSWINDOW,
 	MMP_ZMATRIXWINDOW,
 	MMP_TRANSITIONSTATEWINDOW,
+	MMP_CONFIRMTRANSITIONWINDOW,
 	MMP_INPUTBUILDERWINDOW,
 	MMP_INPUT_WIZARD,
 	MMP_SURFACESWINDOW,
@@ -308,6 +310,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		OrbitalsDialog * orbitalsWindow = nullptr;
 		ZMatrixDialog * zMatrixWindow = nullptr;
 		TransitionStateDialog * transitionStateWindow = nullptr;
+		ConfirmTransitionDialog * confirmTransitionWindow = nullptr;
 		SurfacesWindow		*surfacesWindow;
 		InputBuilderFrame * inputBuilderWindow;
 		setPreference		*prefsDlg;
@@ -607,6 +610,7 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void menuWindowSurfaces(wxCommandEvent &event);
 		void menuWindowZMatrix(wxCommandEvent & event);
 		void menuWindowTransitionState(wxCommandEvent & event);
+		void menuWindowConfirmTransition(wxCommandEvent & event);
 		void menuWindowZMatrixCalc(wxCommandEvent &event);
 		void KeyHandler(wxKeyEvent &event);
 		/**
@@ -625,6 +629,10 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void CloseOrbitalsWindow();
 		void CloseZMatrixWindow();
 		void CloseTransitionStateWindow();
+		/// Opens the Confirm Transition State window for the reactant and product, frames of
+		/// this molecule, or raises it and gives it these.
+		void ConfirmTransition(const Frame * reactant, const Frame * product);
+		void CloseConfirmTransitionWindow();
 		/// Shows the toolbar and the build palette, and picks the Edit tool.
 		void StartDrawing();
 		/// Shows the toolbar and picks the Select tool.
@@ -634,6 +642,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void RemoveFrames(const std::vector<const Frame *> & frames);
 		/// Opens the Input Builder, set to search for a transition state from the current frame.
 		void SetUpSaddleSearch();
+		/// Opens the Input Builder, set to compute the frequencies of the current frame.
+		void SetUpFrequencies();
 		/// Redraws after the Orbitals window changed its surface.
 		void OrbitalSurfaceChanged();
 		/// Opens the Surfaces window at the page of this surface of the frame.
@@ -763,6 +773,8 @@ class MolDisplayWin : public wxFrame, public MoleculeOwner {
 		void OnMenuOpen(wxMenuEvent & event);
 		void OnKillFocus(wxFocusEvent & event);
 		void StopAnimations();
+		/// Whether the atoms of the current frame are moving along its normal mode.
+		bool IsModeAnimated() const { return ModeAnimationData != nullptr; }
 		/// True while the atoms are displaced to animate a normal mode.
 		bool IsModeAnimating() const { return ModeAnimationData != NULL; }
 		void LassoStart(const int x, const int y);
