@@ -110,3 +110,8 @@ tests/golden/inputs/gamess-results/exam26.results.json           # localized orb
 tests/golden/inputs/gamess-results/o3-uhf.results.json           # UHF: alpha, beta and natural orbitals, d functions
 tests/golden/inputs/gamess-results/mc-psi-n2.results.json        # MCSCF: natural and optimized orbitals, a run in spherical harmonics
 tests/golden/inputs/gamess-results/gvb-o-cation.results.json     # GVB, f functions
+tests/golden/inputs/gamess-results/h2co-tddft.results.json       # TDDFT: 8 singlets
+tests/golden/inputs/gamess-results/ch3-tddft.results.json        # UHF TDDFT: states without a multiplicity
+tests/golden/inputs/gamess-results/h2co-cis.results.json         # CIS: 6 states
+tests/golden/inputs/gamess-results/h2co-eom.results.json         # EOM-CCSD: MBPT(2) and CCSD energies, states without a strength
+tests/golden/inputs/gamess-results/cis-sf-rohf.results.json      # spin-flip: states below the reference, without a strength

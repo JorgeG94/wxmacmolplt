@@ -98,7 +98,7 @@ const std::string kLithiumHydride = "{" + kFormat + R"(
 		{"number": 1, "coordinates": [[0, 0, 0], [0, 0, 3.0]], "energy": -7.5,
 			"internal_gradient": {"maximum": 0.75, "rms": 0.25}},
 		{"number": 4, "coordinates": [[0, 0, 0], [0, 0, 2.0]], "energy": -8.25,
-			"scf": {"method": "RHF", "energy": -8.0}, "energy_components": {"mp2": -8.25},
+			"scf": {"method": "RHF", "energy": -8.0}, "method_energies": {"mp2": -8.25},
 			"gradient": {"maximum": 0.5, "rms": 0.3, "values": [[0, 0, 0.5], [0, 0, -0.5]]}}],
 	"displaced_points": [{"number": 2, "coordinates": [[0, 0, 0], [0, 0, 3.1]], "energy": -7}],
 	"basis": {"function_type": "cartesian",
@@ -248,7 +248,9 @@ void TestStates() {
 	Loaded run(Hydrogen("RHF", "[]", R"(, "states": [
 		{"number": 0, "energy": -1.0},
 		{"number": 1, "excitation_energy": 0.5, "oscillator_strength": 0.25, "multiplicity": 1},
-		{"number": 2, "excitation_energy": 0.6, "oscillator_strength": 0.0, "multiplicity": 3}])"));
+		{"number": 2, "excitation_energy": 0.6, "oscillator_strength": 0.0, "multiplicity": 3},
+		{"number": 3, "excitation_energy": 0.7, "multiplicity": 1},
+		{"number": 4, "excitation_energy": -0.1, "oscillator_strength": 0.5}])"));
 	CHECK(run.result > 0);
 	if (run.result <= 0) return;
 	const auto & states = run.data.GetFrame(0)->GetSpectrumData().states;

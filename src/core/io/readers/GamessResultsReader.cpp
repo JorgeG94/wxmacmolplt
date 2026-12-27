@@ -141,15 +141,14 @@ void AddEnergies(const Json & point, const RunOptions & run, FrameRecord & frame
 		const auto type = ReferenceEnergy(Lowercase(run.scfType), !run.functional.empty());
 		if (type) frame.typedEnergies.emplace_back(*type, *reference);
 	}
-	if (const Json * components = Member(point, "energy_components")) {
+	if (const Json * methods = Member(point, "method_energies")) {
 		constexpr std::pair<const char *, TypeOfEnergy> kCorrelated[] = {
-			{"mp2", TypeOfEnergy::PT2Energy},
-			{"ccsd", TypeOfEnergy::CCSDEnergy},
-			{"ccsd(t)", TypeOfEnergy::CCSDPTPEnergy},
+			{"mp2", TypeOfEnergy::PT2Energy},   {"mbpt(2)", TypeOfEnergy::PT2Energy},
+			{"ccsd", TypeOfEnergy::CCSDEnergy}, {"ccsd(t)", TypeOfEnergy::CCSDPTPEnergy},
 			{"ci", TypeOfEnergy::CIEnergy},
 		};
 		for (const auto & [key, type] : kCorrelated)
-			if (const auto value = Number(Member(*components, key)))
+			if (const auto value = Number(Member(*methods, key)))
 				frame.typedEnergies.emplace_back(type, *value);
 	}
 	frame.energy = Number(Member(point, "energy"));
