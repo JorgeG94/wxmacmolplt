@@ -319,8 +319,7 @@ Points ReadPoints(const Json & root, const Json & molecule, const Atoms & atoms,
 	if (result.frames.empty()) {
 		result.frames.push_back(Placed(atoms, molecule, "The starting coordinates"));
 		result.numbers.push_back(0);
-		result.effectiveFragments.push_back(EffectiveFragmentCoordinates(
-			molecule, effectiveAtoms, "The starting effective_fragment_coordinates"));
+		result.effectiveFragments.emplace_back(); // GAMESS gives them with a point only
 	}
 	return result;
 }
