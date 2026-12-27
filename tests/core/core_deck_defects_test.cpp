@@ -36,6 +36,32 @@ void CheckModeFollow() {
 	Check(opt.GetModeFollow() == 3, "SetModeFollow ignores numbers below 1");
 }
 
+/// A method name is matched whole: CCSD(T) and EOM-CCSD are not CCSD, SFCIS is not CIS.
+void CheckMethodNames() {
+	for (int i = 1; i < EnumValue(CCRunType::NumCCTypes); i++) {
+		const CCRunType type = static_cast<CCRunType>(i);
+		const std::string name = ControlGroup::GetGAMESSCCType(type);
+		ControlGroup control;
+		control.SetCCType(name);
+		Check(control.GetCCType() == type, "SetCCType reads " + name);
+	}
+	for (int i = 1; i < EnumValue(CIRunType::NumCITypes); i++) {
+		const CIRunType type = static_cast<CIRunType>(i);
+		ControlGroup control;
+		const std::string name = control.GetCIType(type);
+		control.SetCIType(name);
+		Check(control.GetCIType() == type, "SetCIType reads " + name);
+	}
+	ControlGroup control;
+	control.SetCCType("ccsd(t)");
+	Check(control.GetCCType() == CCRunType::CC_CCSDT, "SetCCType ignores case");
+	ControlGroup unknown;
+	unknown.SetCCType("CCSD3A");
+	unknown.SetCIType("CISD");
+	Check(unknown.GetCCType() == CCRunType::CC_None && unknown.GetCIType() == CIRunType::CI_None,
+		  "names that only contain a known one are not taken for it");
+}
+
 /// Setters given an enum value outside its range keep what they had.
 void CheckEnumRanges() {
 	ControlGroup control;
@@ -144,6 +170,7 @@ void CheckEffectiveVecSource() {
 
 int main() {
 	CheckModeFollow();
+	CheckMethodNames();
 	CheckEnumRanges();
 	CheckFragmentAtoms();
 	CheckEffectiveVecSource();

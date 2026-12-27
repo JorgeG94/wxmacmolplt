@@ -681,6 +681,7 @@ void InputBuilderWindow::CreateControls()
 	ciChoiceStrings.Add(_("CI Singles"));
 	ciChoiceStrings.Add(_("Full Second Order CI"));
 	ciChoiceStrings.Add(_("General CI"));
+	ciChoiceStrings.Add(_("Spin-Flip CI Singles"));
 	ciChoice = new wxUglyChoice( itemPanel27, ID_CI_CHOICE, wxDefaultPosition, wxDefaultSize, ciChoiceStrings, 0 );
 	ciChoice->SetStringSelection(_("None"));
 	itemFlexGridSizer54->Add(ciChoice, 0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxLEFT|wxRIGHT|wxTOP, 5);
