@@ -163,6 +163,13 @@ int ParseCartLine(char *Line, int *atomtype, CPoint3D *coord, CPoint3D *offset, 
 	}
 	return iscanerr;
 } /*ParseCartLine*/
+bool IsDummyAtomLabel(const char * label) {
+	std::string symbol(label);
+	while (!symbol.empty() && isdigit(static_cast<unsigned char>(symbol.back()))) symbol.pop_back();
+	for (char & c : symbol) c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
+	return (symbol == "X") || (symbol == "XX") || (symbol == "BQ");
+}
+
 int SetAtomType(const unsigned char *TestLabel) {
 	char	label[2];
 	int result = -1;

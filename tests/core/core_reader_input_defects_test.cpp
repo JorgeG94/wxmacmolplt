@@ -1645,6 +1645,77 @@ static void CheckZMatrixGrows() {
 		  "an atom added after an undo has its own coordinates");
 }
 
+/// Dummy atoms of a z-matrix place the others and are then left out.
+static void CheckZMatrixDummies() {
+	// Formaldehyde: C, O and two hydrogens in the yz plane.
+	const double angle = 121.5 * std::acos(-1.0) / 180.0;
+	const float y = static_cast<float>(1.1 * std::sin(angle));
+	const float z = static_cast<float>(1.1 * std::cos(angle));
+	const std::vector<CPoint3D> places = {CPoint3D(0.0f, 0.0f, 1.2f), CPoint3D(0.0f, 0.0f, 0.0f),
+										  CPoint3D(0.0f, y, z), CPoint3D(0.0f, -y, z)};
+	const auto read = [](ZMatrixFormat format, const std::string & lines, MoleculeData & data) {
+		const std::string text = format == kGaussianStyle ? lines + " $END\n"
+								 : format == kGamessUK    ? "ZMAT\n" + lines + "END\n"
+														  : lines;
+		TextBuffer buffer(text);
+		const long count = std::count(lines.begin(), lines.end(), '\n');
+		if (format == kGaussianStyle)
+			data.ParseZMatrix(&buffer.file, count, gPreferences);
+		else if (format == kGamessUK)
+			data.ParseGAMESSUKZMatrix(&buffer.file, gPreferences);
+		else
+			data.ParseMOPACZMatrix(&buffer.file, count, gPreferences);
+	};
+	const auto check = [&places](MoleculeData & data, const std::string & label) {
+		const Frame & frame = *data.GetCurrentFramePtr();
+		const float change = LargestDistanceChange(data, places);
+		Check(change < 0.001f, label + "the other atoms are where the dummy put them (off by " +
+								   std::to_string(change) + ")");
+		if (frame.GetNumAtoms() != 4) return;
+		Check(frame.GetAtomType(0) == 8 && frame.GetAtomType(1) == 6 && frame.GetAtomType(2) == 1 &&
+				  frame.GetAtomType(3) == 1,
+			  label + "the elements are right");
+		MOPacInternals & zmat = *data.GetInternalCoordinates()->GetMOPacStyle();
+		zmat.InternalsToCartesians(&data, gPreferences, 0);
+		const float again = LargestDistanceChange(data, places);
+		Check(again < 0.001f, label + "its z-matrix without the dummy gives the same molecule");
+	};
+	for (const char * name : {"X", "x1", "XX", "Bq", "BQ2"}) {
+		const std::string dummy(name);
+		const std::string middle = "O\nC 1 1.2\n" + dummy +
+								   " 2 1.0 1 90.0\nH 2 1.1 1 121.5 3 90.0\n"
+								   "H 2 1.1 1 121.5 3 -90.0\n";
+		const std::string first = dummy + "\nC 1 1.0\nO 2 1.2 1 90.0\nH 2 1.1 3 121.5 1 90.0\n"
+										  "H 2 1.1 3 121.5 1 -90.0\n";
+		for (const ZMatrixFormat format : {kGaussianStyle, kGamessUK}) {
+			const std::string label =
+				std::string(format == kGamessUK ? "GAMESS-UK " : "") + "z-matrix, dummy " + dummy;
+			MoleculeData data(NULL);
+			read(format, middle, data);
+			check(data, label + ": ");
+			MoleculeData other(NULL);
+			read(format, first, other);
+			Frame & frame = *other.GetCurrentFramePtr();
+			Check(frame.GetNumAtoms() == 4 && frame.GetAtomType(0) == 6,
+				  label + " as the first atom is left out");
+			if (frame.GetNumAtoms() != 4) continue;
+			other.ReorderAtomList(0, 1); // the oxygen first, as in places
+			check(other, label + " first: ");
+		}
+	}
+	MoleculeData mopac(NULL);
+	read(kMopac,
+		 "O\nC 1.2\nXX 1.0 1 90.0 1 0 0 2 1\nH 1.1 1 121.5 1 90.0 1 2 1 3\n"
+		 "H 1.1 1 121.5 1 -90.0 1 2 1 3\n",
+		 mopac);
+	check(mopac, "MOPAC z-matrix, dummy XX: ");
+	MoleculeData xenon(NULL);
+	read(kGaussianStyle, "Xe\nF 1 1.95\n", xenon);
+	Check(xenon.GetCurrentFramePtr()->GetNumAtoms() == 2 &&
+			  xenon.GetCurrentFramePtr()->GetAtomType(0) == 54,
+		  "Xe in a z-matrix is still xenon");
+}
+
 int main(int argc, char ** argv) {
 	if (argc != 3) {
 		std::fprintf(stderr, "usage: %s <MacMolPlt.Prefs.xml> <source directory>\n", argv[0]);
@@ -1691,6 +1762,7 @@ int main(int argc, char ** argv) {
 	CheckZMatrixTooShort();
 	CheckZMatrixLinear();
 	CheckZMatrixGrows();
+	CheckZMatrixDummies();
 	CheckMOPACThirdAtom();
 	CheckCMLIncompleteModes();
 	CheckCutLog(src);

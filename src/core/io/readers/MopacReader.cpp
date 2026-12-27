@@ -123,6 +123,7 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 		unitConversion = kBohr2AngConversion;
 
 	// Get and add atoms (parsing) loop
+	std::vector<long> dummies;
 	while (iLine < nAtoms) {
 		con1 = -1;	// Default Values
 		con2 = -1;
@@ -132,6 +133,7 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 					&j1, &bondAngle, &j2, &bondDihedral, &j3, &con1, &con2, &con3);
 		if (scanCount < 1) mmp::RefuseLine(*Buffer, Line, "expected an atom of a z-matrix");
 		// Get type of atom by atomic symbol and add it to fram (dummy position 0,0,0)
+		if (IsDummyAtomLabel(symbol)) dummies.push_back(iLine);
 		AtomType = SetAtomType((unsigned char *)symbol);
 		if (AtomType < 0) mmp::RefuseLine(*Buffer, Line, "the element is unknown");
 		lFrame->AddAtom(AtomType, pos);
@@ -170,7 +172,7 @@ long FileReader::OpenMOPACFile(BufferFile * Buffer, TextFileType fileType) {
 	} // end parsing loop
 	// now convert the set of internals into cartesians
 	// this caused some segfaults in testing, but probably due to bad files
-	mInts->InternalsToCartesians(MainData, Prefs, 0);
+	MainData->PlaceZMatrixAtoms(*mInts, dummies, Prefs);
 	// Setup bonds, if needed													
 	if (Prefs->GetAutoBond())
 		lFrame->SetBonds(Prefs, true, ProgressInd);
