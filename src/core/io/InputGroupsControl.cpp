@@ -18,6 +18,7 @@
 #include "GlobalExceptions.h"
 #include "BasisSet.h"
 #include "Internals.h"
+#include "Messages.h"
 #include "Prefs.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -267,21 +268,13 @@ CCRunType ControlGroup::SetCCType(CCRunType n) {
 	return CCType;
 }
 CCRunType ControlGroup::SetCCType(std::string_view n) {
-	const std::string text(n); //LocateKeyWord needs the terminator
-	CCRunType NewType = CCRunType::CC_None;
-
 	for (int i = 1; i < EnumValue(CCRunType::NumCCTypes); i++) {
-		const char * test = GetGAMESSCCType((CCRunType)i);
-		if (-1 < LocateKeyWord(text.c_str(), test, strlen(test), 8)) {
-			NewType = (CCRunType)i;
-			break;
-		}
+		const CCRunType type = static_cast<CCRunType>(i);
+		if (mmp::deck::IsKeyword(n, GetGAMESSCCType(type))) return SetCCType(type);
 	}
-
-	if (NewType <= CCRunType::CC_None) return CCRunType::CC_None;
-
-	CCType = NewType;
-	return CCType;
+	if (!mmp::deck::IsKeyword(n, "NONE"))
+		LogMessage("Unknown CCTYP %s, ignored.", std::string(n).c_str());
+	return CCRunType::CC_None;
 }
 CCRunType ControlGroup::GetCCType(void) const {
 	CCRunType result = CCType;
@@ -311,21 +304,13 @@ short ControlGroup::SetExeType(short NewType) {
 	return NewType;
 }
 CIRunType ControlGroup::SetCIType(std::string_view CIText) {
-	const std::string text(CIText); //FindKeyWord needs the terminator
-	CIRunType newType = CIRunType::CI_None;
-	if (-1 < FindKeyWord(text.c_str(), "GUGA", 4))
-		newType = CIRunType::CI_GUGA;
-	else if (-1 < FindKeyWord(text.c_str(), "ALDET", 5))
-		newType = CIRunType::CI_ALDET;
-	else if (-1 < FindKeyWord(text.c_str(), "ORMAS", 5))
-		newType = CIRunType::CI_ORMAS;
-	else if (-1 < FindKeyWord(text.c_str(), "CIS", 3))
-		newType = CIRunType::CI_CIS;
-	else if (-1 < FindKeyWord(text.c_str(), "FSOCI", 5))
-		newType = CIRunType::CI_FSOCI;
-	else if (-1 < FindKeyWord(text.c_str(), "GENCI", 5))
-		newType = CIRunType::CI_GENCI;
-	return SetCIType(newType);
+	for (int i = 1; i < EnumValue(CIRunType::NumCITypes); i++) {
+		const CIRunType type = static_cast<CIRunType>(i);
+		if (mmp::deck::IsKeyword(CIText, GetCIType(type))) return SetCIType(type);
+	}
+	if (!mmp::deck::IsKeyword(CIText, "NONE"))
+		LogMessage("Unknown CITYP %s, ignored.", std::string(CIText).c_str());
+	return SetCIType(CIRunType::CI_None);
 }
 const char * ControlGroup::GetCIType(const CIRunType & citype) const {
 	switch (citype) {
@@ -343,6 +328,8 @@ const char * ControlGroup::GetCIType(const CIRunType & citype) const {
 			return "FSOCI";
 		case CIRunType::CI_GENCI:
 			return "GENCI";
+		case CIRunType::CI_SFCIS:
+			return "SFCIS";
 	}
 }
 short ControlGroup::SetMaxIt(short NewVal) {

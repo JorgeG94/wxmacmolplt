@@ -119,6 +119,7 @@ enum class CIRunType : int {
 	CI_CIS,
 	CI_FSOCI,
 	CI_GENCI,
+	CI_SFCIS,
 
 	NumCITypes
 };
@@ -184,6 +185,10 @@ class ControlGroup {
 		const char * GetCIType(const CIRunType &) const;
 		CIRunType SetCIType(CIRunType NewVal);
 		CIRunType SetCIType(std::string_view CIText);
+		/// CIS or its spin-flip form, whose logs are laid out alike.
+		bool UseCISingles(void) const {
+			return GetCIType() == CIRunType::CI_CIS || GetCIType() == CIRunType::CI_SFCIS;
+		}
 		TypeOfRun SetRunType(const TypeOfRun & NewRunType);
 		TypeOfRun SetRunType(std::string_view RunText);
 		/** Routine to convert the TypeOfRun enum into a char string containing

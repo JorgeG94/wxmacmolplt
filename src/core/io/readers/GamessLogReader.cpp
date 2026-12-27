@@ -791,7 +791,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 						CIRunType::CI_None) { //Look for CI Natural orbitals
 						//loop to add multiple CI NOs, one set for each eigenstate.
 						//This would be the place to read in each eigenstate's energy
-						if (MainData->InputOptions->Control->GetCIType() == CIRunType::CI_CIS) {
+						if (MainData->InputOptions->Control->UseCISingles()) {
 							//The spaces are important since the phrase appears elsewhere....
 							if (Buffer->LocateKeyWord("      CIS NATURAL ORBITALS",
 													  26, NextFinalPos)) {
@@ -1136,7 +1136,7 @@ long FileReader::OpenGAMESSlog(BufferFile *Buffer, bool Append, long flip, float
 							}
 						}
 						bool testForOrbs = false;
-						if (MainData->InputOptions->Control->GetCIType() == CIRunType::CI_CIS) {
+						if (MainData->InputOptions->Control->UseCISingles()) {
 							//CIS output includes the EIGENVECTORS token
 							//I think the regular EIGENVECTORS would be before the CIS line???
 							FileOffset bp = Buffer->GetFilePos();

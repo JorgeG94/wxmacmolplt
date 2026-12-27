@@ -269,9 +269,10 @@ Setting MPLevel() {
 Setting UseDft() {
 	return Flag("dft", [](State & s) { s.input->Control->UseDFT(true); });
 }
+/// Without SFCIS, which core/writers covers: a longer list would reshuffle every rotation.
 Setting CITypes() {
 	return Each<int>(
-		"ci", Range(EnumValue(CIRunType::CI_GUGA), EnumValue(CIRunType::NumCITypes) - 1),
+		"ci", Range(EnumValue(CIRunType::CI_GUGA), EnumValue(CIRunType::CI_GENCI)),
 		[](State & s, int v) { s.input->Control->SetCIType(static_cast<CIRunType>(v)); });
 }
 Setting CCTypes() {
