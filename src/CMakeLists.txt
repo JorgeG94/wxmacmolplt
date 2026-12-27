@@ -45,6 +45,7 @@ add_library(macmolplt_core STATIC
     core/model/UffTyping.cpp
     core/model/UniversalForceField.cpp
     core/model/VirtualSphere.cpp
+    core/model/ZMatrix.cpp
     core/model/WorkerThread.cpp
     core/quantum/BasisSet.cpp
     core/quantum/DataClasses.cpp
@@ -168,6 +169,7 @@ if(MMP_WERROR_CHANGED_FILES)
             core/io/readers/ProgramReader.cpp
             core/io/readers/TercoReader.cpp
             core/model/GeometryCleanup.cpp
+            core/model/ZMatrix.cpp
             core/model/GoldenDump.cpp
             core/model/Log.cpp
             core/model/PublicationImage.cpp
@@ -278,6 +280,7 @@ set(MMP_SOURCES
     app/wxMolGraph.cpp
     app/wxUglyChoice.cpp
     app/zmatrixcalculator.cpp
+    app/zmatrixdialog.cpp
     render/GLPreviewRenderer.cpp
     render/GLRenderCache.cpp
     render/GLTextRenderer.cpp
@@ -354,6 +357,8 @@ if(MMP_WERROR_CHANGED_FILES)
             app/orbitalsdialog.cpp
             app/fragmentsdialog.h
             app/orbitalsdialog.h
+            app/zmatrixdialog.cpp
+            app/zmatrixdialog.h
             app/main.h
             app/MolDisplayWin.cpp
             app/MolDisplayWin.h

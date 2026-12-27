@@ -50,6 +50,7 @@
 #include "printoptions.h"
 #include "windowparameters.h"
 #include "zmatrixcalculator.h"
+#include "zmatrixdialog.h"
 #include "symmetrypointgroupdlg.h"
 #include "setPreference.h"
 #include "selectfiletype.h"
@@ -543,6 +544,8 @@ void MolDisplayWin::createMenuBar(void) {
 					   _("List the molecular orbitals and draw the one selected"));
 	/* menuWindow->Append(MMP_INPUT_WIZARD, wxT("&Input Builder Wizard"), _T("Easily generate a GAMESS input file")); */
 	menuWindow->Append(MMP_SURFACESWINDOW, wxT("&Surfaces"), _T("Add/Edit/Remove various surface types"));
+	menuWindow->Append(MMP_ZMATRIXWINDOW, _("Z-&Matrix"),
+					   _("Build and edit the molecule by bond lengths, angles and dihedrals"));
 	menuWindow->Append(MMP_ZMATRIXCALC, wxT("&Z-Matrix Calculator"), _("Compute bond lengths/angles or dihedrals between any set of atoms"));
 	menuWindow->Append(MMP_LOCAL_PREFERENCES, wxT("Pr&eferences"), _T("Edit the preferences for this window"));
 
@@ -1382,6 +1385,9 @@ void MolDisplayWin::menuFileSave_as(wxCommandEvent &/*event*/) {
 		if (orbitalsWindow) {
 			orbitalsWindow->UpdateWindowTitle();
 		}
+		if (zMatrixWindow) {
+			zMatrixWindow->UpdateWindowTitle();
+		}
 		if (inputBuilderWindow) {
 			inputBuilderWindow->UpdateWindowTitle();
 		}
@@ -1455,6 +1461,7 @@ void MolDisplayWin::FileClose(wxCloseEvent &event) {
 	if (orbitalsWindow) {
 		CloseOrbitalsWindow();
 	}
+	CloseZMatrixWindow();
 	if (inputBuilderWindow) {
 		CloseInputBuilderWindow();
 	}
@@ -3057,6 +3064,23 @@ void MolDisplayWin::CloseSurfacesWindow(void) {
 	}
 	winData.SurfacesWindowVisible(false);
 }
+
+void MolDisplayWin::menuWindowZMatrix(wxCommandEvent & /*event*/) {
+	if (zMatrixWindow) {
+		zMatrixWindow->Raise();
+	} else {
+		zMatrixWindow = new ZMatrixDialog(this);
+		zMatrixWindow->Show();
+	}
+}
+
+void MolDisplayWin::CloseZMatrixWindow() {
+	if (!zMatrixWindow) return;
+	zMatrixWindow->Destroy();
+	zMatrixWindow = nullptr;
+	ShowReferenceAtoms({}, {});
+}
+
 void MolDisplayWin::menuWindowZMatrixCalc(wxCommandEvent &/*event*/) {
 	if(zMatCalcDlg) { // need to bring it to the front...
 		zMatCalcDlg->Raise();
@@ -3246,6 +3270,7 @@ void MolDisplayWin::AtomsChanged(bool updateCoordsWin, bool updateDisplay) {
 		if (spectraWindow) spectraWindow->FrameChanged();
 		if (fragmentsWindow) fragmentsWindow->FrameChanged();
 		if (orbitalsWindow) orbitalsWindow->FrameChanged();
+		if (zMatrixWindow) zMatrixWindow->FrameChanged();
 		if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 	}
 
@@ -3269,6 +3294,7 @@ void MolDisplayWin::FrameChanged(void) {
 	if (spectraWindow) spectraWindow->FrameChanged();
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	if (orbitalsWindow) orbitalsWindow->FrameChanged();
+	if (zMatrixWindow) zMatrixWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 }
 void MolDisplayWin::ChangeFrames(long NewFrame) {
@@ -3432,6 +3458,7 @@ void MolDisplayWin::ResetModel(bool Center) {
 	if (spectraWindow) spectraWindow->FrameChanged();
 	if (fragmentsWindow) fragmentsWindow->FrameChanged();
 	if (orbitalsWindow) orbitalsWindow->FrameChanged();
+	if (zMatrixWindow) zMatrixWindow->FrameChanged();
 	if (inputBuilderWindow) inputBuilderWindow->FrameChanged();
 
 	// This is commented out because this function's called on file open,
@@ -4018,6 +4045,7 @@ void MolDisplayWin::SelectionChanged(bool mode) {
 
 void MolDisplayWin::UpdateSpectraSelection() {
 	if (spectraWindow) spectraWindow->SelectionChanged();
+	if (zMatrixWindow) zMatrixWindow->SelectionChanged();
 }
 
 //The following is the amount of space to leave for the window sizing box used by
@@ -4457,6 +4485,7 @@ BEGIN_EVENT_TABLE(MolDisplayWin, wxFrame)
 	EVT_MENU(MMP_INPUTBUILDERWINDOW, MolDisplayWin::menuWindowInput_builder)
 	EVT_MENU (MMP_SURFACESWINDOW,		MolDisplayWin::menuWindowSurfaces)
 	EVT_MENU (MMP_LOCAL_PREFERENCES,		MolDisplayWin::menuPreferences)
+	EVT_MENU(MMP_ZMATRIXWINDOW, MolDisplayWin::menuWindowZMatrix)
 	EVT_MENU (MMP_ZMATRIXCALC,			MolDisplayWin::menuWindowZMatrixCalc)
 
 	EVT_TIMER(MMP_ANIMATEFRAMESTIMER, MolDisplayWin::OnFrameAnimationTimer)
@@ -4505,6 +4534,14 @@ void MolDisplayWin::ShowAtomHalos(const std::vector<long> & atoms) {
 	if (glCanvas) glCanvas->Refresh(false);
 }
 
+void MolDisplayWin::ShowReferenceAtoms(const std::vector<long> & atoms,
+									   const std::vector<SceneColor> & colors) {
+	if (atoms == mReferenceAtoms && colors == mReferenceColors) return;
+	mReferenceAtoms = atoms;
+	mReferenceColors = colors;
+	if (glCanvas) glCanvas->Refresh(false);
+}
+
 const Scene & MolDisplayWin::CurrentScene() {
 	SceneDisplayState displayState;
 	displayState.highlightSelection = mHighliteState;
@@ -4512,7 +4549,10 @@ const Scene & MolDisplayWin::CurrentScene() {
 	displayState.showBondSites = InEditMode() && show_bond_sites;
 	displayState.colorByFragment = mColorByFragment;
 	displayState.pickedFragments = mPickedFragments;
-	displayState.haloAtoms = mHaloAtoms;
+	displayState.haloAtoms = mReferenceAtoms;
+	displayState.haloAtoms.insert(displayState.haloAtoms.end(), mHaloAtoms.begin(),
+								  mHaloAtoms.end());
+	displayState.haloColors = mReferenceColors;
 	// The display state lives in the window, not the model: a change in it
 	// makes the scene stale even when nothing asked for a rebuild.
 	if (sceneValid_ && (scene_.highlightSelection != displayState.highlightSelection ||
@@ -4520,7 +4560,8 @@ const Scene & MolDisplayWin::CurrentScene() {
 						scene_.showBondSites != displayState.showBondSites ||
 						scene_.colorByFragment != displayState.colorByFragment ||
 						scene_.pickedFragments != displayState.pickedFragments ||
-						scene_.haloAtoms != displayState.haloAtoms)) {
+						scene_.haloAtoms != displayState.haloAtoms ||
+						scene_.haloColors != displayState.haloColors)) {
 		sceneValid_ = false;
 	}
 	if (!sceneValid_) {

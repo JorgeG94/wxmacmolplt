@@ -143,18 +143,22 @@ class MOPacInternals {
 		 * @param MainData The coordinate information.
 		 */
 		void UpdateAtoms(MoleculeData * MainData);
+		/// The number of atoms the coordinates are for.
+		long GetNumAtoms() const { return Count / 3; }
 		/**
 		 * Obtain a connection index. 
 		 * @param i The desired atom.
 		 * @param part 0 for bond atom, 1 for bond angle atom, 2 for dihedral atom.
 		 */
-		inline long GetConnection(long i, short part) {return ConnectionAtoms[3*i+part];};
+		inline long GetConnection(long i, short part) const {
+			return ConnectionAtoms[3 * i + part];
+		};
 		/**
 		 * Obtain an internal coordinate value. 
 		 * @param i The desired atom.
 		 * @param part 0 for bond atom, 1 for bond angle atom, 2 for dihedral atom.
 		 */
-		inline float GetValue(long i, short part) {return Values[3*i+part];};
+		inline float GetValue(long i, short part) const { return Values[3 * i + part]; };
 		/**
 		 * Add an internal coordinate with a specific value. 
 		 * @param whichAtom The target atom.
@@ -206,6 +210,15 @@ class MOPacInternals {
 		 */
 		void ChangeAtomIndex(MoleculeData * MainData, long OldPosition, long NewPosition);
 };
+/**
+ * The place of an atom from its internal coordinates (Angstrom and degrees).
+ * @param dihedralAtom Null for the third atom of a molecule, which has no dihedral.
+ * @param onSide With no dihedralAtom, or one in a line with the other two, the atom goes to the
+ *		side of the line that onSide is on, and dihedral turns it from there.
+ */
+CPoint3D PlaceByInternals(const CPoint3D & bonded, const CPoint3D & angleAtom,
+						  const CPoint3D * dihedralAtom, double length, double angle,
+						  double dihedral, const CPoint3D & onSide);
 class GeneralInternals {
 	private:
 	public:
@@ -227,6 +240,7 @@ class Internals {
 		Internals(const Internals &) = delete;
 		Internals & operator=(const Internals &) = delete;
 		inline MOPacInternals * GetMOPacStyle(void) {return MOPacStyle.get();};
+		inline const MOPacInternals * GetMOPacStyle(void) const { return MOPacStyle.get(); };
 		void ReadXML(XMLElement * parent);
 		void WriteXML(XMLElement * parent) const;
 		void CreateMOPacInternals(long Num);

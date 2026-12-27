@@ -26,6 +26,12 @@ outputs and of GAMESS FMO inputs, and shows the selected ones alone. *View >
 Color by Fragment* colours them and marks the bonds they cut. The Input Builder
 writes them into a metalquicha input, for a many-body expansion or FMO.
 
+*Subwindow > Z-Matrix* builds and edits a molecule by bond lengths, angles and
+dihedrals: click an atom to add the next one to it, edit any value in the table,
+or turn a group with the slider. The three atoms that place the selected one are
+ringed in the molecule. It also reads a z-matrix pasted from a GAMESS or Gaussian
+input, with its variables, which become plain numbers.
+
 An HTML manual (`MacMolPlt_Manual.html`) includes a quick walkthrough of the
 program's capabilities.
 
